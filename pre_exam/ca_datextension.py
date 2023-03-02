@@ -342,8 +342,9 @@ class PushDown(APIView):
             jsondata = request.data
             college_id= jsondata.get('college_id')
             prgm_id= jsondata.get('prgm_id')
-            batch_id= jsondata.get('batch_id')
+            batch= jsondata.get('batch_id')
             user = request.user
+            batch_id=Batch.objects.filter(academic_year_id=batch).first()
 
             sem_id= jsondata.get('sem_id')
             enddate = jsondata.get('extendate')
