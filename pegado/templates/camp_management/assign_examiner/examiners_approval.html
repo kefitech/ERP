@@ -1,0 +1,938 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block additional_styles %}
+    <!-- BEGIN GLOBAL MANDATORY STYLES -->
+    <link href="{%static 'https://fonts.googleapis.com/css?family=Quicksand:400,500,600,700&display=swap'%}" rel="stylesheet">
+    <link href="{%static 'bootstrap/css/bootstrap.min.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{%static 'assets/css/plugins.css'%}" rel="stylesheet" type="text/css" />
+    <!-- END GLOBAL MANDATORY STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{%static 'plugins/flatpickr/flatpickr.css'%}" rel="stylesheet" type="text/css">
+    <link href="{%static 'plugins/noUiSlider/nouislider.min.css'%}" rel="stylesheet" type="text/css">
+    <!-- END THEME GLOBAL STYLES -->
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link href="{%static 'assets/css/scrollspyNav.css'%}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/jquery-step/jquery.steps.css'%}">
+    <link rel="stylesheet" type="text/css" href="{%static 'assets/css/forms/theme-checkbox-radio.css'%}">
+    <link href="{%static 'plugins/flatpickr/custom-flatpickr.css'%}" rel="stylesheet" type="text/css">
+    <link href="{%static 'plugins/noUiSlider/custom-nouiSlider.css'%}" rel="stylesheet" type="text/css">
+    <link href="{%static 'plugins/bootstrap-range-Slider/bootstrap-slider.css'%}" rel="stylesheet" type="text/css">
+	<link rel="stylesheet" href="{%static 'https://use.fontawesome.com/releases/v5.6.3/css/all.css'%}" integrity="sha384-UHRtZLI+pbxtHCWp1t77Bi1L4ZtiqrqD80Kn4Z8NTSRyMA2Fd33n5dQ8lWUE00s/" crossorigin="anonymous">
+    <link rel="stylesheet" href="{%static 'https://unpkg.com/bootstrap-table@1.18.2/dist/bootstrap-table.min.css'%}">
+	<style>
+        #formValidate .wizard>.content {
+            min-height: 25em;
+        }
+        #example-vertical.wizard>.content {
+            min-height: 24.5em;
+        }
+		#dbl {
+			display:block;
+		}
+        /* #dbl2 {
+			display:none;
+		} */
+        .clipboard {
+            background-color: #f1f2f3;
+            padding: 20px;
+            border-radius: 6px;
+        }
+        .history {
+            color: crimson;
+            font-weight: 800;
+            font-size: 14px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-align: center;
+        }
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/datatables.css'%}">
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/dt-global_style.css'%}">
+    <!-- END PAGE LEVEL STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{%static 'plugins/flatpickr/flatpickr.css'%}" rel="stylesheet" type="text/css">
+    <link href="{%static 'plugins/noUiSlider/nouislider.min.css'%}" rel="stylesheet" type="text/css">
+    <!-- END THEME GLOBAL STYLES -->
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link href="{%static 'assets/css/scrollspyNav.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{%static 'plugins/flatpickr/custom-flatpickr.css'%}" rel="stylesheet" type="text/css">
+    <link href="{%static 'plugins/noUiSlider/custom-nouiSlider.css'%}" rel="stylesheet" type="text/css">
+    <link href="{%static 'plugins/bootstrap-range-Slider/bootstrap-slider.css'%}" rel="stylesheet" type="text/css">
+    <!--  END CUSTOM STYLE FILE  -->
+    <!-- BEGIN PAGE LEVEL CUSTOM STYLES -->
+    <link href="{%static 'assets/css/scrollspyNav.css'%}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{%static 'assets/css/forms/theme-checkbox-radio.css'%}">
+    <link href="{%static 'assets/css/tables/table-basic.css'%}" rel="stylesheet" type="text/css" />
+    <!-- END PAGE LEVEL CUSTOM STYLES -->
+{% endblock additional_styles %}
+
+{% block content %}
+    
+    <div class="row layout-top-spacing" id="cancel-row">
+        <div class="d-flex justify-content-between w-100">
+            <div id="date_time_picker" class=" layout-top-spacing">
+                <div class="seperator-header mx-3">
+                    <h4 class="">Examiners List</h4>
+                </div>
+            </div>
+            <div>
+                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                    <ol class="breadcrumb bg-white mt-3">
+                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                        <li class="breadcrumb-item active" aria-current="page"><span>Examiners List</span>
+                        </li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+        <div class="container">
+            <div class="pl-4">
+                <div id="fetchexaminerdatas">
+                
+                </div>
+            </div>
+        </div>						
+        <div class="container">
+            <div class="pl-4">
+                <form name="dform" method="POST" action="{%url 'examiner-filter-approval' %}" onsubmit=blockUI(); >
+                    {% csrf_token %}
+                    <div class="col mb-4" style="margin: auto;" id="dbl">
+                        <div class="filterz">
+                            <div class="row form-sec">
+                                <div class="col-3 mb-4 mt-1">
+                                    <div class="select">
+                                        <select class="select-text" id="camp_name" name="data_serach" required>
+                                            <option value="0" disabled selected></option>
+                                            {% for i in data.camps %}
+                                            <option value="{{i}}" >{{i}}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <span class="select-highlight"></span>
+                                        <span class="select-bar"></span>
+                                        <label class="select-label">Camp</label>
+                                    </div>
+                                </div>
+                                <div class="col-3 mb-4 mt-1">
+                                    <div class="select">
+                                        <select class="select-text" id="course_name" name="data_serach" required>
+                                            <option value="0" disabled selected></option>
+                                            {% for i in data.course_list %}
+                                            <option value="{{i.title}}" >{{i.title}}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <span class="select-highlight"></span>
+                                        <span class="select-bar"></span>
+                                        <label class="select-label">Course</label>
+                                    </div>
+                                </div>
+                                <div class="col-3 mb-4 mt-1">
+                                    <input class="input-text" type="tel" name="date_search" onfocus="(this.type='date')" onblur="(this.value == '' ? this.type='text' : this.type='date')">
+                                    <label>Start Date</label>
+                                    <div class="cover"></div>
+                                </div>
+                                <div class="col-3 mb-4 mt-1">
+                                    <input class="input-text" type="tel" name="date_search" onfocus="(this.type='date')" onblur="(this.value == '' ? this.type='text' : this.type='date')">
+                                    <label>End Date</label>
+                                    <div class="cover"></div>
+                                </div>
+                            </div>
+                            <div class="col-12" style="text-align: right; padding: 0px;">
+                                <button class="mt-1 btn btn-danger mb-1" type="reset">Reset</button>
+                                <button class="mt-1 btn btn-primary mb-1" type="submit">Submit</button>
+                            </div>
+                        </div>
+
+                    <!-- <div class="row form-sec">
+                        <div class="col-6 mt-3 mb-4">
+                            <div class="select">
+                                <select class="select-text" id="camp_name" name="data_serach" >
+                                    <option value="0"  selected></option>
+                                    {% for i in data.camp_list %}
+                                    <option value="{{i.camp_name}}" >{{i.camp_name}}</option>
+                                    {% endfor %}
+                                </select>
+                                <span class="select-highlight"></span>
+                                <span class="select-bar"></span>
+                                <label class="select-label">Camp</label>
+                            </div>
+                        </div>
+                        <div class="col-6 mt-3 mb-4">
+                            <div class="select">
+                                <select class="select-text" id="course_name" name="data_serach" >
+                                    <option value="0"  selected></option>
+                                    {% for i in data.course_list %}
+                                    <option value="{{i.title}}" >{{i.title}}</option>
+                                    {% endfor %}
+                                </select>
+                                <span class="select-highlight"></span>
+                                <span class="select-bar"></span>
+                                <label class="select-label">Course</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row form-sec">
+                        <div class="col-6 mb-4 mt-2">
+                            <input class="input-text" type="date" name="date_search" >
+                            <label>Start Date</label>
+                            <div class="cover"></div>
+                        </div>
+                        <div class="col-6 mb-4 mt-2">
+                            <input class="input-text" type="date"   name="date_search">
+                            <label>End Date</label>
+                            <div class="cover"></div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group mt-3 mb-4" style="padding: 33px 0px 0px 0px; margin: auto;">
+                        <button type="submit" class="btn btn-primary">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            &nbsp;Search</button>
+                        </div>
+                    </div> -->
+                    <div class="row">
+                        <div class="table-responsive mb-4">
+                            <table id="style-3" class="table" >
+                                <thead>
+                                    <tr>
+                                        <th></th>
+                                        <th class="text-center">Sl.No.</th>
+                                        <th>Camp Schedule</th>                                            
+                                        <th>Course</th>
+                                        <th>Chief Examiner</th>
+                                        <th>Examiner/Additional Examiners</th>
+                                        <th class="text-center">Status</th>
+                                        <th class="text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for i in data.examiner_list %}
+                                    
+                                    <tr class="teacher-row" role-id="{{ i.id }}">
+                                        
+                                        <td><label class="new-control new-checkbox checkbox-outline-primary  m-auto"><input type="checkbox" {% if i.status != 2 %}disabled="disabled"{% endif %} class="new-control-input child-chk select-customers-info" id="customer-all-info" ><span class="new-control-indicator"></span><span style="visibility:hidden">c</span></label>  </td>
+                                        <!-- <td ></td> -->
+                                        <td class="text-center">{{ forloop.counter }}</td>
+                                        <td>{{i.camp_disp_name}}</td>
+                                        <td>{{i.course_name}}</td>
+                                        <td>{{i.chief_examiner}}</td> 
+                                        <td>
+                                            {% for j in i.additional_list %} 
+                                            {{ j }}<br>
+                                            {% endfor %}  
+                                        </td>                                                                                                           
+                                        {% if i.status == 2 %}
+                                        <td>
+                                            <div style="display: inline-flex;">
+                                                <div class="t-dot bg-warning mt-1"></div>&nbsp;Pending
+                                            </div>
+                                        </td>
+                                        
+                                        {% elif i.status == 1 %}
+                                        <td>
+                                            <div style="display: inline-flex;">
+                                                <div class="t-dot bg-info mt-1"></div>&nbsp;Active
+                                            </div>
+                                        </td>
+                                        {% elif i.status == 5 %}
+                                        <td>
+                                            <div style="display: inline-flex;">
+                                                <div class="t-dot bg-danger mt-1"></div>&nbsp;Deleted
+                                            </div>
+                                        </td>
+                                        {% endif %} 
+                                        {% if i.status == 1 %}
+                                        <!-- <td class="text-center">
+                                            <button type="button" style="border: none;background-color: transparent;"  data-toggle="modal" data-target=".bd-example-modal-lg" data-url="{% url 'examiner-data' pk=i.id %}" value="View" >  
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-eye table-edit bs-tooltip" title="View"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                        </button> 
+                                        </td> -->
+                                        <td class="text-center">
+                                            <div class="dropdown custom-dropdown">
+                                                <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                                                </a>
+                                                
+                                                
+                                                <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">
+                                                    <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg-modelview" data-url="{% url 'examiner-data' pk=i.id %}" value="View" >View</a>
+                                                    <!-- <button style="border: none; background-color: transparent; padding: 0px; width: 100%; text-align: left;" id="fetchcamp"
+                                                    class="fetchcamp" data-camp-url="{% url 'examiner-allocation-update' i.id %}"
+                                                    onclick="checkedit()"><a class="dropdown-item">Edit</a></button> -->
+
+                                                    <!-- <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" data-url="{% url 'examiner-data' pk=i.id %}" value="View" >Approve</a> -->
+                                                    <!-- <a class="dropdown-item" href="javascript:void(0);" >Approve</a> -->
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        {% else %} 
+                                            <!-- <td class="text-center">
+                                            <button type="button" style="border: none;background-color: transparent;"  data-toggle="modal" data-target=".bd-example-modal-lg"  data-url="{% url 'examiner-data' pk=i.id %}" value="View" >
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-eye table-edit bs-tooltip" title="View & Verify"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> 
+                                                </button>
+                                            </td> -->
+                                            <td class="text-center">
+                                                <div class="dropdown custom-dropdown">
+                                                    <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                                                    </a>
+                                                
+                                                    <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">
+                                                        <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg-modelview" data-url="{% url 'examiner-data' pk=i.id %}" value="View" >View</a>
+                                                        <!-- <button style="border: none; background-color: transparent; padding: 0px; width: 100%; text-align: left;" id="fetchexaminer" class="fetchexaminer" data-camp-url="{% url 'examiner-allocation-update' i.id %}"
+                                                        onclick="checkedit()"><a class="dropdown-item">Edit</a></button>
+                                                         -->
+                                                        <a class="dropdown-item deleteexaminer" href="javascript:void(0);" id="deleteexaminer" data-value="{{i.id}}">Delete</a>
+                                                        <!-- <button style="border: none; background-color: transparent; padding: 0px; width: 100%; text-align: left;" id="deletecamp"
+                                                        class="deleteexaminer" data-camp-url="{% url 'examiner-allocation-update' i.id %}" onclick="checkedit()"><a class="dropdown-item">Delete</a></button> -->
+                                                        <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg"  data-url="{% url 'examiner-data' pk=i.id %}" value="View" >Approve</a>
+                                                        <!-- <a class="dropdown-item" href="javascript:void(0);" >Approve</a> -->
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        {% endif %}                                                   
+                                    </tr>                                               
+                                    {% endfor %} 
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="col-12" style="text-align: center;" >
+                            <button class="mt-1 btn btn-primary mb-1" type="button" onclick="approve_bttn()">Approve</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+                <!-- Begin modal -->
+                <div class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true"  id="modal_id" >
+            <form id="approvalform" name="approvalform" method="POST"  action="{%url 'examiner-approval' %}" onsubmit=blockUI();>
+                        {% csrf_token %}
+                        <input class="input-text" hidden id="role_id" type="text"  name="role_id" value="{{role_id}}">
+                        <input class="input-text" id="approvaloption" type="text" hidden  name="approvaloption" value="false">
+                    <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header bg-primary">
+                                <div class="col row" style="text-align: center;">
+                                   
+                                    <div class="col" style="padding: 1% 0px 1% 0px;" id="title_id">
+                                        <!-- <span style="margin: auto; font-size: 18px;">Examiners Approval</span> -->
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-body" style="padding: 5%;">
+                                <div style="padding: 0px 20px 0px 20px;">
+                                    <div class="col-12 history"><code style="font-size: 14px; font-weight: 700;"></code>Examiner Allocation Approval</code></div>
+                                        <table class="table table-hover mb-4" id="examiner_empty">                                                                                                   
+                                        </table>
+                                </div>
+                                <div style="padding: 0px 20px 0px 20px;">
+                                    <h6>Additional Examiners List</h6>
+                                    <table class="table table-hover mb-4" id="additionalslist" name="additionalslist"></table>
+                                <!-- <table  class="table    " role="grid" aria-describedby="style-3_info">
+                                    <thead>
+                                        <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;" >
+                                            <th  style="color: black;">Sl.no</th>
+                                            <th style="color: black;">Beneficiary ID</th>
+                                            <th style="color: black;">Additional Examiners</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="additionalslist">                                                       
+                                    </tbody>
+                                </table>  -->
+                                </div>                                       
+                                <h6>History</h6>
+                                <div class="table-responsive">
+                                    <table id="table" class="table" style="width:100%">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center">Sl.No.</th>
+                                                <th>Verified Person</th>
+                                                <th>Designation</th>
+                                                <th>Comments</th>
+                                                <th>Verified Date</th>
+                                                <th>Verified Time</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="examiners_history">
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div id="approvaldiv" class="clipboard" style="margin: 20px 20px 50px 20px;" >
+                                <label><code>Comments</code></label>
+                                <textarea class="form-control" rows="4" placeholder="" id="comments" name="comments"></textarea>
+                                <div class="col-12" style="text-align: center; margin-top: 10px">
+                                    <button class="mt-2 mb-3 btn btn-danger" type="button"
+                                    id="reveted" onclick="revert_to_assisant()">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-alert-triangle"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                        &nbsp;Reject
+                                    </button>
+                                    <button class="mt-2 mb-3 btn btn-success" type="submit" id="verifyforward"   >
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-check-circle"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                        &nbsp;Approve
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                </div>  
+                <!-- End modal -->
+                <!-- veiw modal -->
+                <div class="modal fade bd-example-modal-lg-modelview" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true"  id="modal_view_id" >
+                    
+                    <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header bg-primary">
+                                <div class="col row" style="text-align: center;">
+                                   
+                                    <div class="col" style="padding: 1% 0px 1% 0px;" id="title_view_id">
+                                        <!-- <span style="margin: auto; font-size: 18px;">Examiners Approval</span> -->
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-body" style="padding: 5%;">
+                                <div style="padding: 0px 20px 0px 20px;">
+                                    <div class="col-12 history"><code style="font-size: 14px; font-weight: 700;"></code>Examiner Allocation View</code></div>
+                                    <table class="table table-hover mb-4" id="examiner_empty_view">                                                                                                   
+                                    </table>
+                                    
+                                </div>
+                                <div style="padding: 0px 20px 0px 20px;">
+                                    <table class="table table-hover mb-4" id="chief_examiner_id">                                                                                                   
+                                    </table>
+                                    <h6>Additional Examiners List</h6>
+                                    <table class="table table-hover mb-4" id="additionalslist_view"></table>
+                                    <!-- <table  class="table    " role="grid" aria-describedby="style-3_info">
+                                        <thead>
+                                            <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;" >
+                                                <th  style="color: black;">Sl.no</th>
+                                                <th style="color: black;">Beneficiary ID</th>
+                                                <th style="color: black;">Additional Examiners</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="additionalslist_view">                                                       
+                                        </tbody>
+                                    </table>  -->
+                                </div>                                       
+                                <h6>History</h6>
+                                <div class="table-responsive">
+                                    <table id="table" class="table" style="width:100%">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center">Sl.No.</th>
+                                                <th>Verified Person</th>
+                                                <th>Designation</th>
+                                                <th>Comments</th>
+                                                <th>Verified Date</th>
+                                                <th>Verified Time</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="examiners_history_view">
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-primary" id = "modal-closeee" data-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                
+                </div>
+            </form>
+            </div>
+        </div>
+    </div>
+{% endblock content %}
+
+{% block head %}   
+
+    <script src="{%static 'plugins/highlight/highlight.pack.js'%}"></script>
+    <script src="{%static 'assets/js/custom.js'%}"></script>
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+    <!-- <script>
+		function check1() {
+ 			var x = document.getElementById("dbl1");
+            var y = document.getElementById("dbl2");
+            x.style.display = "none";
+ 			y.style.display = "block";
+		}
+        function check2() {
+ 			var m = document.getElementById("dbl1");
+            var n = document.getElementById("dbl2");
+            m.style.display = "block";
+ 			n.style.display = "none";
+		}
+	</script> -->
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script>
+        $('#modal-closeee').click(function () {
+            $('#examiners_history_view').empty();
+            $('#modal_view_id').modal('toggle');
+        })
+    </script>
+    <script src="{%static 'plugins/table/datatable/datatables.js'%}"></script>
+    <script>  
+        c3 = $('#style-3').DataTable({
+                    headerCallback:function(e, a, t, n, s) {
+                    },
+                    columnDefs:[ {
+
+                    }],
+                    "oLanguage": {
+                        "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org00/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org00/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                        "sInfo": "Showing page _PAGE_ of _PAGES_",
+                        "sSearch": '<svg xmlns="http://www.w3.org00/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                        "sSearchPlaceholder": "Search...",
+                       "sLengthMenu": "Results :  _MENU_",
+                    },
+                    // "order": [[ 2, "desc" ]],
+                    // "bPaginate": false,
+                    // "bFilter": false,
+                    // "bInfo": false,
+                    "lengthMenu": [10, 20, 50, 100],
+                    "pageLength": 10,
+                    // "bDestroy": true 
+                });
+
+                multiCheck(c3); 
+
+        $('#default-ordering').DataTable( {
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            "order": [[ 0, "asc" ]],
+            "stripeClasses": [],
+            "lengthMenu": [10, 20, 50, 100],
+            "pageLength": 10,
+            drawCallback: function () { $('.dataTables_paginate > .pagination').addClass(' pagination-style-13 pagination-bordered mb-5'); }
+	    } );
+        $('#zero-config').DataTable({
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            "stripeClasses": [],
+            "lengthMenu": [7, 10, 20, 50],
+            "pageLength": 7
+        });
+    </script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{%static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{%static 'plugins/flatpickr/flatpickr.js'%}"></script>
+    <script src="{%static 'plugins/noUiSlider/nouislider.min.js'%}"></script>
+    <script src="{%static 'plugins/flatpickr/custom-flatpickr.js'%}"></script>
+    <script src="{%static 'plugins/noUiSlider/custom-nouiSlider.js'%}"></script>
+    <script src="{%static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js'%}"></script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    
+    <script>
+        function check() {
+            event.preventDefault();
+            var x = document.getElementById("dbl");
+            var y = document.getElementById("fetchexaminerdatas");
+            x.style.display = "block";
+            y.style.display = "none";
+    
+        }
+    </script>
+    <script>
+        function checkedit() {
+            event.preventDefault();
+            var x = document.getElementById("dbl");
+            var y = document.getElementById("fetchexaminerdatas");
+            x.style.display = "none";
+            y.style.display = "block";
+    
+        }
+    </script>
+        <!---fetch script-->
+<script>
+
+    $(".fetchexaminer").click(function () {
+     // var camppk = $(this).val(); 
+      var url =$(this).attr("data-camp-url") ; 
+      $.ajax({                       
+        url: url,                    
+        success: function (data) {  
+        $("#fetchexaminerdatas").html(data); 
+        }
+      });
+    });
+  </script>
+<!--end fetch script-->
+     
+    <!-- BEGIN THEME GLOBAL STYLE -->
+    <script src="{%static 'assets/js/scrollspyNav.js' %}"></script>
+    <script src="{%static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+    <script src="{%static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+    <!-- END THEME GLOBAL STYLE --> 
+   
+    {% if messages %}
+       {% for message in messages %} 
+        {% if message.tags == 'error' %}
+        <script>
+            console.log("{{message.tags}}")
+            const toast = swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                padding: '2em'
+            });
+            toast({
+                type: 'error',
+                title: '{{message}}',
+                padding: '2em',
+            })
+        </script>
+        {% else %}
+        <script>
+            console.log("{{message.tags}}")
+            const toast = swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                padding: '2em'
+            });
+            toast({
+                type: 'success',
+                title: '{{message}}',
+                padding: '2em',
+            })
+        </script>
+        {% endif %}
+
+
+        {% endfor %}
+    {% endif %}
+    
+
+    
+    <script>
+        var f3 = flatpickr(document.getElementById('rangeCalendarFlatpickr'), {
+            mode: "range"
+        });
+    </script>
+<script>
+    //triggered when modal is shown 
+    $('#modal_id').on('shown.bs.modal', function(event) 
+   {var url = $(event.relatedTarget).data("url");
+    var res=jQuery.ajax
+   ({
+       type:"GET",
+       url:url,
+       dataType:"json",
+       success:renderlist
+   });
+   function renderlist(res)
+   {
+       $("#examiner_empty").empty(); 
+       $("#additionallist").empty(); 
+       $("#title_id").empty(); 
+    //    if(res.data.status==1){  
+    //         $("#title_id").append('<span style="margin: auto; font-size: 18px;">'+res.data.subCampName+'('+res.data.campName+')'+'</span><br><span style="margin: auto; font-size: 18px;">'+'Main Camp'+'('+res.data.campdistrict+')'+'</span><br><span style="margin: auto; font-size: 18px;">'+'ACTIVE'+'</span')
+    //    }
+    //    else if(res.data.status==2){ 
+    //     $("#title_id").append('<span style="margin: auto; font-size: 18px;">'+res.data.subCampName+'('+res.data.campName+')'+'</span><br><span style="margin: auto; font-size: 18px;">'+'Main Camp'+'('+res.data.campdistrict+')'+'</span><br><span style="margin: auto; font-size: 18px;">'+'PENDING'+'</span')
+    //    }
+    //    else if(res.data.status==3){ 
+    //     $("#title_id").append('<span style="margin: auto; font-size: 18px;">'+res.data.subCampName+'('+res.data.campName+')'+'</span><br><span style="margin: auto; font-size: 18px;">'+'Main Camp'+'('+res.data.campdistrict+')'+'</span><br><span style="margin: auto; font-size: 18px;">'+'APPROVE'+'</span')
+    //    }
+    //    else{ 
+    //     $("#title_id").append('<span style="margin: auto; font-size: 18px;">'+res.data.subCampName+'('+res.data.campName+')'+'</span><br><span style="margin: auto; font-size: 18px;">'+'Main Camp'+'('+res.data.campdistrict+')'+'</span><br><span style="margin: auto; font-size: 18px;"></span')
+    //    }   
+    //    $("#title_id").append('<span style="margin: auto; font-size: 18px;">'+res.data.subCampName+'('+res.data.campName+')'+'</span><br><span style="margin: auto; font-size: 18px;">'+'Main Camp'+'('+res.data.campdistrict+')'+'</span><br><span style="margin: auto; font-size: 18px;"></span')     
+        var chiefadditional =[]
+
+        var  additionallist = res.data.additionalExaminerList
+        chiefadditional.push(res.data.campRollallocationId)
+        for(j=0;j<additionallist.length;j++)
+        {
+            
+            chiefadditional.push(res.data.additionalExaminerList[j].id)
+        }
+        var role_id = chiefadditional
+    //    var role_id=res.data.campRollallocationId       
+       if(res.data.status==1){
+         $("#approvaldiv ").prop('hidden', true);
+       }
+       else{         
+        $("#approvaldiv ").prop('hidden', false);
+       } 
+
+       $("#examiner_empty").append('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;"><td style="color: black;">Chief Examiner</td><td style="color: black;text-transform:capitalize" id="chief_examiner">'+res.data.chiefExaminer+'</td></tr> ')
+    //    $("#examiner_empty").append('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">  <td style="color: black;">Deputy Chairman</td><td style="color: black;text-transform:capitalize" id="deputy">'+res.data.deputy+'</td></tr>')
+        
+        if(res.data.deputydata=="NA"){
+            $("#examiner_empty").append('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">  <td style="color: black;">Deputy Chairman</td><td style="color: black;text-transform:capitalize" id="deputy">'+res.data.deputydata+'</td></tr>')
+        }
+        else{
+            for(m=0;m<res.data.deputydata.length;m++)
+            {
+                $("#examiner_empty").append('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">  <td style="color: black;">Deputy Chairman</td><td style="color: black;text-transform:capitalize" id="deputy">'+res.data.deputydata[m].firstName+' '+res.data.deputydata[m].lastName+'</td></tr>')
+            }
+        }
+        
+        $("#examiner_empty").append(' <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;"> <td style="color: black;">Chairman </td> <td style="color: black;text-transform:capitalize" id="chairman">'+res.data.chairman+'</td></tr>')           
+        $("#examiner_empty").append('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">  <td style="color: black;">Subcamp Name</td><td style="color: black;" id="subcamp_name">'+res.data.subCampName+'</td></tr>')
+        $("#examiner_empty").append(' <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;"> <td style="color: black;">Course Name </td> <td style="color: black;" id="course_name">'+res.data.courseName+'</td></tr>')
+        $("#examiner_empty").append('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;"><td style="color: black;">Start Date</td><td style="color: black;" id="startdate">'+res.data.startDate+'</td></tr> ')
+        $("#examiner_empty").append('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;"><td style="color: black;">End Date</td><td style="color: black;" id="enddate">'+res.data.endDate+'</td></tr> ')
+        document.getElementById("role_id").value =chiefadditional
+        for(j=0;j<additionallist.length;j++)
+         {
+          $("#additionalslist").append('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;"><td style="color: black;">Additional Examiner</td><td style="color: black;" id="chief_examiner">'+res.data.additionalExaminerList[j].firstName+' '+res.data.additionalExaminerList[j].lastName+'</td></tr> ')
+        }
+        b=res.data.historydata
+        var desig=" "        
+        $("#examiners_history").empty();
+        for(var i=0;i<b.length;i++)
+        {         
+            $("#examiners_history").append('<tr><td class="text-center">'+(i+1)+'</td><td class="text-center">'+res.data.historydata[i].updatedBy+'</td><td class="text-center">'+res.data.historydata[i].designation[0].name+'</td><td class="text-center">'+res.data.historydata[i].comments+'</td><td class="text-center">'+res.data.historydata[i].updatedOn+'</td><td class="text-center">'+res.data.historydata[i].updatedTime+'</td></tr>')
+        }         
+    }  
+    });   
+</script>
+
+<script>
+    //triggered when modal is shown 
+    $('#modal_view_id').on('shown.bs.modal', function(event) 
+   {var url = $(event.relatedTarget).data("url");
+    var res=jQuery.ajax
+   ({
+       type:"GET",
+       url:url,
+       dataType:"json",
+       success:renderlist
+   });
+   function renderlist(res)
+   {
+       $("#examiner_empty_view").empty(); 
+       $("#additionalslist_view").empty();  
+       $("#title_view_id").empty(); 
+       $("#chief_examiner_id").empty(); 
+    //    if(res.data.status==1){  
+    //         $("#title_view_id").append('<span style="margin: auto; font-size: 18px;">'+res.data.subCampName+'('+res.data.campName+')'+'</span><br><span style="margin: auto; font-size: 18px;">'+'Main Camp'+'('+res.data.campdistrict+')'+'</span><br><span style="margin: auto; font-size: 18px;">'+'ACTIVE'+'</span')
+    //    }
+    //    else if(res.data.status==2){ 
+    //     $("#title_view_id").append('<span style="margin: auto; font-size: 18px;">'+res.data.subCampName+'('+res.data.campName+')'+'</span><br><span style="margin: auto; font-size: 18px;">'+'Main Camp'+'('+res.data.campdistrict+')'+'</span><br><span style="margin: auto; font-size: 18px;">'+'PENDING'+'</span')
+    //    }
+    //    else if(res.data.status==3){ 
+    //     $("#title_view_id").append('<span style="margin: auto; font-size: 18px;">'+res.data.subCampName+'('+res.data.campName+')'+'</span><br><span style="margin: auto; font-size: 18px;">'+'Main Camp'+'('+res.data.campdistrict+')'+'</span><br><span style="margin: auto; font-size: 18px;">'+'APPROVE'+'</span')
+    //    }
+    //    else{ 
+    //     $("#title_view_id").append('<span style="margin: auto; font-size: 18px;">'+res.data.subCampName+'('+res.data.campName+')'+'</span><br><span style="margin: auto; font-size: 18px;">'+'Main Camp'+'('+res.data.campdistrict+')'+'</span><br><span style="margin: auto; font-size: 18px;"></span')
+    //    }
+
+       var  additionallist = res.data.additionalExaminerList
+
+       var role_id=res.data.campRollallocationId       
+       if(res.data.status==1){
+         $("#approvaldiv ").prop('hidden', true);
+       }
+       else{         
+        $("#approvaldiv ").prop('hidden', false);
+       } 
+       $("#examiner_empty_view").append('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;"><td style="color: black;">Chief Examiner</td><td style="color: black;text-transform:capitalize" id="chief_examiner">'+res.data.chiefExaminer+'</td></tr> ')
+    //    $("#examiner_empty_view").append('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">  <td style="color: black;">Deputy Chairman</td><td style="color: black;text-transform:capitalize" id="deputy">'+res.data.deputy+'</td></tr>')
+        
+        if(res.data.deputydata=="NA"){
+            $("#examiner_empty_view").append('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">  <td style="color: black;">Deputy Chairman</td><td style="color: black;text-transform:capitalize" id="deputy">'+res.data.deputydata+'</td></tr>')
+        }
+        else{
+            for(m=0;m<res.data.deputydata.length;m++)
+            {
+                $("#examiner_empty_view").append('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">  <td style="color: black;">Deputy Chairman</td><td style="color: black;text-transform:capitalize" id="deputy">'+res.data.deputydata[m].firstName+' '+res.data.deputydata[m].lastName+'</td></tr>')
+            }
+        }
+        
+        $("#examiner_empty_view").append(' <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;"> <td style="color: black;">Chairman </td> <td style="color: black;text-transform:capitalize" id="chairman">'+res.data.chairman+'</td></tr>')           
+        $("#examiner_empty_view").append('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">  <td style="color: black;">Camp Name</td><td style="color: black;" id="subcamp_name">'+res.data.campName+'</td></tr>')
+        $("#examiner_empty_view").append('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">  <td style="color: black;">Subcamp Name</td><td style="color: black;" id="subcamp_name">'+res.data.subCampName+'</td></tr>')
+        $("#examiner_empty_view").append(' <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;"> <td style="color: black;">Course Name </td> <td style="color: black;" id="course_name">'+res.data.courseName+'</td></tr>')
+        
+        $("#examiner_empty_view").append('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;"><td style="color: black;">Start Date</td><td style="color: black;" id="startdate">'+res.data.startDate+'</td></tr> ')
+        $("#examiner_empty_view").append('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;"><td style="color: black;">End Date</td><td style="color: black;" id="enddate">'+res.data.endDate+'</td></tr> ')
+        document.getElementById("role_id").value =res.data.campRollallocationId
+        for(j=0;j<additionallist.length;j++)
+         {
+            // $("#chief_examiner_id").append('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;"><td style="color: black;">Chief Examiner</td><td style="color: black;" id="chief_examiner">'+res.data.chiefExaminer+'</td></tr> ')
+
+            $("#additionalslist_view").append('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;"><td style="color: black;">Additional Examiner</td><td style="color: black;" id="chief_examiner">'+res.data.additionalExaminerList[j].firstName+' '+res.data.additionalExaminerList[j].lastName+'</td></tr> ')
+            
+        //   $("#additionalslist_view").append('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;"> <td style="color: black;" >' + (j+1) + '</td><td >'+ res.data.additionalExaminerList[j] +'</td><td >' + res.data.additionalExaminerList[j] +'</td> </tr>')
+        }
+        b=res.data.historydata
+        var desig=" "        
+        $("#examiners_history_view").empty();
+        for(var i=0;i<b.length;i++)
+        {         
+            $("#examiners_history_view").append('<tr><td class="text-center">'+(i+1)+'</td><td class="text-center">'+res.data.historydata[i].updatedBy+'</td><td class="text-center">'+res.data.historydata[i].designation[0].name+'</td><td class="text-center">'+res.data.historydata[i].comments+'</td><td class="text-center">'+res.data.historydata[i].updatedOn+'</td><td class="text-center">'+res.data.historydata[i].updatedTime+'</td></tr>')
+        }         
+    }  
+    });   
+</script>
+
+
+<script> 
+    function revert_to_assisant(){
+       document.getElementById("approvaloption").value ="true";
+       document.getElementById("approvalform").submit();
+       }
+ </script>
+
+
+
+<script>
+
+    $(document).on('click', "a.deleteexaminer", function(e){
+    
+    var exminerid=$(this).data("value");
+    url_delete = "{% url 'examiner-allocation-update' 123 %}"
+    ul = url_delete.replace('123', exminerid);
+    var token = '{{csrf_token}}'
+            swal({
+                title: 'Do you want to delete?',
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, delete it!',
+                input: 'text',
+                padding: '2em',
+                inputValidator: (value) => {
+                    return !value && 'Type the reason for deleting!'
+                }
+
+
+        }).then((result) => {
+        if (result.value) {
+            blockUI();
+        fetch(ul + "?format=json", {
+            method: 'DELETE',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json', "X-CSRFToken": token
+            },
+            body: JSON.stringify({
+                
+                "comments":result.value
+
+            })
+        }).then(function (res) { return res.json(); })
+            .then(function (data) {
+                unblockUI();
+                if (data.success == true) {
+
+            swal({
+                title: 'Done!',
+                text: data.message,
+                type: 'success',
+                padding: '2em',
+
+
+            }).then(() => {
+                location.reload();
+            });
+            //   location.reload();
+            }
+            else {
+            Swal({
+                "title": "Oops!",
+                type: 'error',
+                "text": data.message,
+                padding: '2em'
+            }
+
+            )
+            }
+
+            });
+
+        }
+    })
+
+})
+</script>
+<script>
+    function approve_bttn(){
+
+        var csrftoken = '{{csrf_token}}';
+        var rows = document.getElementsByClassName('teacher-row');
+
+        var role_list = [];
+        $.each(rows, function (index, row) {
+            if (row.classList.contains("active")) {
+                role_list.push($(row).attr("role-id"));
+
+            }
+        });
+
+        if(role_list.length > 0){
+            var res = jQuery.ajax({
+            type: "POST",
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json', "X-CSRFToken": csrftoken
+            },
+            url: "{% url 'examiner-bulk-approval' %}",
+            data: JSON.stringify({
+                "role_list": role_list
+            }),
+            dataType: "json",
+            success: renderlist
+
+            });
+        function renderlist(res) { 
+            if (res.success == true) {
+                swal({
+                    title: 'Done!',
+                    text: 'Examiners Approval Successfully completed.',
+                    type: 'success',
+                    padding: '2em',
+                }).then(() => {
+                    window.location.reload();
+                });
+            }
+            else {
+                Swal({
+                    "title": "Oops!",
+                    type: 'error',
+                    "text": res.message,
+                    padding: '2em'
+                }
+
+                )
+                }
+        }
+        }
+        else{
+            Swal({
+                "title": "Sorry!",
+                type: 'error',
+                "text": "Please Select To Approve",
+                padding: '2em'
+            });
+        } 
+
+        
+        
+    }
+    
+</script>
+{% endblock head %}

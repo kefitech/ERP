@@ -1,0 +1,1889 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block additional_styles %}
+<!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM STYLES -->
+
+<!-- END PAGE LEVEL PLUGINS/CUSTOM STYLES -->
+<link rel="stylesheet" href="path/to/font-awesome/css/font-awesome.min.css" type="image/x-icon">
+<style>
+    #formValidate .wizard>.content {
+        min-height: 25em;
+    }
+
+    #example-vertical.wizard>.content {
+        min-height: 24.5em;
+    }
+
+    #dbl {
+        display: flex;
+    }
+
+    .clipboard {
+        background-color: #f1f2f3;
+        padding: 20px;
+        border-radius: 6px;
+    }
+
+    .history {
+        color: crimson;
+        font-weight: 800;
+        font-size: 14px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        text-align: center;
+    }
+</style>
+<style>
+    .pointer {
+        cursor: pointer;
+    }
+</style>
+<!--  END CUSTOM STYLE FILE  -->
+<!--  END CUSTOM STYLE FILE  -->
+<style>
+    input[type=date]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=date]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+
+    input[type=month]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=month]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+</style>
+<!-- BEGIN PAGE LEVEL STYLES -->
+<!-- BEGIN PAGE LEVEL STYLES -->
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+<!-- END PAGE LEVEL STYLES -->
+<!-- BEGIN THEME GLOBAL STYLES -->
+<link href="{% static 'plugins/animate/animate.css' %}" rel="stylesheet" type="text/css" />
+<script src="{% static 'plugins/sweetalerts/promise-polyfill.js' %}"></script>
+<link href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}" rel="stylesheet" type="text/css" />
+<link href="{% static 'plugins/sweetalerts/sweetalert.css' %}" rel="stylesheet" type="text/css" />
+<link href="{% static 'assets/css/components/custom-sweetalert.css' %}" rel="stylesheet" type="text/css" />
+<!-- END THEME GLOBAL STYLES -->
+{% endblock additional_styles %}
+
+{% block content %}
+
+
+<!--  BEGIN CONTENT AREA  -->
+
+
+<div class="row layout-top-spacing" id="cancel-row">
+    <div class="d-flex justify-content-between w-100">
+        <div id="date_time_picker" class=" layout-top-spacing">
+            <div class="seperator-header mx-3">
+                <h4 class="">Exam List</h4>
+            </div>
+        </div>
+        <div>
+            <nav class="breadcrumb-one" aria-label="breadcrumb">
+                <ol class="breadcrumb bg-white mt-3">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page"><span>Exam List</span>
+                    </li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="pl-4">
+
+            <form name="dform" id="filterform" method="POST" action="{% url 'exam-list' %}" novalidate>
+                {% csrf_token %}
+                <div class="col mb-4" style="margin: auto;">
+                    <div class="row">
+                        <div class="col">
+                        </div>
+                    </div>
+                    <div class="filterz">
+                        <div class="row form-sec">
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" name="search" id="prgm_type" required>
+                                        <option value="" disabled selected></option>
+                                        {% for typ in data.prg_typ %}
+                                        <option value="{{typ.prgtyp}}">{{typ.prgtyp}}</option>
+                                        {% endfor %}
+
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Programme Type</label>
+                                </div>
+                            </div>
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" name="search" id="prgm_group" required>
+                                        <option value="" disabled selected></option>
+                                        {% for grp in data.prg_grp %}
+                                        <option value="{{grp.prggrp}}">{{grp.prggrp}}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Programme Group</label>
+                                </div>
+                            </div>
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" name="search" id="prgm_class" required>
+                                        <option value="" disabled selected></option>
+                                        {% for cls in data.prg_cls %}
+                                        <option value="{{cls.prgcls}}">{{cls.prgcls}}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Programme Class</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row form-sec">
+                            <div class="col-4 mb-4 mt-2">
+                                <div class="select">
+                                    <select class="select-text prgm_list" id="prgm_list" name="search" required>
+                                        <option value="" disabled selected></option>
+                                        {% for prgm in data.prg %}
+                                        <option value="{{prgm.programme}}">{{prgm.programme}}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Programme</label>
+                                </div>
+                            </div>
+                            <div class="col-4 mb-4 mt-2">
+                                <div class="select">
+                                    <select class="select-text scheme_list" id="scheme_list" name="search" required>
+                                        <option value="" disabled selected></option>
+                                        {% for schm in data.schema %}
+                                        <option value="{{schm.schema}}">{{schm.schema}}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Scheme</label>
+                                </div>
+                            </div>
+                            <div class="col-4 mb-4 mt-2">
+                                <div class="select">
+                                    <select class="select-text sem_list" id="sem_list" name="search" required>
+                                        <option value="" disabled selected></option>
+                                        {% for sem in data.sem %}
+                                        <option value="{{sem.semester}}">{{sem.semester}}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Semester</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row form-sec">
+                            <div class="col-4 mb-4 mt-2">
+                                <div class="select">
+                                    <select class="select-text" name="search" id="status_list" required>
+                                        <option value="" disabled selected></option>
+                                        {% for status in data.status %}
+                                        <option value="{{status.status}}">{{status.status}}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Status</label>
+                                </div>
+                            </div>
+                            <div class="col-4 mb-4 mt-2 date-class" style="background-color: #FFFFFF;">
+                                <input class="input-text date-class" id="startDateList" type="text" onfocus="(this.type='date')" onblur="(this.value == '' ? this.type='text' : this.type='date')"  name="date_search" required="required">
+                                <label>Start Date</label>
+                                <div class="cover"></div>
+                            </div>
+                            <div class="col-4 mb-4 mt-2 date-class" style="background-color: #FFFFFF;">
+                                <input class="input-text date-class" id="endDateList" type="text" onfocus="(this.type='date')" onblur="(this.value == '' ? this.type='text' : this.type='date')" name="date_search" required="required">
+                                <label>End Date</label>
+                                <div class="cover"></div>
+                            </div>
+                        </div>
+                        <div class="col-12" style="text-align: right; padding: 0px;">
+                            <button class="btn btn-danger mt-1 mb-1" type="reset" id="clrBtn">Reset</button>
+                            <button class="btn btn-primary mt-1 mb-1 submitbutton" type="button">Submit</button>
+                        </div>
+                    </div>
+                    <!-- <div class="row" id="dbl" style="margin:auto; padding:inherit;">
+                    <div class="col-12"> -->
+                    <div class="row layout-top-spacing" id="dbl">
+                        <div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0 layout-spacing">
+                            <div class="widget-content br-6">
+
+                                <div class="table-responsive mb-4 mt-3">
+                                    <table id="zero-config" class="table">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center">Sl.No.</th>
+                                                <th>List of Exams</th>
+                                                <th>Exam Code</th>
+                                                <th class="text-center">Status</th>
+                                                <th class="text-center">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="exam_data_body">
+                                            {% for i in data.exam_list %}
+                                            <tr>
+                                                
+                                                <td data-toggle="modal" data-target=".bd-example-modal-lgs"
+                                                    class="text-center pointer" data-url="{% url 'exam-update' pk=i.id %}">{{forloop.counter }}</td>
+                                                <td data-toggle="modal" data-target=".bd-example-modal-lgs"
+                                                    data-url="{% url 'exam-update' pk=i.id %}" class="pointer">{{ i.title }}</td>
+                                                <td data-toggle="modal" data-target=".bd-example-modal-lgs"
+                                                    data-url="{% url 'exam-update' pk=i.id %}" class="pointer">{{ i.code }}</td>
+                                                <!-- <td class="text-center"><span class="shadow-none badge outline-badge-success">Approved</span></td> -->
+                                                {% if i.status == "ACTIVE" %}
+                                                <td>
+                                                    <div style="display: inline-flex;">
+                                                        <div class="t-dot bg-success mt-1"></div>&nbsp;&nbsp;{{i.status}}
+                                                    </div>
+                                                </td>
+                                                
+                                                <td class="text-center">
+                                                    <div class="dropdown custom-dropdown">
+                                                        <a class="dropdown-toggle" href="#" role="button"
+                                                            id="dropdownMenuLink5" data-toggle="dropdown"
+                                                            aria-haspopup="true" aria-expanded="false">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24"
+                                                                height="24" viewBox="0 0 24 24" fill="none"
+                                                                stroke="currentColor" stroke-width="2"
+                                                                stroke-linecap="round" stroke-linejoin="round"
+                                                                class="feather feather-more-horizontal">
+                                                                <circle cx="12" cy="12" r="1"></circle>
+                                                                <circle cx="19" cy="12" r="1"></circle>
+                                                                <circle cx="5" cy="12" r="1"></circle>
+                                                            </svg>
+                                                        </a>
+                                                        <div class="dropdown-menu widget-content"
+                                                            aria-labelledby="dropdownMenuLink5"
+                                                            style="will-change: transform;">
+                                                            {% if perms.util.view_examination %}
+
+                                                            <a class="dropdown-item" href="javascript:void(0);"
+                                                                data-toggle="modal" data-target="#modal_id"
+                                                                data-url="{% url 'exam-update' pk=i.id %}">View</a>
+                                                            <a class="dropdown-item" href="javascript:void(0);"
+                                                            data-toggle="modal" data-target="#time-table_modal_id"
+                                                            data-url="{% url 'time-table-view' pk=i.id %}">Time Table</a>
+                                                            <a class="dropdown-item" href="javascript:void(0);"
+                                                            data-toggle="modal" data-target="#fee-table_modal_id"
+                                                            data-url="{% url 'fee-table-view' pk=i.id %}">Fee List</a>
+                                                            {% endif %}
+
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                                {% endif %}
+                                                {% if i.status == "PENDING" %}
+                                                <td>
+                                                    <div style="display: inline-flex;">
+                                                        <div class="t-dot bg-warning mt-1"></div>&nbsp;{{i.status}}
+                                                    </div>
+                                                </td>
+                                               
+                                        
+                                                <td class="text-center">
+                                                    <div class="dropdown custom-dropdown">
+                                                        <a class="dropdown-toggle" href="#" role="button"
+                                                            id="dropdownMenuLink5" data-toggle="dropdown"
+                                                            aria-haspopup="true" aria-expanded="false">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24"
+                                                                height="24" viewBox="0 0 24 24" fill="none"
+                                                                stroke="currentColor" stroke-width="2"
+                                                                stroke-linecap="round" stroke-linejoin="round"
+                                                                class="feather feather-more-horizontal">
+                                                                <circle cx="12" cy="12" r="1"></circle>
+                                                                <circle cx="19" cy="12" r="1"></circle>
+                                                                <circle cx="5" cy="12" r="1"></circle>
+                                                            </svg>
+                                                        </a>
+                                                        <div class="dropdown-menu widget-content"
+                                                            aria-labelledby="dropdownMenuLink5"
+                                                            style="will-change: transform;">
+                                                        {% if perms.util.view_examination %}
+
+                                                            <a class="dropdown-item" href="javascript:void(0);"
+                                                                data-toggle="modal" data-target="#modal_id"
+                                                                data-url="{% url 'exam-update' pk=i.id %}">View</a>
+                                                            <a class="dropdown-item" href="javascript:void(0);"
+                                                                data-toggle="modal" data-target="#time-table_modal_id"
+                                                                data-url="{% url 'time-table-view' pk=i.id %}">Time Table</a>
+                                                                <a class="dropdown-item" href="javascript:void(0);"
+                                                            data-toggle="modal" data-target="#fee-table_modal_id"
+                                                            data-url="{% url 'fee-table-view' pk=i.id %}">Fee List</a>
+                                                        {% endif %}
+                                                        {% if perms.util.change_examination %}
+
+                                                            <a class="dropdown-item"
+                                                                href="{% url 'exam-edit' pk=i.id %}">Edit</a>
+                                                        {% endif %}
+                                                        {% if perms.util.approve_examination %}
+
+                                                            <a class="dropdown-item" href="javascript:void(0);"
+                                                                data-target="#modal-id"
+                                                                data-toggle="modal"
+                                                                data-url="{% url 'exam-update' pk=i.id %}">Approve</a>
+                                                        {% endif %}
+
+                                                        {% if perms.util.delete_examination %}
+                                                                
+                                                            <a class="dropdown-item  delete_button"
+                                                                href="javascript:void(0);" data-value="{{i.id}}" id="delete_button">Delete</a>
+                                                        {% endif %}
+
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                                {% endif %}
+                                                {% if i.status == "DELETE" %}
+                                                <td>
+                                                    <div style="display: inline-flex;">
+                                                        <div class="t-dot bg-danger mt-1"></div>&nbsp;{{i.status}}
+                                                    </div>
+                                                </td>
+                                                <td class="text-center">
+                                                </td>
+                                                {% endif %}
+
+
+                                            {% endfor %}
+                                            <!-- <tr>
+                                        <td data-toggle="modal" data-target=".bd-example-modal-lgs" class="text-center">2</td>
+                                        <td data-toggle="modal" data-target=".bd-example-modal-lgs">Accountant</td>
+                                        <td data-toggle="modal" data-target=".bd-example-modal-lgs">C0052</td>
+                                        <td class="text-center"><span class="shadow-none badge outline-badge-danger">Rejected</span></td>
+                                        <td class="text-center">
+                                            <span class="widget-content">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-eye table-check bs-tooltip" title="View More" data-toggle="modal" data-target=".bd-example-modal-lgs"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                            </span>
+                                            <span class="widget-content">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-activity table-edit bs-tooltip" title="Edit"><polygon points="14 2 18 6 7 17 3 17 3 13 14 2"></polygon><line x1="3" y1="22" x2="21" y2="22"></line></svg>
+                                            </span>
+                                            <span class="widget-content">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-activity table-check bs-tooltip" title="Approve" data-toggle="modal" data-target=".bd-example-modal-lg"><path d="M22 11.07V12a10 10 0 1 1-5.93-9.14"></path><polyline points="23 3 12 14 9 11"></polyline></svg>
+                                            </span>
+                                            <span class="widget-content">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x-circle table-cancel warning confirm bs-tooltip" title="Delete"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td data-toggle="modal" data-target=".bd-example-modal-lgs" class="text-center">3</td>
+                                        <td data-toggle="modal" data-target=".bd-example-modal-lgs">Junior Technical Author</td>
+                                        <td data-toggle="modal" data-target=".bd-example-modal-lgs">C0013</td>
+                                        <td class="text-center"><span class="shadow-none badge outline-badge-info">Pending</span></td>
+                                        <td class="text-center">
+                                            <span class="widget-content">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-eye table-check bs-tooltip" title="View More" data-toggle="modal" data-target=".bd-example-modal-lgs"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                            </span>
+                                            <span class="widget-content">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-activity table-edit bs-tooltip" title="Edit"><polygon points="14 2 18 6 7 17 3 17 3 13 14 2"></polygon><line x1="3" y1="22" x2="21" y2="22"></line></svg>
+                                            </span>
+                                            <span class="widget-content">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-activity table-check bs-tooltip" title="Approve" data-toggle="modal" data-target=".bd-example-modal-lg"><path d="M22 11.07V12a10 10 0 1 1-5.93-9.14"></path><polyline points="23 3 12 14 9 11"></polyline></svg>
+                                            </span>
+                                            <span class="widget-content">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x-circle table-cancel warning confirm bs-tooltip" title="Delete"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                                            </span>
+                                        </td>
+                                    </tr> -->
+
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <!-- Begin modal -->
+                                <div class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog"
+                                    aria-labelledby="myLargeModalLabel" aria-hidden="true" id="modal-id">
+                                    <form action="" method="POST" id="appform_id" name="appform_name">
+                                        {% csrf_token %}
+
+                                        <input class="input-text" id="calid" type="text" hidden name="calid"
+                                            value="{{calid}}">
+                                        <input class="input-text" id="approvaloption" type="text" hidden
+                                            name="approvaloption" value="true">
+
+
+                                        <div class="modal-dialog modal-lg" role="document">
+                                            <div class="modal-content">
+                                                <div class="modal-header bg-primary">
+                                                    <div class="col row" style="text-align: center;">
+                                                        <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                            <span style="margin: auto; font-size: 18px;"
+                                                                id="_exam_name"></span>
+                                                        </div>
+                                                     </div>  
+                                                </div>
+                                                <div class="modal-body">
+                                                    <h6>Exam Details</h6>
+                                                    <div class="table-responsive mb-1">
+                                                        <table class="table">
+                                                            <tbody>
+                                                                <tr>
+                                                                    <td class="text-primary">Programme</td>
+                                                                    <td id="_prgm"></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="text-primary">Scheme</td>
+                                                                    <td id="_scheme"></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="text-primary">Semester</td>
+                                                                    <td id="_sem"></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="text-primary">Year of Admission</td>
+                                                                    <td id="_year_of_admission"></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="text-primary">Month</td>
+                                                                    <td id="_exam_month"></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="text-primary">Year</td>
+                                                                    <td id="_exam_year"></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="text-primary">Season</td>
+                                                                    <td id="_season_id"></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="text-primary">Exam Type</td>
+                                                                    <td id="_exam_type"></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="text-primary">Question Paper Delivery</td>
+                                                                    <td id="_qp_delry"></td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                    <!-- <h6>Fee</h6>
+                                                    <div class="table-responsive mb-1">
+                                                        <table class="table" id="fee">
+                                                            
+                                                        </table>
+                                                    </div> -->
+
+                                                    <h6>Important Dates</h6>
+                                                    <div class="table-responsive mb-1">
+                                                        <table class="table" id="_purpose">
+                                                            
+                                                        </table>
+                                                    </div>
+
+                                                
+                                                    <!-- <h6>Exam Schedule</h6>
+                                                    <div class="table-responsive mb-1">
+                                                        <table class="table" id="_schedule">
+                                                            
+                                                        </table>
+                                                    </div> -->
+
+
+                                                    <div class="col-12 mt-3" id="_created_by">
+                                                        <p style="float: right;">Created By :  &nbsp;|&nbsp;
+                                                            Created On : </p>
+                                                    </div><br><hr>
+
+                                                    <h6>History</h6>
+                                                    <div class="table-responsive mb-4">
+                                                        <table id="zero-configs" class="table">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th class="text-center">Sl.No.</th>
+                                                                    <th>Updated By</th>
+                                                                    <th>Designation</th>
+                                                                    <th>Updated On</th>
+                                                                    <th>Comments</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody id="_hist_data">
+                                                                <tr>
+                                                                    <td class="text-center">1</td>
+                                                                    <td></td>
+                                                                    <td></td>
+                                                                    <td></td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                    <div class="clipboard">
+                                                        <label><code>Comments</code></label>
+                                                        <textarea class="form-control" id="comment" rows="4"
+                                                            placeholder=""></textarea>
+                                                        <div class="col-12"
+                                                            style="text-align: center; margin-top: 10px">
+                                                            <button type="button"
+                                                                class="mt-2 mb-3 btn btn-danger revert_button"
+                                                                id="revert_button">
+                                                                <svg xmlns="http://www.w3.org/2000/svg" width="24"
+                                                                    height="24" viewBox="0 0 24 24" fill="none"
+                                                                    stroke="currentColor" stroke-width="2"
+                                                                    stroke-linecap="round" stroke-linejoin="round"
+                                                                    class="feather feather-alert-triangle">
+                                                                    <path
+                                                                        d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                                                                    <line x1="12" y1="9" x2="12" y2="13" />
+                                                                    <line x1="12" y1="17" x2="12.01" y2="17" />
+                                                                </svg>
+                                                                &nbsp;Revert
+                                                            </button>
+                                                            <button type="button"
+                                                                class="mt-2 mb-3 btn btn-success approve_button"
+                                                                id="approve_button">
+                                                                <svg xmlns="http://www.w3.org/2000/svg" width="24"
+                                                                    height="24" viewBox="0 0 24 24" fill="none"
+                                                                    stroke="currentColor" stroke-width="2"
+                                                                    stroke-linecap="round" stroke-linejoin="round"
+                                                                    class="feather feather-check-circle">
+                                                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                                                                    <polyline points="22 4 12 14.01 9 11.01" />
+                                                                </svg>
+                                                                &nbsp;Verify and Forward
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-primary"
+                                                        data-dismiss="modal">Close</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </form>
+
+                                </div>
+                                <!-- End modal -->
+                                <!-- Begin modal -->
+                                <div class="modal fade bd-example-modal-lgs" tabindex="-1" role="dialog"
+                                    aria-labelledby="myLargeModalLabel" aria-hidden="true" id="modal_id">
+                                    <div class="modal-dialog modal-lg" role="document">
+                                        <div class="modal-content">
+                                            <div class="modal-header bg-primary">
+                                                <div class="col row" style="text-align: center;">
+                                                    <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                        <span style="margin: auto; font-size: 18px;"
+                                                            id="exam_name"></span>
+                                                    </div>
+                                                 </div>  
+                                            </div>
+                                            <div class="modal-body">
+                                                    <h6>Exam Details</h6>
+                                                    <div class="table-responsive mb-1">
+                                                        <table class="table">
+                                                            <tbody>
+                                                                <tr>
+                                                                    <td class="text-primary">Programme</td>
+                                                                    <td id="prgm"></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="text-primary">Scheme</td>
+                                                                    <td id="scheme"></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="text-primary">Semester</td>
+                                                                    <td id="sem"></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="text-primary">Year of Admission</td>
+                                                                    <td id="year_of_admission"></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="text-primary">Month</td>
+                                                                    <td id="exam_month"></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="text-primary">Year</td>
+                                                                    <td id="exam_year"></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="text-primary">Season</td>
+                                                                    <td id="season_id"></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="text-primary">Exam Type</td>
+                                                                    <td id="exam_type"></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="text-primary">Question Paper Delivery</td>
+                                                                    <td id="qp_delry"></td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                    <!-- <h6>Fee</h6>
+                                                    <div class="table-responsive mb-1">
+                                                        <table class="table" id="feedata1">
+                                                            
+                                                        </table>
+                                                    </div> -->
+                                                    
+                                                
+                                                <h6>Important Dates</h6>
+                                                <div class="table-responsive mb-1">
+                                                    <table class="table" id="purpose">
+                                                        
+                                                    </table>
+                                                </div>
+
+                                                <!-- <h6>Exam Schedule</h6>
+                                                <div class="table-responsive mb-1">
+                                                    <table class="table" id="schedule">
+                                                        
+                                                    </table>
+                                                </div> -->
+
+                                                <div class="col-12 mt-3" id="created_by">
+                                                    <p style="float: right;">Created By :  &nbsp;|&nbsp; Created
+                                                        On : </p>
+                                                    </div><br><hr>
+
+                                                    <h6>History</h6>
+                                                <div class="table-responsive mb-4">
+                                                    <table id="zero-configss" class="table">
+                                                        <thead>
+                                                            <tr>
+                                                                <th class="text-center">Sl.No.</th>
+                                                                <th>Updated By</th>
+                                                                <th>Designation</th>
+                                                                <th>Updated On</th>
+                                                                <th>Comments</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="hist_data">
+                                                            
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-primary"
+                                                    data-dismiss="modal">Close</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- End modal -->
+                                <!-- Begin Time table modal -->
+                                <div class="modal fade bd-example-modal-lg-time-table" tabindex="-1" role="dialog"
+                                    aria-labelledby="myLargeModalLabel" aria-hidden="true" id="time-table_modal_id">
+                                    <div class="modal-dialog modal-lg" role="document">
+                                        <div class="modal-content">
+                                            <div class="modal-header bg-primary">
+                                                <div class="col row" style="text-align: center;">
+                                                    <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                        <span style="margin: auto; font-size: 18px;"
+                                                            id="">Exam Time Table</span>
+                                                    </div>
+                                                 </div>  
+                                            </div>
+                                            <div class="modal-body">
+                                                    
+                                                    
+                                                <div class="table-responsive mb-1">
+                                                    <table class="table">
+                                                        <tbody>
+                                                            <tr>
+                                                                <td class="text-primary">Exam</td>
+                                                                <td id="exam_name_timetable"></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="text-primary">Exam Code</td>
+                                                                <td id="exam_code_timetable"></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="text-primary">Programme</td>
+                                                                <td id="exam_prgm_timetable"></td>
+                                                            </tr>
+                                                          
+                                                            <tr>
+                                                                <td class="text-primary">Semester</td>
+                                                                <td id="exam_sem_timetable"></td>
+                                                            </tr>
+                                                           
+                                                           
+                                                    </table>
+                                                </div>
+                                                <h6>Exam Schedule</h6>
+                                                <div class="table-responsive mb-1">
+                                                    <table class="table" id="schedule_timetable">
+                                                        
+                                                    </table>
+                                                </div>
+
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-primary"
+                                                    data-dismiss="modal">Close</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- End Time table modal -->
+
+                                <!-- Begin Fee table modal -->
+                                <div class="modal fade bd-example-modal-lg-fee-table" tabindex="-1" role="dialog"
+                                    aria-labelledby="myLargeModalLabel" aria-hidden="true" id="fee-table_modal_id">
+                                    <div class="modal-dialog modal-lg" role="document">
+                                        <div class="modal-content">
+                                            <div class="modal-header bg-primary">
+                                                <div class="col row" style="text-align: center;">
+                                                    <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                        <span style="margin: auto; font-size: 18px;"
+                                                            id="">Fee List</span>
+                                                    </div>
+                                                 </div>  
+                                            </div>
+                                            <div class="modal-body">
+                                                    
+                                                    
+                                                <div class="table-responsive mb-1">
+                                                    <table class="table">
+                                                        <tbody>
+                                                           
+                                                            <tr>
+                                                                <td class="text-primary">Programme</td>
+                                                                <td id="exam_prgm_feetable"></td>
+                                                            </tr>
+                                                          
+                                                            <tr>
+                                                                <td class="text-primary">Semester</td>
+                                                                <td id="exam_sem_feetable"></td>
+                                                            </tr>
+                                                           
+                                                           
+                                                    </table>
+                                                </div>
+                                                <h6>Fee</h6>
+                                                <div class="table-responsive mb-1">
+                                                    <table class="table" id="fee">
+                                                        
+                                                    </table>
+                                                </div>
+
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-primary"
+                                                    data-dismiss="modal">Close</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- End Fee table modal -->
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+
+
+</div>
+
+<!-- END MAIN CONTAINER -->
+
+
+<!--  END CONTENT AREA  -->
+
+{% endblock content %}
+
+{% block head %}
+
+
+<script src="{%static 'assets/js/custom.js'%}"></script>
+<!-- END GLOBAL MANDATORY SCRIPTS -->
+<!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
+
+<script>
+
+    // Check browser support
+    if (typeof (Storage) !== "undefined") {
+        // Store   
+        sessionStorage.setItem("Token", "{{data.token}}");
+        document.getElementById("result").innerHTML = sessionStorage.getItem("Token");
+    } else {
+        document.getElementById("result").innerHTML = "Sorry, your browser does not support Web Storage...";
+    }
+</script>
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+<script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+<script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+
+<script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+<script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+
+<script>
+    function check() {
+        var x = document.getElementById("dbl");
+        x.style.display = "flex";
+    }
+</script>
+
+<script>
+    $(function () {
+        $('[data-toggle="tooltip"]').tooltip()
+    })
+</script>
+
+<script src="{% static 'plugins/table/datatable/datatables.js' %}"></script>
+<script>
+    $('#zero-config').DataTable({
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+            "sLengthMenu": "Results :  _MENU_",
+        },
+        "stripeClasses": [],
+        "lengthMenu": [7, 10, 20, 50],
+        "pageLength": 50
+    });
+    $('#zero-configs').DataTable({
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+            "sLengthMenu": "Results :  _MENU_",
+        },
+        "stripeClasses": [],
+        "lengthMenu": [7, 10, 20, 50],
+        "pageLength": 50
+    });
+    $('#zero-configss').DataTable({
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+            "sLengthMenu": "Results :  _MENU_",
+        },
+        "stripeClasses": [],
+        "lengthMenu": [7, 10, 20, 50],
+        "pageLength": 50
+    });
+</script>
+<!-- END PAGE LEVEL SCRIPTS -->
+<!-- BEGIN THEME GLOBAL STYLE -->
+<script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+<script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+<!-- END THEME GLOBAL STYLE -->
+<script>
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                // Does this cookie string begin with the name we want?
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    const csrftoken = getCookie('csrftoken');
+    $('.widget-content .warning.confirm').on('click', function () {
+        url = $(this).data('url')
+        id = $(this).data('examid')
+
+
+        swal({
+            title: 'Are you sure?',
+            text: "Enter the reason for deletion",
+            type: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Delete',
+            input: 'text',
+            padding: '2em'
+        }).then(function (result) {
+            if (result.value) {
+                var res = jQuery.ajax
+                    ({
+                        headers: { 'X-CSRFToken': csrftoken },
+                        method: "POST",
+                        data: { examId: id, comments: result.value },
+                        url: url,
+                        dataType: "json",
+                        success: function () {
+                        },
+
+                    });
+                swal(
+                    'Deleted',
+                    'Exam deleted.',
+                    'success'
+                )
+
+            }
+        })
+    })
+</script>
+<script>
+    //triggered when modal is shown
+    $('#modal_id').on('shown.bs.modal', function (event) // view more preview
+    {
+        var url = $(event.relatedTarget).data("url");
+        // alert(url);
+        var res = jQuery.ajax
+            ({
+                type: "GET",
+                url: url,
+                dataType: "json",
+                success: renderlist
+
+            });
+        function renderlist(res) {
+            // alert(data.data.prgm_details)    
+
+            // alert(res.data);
+            $("#exam_name").html(res.data.examDetails.code + ":" + res.data.examDetails.title);
+            $("#prgm_type").html(res.data.examDetails.prgmDetails[0].programmeType);
+            $("#prgm").html(res.data.examDetails.prgmDetails[0].programme);
+            $("#scheme").html(res.data.examDetails.prgmDetails[0].scheme);
+            $("#sem").html(res.data.examDetails.prgmDetails[0].semester);
+            $("#qp_delry").html(res.data.examDetails.qpDeliveryType);
+            $("#exam_type").html(res.data.examDetails.examType);
+            $("#exam_month").html(res.data.examDetails.month);
+            $("#exam_year").html(res.data.examDetails.year);
+            $("#season_id").html(res.data.examDetails.season);
+            $("#reg_fee").html(res.data.examDetails.amount);
+            admlen = res.data.examDetails.admissionYr.length
+            $("#year_of_admission").empty()
+
+            for (i = 0; i < admlen; i++) {
+                $("#year_of_admission").append(res.data.examDetails.admissionYr[i].admissionYear, " ")
+                // $("#year_of_admission").html();
+            }
+
+            $("#purpose").empty();
+            $("#purpose").append('<thead><tr><th>Purpose</th><th>Start Date</th><th>End Date</th></tr><thead>');
+            // $("#purpose").append('<tr style="background: #dbc67e; border-top: 1px solid #dee2e6;"><td style="color:blue;" >Purpose</td><td style="color:blue">Start Date</td><td style="color:blue;">End Date</td></tr>');
+
+            res.data.examDetails.purposeStatus.forEach(function (purpose) {
+                $("#purpose").append('<tr><td>' + purpose.purposeName + '</td><td>' + purpose.startDate + '</td><td>' + purpose.endDate + '</td></tr>');
+                // $("#purpose").append('<tr ><td style="color: black;">' + purpose.purposeName + '</td><td style="color: black;">' + purpose.startDate + '</td><td style="color: black;">' + purpose.endDate + '</td></tr>');
+            });
+
+// $("#schedule").empty();
+// $("#schedule").append('<thead><tr><th style=width:170px;>Course</th><th>Start Date</th><th>End Date</th><th>Start Time</th><th>End Time</td><th>Exam Type</th></tr></thead>');
+            // $("#schedule").append('<tr style="background: #dbc67e; border-top: 1px solid #dee2e6;"> <td style="color:blue;">Course</td><td style="color:blue; width:110px;">Start Date</td><td style="color:blue; width:110px;">End Date</td><td style="color:blue; width:100px;">Start Time</td><td style="color:blue; width:100px;">End Time</td><td style="color:blue; width:100px;">Exam Type</td></tr>');
+
+
+// res.data.examDetails.schStatus.forEach(function (schedule) {
+//     start_time = schedule.startTime
+//     var timeSplit1 = start_time.split(':'),
+//         hours,
+//         minutes,
+//         meridian;
+//     hours = timeSplit1[0];
+//     minutes = timeSplit1[1];
+//     if (hours > 12) {
+//         meridian = 'PM';
+//         hours -= 12;
+//     } else if (hours < 12) {
+//         meridian = 'AM';
+//         if (hours == 0) {
+//             hours = 12;
+//         }
+//     } else {
+//         meridian = 'PM';
+//     }
+//     // alert(hours + ':' + minutes + ' ' + meridian);
+//     final_start_time = hours + ':' + minutes + ' ' + meridian
+//     end_time = schedule.endTime
+//     var timeSplit2 = end_time.split(':'),
+//         hours,
+//         minutes,
+//         meridian;
+//     hours = timeSplit2[0];
+//     minutes = timeSplit2[1];
+//     if (hours > 12) {
+//         meridian = 'PM';
+//         hours -= 12;
+//     } else if (hours < 12) {
+//         meridian = 'AM';
+//         if (hours == 0) {
+//             hours = 12;
+//         }
+//     } else {
+//         meridian = 'PM';
+//     }
+//     // alert(hours + ':' + minutes + ' ' + meridian);
+//     final_end_time = hours + ':' + minutes + ' ' + meridian
+//     $("#schedule").append('<tr><td>' + schedule.course + '</td><td>' + schedule.startDate + '</td><td>' + schedule.endDate + '</td><td>' + final_start_time + '</td><td>' + final_end_time + '</td><td>' + schedule.courseExamType + '</td></tr>');
+//     // $("#schedule").append('<tr ><td style="color: black;">' + schedule.course + '</td><td style="color: black;">' + schedule.startDate + '</td><td style="color: black;">' + schedule.endDate + '</td><td style="color: black;">' + final_start_time + '</td><td style="color: black;">' + final_end_time + '</td><td style="color: black;">' + schedule.courseExamType + '</td></tr>');
+// });
+
+            $("#hist_data").empty();
+            hist_length = res.data.hisDetails.length
+            for (var h = 0; h < hist_length; ++h) {
+                var upd_on = res.data.hisDetails[h].updatedOn
+                
+                if(upd_on == null){
+                    upd_on = 'NA'
+                }
+                $("#hist_data").append('<tr><td class="text-center">' + (h + 1) + '</td><td style="text-transform:capitalize;">' + res.data.hisDetails[h].updatedBy + '</td><td>' + res.data.hisDetails[h].designation[0].name + '</td><td>' + upd_on + '</td><td>' + res.data.hisDetails[h].comments + '</td></tr>')
+            }
+
+            $("#created_by").html('<p style="float: right; text-transform:capitalize">Created By :' + res.data.hisDetails[0].createdBy + '&nbsp; | &nbsp; Created On : ' + res.data.hisDetails[0].createdOn + '</p>')
+            //history end//
+
+
+            // $("#feedata1").empty();
+            // feelen = res.data.examDetails.prgmSem[0].feeList.length
+            // feelen = res.data.examDetails.prgmSem[0].feeListData.length
+            // console.log(res.data.examDetails.prgmSem[0].feeListData)
+            // $('#feedata1').append('<thead><tr> <th class="text-left">Regular</th> <th class="text-left">Improvement</th><th class="text-left">Supplementary</th></tr></thead>')
+            // let arr1 = res.data.examDetails.prgmSem[0].feeListData.filter(reg => reg.feeCat == res.data.feecat[0].title);
+            // let arr2 = res.data.examDetails.prgmSem[0].feeListData.filter(reg => reg.feeCat == res.data.feecat[1].title);
+            // let arr3 = res.data.examDetails.prgmSem[0].feeListData.filter(reg => reg.feeCat == res.data.feecat[2].title);
+
+            // const largest = Math.max(arr1.length, arr2.length, arr3.length);
+            // var caval, bval, aval, aval1, bval1, cval1;
+
+            // for (i = 0, j = 0, k = 0; i < largest, j < largest, k < largest; i++, j++, k++) {
+            //     if (i < arr1.length) {
+            //         aval = arr1[i].amount
+            //         aval1 = arr1[i].feeParam
+            //     }
+            //     else {
+            //         aval = ""
+            //         aval1 = ""
+
+            //     }
+            //     if (j < arr2.length) {
+            //         bval = arr2[j].amount
+            //         bval1 = arr2[k].feeParam
+            //     }
+            //     else {
+            //         bval = ""
+            //         bval1 = ""
+            //     }
+            //     if (k < arr3.length) {
+            //         cval = arr3[k].amount
+            //         cval1 = arr3[k].feeParam
+            //     }
+            //     else {
+            //         cval = ""
+            //         cval1 = ""
+            //     }
+
+            //     $('#feedata1').append('<tr>' +
+            //         '<td class="text-left">' + aval1 + '&nbsp:&nbsp' + aval + '</td>' +
+            //         '<td class="text-left" >' + bval1 + '&nbsp:&nbsp' + bval + '</td>' +
+            //         '<td class="text-left" >' + cval1 + '&nbsp:&nbsp' + cval + '</td>' +
+            //         '</tr>');
+
+            // }
+
+        }
+
+
+    });
+
+
+</script>
+
+<script>
+    //triggered when modal is shown
+    $('#time-table_modal_id').on('shown.bs.modal', function (event) // view more preview
+    {
+        var url = $(event.relatedTarget).data("url");
+        // alert(url);
+        var res = jQuery.ajax
+            ({
+                type: "GET",
+                url: url,
+                dataType: "json",
+                success: renderlist
+
+            });
+        function renderlist(res) {
+            // alert(data.data.prgm_details)    
+            console.log(res.data)
+            // alert(res.data);
+            $("#exam_name_timetable").html(res.data.examName);
+            $("#exam_code_timetable").html(res.data.examCode);
+            $("#exam_prgm_timetable").html(res.data.examDetails[0].prgm);
+            $("#exam_sem_timetable").html(res.data.examDetails[0].sem);
+            
+
+            
+
+            $("#schedule_timetable").empty();
+            $("#schedule_timetable").append('<thead><tr><th style=width:170px;>Course</th><th>Start Date</th><th>End Date</th><th>Start Time</th><th>End Time</td><th>Exam Type</th></tr></thead>');
+            
+
+
+            res.data.examDetails.forEach(function (schedule) {
+               
+                start_time = schedule.startTime
+                var timeSplit1 = start_time.split(':'),
+                    hours,
+                    minutes,
+                    meridian;
+                hours = timeSplit1[0];
+                minutes = timeSplit1[1];
+                if (hours > 12) {
+                    meridian = 'PM';
+                    hours -= 12;
+                } else if (hours < 12) {
+                    meridian = 'AM';
+                    if (hours == 0) {
+                        hours = 12;
+                    }
+                } else {
+                    meridian = 'PM';
+                }
+                // alert(hours + ':' + minutes + ' ' + meridian);
+                final_start_time = hours + ':' + minutes + ' ' + meridian
+                end_time = schedule.endTime
+                var timeSplit2 = end_time.split(':'),
+                    hours,
+                    minutes,
+                    meridian;
+                hours = timeSplit2[0];
+                minutes = timeSplit2[1];
+                if (hours > 12) {
+                    meridian = 'PM';
+                    hours -= 12;
+                } else if (hours < 12) {
+                    meridian = 'AM';
+                    if (hours == 0) {
+                        hours = 12;
+                    }
+                } else {
+                    meridian = 'PM';
+                }
+                // alert(hours + ':' + minutes + ' ' + meridian);
+                final_end_time = hours + ':' + minutes + ' ' + meridian
+                $("#schedule_timetable").append('<tr><td>' + schedule.course + '</td><td>' + schedule.startDate + '</td><td>' + schedule.endDate + '</td><td>' + final_start_time + '</td><td>' + final_end_time + '</td><td>' + schedule.courseExamType + '</td></tr>');
+
+            });
+
+            
+           
+
+        }
+
+
+    });
+
+
+</script>
+
+
+<script>
+    //triggered when modal is shown
+$('#fee-table_modal_id').on('shown.bs.modal', function (event) // view more preview
+    {
+        var url = $(event.relatedTarget).data("url");
+        // alert(url);
+        var res = jQuery.ajax
+            ({
+                type: "GET",
+                url: url,
+                dataType: "json",
+                success: renderlist
+
+            });
+        function renderlist(res) {
+            // alert(data.data.prgm_details)    
+            console.log(res.data)
+            // console.log(res.data.feecat.prgmSem[0])
+            // alert(res.data);
+            
+            $("#exam_prgm_feetable").html(res.data.feecat.prgmSem[0].programme);
+            $("#exam_sem_feetable").html(res.data.feecat.prgmSem[0].semester);
+
+            // res.data.feecat.prgmSem[0].feeListData.forEach(function (fee) {
+            //     console.log(fee)
+            //     $("#fee").append('<tr ><td style="color: black;">' + fee.feeParam + '</td><td style="color: black;">' + fee.amount + '</td></tr>');
+            // });
+            $("#fee").empty();
+            feelen = res.data.feecat.prgmSem[0].feeList.length
+            feelen = res.data.feecat.prgmSem[0].feeListData.length
+            $('#fee').append('<thead><tr><th class="text-left">Category</th> <th class="text-center">Regular</th> <th class="text-center">Improvement</th><th class="text-center">Supplementary</th></tr></thead>')
+            let arr1 = res.data.feecat.prgmSem[0].feeListData.filter(reg => reg.feeCat == res.data.feetitle[0].title);
+            let arr2 = res.data.feecat.prgmSem[0].feeListData.filter(reg => reg.feeCat == res.data.feetitle[1].title);
+            let arr3 = res.data.feecat.prgmSem[0].feeListData.filter(reg => reg.feeCat == res.data.feetitle[2].title);
+            console.log("arr1",arr1)
+            console.log("arr2",arr2)
+            console.log("arr3",arr2)
+            const largest = Math.max(arr1.length, arr2.length, arr3.length);
+            var caval, bval, aval, aval1, bval1, cval1;
+
+            for (i = 0, j = 0, k = 0; i < largest, j < largest, k < largest; i++, j++, k++) {
+                if (i < arr1.length) {
+                    aval = arr1[i].amount
+                    // aval1 = arr1[i].feeParam
+                }
+                else {
+                    aval = ""
+                    aval1 = ""
+
+                }
+                if (j < arr2.length) {
+                    if(arr2[j].amount==0){
+                        bval = 'NA'
+                    }
+                    else{
+
+                        bval = arr2[j].amount
+                    }
+                    
+                    // bval1 = arr2[k].feeParam
+                    // aval1 = arr2[j].feeParam
+                }
+                else {
+                    bval = ""
+                    // bval1 = ""
+                    aval1 = ""
+                }
+                if (k < arr3.length) {
+                    if(arr2[j].amount==0){
+                        cval = 'NA'
+                    }
+                    else{
+
+                        cval = arr3[k].amount
+                    }
+                    
+                    // cval1 = arr3[k].feeParam
+                    // aval1 = arr3[k].feeParam
+                }
+                else {
+                    cval = ""
+                    // cval1 = ""
+                    aval1 = ""
+                }
+
+                $('#fee').append('<tr >' +
+                    '<td class="text-left">' + arr1[i].feeParam + '</td>' +
+                    // '<td class="text-left">' + bval1 + '</td>' +
+                    // '<td class="text-left">' + cval1 + '</td>' +
+                    '<td class="text-center">' + aval + '</td>' +
+                    '<td class="text-center" >' + bval + '</td>' +
+                    '<td class="text-center" >' + cval + '</td>' +
+                    '</tr>');
+
+            }
+            
+ 
+          
+        }
+
+
+    });
+
+
+</script>
+
+
+<script>
+    $('#modal-id').on('shown.bs.modal', function (event) // view more preview
+    {
+        var url = $(event.relatedTarget).data("url");
+        // alert(url);
+        var res = jQuery.ajax
+            ({
+                type: "GET",
+                url: url,
+                dataType: "json",
+                success: renderlist
+
+            });
+        function renderlist(res) {
+            // alert(data.data.prgm_details)
+            // alert(res.data);
+            document.getElementById("calid").value = res.data.examDetails.id
+            $("#_exam_name").html(res.data.examDetails.code + ":" + res.data.examDetails.title);
+            $("#_prgm_type").html(res.data.examDetails.prgmDetails[0].programmeType);
+            $("#_prgm").html(res.data.examDetails.prgmDetails[0].programme);
+            $("#_scheme").html(res.data.examDetails.prgmDetails[0].scheme);
+            $("#_sem").html(res.data.examDetails.prgmDetails[0].semester);
+            $("#_qp_delry").html(res.data.examDetails.qpDeliveryType);
+            $("#_exam_type").html(res.data.examDetails.examType);
+            $("#_exam_month").html(res.data.examDetails.month);
+            $("#_exam_year").html(res.data.examDetails.year);
+            $("#_season_id").html(res.data.examDetails.season);
+            $("#_reg_fee").html(res.data.examDetails.amount);
+            $("#_year_of_admission").html(res.data.examDetails.admissionYr[0].admissionYear);
+
+            $("#_purpose").empty();
+            $("#_purpose").append('<thead><tr><th>Purpose</th><th>Start Date</th><th>End Date</th></tr><thead>');
+
+
+
+            $("#_hist_data").empty();
+            hist_length = res.data.hisDetails.length
+            for (var h = 0; h < hist_length; ++h) {
+                var upd_on = res.data.hisDetails[h].updatedOn
+                
+                if(upd_on == null){
+                    upd_on = 'NA'
+                }
+                $("#_hist_data").append('<tr><td class="text-center">' + (h + 1) + '</td><td style="text-transform:capitalize;">' + res.data.hisDetails[h].updatedBy + '</td><td>' + res.data.hisDetails[h].designation[0].name + '</td><td>' + upd_on + '</td><td>' + res.data.hisDetails[h].comments + '</td></tr>');
+            }
+
+            $("#_created_by").html('<p style="float: right; text-transform:capitalize">Created By :' + res.data.hisDetails[0].createdBy + '&nbsp; | &nbsp; Created On : ' + res.data.hisDetails[0].createdOn + '</p>');
+            //history end//
+
+
+
+            res.data.examDetails.purposeStatus.forEach(function (purpose) {
+
+                // $("#_purpose").append('<tr ><td style="color: black;">' + purpose.purposeName + '</td><td style="color: black;">' + purpose.startDate + '</td><td style="color: black;">' + purpose.endDate + '</td></tr>');
+                $("#_purpose").append('<tr><td>' + purpose.purposeName + '</td><td>' + purpose.startDate + '</td><td>' + purpose.endDate + '</td></tr>');
+            });
+
+// $("#_schedule").empty();
+// $("#_schedule").append('<thead><tr><th style=width:170px;>Course</th><th>Start Date</th><th>End Date</th><th>Start Time</th><th>End Time</td><th>Exam Type</th></tr></thead>');
+            // $("#_schedule").append('<tr style="background: #dbc67e; border-top: 1px solid #dee2e6;"> <td style="color:blue;">Course</td><td style="color:blue; width:110px;">Start Date</td><td style="color:blue; width:110px;">End Date</td><td style="color:blue; width:100px;">Start Time</td><td style="color:blue; width:100px;">End Time</td><td style="color:blue; width:100px;">Exam Type</td></tr>');
+
+
+// res.data.examDetails.schStatus.forEach(function (schedule) {
+
+
+//     start_time = schedule.startTime
+//     var timeSplit1 = start_time.split(':'),
+//         hours,
+//         minutes,
+//         meridian;
+//     hours = timeSplit1[0];
+//     minutes = timeSplit1[1];
+//     if (hours > 12) {
+//         meridian = 'PM';
+//         hours -= 12;
+//     } else if (hours < 12) {
+//         meridian = 'AM';
+//         if (hours == 0) {
+//             hours = 12;
+//         }
+//     } else {
+//         meridian = 'PM';
+//     }
+//     // alert(hours + ':' + minutes + ' ' + meridian);
+//     final_start_time = hours + ':' + minutes + ' ' + meridian
+//     end_time = schedule.endTime
+//     var timeSplit2 = end_time.split(':'),
+//         hours,
+//         minutes,
+//         meridian;
+//     hours = timeSplit2[0];
+//     minutes = timeSplit2[1];
+//     if (hours > 12) {
+//         meridian = 'PM';
+//         hours -= 12;
+//     } else if (hours < 12) {
+//         meridian = 'AM';
+//         if (hours == 0) {
+//             hours = 12;
+//         }
+//     } else {
+//         meridian = 'PM';
+//     }
+//     // alert(hours + ':' + minutes + ' ' + meridian);
+//     final_end_time = hours + ':' + minutes + ' ' + meridian
+//     // $("#_schedule").append('<tr ><td style="color: black;">' + schedule.course + '</td><td style="color: black;">' + schedule.startDate + '</td><td style="color: black;">' + schedule.endDate + '</td><td style="color: black;">' + final_start_time + '</td><td style="color: black;">' + final_end_time + '</td><td style="color: black;">' + schedule.courseExamType + '</td></tr>');
+//     $("#_schedule").append('<tr><td>' + schedule.course + '</td><td>' + schedule.startDate + '</td><td>' + schedule.endDate + '</td><td>' + final_start_time + '</td><td>' + final_end_time + '</td><td>' + schedule.courseExamType + '</td></tr>');
+// });
+
+            // res.data.examDetails.prgmSem.feeList.forEach(function (fee) {
+            //     $("#fee").append('<tr ><td style="color: black;">' + fee.feeParam + '</td><td style="color: black;">' + fee.amount + '</td></tr>');
+            // });
+            // $("#fee").empty();
+            // feelen = res.data.examDetails.prgmSem[0].feeList.length
+            // feelen = res.data.examDetails.prgmSem[0].feeListData.length
+            // $('#fee').append('<thead><tr> <th class="text-left">Regular</th> <th class="text-left">Improvement</th><th class="text-left">Supplementary</th></tr></thead>')
+            // let arr1 = res.data.examDetails.prgmSem[0].feeListData.filter(reg => reg.feeCat == res.data.feecat[0].title);
+            // let arr2 = res.data.examDetails.prgmSem[0].feeListData.filter(reg => reg.feeCat == res.data.feecat[1].title);
+            // let arr3 = res.data.examDetails.prgmSem[0].feeListData.filter(reg => reg.feeCat == res.data.feecat[2].title);
+
+            // const largest = Math.max(arr1.length, arr2.length, arr3.length);
+            // var caval, bval, aval, aval1, bval1, cval1;
+
+            // for (i = 0, j = 0, k = 0; i < largest, j < largest, k < largest; i++, j++, k++) {
+            //     if (i < arr1.length) {
+            //         aval = arr1[i].amount
+            //         aval1 = arr1[i].feeParam
+            //     }
+            //     else {
+            //         aval = ""
+            //         aval1 = ""
+
+            //     }
+            //     if (j < arr2.length) {
+            //         bval = arr2[j].amount
+            //         bval1 = arr2[k].feeParam
+            //     }
+            //     else {
+            //         bval = ""
+            //         bval1 = ""
+            //     }
+            //     if (k < arr3.length) {
+            //         cval = arr3[k].amount
+            //         cval1 = arr3[k].feeParam
+            //     }
+            //     else {
+            //         cval = ""
+            //         cval1 = ""
+            //     }
+
+            //     $('#fee').append('<tr >' +
+            //         '<td class="text-left">' + aval1 + '&nbsp:&nbsp' + aval + '</td>' +
+            //         '<td class="text-left" >' + bval1 + '&nbsp:&nbsp' + bval + '</td>' +
+            //         '<td class="text-left" >' + cval1 + '&nbsp:&nbsp' + cval + '</td>' +
+            //         '</tr>');
+
+            // }
+
+        }
+
+    });
+</script>
+
+<!--For Approval-->
+<script>
+    $(document).ready(function () {
+        $(".approve_button").click(function () {
+
+            var token = '{{csrf_token}}'
+            var cal_id = $("#calid").val()
+            var comment = $("#comment").val()
+            var sate = "ACTIVE"
+
+            blockUI();
+            fetch("{% url 'exam-approve' %}", {
+                method: 'post',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json', "X-CSRFToken": token
+                },
+                body: JSON.stringify({
+                    "exam_id": cal_id,
+                    "comments": comment,
+                    "next_status": sate
+                })
+            }).then(function (res) { return res.json(); })
+                .then(function (data) {
+                    unblockUI();
+                    if (data.success == true) {
+
+                        swal({
+                            title: 'Done!',
+                            text: data.message,
+                            type: 'success',
+                            padding: '2em',
+
+
+                        }).then(() => {
+                            location.reload();
+                        });
+                        //   location.reload();
+                    }
+                    else {
+                        Swal({
+                            "title": "Oops!",
+                            type: 'error',
+                            "text": data.message,
+
+                            padding: '2em'
+                        }
+
+                        )
+                    }
+
+                });
+
+
+
+        });
+    })
+
+
+</script>
+
+
+<script>
+    $(document).ready(function () {
+        $(".revert_button").click(function () {
+
+            var token = '{{csrf_token}}'
+            var cal_id = $("#calid").val()
+            var comment = $("#comment").val()
+            var sate = "REVERT"
+
+
+
+            blockUI();
+            fetch("{% url 'exam-approve' %}", {
+                method: 'post',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json', "X-CSRFToken": token
+                },
+                body: JSON.stringify({
+                    "exam_id": cal_id,
+                    "comments": comment,
+                    "next_status": sate
+                })
+            }).then(function (res) { return res.json(); })
+                .then(function (data) {
+                    unblockUI();
+                    if (data.success == true) {
+
+                        swal({
+                            title: 'Done!',
+                            text: data.message,
+                            type: 'success',
+                            padding: '2em',
+
+
+                        }).then(() => {
+                            location.reload();
+                        });
+                        //   location.reload();
+                    }
+                    else {
+                        Swal({
+                            "title": "Oops!",
+                            type: 'error',
+                            "text": data.message,
+
+                            padding: '2em'
+                        }
+
+                        )
+                    }
+
+                });
+
+
+
+        });
+    })
+
+
+</script>
+
+
+
+<script>
+    // $(document).ready(function () {
+    //     $(".delete_button").click(function () {
+            // $('.widget-content .warnings.confirms').on('click', function () {
+    $(document).on('click', "a.delete_button", function(){
+
+            var token = '{{csrf_token}}'
+            // var cal_id = $(this).val()
+            var cal_id = $(this).attr('data-value')
+          
+            
+            swal({
+                title: 'Are you sure?',
+                text: "Enter the reason for rejection",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Delete',
+                input: 'text',
+                padding: '2em'
+            }).then(function (result) {
+
+                if (result.value) {
+
+                    var comment = result.value
+                    var sate = "DELETE"
+                    // console.log(comment)'
+                    blockUI();
+                    fetch("{% url 'exam-delete' %}", {
+                        method: 'post',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json', "X-CSRFToken": token
+                        },
+                        body: JSON.stringify({
+                            "exam_id": cal_id,
+                            "comments": comment,
+
+
+                        })
+                    }).then(function (res) { return res.json(); })
+                        .then(function (data) {
+                            unblockUI();
+                            // console.log(data)
+                            if (data.success == true) {
+
+                                swal({
+                                    title: 'Done!',
+                                    text: data.message,
+                                    type: 'success',
+                                    padding: '2em',
+
+
+                                }).then(() => {
+                                    location.reload();
+                                });
+                                //   location.reload();
+                            }
+                            else {
+                                Swal({
+                                    "title": "Oops!",
+                                    type: 'error',
+                                    "text": data.message,
+
+                                    padding: '2em'
+                                }
+
+                                )
+                            }
+
+                        });
+                }
+
+
+                // if (result.value) {
+                //     swal(
+                //         'Rejected!',
+                //         'Calendar has been rejected.',
+                //         'success'
+                //     )
+                // }
+            })
+
+        });
+    // })
+</script>
+
+<!-- <script>
+    //prgm_list
+    $("#prgm_list").change(function () {
+        var prgm_data = $("#prgm_list").val()
+        var res = jQuery.ajax
+
+            ({
+                type: "GET",
+                url: "{% url 'get-scheme-list' %}",
+                dataType: "json",
+                data: {
+                    "programme_id": prgm_data
+                },
+                success: renderlist
+
+            });
+        function renderlist(res) {
+            $("#scheme_list").empty()
+            var scheme_len = res.data.examScheme.length
+            // $("#prgm_list").
+            $("#scheme_list").append('<option value="" disabled selected></option>')
+            for (var i = 0; i < scheme_len; ++i) {
+                $("#scheme_list").append('<option  value="' + res.data.examScheme[i].examScheme + '">' + res.data.examScheme[i].examScheme + '</option>')
+            }
+        }
+    });
+
+</script> -->
+<!--For Scheme wise semester starts-->
+<!-- <script>
+    //prgm_list
+    $("#scheme_list").change(function () {
+        var scheme_data = $("#scheme_list").val()
+        var res = jQuery.ajax
+
+            ({
+                type: "GET",
+                url: "{% url 'get-sem-list' %}",
+                dataType: "json",
+                data: {
+                    "scheme_id": scheme_data
+                },
+                success: renderlist
+
+            });
+        function renderlist(res) {
+            $("#sem_list").empty()
+            var sem_len = res.data.semester.length
+            //     // $("#prgm_list").
+            $("#sem_list").append('<option value="" disabled selected></option>')
+            for (var i = 0; i < sem_len; ++i) {
+                $("#sem_list").append('<option  value="' + res.data.semester[i].examSem + '">' + res.data.semester[i].examSem + '</option>')
+            }
+        }
+    });
+
+</script> -->
+
+<!-- <script>
+    var flag = false
+    $(".select-text").change(function (event) {
+        flag = true
+    });
+    $(".date-class").change(function (event) {
+        flag = true
+    });
+    $(".submitbutton").click(function () {
+        event.preventDefault()
+        console.log(flag)
+        if (flag === true) {
+            $("#filterform").submit();
+        }
+        else {
+            swal("select filter", "please select at least one filter", "warning");
+        }
+    })
+
+</script> -->
+
+<script>
+    $("#clrBtn").click(function () {
+      
+       $('.date-class').attr('type', 'text');
+
+       $('.date-class').attr('type', 'text');
+
+      
+
+    });
+</script>
+
+<script>
+    var flag = false
+    $(".select-text").change(function (event) {
+        flag = true
+    });
+    $(".date-class").change(function (event) {
+        flag = true
+    });
+    $(".submitbutton").click(function () {
+        event.preventDefault()
+        // console.log(flag)
+        search_list =[]
+        date_search =[]
+        var token = '{{csrf_token}}'
+        
+        if (flag === true) {
+            
+            var prgm_type = $("#prgm_type").val()
+            var prgm_group = $("#prgm_group").val()
+            var prgm_class = $("#prgm_class").val()
+            var prgm_list = $("#prgm_list").val()
+            var scheme_list = $("#scheme_list").val()
+            var sem_list = $("#sem_list").val()
+            var status_list = $("#status_list").val()
+            var startDateList = $("#startDateList").val()
+            var endDateList = $("#endDateList").val()
+
+            search_list.push(prgm_type,prgm_group,prgm_class,prgm_list,scheme_list,sem_list,status_list)
+            date_search.push(startDateList,endDateList)
+
+            blockUI();
+            fetch("{% url 'exam-list' %}", {
+                method: 'post',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json', "X-CSRFToken": token
+                },
+                body: JSON.stringify({
+                    "search": search_list,
+                    "date_search":date_search
+                   
+                    
+                })
+            }).then(function (res) { return res.json(); })
+                .then(function (data) {
+                    unblockUI();
+                    // console.log(data)
+                if (data.data.examList.length != 0) {
+
+                        $("#exam_data_body").empty()
+
+                    num = 0
+                    
+                    // console.log(data.data.examList)
+                    
+                    
+                    data.data.examList.forEach(function (exm) {
+                        exm_id = exm.id
+
+                        var url = "{% url 'exam-fetch' 123 %}";
+                        var edit_url = "{% url 'exam-edit' 123 %}";
+                        var time_table_url = "{% url 'time-table-view' 123 %}"
+                        var fee_table_url = "{% url 'fee-table-view' 123 %}"
+                        
+
+                        ul = url.replace('123', exm_id);
+                        edit_ul = edit_url.replace('123', exm_id);
+                        time_table_url = time_table_url.replace('123', exm_id);
+                        fee_table_url = fee_table_url.replace('123', exm_id);
+                        if(exm.status=="ACTIVE"){
+
+                            var bg = "success"
+                            // var st = schedule.status
+                            var dt = '<td class="text-center"><div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button"id="dropdownMenuLink5" data-toggle="dropdown"aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24"height="24" viewBox="0 0 24 24" fill="none"stroke="currentColor" stroke-width="2"stroke-linecap="round" stroke-linejoin="round"class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle> </svg></a> <div class="dropdown-menu widget-content"aria-labelledby="dropdownMenuLink5"style="will-change: transform;">{% if perms.util.view_examination %}<a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target="#modal_id"data-url="'+ul+'">View</a><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target="#time-table_modal_id" data-url="'+time_table_url+'">Time Table</a><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target="#fee-table_modal_id" data-url="'+fee_table_url+'">Fee List</a>{% endif %}</div></div></td>'
+
+                            }
+                        if(exm.status=="PENDING"){
+
+                            var bg = "warning"
+
+                            var dt = '<td class="text-center"><div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button"id="dropdownMenuLink5" data-toggle="dropdown"aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24"height="24" viewBox="0 0 24 24" fill="none"stroke="currentColor" stroke-width="2"stroke-linecap="round" stroke-linejoin="round"class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5"style="will-change: transform;">{% if perms.util.view_examination %}<a class="dropdown-item" href="javascript:void(0);"data-toggle="modal" data-target="#modal_id"data-url="'+ul+'">View</a><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target="#time-table_modal_id" data-url="'+time_table_url+'">Time Table</a><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target="#fee-table_modal_id" data-url="'+fee_table_url+'">Fee List</a>{% endif %}{% if perms.util.change_examination %}<a class="dropdown-item"href="'+edit_ul+'">Edit</a> {% endif %}{% if perms.util.approve_examination %}<a class="dropdown-item" href="javascript:void(0);"data-target="#modal-id"data-toggle="modal"data-url="'+ul+'">Approve</a>{% endif %}{% if perms.util.delete_examination %}<a class="dropdown-item  delete_button"href="javascript:void(0);" data-value="'+exm_id+'" id="delete_button">Delete</a>{% endif %}</div></div></td>'
+                            
+
+                            }
+                            
+
+                       
+                        num=num+1
+                        $("#exam_data_body").append('<tr><td data-toggle="modal" data-target=".bd-example-modal-lgs" class="text-center pointer" data-url="'+ul+'">'+num+'</td><td data-toggle="modal" data-target=".bd-example-modal-lgs" data-url="'+ul+'" class="pointer">'+exm.title+'</td><td data-toggle="modal" data-target=".bd-example-modal-lgs"data-url="'+ul+'" class="pointer">'+exm.code+'</td><td><div style="display: inline-flex;"><div class="t-dot bg-'+bg+' mt-1"></div>&nbsp;&nbsp;'+exm.status+'</div></td>'+dt+'</tr>')
+                        
+                        });
+
+
+                    }
+                    else {
+                        
+                        $("#exam_data_body").html('<tr class="text-center"><td valign="top" colspan="7" class="dataTables_empty">No data available</td></tr>')
+                    }
+
+
+                    
+                })
+
+        }
+        else {
+            swal("select filter", "please select at least one filter", "warning");
+        }
+    })
+
+</script>
+{% endblock head %}

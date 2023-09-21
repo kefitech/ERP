@@ -1,0 +1,825 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block additional_styles %}
+<!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM STYLES -->
+   
+    
+<!-- END PAGE LEVEL PLUGINS/CUSTOM STYLES -->
+<link rel="stylesheet" href="path/to/font-awesome/css/font-awesome.min.css" type="image/x-icon">
+<!-- BEGIN THEME GLOBAL STYLES -->
+<link href="{% static 'plugins/flatpickr/flatpickr.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/noUiSlider/nouislider.min.css' %}" rel="stylesheet" type="text/css">
+<!-- END THEME GLOBAL STYLES -->
+<!--  BEGIN CUSTOM STYLE FILE  -->
+<link href="{% static 'assets/css/scrollspyNav.css' %}" rel="stylesheet" type="text/css" />
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css' %}">
+<link href="{% static 'plugins/flatpickr/custom-flatpickr.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css' %}" rel="stylesheet" type="text/css">
+
+
+<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.6.3/css/all.css"
+    integrity="sha384-UHRtZLI+pbxtHCWp1t77Bi1L4ZtiqrqD80Kn4Z8NTSRyMA2Fd33n5dQ8lWUE00s/" crossorigin="anonymous">
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-table@1.18.2/dist/bootstrap-table.min.css">
+
+<style>
+    .focus {
+        top: -15px !important;
+        font-size: 14px !important;
+        transform: translateY(0) !important;
+        left: 15px !important;
+        opacity: 1 !important;
+        color: #8f12a5 !important;
+    }
+
+    #formValidate .wizard>.content {
+        min-height: 25em;
+    }
+
+    #example-vertical.wizard>.content {
+        min-height: 24.5em;
+    }
+
+    #dbl {
+        display: none;
+    }
+
+    /* Hide scrollbar for Chrome, Safari and Opera */
+    .example::-webkit-scrollbar {
+        display: none;
+    }
+
+    .frame {
+        width: 1000px;
+        height: 1500px;
+        border: 1px solid #f1f2f3;
+        border-radius: 5px;
+    }
+
+    /* Hide scrollbar for IE, Edge and Firefox */
+    .example {
+        -ms-overflow-style: none;
+        /* IE and Edge */
+        scrollbar-width: none;
+        /* Firefox */
+    }
+
+    /* Hide scrollbar for Chrome, Safari and Opera */
+    #scroll::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+        background: transparent;
+    }
+
+    #scroll {
+        -ms-overflow-style: none;
+        /* IE and Edge */
+        scrollbar-width: none;
+        /* Firefox */
+    }
+</style>
+<style>
+    .pagination {
+        display: inline-block;
+    }
+
+    .pagination a {
+        color: black;
+        float: left;
+        padding: 8px 16px;
+        text-decoration: none;
+    }
+
+    .pagination a.active {
+        background-color: #4CAF50;
+        color: white;
+        border-radius: 5px;
+    }
+
+    .pagination a:hover:not(.active) {
+        background-color: #ddd;
+        border-radius: 5px;
+    }
+</style>
+<!--  END CUSTOM STYLE FILE  -->
+
+<!-- BEGIN ADMIT CARD -->
+<style>
+    .main {
+        padding: 40px 0px;
+    }
+
+    table {
+        margin: auto;
+        width: 790px;
+        border-collapse: collapse;
+    }
+
+    .border {
+        border: 1px solid black;
+        text-align: center;
+    }
+
+    .border-l {
+        border-left: 1px solid black;
+        padding: 10px;
+        text-align: center;
+    }
+
+    .pth {
+        padding: 8px;
+    }
+
+    .inst {
+        border: none;
+        font-size: 15px;
+        text-align: left;
+        margin-top: 20px;
+    }
+
+    .inst-t {
+        padding: 7px 0px;
+    }
+
+    .inst-th {
+        padding: 5px 0px;
+    }
+</style>
+<!-- END ADMIT CARD -->
+
+<!--  END CUSTOM STYLE FILE  -->
+<style>
+    input[type=date]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=date]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+
+    input[type=month]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=month]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+</style>
+<!-- BEGIN PAGE LEVEL STYLES -->
+{% endblock additional_styles %}
+
+{% block content %}
+
+<!--  BEGIN MAIN CONTAINER  -->
+
+
+
+<!--  BEGIN CONTENT AREA  -->
+
+<div class="row layout-top-spacing" id="cancel-row">
+    <div class="d-flex justify-content-between w-100">
+        <div id="date_time_picker" class=" layout-top-spacing">
+            <div class="seperator-header mx-3">
+                <h4 class="">Publish Hall ticket</h4>
+            </div>
+        </div>
+        <div>
+            <nav class="breadcrumb-one" aria-label="breadcrumb">
+                <ol class="breadcrumb bg-white mt-3">
+                    <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page"><span>Hall Ticket View</span>
+                    </li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="pl-4">
+            <!-- <form name="dform" method="POST" action="{% url 'hallticket-publish' %}" novalidate>
+                    {% csrf_token %} -->
+            <div class="col mb-4" style="margin: auto;">
+                <div class="row">
+                    <div class="col">
+
+                    </div>
+                </div>
+                <br>
+                <div class="filterz">
+                    <div class="row form-sec">
+                        <div class="col-4 mb-4 mt-1">
+                            <div class="select">
+                                <select class="select-text district_list" id="district_list" required>
+                                    <option value="" disabled selected></option>
+                                    {% for dict in data.district %}
+                                    <option value="{{dict.id}}">{{dict.title}}</option>
+                                    {% endfor %}
+                                </select>
+                                <span class="select-highlight"></span>
+                                <span class="select-bar"></span>
+                                <label class="select-label">District</label>
+                            </div>
+                        </div>
+                        <div class="col-4 mb-4 mt-1">
+                            <div class="select">
+                                <select class="select-text" id="exam_center_list" required>
+
+                                </select>
+                                <span class="select-highlight"></span>
+                                <span class="select-bar"></span>
+                                <label class="select-label">Exam Center</label>
+                            </div>
+                        </div>
+                        <div class="col-4 mb-4 mt-1">
+                            <div class="select">
+                                <select class="select-text" id="exam_code_id" required>
+
+                                </select>
+                                <span class="select-highlight"></span>
+                                <span class="select-bar"></span>
+                                <label class="select-label">Exam Code</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row form-sec" id="form_sec">
+                        <!-- <div class="col-4 mb-4 mt-2">
+                                <input class="input-text" id="prgm_id" type="tel" required="required" readonly>
+                                <label class="focus">Programme</label>
+                                <div class="cover"></div>
+                            </div>
+                            <div class="col-4 mb-4 mt-2">
+                                <input class="input-text" type="tel" id="scheme_id" required="required" readonly>
+                                <label class="focus">Scheme</label>
+                                <div class="cover"></div>
+                            </div>
+                            <div class="col-4 mb-4 mt-2">
+                                <input class="input-text" type="tel" id="sem_id" required="required" readonly>
+                                <label class="focus">Semester</label>
+                                <div class="cover"></div>
+                            </div> -->
+                    </div>
+                    <div class="col-12" style="text-align: right; padding-right: 0%;">
+                        <input class="input-text" id="colg" type="text" hidden name="colg" value="{{colg}}">
+                        <input class="input-text" id="exam_type_data" type="text" hidden name="exam_type_data"
+                            value="{{exam_type_data}}">
+
+                        <button class="btn btn-danger mt-1 mb-1" type="reset" onclick="reset_check()">Reset</button>
+                        <button class="btn btn-primary mt-1 mb-1 submit_button" type="button" id="submit_button"
+                            onclick="check()" disabled>Submit</button>
+                    </div>
+                </div>
+               
+
+                <div class="no_data" id="no_data"></div>
+                <div class="row" id="dbl" style="margin:auto; padding:inherit;">
+                    <div id="scroll" class="frame sectiom_class" style="overflow: scroll;">
+                        <!-- BEGIN ADMIT CARD -->
+                        
+                        <!-- <div style=" overflow-y: scroll; height:1450px; border: 2px outset; margin:auto; padding:inherit;"> -->
+                        <section class="main sectiom_id" id="sectiom_id">
+                            <!-- <table>
+                                        <tr>
+                                            <th style="text-align: center;"><img src="assets/img/uok_logo.png" width="75px;" height="75px;"></th>
+                                        </tr>
+                                        <tr>
+                                            <th style="text-align: center; font-size: 19px;">UNIVERSITY OF KERALA</th>
+                                        </tr>
+                                        <tr style="text-align: center; font-size: 11px;">
+                                            <td style="width: auto;">(Established&nbsp;by&nbsp;Kerala&nbsp;State&nbsp;Legislature&nbsp;by&nbsp;Notification&nbsp;No.&nbsp;3431/LEG.C1/85/Law&nbsp;dt.&nbsp;17.4.1985)</td>
+                                        </tr>
+                                        
+                                    </table>
+                                    <table style="margin-bottom: 10px;">
+                                        <tr>
+                                            <th colspan="4" style="text-align: center; font-size: 19px; padding: 20px 0px;">ADMIT CARD</th>
+                                        </tr>
+                                        <tr style="text-align: left; font-size: 15px;">
+                                            <th style="width: 20%;">Candidate Code</th>
+                                            <th style="width: 3%;">:</th>
+                                            <th style="">960421104091</th>
+                                            <td rowspan="6" style="text-align: right; vertical-align: top;"><img src="assets/img/qr.png" width="100px;" height="100px;"></td>
+                                        </tr>
+                                        <tr style="text-align: left; font-size: 15px;">
+                                            <td style="">Name of Candidate</td>
+                                            <td style="">:</td>
+                                            <td style="">xxxxxxxxxxxxxxxxx</td>
+                                        </tr>
+                                        <tr style="text-align: left; font-size: 15px;">
+                                            <td>Programme</td>
+                                            <td>:</td>
+                                            <td>Post Graduate Certificate in Instrumental Methods of Chemical Analysis</td>
+                                        </tr>
+                                        <tr style="text-align: left; font-size: 15px;">
+                                            <td>Semester</td>
+                                            <td>:</td>
+                                            <td>04</td>
+                                        </tr>
+                                        <tr style="text-align: left; font-size: 15px;">
+                                            <td style="">Exam Code</td>
+                                            <td style="">:</td>
+                                            <td style="">E02154</td>
+                                        </tr>
+                                        <tr style="text-align: left; font-size: 15px;">
+                                            <td>Center</td>
+                                            <td>:</td>
+                                            <td>Center-1, University College, TVM</td>
+                                        </tr>
+                                    </table>
+                                    <table class="border" style="text-align: center; font-size: 13px;">
+                                        <tr>
+                                            <th class="border pth">Sl.No</th>
+                                            <th class="border pth">Subject Code</th>
+                                            <th class="border pth">Subject</th>
+                                            <th class="border pth">Date & Time</th>
+                                        </tr>
+                                        <tr>
+                                            <td class="border-l">1</td>
+                                            <td class="border-l">CS 0001</td>
+                                            <td class="border-l" style="text-align: left;">Spectroscopic Methods ofAnalysis</td>
+                                            <td class="border-l">21-07-2021 09:00 AM</td>
+                                        </tr>
+                                        
+                                    </table>
+                                    <table>
+                                        <tr>
+                                            <td style="text-align: right; padding: 20px 20px 20px 20px; font-size: 15px;"><img src="assets/img/profile.png" style="border: 1px solid #000;" width="123px;" height="132px;"></td>
+                                        </tr>
+                                        <tr>
+                                            <td style="text-align: right; padding: 10px 0px 0px 0px; font-size: 15px;">Controller of Examinations</td>
+                                        </tr>
+                                    </table>
+                                    <table class="inst" style="page-break-after: always;">
+                                        <tr>
+                                            <th class="inst-t">Important Instructions to Candidate</th>
+                                        </tr>
+                                        <tr>
+                                            <td class="inst-th">&#9830; Student who wish to appear for 1st year improvement / supplementary exam should mandatorily register for 2nd year regular exam.</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="inst-th">&#9830; All incomplete / incorrect applications will be rejected summarily.</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="inst-th">&#9830; Student who wish to appear for 1st year improvement / supplementary exam should mandatorily register for 2nd year regular exam.</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="inst-th">&#9830; All incomplete / incorrect applications will be rejected summarily.</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="inst-th">&#9830; Student who wish to appear for 1st year improvement / supplementary exam should mandatorily register for 2nd year regular exam.</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="inst-th">&#9830; All incomplete / incorrect applications will be rejected summarily.</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="inst-th">&#9830; Student who wish to appear for 1st year improvement / supplementary exam should mandatorily register for 2nd year regular exam.</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="inst-th">&#9830; All incomplete / incorrect applications will be rejected summarily.</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="inst-th">&#9830; Student who wish to appear for 1st year improvement / supplementary exam should mandatorily register for 2nd year regular exam.</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="inst-th">&#9830; All incomplete / incorrect applications will be rejected summarily.</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="inst-th">&#9830; Student who wish to appear for 1st year improvement / supplementary exam should mandatorily register for 2nd year regular exam.</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="inst-th">&#9830; All incomplete / incorrect applications will be rejected summarily.</td>
+                                        </tr>
+                                    </table> -->
+                        </section>
+                        <!-- </div> -->
+                        <!-- END ADMIT CARD -->
+
+                    </div>
+                    <div class="col-12 mb-4 mt-4" style="text-align: center;">
+                        <form name="dform" method="POST" action="{% url 'hallticket-print' %}" target="_blank" novalidate>
+                            {% csrf_token %}
+                            <input class="input-text" id="stud_list" type="text" hidden name="stud_list"
+                                value="{{stud_list}}">
+                            <!-- <input class="input-text" id="stud_list" type="text" hidden name="stud_list"
+                            value="{{stud_list}}"> -->
+                            <!-- <button class="btn btn-primary mt-3 mb-2 print_button" id="print_button" type="submit" -->
+                                <!-- disabled>Print All</button> -->
+                            <button class="btn btn-primary mt-3 mb-2 publish_button" id="publish_button" type="button"
+                                disabled>Publish</button>
+                        </form>
+                    </div>
+
+                    <!-- <div class="col-12 mb-4" style="text-align: center;">
+                                <button class="btn btn-primary mt-3 mb-2" id="print_button" type="submit">Print</button>
+                            </div> -->
+
+
+                </div>
+            </div>
+            <!-- </form> -->
+        </div>
+    </div>
+</div>
+
+
+
+<!--  END CONTENT AREA  -->
+
+
+<!-- END MAIN CONTAINER -->
+
+
+<!--  END CONTENT AREA  -->
+
+{% endblock content %}
+
+{% block head %}
+
+
+<script src="{%static 'assets/js/custom.js'%}"></script>
+<!-- END GLOBAL MANDATORY SCRIPTS -->
+<!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
+
+  
+     
+<script>
+
+    // Check browser support
+    if (typeof (Storage) !== "undefined") {
+        // Store   
+        sessionStorage.setItem("Token", "{{data.token}}");
+        document.getElementById("result").innerHTML = sessionStorage.getItem("Token");
+    } else {
+        document.getElementById("result").innerHTML = "Sorry, your browser does not support Web Storage...";
+    }
+</script>
+
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+<script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+<script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+
+<script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+<script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+<script>
+    function check() {
+        var x = document.getElementById("dbl");
+        x.style.display = "flex";
+    }
+</script>
+
+
+<!-- BEGIN THEME GLOBAL STYLE -->
+<script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+<script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+<!-- END THEME GLOBAL STYLE -->
+<!-- FOR QR CODE START -->
+<script type="text/javascript" src="{% static 'assets/js/jquery.qrcode.min.js' %}"></script>
+<!-- FOR QR CODE END -->
+<script>
+
+    $("#submit_button").click(function () {
+        
+        var token = '{{csrf_token}}'
+        var stud = sessionStorage.getItem("stud_data")
+        var exam_code_id = $("#exam_code_id").val()
+        document.getElementById("stud_list").value = stud
+
+        var urls = "{% url 'hallticket-publish' %}"
+        
+
+        blockUI();
+        fetch("{% url 'hallticket-publish' %}", {
+            method: 'post',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json', "X-CSRFToken": token
+            },
+            body: JSON.stringify({
+                "stud": stud,
+                "exam_code_id":exam_code_id
+            })
+        }).then(function (res) { return res.json(); })
+            .then(function (data) {
+                unblockUI();
+                halt_data = data.data.htlData
+                // coursecodelist = []
+                // coursecodelist_empty =[]
+
+                if(halt_data=="false"){
+                    var a = document.getElementById("dbl").style.display = "none";
+                    // $("#no_data").html('<tr class=""><td valign="top" colspan="7" class="dataTables_empty">No data available</td></tr>')
+                    $("#no_data").html('<div class="col mt-3 text-center"><h6>No data available</h6></div>')
+                }
+                else{
+                    $("#no_data").html('<tr class=""><td valign="top" colspan="7" class="dataTables_empty"></td></tr>')
+                    var a = document.getElementById("dbl").style.display = "block";
+                    $("#course_table").empty()
+                    $("#sectiom_id").empty()
+                    var html = " "
+                    var stud = data.data.studentDetails
+                    var data_len = data.data.studentDetails.length
+                    var Code = stud[0].candidateCode
+                    
+
+                    //sectiom_id ' + stud[i].qrCode + '
+                    var sno_list = []
+                    var gen_inst_len = data.data.generalInstrns.length
+                    // console.log(stud)
+                    for (var i = 0; i < data_len; i++) {
+                        coursecodelist = []
+                        // console.log(stud[i].qrCode)
+                        var table_data = "course_table_" + i
+                        var qrcode_id =  "qrcode" + i
+
+                        $("#sectiom_id").append('<table><tr><th style="text-align: center;"><img src="{% static 'assets/img/uok_logo.png' %}" width="75px;" height="75px;"></th></tr><tr><th style="text-align: center; font-size: 19px;">UNIVERSITY OF KERALA</th></tr><tr style="text-align: center; font-size: 11px;"><td style="width: auto;">(Established&nbsp;by&nbsp;Kerala&nbsp;State&nbsp;Legislature&nbsp;by&nbsp;Notification&nbsp;No.&nbsp;3431/LEG.C1/85/Law&nbsp;dt.&nbsp;17.4.1985)</td></tr></table>')
+
+                        $("#sectiom_id").append('<table style="margin-bottom: 10px;"><tr><th colspan="4" style="text-align: center; font-size: 19px; padding: 20px 0px;">ADMIT CARD</th></tr><tr style="text-align: left; font-size: 15px;"><th style="width: 20%;">Candidate Code</th><th style="width: 3%;">:</th><th style="">' + stud[i].candidateCode + '</th><td rowspan="6" style="text-align: right; vertical-align: top;"><div id="'+ qrcode_id +'"></div></td></tr><tr style="text-align: left; font-size: 15px;"><td style="">Name of Candidate</td><td style="">:</td><td style="text-transform:uppercase !important;">' + stud[i].studentFullName + '</td> </tr><tr style="text-align: left; font-size: 15px;"><td>Programme</td> <td>:</td><td>' + stud[i].programme + '</td></tr><tr style="text-align: left; font-size: 15px;"><td>Semester</td><td>:</td><td>' + stud[i].semester + '</td> </tr><tr style="text-align: left; font-size: 15px;"><td style="">Exam Code</td><td style="">:</td><td style="">' + data.data.examCode + '</td></tr><tr style="text-align: left; font-size: 15px;"><td>Exam Centre</td><td>:</td><td>' + stud[i].examregister[0].examCenterId[0].center + '</td></tr></table>')
+                        $('#'+qrcode_id+'').qrcode({width: 74,height: 74,text: stud[i].candidateCode} );
+
+                        $("#sectiom_id").append('<table class="border course_table" id="' + table_data + '" style="text-align: center; font-size: 13px;"><tr><th class="border pth">Sl.No</th><th class="border pth">Course Code</th><th class="border pth">Course</th><th class="border pth">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Date&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th><th class="border pth">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Time&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th></tr></table>')
+
+                        var reg_course_len = stud[i].examregister[0].registeredCourses.length
+
+                        var new_table = "#" + table_data
+                        for (var j = 0; j < reg_course_len; j++) {
+                            // coursecodelist_new = coursecodelist
+                            // coursecodelist = []
+
+                            if(stud[i].examregister[0].registeredCourses[j].courseTypeId == "8" || stud[i].examregister[0].registeredCourses[j].courseTypeId == "7" || stud[i].examregister[0].registeredCourses[j].courseTypeId == "13" || stud[i].examregister[0].registeredCourses[j].courseTypeId == "19" || stud[i].examregister[0].registeredCourses[j].courseTypeId == "9" && stud[i].examregister[0].registeredCourses[j].schedule == "")
+                            {
+                                $(new_table).append('<tr  class="append_class"><td class="border-l">' + (j + 1) + '</td> <td class="border-l" style="white-space: nowrap;">' + stud[i].examregister[0].registeredCourses[j].code + '</td><td class="border-l" style="text-align: left;">' + stud[i].examregister[0].registeredCourses[j].name + '</td><td class="border-l">-</td><td class="border-l">-</td></tr>')
+                            }
+                            
+                            else{
+                                if(coursecodelist.indexOf(stud[i].examregister[0].registeredCourses[j].code) == -1)
+                                {
+                                    $(new_table).append('<tr  class="append_class"><td class="border-l">' + (j + 1) + '</td> <td class="border-l" style="white-space: nowrap;">' + stud[i].examregister[0].registeredCourses[j].code + '</td><td class="border-l" style="text-align: left;">' + stud[i].examregister[0].registeredCourses[j].name + '</td><td class="border-l">' + stud[i].examregister[0].registeredCourses[j].schedule[0].startDate + '</td><td class="border-l"> ' + stud[i].examregister[0].registeredCourses[j].schedule[0].startTimeFinal + ' - ' + stud[i].examregister[0].registeredCourses[j].schedule[0].endTimeFinal + '</td></tr>')
+                                }
+                            }
+
+                        coursecodelist.push(stud[i].examregister[0].registeredCourses[j].code)
+
+                        }
+                        if(stud[i].studentImage)
+
+                        {
+                            var pro_pic = '<img src="data:image;base64,' + stud[i].studentImage + '" style="border: 1px solid #000;" width="123px;" height="132px;">'
+                            
+                        }
+                        else{
+
+                            pro_pic = '<img src="{% static 'assets/img/default-avatar-profile.jpg' %}" style="border: 1px solid #000;" width="123px;" height="132px;" >'
+
+                        }
+
+                        $("#sectiom_id").append('<table><tr><td style="padding: 20px 20px 20px 20px; font-size: 15px;"></td><td style="text-align: center;padding: 20px 20px 20px 20px; font-size: 15px;"></td><td style="text-align: right; padding: 20px 20px 20px 20px; font-size: 15px;">'+pro_pic+'</td></tr><tr><td style="padding: 10px 0px 0px 0px; font-size: 15px;">Signature of Student</td><td style="text-align: center;padding: 10px 0px 0px 0px; font-size: 15px;">Signature of Principal</td><td style="text-align: right; padding: 10px 0px 0px 0px; font-size: 15px;"></td></tr><tr style="text-align: left; font-size: 12px; letter-spacing: normal;"><td colspan="3" style="padding-top: 20px;"><sup>*</sup> This document is digitally generated and does not require the signature or the University stamp in order to be considered valid.</td></tr></table>')
+                        $('#sectiom_id').append('<table class="inst" style="page-break-after: always;"><tr><th class="inst-t">Important Instructions to Candidate</th></tr>')
+                        for (var n = 0; n < gen_inst_len; n++) {
+
+                            $('#sectiom_id').append('<table class="inst" style="page-break-after: always;"><tr><td class="inst-th">&#9830;' + data.data.generalInstrns[n].instruction + '</td></tr>')
+
+                        }
+
+                        if (data.data.prgmwiseInstrns.length != 0) {
+
+                            var prgm_inst_len = data.data.prgmwiseInstrns.length
+                            $('#sectiom_id').append('<table class="inst" style="page-break-after: always;"><tr><th class="inst-t">Programme Instructions to Candidate</th></tr>')
+                            for (var m = 0; m < prgm_inst_len; m++) {
+
+                                $('#sectiom_id').append('<table class="inst" style="page-break-after: always;"><tr><td class="inst-th">&#9830;' + data.data.prgmwiseInstrns[m].instruction + '</td></tr>')
+
+                            }
+                        }
+
+                        $('#sectiom_id').append('<br><br><br><br>')
+                        // $('#sectiom_id').append('<table class="inst" style="page-break-after: always;"><tr><td class="inst-th">&#9830; All incomplete / incorrect applications will be rejected summarily.</td></tr><tr><td class="inst-th">&#9830; Student who wish to appear for 1st year improvement / supplementary exam should mandatorily register for 2nd year regular exam.</td></tr><tr><td class="inst-th">&#9830; All incomplete / incorrect applications will be rejected summarily.</td></tr><tr><td class="inst-th">&#9830; Student who wish to appear for 1st year improvement / supplementary exam should mandatorily register for 2nd year regular exam.</td></tr><tr><td class="inst-th">&#9830; All incomplete / incorrect applications will be rejected summarily.</td></tr><tr><td class="inst-th">&#9830; Student who wish to appear for 1st year improvement / supplementary exam should mandatorily register for 2nd year regular exam.</td></tr><tr><td class="inst-th">&#9830; All incomplete / incorrect applications will be rejected summarily.</td></tr><tr><td class="inst-th">&#9830; Student who wish to appear for 1st year improvement / supplementary exam should mandatorily register for 2nd year regular exam.</td></tr><tr><td class="inst-th">&#9830; All incomplete / incorrect applications will be rejected summarily.</td></tr><tr><td class="inst-th">&#9830; Student who wish to appear for 1st year improvement / supplementary exam should mandatorily register for 2nd year regular exam.</td></tr><tr><td class="inst-th">&#9830; All incomplete / incorrect applications will be rejected summarily.</td></tr><tr><td class="inst-th">&#9830; Student who wish to appear for 1st year improvement / supplementary exam should mandatorily register for 2nd year regular exam.</td></tr><tr><td class="inst-th">&#9830; All incomplete / incorrect applications will be rejected summarily.</td></tr></table><br><br><br><br>');
+                        // html += '<table class="inst" style="page-break-after: always;"><tr><td class="inst-th">&#9830; All incomplete / incorrect applications will be rejected summarily.</td></tr><tr><td class="inst-th">&#9830; Student who wish to appear for 1st year improvement / supplementary exam should mandatorily register for 2nd year regular exam.</td></tr><tr><td class="inst-th">&#9830; All incomplete / incorrect applications will be rejected summarily.</td></tr>'
+
+
+
+                    }
+                    //FOR HALTICKET PUBLISHING
+                    hallticket_list = []
+
+                    // for(var n=0;n<data_len;n++){
+                    var exam_id = stud[0].examregister[0].exam
+                    var exam_type_id = stud[0].examregister[0].examTypeId
+                    var exam_center_id = stud[0].examregister[0].examCenterId[0].centerId
+                    document.getElementById("exam_type_data").value = exam_type_id
+                    hallticket_list.push({ "exam_id": exam_id, "exam_type_id": exam_type_id, "exam_center_id": exam_center_id })
+
+                    // }
+                    $(".print_button").prop('disabled', false);
+                    $(".publish_button").prop('disabled', false);
+            }
+            });
+
+
+
+    });
+    //FOR PUBLISH FUNCTION
+    $("#publish_button").click(function () {
+
+
+        var token = '{{csrf_token}}'
+
+        var exam_type_id = $("#exam_type_data").val()
+        var exam_code_id = $("#exam_code_id").val()
+        var exam_center_id = $("#colg").val()
+        blockUI();
+        fetch("{% url 'hallticket-add' %}", {
+            method: 'post',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json', "X-CSRFToken": token
+            },
+            body: JSON.stringify({
+                "exam_id": exam_code_id,
+                "exam_type_id": exam_type_id,
+                "exam_center_id": exam_center_id
+
+
+            })
+        }).then(function (res) { return res.json(); })
+            .then(function (data) {
+                unblockUI();
+                if (data.success == true) {
+
+                    swal({
+                        title: 'Done!',
+                        text: data.message,
+                        type: 'success',
+                        padding: '2em',
+
+
+                    })
+                      .then(() => {
+                          location.reload();
+                          });
+                    //   location.reload();
+                }
+                else {
+                    Swal({
+                        "title": "Warning!",
+                        type: 'error',
+                        "text": data.message,
+
+                        padding: '2em'
+                    }
+
+                    )
+                }
+
+            });
+
+    });
+</script>
+
+
+<!---FOR PRGM WISE SCHEME LIST--->
+
+
+
+<script>
+    //prgm_list
+    $("#district_list").change(function () {
+        var disctrict_id = $("#district_list").val()
+        var res = jQuery.ajax
+
+            ({
+                type: "GET",
+                url: "{% url 'get-hlt-exam-center-colg' %}",
+                dataType: "json",
+                data: {
+                    "district": disctrict_id
+                },
+                success: renderlist
+
+            });
+        function renderlist(res) {
+            $("#exam_center_list").empty()
+
+            var exam_center_len = res.data.examcenter.length
+
+
+            $("#exam_center_list").append('<option value="" disabled selected></option>')
+            for (var i = 0; i < exam_center_len; ++i) {
+                var examcenter=res.data.examcenter[i].name+" ("+res.data.examcenter[i].code+")"
+                $("#exam_center_list").append('<option  value="' + res.data.examcenter[i].id + '">' + examcenter + '</option>')
+            }
+        }
+    });
+
+</script>
+
+
+
+<script>
+    //prgm_list  var sem_data = sessionStorage.getItem("sem_length")   sessionStorage.setItem("sem_length",data.data.sem)    sessionStorage.clear()      
+    $("#exam_center_list").change(function () {
+        var exam_center_list = $("#exam_center_list").val()
+        document.getElementById("colg").value = exam_center_list
+        var res = jQuery.ajax
+
+            ({
+                type: "GET",
+                url: "{% url 'get-hlt-exam' %}",
+                dataType: "json",
+                data: {
+                    "exam_center_id": exam_center_list
+                },
+                success: renderlist
+
+            });
+            function renderlist(res) {
+            $("#exam_code_id").empty()
+            var exam_code = res.data.examCode.length
+            if(exam_code==0){
+                swal({
+                        title: 'Oops!',
+                        text: "No active exams found",
+                        type: 'error',
+                        padding: '2em',
+
+
+                    }).then(() => {
+                        reset_check();
+                        });
+            }
+
+            $("#exam_code_id").append('<option value="" disabled selected></option>')
+            for (var i = 0; i < exam_code; ++i) {
+                $("#exam_code_id").append('<option  value="' + res.data.examCode[i].id + '">' + res.data.examCode[i].code + '</option>')
+            }
+        }
+    });
+
+</script>
+
+<script>
+    //prgm_list
+    $("#exam_code_id").change(function () {
+        var exam_code_id = $("#exam_code_id").val()
+        var exam_center_id = $("#colg").val()
+        var res = jQuery.ajax
+
+            ({
+                type: "GET",
+                url: "{% url 'get-hlt-exam-det' %}",
+                dataType: "json",
+                data: {
+                    "exam_id": exam_code_id,
+                    "exam_center_id": exam_center_id
+                },
+                success: renderlist
+
+            });
+        function renderlist(res) {
+            var values = res.data
+            // console.log(values)
+            sessionStorage.clear()
+            // $("#prgm_id").empty()
+            // $("#scheme_id").empty()
+            $("#form_sec").empty()
+            stud_list_temp = []
+            $("#form_sec").append('<div class="col-4 mb-4 mt-2"><input class="input-text" id="prgm_id" type="tel" value="' + values.examDetails.prgmDetails[0].programme + '" required="required" readonly><label class="focus">Programme</label><div class="cover"></div></div>')
+            $("#form_sec").append('<div class="col-4 mb-4 mt-2"><input class="input-text" type="tel" id="scheme_id" value="' + values.examDetails.prgmDetails[0].scheme + '" required="required" readonly><label class="focus">Scheme</label><div class="cover"></div></div>')
+            $("#form_sec").append('<div class="col-4 mb-4 mt-2"><input class="input-text" type="tel" id="sem_id" value="' + values.examDetails.prgmDetails[0].semester + '" required="required" readonly><label class="focus">Semester</label><div class="cover"></div></div>')
+            // document.getElementById("prgm_id").value =values.examDetails.prgmDetails[0].programme
+            // document.getElementById("scheme_id").value =values.examDetails.prgmDetails[0].scheme
+            // document.getElementById("sem_id").value =values.examDetails.prgmDetails[0].semester
+            for (j = 0; j < values.studList.length; ++j) {
+                stud_list_temp.push(values.studList[j].dat)
+            }
+            sessionStorage.setItem("stud_data", stud_list_temp)
+            $(".submit_button").prop('disabled', false);
+        }
+
+    });
+
+</script>
+
+
+<script>
+    function reset_check() {
+
+
+         var x = $("#district_list").val()
+        $('#district_list').prop('selectedIndex', 0);
+        // $('#exam_center_list').prop('selectedIndex', 0);
+        // $('#exam_code_id').prop('selectedIndex', 0);
+        // $('#district_list').empty()
+        $('#exam_code_id').empty()
+        $('#exam_center_list').empty()
+        $('#form_sec').empty()
+        $('.sectiom_id').empty()
+        $("#no_data").html('<tr class=""><td valign="top" colspan="7" class="dataTables_empty"></td></tr>')
+
+        //  alert(x)
+    }
+</script>
+{% endblock head %}

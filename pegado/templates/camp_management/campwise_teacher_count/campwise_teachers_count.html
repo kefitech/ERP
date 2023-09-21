@@ -1,0 +1,597 @@
+{% extends 'base.html'%}
+{% load static %}
+{% block additional_styles %}
+<link rel="stylesheet" href="path/to/font-awesome/css/font-awesome.min.css" type="image/x-icon">
+
+    <style>
+        #dbl {
+            display: none;
+        }
+        #db2 {
+            display: none;
+        }
+        #dblz {
+            display: none;
+        }
+        #add {
+            display: none;
+        }
+        .clipboard {
+            background-color: #f1f2f3;
+            padding: 20px;
+            border-radius: 6px;
+        }
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+    </style>
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+    <!-- END PAGE LEVEL STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <script src="{% static 'plugins/sweetalerts/promise-polyfill.js' %}"></script>
+    <link href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'plugins/sweetalerts/sweetalert.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/components/custom-sweetalert.css' %}" rel="stylesheet" type="text/css" />
+    <!-- END THEME GLOBAL STYLES -->
+    <link href="{% static 'assets/css/components/custom-modal.css' %}" rel="stylesheet" type="text/css" />
+
+ {% endblock additional_styles %}
+
+    {% block content %}
+
+    <!--  BEGIN MAIN CONTAINER  -->
+        <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">Camp Wise Teachers Count</h4>
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>Camp Wise Teachers Count</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+                        <div class="container">
+                            <div class="pl-4">
+                                <div class="col mb-4" style="margin: auto;">
+                                    <div class="filterz" id="filterz">
+                                        <div class="row form-sec">
+                                            <div class="col-4 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" id="prgtype" required>
+                                                        <option value="" disabled selected></option>
+                                                        {% for i in data.prg_type_ser %}           
+                                                        <option value="{{i.id}}">{{i.title}}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Programme Type</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-4 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" id="programmegroup" required>
+                                                        <option value="" disabled selected></option>
+                        
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Programme Group</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-4 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" id="programmeclass" required>
+                                                        <option value="" disabled selected></option>
+                                                      
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Programme Class</label>
+                                                </div>
+                                            </div>
+                                        </div>     
+                                        <div class="row form-sec">
+                                            <div class="col-4 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" id="programme" required>
+                                                        <option value="" disabled selected></option>
+                                                        
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Programme</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-4 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" id="semester" required>
+                                                        <option value="" disabled selected></option>
+                                                       
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Semester</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-4 mb-4 mt-1">
+                                                <input class="input-text"  id="month_and_year" type="month" required="required">
+                                                <label>Month & Year</label>
+                                                <div class="cover"></div>
+                                            </div>
+                                        </div>  
+                                        <div class="col-12" style="text-align: right; padding: 0px;">
+                                            <button class="mt-1 btn btn-danger mb-1" type="reset" onclick="resetbutton()">Reset</button>
+                                            <button class="mt-1 btn btn-primary mb-1" id="submitbutton" type="button">Submit</button>
+                                        </div>
+                                    </div>
+                                    <div class="row layout-top-spacing">
+                                        <div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0">
+                                            <div class="widget-content br-6">
+                                                <div class="table-responsive mb-4 mt-3" style="overflow-x: visible;">
+                                                    <table id="style-3" class="table style-3">
+                                                        <thead>
+                                                            <tr>
+                                                                <th class="text-center" rowspan="2">Sl.No.</th>
+                                                                <th class="text-center" rowspan="2">Exam Code</th>
+                                                                <th rowspan="2">Programme</th>
+                                                                <th rowspan="2">Course</th>
+                                                                <th class="text-center" colspan="4" style="border-bottom: 1px solid #FFFFFF; border-left: 1px solid #FFFFFF;">Camp</th>
+                                                            </tr>
+                                                            <tr>
+                                                                <th class="text-center" style="border-left: 1px solid #FFFFFF;">TVM</th>
+                                                                <th class="text-center" style="border-left: 1px solid #FFFFFF;">KLM</th>
+                                                                <th class="text-center" style="border-left: 1px solid #FFFFFF;">PDL</th>
+                                                                <th class="text-center" style="border-left: 1px solid #FFFFFF;">ALP</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <!--<tr>
+                                                                <td class="text-center">1</td>
+                                                                <td class="text-center">E00001</td>
+                                                                <td>Btech Computer Science(0000)</td>
+                                                                <td>Data Structure(000)</td>
+                                                                <td class="text-center">00</td>
+                                                                <td class="text-center">00</td>
+                                                                <td class="text-center">00</td>
+                                                                <td class="text-center">00</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="text-center">2</td>
+                                                                <td class="text-center">E00002</td>
+                                                                <td>Btech Computer Science(0000)</td>
+                                                                <td>Signals and Systems(000)</td>
+                                                                <td class="text-center">00</td>
+                                                                <td class="text-center">00</td>
+                                                                <td class="text-center">00</td>
+                                                                <td class="text-center">00</td>
+                                                            </tr> -->
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                               <div id="db2" class="col-12" style="text-align: center;">
+                                                    <button class="mt-1 btn btn-primary mb-1" type="button" onclick="downloadcsv()">Export to CSV</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+        </div>
+
+    <!-- END MAIN CONTAINER -->
+
+    {% endblock content %}
+
+    {% block head %}
+
+    <script>
+        $(document).ready(function () {
+            App.init();
+        });
+    </script>
+
+<script src="plugins/highlight/highlight.pack.js"></script>
+<!-- END GLOBAL MANDATORY SCRIPTS -->
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+<script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+<script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+
+<script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+<script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+
+    <script>
+        function check() {
+            var x = document.getElementById("dbl");
+            x.style.display = "flex";
+        }
+    </script>
+
+    <script>
+        $(function () {
+            $('[data-toggle="tooltip"]').tooltip()
+        })
+    </script>
+
+<script src="{% static 'plugins/table/datatable/datatables.js' %}"></script>
+<script>
+    // var e;
+    c1 = $('#style-1').DataTable({
+        headerCallback:function(e, a, t, n, s) {
+            e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        },
+        columnDefs:[ {
+            targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
+                return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+            }
+        }],
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "lengthMenu": [5, 10, 20, 50],
+        "pageLength": 5
+    });
+
+    multiCheck(c1);
+
+    c2 = $('#style-2').DataTable({
+        headerCallback:function(e, a, t, n, s) {
+            e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        },
+        columnDefs:[ {
+            targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
+                return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+            }
+        }],
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "lengthMenu": [5, 10, 20, 50],
+        "pageLength": 5 
+    });
+
+    multiCheck(c2);
+
+    c3 = $('#style-3').DataTable({
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "stripeClasses": [],
+        "lengthMenu": [10, 20, 30, 50],
+        "pageLength": 10
+    });
+
+    multiCheck(c3);
+
+</script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME GLOBAL STYLE -->
+    <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+    <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+    <!-- END THEME GLOBAL STYLE -->
+<!--     <script>
+        $('.widget-content .warning.confirm').on('click', function () {
+            swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Delete!',
+                padding: '2em'
+            }).then(function (result) {
+                if (result.value) {
+                    swal(
+                        'Deleted!',
+                        'Question Paper Deleted.',
+                        'success'
+                    )
+                }
+            })
+        })
+
+        $('.widget-content .warnings.confirms').on('click', function () {
+            swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Approve!',
+                padding: '2em'
+            }).then(function (result) {
+                if (result.value) {
+                    swal(
+                        'Approved!',
+                        'Question Paper Approved.',
+                        'success'
+                    )
+                }
+            })
+        })
+    </script> -->
+    <script>
+        $('#prgtype').on('change', function (e) {
+                $('#style-3').dataTable().fnClearTable();
+                $("#programmeclass").empty()
+                $("#programmegroup").empty()
+                $("#programme").empty()
+                var prgtype = $("#prgtype option:selected").val()
+                var token = '{{csrf_token}}'
+                var res = jQuery.ajax
+                    ({
+                        headers: { "X-CSRFToken": token },
+                        type: "POST",
+                        url: "{% url 'prg-mgmt-list' %}?format=json",
+                        dataType: "json",
+                        data: {
+                            "prg_typ_id": prgtype,
+
+                        },
+                        success: renderlist
+
+                    });
+                function renderlist(res) {
+                    $("#programmegroup").empty()
+                    $("#programmegroup").append('<option value=""></option>')
+                    $.each(res.data.prggrp, function (j, value) {
+                        $("#programmegroup").append('<option value="' + value.id + '">' + value.title + '</option>');
+                    });
+                }
+            })
+
+            $('#programmegroup').on('change', function (e) {
+                $("#programmeclass").empty()
+                $("#programme").empty()
+
+                var prggrp = $("#programmegroup option:selected").val()
+                var prgtype = $("#prgtype option:selected").val()
+
+                var token = '{{csrf_token}}'
+                var res = jQuery.ajax
+                    ({
+                        headers: { "X-CSRFToken": token },
+                        type: "POST",
+                        url: "{% url 'prg-class-list' %}?format=json",
+                        dataType: "json",
+                        data: {
+                            "prggrp": prggrp,
+                            "prgtype": prgtype
+
+                        },
+                        success: renderlist
+
+                    });
+                function renderlist(res) {
+                    $("#programmeclass").empty()
+                    $("#programmeclass").append('<option value=""></option>')
+                    $.each(res.data.prgclass, function (j, value) {
+                        $("#programmeclass").append('<option value="' + value.id + '">' + value.title + '</option>');
+                    });
+                }
+            })
+    
+            $('#programmeclass').on('change', function (e) {
+            $("#programme").empty()
+            var prggrp = $("#programmegroup option:selected").val()
+            var prgtype = $("#prgtype option:selected").val()
+            var prgclassid = $("#programmeclass option:selected").val()
+
+            var token = '{{csrf_token}}'
+            var res = jQuery.ajax
+
+                ({
+                    headers: { "X-CSRFToken": token },
+                    type: "POST",
+                    url: "{% url 'programme-list' %}?format=json",
+                    dataType: "json",
+                    data: {
+                        "prggrp": prggrp,
+                        "prg_typ_id": prgtype,
+                        "prg_class_id": prgclassid
+
+                    },
+                    success: renderlist
+
+                });
+            function renderlist(res) {
+                $("#programme").empty()
+                $("#programme").append('<option value=""></option>')
+                $.each(res.data.prg, function (j, value) {
+                    var prgtitle=value.title+" ("+value.code+")"
+                    $("#programme").append('<option value="' + value.id + '">' + prgtitle + '</option>');
+                });
+
+            }
+        }) 
+        
+       $('#programme').on('change', function (e) {
+            $("#semester").empty()
+            $("#year").val('')
+            $("#month_and_year").val('')
+
+            var prg = $("#programme option:selected").val()
+            var token='{{csrf_token}}'
+            var res=jQuery.ajax
+
+            ({  headers: { "X-CSRFToken": token },
+            type:"POST",
+            url:"{% url 'semester-list' %}?format=json",
+            dataType:"json",
+            data:{
+                "prg_id":prg,
+                
+            },
+            success:renderlist
+
+            });
+            function renderlist(res)
+            {
+
+            $("#semester").empty()
+            $("#semester").append('<option value=""></option>')
+            $.each(res.data.semesters, function (j, value) {
+                $("#semester").append('<option value="' + value.id + '">' + value.title + '</option>');
+            });
+
+            }
+        })
+
+        function resetbutton(){
+            $("#prgtype").val('')
+            $("#programmeclass").empty()
+            $("#programmegroup").empty()
+            $("#semester").empty()
+            $("#month_and_year").val('')
+            $("#programme").empty()
+            $('#style-3').dataTable().fnClearTable();
+        }
+ 
+        $(document).ready(function(){
+            $("#submitbutton").prop('disabled',true)
+        })
+
+        $("#month_and_year").change(function () {
+            $("#submitbutton").prop('disabled',false)
+
+        })
+
+        function getMonthName(monthNumber) {
+            const date = new Date();
+            date.setMonth(monthNumber - 1);
+            return date.toLocaleString('en-US', {
+                month: 'long',
+            });
+}
+
+var values=[]
+
+    $("#submitbutton").on('click', function (e) {
+        blockUI();
+        var prg = $("#programme option:selected").val()
+        var Progm_type = $("#prgtype option:selected").val()
+        var Prgm_grp = $("#programmegroup option:selected").val()
+        var prg_class = $("#programmeclass option:selected").val()
+        var semester = $("#semester option:selected").val()
+        var month_and_year = document.getElementById('month_and_year').value
+        const myArray = month_and_year.split("-")
+        Progm_type_list=[]
+        Prgm_grp_list=[]
+        prg_class_list=[]
+        sem_list=[]
+        year_list=[]
+        month_list=[]
+        prg_list=[]
+        prg_list.push(prg)
+        Progm_type_list.push(Progm_type)
+        Prgm_grp_list.push(Prgm_grp)
+        prg_class_list.push(prg_class)
+        sem_list.push(semester)
+        year_list.push(myArray[0])
+        month_list.push(getMonthName(myArray[1]))
+        var data_col_list = {"programme_type":Progm_type_list,"programme_group":Prgm_grp_list,"programme_class":prg_class_list,"programme":prg_list,"semester":sem_list,"month":month_list,"year":year_list}
+        var token='{{csrf_token}}'
+        var res = jQuery.ajax({
+            type: "POST",
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json', "X-CSRFToken": token
+            },
+            url: "{% url 'campwise-tchr-count' %}",
+            data: JSON.stringify({
+                "data_col_list":data_col_list
+            }),
+            dataType: "json",
+            success: renderlist
+
+        });
+        function renderlist(res) { 
+        
+                unblockUI();
+                values=res.data.campWiseCount
+                if(values[0])
+                {
+                    document.getElementById('db2').style.display="block"
+
+                }
+                else{
+                    document.getElementById('db2').style.display="none"
+
+                }
+                var  table =$('#style-3').DataTable();
+                        $('#style-3').dataTable().fnClearTable();
+                        var slno=1
+                        res.data.campWiseCount.forEach(function(i){
+                            tr =$('<tr><td class="text-center">' + slno++ + '</td><td class="text-center">' + i.examCode + '</td><td class="text-center">' + i.prgmName + '('+ i.prgmCode +')</td><td class="text-center" >' + i.courseName + '('+ i.courseCode +')</td><td class="text-center" >' + i.tvpm + '</td><td class="text-center" >' + i.klm + '</td><td class="text-center" >' + i.pdlm + '</td><td class="text-center" >' + i.alp + '</td></tr>');
+                            table.row.add(tr[0]).draw();
+                        }) 
+                   }
+     })  
+    function downloadcsv(){
+        var csvFileData = [];  
+            values.forEach(function(i){
+        csvFileData.push([i.examCode,i.prgmName +'('+i.prgmCode+')',i.courseName+'('+i.courseCode+')',i.tvpm,i.klm,i.pdlm,i.alp])
+
+    })
+    var csv = 'ExamCode,Programme,Course,TVPM, KLM,PDLM,ALP\n';  
+    
+    csvFileData.forEach(function(row) {  
+        csv += row.join(',');  
+        csv += "\n";  
+    }); 
+
+
+    function downloadBlob(content, filename, contentType) {
+    // Create a blob
+        var blob = new Blob([content], { type: contentType });
+        var url = URL.createObjectURL(blob);
+
+    //   Create a link to download it
+        var pom = document.createElement('a');
+        pom.href = url;
+        pom.setAttribute('download', filename);
+        pom.click();
+    }
+
+    downloadBlob(csv, 'export.csv', 'text/csv;charset=utf-8;')
+
+}
+</script>
+{% endblock head %} 

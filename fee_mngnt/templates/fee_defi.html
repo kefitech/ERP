@@ -1,0 +1,1226 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block additional_styles %}
+
+{% comment %} <!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no">
+    <title>University of Kerala</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'assets/img/logow.gif' %}"/>
+    <!-- BEGIN GLOBAL MANDATORY STYLES -->
+    <link href="https://fonts.googleapis.com/css?family=Quicksand:400,500,600,700&display=swap" rel="stylesheet">
+    <link href="bootstrap/css/bootstrap.min.css" rel="stylesheet" type="text/css" />
+    <link href="assets/css/plugins.css" rel="stylesheet" type="text/css" />
+    <!-- END GLOBAL MANDATORY STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="plugins/flatpickr/flatpickr.css" rel="stylesheet" type="text/css">
+    <link href="plugins/noUiSlider/nouislider.min.css" rel="stylesheet" type="text/css">
+    <!-- END THEME GLOBAL STYLES -->
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link href="assets/css/scrollspyNav.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="plugins/jquery-step/jquery.steps.css">
+    <link rel="stylesheet" type="text/css" href="assets/css/forms/theme-checkbox-radio.css">
+    <link href="plugins/flatpickr/custom-flatpickr.css" rel="stylesheet" type="text/css">
+    <link href="plugins/noUiSlider/custom-nouiSlider.css" rel="stylesheet" type="text/css">
+    <link href="plugins/bootstrap-range-Slider/bootstrap-slider.css" rel="stylesheet" type="text/css">
+
+    <style>
+        #dbl {
+            display: none;
+        }
+        #dblz {
+            display: none;
+        }
+
+        /* Chrome, Safari, Edge, Opera */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+        }
+
+        /* Firefox */
+        input[type=number] {
+        -moz-appearance: textfield;
+        }
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+    </style> {% endcomment %}
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+    <!-- END PAGE LEVEL STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    {% comment %} <link href="plugins/animate/animate.css" rel="stylesheet" type="text/css" />
+    <script src="plugins/sweetalerts/promise-polyfill.js"></script>
+    <link href="plugins/sweetalerts/sweetalert2.min.css" rel="stylesheet" type="text/css" />
+    <link href="plugins/sweetalerts/sweetalert.css" rel="stylesheet" type="text/css" />
+    <link href="assets/css/components/custom-sweetalert.css" rel="stylesheet" type="text/css" />
+    <link href="assets/css/components/custom-modal.css" rel="stylesheet" type="text/css" />
+    <!-- END THEME GLOBAL STYLES -->
+</head>
+
+<body class="sidebar-noneoverflow" data-spy="scroll" data-target="#navSection" data-offset="100"> {% endcomment %}
+
+    {% endblock %}
+    {% block content %}
+
+    <!--  BEGIN NAVBAR  -->
+    {% comment %} <div class="header-container fixed-top">
+        <header class="header navbar navbar-expand-sm">
+            <ul class="navbar-nav theme-brand flex-row  text-center">
+                <li class="nav-item theme-logo">
+                    <a href="index.html">
+                        <img src="assets/img/90x90.jpg" class="navbar-logo" alt="logo">
+                    </a>
+                </li>
+                <li class="nav-item theme-text">
+                    <a href="index.html" class="nav-link"> </a>
+                </li>
+                <li class="nav-item toggle-sidebar">
+                    <a href="javascript:void(0);" class="sidebarCollapse" data-placement="bottom">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="feather feather-list">
+                            <line x1="8" y1="6" x2="21" y2="6"></line>
+                            <line x1="8" y1="12" x2="21" y2="12"></line>
+                            <line x1="8" y1="18" x2="21" y2="18"></line>
+                            <line x1="3" y1="6" x2="3" y2="6"></line>
+                            <line x1="3" y1="12" x2="3" y2="12"></line>
+                            <line x1="3" y1="18" x2="3" y2="18"></line>
+                        </svg>
+                    </a>
+                </li>
+            </ul>
+            <ul class="navbar-item flex-row search-ul">
+            </ul>
+            <ul class="navbar-item flex-row navbar-dropdown">
+                <li class="nav-item dropdown user-profile-dropdown  order-lg-0 order-1">
+                    <a href="javascript:void(0);" class="nav-link dropdown-toggle user" id="userProfileDropdown"
+                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="feather feather-settings">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path
+                                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+                            </path>
+                        </svg>
+                    </a>
+                    <div class="dropdown-menu position-absolute animated fadeInUp"
+                        aria-labelledby="userProfileDropdown">
+                        <div class="user-profile-section">
+                            <div class="media mx-auto">
+                                <img src="assets/img/90x90.jpg" class="img-fluid mr-2" alt="avatar">
+                                <div class="media-body">
+                                    <h5>User Name</h5>
+                                    <p>Designation Title</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="dropdown-item">
+                            <a href="user_profile.html">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="feather feather-user">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg> <span>My Profile</span>
+                            </a>
+                        </div>
+                        <div class="dropdown-item">
+                            <a href="apps_mailbox.html">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="feather feather-inbox">
+                                    <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline>
+                                    <path
+                                        d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z">
+                                    </path>
+                                </svg> <span>My Inbox</span>
+                            </a>
+                        </div>
+                        <div class="dropdown-item">
+                            <a href="auth_login.html">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="feather feather-log-out">
+                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                    <polyline points="16 17 21 12 16 7"></polyline>
+                                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                                </svg> <span>Log Out</span>
+                            </a>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+        </header>
+    </div>
+    <!--  END NAVBAR  -->
+
+    <!--  BEGIN MAIN CONTAINER  -->
+    <div class="main-container" id="container">
+
+        <div class="overlay"></div>
+        <div class="cs-overlay"></div>
+        <div class="search-overlay"></div>
+
+        <!--  BEGIN SIDEBAR  -->
+        <div class="sidebar-wrapper sidebar-theme">
+            <nav id="sidebar">
+                <div class="profile-info">
+                    <figure class="user-cover-image"></figure>
+                    <div class="user-info">
+                        <img src="assets/img/90x90.jpg" alt="avatar">
+                        <h6 class="">User Name</h6>
+                        <p class="">Designation Title</p>
+                    </div>
+                </div>
+                <div class="shadow-bottom"></div>
+                <ul class="list-unstyled menu-categories" id="accordionExample">
+                    <li class="menu">
+                        <a href="#dashboard" data-toggle="collapse" aria-expanded="true" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-home"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                                <span>Attendance</span>
+                            </div>
+                            <div>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                            </div>
+                        </a>
+                        <ul class="collapse submenu list-unstyled show" id="dashboard" data-parent="#accordionExample">
+                            <li>
+                                <a href="attendance_enable.html"> Enable </a>
+                            </li>
+                            <li class="active">
+                                <a href="attendance_upload_list.html"> List </a>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </nav>
+        </div> {% endcomment %}
+        <!--  END SIDEBAR  -->
+
+        <!--  BEGIN CONTENT AREA  -->
+        {% comment %} <div id="content" class="main-content">
+            <div class="container">
+                <div class="container"> {% endcomment %}
+                    <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">Fee Definition</h4>
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>Fee Definition</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+                        <div class="container">
+                            <div class="pl-4">
+                                <form id="fee_form">
+                                <div class="col mb-4" style="margin: auto;">
+                                    <div class="filterz" id="filterz">
+                                        <div class="row form-sec">
+                                            <div class="col-4 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" id="programme-type" required>
+                                                        <option value="" disabled selected></option>
+                                                        {% for pgm_type in data.pgm_types%}
+                                                        <option value={{ pgm_type.id }}>{{ pgm_type.title }}</option>
+                                                        <!-- <option value="2">Option 2</option>
+                                                        <option value="3">Option 3</option> -->
+                                                        {% endfor %}
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Programme Type</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-4 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" id="programme-group" required>
+                                                        {% comment %} <option value="" disabled selected></option> {% endcomment %}
+                                                        {% comment %} {% for pgm_grp in data.pgm_groups %}
+                                                        <option value={{ pgm_grp.id }}>{{ pgm_grp.title }}</option>
+                                                        <!-- <option value="2">Option 2</option>
+                                                        <option value="3">Option 3</option> -->
+                                                        {% endfor %} {% endcomment %}
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Programme Group</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-4 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" id="programme-class" required>
+                                                        {% comment %} <option value="" disabled selected></option> {% endcomment %}
+                                                        {% comment %} {% for pgm_class in data.pgm_classes%}
+                                                        <option value={{ pgm_class.id }}>{{ pgm_class.title }}</option>
+                                                        <!-- <option value="2">Option 2</option>
+                                                        <option value="3">Option 3</option> -->
+                                                        {% endfor %} {% endcomment %}
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Programme Class</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row form-sec">
+                                            <div class="col-4 mb-4 mt-2">
+                                                <div class="select">
+                                                    <select class="select-text" id="programme" required>
+                                                        <option value="" disabled selected></option>
+                                                        {% comment %} <option value="1">Option 1</option>
+                                                        <option value="2">Option 2</option>
+                                                        <option value="3">Option 3</option> {% endcomment %}
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Programme</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-4 mb-4 mt-2">
+                                                <div class="select">
+                                                    <select class="select-text" id="scheme" required>
+                                                        <option value="" disabled selected></option>
+                                                        {% comment %} <option value="1">Option 1</option>
+                                                        <option value="2">Option 2</option>
+                                                        <option value="3">Option 3</option> {% endcomment %}
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Scheme</label>
+                                                </div>
+                                            </div>
+                                            {% comment %} <div class="col-2 mb-4 mt-2">
+                                                <div class="select">
+                                                    <select class="select-text" id="admissionyear" required>
+                                                        <option value="" disabled selected></option>
+                                                        
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Admission Year</label>
+                                                </div>
+                                            </div> {% endcomment %}
+                                            <div class="col-2 mb-4 mt-2">
+                                                <div class="select">
+                                                    <select class="select-text" id="semester" required>
+                                                        <option value=""  disabled selected></option>
+                                                        {% comment %} <option value="1">Option 1</option>
+                                                        <option value="2">Option 2</option>
+                                                        <option value="3">Option 3</option> {% endcomment %}
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Semester</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-12" style="text-align: right; padding: 0px;">
+                                            <button class="mt-1 btn btn-primary mb-1" type="button" id="fetchPrv" onclick="check()" hidden>Fetch Previous Semester</button>
+                                            <button class="mt-1 btn btn-danger mb-1" type="reset" id="reset">Reset</button>
+                                            <button class="mt-1 btn btn-primary mb-1" type="button" id="createNwrecord" onclick="check()">Create New Record</button>
+                                        </div>
+                                    </div>
+                                    <div class="row layout-top-spacing" id="dbl">
+                                        <div class="col-xl-12 col-lg-12 col-sm-12">
+                                   
+                                            <div class="widget-content br-6">
+                                                
+                                                <div class="table-responsive mb-4 mt-3">
+                                                    <table class="table" id="fee-tab" style="width:100%" hidden>
+                                                        <thead>
+                                                            <tr>
+                                                                <th class="text-center" rowspan="2">Sl.No.</th>
+                                                                <th class="text-center" rowspan="2">Parameters</th>
+                                                                <th class="text-center" colspan="2" style="border-left: 1px solid #ffffff; border-bottom: 1px solid #ffffff;">Regular</th>
+                                                                <th class="text-center" colspan="2" style="border-left: 1px solid #ffffff; border-bottom: 1px solid #ffffff;">Improvement</th>
+                                                                <th class="text-center" colspan="2" style="border-left: 1px solid #ffffff; border-bottom: 1px solid #ffffff;">Supplementary</th>
+                                                                
+                                                            </tr>
+                                                            <tr>
+                                                                <th class="text-center" style="border-left: 1px solid #ffffff;">&nbsp;&nbsp;&nbsp;Amount&nbsp;&nbsp;&nbsp;</th>
+                                                                <th class="text-center" style="border-left: 1px solid #ffffff;">Concession</th>
+                                                                <th class="text-center" style="border-left: 1px solid #ffffff;">&nbsp;&nbsp;&nbsp;Amount&nbsp;&nbsp;&nbsp;</th>
+                                                                <th class="text-center" style="border-left: 1px solid #ffffff;">Concession</th>
+                                                                <th class="text-center" style="border-left: 1px solid #ffffff;">&nbsp;&nbsp;&nbsp;Amount&nbsp;&nbsp;&nbsp;</th>
+                                                                <th class="text-center" style="border-left: 1px solid #ffffff;">Concession</th>
+                                                               
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="fee-tab-body" >
+                                                            
+                                                            {% for feepar in data.fee_params %}
+                                                            {% if feepar.name != "Notional registration fee"%}
+                                                            <tr class="tr_class">
+                                                                <td class="text-center">{{forloop.counter}}</td>
+                                                                <td class="parameter">{{feepar.name}}</td>
+                                                                <td class="text-center"><input type="tel" class="form-control currency regular_amount" id = "" value="" ></td>
+                                                                <td class="text-center"><input type="tel" class="form-control currency regular_cocession" id = "" value="" ></td>
+                                                                <td class="text-center"><input type="tel" class="form-control currency improvement_amount" id = "" value="" ></td>
+                                                                <td class="text-center"><input type="tel" class="form-control currency improvement_cocession" id = "" value="" ></td>
+                                                                <td class="text-center"><input type="tel" class="form-control currency supplimentary_amount" id = "" value="" ></td>
+                                                                <td class="text-center"><input type="tel" class="form-control currency supplimentary_concession" id = "" value="" ></td>
+                                                                {% comment %} <td class="text-center"><input type="tel" class="form-control currency notional_amount" id = "" value="" required></td>
+                                                                <td class="text-center"><input type="tel" class="form-control currency notional_concession" id = "" value="" required></td> {% endcomment %}
+                                                            </tr> 
+                                                            {% endif %}
+                                                            {% endfor %}
+                                                            <tr class="">
+                                                    
+                                                                <td colspan="2" class="text-center text-primary">Notional&nbsp;registration&nbsp;fee</td>
+                                                                <td class="text-center"><input type="tel" class="form-control currency regular_amount" id ="notional_amount" value="" ></td>
+                                                                
+                                                                
+                                                                {% comment %} <td class="text-center"><input type="tel" class="form-control currency notional_amount" id = "" value="" required></td>
+                                                                <td class="text-center"><input type="tel" class="form-control currency notional_concession" id = "" value="" required></td> {% endcomment %}
+                                                            </tr> 
+                                                            {% comment %} <tr>
+                                                                <td class="text-center">2</td>
+                                                                <td>Scrutiny</td>
+                                                                <td class="text-center"><input type="tel" class="form-control currency" id = "scrregnorm" value="" required></td>
+                                                                <td class="text-center"><input type="tel" class="form-control currency" id = "scrregconc" value="" required></td>
+                                                                <td class="text-center"><input type="tel" class="form-control currency" id = "scrimpnorm" value="" required></td>
+                                                                <td class="text-center"><input type="tel" class="form-control currency" id = "scrimpconc" value="" required></td>
+                                                                <td class="text-center"><input type="tel" class="form-control currency" id = "scrsupnorm" value="" required></td>
+                                                                <td class="text-center"><input type="tel" class="form-control currency" id = "scrsupconc" value="" required></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="text-center">3</td>
+                                                                <td>Revaluation</td>
+                                                                <td class="text-center"><input type="tel" class="form-control currency" id = "revregnorm" value="" required></td>
+                                                                <td class="text-center"><input type="tel" class="form-control currency" id = "revregconc" value="" required></td>
+                                                                <td class="text-center"><input type="tel" class="form-control currency" id = "revimpnorm" value="" required></td>
+                                                                <td class="text-center"><input type="tel" class="form-control currency" id = "revimpconc" value="" required></td>
+                                                                <td class="text-center"><input type="tel" class="form-control currency" id = "revsupnorm" value="" required></td>
+                                                                <td class="text-center"><input type="tel" class="form-control currency" id = "revsupconc" value="" required></td>
+                                                            </tr> {% endcomment %}
+                                                            
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                                <div class="col-12" style="text-align: center;">
+                                                    <button class="btn btn-primary mt-3 mb-2" id="previewBtn" type="submit"  hidden>Submit</button>
+                                                </div>
+                                                        </form>
+                                                <!-- Begin modal -->
+                                                <div class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+                                                    <div class="modal-dialog modal-xl" role="document">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header bg-primary">
+                                                                <div class="col row" style="text-align: center;">
+                                                                    <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                                        <span style="margin: auto; font-size: 18px;">Fee Definition</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                                <div class="table-responsive">
+                                                                    <table class="table mb-4">
+                                                                        <tbody>
+                                                                            <tr>
+                                                                                <td class="text-primary" >Examination</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td id="examinations">Lorem ipsum Lorem ipsum Lorem ipsum (Code)</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Programme</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td id="mprogramme">Lorem ipsum Lorem ipsum Lorem ipsum (Code)</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Scheme</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td id="mscheme">Lorem ipsum</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Semester</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td id="msemester">Lorem ipsum</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Academic Year</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td id="madmissionyear">Lorem ipsum, Lorem ipsum, Lorem ipsum</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Status</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td>SVS</td>
+                                                                            </tr>
+                                                                        </tbody>
+                                                                    </table>
+                                                                </div>
+                                                                <div class="table-responsive mb-4 mt-3">
+                                                                    <table class="table">
+                                                                        <thead>
+                                                                            <tr>
+                                                                                <th class="text-center" rowspan="2">Sl.No.</th>
+                                                                                <th class="text-center" rowspan="2">Parameters</th>
+                                                                                <th class="text-center" colspan="2" style="border-left: 1px solid #ffffff; border-bottom: 1px solid #ffffff;">Regular</th>
+                                                                                <th class="text-center" colspan="2" style="border-left: 1px solid #ffffff; border-bottom: 1px solid #ffffff;">Improvement</th>
+                                                                                <th class="text-center" colspan="2" style="border-left: 1px solid #ffffff; border-bottom: 1px solid #ffffff;">Suplimetry</th>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <th class="text-center" style="border-left: 1px solid #ffffff;">Amount</th>
+                                                                                <th class="text-center" style="border-left: 1px solid #ffffff;">Concession</th>
+                                                                                <th class="text-center" style="border-left: 1px solid #ffffff;">Amount</th>
+                                                                                <th class="text-center" style="border-left: 1px solid #ffffff;">Concession</th>
+                                                                                <th class="text-center" style="border-left: 1px solid #ffffff;">Amount</th>
+                                                                                <th class="text-center" style="border-left: 1px solid #ffffff;">Concession</th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody>
+                                                                            <tr>
+                                                                                <td class="text-center">1</td>
+                                                                                <td>Application</td>
+                                                                                <td class="text-center normal_td" id="mappregnorm">&#8377;&nbsp;000.00</td>
+                                                                                <td class="text-center concession_td" id="mappregconc">&#8377;&nbsp;000.00</td>
+                                                                                <td class="text-center normal_td" id="mappimpnorm">&#8377;&nbsp;000.00</td>
+                                                                                <td class="text-center concession_td" id="mappimpconc">&#8377;&nbsp;000.00</td>
+                                                                                <td class="text-center normal_td" id="mappsupnorm">&#8377;&nbsp;000.00</td>
+                                                                                <td class="text-center concession_td" id="mappsupconc">&#8377;&nbsp;000.00</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-center">2</td>
+                                                                                <td>Scrutiny</td>
+                                                                                <td class="text-center normal_td" id="mscrregnorm">000.00</td>
+                                                                                <td class="text-center concession_td" id="mscrregconc">000.00</td>
+                                                                                <td class="text-center normal_td" id="mscrimpnorm">000.00</td>
+                                                                                <td class="text-center concession_td" id="mscrimpconc">000.00</td>
+                                                                                <td class="text-center normal_td" id="mscrsupnorm">000.00</td>
+                                                                                <td class="text-center concession_td" id="mscrsupconc">000.00</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-center">3</td>
+                                                                                <td>Revaluation</td>
+                                                                                <td class="text-center normal_td" id="mrevregnorm">0</td>
+                                                                                <td class="text-center concession_td" id="mrevregconc">0</td>
+                                                                                <td class="text-center normal_td" id="mrevimpnorm">0</td>
+                                                                                <td class="text-center concession_td" id="mrevimpconc">0</td>
+                                                                                <td class="text-center normal_td" id="mrevsupnorm">0</td>
+                                                                                <td class="text-center concession_td" id="mrevsupconc">0</td>
+                                                                            </tr>
+                                                                        </tbody>
+                                                                    </table>
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn" data-dismiss="modal">Close</button>
+                                                                <button type="button" class="btn btn-primary" id="feemodSubmit">Submit</button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>  
+                                                <!-- End modal -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% comment %} </div>
+            </div>
+        </div> {% endcomment %}
+        <!--  END CONTENT AREA  -->
+        {% endblock %}
+    </div>
+    <!-- END MAIN CONTAINER -->
+
+
+
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+    {% comment %} <script src="assets/js/libs/jquery-3.1.1.min.js"></script>
+    <script src="bootstrap/js/popper.min.js"></script>
+    <script src="bootstrap/js/bootstrap.min.js"></script>
+    <script src="plugins/perfect-scrollbar/perfect-scrollbar.min.js"></script>
+    <script src="assets/js/app.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            App.init();
+        });
+    </script>
+
+    <script src="plugins/highlight/highlight.pack.js"></script>
+    <script src="assets/js/custom.js"></script>
+    <!-- END GLOBAL MANDATORY SCRIPTS --> {% endcomment %}
+
+    {% block head %}
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+    <script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+
+    <script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+    <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+
+    <script>
+        function check() {
+            var x = document.getElementById("dbl");
+            x.style.display = "flex";
+        }
+        function checkz() {
+            var z = document.getElementById("dblz");
+            z.style.display = "block";
+        }
+    </script>
+
+    <script>
+        var field = document.getElementById('city');
+        $('#done').on('click', function () {
+            field.required = false;
+        });
+        $('#done').on('blur', function () {
+            field.required = true;
+        });
+    </script>
+
+    <script>
+        $(function () {
+            $('[data-toggle="tooltip"]').tooltip()
+        })
+    </script>
+
+
+<script src="{% static 'plugins/table/datatable/datatables.js' %}"></script>
+<script>
+    $('#zero-config').DataTable({
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+            "sLengthMenu": "Results :  _MENU_",
+        },
+        "stripeClasses": [],
+        "lengthMenu": [10, 20, 50, 100],
+        "pageLength": 10
+    });
+</script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME GLOBAL STYLE -->
+    <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+    <script src="{% static 'lugins/sweetalerts/custom-sweetalert.js' %}"></script>
+    <!-- END THEME GLOBAL STYLE -->
+    <script>
+        $('.widget-content .warning.confirm').on('click', function () {
+            swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Delete!',
+                padding: '2em'
+            }).then(function (result) {
+                if (result.value) {
+                    swal(
+                        'Deleted!',
+                        'Question Paper Deleted.',
+                        'success'
+                    )
+                }
+            })
+        })
+
+        $('.widget-content .warnings.confirms').on('click', function () {
+            swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Approve!',
+                padding: '2em'
+            }).then(function (result) {
+                if (result.value) {
+                    swal(
+                        'Approved!',
+                        'Question Paper Approved.',
+                        'success'
+                    )
+                }
+            })
+        })
+        $(document).ready(function(){
+            $("#programme-class").on('change', function () {
+                var url = "{% url 'camp-wise-scrutiny-programmes' %}?format=json";
+                
+                var token = "{{csrf_token}}";
+
+                var programme_group_id = $("#programme-group").val();
+                var programme_type_id = $("#programme-type").val();
+                var programme_class_id = $("#programme-class").val();
+               
+
+                $.ajax({
+                    url: url,
+                    type: 'post',
+                    data: {
+                        "programme_group_id": programme_group_id,
+                        "programme_type_id": programme_type_id,
+                        "programme_class_id": programme_class_id
+                    },
+                    headers: {
+                        "X-CSRFToken": token
+                    },
+                    dataType: 'json',
+                    success: function (res) {
+                        var data = res.data;
+                        var programmes = data.programmes;
+                        $("#programme").empty();
+                        $("#scheme").empty();
+                        $("#admissionyear").empty();
+                        $("#semester").empty();
+                        $("#programme").append('<option value="" disabled selected></option>');
+                        $.map(programmes, function (programme) {
+                            
+                            $("#programme").append('<option value=' + programme.programmeId + '>' + programme.title + '</option>');
+                        });
+                    }
+                });
+            });
+
+            $("#programme-type").change(function () {
+                $("#programme-group").prop('selectedIndex', 0);
+                $("#programme-class").prop('selectedIndex', 0);
+                $("#programme").empty();
+                $("#scheme").empty();
+                $("#admissionyear").empty();
+                $("#semester").empty();
+                
+                var prgtype = $("#programme-type option:selected").val()
+                var token='{{csrf_token}}'
+                var res=jQuery.ajax
+                ({  headers: { "X-CSRFToken": token },
+                    type:"POST",
+                    url:"{% url 'prg_group_list' %}?format=json",
+                    dataType:"json",
+                    data:{
+                        "prg_typ_id":prgtype,
+                        
+                    },
+                    success:renderlist
+                
+                });
+                function renderlist(res)
+                {
+                    $("#programme-group").empty()
+                    $("#programme-group").append('<option value=""></option>')
+                $.each(res.data.prggrp, function (j, value) {
+                    $("#programme-group").append('<option value="' + value.id + '">' + value.title + '</option>');
+                });
+                }
+        })
+
+        $("#programme-group").change(function () {
+            var prggrp = $("#programme-group option:selected").val()
+            var prgtype = $("#programme-type option:selected").val()
+            $("#programme-class").prop('selectedIndex', 0);
+            $("#programme").empty();
+            $("#scheme").empty();
+            $("#admissionyear").empty();
+            $("#semester").empty();
+
+            var token='{{csrf_token}}'
+            var res=jQuery.ajax  
+                ({  headers: { "X-CSRFToken": token },
+                    type:"POST",
+                    url:"{% url 'prg_class_list' %}?format=json",
+                    dataType:"json",
+                    data:{
+                        "prggrp":prggrp,
+                        "prg_typ_id":prgtype
+                        
+                    },
+                    success:renderlist
+                });
+                function renderlist(res)
+                {
+                $("#programme-class").empty()
+                    $("#programme-class").append('<option value=""></option>')
+                    $.each(res.data.prgclass, function (j, value) {
+                        $("#programme-class").append('<option value="' + value.id + '">' + value.title + '</option>');
+                    });
+                }
+        })
+
+            $("#programme").on('change',function(){
+                var url= "{% url 'camp-wise-scrutiny-schemes' %}?format=json";
+                
+                var token="{{csrf_token}}";
+            
+                
+                var programme_id=$("#programme").val();
+                
+                
+                $.ajax({
+                url: url,
+                type: 'post',
+                data: {
+                    "programme_id":programme_id,
+                   
+                },
+                headers: {
+                     "X-CSRFToken": token
+                },
+                dataType: 'json',
+                success: function (res) {
+                    var data=res.data;
+                    
+                    var schemes=data.schemes;
+                    var semesters=data.semesters;
+                    
+                    $("#scheme").empty();
+                    $("#admissionyear").empty();
+                    $("#semester").empty();
+                    $("#scheme").append('<option value="" disabled selected></option>');
+                    $.map(schemes,function(scheme)
+                    {
+                        
+                        $("#scheme").append('<option value='+scheme.id+'>'+scheme.name+'</option>');
+                    });
+            
+            
+                    $("#semester").empty();
+                    $("#semester").append('<option value="" disabled selected></option>');
+                    $.map(semesters,function(semester)
+                    {
+                        
+                        $("#semester").append('<option value='+semester.semId+'>'+semester.semTitle+'</option>');
+                    });
+                }
+            });
+            
+            });
+
+            $("#scheme").on('change',function(){
+                var url= "{% url 'admission-year' %}";
+                
+                var token="{{csrf_token}}";
+            
+                
+                var schemeid  =$("#scheme").val();
+                
+                
+                $.ajax({
+                url: url,
+                type: 'post',
+                data: {
+                    "schemeid":schemeid,
+                   
+                },
+                headers: {
+                     "X-CSRFToken": token
+                },
+                dataType: 'json',
+                success: function (res) {
+                    var data=res.data;
+                    
+                    var years=data.admyr;
+                    
+                    
+                    $("#admissionyear").empty();
+                    $("#admissionyear").append('<option value="" disabled selected></option>');
+                    $.map(years,function(years)
+                    {
+                        
+                        $("#admissionyear").append('<option value='+years.year+'>'+years.year+'</option>');
+                    });
+            
+            
+                    
+                }
+            });
+            })
+
+            $("#createNwrecord").on('click', function () {
+                
+                {% comment %} const form = document.getElementById('fee_form');
+                form.reset(); {% endcomment %}
+                $("#previewBtn").removeAttr('hidden');
+                $("#fee-tab").removeAttr('hidden');
+
+            })
+
+            $("#fetchPrv").on('click', function () {
+                
+                
+                
+
+                var semester_id = $("#semester").val();
+                var prv = semester_id - 1;
+                if (prv != 0){
+                
+
+                var token = "{{csrf_token}}";
+
+                // var camp_schedule_id = $("#cmpas").val();
+                var programme_id = $("#programme").val();
+                var semester_id = $("#semester").val();
+
+                data = {
+                    "programme_id": programme_id,
+                    "semester_id":semester_id ,
+                    // "camp_schedule_id": camp_schedule_id
+
+                }
+                
+                var url = "{% url 'fetch-prev-sem' %}";
+                $.ajax({
+                    url: url,
+                    type: 'post',
+                    data: data,
+                    headers: {
+                        "X-CSRFToken": token
+                    },
+                    dataType: 'json',
+                    success: function (res) {
+                        
+
+                        var data = res.data;
+                        var feedetails = data.Fees;
+                        var FeeParameterList = data.FeeParameterList;
+{% comment %} 
+                        console.log('My New List')
+                        console.log(FeeParameterList);
+                        console.log(feedetails); {% endcomment %}
+                        
+                        
+                        $("#previewBtn").removeAttr('hidden');
+                        $("#fee-tab").removeAttr('hidden');
+                        
+                        
+                        
+                    }
+                });
+
+                
+                }
+
+                else {
+                     swal({
+                    "title": "Semester Not Available",
+                    type: 'error',
+                    "text": 'No More Previous Semester Available',
+                    padding: '2em'
+                })
+                }
+            })
+
+            $("#fee_form").on('submit',function(e){
+                e.preventDefault();
+
+                swal({
+                    title: 'Are you sure?',
+                    text: "You won't be able to revert this!",
+                    type: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, Approve!',
+                    padding: '2em'
+                }).then(function (result) {
+                    if (result.value) {
+    
+                        addfeedef();
+                        
+                    }
+                })
+
+            })
+
+            function addfeedef(){
+                var semester_id = $("#semester").val();
+                var programme_id = $("#programme").val();
+                var notional_amount = $("#notional_amount").val();
+                var scheme_id = $("#scheme option:selected").html();
+                var admissionyear_id = $("#admissionyear option:selected").html(); 
+                
+                const param_data_list = []
+                const param_data_list2 = []
+                const param_data_list3 = []
+                const param_data_list4 = []
+                const course_list = []
+                var parame_tr = document.querySelectorAll(".tr_class")
+                for (var m = 0; m < parame_tr.length; ++m) {
+                    feeparaminput = parame_tr[m];
+
+                    var parameter = feeparaminput.querySelectorAll(".parameter")
+                    var regular_amount = feeparaminput.querySelectorAll(".regular_amount")
+                    var regular_cocession = feeparaminput.querySelectorAll(".regular_cocession")
+
+                    var improvement_amount = feeparaminput.querySelectorAll(".improvement_amount")
+                    var improvement_cocession = feeparaminput.querySelectorAll(".improvement_cocession")
+
+                    var supplimentary_amount = feeparaminput.querySelectorAll(".supplimentary_amount")
+                    var supplimentary_concession = feeparaminput.querySelectorAll(".supplimentary_concession")
+
+                    for (var n = 0; n < regular_amount.length; ++n) {
+                        var paramValue = regular_amount[n]
+                        
+                        var param_data_len = paramValue.value.length
+                        
+                        param_data_list.push(param_data_len)
+                    }
+
+                    for (var rc = 0; rc < regular_cocession.length; ++rc) {
+                        var paramValue2 = regular_cocession[rc]
+                        
+                        var param_data_len2 = paramValue2.value.length
+                        
+                        param_data_list2.push(param_data_len2)
+                    } 
+                    for (var ia = 0; ia < improvement_amount.length; ++ia) {
+                        var paramValue3 = improvement_amount[ia]
+                        
+                        var param_data_len3 = paramValue3.value.length
+                        
+                        param_data_list3.push(param_data_len3)
+                    } 
+
+                    for (var ic = 0; ic < improvement_cocession.length; ++ic) {
+                        var paramValue4 = improvement_cocession[ic]
+                        
+                        var param_data_len4 = paramValue4.value.length
+                        
+                        param_data_list4.push(param_data_len4)
+                    } 
+
+                    for (var crs = 0; crs < regular_amount.length; ++crs) {
+
+                        var parameter_value = parameter[crs]
+                        var parameter_data = parameter_value.innerHTML
+
+
+                        var courseValue = regular_amount[crs]
+                        var course_data = courseValue.value
+                        
+
+                        
+
+                        var regular_cocession_value = regular_cocession[crs]
+                        var regular_cocession_data = regular_cocession_value.value
+
+                        var improvement_amount_value = improvement_amount[crs]
+                        var improvement_amount_data = improvement_amount_value.value
+
+                        var improvement_cocession_value = improvement_cocession[crs]
+                        var improvement_cocession_data = improvement_cocession_value.value
+
+                        var supplimentary_amount_value = supplimentary_amount[crs]
+                        var supplimentary_amount_data = supplimentary_amount_value.value
+
+                        var supplimentary_concession_value = supplimentary_concession[crs]
+                        var supplimentary_concession_data = supplimentary_concession_value.value
+        
+                        course_list.push({ "regular_amount": course_data.replace("₹", ""), "regular_cocession":regular_cocession_data.replace("₹", ""),"improvement_amount":improvement_amount_data.replace("₹", ""),"improvement_cocession":improvement_cocession_data.replace("₹", ""),"supplimentary_amount":supplimentary_amount_data.replace("₹", ""),"supplimentary_cocession":supplimentary_concession_data.replace("₹", ""),"parameter":parameter_data})
+                    }
+                }
+                
+                var token = '{{csrf_token}}'
+        
+                blockUI();
+
+                fetch("{% url 'fee-create-update' %}", {
+                    method: 'post',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json', "X-CSRFToken": token
+                    },
+                    body: JSON.stringify({
+                        
+                        "course_list": course_list,
+                        "programme_id": programme_id,
+                        "semester_id": semester_id, 
+                        "notional_amount" : notional_amount.replace("₹", "")
+                    })
+                }).then(function (res) { return res.json(); })
+                .then(function (data) {
+                    unblockUI();
+                   
+                    if (data.success == true) {
+                        swal({
+                            title: 'Done!',
+                            text: "Data Submitted Sucessfully",
+                            type: 'success',
+                            padding: '2em',
+
+                        }).then(() => {
+                            location.reload()
+                            // var back_button = document.getElementById('back_button');
+                            // back_button.click();
+                            // var button = document.getElementById('clrBtn');
+                            // button.click();
+                        });
+                    }
+                    else {
+                        Swal({
+                            "title": "Oops!",
+                            type: 'error',
+                            "text": data.message,
+                            padding: '2em'
+                        })
+                    }
+                });
+            }
+
+            $("#feemodSubmit").on('click',function(){
+                
+                var programme_id = $("#programme").val();
+                var semester_id = $("#semester").val();
+
+                var feedefList = []
+                var ftd = document.querySelectorAll(".normal_td") 
+                var conctd = document.querySelectorAll(".concession_td")
+
+                for (var m = 0; m < 9; ++m) {
+
+                        
+                        var normalFees = ftd[m]
+                        var concessionFees = conctd[m]
+                        if (m==0) {
+                            var parameter = "Application"
+                            var category = "Regular"
+                        }
+                        if (m==1) {
+                            var parameter = "Application"
+                            var category = "Improvement"
+                        }
+                        if (m==2) {
+                            var parameter = "Application"
+                            var category = "Supplimentary"
+                        }
+                        if (m==3) {
+                            var parameter = "Scrutiny"
+                            var category = "Regular"
+                        }
+                        if (m==4) {
+                            var parameter = "Scrutiny"
+                            var category = "Improvement"
+                        }
+                        if (m==5) {
+                            var parameter = "Scrutiny"
+                            var category = "Supplimentary"
+                        }
+                        if (m==6) {
+                            
+                            var parameter = "Revaluation"
+                            var category = "Regular"
+                        }
+                        if (m==7) {
+                            var parameter = "Revaluation"
+                            var category = "Improvement"
+                        }
+                        if (m==8) {
+                            var parameter = "Revaluation"
+                            var category = "Supplimentary"
+                        }
+                        
+
+
+                        feedefList.push({"normalFees":normalFees.innerHTML.replace("₹", ""), "concessionFees":concessionFees.innerHTML.replace("₹", ""), "parameter":parameter ,"category":category})
+                    
+                }
+                console.log(feedefList)
+
+                var token = '{{csrf_token}}'
+                console.log(token)
+        
+            blockUI();
+            fetch("{% url 'fee-create-update' %}", {
+                method: 'post',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'text/javascript', "X-CSRFToken": token
+                },
+                body: JSON.stringify({
+                    
+                    "feedefList": feedefList,
+                    "programme_id": programme_id,
+                    "semester_id": semester_id,
+                })
+            }).then(function (res) { return res.text(); })
+                .then(function (data) {
+                    unblockUI();
+                    
+                    if (data.success == true) {
+                        swal({
+                            title: 'Done!',
+                            text: data.message,
+                            type: 'success',
+                            padding: '2em',
+
+                        }).then(() => {
+                            location.reload()
+                            // var back_button = document.getElementById('back_button');
+                            // back_button.click();
+                            // var button = document.getElementById('clrBtn');
+                            // button.click();
+                        });
+                    }
+                    else {
+                        Swal({
+                            "title": "Oops!",
+                            type: 'error',
+                            "text": data.message,
+                            padding: '2em'
+                        })
+                    }
+                });
+                
+
+
+            })
+
+
+            $("#reset").on('click',function(){
+                $("#programme-group").empty();
+                $("#programme-type").val('');
+                $("#programme-class").empty();
+                $("#programme").empty();
+                $("#admissionyear").empty();
+                $("#semester").empty();
+                $("#scheme").empty();
+            
+            });
+
+        })
+    </script>
+    <script src="{% static 'plugins/input-mask/jquery.inputmask.bundle.min.js' %}"></script>
+    <script src="{% static 'plugins/input-mask/input-mask.js' %}"></script>
+    <script>
+        $(".currency").inputmask({mask:"₹[9{1,9}.9{1,2}]"});
+    </script>
+
+    {% endblock %}

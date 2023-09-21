@@ -1,0 +1,150 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <style>
+            table {
+                margin: auto;
+                width: 100%;
+                border-collapse: collapse;
+            }
+            .border {
+                border: 1px solid black;
+                text-align: center;
+            }
+            .border-l {
+                /* border-left: 1px solid black; */
+                border: 1px solid black;
+                padding: 15px 10px 10px;
+                text-align: center;
+            }
+            .border-qr {
+                border: 1px solid black;
+                padding: 12px 5px 7px;
+                text-align: center;
+            }
+            .pth {
+                padding: 8px;
+            }
+            .inst {
+                border: none;
+                font-size: 15px;
+                text-align: left;
+                margin-top: 20px;
+                margin-bottom: 40px;
+            }
+            .inst-t {
+                padding: 7px 0px;
+            }
+            .inst-th {
+                padding: 5px 0px;
+            }
+            .space {
+                padding: 3px 0px;
+            }
+            /* Hide scrollbar for Chrome, Safari and Opera */
+            body::-webkit-scrollbar {
+            display: none;
+            width: 0;
+            height: 0;
+            background: transparent;
+            }
+
+            /* Hide scrollbar for IE, Edge and Firefox */
+            html, body {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+            }
+
+            @media print {
+                @page {
+                    size: A4 landscape !important; /* auto is default landscape; */
+                    margin: 0.4in !important;
+                }
+            }
+            
+        </style>
+    </head>
+    <body>
+        
+        
+    
+        <!-- BEGIN -->
+        <section class="main">
+           
+            <table>
+               <tr>
+                    <td style="text-align: right; font-size: 12px;"><code>{{data.startdate}}</code></td>
+                </tr>
+                <tr>
+                    <th style="text-align: center;"><img src="{% static 'assets/img/uok_logo.png' %}" width="75px;" height="75px;"></th>
+                </tr>
+                <tr>
+                    <th style="text-align: center; font-size: 19px; padding: 5px 0px;">UNIVERSITY OF KERALA</th>
+                </tr>
+                <tr style="text-align: center; font-size: 11px;">
+                    <td style="width: auto; padding: 0px 0px 5px 0px;">Re-accredited&nbsp;by&nbsp;NAAC&nbsp;with&nbsp;A++&nbsp;GRADE</td>
+                </tr>
+                <tr>
+                    <th colspan="4" style="text-align: center; font-size: 15px; padding: 25px 0px 5px;">University Toppers</th>
+                </tr>
+                <tr>
+                    <th colspan="4" style="text-align: center; font-size: 15px; padding: 20px 0px 5px;">University Toppers - Provisional Lists</th>
+                </tr>
+            </table>
+            <table style="margin-bottom: 10px; margin-top: 10px;">
+                 {% with res=data.ranklist|first %}
+                <tr style="text-align: left; font-size: 13px;">
+                    <td class="space" style="width: 15%;">Name&nbsp;of&nbsp;Examination</td>
+                    <td class="space" style="width: 3%; text-align: center;">:</td>
+                    <td class="space" >{{res.exam_name}}</td>
+                </tr>
+                <tr style="text-align: left; font-size: 13px;">
+                    <td class="space" style="width: 15%;">Month&nbsp;&&nbsp;Year&nbsp;of&nbsp;Examination</td>
+                    <td class="space" style="width: 3%; text-align: center;">:</td>
+                     <td class="space">{{res.exam_month}}&nbsp;{{res.exam_year}}</td>
+                </tr>
+                 {% endwith %}
+            </table>
+            <table class="border" style="text-align: center; font-size: 13px; margin-bottom: 10px;">
+                <tr>
+                    <th class="border pth">Rank</th>
+                    <th class="border pth">Course</th>
+                    <th class="border pth">Candidate Details</th>
+                    <th class="border pth">Photo</th>
+                    <th class="border pth">Total</th>
+                    <th class="border pth">College</th>
+                    <th class="border pth">Class</th>
+                    <th class="border pth">&nbsp;&nbsp;&nbsp;Remark&nbsp;&nbsp;&nbsp;</th>
+                </tr>
+
+                 {% for i in data.ranklist %}
+                <tr>
+                    <td class="border-l">{{ forloop.counter }}</td>
+                    <td class="border-l" style="text-align: left;">{{i.programme}}</td>
+                   
+                     <td class="border-l" style="text-align: left;"><div>{{i.candidate_code}}</div><div>{{i.student_full_name|upper}}</div><div>{{i.student_address.address_line_1|upper}}</div><div>{{i.student_address.address_line_2|upper}}</div><div>{{i.student_address.address_line_3|upper}},{{i.student_address.zip_code}}</div><div>{{i.student_address.district|upper}}</div></td>
+                    <td class="border-l"><img src="data:image;base64,{{i.student_image}}" alt="avatar" style="max-width: 75px;"></td>
+                    <td class="border-l"><div>{{i.mark_details|floatformat:"0"}}</div><div>----</div><div>{{i.agr_total}}</div></td>
+                    <td class="border-l" style="text-align: left;">{{i.college_name}}({{i.college_code}})</td>
+                    <td class="border-l">{{i.class}}</td>
+                    <td class="border-l" style="text-align: left;"></td>
+                </tr>
+             {% endfor %}
+            </table>
+        </section>
+      
+        <!-- END -->
+    </body>
+</html>
+<script src="{% static 'assets/js/libs/jquery-3.1.1.min.js' %}"></script>
+<script src="{% static 'assets/js/qr.js' %}"></script>
+
+  <script>
+    $(document).ready(function () {
+     
+            window.print(); 
+
+    });
+</script>

@@ -1,0 +1,1629 @@
+{% extends 'base.html' %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+    {% load static %}
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no">
+    <title>University of Kerala</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'assets/img/logow.gif' %}"/>
+    <!-- BEGIN THEME GLOBAL STYLES -->
+<link href="{% static 'plugins/animate/animate.css' %}" rel="stylesheet" type="text/css" />
+<script src="{% static 'plugins/sweetalerts/promise-polyfill.js' %}"></script>
+<link href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}" rel="stylesheet" type="text/css" />
+<link href="{% static 'plugins/sweetalerts/sweetalert.css' %}" rel="stylesheet" type="text/css" />
+<link href="{% static 'assets/css/components/custom-sweetalert.css' %}" rel="stylesheet" type="text/css" />
+<!-- END THEME GLOBAL STYLES -->
+    <!-- BEGIN GLOBAL MANDATORY STYLES -->
+    <link href="https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+    <link href="{% static 'bootstrap/css/bootstrap.min.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/plugins.css' %}" rel="stylesheet" type="text/css" />
+    <!-- END GLOBAL MANDATORY STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{% static 'plugins/flatpickr/flatpickr.css' %}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/noUiSlider/nouislider.min.css' %}" rel="stylesheet" type="text/css">
+    <!-- END THEME GLOBAL STYLES -->
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link href="{% static 'assets/css/scrollspyNav.css' %}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css' %}">
+    <link href="{% static 'plugins/flatpickr/custom-flatpickr.css' %}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css' %}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css' %}" rel="stylesheet" type="text/css">
+    <style>
+        #formValidate .wizard>.content {
+            min-height: 25em;
+        }
+
+        #example-vertical.wizard>.content {
+            min-height: 24.5em;
+        }
+
+        #dbl1 {
+			display:none;
+		}
+        #dbl2 {
+			display:none;
+		}
+        #main {
+            display: none;
+        }
+        .history {
+            color: crimson;
+            font-weight: 800;
+            font-size: 14px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-align: center;
+        }
+        .tbl {
+            border: solid 1px gray;
+            border-collapse: collapse;
+            width: 100%;
+            color: black;
+        }
+        .tbl-th {
+            border: solid 1px gray;
+            border-collapse: collapse;
+            text-align: center;
+            padding: 7px;
+            color: black;
+        }
+        .tbl-td {
+            border: solid 1px gray;
+            border-collapse: collapse;
+            width: 50%;
+            padding: 5px;
+            color: black;
+        }
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link href="{% static 'assets/css/scrollspyNav.css' %}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/select2/select2.min.css' %}">
+    <!--  END CUSTOM STYLE FILE  -->
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link href="{% static 'assets/css/scrollspyNav.css' %}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/bootstrap-select/bootstrap-select.min.css' %}">
+    <!--  END CUSTOM STYLE FILE  -->
+    <!-- BEGIN PAGE LEVEL CUSTOM STYLES -->
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+    <!-- END PAGE LEVEL CUSTOM STYLES -->
+
+</head>
+
+<body class="sidebar-noneoverflow" data-spy="scroll" data-target="#navSection" data-offset="100">
+
+    
+
+    <!--  BEGIN MAIN CONTAINER  -->
+   
+        <!--  BEGIN CONTENT AREA  -->
+        
+                    <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">Exam Calendar</h4>
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>Exam Calendar</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+
+                        <div class="container">
+                            <div class="pl-4">
+                                
+                                <div class="col-12 mb-4" style="margin: auto;">
+                                    <div id="main">
+                                        <div class="row">
+                                            <div class="col">
+                                                <b>Add Events / Notifications here..</b>
+                                                <hr>
+                                                <div class="row">
+                                                    <div class="col-8 row n-chk mt-1"style="margin: auto;">
+                                                        <label class="col new-control new-checkbox checkbox-primary">
+                                                            <input type="radio" name="qpdel" class="new-control-input" onclick="check1()">
+                                                            <span class="new-control-indicator"></span>&nbsp;Year Wise
+                                                        </label>
+                                                        <label class="col new-control new-checkbox checkbox-primary">
+                                                            <input type="radio" name="qpdel" class="new-control-input" onclick="check2()">
+                                                            <span class="new-control-indicator"></span>&nbsp;Batch Wise
+                                                        </label>
+                                                    </div>
+                                                </div><hr>
+                                            </div>
+                                        </div>
+                                        <br>
+                                        <form method="POST">
+                                                {% csrf_token %}
+                                            <div style="padding: 0px 10px;" id="dbl1">
+                                                <div class="row form-sec" id="">
+                                                    <div class="col-4 mb-4 mt-1">
+                                                        <div class="select">
+                                                            <select class="select-text" id="prg_typ" required>
+                                                                <option value="" disabled selected></option>
+                                                                {% for i in data.prg_typ %}
+                                                                    <option value="{{i.id}}">{{i.title}}</option>
+                                                                {% endfor %}
+                                                            </select>
+                                                            <span class="select-highlight"></span>
+                                                            <span class="select-bar"></span>
+                                                            <label class="select-label">Programme Type</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-4 mb-4 mt-1">
+                                                        <div class="select">
+                                                            <select class="select-text" id="prg_grp" required>
+                                                                <option value="" disabled selected></option>
+                                                                {% for i in data.prg_grp %}
+                                                                    <option value="{{i.id}}">{{i.title}}</option>
+                                                                {% endfor %}
+                                                            </select>
+                                                            <span class="select-highlight"></span>
+                                                            <span class="select-bar"></span>
+                                                            <label class="select-label">Programme Group</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-4 mb-4 mt-1">
+                                                        <div class="select">
+                                                            <select class="select-text" id="prg_cls" required>
+                                                                <option value="" disabled selected></option>
+                                                                {% for i in data.prg_cls %}
+                                                                <option value="{{i.id}}">{{i.title}}</option>
+                                                                {% endfor %}
+                                                            </select>
+                                                            <span class="select-highlight"></span>
+                                                            <span class="select-bar"></span>
+                                                            <label class="select-label">Programme class</label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-12 mb-2 mt-2">
+                                                        <span class="n-chk">
+                                                            <label>Programme</label>
+                                                            <label style="float: right;" class="new-control new-checkbox checkbox-primary">
+                                                                <input type="checkbox" name="select_all" id="select_all" class="new-control-input select_all">
+                                                                <span class="new-control-indicator"></span>&nbsp;Select&nbsp;All
+                                                            </label>
+                                                        </span>
+                                                        <select class="form-control tagging" id="prgmlist" name="prgmlist" multiple>
+                                                            
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="row form-sec">
+                                                    <div class="col-4 mb-4 mt-2">
+                                                        <div class="select">
+                                                            <select class="select-text" id="academic_year" name="academic_year" required>
+                                                                <option value="" disabled selected></option>
+                                                                {% for i in data.acad_yr %}
+                                                                    <option value="{{i.id}}">{{i.academic_year}}</option>
+                                                                {% endfor %}
+                                                            </select>
+                                                            <span class="select-highlight"></span>
+                                                            <span class="select-bar"></span>
+                                                            <label class="select-label">Academic Year</label>
+                                                        </div>
+                                                    </div>
+                                                
+
+                                                <div class="col-4 mb-4 mt-2">
+                                                    <input class="input-text" type="tel" id="calendar_name" name="calendar_name" required="required">
+                                                    <label>Unique Calendar Name</label>
+                                                    <div class="cover"></div>
+                                                </div>
+                                                <div class="col-4 mb-4 mt-2">
+                                                    <input class="input-text" type="tel" id="calendar_code" name="calendar_code" required="required">
+                                                    <label>Calendar Code</label>
+                                                    <div class="cover"></div>
+                                                </div>
+                                            </div>
+
+
+                                                <div class="col-12"
+                                                    style="margin:auto; padding:inherit;">
+                                                    <hr>
+                                                    <div class="container">
+                                                        <!-- <div class="col-lg-12 mb-3 sample1" id="inputFormsem" style="border: 1px solid #e0e6ed; padding: 10px 10px; border-radius: 6px;">
+                                                            <div>
+                                                                <svg xmlns="http://www.w3.org/2000/svg" id="removesem" style="float: right;" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="red" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x-circle"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                                                            </div><br>
+                                                            <div  style="padding: 0px 30px;">
+                                                                <select class="form-control mb-2 semlist" id="semlist" name="semlist[]">
+                                                                    <option disabled selected>Select Semester</option>
+                                                                    {% for i in data.sem %}
+                                                                        <option value="{{i.id}}">{{i.title}}</option>
+                                                                    {% endfor %}
+                                                                </select>
+                                                                <div class="row mb-3" style="border-bottom: 1px solid #e0e6ed; border-top: 1px solid #e0e6ed; padding: 10px 25px; color: #87119c; font-weight: 700; margin: 0px;">
+                                                                    <div class="col-sm-6 text-center">Notification</div>
+                                                                    <div class="col-sm-6 text-center">Date</div>
+                                                                </div>
+                                                                <div id="inputFormRow">
+                                                                <div class="input-group mb-3">
+                                                                    <select class="form-control mb-2 activitylist" id="activitylist" name="activitylist[]">
+                                                                        <option disabled selected>Event / Notification</option>
+                                                                        {% for i in data.cal_act %}
+                                                                        <option value="{{i.id}}">{{i.name}}</option>
+                                                                        {% endfor %}
+                                                                    </select>
+                                                                    <input type="date" class="form-control date_list" id="date_list" name="date">
+                                                                    <div class="input-group-append">
+                                                                        <button id="removeRow" type="button" class="btn btn-outline-danger"><b>X</b></button>
+                                                                    </div>
+                                                                </div>
+                                                                </div>
+                                                                <div id="newRow"></div>
+                                                                <div class="col-12 text-center"><button id="addRow" type="button"  class="btn btn-outline-success" style="width: 50px; height: 50px; border-radius: 50px;"><b>+</b></button></div>
+                                                            </div>
+                                                        </div> -->
+                                                        <div id="newsem"></div>
+                                                        <div class="col-12">
+                                                            <div class="row">
+                                                                <input type="button" id="addsem" style="background-color:gray; border-color: gray;" class="btn btn-success btn-block mb-4 mr-2" value="Add Semester">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12" style="text-align: center;">
+                                                    <button class="btn mt-4 mb-1" style="background-color: #770f8a; color: #FFFFFF;" type="button" id="button1" >
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-send"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>        
+                                                        &nbsp;Submit</button>
+                                                </div>
+                                            </div>
+                                        </form>
+                                        <form>
+                                            <div style="padding: 0px 10px;" id="dbl2">
+                                                <div class="row form-sec">
+                                                    <div class="col-4 mb-4 mt-1">
+                                                        <div class="select">
+                                                            <select class="select-text" id="prg_typ2" required>
+                                                                <option value="" disabled selected></option>
+                                                                {% for i in data.prg_typ %}
+                                                                    <option value="{{i.id}}">{{i.title}}</option>
+                                                                {% endfor %}
+                                                            </select>
+                                                            <span class="select-highlight"></span>
+                                                            <span class="select-bar"></span>
+                                                            <label class="select-label">Programme Type</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-4 mb-4 mt-1">
+                                                        <div class="select">
+                                                            <select class="select-text" id="prg_grp2" required>
+                                                                <option value="" disabled selected></option>
+                                                                {% for i in data.prg_grp %}
+                                                                    <option value="{{i.id}}">{{i.title}}</option>
+                                                                {% endfor %}
+                                                            </select>
+                                                            <span class="select-highlight"></span>
+                                                            <span class="select-bar"></span>
+                                                            <label class="select-label">Program Group</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-4 mb-4 mt-1">
+                                                        <div class="select">
+                                                            <select class="select-text" id="prg_cls2" required>
+                                                                <option value="" disabled selected></option>
+                                                                {% for i in data.prg_cls %}
+                                                                <option value="{{i.id}}">{{i.title}}</option>
+                                                                {% endfor %}
+                                                            </select>
+                                                            <span class="select-highlight"></span>
+                                                            <span class="select-bar"></span>
+                                                            <label class="select-label">Programme class</label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row form-sec">
+                                                    <div class="col-4 mb-4 mt-2">
+                                                        <div class="select">
+                                                            <select class="select-text" id="prgmlist2" name="prgmlist2" required>
+                                                            
+                                                            </select>
+                                                            <span class="select-highlight"></span>
+                                                            <span class="select-bar"></span>
+                                                            <label class="select-label">Programme</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-4 mb-4 mt-2">
+                                                        <input class="input-text" id="calendar_name2" name="calendar_name2" type="tel" required="required">
+                                                        <label>Unique Calendar Name</label>
+                                                        <div class="cover"></div>
+                                                    </div>
+                                                    <div class="col-2 mb-4 mt-2">
+                                                        <input class="input-text" type="tel" id="calendar_code2" name="calendar_code2" required="required">
+                                                        <label>Calendar Code</label>
+                                                        <div class="cover"></div>
+                                                    </div>
+                                                    <div class="col-2 mb-4 mt-2">
+                                                        <div class="select">
+                                                            <select class="select-text" id="academic_year2" name="academic_year2" required>
+                                                                <option value="" disabled selected></option>
+                                                                {% for i in data.acad_yr %}
+                                                                    <option value="{{i.id}}">{{i.academic_year}}</option>
+                                                                {% endfor %}
+                                                            </select>
+                                                            <span class="select-highlight"></span>
+                                                            <span class="select-bar"></span>
+                                                            <label class="select-label">Academic Year</label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-12"
+                                                    style="margin:auto; padding:inherit;">
+                                                    <hr>
+                                                    <div class="container">
+                                                        <!-- <div class="col-lg-12 mb-3 sample2" id="inputFormsem" style="border: 1px solid #e0e6ed; padding: 10px 10px; border-radius: 6px;">
+                                                            <div>
+                                                                <svg xmlns="http://www.w3.org/2000/svg" id="removesem" style="float: right;" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="red" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x-circle"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                                                            </div><br>
+                                                            <div  style="padding: 0px 30px;">
+                                                                <select class="form-control mb-2 semlist2" id="semlist2" name="semlist2[]">
+                                                                    <option disabled selected>Select Semester</option>
+                                                                    {% for i in data.sem %}
+                                                                        <option value="{{i.id}}">{{i.title}}</option>
+                                                                    {% endfor %}
+                                                                </select>
+                                                            
+                                                                <div class="row mb-3" style="border-bottom: 1px solid #e0e6ed; border-top: 1px solid #e0e6ed; padding: 10px 25px; color: #87119c; font-weight: 700; margin: 0px;">
+                                                                    <div class="col-sm-6 text-center">Notification</div>
+                                                                    <div class="col-sm-6 text-center">Date</div>
+                                                                </div>
+                                                                <div id="inputFormRow">
+                                                                <div class="input-group mb-3">
+                                                                    <select class="form-control mb-2 activitylist2" id="activitylist2" name="activitylist2[]">
+                                                                        <option disabled selected>Event / Notification</option>
+                                                                        {% for i in data.cal_act %}
+                                                                        <option value="{{i.id}}">{{i.name}}</option>
+                                                                        {% endfor %}
+                                                                    </select>
+                                                                    <input type="date" class="form-control date_list2" id="date_list2" name="date2">
+                                                                    <div class="input-group-append">
+                                                                        <button id="removeRow" type="button" class="btn btn-outline-danger"><b>X</b></button>
+                                                                    </div>
+                                                                </div>
+                                                                </div>
+                                                                <div id="newRow2"></div>
+                                                                <div class="col-12 text-center"><button id="addRow2" type="button"  class="btn btn-outline-success" style="width: 50px; height: 50px; border-radius: 50px;"><b>+</b></button></div>
+                                                            </div>
+                                                        </div> -->
+                                                        <div id="newsem2"></div>
+                                                        <div class="col-12">
+                                                            <div class="row">
+                                                                <input type="button" id="addsem2" style="background-color:gray; border-color: gray;" class="btn btn-success btn-block mb-4 mr-2" value="Next Semester">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12" style="text-align: center;">
+                                                    <button class="btn mt-4 mb-1" style="background-color: #770f8a; color: #FFFFFF;" type="button" id="button2" >
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-send"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>        
+                                                        &nbsp;Submit</button>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                    <div class="row">
+										<div class="col">
+											<b>List of Exam Calendar</b>
+                                            <span id="add-btn" style="float: right;"><a href="#anchor_nav" style="margin: 0px 20px 1px 0px;"><button class=" btn mb-3"
+                                                style="background-color: #770f8a; color: #FFFFFF;" type="button" onclick="check()">Add Exam</button></a></span>
+											<hr>
+										</div>
+									</div>
+                                    <div class="table-responsive mb-4">
+                                        <table id="default-ordering" class="table table-hover" style="width:100%">
+                                            <thead>
+                                                <tr>
+                                                    <th class="text-center">Sl.No.</th>
+                                                    <th>Calendar Name</th>
+                                                    <th>Calendar Code</th>
+                                                    <th>Programme Group</th>
+                                                    <th>Academic Year</th>
+                                                    <th class="text-center">Status</th>
+                                                    <th class="text-center" style="width: 100px;">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for cal in data.calendar %}
+                                                <tr>
+                                                    <td class="text-center" data-toggle="modal" data-target=".bd-example-modal-lg2" data-url="{% url 'calendar-update' pk=cal.id %}" >{{forloop.counter}}</td>
+                                                    <td data-toggle="modal" data-target=".bd-example-modal-lg2" data-url="{% url 'calendar-update' pk=cal.id %}">{{cal.name}}</td>
+                                                    <td data-toggle="modal" data-target=".bd-example-modal-lg2" data-url="{% url 'calendar-update' pk=cal.id %}">{{cal.code}}</td>
+                                                    {% with prgm=cal.calendar_programme|first %}
+            
+                                                    <td data-toggle="modal" data-target=".bd-example-modal-lg2" data-url="{% url 'calendar-update' pk=cal.id %}">{{prgm.program_grp}}</td>
+                                                    
+                                                    {% endwith %}
+                                                    <td data-toggle="modal" data-target=".bd-example-modal-lg2" data-url="{% url 'calendar-update' pk=cal.id %}">{{cal.academic_year}}</td>
+                                                    {% if cal.status == "ACTIVE" %}
+                                                    <td class="text-center"><span class="shadow-none badge outline-badge-success">&nbsp;Active&nbsp;</span></td>
+                                                    {% endif %}
+                                                    {% if cal.status == "PENDING" %}
+                                                    <td class="text-center"><span class="shadow-none badge outline-badge-danger">Pending</span></td>
+                                                    {% endif %}
+                                                    {% if cal.status == "DELETE" %}
+                                                    <td class="text-center"><span class="shadow-none badge outline-badge-warning">Deleted</span></td>
+                                                    {% endif %}
+                                                    <td class="text-center">
+                                                        
+                                                                
+                                                        <button type="button" value="{{cal.id}}"  style="border: none; background-color: transparent; padding: 0%;" class="widget-content" ><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-eye table-check bs-tooltip" title="View More" data-toggle="modal" data-target=".bd-example-modal-lg2" data-url="{% url 'calendar-update' pk=cal.id %}"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                                                               
+                                                               
+                                                        <button type="button" value="{{cal.id}}"  style="border: none; background-color: transparent; padding: 0%;" class="widget-content"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-activity table-edit bs-tooltip" title="Edit"><polygon points="14 2 18 6 7 17 3 17 3 13 14 2"></polygon><line x1="3" y1="22" x2="21" y2="22"></line></svg></button>
+                                                                
+                                                                
+                                                        <button type="button" value="{{cal.id}}"  style="border: none; background-color: transparent; padding: 0%;" class="widget-content delete_button" id="delete_button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x-circle table-cancel warning confirm bs-tooltip" title="Delete"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg></button>
+                                                                
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                               
+                                                
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                
+                                </div>
+                            </div>
+                           
+                        </div>
+
+                    </div>
+               
+            
+       
+        <!--  END CONTENT AREA  -->
+<!-- Begin modal2 -->
+<div class="modal fade bd-example-modal-lg2" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true" id="modal_id2">
+    <form action="" method="POST" id="appform_id" name="appform_name">
+        {% csrf_token %}
+       
+        <input class="input-text" id="calid" type="text" hidden  name="calid" value="{{calid}}">
+        <input class="input-text" id="approvaloption" type="text" hidden  name="approvaloption" value="true">
+
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #8c12a2; color: #FFFFFF;">
+                <div class="col row" style="text-align: center;">
+                    <div>
+                        <img src="{% static 'assets/img/90x90.jpg' %}" width="50px;" height="50px;" style="border-radius: 5px;" class="navbar-logo" alt="logo">
+                    </div>
+                    
+                    <div class="col" style="padding: 1% 0px 1% 0px;">
+                        <span style="margin: auto; font-size: 18px;" id="exam_calendar2">EX00001 : Sample Examination Name<br>Prg_Typ:Year</span>
+                        <!-- <span style="margin: auto; font-size: 18px;" id="exam_calendar">D1: CBCS UG Programmes in Affiliated Colleges</span> -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-body" style="padding: 2%;">
+                <div style="padding: 10px 20px 0px 20px;">
+                    <table class="tbl mb-3" id="cal_empty2">
+                        <tr>
+                            <th class="tbl-th" colspan="2" id="sem_list2">Sample Sem2</th>
+                        </tr>
+                        <tr>
+                            <td class="tbl-td" id="activity_list">Commencement of Classes2 : 18.11.2020</td>
+                            <td class="tbl-td"id="activity_list">Exam Commencement2 : 02.06.2021</td>
+                        </tr>
+                        <!-- <tr>
+                            <td class="tbl-td">CV Camp : 01.09.2021</td>
+                            <td class="tbl-td">Exam Notification : 18.03.2021</td>
+                        </tr>
+                        <tr>
+                            <td class="tbl-td">Exam Conclusion : 21.06.2021</td>
+                            <td class="tbl-td">Publication of Result : 20.10.2021</td>
+                        </tr> -->
+                    </table>
+                    
+                </div>
+                <div class="col-12 mt-3" id="created_by2">
+                    <p style="float: right;">Created By : Manu M &nbsp;|&nbsp; Created On : 10/02/2021</p>
+                </div><br>
+                <div class="col-12 history"><hr><code style="font-size: 14px; font-weight: 700;">History</code></div>
+                <div class="table-responsive">
+                    <table id="zero-configs" class="table table-hover" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th class="text-center">Sl.No.</th>
+                                <th>Updated By</th>
+                                <th>Designation</th>
+                                <th>Updated On</th>
+                                <th>Comments</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hist_data2">
+                            
+                            <tr>
+                                <td class="text-center">1</td>
+                                <td>Tiger Nixon</td>
+                                <td>Designation</td>
+                                <td>12-02-2021</td>
+                                <td>Comments</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+
+</form>
+</div> 
+<!-- End modal2 -->
+    
+    <!-- END MAIN CONTAINER -->
+
+
+
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+    <script src="{% static 'assets/js/libs/jquery-3.1.1.min.js' %}"></script>
+    <script src="{% static 'bootstrap/js/popper.min.js' %}"></script>
+    <script src="{% static 'bootstrap/js/bootstrap.min.js' %}"></script>
+    <script src="{% static 'plugins/perfect-scrollbar/perfect-scrollbar.min.js' %}"></script>
+    <script src="{% static 'assets/js/app.js' %}"></script>
+
+    <script>
+        $(document).ready(function () {
+            App.init();
+        });
+    </script>
+
+    <script src="{% static 'plugins/highlight/highlight.pack.js' %}"></script>
+    <script src="{% static 'assets/js/custom.js' %}"></script>
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+    <script src="{% static 'plugins/table/datatable/datatables.js' %}"></script>
+    <script>        
+        $('#default-ordering').DataTable( {
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            "order": [[ 0, "asc" ]],
+            "stripeClasses": [],
+            "lengthMenu": [7, 10, 20, 50],
+            "pageLength": 7,
+            drawCallback: function () { $('.dataTables_paginate > .pagination').addClass(' pagination-style-13 pagination-bordered mb-5'); }
+	    } );
+        $('#zero-configs').DataTable({
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            "stripeClasses": [],
+            "lengthMenu": [7, 10, 20, 50],
+            "pageLength": 7
+        });
+    </script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <script>
+        function check() {
+            var x = document.getElementById("main");
+            var y = document.getElementById("add-btn");
+            x.style.display = "block";
+            y.style.display = "none";
+        }
+    </script>
+
+    <script>
+       function check1() {
+ 			var x = document.getElementById("dbl1");
+            var y = document.getElementById("dbl2");
+ 			x.style.display = "block";
+            y.style.display = "none";
+		}
+        function check2() {
+            var m = document.getElementById("dbl1");
+            var n = document.getElementById("dbl2");
+ 			m.style.display = "none";
+            n.style.display = "block";
+		}
+    </script>
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script type="text/javascript">
+        // add row
+        $("#addRow").click(function () {
+            var html = '';
+            html += '<div id="inputFormRow">';
+            html += '<div class="input-group mb-3">';
+            html += '<select class="form-control activitylist" id="activitylist" name="activitylist[]">';
+            html += '<option disabled selected>Event / Notification</option>'
+                    {% for i in data.cal_act %}                                                                      
+            html += '<option value="{{i.id}}">{{i.name}}</option>';
+                    {% endfor %}
+            html += '<input type="date" class="form-control date_list" id="date_list" name="date">';        
+            html += '<div class="input-group-append">';
+            html += '<button id="removeRow" type="button" class="btn btn-outline-danger"><b>X</b></button>';
+            html += '</div>';
+            html += '</div>';
+            html += '</div>';
+            // html += '<select class="form-control mb-2" name="semlist">'
+            // html += '<option disabled selected>Select Semester</option>'
+            // {% for i in data.sem %}
+            // html += ' <option value="{{i.id}}">{{i.title}}</option>'
+            // {% endfor %}
+            // html += '</select>'
+             
+            $('#newRow').append(html);
+            $(".date_list").attr('min', new Date().toISOString().split("T")[0]);
+        });
+
+        // remove row
+        $(document).on('click', '#removeRow', function () {
+            $(this).closest('#inputFormRow').remove();
+        });
+    </script>
+
+
+<!-- <script>
+
+$(document).on('change','.semlist',function(){
+   
+    var select_sem = document.querySelectorAll(".semlist")
+    
+    for(var i=0;i<select_sem.length;++i){
+        console.log(select_sem[i])
+    }
+    // $("#semlist :input").prop('disabled', false);
+
+});
+</script> -->
+
+
+<script type="text/javascript">
+    // add row
+    
+ 
+
+    $("#addsem").click(function () {
+        var sem_data = sessionStorage.getItem("sem_length")
+        // console.log(sem_data)
+    
+        var html = '';
+        html += '<div class="col-lg-12 mb-3 sample1" id="inputFormsem" style="border: 1px solid #e0e6ed; padding: 10px 10px; border-radius: 6px;">';
+        html += '<div>';
+        html += '<svg xmlns="http://www.w3.org/2000/svg" id="removesem" style="float: right;" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="red" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x-circle"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+        html += '</div><br>';
+        html += '<div style="padding: 0px 30px;">';
+        html += ' <select class="form-control mb-2 semlist" id="semlist" name="semlist[]">';
+        html += '<option disabled selected>Select Semester</option>';
+        //             {% for i in data.sem %}
+        // html += '<option value="{{i.id}}">{{i.title}}</option>';
+        //             {% endfor %}
+        for(var i=0;i<sem_data;++i){
+            html += `<option value=${i+1}>S${i+1}</option>`;
+
+        }
+        
+        html += '</select>';
+        html += '<div class="row mb-3" style="border-bottom: 1px solid #e0e6ed; border-top: 1px solid #e0e6ed; padding: 10px 25px; color: #87119c; font-weight: 700; margin: 0px;">';
+        html += '<div class="col-sm-6 text-center">Notification</div>';
+        html += '<div class="col-sm-6 text-center">Date</div>';
+        html += '</div>';
+        html += '<div id="inputFormRow">';
+        html += '<div class="input-group mb-3">';
+        html += '<select class="form-control activitylist" id="activitylist" name="activitylist[]">';
+        html += '<option disabled selected>Event / Notification</option>';
+                    {% for i in data.cal_act %}                                                                      
+        html += '<option value="{{i.id}}">{{i.name}}</option>';
+                    {% endfor %}
+        html += '</select>';
+        html += '<input type="date" class="form-control date_list" id="date_list" name="date">';
+        html += '<div class="input-group-append">';
+        html += '<button id="removeRow" type="button" class="btn btn-outline-danger"><b>X</b></button>';
+        html += '</div>';
+        html += '</div>';
+        html += '</div>';
+        html += '<div id="newRow" class="newRowClass"></div>';
+        html += '<div class="col-12 text-center buttonRowClass1"><button id="addRow1" type="button"  class="btn btn-outline-success" style="width: 50px; height: 50px; border-radius: 50px;"><b>+</b></button></div>';
+        html += '</div>';
+        html += '</div>';                                            
+        // $('#newRow').append(html);
+        $('#newsem').append(html);
+        $(".date_list").attr('min', new Date().toISOString().split("T")[0]); 
+        
+    });
+
+    $(document).on('click','#addRow1',function(){
+
+    // console.log("hi")
+    var html = '';
+    html += '<div id="inputFormRow">';
+    html += '<div class="input-group mb-3">';
+    html += '<select class="form-control activitylist" id="activitylist" name="activitylist[]">';
+    html += '<option disabled selected>Event / Notification</option>'
+            {% for i in data.cal_act %}                                                                      
+    html += '<option value="{{i.id}}">{{i.name}}</option>';
+            {% endfor %}
+    html += '<input type="date" class="form-control date_list" id="date_list" name="date">';        
+    html += '<div class="input-group-append">';
+    html += '<button id="removeRow" type="button" class="btn btn-outline-danger"><b>X</b></button>';
+    html += '</div>';
+    html += '</div>';
+    html += '</div>';
+
+    $(this).closest(".buttonRowClass1").siblings(".newRowClass").append(html);
+    $(".date_list").attr('min', new Date().toISOString().split("T")[0]); 
+    // $('#newRow21').append(html);
+    // $('#newRow21').attr
+
+    })     
+
+
+    // remove row
+    $(document).on('click', '#removesem', function () {
+        $(this).closest('#inputFormsem').remove();
+    });
+</script>
+
+<!-- script for passing data -->
+
+
+<script>
+    var token = '{{csrf_token}}'
+    $(document).ready(function() {
+        $("#button1").click(function() {
+            var programme_data = $("#prgmlist").val()
+            var calendar_name_data = $("#calendar_name").val()
+            var calendar_code_data = $("#calendar_code").val()
+            var academic_data = $("#academic_year").val()
+            // console.log(calendar_name_data)
+            // console.log(calendar_code_data)
+            // console.log(academic_data)
+
+           
+
+            var semVar = document.querySelectorAll(".sample1");
+            var semVarLength = semVar.length;//semVar length
+
+        
+            var prgm_arr = []
+            var sem_arr = []
+            var newArray = []
+            for (var m = 0; m<semVarLength;++m){
+                Seminput = semVar[m];
+                var semVar1 = Seminput.querySelectorAll(".semlist");
+         
+                var activitylist_list = Seminput.querySelectorAll(".activitylist");
+                var date_list = Seminput.querySelectorAll(".date_list");
+            
+                var mySemLength = semVar1.length;//sem length
+                var myActvityLength = activitylist_list.length;//activity length
+                
+                for (var n=0;n<mySemLength;++n){
+                        var SemVar1Value = semVar1[n]
+                    for (var i = 0; i < myActvityLength; ++i) {
+
+                        Activityinput = activitylist_list[i];
+                        Dateinput = date_list[i];
+                        prgm_arr.push({"id":Activityinput.value,"date":Dateinput.value})
+
+
+
+                }
+                
+                // console.log(prgm_arr)
+               
+                sem_arr.push({"id":SemVar1Value.value,"activitylist":prgm_arr})
+                prgm_arr=[]
+            }
+
+               
+
+            }
+            // console.log(sem_arr)
+            
+      
+           
+            var programme_arry =[]
+            
+            
+                for (p = 0; p < programme_data.length; p++)
+                {
+                    programme_arry.push({"id":programme_data[p]})  
+                   
+                }
+                // console.log(programme_arry)
+           
+           
+            // console.log(JSON.stringify(p))
+
+            // [{"a_id":1,"b_id":1},{"a_id":1,"b_id":2}]
+   
+    
+        fetch("{% url 'exam-calendar' %}", {
+        method: 'post',
+        headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',"X-CSRFToken":token
+        },
+        body: JSON.stringify({"calendar_name":calendar_name_data,
+                             "calendar_code":calendar_code_data,
+                            "academic_year":academic_data,
+                            "prgmlist":programme_arry,
+                            "semlist":sem_arr, 
+                        })
+        }).then(function(res){ return res.json(); })
+        .then(function(data){ 
+
+            // console.log (data)
+            if(data.success==true){
+                 swal({
+                    title: 'Done!',
+                    text: data.message,
+                    type: 'success',
+                    padding: '2em',
+                    
+                  }).then(() => {
+                location.reload();
+                });
+                //   location.reload();
+            }
+            else{
+                Swal({
+                    "title":"Oops!",
+                    type: 'error',
+                    "text":data.message,
+                   
+                    padding: '2em'
+                  }
+            
+                  )}
+
+        });
+        
+           
+        
+});
+});
+
+            
+</script>
+
+
+
+
+
+<!-----------=========================for Batch Wise =======================================================-->
+
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+<script type="text/javascript">
+    // add row
+    $("#addRow2").click(function () {
+        var html = '';
+        html += '<div id="inputFormRow">';
+        html += '<div class="input-group mb-3">';
+        html += '<select class="form-control activitylist2" id="activitylist2" name="activitylist2[]">';
+        html += '<option disabled selected>Event / Notification</option>'
+                {% for i in data.cal_act %}                                                                      
+        html += '<option value="{{i.id}}">{{i.name}}</option>';
+                {% endfor %}
+        html += '<input type="date" class="form-control date_list2" id="date_list2" name="date2">';        
+        html += '<div class="input-group-append">';
+        html += '<button id="removeRow" type="button" class="btn btn-outline-danger"><b>X</b></button>';
+        html += '</div>';
+        html += '</div>';
+        html += '</div>';
+        $(".date_list2").attr('min', new Date().toISOString().split("T")[0]); 
+       
+        $('#newRow2').append(html);
+    });
+
+    // remove row
+    $(document).on('click', '#removeRow', function () {
+        $(this).closest('#inputFormRow').remove();
+    });
+</script>
+
+<!--CHNAGED-->
+
+<script type="text/javascript">
+
+
+
+
+
+ 
+</script>
+
+<!-- script for passing data -->
+
+
+<script>
+    var token = '{{csrf_token}}'
+    $(document).ready(function() {
+        $("#button2").click(function() {
+            var programme_data = $("#prgmlist2").val()
+            var calendar_name_data = $("#calendar_name2").val()
+            var calendar_code_data = $("#calendar_code2").val()
+            var academic_data = $("#academic_year2").val()
+        //    console.log(programme_data)
+        //    console.log(calendar_name_data)
+        //    console.log(calendar_code_data)
+        //    console.log(academic_data)
+
+
+
+            var semVar = document.querySelectorAll(".sample2");
+            var semVarLength = semVar.length;//semVar length
+
+        
+            var prgm_arr = []
+            var sem_arr = []
+            var newArray = []
+            for (var m = 0; m<semVarLength;++m){
+                Seminput = semVar[m];
+                var semVar1 = Seminput.querySelectorAll(".semlist2");
+         
+                var activitylist_list = Seminput.querySelectorAll(".activitylist2");
+                var date_list = Seminput.querySelectorAll(".date_list2");
+            
+                var mySemLength = semVar1.length;//sem length
+                var myActvityLength = activitylist_list.length;//activity length
+                
+                for (var n=0;n<mySemLength;++n){
+                        var SemVar1Value = semVar1[n]
+                    for (var i = 0; i < myActvityLength; ++i) {
+
+                        Activityinput = activitylist_list[i];
+                        Dateinput = date_list[i];
+                        prgm_arr.push({"id":Activityinput.value,"date":Dateinput.value})
+
+
+
+                }
+                
+                // console.log(prgm_arr)
+               
+                sem_arr.push({"id":SemVar1Value.value,"activitylist":prgm_arr})
+                prgm_arr=[]
+            }
+
+               
+
+            }
+            // console.log(sem_arr)
+            
+      
+           
+            var programme_arry =[]
+            
+            
+                for (p = 0; p < programme_data.length; p++)
+                {
+                    programme_arry.push({"id":programme_data[p]})  
+                   
+                }
+                // console.log(programme_arry)
+           
+           
+            // console.log(JSON.stringify(p))
+
+            // [{"a_id":1,"b_id":1},{"a_id":1,"b_id":2}]
+   
+    
+        fetch("{% url 'exam-calendar' %}", {
+        method: 'post',
+        headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',"X-CSRFToken":token
+        },
+        body: JSON.stringify({"calendar_name":calendar_name_data,
+                             "calendar_code":calendar_code_data,
+                            "academic_year":academic_data,
+                            "prgmlist":programme_arry,
+                            "semlist":sem_arr, 
+                        })
+        }).then(function(res){ return res.json(); })
+        .then(function(data){ 
+
+                // console.log (data)
+                if(data.success==true){
+                    swal({
+                        title: 'Done!',
+                        text: data.message,
+                        type: 'success',
+                        padding: '2em',
+                        
+                    }).then(() => {
+                    location.reload();
+                    });
+                    //   location.reload();
+                }
+                else{
+                    Swal({
+                        "title":"Oops!",
+                        type: 'error',
+                        "text":data.message,
+                    
+                        padding: '2em'
+                    }
+
+                    )}
+
+     });
+        // location.reload();
+            
+           
+
+});
+});
+</script>
+
+<!-----------=========================for Batch Wise End =======================================================-->
+
+
+<!--+++++++++++++++++++++++++++++++++++ For Chain dropdown(Programme[Year wise]) start +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-->
+
+
+
+<!-- <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.3.1.min.js"></script> -->
+
+<script>
+
+    //  $("#prg_typ").change(function(){
+
+// console.log("chnage")
+
+$("#prg_cls").click(function(){
+    // console.log("hai")
+    var prg_typ_id = $("#prg_typ").val(); 
+    var prg_grp_id = $("#prg_grp").val();
+    var prg_cls_id = $("#prg_cls").val();
+    var urls = "{% url 'PrgTypGrp' %}"
+    
+    
+    // if(prg_cls_id){
+        // console.log(prg_cls_id)
+    // }
+    $.ajax({                      
+        url: urls,                    
+        data: {
+          'prg_typ_id': prg_typ_id,
+          'prg_grp_id': prg_grp_id,
+          'prg_cls_id': prg_cls_id
+        },
+        success: function (data) {  
+          $("#prgmlist").html(data);  
+            
+        }
+      });
+});
+    
+$("#prg_typ").change(function(){
+
+    $("#prg_grp").prop('selectedIndex',0);
+    $("#prg_cls").prop('selectedIndex',0);
+})
+
+$("#prg_grp").change(function(){
+
+
+$("#prg_cls").prop('selectedIndex',0);
+})
+
+  
+</script>
+
+
+
+<!--+++++++++++++++++++++++++++++++++++For Chain dropdown(Programme[year wise]) end+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-->
+
+<!--+++++++++++++++++++++++++++++++++++For Chain dropdown(Programme[batch wise]) start+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-->
+
+<script>
+
+$("#prg_cls2").change(function(){
+    var prg_typ2_id = $("#prg_typ2").val(); 
+    var prg_grp2_id = $("#prg_grp2").val();
+    var prg_cls2_id = $("#prg_cls2").val();
+    // console.log(prg_typ2_id)
+    // console.log(prg_grp2_id)
+    // console.log(prg_cls2_id)
+    var urls = "{% url 'PrgTypGrp2' %}"
+    
+    
+    $.ajax({                      
+        url: urls,                    
+        data: {
+          'prg_typ_id': prg_typ2_id,
+          'prg_grp_id': prg_grp2_id,
+          'prg_cls_id': prg_cls2_id
+        },
+        success: function (data) {  
+          $("#prgmlist2").html(data);  
+            
+        }
+      });
+    $("#prg_typ2").change(function(){
+
+        $("#prg_grp2").prop('selectedIndex',0);
+        $("#prg_cls2").prop('selectedIndex',0);
+    })
+
+    $("#prg_grp2").change(function(){
+
+
+     $("#prg_cls2").prop('selectedIndex',0);
+    })
+});
+</script>
+
+<!--+++++++++++++++++++++++++++++++++++For Chain dropdown(Programme[batch wise]) end+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-->
+
+
+
+<!--+++++++++++++++++++++++++++++++++++For Chain dropdown(Semester[Year wise]) start+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-->
+<script>
+
+    $("#prgmlist").change(function(){
+        
+        var prg_id_one = $("#prgmlist").val(); 
+        sessionStorage.clear()        
+        
+        
+        // console.log(prg_id_one)
+        if(prg_id_one.length!=0){
+            
+            fetch("{% url 'PrgSem' %}", {
+            method: 'post',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',"X-CSRFToken":token
+            },
+            body: JSON.stringify({
+                            "prg_id":prg_id_one[0]
+                        })
+        }).then(function(res){ return res.json(); })
+        .then(function(data){ 
+            // var sem_length = data.data.sem
+           sessionStorage.setItem("sem_length",data.data.sem)
+            var sem_box = document.querySelectorAll(".sample1")
+            // console.log(sem_box)
+            for(var j=0;j<sem_box.length;++j){
+                $(".sample1").remove();
+                // console.log("remove")
+            }
+            
+        })
+    }
+       
+    });
+    </script>
+    
+<!--+++++++++++++++++++++++++++++++++++For Chain dropdown(Semester[year wise]) end+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-->
+
+
+
+
+
+<!--+++++++++++++++++++++++++++++++++++For Chain dropdown(Semester[batch wise]) start+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-->
+<script>
+var sem_dat;
+var sem_length2;
+    $("#prgmlist2").change(function(){
+        var prg_id_two = $("#prgmlist2").val(); 
+        // console.log(prg_id_two)
+        
+        // console.log(prg_typ2_id)
+        // console.log(prg_grp2_id)
+        // console.log(prg_cls2_id)
+       
+        
+        
+        // console.log(prg_id_two.length)
+        fetch("{% url 'PrgSem2' %}", {
+            method: 'post',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',"X-CSRFToken":token
+            },
+            body: JSON.stringify({
+                            "prg_id":prg_id_two
+                        })
+        }).then(function(res){ return res.json(); })
+        .then(function(data){ 
+            sem_length2 = data.data.sem2
+            sem_dat = 0
+            sessionStorage.setItem("sem_length2",data.data.sem2)
+            var sem_box = document.querySelectorAll(".sample2")
+            // console.log(sem_box)
+            for(var j=0;j<sem_box.length;++j){
+                $(".sample2").remove();
+                // console.log("remove")
+            }
+            
+        })
+    });
+    // add row
+    var sem_dat = 0
+ $("#addsem2").click(function () {
+        var sem_data_two = sessionStorage.getItem("sem_length2")
+        
+        
+
+        var html = '';
+        html += '<div class="col-lg-12 mb-3 sample2" id="inputFormsem" style="border: 1px solid #e0e6ed; padding: 10px 10px; border-radius: 6px;">';
+        html += '<div>';
+        html += '<svg xmlns="http://www.w3.org/2000/svg" id="removesem" style="float: right;" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="red" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x-circle"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+        html += '</div><br>';
+        html += '<div style="padding: 0px 30px; class="parent_class">';
+        html += ' <select class="form-control mb-2 semlist2" id="semlist2" name="semlist2[]">';
+        html += '<option disabled selected>Select Semester</option>';
+        //             {% for i in data.sem %}
+        // html += '<option value="{{i.id}}">{{i.title}}</option>';
+        //             {% endfor %}
+        for(var i=0;i<sem_data_two;++i)
+        {
+            html += `<option value=${i+1}>S${i+1}</option>`;
+
+        }
+        // html += `<option value=${sem_dat+1}>S${sem_dat+1}</option>`;
+        
+        // sem_dat = sem_dat+1
+        // console.log(sem_dat)
+        html += '</select>';
+        html += '<div class="row mb-3" style="border-bottom: 1px solid #e0e6ed; border-top: 1px solid #e0e6ed; padding: 10px 25px; color: #87119c; font-weight: 700; margin: 0px;">';
+        html += '<div class="col-sm-6 text-center">Notification</div>';
+        html += '<div class="col-sm-6 text-center">Date</div>';
+        html += '</div>';
+        html += '<div id="inputFormRow">';
+        html += '<div class="input-group mb-3">';
+        html += '<select class="form-control activitylist2" id="activitylist2" name="activitylist2[]">';
+        html += '<option disabled selected>Event / Notification</option>';
+                    {% for i in data.cal_act %}                                                                      
+        html += '<option value="{{i.id}}">{{i.name}}</option>';
+                    {% endfor %}
+        
+        html += '</select>';
+        html += '<input type="date" class="form-control date_list2" id="date_list2" name="date2">';
+        html += '<div class="input-group-append">';
+        html += '<button id="removeRow" type="button" class="btn btn-outline-danger"><b>X</b></button>';
+        html += '</div>';
+        html += '</div>';
+        html += '</div>';
+        html += '<div id="newRow21" class="addRowClass"></div>';
+        html += '<div class="col-12 text-center addButtonClass"><button id="addRow2" type="button"  class="btn btn-outline-success" style="width: 50px; height: 50px; border-radius: 50px;"><b>+</b></button></div>';
+        html += '</div>';
+        html += '</div>';    
+       
+        
+    //     if(sem_dat==sem_length2){
+    //        console.log("sem_dat",sem_dat)
+    //        console.log("sem_data_two",sem_length2)
+    //        $("#addsem2 :input").prop('disabled', true);
+    //    }
+        //  else{       
+        // $('#newRow').append(html);
+        $('#newsem2').append(html);
+        // sem_dat= sem_dat+1
+        
+        $(".date_list2").attr('min', new Date().toISOString().split("T")[0]); 
+
+    // }
+       
+
+    });
+        
+
+
+
+    $(document).on('click','#addRow2',function(){
+
+        // console.log("hi")
+        var html = '';
+        html += '<div id="inputFormRow">';
+        html += '<div class="input-group mb-3">';
+        html += '<select class="form-control activitylist2" id="activitylist2" name="activitylist2[]">';
+        html += '<option disabled selected>Event / Notification</option>'
+                {% for i in data.cal_act %}                                                                      
+        html += '<option value="{{i.id}}">{{i.name}}</option>';
+                {% endfor %}
+        html += '<input type="date" class="form-control date_list2" id="date_list2" name="date2">';        
+        html += '<div class="input-group-append">';
+        html += '<button id="removeRow" type="button" class="btn btn-outline-danger"><b>X</b></button>';
+        html += '</div>';
+        html += '</div>';
+        html += '</div>';
+       
+       
+        $(this).closest(".addButtonClass").siblings(".addRowClass").append(html);
+        $(".date_list2").attr('min', new Date().toISOString().split("T")[0]); 
+        // $('#newRow21').append(html);
+        // $('#newRow21').attr
+
+    })     
+    
+
+    // remove row
+    $(document).on('click', '#removesem', function () {
+        // sem_dat=sem_dat-1
+        // $(this).closest('#inputFormsem').nextAll().remove()
+        // var sem_val = $(this).
+        // console.log($(this).closest('#inputFormsem').nextAll("inputFormsem"))
+        $(this).closest('#inputFormsem').remove();
+    });
+
+    </script>
+    
+<!--+++++++++++++++++++++++++++++++++++For Chain dropdown(Semester[batch wise]) END+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-->
+
+<script>
+    $(document).ready(function(){
+        sessionStorage.clear()
+    })
+</script>
+
+
+<!--+++++++++For date limitation start++++++++++++++++++++-->
+
+<script>
+$(".date_list2").attr('min', new Date().toISOString().split("T")[0]); 
+$(".date_list").attr('min', new Date().toISOString().split("T")[0]); 
+
+</script>
+
+
+<!--+++++++++For date limitation start++++++++++++++++++++-->
+<script>
+
+    
+</script>
+
+<!--For success message-->
+
+ 
+<script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <!--  {% if messages%}
+           {% for message in messages %}
+       
+              <script>
+                  Swal.fire({
+                    "title":"Done",
+                    "text":"{{message}}",
+                    "type":"info",
+                    padding: '2em'
+                  })
+              </script>
+         
+     
+      {% endfor %}
+    {% endif %} -->
+
+<!--End for success-->
+
+
+
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!--  BEGIN CUSTOM SCRIPTS FILE  -->
+    <script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+    <script src="{% static 'plugins/select2/select2.min.js' %}"></script>
+    <script src="{% static 'plugins/select2/custom-select2.js' %}"></script>
+    <script>
+        $(".tagging").select2({
+            tags: true
+        });
+    </script>
+    <!--  BEGIN CUSTOM SCRIPTS FILE  -->
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+    <script src="{% static 'plugins/bootstrap-select/bootstrap-select.min.js' %}"></script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    
+
+</script>
+<!-- END PAGE LEVEL SCRIPTS -->
+<!-- BEGIN THEME GLOBAL STYLE -->
+<script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+<script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+<!-- END THEME GLOBAL STYLE --> 
+
+<script>
+    $(document).ready(function() {
+        $(".delete_button").click(function() {
+        // $('.widget-content .warnings.confirms').on('click', function () {
+
+    
+        var token = '{{csrf_token}}'
+    var cal_id = $(this).val()
+    // console.log(cal_id)
+    swal({
+                title: 'Are you sure?',
+                text: "Enter the reason for rejection",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Delete',
+                input: 'text',
+                padding: '2em'
+            }).then(function(result) {
+                
+                if(result.value){ 
+                    
+                    var comment = result.value 
+                    var sate = "DELETE"
+                    // console.log(comment)
+                    
+                fetch("{% url 'CalendarDelete' %}", {
+                method: 'post',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',"X-CSRFToken":token
+                },
+                body: JSON.stringify({
+                    "calendar_id":cal_id,
+                    "comment":comment,
+                    "sate":sate
+                                    
+                                })
+                }).then(function(res){ return res.json(); })
+                .then(function(data){ 
+                    
+                    // console.log(data)
+                    if(data.success==true){
+                        
+                        swal({
+                            title: 'Done!',
+                            text: data.message,
+                            type: 'success',
+                            padding: '2em',
+          
+
+            }).then(() => {
+                location.reload();
+                });
+                //   location.reload();
+            }
+            else{
+                Swal({
+                    "title":"Oops!",
+                    type: 'error',
+                    "text":data.message,
+                   
+                    padding: '2em'
+                  }
+            
+                  )}
+
+        }); 
+      }        
+             
+
+                // if (result.value) {
+                //     swal(
+                //         'Rejected!',
+                //         'Calendar has been rejected.',
+                //         'success'
+                //     )
+                // }
+            })
+            
+        });})
+</script>
+<!-------------------------------modal starts------------------------------------------->
+
+<script>
+    //triggered when modal 2 is shown
+    
+    $('#modal_id2').on('shown.bs.modal', function(event) 
+   {
+    // console.log("hai")
+       var url = $(event.relatedTarget).data("url");
+   var res=jQuery.ajax
+  
+   ({
+       type:"GET",
+       url:url,
+       dataType:"json",
+       success:renderlist
+
+   });
+   function renderlist(res)
+   {
+       
+   //     // alert(data.data.prgm_details)
+        // console.log(res.data)
+       // console.log(res.data.calendar.calendarPrgms[0].semesterData[0].semester)
+       $("#cal_empty2").empty();
+       $("#hist_data2").empty();
+       
+
+       var  a = res.data.calendarProgramme[0].semList
+    //    $("#calen_id").html(res.data.calendarId)
+    //    console.log(res.data.calendarId)
+       document.getElementById("calid").value = res.data.calendarId
+      
+    
+       $("#exam_calendar2").html(res.data.calendarCode+":"+res.data.calendarName+"<br>"+res.data.calendarProgramme[0].semList[0].programGrp+" - "+"("+res.data.academicYear+" "+"Admission)");
+       
+       for(var i=0;i<a.length;i++){
+           // console.log(i)
+           var  b = res.data.calendarProgramme[0].semList[i].activityList
+        //    console.log(b.length)
+       
+      
+       $("#cal_empty2").append('<tr><th class="tbl-th" colspan="2" id="sem_list2">'+res.data.calendarProgramme[0].semList[i].semester);
+       for(var j=0;j<b.length;j++){
+           // console.log(j)
+       $("#cal_empty2").append('<tr><td class="tbl-td" id="activity_list">'+res.data.calendarProgramme[0].semList[i].activityList[j].calendarActivity+'</td><td class="tbl-td" id="activity_list">'+res.data.calendarProgramme[0].semList[i].activityList[j].date+'</td></tr>');
+     
+   }
+   
+}
+    //for history start//
+        hist_length = res.data.calendarHistory.length
+        // console.log("hist",hist_length)
+        for(var h=0;h<hist_length;++h){
+            $("#hist_data2").append('<tr><td class="text-center">'+(h+1)+'</td><td>'+res.data.calendarHistory[h].updatedBy+'</td><td>'+res.data.calendarHistory[h].designation[0].name+'</td><td>'+res.data.calendarHistory[h].updatedOn+'</td><td>'+res.data.calendarHistory[h].comments+'</td></tr>')
+        }
+
+        $("#created_by2").html('<p style="float: right;">Created By :'+res.data.calendarHistory[0].createdBy+'&nbsp; | &nbsp; Created On : '+res.data.calendarHistory[0].createdOn+'</p>')
+   //history end//
+   
+   // console.log(b.length)
+   
+ 
+       
+   }
+ 
+   });
+
+</script>
+
+<!--Select All Start-->
+<script>
+    $('#select_all').click(function() {
+    
+    // console.log("selct_all")
+    if($(this).is(':checked')){
+        // $('#prgmlist option').attr('selected', 'selected');
+        // console.log("selct_True")
+        $("#prgmlist").find("option").each(function() {
+        $(this).prop('selected', true);
+        $(this).trigger('change')
+    });
+    } else {
+        $("#prgmlist").find("option").each(function() {
+        $(this).prop('selected', false);
+        $(this).trigger('change')
+        // console.log("selct_False")
+    });
+    }
+});
+
+
+
+</script>
+<!--Select All End-->
+
+</body>
+
+</html>
+{% endblock content %}

@@ -1,0 +1,887 @@
+{% extends 'base.html' %}
+{% block content %}
+{% load static %}
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no">
+    <title>University of Kerala</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'assets/img/favicon.ico'%}" /> -->
+    <!-- BEGIN GLOBAL MANDATORY STYLES -->
+    <link href="https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+    <link href="{% static 'bootstrap/css/bootstrap.min.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/plugins.css'%}" rel="stylesheet" type="text/css" />
+    <!-- END GLOBAL MANDATORY STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{% static 'plugins/flatpickr/flatpickr.css'%}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/noUiSlider/nouislider.min.css'%}" rel="stylesheet" type="text/css">
+    <!-- END THEME GLOBAL STYLES -->
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link href="{% static 'assets/css/scrollspyNav.css'%}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css'%}">
+    <link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css'%}">
+    <link href="{% static 'plugins/flatpickr/custom-flatpickr.css'%}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css'%}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css'%}" rel="stylesheet" type="text/css">
+    <style>
+        #formValidate .wizard>.content {
+            min-height: 25em;
+        }
+
+        #example-vertical.wizard>.content {
+            min-height: 24.5em;
+        }
+        #dbl {
+            display: none;
+        }
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link href="{% static 'assets/css/scrollspyNav.css'%}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/select2/select2.min.css'%}">
+    <!--  END CUSTOM STYLE FILE  -->
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link href="{% static 'assets/css/scrollspyNav.css'%}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/bootstrap-select/bootstrap-select.min.css'%}">
+    <!--  END CUSTOM STYLE FILE  -->
+    <!-- BEGIN PAGE LEVEL CUSTOM STYLES -->
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css'%}">
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css'%}">
+    <!-- END PAGE LEVEL CUSTOM STYLES -->
+    <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+    </style>
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{% static 'plugins/animate/animate.css'%}" rel="stylesheet" type="text/css" />
+    <script src="{% static 'plugins/sweetalerts/promise-polyfill.js'%}"></script>
+    <link href="{% static 'plugins/sweetalerts/sweetalert2.min.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'plugins/sweetalerts/sweetalert.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/components/custom-sweetalert.css'%}" rel="stylesheet" type="text/css" />
+    <!-- END THEME GLOBAL STYLES -->
+
+        <!--  END SIDEBAR  -->
+
+        <!--  BEGIN CONTENT AREA  -->
+        <!-- <div id="content" class="main-content">
+            <div class="container">
+                <div class="container"> -->
+
+
+                    <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100" id="anchor_nav">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">Chief Superintendent Allocation</h4>
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>Chief Superintendent Allocation</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+
+                        <div class="container">
+							<div class="pl-4">
+							<form name="dform">
+								<div class="col mb-4" style="margin: auto;">
+                                    <div class="" id="">
+                                            <div class="row">
+                                                <div class="col">
+                                                    <b>Choose Preferd Role & Staff..</b>
+                                                    <hr>
+                                                </div>
+                                            </div>
+                                            <br>
+                                            <div class="row form-sec">
+                                                <div class="col-6 mb-4">
+                                                    <div class="select">
+                                                        <select class="select-text"  required id="groupid">
+                                                            <option value="" disabled selected ></option>
+
+                                                            {% for i in data.group %}
+
+                                                            <!-- <option value="15"> CS</option>
+                                                            <option value="16">ACS</option> -->
+                                                            <option value="{{i.id}}"> {{i.name}}</option>
+
+                                                            {% endfor %}
+
+                                                            <!-- <option value="3">Option 3</option> -->
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Staff Role</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6 mb-4" style="background-color: #FFFFFF;">
+                                                    <div class="select">
+                                                        <select class="select-text" required id="district_id">
+                                                            <option value="" disabled selected></option>
+                                                            {% for i in data.district%}
+
+                                                             <option value="{{i.id}}">{{i.title}}</option>
+                                                          <!--  <option value="2">Option 2</option>
+                                                            <option value="3">Option 3</option> -->
+                                                            {% endfor %}
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">District</label>
+                                                    </div>
+                                                </div>
+                                            </div><hr>
+                                            <div style="padding: 0px 5%;">
+                                                <div class="row mb-3" style="border-bottom: 1px solid #e0e6ed; border-top: 1px solid #e0e6ed; padding: 10px 25px; color: #87119c; font-weight: 700; margin: 0px;">
+                                                    <div class="col-sm-6 text-center">Choose Exam Center</div>
+                                                    <div class="col-sm-6 text-center">Choose Staff</div>
+                                                </div>
+                                                <div id="newRow">
+                                                <div id="inputFormRow">
+                                                <div class="input-group mb-3" >
+                                                        <select class="form-control examcenter" id="examcenter" name="examcenter"  required>
+                                                            <option value="" disabled selected>Exam Center</option>
+                                                            <!-- <option value="1">Option 1</option>
+                                                            <option value="2">Option 2</option>
+                                                            <option value="3">Option 3</option> -->
+                                                        </select>
+                                                        <select class="form-control teachers " required id="teachers">
+                                                            <option value="" disabled selected>Staff</option>
+                                                            <!-- <option value="1">Option 1</option>
+                                                            <option value="2">Option 2</option>
+                                                            <option value="3">Option 3</option> -->
+                                                        </select>
+                                                    <div class="input-group-append">
+                                                        <button id="removeRow" type="button" class="btn btn-outline-danger"><b>X</b></button>
+                                                    </div>
+                                                </div>
+                                                </div>
+                                                </div>
+                                                <div class="col-12 text-center"><button id="addRow" type="button"  class="btn btn-outline-success" style="width: 50px; height: 50px; border-radius: 50px; box-shadow: 0px 0px 15px 1px rgb(113 106 202 / 20%);"><b>+</b></button></div>
+                                            </div>
+                                        <div class="col-12 mt-4" style="text-align: center;">
+                                            <button class="mt-3 btn btn-danger mb-3" type="reset" id="clrBtn">Reset</button>
+                                            <button class="mt-3 btn btn-primary mb-3" type="submit" id="submitbutton">Submit</button>
+                                        </div><hr>
+                                    </div>
+                                    <div class="row">
+										<div class="col">
+											<b>List of Exam Centers</b>
+											<hr>
+										</div>
+									</div>
+                                    <div class="table-responsive mb-4">
+                                        <table id="default-ordering" class="table table-hover" style="width:100%">
+                                            
+                                            <thead>
+                                                <tr>
+                                                    <th class="text-center">Sl.No.</th>
+                                                    <th>Role</th>
+                                                    <th>Exam Centers</th>
+                                                    <th>Name</th>
+                                                    <th class="text-center">Status</th>
+                                                    <th class="text-center">Action</th>
+                                                </tr>
+                                            </thead>
+                                                <tbody>
+                                                    {% for allo in data.suptlist %}
+                                                    <tr>
+                                                        <td class="text-center">{{forloop.counter}}</td>
+                                                        <td>{{allo.group}}</td>
+                                                        <td>{{allo.exam_center}}</td>
+                                                        <td>{{allo.name}}</td>
+                                                        {% if allo.status == "ACTIVE" %}
+                                                        <td>
+                                                            <div style="display: inline-flex;">
+                                                                <div class="t-dot bg-success mt-1"></div>&nbsp;&nbsp;{{allo.status}}
+                                                            </div>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <div class="dropdown custom-dropdown">
+                                                                <a class="dropdown-toggle" href="#" role="button"
+                                                                    id="dropdownMenuLink5" data-toggle="dropdown"
+                                                                    aria-haspopup="true" aria-expanded="false">
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="24"
+                                                                        height="24" viewBox="0 0 24 24" fill="none"
+                                                                        stroke="currentColor" stroke-width="2"
+                                                                        stroke-linecap="round" stroke-linejoin="round"
+                                                                        class="feather feather-more-horizontal">
+                                                                        <circle cx="12" cy="12" r="1"></circle>
+                                                                        <circle cx="19" cy="12" r="1"></circle>
+                                                                        <circle cx="5" cy="12" r="1"></circle>
+                                                                    </svg>
+                                                                </a>
+                                                            </div>
+                                                        </td>
+        
+                                                        {% endif %}
+                                                        {% if allo.status == "PENDING" %}
+                                                        <td>
+                                                            <div style="display: inline-flex;">
+                                                                <div class="t-dot bg-warning mt-1"></div>&nbsp;{{allo.status}}
+                                                            </div>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <div class="dropdown custom-dropdown">
+                                                                <a class="dropdown-toggle" href="#" role="button"
+                                                                    id="dropdownMenuLink5" data-toggle="dropdown"
+                                                                    aria-haspopup="true" aria-expanded="false">
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="24"
+                                                                        height="24" viewBox="0 0 24 24" fill="none"
+                                                                        stroke="currentColor" stroke-width="2"
+                                                                        stroke-linecap="round" stroke-linejoin="round"
+                                                                        class="feather feather-more-horizontal">
+                                                                        <circle cx="12" cy="12" r="1"></circle>
+                                                                        <circle cx="19" cy="12" r="1"></circle>
+                                                                        <circle cx="5" cy="12" r="1"></circle>
+                                                                    </svg>
+                                                                </a>
+                                                                <div  class="dropdown-menu widget-content "  aria-labelledby="dropdownMenuLink5" style="will-change: transform;">
+                                                                    <a class="dropdown-item" onclick="approve('{{allo.id}}')" value="{{allo.id}}">Approve</a>
+                                                                </div>
+
+                                                            </div>
+                                                        </td>
+        
+                                                        {% endif %}
+        
+                                                        <!-- <td class="text-center " >                                                    
+                                                            <div class="dropdown custom-dropdown">
+                                                                <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                                                                </a>
+                                                                <div  class="dropdown-menu widget-content "  aria-labelledby="dropdownMenuLink5" style="will-change: transform;">
+                                                                    <a class="dropdown-item" onclick="approve('{{allo.id}}')" value="{{allo.id}}">Approve</a>
+                                                                </div>
+                                                            </div>
+                                                        </td> -->
+                                                    </tr>
+                                                    {% endfor %}
+
+                                                </tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+								</div>
+								
+							</form>
+							</div>
+						</div>
+
+
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        <!--  END CONTENT AREA  -->
+
+    </div>
+    <!-- END MAIN CONTAINER -->
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS-->
+    <script src="{% static 'assets/js/libs/jquery-3.1.1.min.js'%}"></script>
+    <script src="{% static 'bootstrap/js/popper.min.js'%}"></script>
+    <!-- <script src="{% static 'bootstrap/js/bootstrap.min.js'%}"></script> -->
+    <!-- <script src="{% static 'plugins/perfect-scrollbar/perfect-scrollbar.min.js'%}"></script> -->
+    <!-- <script src="{% static 'assets/js/app.js'%}"></script> -->
+
+    <!-- <script>
+        $(document).ready(function () {
+            App.init();
+        });
+    </script> -->
+
+    <script src="{% static 'plugins/highlight/highlight.pack.js'%}"></script>
+    <script src="{% static 'assets/js/custom.js'%}"></script>
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{% static 'plugins/noUiSlider/nouislider.min.js'%}"></script>
+
+    <script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js'%}"></script>
+    <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js'%}"></script>
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{% static 'plugins/jquery-step/jquery.steps.min.js'%}"></script>
+    <script src="{% static 'plugins/jquery-step/custom-jquery.steps.js'%}"></script>
+    <script src="{% static 'assets/js/date.time.picker.js'%}"></script>
+    <script src="{% static 'assets/js/jquery.dateFormat.js'%}"></script> --> -->
+
+
+
+    <!-- <script>
+        var dateSelect = $('#flight-datepicker');
+        var dateDepart = $('#start-date');
+        var dateReturn = $('#end-date');
+        var spanDepart = $('.date-depart');
+        var spanReturn = $('.date-return');
+        var spanDateFormat = 'ddd, MMMM D yyyy';
+
+        dateSelect.datepicker({
+            autoclose: true,
+            format: "mm/dd",
+            maxViewMode: 0,
+            startDate: "now"
+        }).on('change', function () {
+            var start = $.format.date(dateDepart.datepicker('getDate'), spanDateFormat);
+            var end = $.format.date(dateReturn.datepicker('getDate'), spanDateFormat);
+            spanDepart.text(start);
+            spanReturn.text(end);
+        });
+    </script> -->
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'plugins/table/datatable/datatables.js'%}"></script>
+    <script>        
+        $('#default-ordering').DataTable( {
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            "order": [[ 0, "asc" ]],
+            "stripeClasses": [],
+            "lengthMenu": [7, 10, 20, 50],
+            "pageLength": 7,
+            drawCallback: function () { $('.dataTables_paginate > .pagination').addClass(' pagination-style-13 pagination-bordered mb-5'); }
+	    } );
+    </script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <script>
+        function check() {
+            var x = document.getElementById("dbl");
+            x.style.display = "block";
+        }
+    </script>
+    <!--  BEGIN CUSTOM SCRIPTS FILE  -->
+    <script src="{% static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{% static 'plugins/select2/select2.min.js'%}"></script>
+    <script src="{% static 'plugins/select2/custom-select2.js'%}"></script>
+    <script>
+        $(".tagging").select2({
+            tags: true
+        });
+    </script>
+    <!--  END CUSTOM SCRIPTS FILE  -->
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <!-- <script type="text/javascript">
+        // add row
+        $("#addRow").click(function () {
+    //         var district_id = $("#district_id option:selected").val(); 
+    //         var token = '{{csrf_token}}';
+    //         console.log(district_id)
+
+            var html = '';
+            html += '<div id="inputFormRow">';
+            html += '<div class="input-group mb-3" >';
+            html += '<select class="form-control"  required id="exam-center">';
+
+
+
+
+            // html += '<option value="2">Option 2</option>';
+            // html += '<option value="3">Option 3</option>';
+            html += '</select>';
+
+            html += '<select class="form-control" required>';
+                
+            html += '<option value="" disabled selected>Staff</option>';
+            html += '<option value="1">Option 1</option>';
+            html += '<option value="2">Option 2</option>';
+            html += '<option value="3">Option 3</option>';
+            html += '</select>';
+            html += '<div class="input-group-append">';
+            html += '<button id="removeRow" type="button" class="btn btn-outline-danger"><b>X</b></button>';
+            html += '</div>';
+            html += '</div>';
+            html += '</div>';
+
+            $('#newRow').append(html);
+        });
+
+        // remove row
+        $(document).on('click', '#removeRow', function () {
+            $(this).closest('#inputFormRow').remove();
+        });
+    </script> -->
+    <script type="text/javascript">
+
+    function handleChange(e) {
+        // var $row = e ? $(e).closest(".menu-position") : $('.menu-position')
+        var $row = e ? $(e).closest(".exam-centers") : $('.exam-centers')
+
+        var selectedCategory = $row.find('.examcenter').val()
+        groupid= $("#groupid option:selected").val(); 
+
+        var token = '{{csrf_token}}';
+
+    var urls = "{% url 'teacherlist' %}?format=json"
+
+    // if(prg_cls_id){
+    // }
+    $.ajax({ 
+        headers: { "X-CSRFToken": token },
+        type:"GET",                     
+        url: urls,                    
+        data: {
+          'college': selectedCategory,
+          'groupid':groupid
+          
+        },
+        success: function (res) { 
+            if(res.data.Flag==true)
+            {
+                swal({ 
+                text:"ALREADY ALLOCATED",
+                type:"warning",
+                showConfirmButton: true
+                })    .then(function(){
+                    window.location.href = window.location.href;
+
+                    
+
+                });
+
+            }
+
+            // $.each(res.data.schemeList, function (i, value) {
+            // $('#prgm_scheme').append('<option value="'+value.id+'">' + value.name + '</option>');
+            // $.each(value.syllabusList, function (j, value1) {
+            // $('#admission_year').append('<option value="'+value1.admissionYearId+'" data-scheme="'+value.id+'">' + value1.admissionYear + '</option>');
+            console.log(res.data.teachersList); 
+            $.each(res.data.teachersList, function (i, value) {
+            $('.teachers').append('<option value="'+value.userId+'">' + value.name + '</option>');
+
+        
+    }); 
+
+console.log($('#teach'))
+    }
+      });
+
+
+
+    }
+    handleChange()
+        // add row
+        $("#addRow").click(function () {
+            var html = '';
+            html += '<div id="inputFormRow">';
+            // html += '<div class="input-group mb-3 menu-position" >';
+            html += '<div class="input-group mb-3 exam-centers" >';
+
+            html += '<select class="form-control examcenter"  id="exam-cente" onChange="handleChange(this)" required>';
+            // html += '<option value="" disabled selected>Exam Center</option>';
+            // html += '<option value="1">Option 1</option>';
+            // html += '<option value="2">Option 2</option>';
+            // html += '<option value="3">Option 3</option>';
+            $("#examcenter option").each(function( index, element )
+            {                
+                html += '<option value="'+element.value+'">'+element.text+'</option>';
+
+
+                
+
+
+            });
+
+            html += '</select>';
+
+            html += '<select class="form-control teachers"  id="teach" required>';
+
+
+            // html += '<option value="" disabled selected>Staff</option>';
+            // $("#teach option").each(function( index, element )
+            // {
+                
+            //     html += '<option value="'+element.value+'">'+element.text+'</option>';
+
+
+            // });
+            // html += '<option value="1">Option 1</option>';
+            // html += '<option value="2">Option 2</option>';
+            // html += '<option value="3">Option 3</option>';
+            html += '</select>';
+            html += '<div class="input-group-append">';
+            html += '<button id="removeRow" type="button" class="btn btn-outline-danger"><b>X</b></button>';
+            html += '</div>';
+            html += '</div>';
+            html += '</div>';
+
+            $('#newRow').append(html);
+        });
+
+        // remove row
+        $(document).on('click', '#removeRow', function () {
+            $(this).closest('#inputFormRow').remove();
+        });
+    </script>
+    
+    <!-- <script type="text/javascript">
+
+        // add row
+        $("#addRow").click(function () {
+            var html = '';
+            html += '<div id="inputFormRow">';
+            html += '<div class="input-group mb-3" >';            
+                html += '<select class="form-control exam-center " id="exam-center" required>';
+            html += '<option value="" disabled selected>Staff</option>';
+            // html += '<option value="1">Option 1</option>';
+            // html += '<option value="2">Option 2</option>';
+            // html += '<option value="3">Option 3</option>';           
+             $("#exam-center option").each(function( index, element )
+            {
+                
+                html += '<option value="'+element.value+'">'+element.text+'</option>';
+
+
+            });
+
+
+
+            html += '</select>';
+
+
+
+
+            // $("#exam-center").change(function(){
+
+            html += '<select class="form-control" id="teachers" required>';
+            html += '<option value="" disabled selected>Staff</option>';
+            // html += '<option value="1">Option 1</option>';
+            // html += '<option value="2">Option 2</option>';
+            // html += '<option value="3">Option 3</option>';           
+             $("#teachers option").each(function( index, element )
+            {
+                
+                html += '<option value="'+element.value+'">'+element.text+'</option>';
+
+
+            });
+            html += '<div class="input-group-append">';
+            html += '<button id="removeRow" type="button" class="btn btn-outline-danger"><b>X</b></button>';
+            html += '</div>';
+            html += '</div>';
+            html += '</div>';
+
+            $('#newRow').append(html);
+        });
+
+        // remove row
+        $(document).on('click', '#removeRow', function () {
+            $(this).closest('#inputFormRow').remove();
+        });
+    </script> -->
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME GLOBAL STYLE -->
+    <script src="{% static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js'%}"></script>
+    <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js'%}"></script>
+    <!-- END THEME GLOBAL STYLE -->
+<script>
+// $(document).ready(function() {
+
+    
+// $(".approve_button").click(function(event){
+    function approve(post_id){
+    // var post_id=$(".approve_button").val()
+    console.log(post_id)
+    // alert(document.document.getElementById('approve_button').value);
+    // alert($(".approve_button").val());
+
+    
+
+
+swal({
+
+   title: 'Are you sure?',
+   text: "You won't be able to revert this!",
+   type: 'warning',
+   showCancelButton: true,
+   confirmButtonText: 'Yes, Approve!',
+   padding: '2em'
+}).then((result) => {
+if (result.value) {
+    $.ajax({
+        url:  "{% url 'chief_supt_allocation-approve' %}",
+        cache: false,
+
+        type: 'POST',
+        data: { 'id' : post_id,
+         },
+        beforeSend: function(xhr) {
+        xhr.setRequestHeader("X-CSRFToken", "{{ csrf_token }}");
+
+        },
+
+    })
+        .done(function (response) {
+
+        localStorage.setItem("swal",swal({ title:"approved!", 
+                                            text:response.message,
+                                            type:"success",
+                                            showConfirmButton: true
+                                            }).then(function(){
+                                                window.location.href = window.location.href;
+
+                                            })
+                                );
+        localStorage.getItem("swal");
+        })
+        
+        .fail(function () {
+            swal('Oops...', 'Something went wrong with ajax !', 'error');
+        });
+}
+})
+        
+
+        }
+    // })
+
+    </script>
+
+    <script>   
+
+
+    $("#district_id").change(function(){
+    var district_id = $("#district_id option:selected").val(); 
+    var token = '{{csrf_token}}';
+    console.log(district_id)
+
+
+    var urls = "{% url 'exam_centers' %}?format=json"
+    
+    // if(prg_cls_id){
+        console.log(urls)
+    // }
+    $.ajax({ 
+        headers: { "X-CSRFToken": token },
+        type:"GET",                     
+        url: urls,                    
+        data: {
+          'district': district_id,
+          
+        },
+        success: function (res) { 
+            // $.each(res.data.schemeList, function (i, value) {
+            // $('#prgm_scheme').append('<option value="'+value.id+'">' + value.name + '</option>');
+            // $.each(value.syllabusList, function (j, value1) {
+            // $('#admission_year').append('<option value="'+value1.admissionYearId+'" data-scheme="'+value.id+'">' + value1.admissionYear + '</option>');
+            $('#examcenter').empty()
+            $('#examcenter').append('<option value="" disabled selected >Exam Center</option>');
+
+
+            $.each(res.data.examcenter, function (i, value) {
+            $('#examcenter').append('<option value="'+value.collegeid+'" data-center="'+value.id+'">'  + value.name + '</option>');
+        
+    }); 
+
+
+
+    }
+      });
+}); 
+
+$("#examcenter").change(function(){
+    var college = $("#examcenter option:selected").val(); 
+    var token = '{{csrf_token}}';
+    groupid= $("#groupid option:selected").val(); 
+
+    var urls = "{% url 'teacherlist' %}?format=json"
+    
+    
+    // if(prg_cls_id){
+    // }
+    $.ajax({ 
+        headers: { "X-CSRFToken": token },
+        type:"GET",                     
+        url: urls,                    
+        data: {
+          'college': college,
+          'groupid':groupid
+
+          
+        },
+        success: function (res) { 
+            // $.each(res.data.schemeList, function (i, value) {
+            // $('#prgm_scheme').append('<option value="'+value.id+'">' + value.name + '</option>');
+            // $.each(value.syllabusList, function (j, value1) {
+            // $('#admission_year').append('<option value="'+value1.admissionYearId+'" data-scheme="'+value.id+'">' + value1.admissionYear + '</option>');
+            if(res.data.Flag==true)
+            {
+                swal({ 
+                text:"ALREADY ALLOCATED",
+                type:"warning",
+                showConfirmButton: true
+                })    .then(function(){
+                    window.location.href = window.location.href;
+
+                    
+
+                });
+
+            }
+            $('#teachers').empty()
+            $('#teachers').append('<option value="" disabled selected >Staff</option>');
+
+            $.each(res.data.teachersList, function (i, value) {
+            $('#teachers').append('<option value="'+value.userId+'">' + value.name + '</option>');
+        
+    }); 
+
+
+
+    }
+      });
+}); 
+
+
+
+
+$(document).ready(function() {
+
+    
+    $("#submitbutton").click(function(event){
+        event.preventDefault()
+
+        var token = '{{csrf_token}}';
+        var urls = "{% url 'chief_supt_allocation' %}?format=json"
+
+
+        alert("button");
+        var arr1 = new Array();
+
+        $('#newRow').children().map(function(){
+            exam = $(this).find(".examcenter option:selected").val()    
+            examcenter = $(this).find(".examcenter option:selected").data('center')
+
+
+            staff = $(this).find(".teachers option:selected").val()
+
+            groupid= $("#groupid option:selected").val(); 
+            allo_dic={"examcenter_id":exam,"user_id":staff,"group_id":groupid}
+
+
+            arr1.push(allo_dic);
+
+            
+            
+        });
+
+        $.ajax({ 
+        headers: { "X-CSRFToken": token },
+        type:"POST",                     
+        url: urls,                    
+        data:{
+            'allolist': JSON.stringify(arr1)
+
+        },
+
+          
+        
+        success: function (res) { 
+            swal({ title:"good job", 
+        text:res.message,
+        type:"success",
+        showConfirmButton: true
+        })    .then(function(){
+            location.reload()
+
+        });
+
+
+
+
+}
+      });
+        
+    }); 
+});
+
+
+// function teacher(){
+//     var college = $("#examcenter option:selected").val(); 
+//     var token = '{{csrf_token}}';
+//     console.log(college)
+
+//     var urls = "{% url 'teacherlist' %}?format=json"
+    
+    
+//     // if(prg_cls_id){
+//         console.log(urls)
+//     // }
+//     $.ajax({ 
+//         headers: { "X-CSRFToken": token },
+//         type:"GET",                     
+//         url: urls,                    
+//         data: {
+//           'college': college,
+          
+//         },
+//         success: function (res) { 
+//             // $.each(res.data.schemeList, function (i, value) {
+//             // $('#prgm_scheme').append('<option value="'+value.id+'">' + value.name + '</option>');
+//             // $.each(value.syllabusList, function (j, value1) {
+//             // $('#admission_year').append('<option value="'+value1.admissionYearId+'" data-scheme="'+value.id+'">' + value1.admissionYear + '</option>');
+//             console.log(res.data.teachersList); 
+//             $.each(res.data.teachersList, function (i, value) {
+//             $('#teachers').append('<option value="'+value.userId+'">' + value.name + '</option>');
+        
+//     }); 
+
+
+
+//     }
+//       });
+// } 
+
+
+    // </script>
+    // {% for message in messages%}
+    // <!-- {% if message.tags == 'error' %} -->
+    // <script>
+    //     swal({ title:"try again", 
+    //     text:"{{message}}",
+    //     type:"error",
+    //     showConfirmButton: true
+    //     })    .then(function(){
+    //         window.location.href = window.location.href;
+
+    //         })
+
+        
+    //         </script> 
+
+<!-- {% endif %} -->
+{% endfor %} 
+
+
+
+
+{% endblock content %} 

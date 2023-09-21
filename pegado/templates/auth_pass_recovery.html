@@ -1,0 +1,101 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+
+<head>
+	<title>University of Kerala</title>
+	<link rel="icon" type="image/x-icon" href="{% static 'assets/img/logow.gif' %}"/>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	<link rel="stylesheet" href="{%static 'assets/css/form_style.css' %}">
+	<style>
+        #eye {
+            display: block;
+        }
+        #eye-off {
+            display: none;
+        }
+        
+        .forgot-pass-link:hover {
+            color: #fff !important;
+        }
+		input:-webkit-autofill,
+		input:-webkit-autofill:hover,
+		input:-webkit-autofill:focus,
+		input:-webkit-autofill:active {
+			transition: background-color 5000s ease-in-out 0s;
+			-webkit-text-fill-color: #fff !important;
+		}
+	
+    </style>
+	
+	
+</head>
+
+
+<body class="img js-fullheight" style="background-image: url('{% static 'assets/img/20210727_101427-02-01.png' %}'); background-attachment: fixed;">
+    <section class="ftco-section" style="background: rgba(0, 0, 0, 0.3); height: 100%;">
+		<div class="container">
+			<div class="row justify-content-center">
+				<div class="col-md-6 text-center mb-5">
+					<img src="{% static 'assets/img/logow.gif' %}" style="border-radius: 5px;" width="75" height="75" alt="logo">
+					<h2 class="heading-section">University of Kerala</h2>
+				</div>
+			</div>
+			<div class="row justify-content-center">
+				<div class="col-md-6 col-lg-4">
+					<div class="login-wrap p-0">
+
+                        <form class="text-left" method="POST" action="{% url 'request-reset-email' %}">
+                            {% csrf_token %}
+							<div class="form-group">
+								<input type="email" id="email" name="email" class="form-control" placeholder="Email" required>
+								{% comment %} sweetalert message {% endcomment %}
+								
+								{% if messages%}
+								{% for message in messages %}
+
+								<small>&#9888; {{message}}</small>
+
+
+								{% endfor %}
+								{% endif %}
+							</div>
+							<div class="row" style="margin-right: 0 !important; margin-left: 0 !important; margin-bottom: 10px;">
+								<button type="reset" class="btn btn-danger col mr-1 mt-2" value="" style="padding: 10px 0;">Reset</button>
+								<button type="submit" class="btn btn-primary col mt-2" value="" style="padding: 10px 0;">Recover</button>
+							</div>
+						
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<script src="{%static 'assets/js/libs/jquery-3.1.1.min.js' %}"></script>
+	<script src="{%static 'bootstrap/js/popper.min.js' %}"></script>
+	<script src="{%static 'bootstrap/js/bootstrap.min.js' %}"></script>
+	
+    <!-- {% comment %} sweetalert message {% endcomment %}
+    <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    {% if messages%}
+    {% for message in messages %}
+
+    <script>
+        Swal.fire({
+
+            "text": "{{message}}",
+            "icon": "{{message.extra_tags}}"
+        })
+    </script>
+
+
+    {% endfor %}
+    {% endif %} -->
+
+    <script src="{%static 'assets/js/form_main.js' %}"></script>
+
+</body>
+
+</html>

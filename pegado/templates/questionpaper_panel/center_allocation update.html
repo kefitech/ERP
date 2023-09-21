@@ -1,0 +1,360 @@
+{% load static %}
+<form name="dforms">
+                <div class="row form-sec">
+                    <div class="col-3 mb-4 mt-1">
+                        <div class="select">
+                            <select class="select-text" id="centeredit_id"  required>
+                                <option value="" disabled  ></option>
+                                {% for sn in data.centers %}
+                                {% if sn.name == data.sel_examcenter.name %}
+                                <option  value="{{ sn.id }}" selected>{{ sn.name }}</option>
+                                {% else %}
+                                <option  value="{{ sn.id }}" >{{ sn.name }}</option>
+                                {% endif %}
+                                {% endfor %}
+                            </select>
+                            <span class="select-highlight"></span>
+                            <span class="select-bar"></span>
+                            <label class="select-label">Center</label>
+                        </div>
+                    </div>
+                    <div class="col-3 mb-4 mt-1">
+                        <div class="select">
+                            <select class="select-text" id="panels_edit" panel-url="{% url 'center_allocation' %}" onchange="checke()" required>
+                                <option value="" disabled ></option>
+                                <option  value="{{ data.sel_panel.id }}" selected>{{ data.sel_panel.name }}</option>
+                            </select>
+                            <span class="select-highlight"></span>
+                            <span class="select-bar"></span>
+                            <label class="select-label">Panel</label>
+                        </div>
+                    </div>
+                    <div class="col-3 mb-4 mt-1" style="background-color: #FFFFFF;">
+                        <input class="input-text" id="start_dateedit" value="{{data.start_date|date:'Y-m-d' }}" type="date" required="required">
+                        <label>Start Date</label>
+                        <div class="cover"></div>
+                    </div>
+                    <div class="col-3 mb-4 mt-1" style="background-color: #FFFFFF;">
+                        <input class="input-text" id="end_dateedit" value="{{data.end_date|date:'Y-m-d' }}" type="date" required="required">
+                        <label>End Date</label>
+                        <div class="cover"></div>
+                    </div>
+                </div>
+                <div class="row" id="dbl11" style="margin:auto; padding:inherit;">
+                        <div class="col-12 pl-0 pr-0">
+                        <div class="table-responsive mb-4">
+                            <table id="style-2" class="table style-2  table-hover">
+                                <thead>
+                                    <tr>
+                                        <th class="checkbox-column" style="max-width: 5px;"> Record Id </th>
+                                        <th class="text-center">Sl.No.</th>
+                                        <th class="text-center">Name</th>
+                                        <th class="text-center">Designation</th>
+                                        <th hidden class="text-center">hidden id</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for member in data.panel_member_list %}
+                                    <tr >
+                                    <td data-id="{{member.id}}" class="checkbox-column"  ></td>
+                                    <td class="text-center">{{forloop.counter}}</td>                                                       
+                                    <td class="text-center">{{member.username}}</td>
+                                    <td class="text-center">{{member.desig_name}}</td>
+                                    <td hidden class="text-center">{{member.id}}</td>
+                                    </tr>
+                                    {% endfor %}                            
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="col-12" style="text-align: center;">
+                        <button class="btn btn-outline-primary mt-3 mb-4" id="edit_reset" >Reset</button>
+                        <button class="btn btn-primary mt-3 mb-4" id="submits_id"  type="button">Submit</button>
+                    </div>
+                </div><hr>
+
+            </form>
+
+
+
+
+
+
+
+        <script>
+            
+            c1 = $('#style-1').DataTable({
+                headerCallback:function(e, a, t, n, s) {
+                    e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+                },
+                columnDefs:[ {
+                    targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
+                        return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox"  class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+                    }
+                }],
+                "oLanguage": {
+                    "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                    "sInfo": "Showing page _PAGE_ of _PAGES_",
+                    "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                    "sSearchPlaceholder": "Search...",
+                    "sLengthMenu": "Results :  _MENU_",
+                },
+                "lengthMenu": [5, 10, 20, 50],
+                "pageLength": 5
+            });
+    
+            multiCheck(c1);
+            //
+            var backIdselected =[]
+            {% for programmegroup in data.sel_members %};
+            backIdselected.push('{{ programmegroup.panel_member_lists }}');
+            {% endfor %}
+            for (let i = 0; i < backIdselected.length; i++) { 
+                            }
+            //
+    
+            c2 = $('#style-2').DataTable({
+                
+                headerCallback:function(e, a, t, n, s) {
+                    e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+                },
+                
+                columnDefs:[ {
+                    targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
+            
+
+                        if ( backIdselected.includes(t[4]) ) {
+                            return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" checked class="new-control-input child-chk select-customers-info" name="customer-all-infos">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+                            }
+                            else  {
+                                return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox"  class="new-control-input child-chk select-customers-info" name="customer-all-infos">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+                                }                 
+                    }
+                    //
+                }],
+                "oLanguage": {
+                    "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                    "sInfo": "Showing page _PAGE_ of _PAGES_",
+                    "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                    "sSearchPlaceholder": "Search...",
+                    "sLengthMenu": "Results :  _MENU_",
+                },
+                "lengthMenu": [5, 10, 20, 50],
+                "pageLength": 5 
+                
+            });                                                             
+            multiCheck(c2);                                                                                                    
+        </script>
+
+
+        <script>
+            $("#edit_reset").click(function(){
+                $('input[type=checkbox]').prop('checked',false); 
+                $("#centeredit_id")[0].selectedIndex = 0;  
+                $("#panels_edit")[0].selectedIndex = 0; 
+                $("input[type=date]").val("")            
+                })
+
+        </script>
+
+
+
+
+        <script>
+            $("#submits_id").click(function() {
+                var members_edit =[]
+
+                //
+                var selcenter_id = document.getElementById('centeredit_id').value   
+                var sel_panelid = document.getElementById('panels_edit').value
+                var sel_startdate = document.getElementById('start_dateedit').value
+                var sel_enddate = document.getElementById('end_dateedit').value
+
+                if (selcenter_id.length<1) {        
+                    document.getElementById("centeredit_id").className = "select-text2";
+                    document.getElementById('cancel-row').scrollIntoView(); 
+                    return 
+
+                    }
+                else if (sel_panelid.length<1) {        
+                    document.getElementById("panels_edit").className = "select-text2";
+                    document.getElementById('cancel-row').scrollIntoView();   
+                    return
+
+                    }
+                else if (sel_startdate.length<1) {        
+                document.getElementById("start_dateedit").className = "input-text2";
+                document.getElementById('cancel-row').scrollIntoView();   
+                return
+
+                }
+                else if (sel_enddate.length<1) {        
+                document.getElementById("end_dateedit").className = "input-text2";
+                document.getElementById('cancel-row').scrollIntoView();   
+                return
+
+                }
+                //
+                $.each($('input[name="customer-all-infos"]:checked').closest("td"),function(){
+                    members_edit.push($(this).data("id"));
+                });
+                //
+                    if (members_edit.length === 0){
+                        const toast = swal.mixin({
+                        toast: true,
+                        position: 'top',
+                        showConfirmButton: false,
+                        timer: 6000,
+                        padding: '2em'
+                    });                   
+                        toast({
+                        type: 'error',
+                        title: "Panel Members Not Selected",
+                        text:"Please select panel members",
+                        padding: '2em',
+                    })  
+                    return               
+                }                           
+                //
+                var centerId=$('#centeredit_id option:selected').val()
+                var inspectionStartDate=$('#start_dateedit').val()
+                var inspectionEndDate=$('#end_dateedit').val()
+                var centermembr_ids = "{{data.panelcenter_ids}}"
+                //
+                var  panel_centrids=[]
+            {% for panel_memr in data.sel_members %};
+            panel_centrids.push(parseInt('{{ panel_memr.id }}'));
+            {% endfor %}
+
+            
+                var token = '{{csrf_token}}'
+                blockUI();
+            
+                fetch("{% url 'panel_center_update' 0 %}", {
+                method: 'put',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',"X-CSRFToken":token
+                },
+                body: JSON.stringify({
+                    'center_id':centerId,
+                    'inspection_start_date':inspectionStartDate,
+                    'inspection_end_date':inspectionEndDate,      
+                    'panel_member_list':members_edit,
+                    'panel_center_ids':panel_centrids,
+
+                                })
+                }).then(function(res){ return res.json(); })
+                .then(function(data){   
+                
+                    if(data.success==true){
+                        unblockUI();
+                        const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 2000,
+                    padding: '2em'
+                });                   
+                      toast({
+                    type: 'success',
+                    title: "Done",
+                    text:data.message,
+                    padding: '2em',
+                }).then(() => {
+                location.reload();
+                });                       
+                    }
+                    else{
+                        unblockUI();
+                        const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 2000,
+                    padding: '2em'
+                });                   
+                      toast({
+                    type: 'error',
+                    title: "Oops",
+                    text:data.message,
+                    padding: '2em',
+                }).then(() => {
+                location.reload();
+                });                 
+                    }
+                 });
+                //
+
+
+            })
+        </script>
+
+
+        <script>
+            $("#centeredit_id").change(function(){
+                document.getElementById("centeredit_id").className = "select-text";
+            })
+            </script>
+
+            <script>
+            $("#panels_edit").change(function(){
+                document.getElementById("panels_edit").className = "select-text";
+            })
+            </script>
+
+            <script>
+            $("#start_dateedit").change(function(){
+                document.getElementById("start_dateedit").className = "input-text";
+            })
+            </script>
+
+
+
+            <script> 
+
+                    
+                $("#end_dateedit").on("change",function(){
+                    document.getElementById("end_dateedit").className = "input-text";
+                    var inspectionStartDate=$('#start_dateedit').val()
+                    var inspectionEndDate=$('#end_dateedit').val()
+                    const date1 = new Date(inspectionStartDate);
+                    const date2 = new Date(inspectionEndDate);
+                    if (date1 > date2){
+                        const toast = swal.mixin({
+                        toast: true,
+                        position: 'top',
+                        showConfirmButton: false,
+                        timer: 6000,
+                        padding: '2em'
+                    });                   
+                        toast({
+                        type: 'error',
+                        title: "Invalid Date",
+                        text:"Please select a valid date",
+                        padding: '2em',
+                    })           
+                            
+                    $('#end_dateedit').val('');
+                    }
+                    })
+            
+                </script>
+
+                <script>
+                    $("#start_dateedit").on("change",function(){
+                        $('#end_dateedit').val('');
+
+
+
+                    })
+                </script>
+     
+
+
+
+
+
+                              
+                               

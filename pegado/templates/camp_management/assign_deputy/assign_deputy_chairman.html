@@ -1,0 +1,516 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block additional_styles %}
+    <style>
+        #formValidate .wizard>.content {
+            min-height: 25em;
+        }
+
+        #example-vertical.wizard>.content {
+            min-height: 24.5em;
+        }
+
+        #dbl {
+            display: none;
+        }
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+    </style>
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/datatables.css'%}">
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/dt-global_style.css'%}">
+    <!-- END PAGE LEVEL STYLES -->
+   <!--  BEGIN CONTENT AREA  -->
+{% endblock additional_styles %}
+{% block content %}
+        
+                   <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100" id="anchor_nav">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">Assign Deputy Chairman</h4>
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>Assign Deputy Chairman</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+                        <div class="container">
+                            <div class="pl-4">
+                                    <div id="deputyfetchdatas">
+                                    </div>
+                            </div>
+                        </div>
+                        <div class="container">
+							<div class="pl-4">                                              
+                                <form name="dform">
+                                    {% csrf_token %}
+								<div class="col mb-4" style="margin: auto;">
+                                    <div class="" id="dbl">
+                                            <div class="row">
+                                                <div class="col">
+                                                    <b>Select Deputy Chairman</b>
+                                                    <hr>
+                                                </div>
+                                            </div>
+                                            <br>
+                                            <div class="row form-sec">
+                                                <div class="col-6 mb-4">
+                                                    <div class="select">
+                                                        <select class="select-text" name="prgm_id" id="prgm_id" required>
+                                                            <option value="" disabled selected></option>
+                                                            {% for i in data.pgmdatas %}
+                                                            <option value="{{i.program_id}}" >{{i.program_name}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Program</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6 mb-4">
+                                                    <div class="select">
+                                                        <select class="select-text" name="course_id" id="course_id" required>
+                                                            <option value="" disabled selected></option>
+                                                            {% for i in data.coursedatas %}
+                                                            <option value="{{i.course_id}}" >{{i.course_name}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Course</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                           
+                                            <div class="card-body" style="padding: 2% 5% 0% 5%;">
+                                                <div class="row" style="border-bottom: 1px solid #e0e6ed; border-top: 1px solid #e0e6ed; color: #87119c; font-weight: 700; margin: 10px 3px 20px 3px; padding: 5px 40px 5px 0px;">
+                                                    <div class="col-sm-6 text-center">SubCamp</div>
+                                                    <div class="col-sm-6 text-center">Deputy Chairman</div>
+                                                </div>
+                                                <div id="inputFormRow" class="deputyadditionallist">
+                                                    <div class="input-group mb-3" style="box-shadow: 0px 0px 15px 1px rgb(113 106 202 / 20%);">
+                                                        <select class="form-control" id="subcamp_id" name="subcamp_id" required style="background-color: #FFFFFF;">
+                                                            <option value="" disabled selected>Select Camp</option>
+                                                            {% for i in data.campdatas %}
+
+                                                            <option value="{{i.camp_id}}" >{{i.camp_name}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                        <select class="form-control" id="user_id" name="user_id" required style="background-color: #FFFFFF;">
+                                                            <option value="" disabled selected>Select Deputy Chairman</option>
+                                                            {% for i in data.deputyChairmanList %}
+                                                            <option value="{{i.id}}" >{{i.first_name}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                        <div class="input-group-append">   
+                                                            <button id="removeRow" type="button" class="btn btn-outline-danger"><b>X</b></button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div id="newRow"></div>
+                                                <div class="col-12 text-center"><button id="addRow" type="button"  class="btn btn-outline-success" style="width: 50px; height: 50px; border-radius: 50px; box-shadow: 0px 0px 15px 1px rgb(113 106 202 / 20%);"><b>+</b></button></div><hr>
+                                            </div>
+                                        <div class="col-12" style="text-align: center;">
+                                            <button class="btn mb-3"
+                                                style="background-color: #770f8a; color: #FFFFFF;" type="reset" id="clrBtn">Clear</button>
+                                            <button class="btn mb-3"
+                                                style="background-color: #770f8a; color: #FFFFFF;" type="button" onclick="deputyadd()">Submit
+                                            </button>
+                                        </div><hr>
+                                    </div>
+                                    <div class="row">
+										<div class="col">
+											<b>Assigned List</b>
+                                            <span style="float: right;"><a href="#anchor_nav" style="margin: 0px 20px 1px 0px;"><button class=" btn mb-3"
+                                                style="background-color: #770f8a; color: #FFFFFF;" type="button" onclick="check()">Assign</button></a></span>
+											<hr>
+										</div>
+									</div>
+                                    <div class="table-responsive mb-4">
+                                        <table id="default-ordering" class="table table-hover" style="width:100%">
+                                            <thead>
+                                                <tr>
+                                                    <th class="text-center">Sl.No.</th>                                                  
+                                                    <th>Course</th>
+                                                    <th>SubCamp</th>
+                                                    <th >Deputy Chairman</th>
+                                                    <th class="text-center">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                
+                                                {% for i in data.deputy_chairman_data %}
+                                                <tr>
+                                                    <td class="text-center">{{ forloop.counter }}</td>
+                                                    <td>{{i.course_name}}</td>
+                                                    <td>{{i.camp_name}}</td>
+                                                    <td class="text-center">{{i.deputy_chairman}}</td>
+                                                    <td class="text-center">
+                                                        <span class="widget-content">
+                                                            <button style="border: none; background-color: transparent;" id="fetchdeputy" class="fetchdeputy" data-deputy-url="{% url 'deputy-chairman-update' i.camp_rollallocation_id %}" onclick="checkedit()" value="{{i.camp_rollallocation_id}}" >
+                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-activity table-edit bs-tooltip" title="Edit"><polygon points="14 2 18 6 7 17 3 17 3 13 14 2"></polygon><line x1="3" y1="22" x2="21" y2="22"></line></svg>
+                                                            </button>
+                                                        </span>
+                                                        <span class="widget-content">
+                                                            <button style="border: none; background-color: transparent;" id="deletedeputy" class="deletedeputy" data-deputy-url="{% url 'deputy-chairman-update' i.camp_rollallocation_id %}" >
+                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x-circle table-cancel warning confirm bs-tooltip" title="Delete"><circle cx="12" cy="12" r="10" ></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                                                            </button>
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}                                                                                      
+                                            </tbody>
+                                        </table>
+                                    </div>
+								</div>								
+							</form>
+							</div>
+						</div>
+                    </div>
+               
+{% endblock content %}
+{% block head %}
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+    <script src="{%static 'assets/js/libs/jquery-3.1.1.min.js'%}"></script>
+    <script src="{%static 'bootstrap/js/popper.min.js'%}"></script>
+    <script src="{%static 'bootstrap/js/bootstrap.min.js'%}"></script>
+    <script src="{%static 'plugins/perfect-scrollbar/perfect-scrollbar.min.js'%}"></script>
+    <script src="{%static 'assets/js/app.js'%}"></script>
+
+    <script>
+        $(document).ready(function () {
+            App.init();
+        });
+    </script>
+
+    <script src="{%static 'plugins/highlight/highlight.pack.js'%}"></script>
+    <script src="{%static 'assets/js/custom.js'%}"></script>
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{%static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{%static 'plugins/noUiSlider/nouislider.min.js'%}"></script>
+
+    <script src="{%static 'plugins/noUiSlider/custom-nouiSlider.js'%}"></script>
+    <script src="{%static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js'%}"></script>
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{%static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{%static 'plugins/jquery-step/jquery.steps.min.js'%}"></script>
+    <script src="{%static 'plugins/jquery-step/custom-jquery.steps.js'%}"></script>
+    <script src="{%static 'assets/js/date.time.picker.js'%}"></script>
+    <script src="{%static 'assets/js/jquery.dateFormat.js'%}"></script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{%static 'plugins/table/datatable/datatables.js'%}"></script>
+    <script>        
+        $('#default-ordering').DataTable( {
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            "order": [[ 0, "asc" ]],
+            "stripeClasses": [],
+            "lengthMenu": [7, 10, 20, 50],
+            "pageLength": 7,
+            drawCallback: function () { $('.dataTables_paginate > .pagination').addClass(' pagination-style-13 pagination-bordered mb-5'); }
+	    } );
+    </script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <script>
+        function check() {
+            var x = document.getElementById("dbl");
+            x.style.display = "block";
+        }
+    </script>
+    
+    <script>
+        function addrow() {
+            var x = document.getElementById("dbl");
+            x.style.display = "block";
+        }
+    </script>
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script type="text/javascript">
+        // add row
+        $("#addRow").click(function () {
+            var html = '';            
+            html += '<div id="inputFormRow" class="deputyadditionallist">';
+            html += '<div class="input-group mb-3" style="box-shadow: 0px 0px 15px 1px rgb(113 106 202 / 20%);">';
+            html += ' <select class="form-control" id="subcamp_id" name="subcamp_id" required style="background-color: #FFFFFF;">';
+            html +=   ' <option value="" disabled selected>Select Camp</option>';
+                 {% for i in data.campdatas %}
+            html += '  <option value="{{i.id}}" >{{i.camp_name}}</option>';
+                {% endfor %}
+             html +=      '</select>';
+             html += '<select class="form-control" id="user_id" name="user_id" required style="background-color: #FFFFFF;">';
+             html += '<option value="" disabled selected>Select Deputy Chairman</option>';
+                     {% for i in data.deputyChairmanList %}
+            html +=  ' <option value="{{i.id}}" >{{i.first_name}}</option>';
+                      {% endfor %}
+            html += '</select>';
+            html +='<div class="input-group-append">';   
+            html +='<button id="removeRow" type="button" class="btn btn-outline-danger"><b>X</b></button>';
+            html += '</div>';
+            html += '</div>';
+            $('#newRow').append(html);
+        });
+        // remove row
+        $(document).on('click', '#removeRow', function () {
+            $(this).closest('#inputFormRow').remove();
+        });
+    </script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <script>
+        function check() {
+            var x = document.getElementById("dbl");
+            var y = document.getElementById("deputyfetchdatas");
+            x.style.display = "block";
+            y.style.display = "none";
+
+        }
+    </script>
+    <script>
+        function checkedit() {
+            var x = document.getElementById("dbl");
+            var y = document.getElementById("deputyfetchdatas");
+            x.style.display = "none";
+            y.style.display = "block";
+
+        }
+    </script>
+
+<script>
+    function formReset() {
+        document.getElementById("clearform").reset();
+    }
+</script>
+
+ <script>
+    $(".fetchdeputy").click(function () {
+      var url = $(this).attr("data-deputy-url");  
+    //   var deputypk = $(this).val(); 
+    //   console.log(url) 
+      $.ajax({                       
+        url: url,                   
+        // data: {
+        //   'deputy_pk': deputypk       
+        // },
+        success: function (data) { 
+          $("#deputyfetchdatas").html(data);  
+        }
+      });
+    });
+</script>
+<script>
+    function deputydelete(deputyid,url){
+            // var deputypk = parseInt(deputyid);
+            fetch(url+"?format=json", {
+            method: 'DELETE',
+            headers: {
+            "Authorization": "Token cbaa3a285a5ad54094e87889268258dba055c714", 
+            "content-type": "application/json"
+            }
+            })
+            .then(response => response.json())
+            .then(json => {
+            console.log(json) 
+              window.location.href = "{% url 'deputy-chairman-allocation-mgmt' %}";
+            })
+            .catch(error => {
+               window.location.href = "{% url 'deputy-chairman-allocation-mgmt' %}";
+            });
+    }  
+</script>
+
+
+<script>
+    function deputyadd(){
+        var data={
+                    "prgm_id":Number(document.getElementById('prgm_id').value),
+                
+                    "course_id":Number(document.getElementById('course_id').value),
+                    "deputy_chairman_list":[],
+                
+                }
+                var rows=document.getElementsByClassName('deputyadditionallist');
+                var deputy_chairman_list=[];
+                $.each(rows, function (index, row) {
+    
+                    console.log(row)
+                    subcampname=Number($(row).children('div').children('select#subcamp_id').val());
+                    console.log(subcampname)
+                    deputylist=Number($(row).children('div').children('select#user_id').val());
+                    console.log(deputylist)
+                    deputy_chairman_list.push({'subcamp_id':subcampname,'user_id':deputylist})
+                    
+                });
+                data['deputy_chairman_list']=deputy_chairman_list
+                console.log(JSON.stringify(data))
+                fetch("{% url 'deputy-chairman-allocation-mgmt' %}" + "?format=json",   {
+        
+                method: 'POST',
+                body:JSON.stringify(data),
+                headers: {
+                
+                "Authorization": "Token cbaa3a285a5ad54094e87889268258dba055c714",
+                "content-type": "application/json"
+                }
+                })
+                .then(response => response.json())
+                .then(json => {
+                    
+                    window.location.href = "{% url 'deputy-chairman-allocation-mgmt' %}";
+            
+                })
+                .catch(error => {
+                    window.location.href = "{% url 'deputy-chairman-allocation-mgmt' %}";
+                });
+            }
+
+</script>
+<!-- BEGIN SWEET ALERT MESSAGE FOR SAVE AND UPDATE -->
+
+<!-- BEGIN THEME GLOBAL STYLE -->
+<script src="{%static 'assets/js/scrollspyNav.js' %}"></script>
+<script src="{%static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+<script src="{%static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+<!-- END THEME GLOBAL STYLE --> 
+{% if messages %}
+{% for message in messages %} 
+ {% if message.tags == 'error' %}
+ <script>
+     console.log("{{message.tags}}")
+     const toast = swal.mixin({
+         toast: true,
+         position: 'top-end',
+         showConfirmButton: false,
+         timer: 3000,
+         padding: '2em'
+     });
+     toast({
+         type: 'error',
+         title: '{{message}}',
+         padding: '2em',
+     })
+ </script>
+ {% else %}
+ <script>
+     console.log("{{message.tags}}")
+     const toast = swal.mixin({
+         toast: true,
+         position: 'top-end',
+         showConfirmButton: false,
+         timer: 3000,
+         padding: '2em'
+     });
+     toast({
+         type: 'success',
+         title: '{{message}}',
+         padding: '2em',
+     })
+ </script>
+ {% endif %}
+ {% endfor %}
+{% endif %}
+
+<!-- END SWEET ALERT MESSAGE FOR SAVE AND UPDATE -->
+<script>
+    $('.deletedeputy').click(
+    function (){
+    var deputyid=$(this).val()
+    
+    var url=$(this).attr('data-deputy-url')
+    console.log(url,deputyid,"hai")
+    const swalWithBootstrapButtons = swal.mixin({
+    confirmButtonClass: 'btn btn-success btn-rounded',
+    cancelButtonClass: 'btn btn-danger btn-rounded mr-3',
+    buttonsStyling: false,
+    })
+    
+    swalWithBootstrapButtons({
+      
+      title: 'Are you sure want to delete?',
+      //text: "You won't be able to revert this!",
+      type: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes, delete it!',
+      cancelButtonText: 'No, cancel!',
+      reverseButtons: true,
+      padding: '2em'
+    }).then(function(result) {
+      if (result.value) {
+          if(result.value==true){
+            deputydelete(deputyid,url); //Calling delete API function
+        //    swalWithBootstrapButtons(
+        //         'Deleted successfully!',
+        //         'success'
+        // )}
+        setTimeout(function () {
+            const toast = swal.mixin({
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            padding: '2em'
+        });
+        toast({
+            type: 'success',
+            title: 'Deleted Successfully',
+            padding: '2em',
+        })
+                        }, 8000);
+        
+          }
+        else{
+        swalWithBootstrapButtons(
+                'Error!',
+                'Something went wrong!',
+                'success'
+        )
+    
+        }
+      } else if (
+        result.dismiss === swal.DismissReason.cancel
+      ) {
+        swalWithBootstrapButtons(
+          'Cancelled',
+          
+        )
+      }
+    })
+    
+    }
+    )
+    </script>
+
+<script>
+    function resetform(){
+        document.getElementsByClassName('input-text').reset();
+    }
+</script>
+{% endblock head %}

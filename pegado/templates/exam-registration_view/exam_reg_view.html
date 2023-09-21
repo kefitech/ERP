@@ -1,0 +1,640 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block additional_styles %}
+
+
+
+<link href="{% static 'assets/css/scrollspyNav.css' %}" rel="stylesheet" type="text/css" />
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css' %}">
+<link href="{% static 'plugins/flatpickr/custom-flatpickr.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css' %}" rel="stylesheet" type="text/css">
+
+
+<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.6.3/css/all.css" integrity="sha384-UHRtZLI+pbxtHCWp1t77Bi1L4ZtiqrqD80Kn4Z8NTSRyMA2Fd33n5dQ8lWUE00s/" crossorigin="anonymous">
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-table@1.18.2/dist/bootstrap-table.min.css">
+
+	
+    <style>
+        #formValidate .wizard>.content {
+            min-height: 25em;
+        }
+
+        #example-vertical.wizard>.content {
+            min-height: 24.5em;
+        }
+		#dbl {
+			display:none;
+		}
+        .filtered-list-search {
+            border-radius: 50%;
+            padding: 7px 7px;
+            position: absolute;
+            right: 13px;
+            top: 4px;
+        }
+        .history {
+            color: crimson;
+            font-weight: 800;
+            font-size: 14px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-align: center;
+        }
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+    <!-- END PAGE LEVEL STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{% static 'plugins/animate/animate.css' %}" rel="stylesheet" type="text/css" />
+    <script src="{% static 'plugins/sweetalerts/promise-polyfill.js' %}"></script>
+    <link href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'plugins/sweetalerts/sweetalert.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/components/custom-sweetalert.css' %}" rel="stylesheet" type="text/css" />
+    <!-- END THEME GLOBAL STYLES -->
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link href="{% static 'assets/css/elements/search.css' %}" rel="stylesheet" type="text/css" />
+    <!--  END CUSTOM STYLE FILE  -->
+
+        <!--  END SIDEBAR  -->
+
+        <!--  BEGIN CONTENT AREA  -->
+        <!-- <div id="content" class="main-content">
+            <div class="container">
+                <div class="container">
+ -->
+ {% endblock additional_styles %}
+ {% block content %}
+ 
+ 
+                    <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">Exam Registration View</h4>
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>Exam Registration View</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+							</div>
+						</div>
+						
+						<div class="container">
+							<div class="pl-4">
+							<form name="dform" >
+                                <!-- {% csrf_token %} -->
+
+								<div class="col mb-4" style="margin: auto;">
+                               <div class="filterz">   
+									<div class="row">
+										<div class="col">
+											
+                                            <!-- <div class="" style="float: right; width: 300px;">
+                                                <input type="text" class="w-100 form-control product-search br-30" id="input-search" placeholder="Search with progrm Code...">
+                                                <button class="filtered-list-search btn btn-primary" type="submit"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
+                                            </div><br> -->
+											
+										</div>
+									</div>
+                                    <br>
+                                    <div class="row form-sec">
+                                        <div class="col-3 mb-4 mt-1">
+                                            <!-- <select class="select-text" id="pgm-t" required>
+                                                <option value="" disabled selected></option>
+                                                <option value="1">UG</option>
+                                                 <option value="2">PG</option> -->
+                                              
+                                                <!-- <option value="3">Option 3</option> -->
+                                                <div class="select">
+                                                   <select class="select-text pg_type" id="uk1"
+                                                   required>
+                                                  <option value="" disabled selected></option>
+                                                  {% for programmetype in data.programmetypes %}
+                                                  <option   value="{{ programmetype.id }}">{{ programmetype.title }}
+                                                  </option>
+                                                  {% endfor %}
+                                              </select>
+                                         
+                                              <span class="select-highlight"></span>
+                                            <span class="select-bar"></span>
+                                              <label class="select-label">Programme Type</label>
+                                         </div>
+                                   </div>
+										<div class="col-3 mb-4 mt-1">
+											<!-- <div class="select">
+                                             	<select class="select-text"  id="pgm-g" required>
+                                                 	<option value="" disabled selected></option> -->
+                                                  	<!-- <option value="1">Integrated</option> -->
+                                              		<!-- <option value="2">PG</option> -->
+                                              		<!-- <option value="3">Option 3</option> -->
+                                                      <div class="select">
+                                                        <select class="select-text pg_group" id="ukn"
+                                                        required>
+                                                        <!-- <option value="" disabled selected></option>
+                                                        {% for programmegroup in data.programmegroups %}
+                                                        <option  value="{{ programmegroup.id }}">{{ programmegroup.title }}
+                                                        </option>
+                                                        {% endfor %} -->
+                                                    </select>
+                                                      
+                                              	<!-- </select> -->
+                                               	<span class="select-highlight"></span>
+                                         		<span class="select-bar"></span>
+                                       			<label class="select-label">Programme Group</label>
+                                          	</div>
+										</div>
+
+                                        <div class="col-3 mb-4 mt-1">
+											<!-- <div class="select">
+                                             	<select class="select-text" id="pgm-c" required>
+                                                 	<option value="" disabled selected></option>
+                                                     <option value="1"> bsc</option>
+                                                     <option value="2"> BA</option>
+                                              	</select> -->
+                                                  <div class="select">
+                                                    <select class="select-text" id="programmeclass"
+                                                        programmeclass-url="{% url 'programme_select_exam-reg' %}" required>
+                                                        <!-- <option value="" disabled selected></option>
+                                                        {% for programmeclass in data.programmeclasss %}
+                                                        <option value="{{ programmeclass.id }}">{{ programmeclass.title }}
+                                                        </option>
+                                                        {% endfor %} -->
+                                                    </select>
+                                               	<span class="select-highlight"></span>
+                                         		<span class="select-bar"></span>
+                                       			<label class="select-label">Programme class</label>
+                                          	</div>
+										</div>
+                                        <div class="col-3 mb-4 mt-1">
+											<!-- <div class="select">
+                                             	<select class="select-text" name="program" id="pgm" required>
+                                                 	<option value="" disabled selected></option>
+                                                  	<option value="1">bsc maths</option>
+                                              		<option value="2">bsc  chemistry</option>
+                                              	</select> -->
+                                                  <div class="select">
+                                                    <select class="select-text" name="programme" id="programme"
+                                                    college-url="{% url 'college_select_exam-reg' %}"
+
+                                                        
+                                                        required>
+                                                    </select>
+                                               	<span class="select-highlight"></span>
+                                         		<span class="select-bar"></span>
+                                       			<label class="select-label">Programme</label>
+                                          	</div>
+										</div>
+									</div>
+                                    <div class="row form-sec">
+										<div class="col-6 mb-4 mt-3">
+                                                  <div class="select">
+                                                    <select class="select-text" name="college" id="college"
+                                                    scheme-url="{% url 'scheme_select_exam-notif' %}"
+
+                                                           
+                                                        required>
+                                                    </select>
+                                   
+                                               	<span class="select-highlight"></span>
+                                         		<span class="select-bar"></span>
+                                       			<label class="select-label">College</label>
+                                          	</div>
+										</div>
+										<div class="col-3 mb-4 mt-3">
+											<!-- <div class="select">
+                                             	<select class="select-text" name="scheme" id="scheme" required>
+                                                 	<option value="" disabled selected></option>
+                                                  	<option value="1">2013</option>
+                                              		<option value="2">2018</option>
+                                              		<option value="3">2021</option>
+                                              	</select> -->
+                                                  <div class="select">
+                                                    <select class="select-text" name="scheme" id="scheme"
+                                                    semester-url="{% url 'semester_select_exam-reg' %}" required>
+                                                    </select>
+                                               	<span class="select-highlight"></span>
+                                         		<span class="select-bar"></span>
+                                       			<label class="select-label">Scheme</label>
+                                          	</div>
+										</div>
+                                        <div class="col-3 mb-4 mt-3">
+											<!-- <div class="select">
+                                             	<select class="select-text" name="semester" id="sem" required>
+                                                 	<option value="" disabled selected></option>
+                                                  	<option value="1"> 1</option>
+                                              		<option value="2"> 2</option>
+                                              		<option value="3"> 3</option>
+                                              	</select> -->
+                                            <div class="select">
+                                                    <select class="select-text" reg-url="{% url 'exam-view' %}" name="semester"  id="semester" required>
+                                                    </select>
+                                               	<span class="select-highlight"></span>
+                                         		<span class="select-bar"></span>
+                                       			<label class="select-label">Semester</label>
+                                          	</div>
+
+										</div>
+                                        <div class="col-6 mb-4 mt-3">
+                                            <!-- <div class="select">
+                                                <select class="select-text" name="semester" id="sem" required>
+                                                    <option value="" disabled selected></option>
+                                                    <option value="1"> 1</option>
+                                                    <option value="2"> 2</option>
+                                                    <option value="3"> 3</option>
+                                                </select> -->
+                                            <div class="select">
+                                                    <select class="select-text" exam-url="{% url 'reg-view' %}"name="exam"  id="exam" required>
+                                                    </select>
+                                                <span class="select-highlight"></span>
+                                                <span class="select-bar"></span>
+                                                <label class="select-label">Exam</label>
+                                            </div>
+                                            
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12" style="text-align: right; padding-right: 0%;">
+                                        <button class="btn mt-1 mb-1 btn-danger" type="reset" id="reset_button">Reset</button>
+                                        <button class="btn mt-1 mb-1 btn-primary" type="button" id="submite_button" onclick="check()">Submit</button>
+                                    </div>
+                                </div>  
+                                       
+                                    <div id="datadiv">
+                                        <div class="row layout-top-spacing" id="student1">
+                                        </div>
+                                    </div>
+									
+									
+                            </div>
+                            
+                        </form>
+                        </div>
+                    </div>
+                    </div>
+
+
+
+                    {% endblock content %}
+                    {% block head %}
+                
+                
+                
+
+
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+    <!-- <script src="{% static 'assets/js/libs/jquery-3.1.1.min.js' %}"></script> -->
+    <script src="{% static 'bootstrap/js/popper.min.js' %}"></script>
+    <script src="{% static 'bootstrap/js/bootstrap.min.js' %}"></script>
+    <script src="{% static 'plugins/perfect-scrollbar/perfect-scrollbar.min.js' %}"></script>
+    <script src="{% static 'assets/js/app.js' %}"></script>
+
+    <!-- <script>
+        $(document).ready(function () {
+            App.init();
+        });
+    </script> -->
+
+    <script src="{% static 'plugins/highlight/highlight.pack.js' %}"></script>
+    <script src="{% static 'assets/js/custom.js' %}"></script>
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+    <script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+
+    <script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+    <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    
+	
+	<script>
+		function check() {
+ 			var x = document.getElementById("dbl");
+ 			x.style.display = "flex";
+		}
+	</script>
+	
+	<script>
+		$(function () {
+  			$('[data-toggle="tooltip"]').tooltip()
+		})
+	</script>
+
+	<script src="{% static 'plugins/table/datatable/datatables.js' %}"></script>
+    <script>
+        $('#zero-config').DataTable({
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            "stripeClasses": [],
+            "lengthMenu": [10, 20, 30, 50],
+            "pageLength": 30
+        });
+    </script>
+    <script>
+        $('#zero-configs').DataTable({
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            "stripeClasses": [],
+            "lengthMenu": [10, 20, 30, 50],
+            "pageLength": 30
+        });
+    </script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME GLOBAL STYLE -->
+    <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+    <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+    <!-- END THEME GLOBAL STYLE --> 
+	<script>
+        $('.widget-content .warning.confirm').on('click', function () {
+        swal({
+            title: 'Are you sure?',
+            text: "You won't be able to revert password!",
+            type: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Reset',
+            padding: '2em'
+            }).then(function(result) {
+            if (result.value) {
+                swal(
+                'Done!',
+                'Student password has been changed.',
+                'success'
+                )
+            }
+            })
+        })
+
+    $("#reset_button").click(function () {
+        const divid = document.getElementById("datadiv");
+        divid.style.display = "none";
+        $("#college").empty()
+        $("#scheme").empty()
+        $("#semester").empty()
+        })
+
+    </script>  
+    <script>
+            $("#programmeclass").change(function () {
+
+            const divid = document.getElementById("datadiv");
+            divid.style.display = "none";
+            $("#programme").empty()
+            $("#college").empty()
+            $("#scheme").empty()
+            $("#semester").empty()
+        const url = $('#programmeclass').attr("programmeclass-url");
+        const programmeclassId = $(this).val();
+        const programmegroupId = $('#ukn').children("option:selected").val();
+        const programmetypeId = $('#uk1').children("option:selected").val();
+    
+    
+        $.ajax({
+            url: url,
+            data: {
+                
+                'programmetype_id': programmetypeId,
+                'programmegroup_id': programmegroupId,
+                'programmeclass_id': programmeclassId,
+             
+    
+    
+            },
+            success: function (data) {
+                $("#programme").html(data);
+            }
+        });
+    });
+    $("#programme").change(function () {
+            const divid = document.getElementById("datadiv");
+            divid.style.display = "none";
+            $("#college").empty()
+            $("#scheme").empty()
+            $("#semester").empty()
+
+        const url = $('#programme').attr("college-url");
+        const programmeId = $(this).val();
+    
+        $.ajax({
+            url: url,
+            data: {
+                'programme_id': programmeId,
+                
+                
+            },
+            success: function (data) {
+                $("#college").html(data);
+            }
+        });
+    });
+    var collegeval;
+    $("#college").change(function () {
+
+            const divid = document.getElementById("datadiv");
+            divid.style.display = "none";
+            $("#scheme").empty()
+            $("#semester").empty()
+                const url = $('#college').attr("scheme-url");
+                const collegeId = $(this).val();  
+                collegeval = $(this).val();       
+                const programmeId = $('.college-options').attr("programme-id");
+
+
+            
+    
+                
+    
+                $.ajax({
+                    url: url,
+                    data: {
+                        'programme_id': programmeId,
+                        'college_id':collegeId,
+                      
+                        
+                    },
+                    success: function (data) {
+                        $("#scheme").html(data);
+                    }
+                });
+            });
+
+            $("#scheme").change(function () {
+                const divid = document.getElementById("datadiv");
+                divid.style.display = "none";
+                $("#semester").empty()
+                const url = $('#scheme').attr("semester-url");
+                const schemeId = $(this).val();       
+                const programmeId = $('.scheme-options').attr("programme-id");
+
+
+            
+    
+                
+    
+                $.ajax({
+                    url: url,
+                    data: {
+                        'programme_id': programmeId,
+                        'scheme_id':schemeId,
+                      
+                        
+                    },
+                    success: function (data) {
+                        $("#semester").html(data);
+                    }
+                });
+            });
+            $("#semester").change(function () {
+                const divid = document.getElementById("datadiv");
+                divid.style.display = "none";
+                $("#exam").empty()
+                const url = $('#semester').attr("reg-url");
+                const semesterId = $(this).val();   
+                const schemeId = $("#scheme").val(); 
+                const programmeId = $('.semester-options').attr("programme-id");
+                // console.log(programmeId)
+                $.ajax({
+                    url: url,
+                    data: {
+                        'programme_id': programmeId,
+                        'semester_id':semesterId,  
+                        'scheme_id': schemeId,
+                    },
+                    success: function (data) {
+                        // console.log(data)
+                        $("#exam").html(data);
+                    }
+                });
+            });
+
+        
+
+</script>
+
+
+    <script src="{% static 'assets/js/elements/custom-search.js' %}"></script>
+
+
+    <script>
+        //prgm_list
+        $("#submite_button").click(function () {
+            const url = $('#exam').attr("exam-url");
+            const semesterId = $('#semester option:selected').val();       
+            const programmeId =  $('#programme option:selected').val(); 
+            const schemeId = $('#scheme option:selected').val(); 
+            var collegeId= $('#college option:selected').val(); 
+            var examId= $('#exam option:selected').val();
+            
+
+            $.ajax({
+                url: url,
+                data: {
+                    'programme_id': programmeId,
+                    'semester_id':semesterId,
+                    'scheme_id':schemeId,
+                    'college_id':collegeval,
+                    'exam_id':examId,
+                    
+                    
+                },
+                success: function (data) {
+                    const divid = document.getElementById("datadiv");
+                    divid.style.display = "block";
+                    $("#student1").html(data);
+                }
+            });
+        });
+
+
+        $("#uk1").change(function () {
+            const divid = document.getElementById("datadiv");
+            divid.style.display = "none";
+            $("#ukn").empty()
+            $("#programmeclass").empty()
+            $("#programme").empty()
+            $("#college").empty()
+            $("#scheme").empty()
+            $("#semester").empty()
+
+        var prgtype = $("#uk1 option:selected").val()
+        var token='{{csrf_token}}'
+        var res=jQuery.ajax
+        ({  headers: { "X-CSRFToken": token },
+            type:"POST",
+            url:"{% url 'prg_group_list' %}?format=json",
+            dataType:"json",
+            data:{
+                "prg_typ_id":prgtype,
+                
+            },
+            success:renderlist
+        
+        });
+        function renderlist(res)
+        {
+            $("#ukn").empty()
+            $("#ukn").append('<option value=""></option>')
+        $.each(res.data.prggrp, function (j, value) {
+            $("#ukn").append('<option value="' + value.id + '">' + value.title + '</option>');
+        });
+        }
+})
+    $("#ukn").change(function () {
+
+            const divid = document.getElementById("datadiv");
+            divid.style.display = "none";
+            $("#programmeclass").empty()
+            $("#programme").empty()
+            $("#college").empty()
+            $("#scheme").empty()
+            $("#semester").empty()
+
+        var prggrp = $("#ukn option:selected").val()
+        var prgtype = $("#uk1 option:selected").val()
+
+        var token='{{csrf_token}}'
+        var res=jQuery.ajax  
+            ({  headers: { "X-CSRFToken": token },
+                type:"POST",
+                url:"{% url 'prg_class_list' %}?format=json",
+                dataType:"json",
+                data:{
+                    "prggrp":prggrp,
+                    "prg_typ_id":prgtype
+                    
+                },
+                success:renderlist
+            });
+            function renderlist(res)
+            {
+            $("#programmeclass").empty()
+                $("#programmeclass").append('<option value=""></option>')
+                $.each(res.data.prgclass, function (j, value) {
+                    $("#programmeclass").append('<option value="' + value.id + '">' + value.title + '</option>');
+                });
+            }
+    })
+
+
+        </script>
+
+{% endblock head %}

@@ -1,0 +1,957 @@
+
+
+{% extends 'base.html' %}
+
+{% load static %}
+
+
+
+{% block additional_styles %}
+   
+    <!-- END GLOBAL MANDATORY STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{%static 'plugins/flatpickr/flatpickr.css' %}" rel="stylesheet" type="text/css">
+    <link href="{%static 'plugins/noUiSlider/nouislider.min.css' %}" rel="stylesheet" type="text/css">
+    <!-- END THEME GLOBAL STYLES -->
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link href="{%static 'assets/css/scrollspyNav.css'%}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/jquery-step/jquery.steps.css' %}">
+    <link rel="stylesheet" type="text/css" href="{%static 'assets/css/forms/theme-checkbox-radio.css'%}">
+    <link href="{%static 'plugins/flatpickr/custom-flatpickr.css'%}" rel="stylesheet" type="text/css">
+    <link href="{%static 'plugins/noUiSlider/custom-nouiSlider.css'%}" rel="stylesheet" type="text/css">
+    <link href="{%static 'plugins/bootstrap-range-Slider/bootstrap-slider.css'%}" rel="stylesheet" type="text/css">
+    <style>
+        #formValidate .wizard>.content {
+            min-height: 25em;
+        }
+
+        #example-vertical.wizard>.content {
+            min-height: 24.5em;
+        }
+
+        #dbl {
+            display: none;
+        }
+        /* #dbls {
+            display: none;
+        } */
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM STYLES -->
+    <link href="{%static 'assets/css/pages/faq/faq2.css' %}" rel="stylesheet" type="text/css" /> 
+    <!-- END PAGE LEVEL PLUGINS/CUSTOM STYLES -->
+    <!-- BEGIN PAGE LEVEL CUSTOM STYLES -->
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/datatables.css'%}">
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/dt-global_style.css'%}">
+    <!-- END PAGE LEVEL CUSTOM STYLES -->
+{% endblock additional_styles %} 
+
+
+        <!--  END SIDEBAR  -->
+
+        <!--  BEGIN CONTENT AREA  -->
+   
+        {% block content %}     
+        <!--  END NAVBAR  -->
+    
+        <!--  BEGIN MAIN CONTAINER  -->
+        
+       
+    
+        <div class="row layout-top-spacing" id="cancel-row">
+            <div class="d-flex justify-content-between w-100">
+                <div id="date_time_picker" class=" layout-top-spacing">
+                    <div class="seperator-header mx-3">
+                        <h4 class="">Question Paper Blue Print Generation</h4>
+                    </div>
+                </div>
+                <div>
+                    <nav class="breadcrumb-one" aria-label="breadcrumb">
+                        <ol class="breadcrumb bg-white mt-3">
+                            <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                            <li class="breadcrumb-item active" aria-current="page"><span>Question Paper Blue
+                                    Print Generation</span>
+                            </li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+    
+            <div class="container">
+                <div class="pl-5">
+                    <form name="dform" method="POST" action="{% url 'blueprint-generation' %}">
+                        <div class="col-12 mb-4" style="margin: auto;">
+                            <div id="dbls">
+                                <div class="row">
+                                    <div class="col">
+                                        <b>Generation Question Paper Blue Print..</b>
+                                        <hr>
+                                    </div>
+                                </div>
+                                <br>
+                                <div class="row form-sec">
+                                    <div class="col-3 mb-4 mt-1">
+                                        <div class="select">
+                                            <select class="select-text" id="programmegroup"  required>
+                                                <option  value="" disabled selected></option>
+                                                {% for programmegroup in data.groupdatas %}
+                                                {% if programmegroup.title == data.prg_group %}
+                                                <option  value="{{ programmegroup.id }}">{{ programmegroup.title }}</option>
+                                                {% else %}
+                                                <option  value="{{ programmegroup.id }}" >{{ programmegroup.title }}</option>
+                                                {% endif %}
+                                                {% endfor %}
+                                            </select>
+                                            <span class="select-highlight"></span>
+                                            <span class="select-bar"></span>
+                                            <label class="select-label">Programme Group</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-3 mb-4 mt-1">
+                                        <div class="select">
+                                            <select class="select-text" id="programmetype" required>
+                                                <option  value="" disabled selected></option>
+                                                {% for programmetype in data.typedatas %}
+                                                {% if programmetype.title == data.prg_type %}
+                                                <option  value="{{ programmetype.id }}" >{{ programmetype.title }}</option>
+                                                {% else %}
+                                                <option  value="{{ programmetype.id }}" >{{ programmetype.title }}</option>
+                                                {% endif %}
+                                                {% endfor %}
+                                            </select>
+                                            <span class="select-highlight"></span>
+                                            <span class="select-bar"></span>
+                                            <label class="select-label">Programme Type</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-3 mb-4 mt-1">
+                                        <div class="select">
+                                            <select class="select-text" id="programmeclass"   required>                      
+                                                <option  value="" disabled selected></option>
+                                                {% for programmeclass in data.classdatas %}
+                                                {% if programmeclass.title == data.prg_class %}
+                                                <option  value="{{ programmeclass.id }}" >{{ programmeclass.title }}</option>
+                                                {% else %}
+                                                <option  value="{{ programmeclass.id }}" >{{ programmeclass.title }}</option>
+                                                {% endif %}
+                                                {% endfor %}
+                                            </select>
+                                            <span class="select-highlight"></span>
+                                            <span class="select-bar"></span>
+                                            <label class="select-label">Programme Class</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-3 mb-4 mt-1">
+                                        <div class="select">
+                                            <select class="select-text" id="program_list" name="program_list" required>
+                                                               
+                                            </select>
+                                            <span class="select-highlight"></span>
+                                            <span class="select-bar"></span>
+                                            <label class="select-label">Programme</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row form-sec">
+                                    <div class="col-3 mb-4 mt-2">
+                                        <div class="select">
+                                            <select class="select-text" id="scheme_list" name="scheme_list" required>
+                                                               
+                                            </select>
+                                            <span class="select-highlight"></span>
+                                            <span class="select-bar"></span>
+                                            <label class="select-label">Scheme</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-3 mb-4 mt-2">
+                                        <div class="select">
+                                            <select class="select-text" id="semester_list" name="semester_list" required>
+                                                               
+                                            </select>
+                                            <span class="select-highlight"></span>
+                                            <span class="select-bar"></span>
+                                            <label class="select-label">Semester</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-3 mb-4 mt-2">
+                                        <div class="select">
+                                            <select class="select-text" id="syllabus_list" name="syllabus_list" required>
+                                                               
+                                            </select>
+                                            <span class="select-highlight"></span>
+                                            <span class="select-bar"></span>
+                                            <label class="select-label">Syllabus</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-3 mb-4 mt-2">
+                                        <div class="select">
+                                            <select class="select-text" id="course_list" name="course_list" required>
+                                                                
+                                            </select>
+                                            <span class="select-highlight"></span>
+                                            <span class="select-bar"></span>
+                                            <label class="select-label">Course</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row form-sec mb-4">
+                                    <div class="col-6 mb-4 mt-2">
+                                        <input class="input-text" type="tel" required="required">
+                                        <label>Pattern Title:</label>
+                                        <div class="cover"></div>
+                                    </div>
+                                    <div class="col-3 mb-4 mt-2" id="">
+                                        <input class="input-text" type="number" onkeyup="check()" required="required">
+                                        <label>No. of Parts:</label>
+                                        <div class="cover"></div>
+                                    </div>
+                                    <!-- <div class="col-3 mb-4 mt-2">
+                                        <input class="input-text" type="number" required="required">
+                                        <label>Duration (minutes):</label>
+                                        <div class="cover"></div>
+                                    </div> -->
+                                </div>
+                                <hr>
+                                <div class="col-12" id="dbl"
+                                    style="margin:auto; padding:inherit;">
+                                    
+                                    <div class="faq">
+    
+                                        <div class="faq-layouting layout-spacing">
+                    
+                                            <div class="fq-tab-section layout-top-spacing">
+                                                <div class="row">
+                                                    <div class="col-md-12">
+                    
+                                                        <div class="row">
+                                                            
+                                                            <div class="col-lg-12">
+                                                                <div class="row form-sec mb-4">
+                                                                    <div class="col-6 mb-4">
+                                                                        <input class="input-text" type="tel" value="100 Mark" required="required">
+                                                                        <label>Total Mark:</label>
+                                                                        <div class="cover"></div>
+                                                                    </div>
+                                                                    <div class="col-6 mb-4" id="">
+                                                                        <input class="input-text" type="tel" value="60:00 Minutes" required="required">
+                                                                        <label>Total Duration:</label>
+                                                                        <div class="cover"></div>
+                                                                    </div>
+                                                                    <!-- <div class="col-3 mb-4 mt-2">
+                                                                        <input class="input-text" type="number" required="required">
+                                                                        <label>Duration (minutes):</label>
+                                                                        <div class="cover"></div>
+                                                                    </div> -->
+                                                                </div>
+                                                                <div class="accordion" id="simple_faq">
+                                                                    <div class="card">
+                                                                        <div class="card-header" id="fqheadingOne">
+                                                                            <div class="mb-0" data-toggle="collapse" role="navigation" data-target="#fqcollapseOne" aria-expanded="false" aria-controls="fqcollapseOne">
+                                                                                <span class="faq-q-title">Part 1</span> <div class="icons"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-down"><polyline points="6 9 12 15 18 9"></polyline></svg></div>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div id="fqcollapseOne" class="collapse" aria-labelledby="fqheadingOne" data-parent="#simple_faq">
+                                                                            <div class="container" style="padding: 20px 30px 10px 30px;">
+                                                                                <div class="row form-sec">
+                                                                                    <div class="col-3 mt-4">
+                                                                                        <input class="input-text" type="text" required="required">
+                                                                                        <label>Part Name:</label>
+                                                                                        <div class="cover"></div>
+                                                                                    </div>
+                                                                                    <div class="col-9 mt-4">
+                                                                                        <input class="input-text" type="number" required="required">
+                                                                                        <label>Discription:</label>
+                                                                                        <div class="cover"></div>
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div class="row form-sec">
+                                                                                    <div class="col-3 mt-4">
+                                                                                        <input class="input-text" type="number" required="required">
+                                                                                        <label>Total no. of Questions:</label>
+                                                                                        <div class="cover"></div>
+                                                                                    </div>
+                                                                                    <div class="col-3 mt-4">
+                                                                                        <input class="input-text" type="number" required="required">
+                                                                                        <label>Mandatory Questions:</label>
+                                                                                        <div class="cover"></div>
+                                                                                    </div>
+                                                                                    <div class="col-3 mt-4">
+                                                                                        <input class="input-text" type="number" required="required">
+                                                                                        <label>Mark of Questions:</label>
+                                                                                        <div class="cover"></div>
+                                                                                    </div>
+                                                                                    <div class="col-3 mt-4">
+                                                                                        <input class="input-text" type="number" readonly required="required">
+                                                                                        <label>Total Marks:</label>
+                                                                                        <div class="cover"></div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="card-body">
+                                                                                <div class="row" style="border-bottom: 1px solid #e0e6ed; border-top: 1px solid #e0e6ed; color: #1b55e2; font-weight: 700; margin: 10px 3px 20px 3px; padding: 5px 40px 5px 0px;">
+                                                                                    <div class="col-sm-4 text-center">Question Level</div>
+                                                                                    <div class="col-sm-4 text-center">Difficulty Level</div>
+                                                                                    <div class="col-sm-4 text-center">Count</div>
+                                                                                </div>
+                                                                                <div id="inputFormRow">
+                                                                                    <div class="input-group mb-3" >
+                                                                                        <select class="form-control" id="educationDate" name="educationDate[]" style="background-color: #FFFFFF;">
+                                                                                            <option value="" disabled selected>Question Level</option>
+                                                                                            <option value="1">Knowledge Level</option>
+                                                                                            <option value="2">Understanding Level</option>
+                                                                                            <option value="2">Skill Level</option>
+                                                                                            <option value="2">Application Level</option>
+                                                                                        </select>
+                                                                                        <select class="form-control" id="educationDate" name="educationDate[]" style="background-color: #FFFFFF;">
+                                                                                            <option value="" disabled selected>Difficulty Level</option>
+                                                                                            <option value="1">Easy</option>
+                                                                                            <option value="2">Medium</option>
+                                                                                            <option value="2">Hard</option>
+                                                                                        </select>
+                                                                                        <input type="number" class="form-control" placeholder="Count">
+                                                                                        <div class="input-group-append">   
+                                                                                            <button id="removeRow" type="button" class="btn btn-outline-danger"><b>X</b></button>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div id="newRow"></div>
+                                                                                <div class="col-12 text-center"><button id="addRow" type="button"  class="btn btn-outline-success" style="width: 50px; height: 50px; border-radius: 50px; box-shadow: 0px 0px 15px 1px rgb(113 106 202 / 20%);"><b>+</b></button></div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                
+                                                                    <div class="card">
+                                                                        <div class="card-header" id="fqheadingTwo">
+                                                                            <div class="mb-0" data-toggle="collapse" role="navigation" data-target="#fqcollapseTwo" aria-expanded="false" aria-controls="fqcollapseTwo">
+                                                                                <span class="faq-q-title">Part 2</span> <div class="icons"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-down"><polyline points="6 9 12 15 18 9"></polyline></svg></div>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div id="fqcollapseTwo" class="collapse" aria-labelledby="fqheadingTwo" data-parent="#simple_faq">
+                                                                            <div class="card-body">
+                                                                                <p>Anim pariatur cliche reprehenderit, enim eiusmod high life accusamus terry richardson ad squid. 3 wolf moon officia aute, non cupidatat skateboard dolor brunch. Food truck quinoa nesciunt laborum eiusmod. Brunch 3 wolf moon tempor, sunt aliqua put a bird on it squid single-origin coffee nulla assumenda shoreditch et. Nihil anim keffiyeh helvetica, craft beer labore wes anderson cred nesciunt sapiente ea proident. Ad vegan excepteur butcher vice lomo. Leggings occaecat craft beer farm-to-table, raw denim aesthetic synth nesciunt you probably haven't heard of them accusamus labore sustainable VHS.</p>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                    
+                                                                    <div class="card">
+                                                                        <div class="card-header" id="fqheadingThree">
+                                                                            <div class="mb-0" data-toggle="collapse" role="navigation" data-target="#fqcollapseThree" aria-expanded="false" aria-controls="fqcollapseThree">
+                                                                                <span class="faq-q-title">Part 3</span><div class="icons"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-down"><polyline points="6 9 12 15 18 9"></polyline></svg></div>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div id="fqcollapseThree" class="collapse" aria-labelledby="fqheadingThree" data-parent="#simple_faq">
+                                                                            <div class="card-body">
+                                                                                <p>Anim pariatur cliche reprehenderit, enim eiusmod high life accusamus terry richardson ad squid. 3 wolf moon officia aute, non cupidatat skateboard dolor brunch. Food truck quinoa nesciunt laborum eiusmod. Brunch 3 wolf moon tempor, sunt aliqua put a bird on it squid single-origin coffee nulla assumenda shoreditch et. Nihil anim keffiyeh helvetica, craft beer labore wes anderson cred nesciunt sapiente ea proident. Ad vegan excepteur butcher vice lomo. Leggings occaecat craft beer farm-to-table, raw denim aesthetic synth nesciunt you probably haven't heard of them accusamus labore sustainable VHS.</p>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    
+                                                                    <div class="card">
+                                                                        <div class="card-header" id="fqheadingFour">
+                                                                            <div class="mb-0" data-toggle="collapse" role="navigation" data-target="#fqcollapseFour" aria-expanded="false" aria-controls="fqcollapseFour">
+                                                                                <span class="faq-q-title">Part 4</span><div class="icons"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-down"><polyline points="6 9 12 15 18 9"></polyline></svg></div>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div id="fqcollapseFour" class="collapse" aria-labelledby="fqheadingFour" data-parent="#simple_faq">
+                                                                            <div class="card-body">
+                                                                                <p>Anim pariatur cliche reprehenderit, enim eiusmod high life accusamus terry richardson ad squid. 3 wolf moon officia aute, non cupidatat skateboard dolor brunch. Food truck quinoa nesciunt laborum eiusmod. Brunch 3 wolf moon tempor, sunt aliqua put a bird on it squid single-origin coffee nulla assumenda shoreditch et. Nihil anim keffiyeh helvetica, craft beer labore wes anderson cred nesciunt sapiente ea proident. Ad vegan excepteur butcher vice lomo. Leggings occaecat craft beer farm-to-table, raw denim aesthetic synth nesciunt you probably haven't heard of them accusamus labore sustainable VHS.</p>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    
+                                                                </div>  
+                    
+                                                            </div>
+                                                        
+                                                        </div>
+                    
+                                                    </div>
+                                                </div>    
+                                                <div class="col-12" style="text-align: center;">
+                                                    <button class="btn mt-5"
+                                                        style="background-color: #304aca; color: #FFFFFF;"
+                                                        type="button">Submit Pattern</button>
+                                                </div>                        
+                                            </div>
+                    
+                                        </div>
+                                        
+                                    </div>
+                                    
+                                </div>
+                            </div>  
+                            <div class="row">
+                                <div class="col">
+                                    <b>List of Blueprints</b><hr>
+                                </div>
+                            </div>
+                            <div class="table-responsive mb-4">
+                                <table id="default-ordering" class="table" style="width:100%">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center">Sl.No.</th>
+                                            <th>Pattern Title</th>
+                                            <th>Programme</th>
+                                            <th>Course</th>
+                                            <th>Course Code</th>
+                                            <th>Status</th>
+                                            <th class="text-center">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="text-center">1</td>
+                                            <td>Pattern Title 1</td>
+                                            <td>Programme 1</td>
+                                            <td>Course 1</td>
+                                            <td>1521654</td>
+                                            <td><div style="display: inline-flex;"><div class="t-dot bg-primary mt-1"></div>&nbsp;Approved</div></td>
+                                            <td class="text-center">                                                    
+                                                <div class="dropdown custom-dropdown">
+                                                    <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                                                    </a>
+                                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">
+                                                        <a class="dropdown-item" href="javascript:void(0);">Copy</a>
+                                                        <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg">View</a>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center">2</td>
+                                            <td>Pattern Title 2</td>
+                                            <td>Programme 2</td>
+                                            <td>Course 2</td>
+                                            <td>1521654</td>
+                                            <td><div style="display: inline-flex;"><div class="t-dot bg-danger mt-1"></div>&nbsp;Pending</div></td>
+                                            <td class="text-center">                                                    
+                                                <div class="dropdown custom-dropdown">
+                                                    <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                                                    </a>
+                                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">
+                                                        <a class="dropdown-item" href="javascript:void(0);">Copy</a>
+                                                        <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg">View</a>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <!-- Begin modal -->
+                            <div class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+                                <div class="modal-dialog modal-lg" role="document">
+                                    <div class="modal-content">
+                                        <div class="modal-header" style="background: #445ede; color: #FFFFFF;">
+                                            <div class="col row" style="text-align: center;">
+                                                <div>
+                                                    <img src="assets/img/90x90.jpg" width="50px;" height="50px;" style="border-radius: 5px;" class="navbar-logo" alt="logo">
+                                                </div>
+                                                <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                    <span style="margin: auto; font-size: 20px;">Testing</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="modal-body" style="padding: 2%;">
+                                            <div style="padding: 0px 20px 0px 20px;">
+                                                <table class="col mt-2 mb-2">
+                                                    <tr>
+                                                        <th style="width: 60%;"><h6>Number of Questions&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;10</h6></td>
+                                                        <th style="width: 40%;"><h6>Total Mark&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;7</h6></td>
+                                                    </tr>
+                                                </table>  <hr>
+                                            </div>
+                                            <div class="col-12" style="padding: 0 20px;">
+                                                <div class="card component-card_1 mb-3">
+                                                    <div class="card-body">
+                                                        <!-- <div class="icon-svg">
+                                                            <svg> ... </svg>
+                                                        </div> -->
+                                                        <h5 class="card-title">Part A</h5><hr>
+                                                        <div class="col-12 row">
+                                                            <table class="col">
+                                                                <tr>
+                                                                    <th style="width: 30%;">Total No.of Questions</th><th style="width: 5%;">&nbsp;:&nbsp;</th><td style="">5</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <th style="">Mark of Single Question</th><th>&nbsp;:&nbsp;</th><td style="">7</td>
+                                                                </tr>
+                                                            </table>
+                                                        </div>
+                                                        <table class="table table-hover mb-4 mt-4">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th class="text-center">Sl.No</th>
+                                                                    <th>Question Level</th>
+                                                                    <th>Difficulty Level</th>
+                                                                    <th class="text-center">Count</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <tr>
+                                                                    <td class="text-center">1</td>
+                                                                    <td>Knowledge Level</td>
+                                                                    <td>Easy</td>
+                                                                    <td class="text-center">5</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="text-center">2</td>
+                                                                    <td>Knowledge Level</td>
+                                                                    <td>Easy</td>
+                                                                    <td class="text-center">7</td>
+                                                                </tr>
+                                                            </tbody>
+                                                    </table>
+                                                    </div>
+                                                </div>
+                                                <div class="card component-card_1 mb-3">
+                                                    <div class="card-body">
+                                                        <!-- <div class="icon-svg">
+                                                            <svg> ... </svg>
+                                                        </div> -->
+                                                        <h5 class="card-title">Part B</h5><hr>
+                                                        <div class="col-12 row">
+                                                            <table class="col">
+                                                                <tr>
+                                                                    <th style="width: 30%;">Total No.of Questions</th><th style="width: 5%;">&nbsp;:&nbsp;</th><td style="">7</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <th style="">Mark of Single Question</th><th>&nbsp;:&nbsp;</th><td style="">7</td>
+                                                                </tr>
+                                                            </table>
+                                                        </div>
+                                                        <table class="table table-hover mb-4 mt-4">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th class="text-center">Sl.No</th>
+                                                                    <th>Question Level</th>
+                                                                    <th>Difficulty Level</th>
+                                                                    <th class="text-center">Count</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <tr>
+                                                                    <td class="text-center">1</td>
+                                                                    <td>Knowledge Level</td>
+                                                                    <td>Easy</td>
+                                                                    <td class="text-center">5</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="text-center">2</td>
+                                                                    <td>Knowledge Level</td>
+                                                                    <td>Easy</td>
+                                                                    <td class="text-center">7</td>
+                                                                </tr>
+                                                            </tbody>
+                                                    </table>
+                                                    </div>
+                                                </div>
+                                                <div class="card component-card_1 mb-3">
+                                                    <div class="card-body">
+                                                        <!-- <div class="icon-svg">
+                                                            <svg> ... </svg>
+                                                        </div> -->
+                                                        <h5 class="card-title">Part C</h5><hr>
+                                                        <div class="col-12 row">
+                                                            <table class="col">
+                                                                <tr>
+                                                                    <th style="width: 30%;">Total No.of Questions</th><th style="width: 5%;">&nbsp;:&nbsp;</th><td style="">7</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <th style="">Mark of Single Question</th><th>&nbsp;:&nbsp;</th><td style="">7</td>
+                                                                </tr>
+                                                            </table>
+                                                        </div>
+                                                        <table class="table table-hover mb-4 mt-4">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th class="text-center">Sl.No</th>
+                                                                    <th>Question Level</th>
+                                                                    <th>Difficulty Level</th>
+                                                                    <th class="text-center">Count</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <tr>
+                                                                    <td class="text-center">1</td>
+                                                                    <td>Knowledge Level</td>
+                                                                    <td>Easy</td>
+                                                                    <td class="text-center">5</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="text-center">2</td>
+                                                                    <td>Knowledge Level</td>
+                                                                    <td>Easy</td>
+                                                                    <td class="text-center">7</td>
+                                                                </tr>
+                                                            </tbody>
+                                                    </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>  
+                            <!-- END modal -->
+                        </div>
+    
+                    </form>
+                </div>
+            </div>
+    
+    
+    
+        </div>
+    </div>
+    </div>
+    </div>
+    <!--  END CONTENT AREA  -->
+    
+    </div>
+    <!-- END MAIN CONTAINER -->
+        {% endblock content %}  
+ 
+    <!-- END MAIN CONTAINER -->
+
+
+{% block head %}
+
+
+    <script>
+        $(document).ready(function () {
+            App.init();
+        });
+    </script>
+
+    <script src="{%static 'plugins/highlight/highlight.pack.js' %}"></script>
+    <script src="{%static 'assets/js/custom.js' %}"></script>
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+  
+
+    <script>
+        function check() {
+            var x = document.getElementById("dbl");
+            x.style.display = "block";
+        }
+        // function checks() {
+        //     var y = document.getElementById("dbls");
+        //     y.style.display = "block";
+        // }
+    </script>
+
+    <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
+    <script src="assets/js/pages/faq/faq2.js"></script>
+    <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script type="text/javascript">
+        // add row
+        $("#addRow").click(function () {
+            var html = '';
+            html += '<div id="inputFormRow">';
+            html += '<div class="input-group mb-3" >';
+            html += '<select class="form-control" id="educationDate" name="educationDate[]" style="background-color: #FFFFFF;">';
+            html += '<option value="" disabled selected>Question Level</option>';
+            html += '<option value="1">Knowledge Level</option>';
+            html += '<option value="2">Understanding Level</option>';
+            html += '<option value="2">Application Level</option>';
+            html += '</select>';
+            html += '<select class="form-control" id="educationDate" name="educationDate[]" style="background-color: #FFFFFF;">';
+            html += '<option value="" disabled selected>Difficulty Level</option>';
+            html += '<option value="1">Easy</option>';
+            html += '<option value="2">Medium</option>'; 
+            html += '<option value="3">Hard</option>';
+            html += '</select>';
+            html += '<input type="number" class="form-control" placeholder="Count">';        
+            html += '<div class="input-group-append">';
+            html += '<button id="removeRow" type="button" class="btn btn-outline-danger"><b>X</b></button>';
+            html += '</div>';
+            html += '</div>';
+            html += '</div>';
+
+            $('#newRow').append(html);
+        });
+
+        // remove row
+        $(document).on('click', '#removeRow', function () {
+            $(this).closest('#inputFormRow').remove();
+        });
+    </script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{%static 'plugins/table/datatable/datatables.js' %}"></script>
+    <script>        
+        $('#default-ordering').DataTable( {
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            "order": [[ 0, "asc" ]],
+            "stripeClasses": [],
+            "lengthMenu": [7, 10, 20, 50],
+            "pageLength": 7,
+            drawCallback: function () { $('.dataTables_paginate > .pagination').addClass(' pagination-style-13 pagination-bordered mb-5'); }
+	    } );
+    </script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+</body>
+
+
+
+<script>
+  
+
+    $(".sone").click(function () {
+
+       
+       var txt = $(this).attr('href');
+       var pattern_data = txt
+       var res=jQuery.ajax                
+        
+      ({
+          type:"GET",
+          url:"{% url 'blueprint-preview' %}",
+          dataType:"json",
+          data:{
+            "pattern_id":pattern_data,
+          },
+          success:renderlist   
+      });
+      function renderlist(res)
+      { 
+          $("#pattern_count").empty();  
+          var result = res.data.patternLink.qpPart
+          var counter = 0
+          for (var index = 0; index < result.length; index++) {
+           var counter = result[index].maximumQuestions + counter                                  
+         }
+         console.log(res.data)
+         $("#pattern_count").append('<tr><th style="width: 60%;"><h6>Pattern name&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;'+res.data.patternLink.patternName+'</h6></td></tr>')
+         $("#pattern_count").append('<tr><th style="width: 60%;"><h6>Number of Questions&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;'+counter+'</h6></td></tr>')
+         $("#pattern_count").append('<tr><th style="width: 40%;"><h6>Total Mark&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;'+res.data.patternLink.maximumMark+'</h6></td></tr>')             
+          $("#preview_data").empty(); 
+          var a = res.data.patternLink.qpPart
+          for (let index = 0; index < a.length; index++) {
+          $("#preview_data").append('<div class="card component-card_1 mb-3"><div class="card-body"><h5 class="card-title">'+ a[index].partName +'</h5><hr><div class="col-12 row"><table class="col"><tr><th style="width: 30%;">Total No.of Questions</th><th style="width: 5%;">&nbsp;:&nbsp;</th><td style="">'+ a[index].maximumQuestions+'</td></tr><tr><th style="">Mark of Single Question</th><th>&nbsp;:&nbsp;</th><td style="">'+a[index].mark +'</td></tr><tr><th style="">Mandatory Questions</th><th>&nbsp;:&nbsp;</th><td style="">'+a[index].mandatoryQuestions +'</td></tr><tr><th style="">Description</th><th>&nbsp;:&nbsp;</th><td style="">'+a[index].description +'</td></tr></table></div><table class="table table-hover mb-4 mt-4"><thead><tr><th class="text-center">Sl.No</th><th>Question Level</th><th>Difficulty Level</th><th class="text-center">Count</th></tr></thead><tbody id="'+index+'"></tbody></table></div></div>')
+            var b = a[index].qpLevel
+            for (let indexe = 0; indexe < b.length; indexe++) {
+            $("#"+index).append('<tr><td class="text-center">'+ (+indexe+1) +'</td><td>'+ b[indexe].qnLevel+'</td><td>'+b[indexe].qndiffLevel+'</td><td class="text-center">'+b[indexe].maximumQuestions+'</td></tr>')              
+            }                   
+         }
+      }
+    });   
+
+    </script>
+
+    
+   
+
+    <script>
+        //drop down 1 
+        $("#programmeclass").change(function () {
+            var programmeclassId = $("#programmeclass").val()
+            var programmegroupId = $('#programmegroup').children("option:selected").val();
+            var programmetypeId = $('#programmetype').children("option:selected").val();  
+            var res=jQuery.ajax            
+            ({
+                type:"GET",
+                url:"{% url 'blueprint-prg' %}",
+                dataType:"json",
+                data:{
+                    'programmeclass_id': programmeclassId,
+                    'programmetype_id': programmetypeId,
+                    'programmegroup_id': programmegroupId,
+                },
+                success:renderlist       
+            });
+            function renderlist(res)
+            { 
+            $("#program_list").empty()
+            console.log(res.data)
+            console.log(res.data.programList)
+            var program_len = res.data.programList.length
+            $("#program_list").append('<option value="" disabled selected></option>')
+            for(var i=0;i<program_len;++i){
+            $("#program_list").append('<option  value="'+res.data.programList[i].programId+'">'+ res.data.programList[i].programName+'</option>')
+            }
+            }
+        });   
+        
+        </script>
+
+
+
+        <script>
+            //drop down 1 
+            $("#program_list").change(function () {
+               
+                var progam_data = $("#program_list").val()
+               
+                var res=jQuery.ajax            
+                ({
+                    type:"GET",
+                    url:"{% url 'blueprint-scheme' %}",
+                    dataType:"json",
+                    data:{
+                        "program_id": progam_data
+                    },
+                    success:renderlist       
+                });
+                function renderlist(res)
+                { 
+                $("#scheme_list").empty()
+                console.log(res.data)
+                console.log(res.data.schemeList[0])
+                var scheme_len = res.data.schemeList.length
+                $("#scheme_list").append('<option value="" disabled selected></option>')
+                for(var i=0;i<scheme_len;++i){
+                $("#scheme_list").append('<option  value="'+res.data.schemeList[i].schemeId+'">'+ res.data.schemeList[i].schemName+'</option>')
+                }
+    
+                }
+            });   
+            
+            </script>
+
+     <script>
+            //drop down 1 
+            $("#program_list").change(function () {
+              
+                var progam_data = $("#program_list").val()
+           
+                var res=jQuery.ajax            
+                ({
+                    type:"GET",
+                    url:"{% url 'blueprint-scheme' %}",
+                    dataType:"json",
+                    data:{
+                        "program_id": progam_data
+                    },
+                    success:renderlist       
+                });
+                function renderlist(res)
+                { 
+                $("#scheme_list").empty()
+                console.log(res.data)
+                console.log(res.data.schemeList[0])
+                var scheme_len = res.data.schemeList.length
+                $("#scheme_list").append('<option value="" disabled selected></option>')
+                for(var i=0;i<scheme_len;++i){
+                $("#scheme_list").append('<option  value="'+res.data.schemeList[i].schemeId+'">'+ res.data.schemeList[i].schemName+'</option>')
+                }
+    
+                }
+            });   
+            
+            </script>
+
+            <script>
+                //drop down 1 
+                $("#scheme_list").change(function () {
+                
+                    var scheme_data = $("#scheme_list").val()
+                    var progam_data = $("#program_list").val()
+                  
+                    var res=jQuery.ajax            
+                    ({
+                        type:"GET",
+                        url:"{% url 'blueprint-semester' %}",
+                        dataType:"json",
+                        data:{
+                            "scheme_id": scheme_data,
+                            "program_id": progam_data
+                        },
+                        success:renderlist       
+                    });
+                    function renderlist(res)
+                    { 
+                    $("#semester_list").empty()
+                    console.log(res.data)
+                    console.log(res.data.semesterList[0])
+                    var semester_len = res.data.semesterList.length
+                    $("#semester_list").append('<option value="" disabled selected></option>')
+                    for(var i=0;i<semester_len;++i){
+                    $("#semester_list").append('<option  value="'+res.data.semesterList[i].semesterId+'">'+ res.data.semesterList[i].semesterName+'</option>')
+                    }
+        
+                    }
+                });   
+                
+                </script>
+                <script>
+                    //drop down 1 
+                    $("#semester_list").change(function () {
+                      
+                        var semester_data = $("#semester_list").val()
+                        var progam_data = $("#program_list").val()
+                       
+                        var res=jQuery.ajax            
+                        ({
+                            type:"GET",
+                            url:"{% url 'blueprint-syllabus' %}",
+                            dataType:"json",
+                            data:{
+                                "semester_id": semester_data,
+                                "program_id": progam_data
+                            },
+                            success:renderlist       
+                        });
+                        function renderlist(res)
+                        { 
+                        $("#syllabus_list").empty()
+                        console.log(res.data)
+                        console.log(res.data.syllabusList[0])
+                        var semester_len = res.data.syllabusList.length
+                        $("#syllabus_list").append('<option value="" disabled selected></option>')
+                        for(var i=0;i<semester_len;++i){
+                        $("#syllabus_list").append('<option  value="'+res.data.syllabusList[i].syllabusId+'">'+ res.data.syllabusList[i].syllabusName+'</option>')
+                        }
+            
+                        }
+                    });   
+                    
+                    </script>
+
+                    <script>
+                       
+                        $("#syllabus_list").change(function () {
+                          
+                            var syllabus_data = $("#syllabus_list").val()
+                         
+                           
+                            var res=jQuery.ajax            
+                            ({
+                                type:"GET",
+                                url:"{% url 'blueprint-course' %}",
+                                dataType:"json",
+                                data:{
+                                    "syllabus_id": syllabus_data,
+                                   
+                                },
+                                success:renderlist       
+                            });
+                            function renderlist(res)
+                            { 
+                            $("#course_list").empty()
+                            console.log(res.data)
+                            console.log(res.data.courseList[0])
+                            var semester_len = res.data.courseList.length
+                            $("#course_list").append('<option value="" disabled selected></option>')
+                            for(var i=0;i<semester_len;++i){
+                            $("#course_list").append('<option  value="'+res.data.courseList[i].courseId+'">'+ res.data.courseList[i].courseName+'</option>')
+                            }
+                
+                            }
+                        });   
+                        
+                        </script>
+{% endblock head %}

@@ -1,0 +1,878 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block additional_styles %}
+
+
+
+    <style>
+        #formValidate .wizard>.content {
+            min-height: 25em;
+        }
+
+        #example-vertical.wizard>.content {
+            min-height: 24.5em;
+        }
+
+        #dbl {
+            display: none;
+        }
+        .clipboard {
+            background-color: #f1f2f3;
+            padding: 20px;
+            border-radius: 6px;
+        }
+        .history {
+            color: crimson;
+            font-weight: 800;
+            font-size: 14px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-align: center;
+        }
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+    </style>
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css'%}">
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css'%}">
+    <!-- END PAGE LEVEL STYLES -->
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link href="{% static 'assets/css/scrollspyNav.css'%}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/select2/select2.min.css'%}">
+    <!--  END CUSTOM STYLE FILE  -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{% static 'assets/css/scrollspyNav.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'plugins/animate/animate.css'%}" rel="stylesheet" type="text/css" />
+    <script src="{% static 'plugins/sweetalerts/promise-polyfill.js'%}"></script>
+    <link href="{% static 'plugins/sweetalerts/sweetalert2.min.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'plugins/sweetalerts/sweetalert.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/components/custom-sweetalert.css'%}" rel="stylesheet" type="text/css" />
+    <!-- END THEME GLOBAL STYLES -->
+    {% endblock additional_styles %}
+    {% block content %}
+    
+
+
+        <!--  BEGIN CONTENT AREA  -->
+        <!-- <div id="content" class="main-content">
+            <div class="container">
+                <div class="container">
+ -->
+
+                    <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100" id="anchor_nav">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">Notification Upload</h4>
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>Notification Upload</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+
+                        <div class="container">
+							<div class="pl-4">
+							<form name="dform" enctype="multipart/form-data" id="filterform" method="POST"  >
+                            {% csrf_token %}
+
+								<div class="col mb-4" style="margin: auto;">
+                                    <div class="" >
+                                        <!-- id="dbl" -->
+                                        <div class="row">
+                                            <div class="col">
+                                                <!-- <b>Assign Notification..</b>
+                                                <hr> -->
+                                            </div>
+                                        </div>
+                                        <div class="row form-sec">
+                                            <div class="col-4 mb-4 mt-2">
+                                                <div class="select">
+                                                    <select class="select-text pg_type" id="uk1"
+                                                    required>
+                                                   <option value="" disabled selected></option>
+                                                   {% for programmetype in data.programmetypes %}
+                                                   <option   value="{{ programmetype.id }}">{{ programmetype.title }}
+                                                   </option>
+                                                   {% endfor %}
+                                               </select>
+                                                   <span class="select-highlight"></span>
+                                                 <span class="select-bar"></span>
+                                                   <label class="select-label">Programme Type</label>
+                                              </div>
+
+
+                                            </div>
+                                            <div class="col-4 mb-4 mt-2">
+                                                <div class="select">
+                                                    <select class="select-text pg_group" id="ukn"
+                                                    required>
+                                                    <option value="" disabled selected></option>
+                                                    {% for programmegroup in data.programmegroups %}
+                                                    <option  value="{{ programmegroup.id }}">{{ programmegroup.title }}
+                                                    </option>
+                                                    {% endfor %}
+                                                </select>
+                                                  
+                                                   <span class="select-highlight"></span>
+                                                 <span class="select-bar"></span>
+                                                   <label class="select-label">Programme Group</label>
+                                              </div>
+
+                                            </div>
+                                            <div class="col-4 mb-4 mt-2">
+
+                                                      <div class="select">
+                                                        <select class="select-text" id="programmeclass" programmeclass-url="{% url 'programme_select_exam-notif' %}" required>
+                                                            <option value="" disabled selected></option>
+                                                            {% for programmeclass in data.programmeclasss %}
+                                                            <option value="{{ programmeclass.id }}">{{ programmeclass.title }}
+                                                            </option>
+                                                            {% endfor %}
+                                                        </select>
+                                                       <span class="select-highlight"></span>
+                                                     <span class="select-bar"></span>
+                                                       <label class="select-label">Programme Class</label>
+                                                  </div>
+                                            </div>
+                                        </div>
+                                        <div class="row form-sec">
+                                            <div class="col-4 mb-4 mt-2">
+                                                      <div class="select">
+                                                        <select class="select-text" name="programme" id="programme" scheme-url="{% url 'scheme_select_exam-notif' %}" required>
+                                                        </select>
+                                                       <span class="select-highlight"></span>
+                                                     <span class="select-bar"></span>
+                                                       <label class="select-label">Programme</label>
+                                                  </div>
+                                            </div>
+                                            <div class="col-4 mb-4 mt-2">
+
+                                                      <div class="select">
+                                                        <select class="select-text"  id="scheme" semester-url="{% url 'semester_select_exam-notif' %}" required>
+                                                        </select>
+                                                       <span class="select-highlight"></span>
+                                                     <span class="select-bar"></span>
+                                                       <label class="select-label">Scheme</label>
+                                                  </div>
+                                            </div>
+                                            <div class="col-4 mb-4 mt-2">
+
+                                                      <div class="select">
+                                                        <select class="select-text" name="semester"  id="semester" noti-url="{% url 'exam-notification' %}" required>
+                                                        </select>
+                                                       <span class="select-highlight"></span>
+                                                     <span class="select-bar"></span>
+                                                       <label class="select-label">Semester</label>
+                                                  </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row form-sec">
+                                            <div class="col-4 mt-2 mb-4">
+                                                <input class="input-text" type="tel" name="title" required="required">
+                                                <label>Notification Title</label>
+                                                <div class="cover"></div>
+                                            </div>
+                                            <div class="col-4 mt-2 mb-4">
+                                                <input class="input-text" type="tel" name="order_number" required="required">
+                                                <label>University Order ID</label>
+                                                <div class="cover"></div>
+                                            </div>
+                                            <div class="col-4 mt-2 mb-4" style="background-color : #FFFFFF;">
+                                                <input class="input-text" id="notif_date" type="text" onfocus="(this.type='date')" onblur="(this.value == '' ? this.type='text' : this.type='date')" name="date" placeholder=" " required="required">
+                                                <label>Notification Date</label>
+                                                <div class="cover"></div>
+                                            </div>
+                                        </div>
+                                        <div class="row form-sec">
+                                            <div class="col-4 mt-2 mb-4" style="background-color : #FFFFFF;">
+                                                <input class="input-text" id="attendence_date" type="text" onfocus="(this.type='date')" onblur="(this.value == '' ? this.type='text' : this.type='date')" name="attendence_date" placeholder=" " required="required">
+                                                <label>Last Date for Attendance Upload </label>
+                                                <div class="cover"></div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                    <div class="form-group mt-2 mb-4">
+                                        <label for="exampleFormControlFile1">Attachments</label>
+                                        <input type="file" name="notification_url" id="notification_url"class="form-control-file"
+                                            id="exampleFormControlFile1">
+                                    </div>
+
+
+                                        <div class="col-12" style="text-align: center; margin-top: 10px">
+                                            <button class="btn btn-danger mb-1 mt-4" id="clrBtn" type="reset">
+                                            &nbsp;Reset</button>
+                                            <button class="btn btn-primary mb-1 mt-4 submitbutton"  id="submitbutton" type="button">
+
+                                                &nbsp;Submit</button>
+                                        </div>
+                                    </div>
+                               
+    
+                                    <!-- <div class="row">
+										<div class="col">
+											<b>List of Notifications</b>
+										</div>
+									</div>
+                                    <div class="table-responsive mb-4 mt-2" >
+                                        <table id="default-ordering" class="table" style="width:100%">
+                                            <thead>
+                                                <tr>
+                                                    <th class="text-center">Sl.No.</th>
+                                                    <th>Title</th>
+                                                    <th>UO-ID</th>
+                                                    <th>Date</th>
+                                                    <th class="text-center">Status</th>
+                                                    <th class="text-center">Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for d in data.notification %}
+
+                                                <tr>
+                                                    <td class="text-center" data-toggle="modal" data-target=".bd-example-modal-lg" data-url="{% url 'singleviewnot' pk=d.id %}">{{forloop.counter}}</td>
+                                                    <td data-toggle="modal" data-toggle="modal" data-target=".bd-example-modal-lg" data-url="{% url 'singleviewnot' pk=d.id %}" >{{d.title}}</td>
+                                                    <td data-toggle="modal" data-toggle="modal" data-target=".bd-example-modal-lg" data-url="{% url 'singleviewnot' pk=d.id %}"  >{{d.order_number}}</td>
+                                                    <td data-toggle="modal" data-toggle="modal" data-target=".bd-example-modal-lg" data-url="{% url 'singleviewnot' pk=d.id %}">{{d.date}}</td>
+                                                    {% if d.label == "ACTIVE" %}
+                                                    <td><div style="display: inline-flex;"><div class="t-dot bg-success mt-1"></div>&nbsp;{{d.label}}</div></td>
+
+                                                    {% elif d.label == "PENDING" %}
+                                                    <td><div style="display: inline-flex;"><div class="t-dot bg-warning mt-1"></div>&nbsp;{{d.label}}</div></td>
+
+                                                    {% else %}
+                                                    <td><div style="display: inline-flex;"><div class="t-dot bg-danger mt-1"></div>&nbsp;{{d.label}}</div></td>
+
+                                                    {% endif %}
+
+ 
+
+                                                    {% if d.label == "PENDING" %}
+                                                        <td class="text-center">
+                                                            <div class="dropdown custom-dropdown">
+                                                                <a class="dropdown-toggle" href="#" role="button"
+                                                                    id="dropdownMenuLink5" data-toggle="dropdown"
+                                                                    aria-haspopup="true" aria-expanded="false">
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="24"
+                                                                        height="24" viewBox="0 0 24 24" fill="none"
+                                                                        stroke="currentColor" stroke-width="2"
+                                                                        stroke-linecap="round" stroke-linejoin="round"
+                                                                        class="feather feather-more-horizontal">
+                                                                        <circle cx="12" cy="12" r="1"></circle>
+                                                                        <circle cx="19" cy="12" r="1"></circle>
+                                                                        <circle cx="5" cy="12" r="1"></circle>
+                                                                    </svg>
+                                                                </a>
+        
+                                                        <div class="dropdown-menu widget-content"
+                                                        aria-labelledby="dropdownMenuLink5"
+                                                        style="will-change: transform;">
+                                                        <a class="dropdown-item" href="javascript:void(0);"
+                                                            data-toggle="modal" data-target="#modal_id"
+                                                            data-url="{% url 'singleviewnot' pk=d.id %}">View</a>
+                                                        <a class="dropdown-item"
+                                                            href="/pre-exam/api/v1/exam-notif/edit/{{d.id}}">Edit</a>
+                                                        <a class="dropdown-item delete_button" onclick="confirmation('{{d.id}}')"
+                                                            href="javascript:void(0);" id="delete_button">Delete</a>
+
+                                                    </div>
+                                                    
+
+                                                    </td>
+                                                    {% endif %}
+                                                    {% if d.label == "ACTIVE" %}
+                                                    <td class="text-center">
+                                                        <div class="dropdown custom-dropdown">
+                                                            <a class="dropdown-toggle" href="#" role="button"
+                                                                id="dropdownMenuLink5" data-toggle="dropdown"
+                                                                aria-haspopup="true" aria-expanded="false">
+                                                                <svg xmlns="http://www.w3.org/2000/svg" width="24"
+                                                                    height="24" viewBox="0 0 24 24" fill="none"
+                                                                    stroke="currentColor" stroke-width="2"
+                                                                    stroke-linecap="round" stroke-linejoin="round"
+                                                                    class="feather feather-more-horizontal">
+                                                                    <circle cx="12" cy="12" r="1"></circle>
+                                                                    <circle cx="19" cy="12" r="1"></circle>
+                                                                    <circle cx="5" cy="12" r="1"></circle>
+                                                                </svg>
+                                                            </a>
+    
+                                                    <div class="dropdown-menu widget-content"
+                                                    aria-labelledby="dropdownMenuLink5"
+                                                    style="will-change: transform;">
+                                                    <a class="dropdown-item" href="javascript:void(0);"
+                                                        data-toggle="modal" data-target="#modal_id"
+                                                        data-url="{% url 'singleviewnot' pk=d.id %}">View</a>
+
+                                                </div>
+                                                
+
+                                                </td>
+                                                {% endif %}
+
+                                                {% if d.label == "DELETE" %}
+                                                <td class="text-center"></td>
+                                                </tr>
+
+                                                {% endif %}
+
+                                        {% endfor %}
+                                    
+                                            </tbody>
+                                        </table>
+                                    </div> -->
+                                    <!-- Begin modal -->
+
+                                    <!-- <div class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true" id="modal_id">
+                                    <div class="modal-dialog modal-lg" role="document">
+                                        <div class="modal-content"> 
+                                            <div class="modal-header" style="background: #8c12a2; color: #FFFFFF;">
+                                                <div class="col row" style="text-align: center;">
+                                                    <div>
+                                                    </div>
+                                                    <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                        <span style="margin: auto; font-size: 20px;">Preview</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="modal-body" id="#modal{{d.id}}" style="padding: 2%;">
+                                                <div style="padding: 0px 20px 0px 20px;">
+                                                    <div class="col-12 history"><code style="font-size: 14px; font-weight: 700;">Notification Details</code></div>
+                                                        <table class="table table-hover mb-4">
+                                                                <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">
+                                                                    <td style="color: black;">Notification Name</td>
+                                                                    <td style="color: black;">&nbsp;:&nbsp;</td>
+                                                                    <td style="color: black;" id="notiftitle"></td>
+                                                                    </td>
+                                                                </tr>
+                                                                <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">
+                                                                    <td style="color: black;">Order Number</td>
+                                                                    <td style="color: black;">&nbsp;:&nbsp;</td>
+                                                                    <td style="color: black;" id="ordernum"></td>
+                                                                    </td>
+                                                                </tr>
+                                                                <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">
+                                                                    <td style="color: black;">Date</td>
+                                                                    <td style="color: black;">&nbsp;:&nbsp;</td>
+                                                                    <td style="color: black;" id="notifdate"></td>
+                                                                    </td>
+                                                                </tr>
+                                                                <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">
+                                                                    <td style="color: black;">Notification Url</td>
+                                                                    <td style="color: black;">&nbsp;:&nbsp;</td>
+                                                                    <td style="color: black;" id="url"></td>
+                                                                    </td>
+                                                                </tr>
+    
+                                                                <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">
+                                                                    <td style="color: black;">Programme</td>
+                                                                    <td style="color: black;">&nbsp;:&nbsp;</td>
+                                                                    <td style="color: black;" id="programmename"></td>
+                                                                    </td>
+                                                                </tr>
+    
+                                                                <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">
+                                                                    <td style="color: black;">Semester</td>
+                                                                    <td style="color: black;">&nbsp;:&nbsp;</td>
+                                                                    <td style="color: black;" id="semestertitle"></td>
+                                                                    </td>
+                                                                </tr>
+                                                        </table>
+                                                </div>
+                                                <div class="col-12 mt-3" id="created_by">
+                                                    <p style="float: right;">Created By : Manu M &nbsp;|&nbsp; Created On : 10/02/2021</p>
+                                                </div><br>
+                                            </div>
+
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div> -->
+
+                                <!-- End modal -->
+
+								</div>
+								
+							</form>
+							</div>
+						</div>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
+
+
+        <!--  END CONTENT AREA  -->
+
+    </div>
+    <!-- END MAIN CONTAINER -->
+
+    {% endblock content %}
+    {% block head %}
+
+
+
+
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+    <!-- <script src="{% static 'assets/js/libs/jquery-3.1.1.min.js'%}"></script> -->
+    <script src="{% static 'bootstrap/js/popper.min.js'%}"></script>
+    <script src="{% static 'bootstrap/js/bootstrap.min.js'%}"></script>
+    <script src="{% static 'plugins/perfect-scrollbar/perfect-scrollbar.min.js'%}"></script>
+    <script src="{% static 'assets/js/app.js'%}"></script>
+
+    <!-- <script>
+        $(document).ready(function () {
+            App.init();
+        });
+    </script> -->
+
+    <script src="{% static 'plugins/highlight/highlight.pack.js'%}"></script>
+    <script src="{% static 'assets/js/custom.js'%}"></script>
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{% static 'plugins/noUiSlider/nouislider.min.js'%}"></script>
+
+    <script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js'%}"></script>
+    <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js'%}"></script>
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{% static 'plugins/jquery-step/jquery.steps.min.js'%}"></script>
+    <script src="{% static 'plugins/jquery-step/custom-jquery.steps.js'%}"></script>
+    <script src="{% static 'assets/js/date.time.picker.js'%}"></script>
+    <script src="{% static 'assets/js/jquery.dateFormat.js'%}"></script>
+    <!-- <script>
+        var dateSelect = $('#flight-datepicker');
+        var dateDepart = $('#start-date');
+        var dateReturn = $('#end-date');
+        var spanDepart = $('.date-depart');
+        var spanReturn = $('.date-return');
+        var spanDateFormat = 'ddd, MMMM D yyyy';
+
+        dateSelect.datepicker({
+            autoclose: true,
+            format: "mm/dd",
+            maxViewMode: 0,
+            startDate: "now"
+        }).on('change', function () {
+            var start = $.format.date(dateDepart.datepicker('getDate'), spanDateFormat);
+            var end = $.format.date(dateReturn.datepicker('getDate'), spanDateFormat);
+            spanDepart.text(start);
+            spanReturn.text(end);
+        });
+    </script> -->
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'plugins/table/datatable/datatables.js'%}"></script>
+    <script>        
+        $('#default-ordering').DataTable( {
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            "order": [[ 0, "asc" ]],
+            "stripeClasses": [],
+            "lengthMenu": [7, 10, 20, 50],
+            "pageLength": 7,
+            drawCallback: function () { $('.dataTables_paginate > .pagination').addClass(' pagination-style-13 pagination-bordered mb-5'); }
+	    } );
+    </script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <script>
+        function check() {
+            var x = document.getElementById("dbl");
+            x.style.display = "block";
+        }
+    </script>
+        <script>
+            function check5() {
+                var x = document.getElementById("db5");
+                x.style.display = "block";
+            }
+        </script>
+    
+        
+
+    
+    <!--  BEGIN CUSTOM SCRIPTS FILE  -->
+    <script src="{% static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{% static 'plugins/select2/select2.min.js'%}"></script>
+    <script src="{% static 'plugins/select2/custom-select2.js'%}"></script>
+    <script>
+        $(".tagging").select2({
+            tags: true
+        });
+    </script>
+    <!--  END CUSTOM SCRIPTS FILE  -->
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script type="text/javascript">
+        // add row
+        $("#addRow").click(function () {
+            var html = '';
+            html += '<div id="inputFormRow">';
+            html += '<div class="input-group mb-3" >';
+            html += '<select class="form-control" required>';
+            html += '<option value="" disabled selected>Course Name</option>';
+            html += '<option value="1">Option 1</option>';
+            html += '<option value="2">Option 2</option>';
+            html += '<option value="3">Option 3</option>';
+            html += '</select>';
+            html += '<select class="form-control" required>';
+            html += '<option value="" disabled selected>Chairman</option>';
+            html += '<option value="1">Option 1</option>';
+            html += '<option value="2">Option 2</option>';
+            html += '<option value="3">Option 3</option>';
+            html += '</select>';
+            html += '<div class="input-group-append">';
+            html += '<button id="removeRow" type="button" class="btn btn-outline-danger"><b>X</b></button>';
+            html += '</div>';
+            html += '</div>';
+            html += '</div>';
+
+            $('#newRow').append(html);
+        });
+
+        // remove row
+        $(document).on('click', '#removeRow', function () {
+            $(this).closest('#inputFormRow').remove();
+        });
+    </script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME GLOBAL STYLE -->
+    <script src="{% static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js'%}"></script>
+    <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js'%}"></script>
+    <!-- END THEME GLOBAL STYLE -->
+  <script>        
+    function confirmation(post_id) {
+    var id = $(this).data("id");
+      
+        swal({
+                title: 'Are you sure?',
+                text: "Enter the reason for deletion",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, delete it!',
+                input: 'text',
+                padding: '2em'
+
+    }).then((result) => {
+        if (result.value) {
+            $.ajax({
+                url:  "{% url 'notificationdelete' %}",
+                type: 'POST',
+                data: { 'noti_id' : post_id,'text':result.value,
+                 },
+                beforeSend: function(xhr) {
+                xhr.setRequestHeader("X-CSRFToken", "{{ csrf_token }}");
+
+                },
+
+            })
+                .done(function (response) {
+
+                localStorage.setItem("swal",swal({ title:"deleted!", 
+                                                    text:response.message,
+                                                    type:"success",
+                                                    showConfirmButton: true
+                                                    }).then(function(){
+                                                        window.location.href = window.location.href;
+
+                                                    })
+                                        );
+                localStorage.getItem("swal");
+                })
+                
+                .fail(function () {
+                    swal('Oops...', 'Something went wrong with ajax !', 'error');
+                });
+        }
+    })
+}
+
+
+
+
+
+
+
+      
+    </script>
+    
+    <script>
+
+        
+    $("#programmeclass").change(function () {
+        const url = $('#programmeclass').attr("programmeclass-url");
+        const programmeclassId = $(this).val();
+        const programmegroupId = $('#ukn').children("option:selected").val();
+        const programmetypeId = $('#uk1').children("option:selected").val();
+    
+    
+        $.ajax({
+            url: url,
+            data: {
+                
+                'programmetype_id': programmetypeId,
+                'programmegroup_id': programmegroupId,
+                'programmeclass_id': programmeclassId,
+             
+    
+    
+            },
+            success: function (data) {
+                $("#programme").html(data);
+            }
+        });
+    });
+
+    $("#programme").change(function () {
+        const url = $('#programme').attr("scheme-url");
+        const programmeId = $(this).val();
+    
+
+        
+
+        $.ajax({
+            url: url,
+            data: {
+                'programme_id': programmeId,
+                
+                
+            },
+            success: function (data) {
+                $("#scheme").html(data);
+            }
+        });
+    });
+        $("#scheme").change(function () {
+                const url = $('#scheme').attr("semester-url");
+                const schemeId = $(this).val();       
+                const programmeId = $('.scheme-options').attr("programme-id");
+
+
+            
+    
+                
+    
+                $.ajax({
+                    url: url,
+                    data: {
+                        'programme_id': programmeId,
+                        'scheme_id':schemeId,
+                      
+                        
+                    },
+                    success: function (data) {
+                        $("#semester").html(data);
+                    }
+                });
+            });
+
+        $("#semester").change(function () {
+            const url = $('#scheme').attr("noti-url");
+            const semesterId = $(this).val();       
+            const programmeId = $('.semester-options').attr("programme-id");
+            const schemeId = $('.semester-options').attr("scheme-id");
+
+
+        
+
+            
+
+            $.ajax({
+                url: url,
+                data: {
+                    'programme_id': programmeId,
+                    'semester_id':semesterId,
+                    'scheme_id':schemeId
+                    
+                    
+                },
+                success: function (data) {
+                    $("#next").html(data);
+                }
+            });
+        });
+
+        $("#semester").change(function () {
+            const url = "{% url 'notification existance-check'%}?format=json"
+
+            const semesterId = $(this).val();    
+            const programme = $('#programme option:selected').val()
+   
+            $.ajax({
+                url: url,
+                data: {
+                    'programme_id': programme,
+                    'semester_id':semesterId,
+                    
+                    
+                },
+                success: function (res) {
+                    if(res.data.flag==true)
+                    {
+                        swal({ title:"warning", 
+                        text:"NOTIFICATION FOR THIS SEMESTER ALREADY EXISTS",
+                        type:"warning",
+                        showConfirmButton: true
+                        })    .then(function(){
+                            window.location.href = window.location.href;
+
+                            })
+                    }
+                }
+            });
+        })
+
+
+    $('#modal_id').on('shown.bs.modal', function(event) 
+    {var url = $(event.relatedTarget).data("url");
+    $('#programmename').empty()
+        $('#semester').empty()
+        $('#programmename').empty()
+        $('#ordernum').empty()
+        $('#notiftitle').empty()
+        $('#semestertitle').empty()
+        $('#url').empty()
+        $("#created_by").empty()
+        $("#notifdate").empty()
+
+
+    var res=jQuery.ajax
+    ({
+        type:"GET",
+        url:url,
+        dataType:"json",
+        success:renderlist
+
+    });
+    function renderlist(res)
+    {
+
+        console.log(res.data.notificationsing[0])
+
+
+
+        // alert(res.data.notificationsing[0].programmeName)
+        $('#programmename').text(res.data.notificationsing[0].programmeName);
+        $('#ordernum').text(res.data.notificationsing[0].orderNumber);
+        $('#notifdate').text(res.data.notificationsing[0].date);
+        $('#notiftitle').text(res.data.notificationsing[0].title);
+        $('#semestertitle').text(res.data.notificationsing[0].semester);
+        $('#url').text(res.data.notificationsing[0].notificationUrl);
+
+
+        $("#created_by").html('<p style="float: right;">Created By :'+res.data.notificationsing[0].createdBy+'&nbsp; |&nbsp; Created On : '+res.data.notificationsing[0].createdOn+'</p>')
+
+
+
+            $('#histdata').append('<td>Created By : ' + res.data.notificationsing[0].createdBy + ' </td><td style="padding-right: 10px"> &nbsp;  |  Created On : ' +  res.data.notificationsing[0].createdOn  );
+
+
+
+    }
+})
+
+
+
+    </script>
+     <!-- <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>  -->
+    {% for message in messages%}
+    {% if message.tags == 'success' %}
+    <script>
+        swal({ title:"good job", 
+        text:"{{message}}",
+        type:"success",
+        showConfirmButton: true
+        })    .then(function(){
+            window.location.href = window.location.href;
+
+            })
+
+        
+            </script> 
+
+
+    {% else %}
+
+    <script>
+        swal({ title:"try again", 
+        text:"{{message}}",
+        type:"error",
+        showConfirmButton: true
+        })
+       
+        
+
+    </script>
+
+   {% endif %}
+   {% endfor %} 
+
+
+   <script>
+
+
+$(".submitbutton").click(function(){
+    event.preventDefault()
+    blockUI();
+
+        $( "#filterform" ).submit();
+
+})
+
+    $("#clrBtn").click(function () {
+      
+       $('#notif_date').attr('type', 'text');
+       $('#attendence_date').attr('type', 'text');      
+
+     
+    });
+        $("#notif_date").change(function (event) {
+        var today2 = $("#notif_date").val()
+        $("#attendence_date").attr('min', today2);
+
+    })
+
+</script>
+<script>
+
+</script>
+
+
+{% endblock head %}

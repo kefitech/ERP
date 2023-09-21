@@ -1,0 +1,265 @@
+<style>
+
+select[disabled], select[readonly] {
+    cursor: not-allowed;
+    background-color: #fff !important;
+    color: #000000;
+}
+</style>
+<div name="d1form" id="d1form">
+    {% csrf_token %}
+    <div class="" id="db2">
+     <div class="row">
+        <div class="col">
+            <b>Edit Camp Official Allocation</b>
+            <!-- {{data.camp_official_detail.camp}}
+            {{data.camp_official_detail.designation}}
+            {{data.camp_official_detail.user_name}}
+            {{data.camp_official_detail.id}} -->
+            <hr>
+        </div>
+    </div>
+    <br>
+    <div class="row form-sec">
+        <div class="col-4 mb-4">
+
+            <div class="select">
+                <select class="select-text"  id ="camp_id" name="camp_id" required disabled>
+                    <option  selected>{{data.camp}}</option>
+                   
+                </select>
+                
+                <span class="select-highlight"></span>
+                <span class="select-bar"></span>
+                <!-- <label class="select-label">Camp</label> -->
+            </div>
+
+
+            
+
+           
+
+            <!-- old code -->
+
+            <!-- <div class="select">
+                <select class="select-text" required id ="camp_id" name="camp_id">
+                    <option value="" disabled selected></option>
+                    
+                    {% for i in data.campdata %}
+                    
+                    
+                        {% if i.camp_name == data.campdata.camp_name %}
+                         
+                            <option value="{{i.id}}" selected>{{i.camp_name}}</option>
+                            {% else %}
+                            <option value="{{i.id}}" >{{i.camp_name}}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+                
+                <span class="select-highlight"></span>
+                <span class="select-bar"></span>
+                <label class="select-label">Camp</label>
+            </div> -->
+
+            
+            <!-- <div class="select">
+                <select class="select-text" required id ="camp_id" name="camp_id">
+                    <option value="" disabled selected></option>
+                     
+                      
+                    <option value="{{data.campoffidata.camp}}" selected>{{data.campoffidata.camp}}</option>
+                            
+                    
+                </select>
+                
+                <span class="select-highlight"></span>
+                <span class="select-bar"></span>
+                <label class="select-label">Camp</label>
+            </div> -->
+
+        </div>
+        <div class="col-4 mb-4">
+            <div class="select">
+                <select class="select-text"  id="subcamp_id" name="subcamp_id" required disabled>
+                    <option selected>{{data.subcamp}}</option>
+                   
+                </select>
+                <span class="select-highlight"></span>
+                <span class="select-bar"></span>
+                <!-- <label class="select-label">Subcamp</label> -->
+            </div>
+        </div>
+
+        <div class="col-4 mb-4">
+            <div class="select">
+                <select class="select-text" required id="schedule_id" name="schedule_id" disabled >
+                    <option  selected>{{data.campschedule}}</option>
+                </select>
+                <span class="select-highlight"></span>
+                <span class="select-bar"></span>
+                <!-- <label class="select-label">Camp Schedule</label> -->
+            </div>
+        </div>
+
+        <div class="col-4 mb-4">
+            <div class="select">
+                <select class="select-text" required name="group_id" id="group_id">
+                    <option value="" disabled selected></option>
+                    {% for i in data.desginationz %}
+                        {% if i.name == data.campoffidata.designation %}
+                            <option value="{{i.id}}" selected>{{i.name}}</option>
+                            {% else %}
+                                <option value="{{i.id}}" >{{i.name}}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+                <span class="select-highlight"></span>
+                <span class="select-bar"></span>
+                <label class="select-label">Designation</label>
+            </div>
+        </div>
+
+        <div class="col-4 mb-4">
+            <div class="select">
+                <select class="select-text" required id="section_id" name="section_id">
+                    <option value="" disabled selected></option>
+                    {% for i in data.sectiondata %}
+                    <option value="{{i.id}}">{{i.name}}</option>
+                    {% endfor %}
+                </select>
+                <span class="select-highlight"></span>
+                <span class="select-bar"></span>
+                <label class="select-label">Section</label>
+            </div>
+        </div>
+        
+        <div class="col-4 mb-4">
+            <div class="select">
+                <select class="select-text"  id ="camp_user_id" name="camp_user_id"  required>
+                    <option value="" disabled selected></option>
+                    
+                    {% for i in data.officials %}
+                        {% if i.first_name == data.campoffidata.user_name %}
+                            <option value="{{i.id}}" selected style=" text-transform:capitalize;">{{i.first_name}}</option>
+                            {% else %}
+                               <option value="{{i.id}}" style=" text-transform:capitalize;">{{i.first_name}}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+                <span class="select-highlight"></span>
+                <span class="select-bar"></span>
+                <label class="select-label">Official</label>
+            </div>
+        </div>
+    </div>
+
+
+
+
+<div class="col-12 mt-4" style="text-align: center;">
+    <button class="mt-3 btn mb-3"
+        style="background-color: #770f8a; color: #FFFFFF;" type="reset" id="clrBtn" onclick="resetform()">Clear</button>
+    <button class="mt-3 btn mb-3"
+        style="background-color: #770f8a; color: #FFFFFF;" type="button" id="updatecampofficial" onclick="campofficialupdate()">Update</button>
+</div><hr>
+</div>
+</div>
+
+<script>
+
+    function campofficialupdate(){
+
+    
+        formData={
+                    "campUser":  parseInt(document.getElementById('camp_user_id').value),
+                    "groupId": parseInt(document.getElementById('group_id').value)
+                    }
+                console.log(formData)
+
+    
+    
+        sch_data ={'camp_rollallocation_id' :'{{data.camp_rollallocation_id}}'}
+        console.log(sch_data)
+        url_update = "{% url 'camp-official-allocation-update' 123 %}"
+        
+        ul = url_update.replace('123', sch_data.camp_rollallocation_id);
+        console.log(ul,"ul")
+        fetch(ul + "?format=json" ,{
+    // fetch("{% url 'camp-official-allocation-update' data.camp_rollallocation_id %}" + "?format=json" , {
+       
+    method: 'PUT',
+    body:JSON.stringify(formData),
+    headers: {
+   
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',"X-CSRFToken":'{{csrf_token}}'
+    }
+    })
+    .then(response => response.json())
+    .then(json => {
+        //console.log(json) 
+        window.location.href = "{% url 'camp-official-allocation-add' %}";
+
+    })
+    .catch(error => {
+        window.location.href = "{% url 'camp-official-allocation-add' %}";
+    });
+   
+}
+</script>
+
+<script>
+    $(document).ready(function() {
+        $("#section_id").change(function() { 
+            var token = '{{csrf_token}}'
+            var section_id = $("#section_id").val()
+        blockUI();
+                fetch("{% url 'camp-officl-alocation depended' %}", {
+        method: 'POST',
+        headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',"X-CSRFToken":token
+        },
+        body: JSON.stringify({
+            "section_id":section_id,
+                        })
+        }).then(function(res){ return res.json(); })
+        .then(function(data){  
+            unblockUI(); 
+            if(data.success==true){
+                { 
+                $("#camp_user_id").empty()
+                
+                var scheme_len = data.data.staffbase.length
+                $("#camp_user_id").append('<option value="" disabled selected></option>')
+                for(var i=0;i<scheme_len;++i){
+                    $("#camp_user_id").append('<option text-transform:capitalize value="'+ data.data.staffbase[i].userId+'">'+ data.data.staffbase[i].name+'</option>')
+                }
+                }
+                //do logic
+            }
+            else{
+                // unblockUI();
+                const toast = swal.mixin({
+            toast: true,
+            position: 'top',
+            showConfirmButton: false,
+            timer: 1000,
+            padding: '2em'
+        });                   
+              toast({
+            type: 'error',
+            title: "Oops",
+            text:data.message,
+            padding: '2em',
+        }).then(() => {
+        // location.reload();
+        });
+            }
+        });
+        });
+        });
+    </script>
+
+

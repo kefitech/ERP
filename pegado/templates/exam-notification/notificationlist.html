@@ -1,0 +1,971 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block additional_styles %}
+
+
+	
+    <style>
+        #formValidate .wizard>.content {
+            min-height: 25em;
+        }
+
+        #example-vertical.wizard>.content {
+            min-height: 24.5em;
+        }
+		#dbl {
+			display:none;
+		}
+        .wa {
+            border: lightcoral 2px solid;
+        }
+        .ra {
+            border: lightgreen 2px solid;
+        }
+        .clipboard {
+            background-color: #f1f2f3;
+            padding: 20px;
+            border-radius: 6px;
+        }
+        .history {
+            color: crimson;
+            font-weight: 800;
+            font-size: 14px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-align: center;
+        }
+        .pointer {
+        cursor: pointer;
+    }
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <!--  END CUSTOM STYLE FILE  -->
+    <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+    </style>
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css'%}">
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css'%}">
+    <!-- END PAGE LEVEL STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{% static 'plugins/animate/animate.css'%}" rel="stylesheet" type="text/css" />
+    <script src="{% static 'plugins/sweetalerts/promise-polyfill.js'%}"></script>
+    <link href="{% static 'plugins/sweetalerts/sweetalert2.min.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'plugins/sweetalerts/sweetalert.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/components/custom-sweetalert.css'%}" rel="stylesheet" type="text/css" />
+    <!-- END THEME GLOBAL STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{% static 'plugins/flatpickr/flatpickr.css'%}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/noUiSlider/nouislider.min.css'%}" rel="stylesheet" type="text/css">
+    <!-- END THEME GLOBAL STYLES -->
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link href="{% static 'assets/css/scrollspyNav.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'plugins/flatpickr/custom-flatpickr.css'%}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css'%}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css'%}" rel="stylesheet" type="text/css">
+    <!--  END CUSTOM STYLE FILE  -->
+        <!--  END SIDEBAR  -->
+
+        <!--  BEGIN CONTENT AREA  -->
+        <!-- <div id="content" class="main-content">
+            <div class="container">
+                <div class="container"> -->
+                    {% endblock additional_styles %}
+                    {% block content %}
+                    
+                
+
+                    <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">Notification List</h4>
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>Notification Approval</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+							</div>
+						</div>
+						
+						<div class="container">
+							<div class="pl-5">
+							<form name="dform" id="filterform" method="POST" novalidate>
+                                {% csrf_token %}
+
+								<div class="col mb-4" style="margin: auto;">
+									<div class="row">
+										<div class="col">
+										</div>
+                                        </div>
+                                        <div class="filterz">    
+
+
+                                            <div class="row form-sec">
+                                                <div class="col-4 mb-4 mt-1">
+        
+                                                          <div class="select">
+                                                            <select class="select-text pg_group" name="search" required
+                                                            >
+                                                            <option value="" disabled selected></option>
+                                                            {% for programmegroup in data.prggrp_list %}
+                                                            <option  value="{{ programmegroup.title }}">{{ programmegroup.title }}
+                                                            </option>
+                                                            {% endfor %}
+                                                        </select>
+                                                          
+        
+        
+                                                           <span class="select-highlight"></span>
+                                                         <span class="select-bar"></span>
+                                                           <label class="select-label">Programme Group</label>
+                                                      </div>
+                                                </div>
+                                                <div class="col-4 mb-4 mt-1">
+        
+                                                          <div class="select">
+                                                            <select class="select-text pg_group" name="search" required
+                                                            >
+                                                            <option value="" disabled selected></option>
+                                                            {% for prgclass_list in data.prgtype_list %}
+                                                            <option  value="{{ prgclass_list.title }}">{{ prgclass_list.title }}
+                                                            </option>
+                                                            {% endfor %}
+                                                        </select>
+                                                          
+        
+                                                           <span class="select-highlight"></span>
+                                                         <span class="select-bar"></span>
+                                                           <label class="select-label">Programme Type</label>
+                                                      </div>
+                                                </div>
+                                                <div class="col-4 mb-4 mt-1">
+        
+                                                          <div class="select">
+                                                            <select class="select-text pg_group" name="search" required
+                                                            >
+                                                            <option value="" disabled selected></option>
+                                                            {% for prgclass_list in data.prgclass_list %}
+                                                            <option  value="{{ prgclass_list.title }}">{{ prgclass_list.title }}
+                                                            </option>
+                                                            {% endfor %}
+                                                        </select>
+                                                          
+                                                           <span class="select-highlight"></span>
+                                                         <span class="select-bar"></span>
+                                                           <label class="select-label">Programme Class</label>
+                                                      </div>
+                                                </div>
+                                            </div>
+                                            <div class="row form-sec">
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+        
+                                                            <select class="select-text pg_group"  name="search" required
+                                                            >
+                                                            <option value="" disabled selected></option>
+                                                            {% for prgclass_list in data.programme_list %}
+                                                            <option  value="{{ prgclass_list.title }}">{{ prgclass_list.title }}
+                                                            </option>
+                                                            {% endfor %}
+                                                        </select>
+        
+                                                           <span class="select-highlight"></span>
+                                                         <span class="select-bar"></span>
+                                                           <label class="select-label">Programme</label>
+                                                      </div>
+                                                </div>
+                                                <div class="col-4 mb-4 mt-1">
+        
+                                                          <div class="select">
+                                                            <select class="select-text pg_group"  name="semester" required
+                                                            >
+                                                            <option value="" disabled selected></option>
+                                                            {% for prgclass_list in data.semester_list %}
+                                                            <option  value="{{ prgclass_list.title }}">{{ prgclass_list.title }}
+                                                            </option>
+                                                            {% endfor %}
+                                                        </select>
+        
+                                                           <span class="select-highlight"></span>
+                                                         <span class="select-bar"></span>
+                                                           <label class="select-label">Semester</label>
+                                                      </div>
+                                                </div>
+                                                <div class="col-4 mb-4 mt-1">
+        
+                                                    <div class="select">
+                                                      <select class="select-text pg_group" name="search" required
+                                                      >
+                                                      <option value="" disabled selected></option>
+                                                      {% for prgclass_list in data.status_list %}
+                                                      <option  value="{{ prgclass_list.label }}">{{ prgclass_list.label }}
+                                                      </option>
+                                                      {% endfor %}
+                                                  </select>
+                                                     <span class="select-highlight"></span>
+                                                   <span class="select-bar"></span>
+                                                     <label class="select-label">Status</label>
+                                                </div>
+                                          </div>
+                                            </div>
+                                            <div class="row form-sec">
+        
+                                                <div class="col-4 mb-4 mt-1" style="background-color: #FFFFFF;">
+                                                    <input class="input-text" id="notif_date"  type="text" onfocus="(this.type='date')" onblur="(this.value == '' ? this.type='text' : this.type='date')" name="search"  required >
+                                                    <label>Notification Date</label>
+                                                    <div class="cover"></div>
+                                                </div>
+                                                <div class="col-4 mb-4 mt-1" style="background-color: #FFFFFF;">
+                                                    <input class="input-text" id="start_date" type="text" onfocus="(this.type='date')" onblur="(this.value == '' ? this.type='text' : this.type='date')" name="date_search" required>
+                                                    <label>Start Date</label>
+                                                    <div class="cover"></div>
+                                                </div>
+                                                <div class="col-4 mb-4 mt-1" style="background-color: #FFFFFF;">
+                                                    <input class="input-text" id="end_date" type="text" onfocus="(this.type='date')" onblur="(this.value == '' ? this.type='text' : this.type='date')" name="date_search" required >
+                                                    <label>End Date</label>
+                                                    <div class="cover"></div>
+                                                </div> 
+        
+        
+                                            </div>                                          
+                                             <div class="col-12" style="text-align: right; padding: 0px;">
+                                                <button class="btn btn-danger mt-1 mb-1" id="clrBtn" type="reset">Reset</button>
+                                                <button class="btn btn-primary mt-1 mb-1 submitbutton" type="submit" >Submit</button>
+                                            </div>
+                                        </div>
+
+                                        <div class="row layout-top-spacing">
+                                            <div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0 layout-spacing">
+                                                <div class="widget-content br-6">
+                
+                        
+                                                <div class="table-responsive mt-4 mb-4">
+                                                    <table id="zero-config" class="table">
+                                                        <thead>
+                                                            <tr>
+                                                                <th class="text-center">Sl.No.</th>
+                                                                <th>Title</th>
+                                                                <th>UO-ID</th>
+                                                                <th>Date</th>
+                                                                <th class="text-center" style="width: 100px;">URL</th>
+                                                                <th class="text-center">Status</th>
+                                                                <th class="text-center" style="min-width: 100px;">Actions</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            {% for notif in data.notification %}
+    
+                                                            <tr>
+                                                                <td class="text-center">{{forloop.counter}}</td>
+                                                                <td class="pointer" data-toggle="modal" data-toggle="modal" data-target=".bd-example-modal-lgss" data-url="{% url 'singleviewnot' pk=notif.id %}">{{notif.title}}</td>
+                                                                <td class="pointer" data-toggle="modal" data-toggle="modal" data-target=".bd-example-modal-lgss" data-url="{% url 'singleviewnot' pk=notif.id %}">{{notif.order_number}}</td>
+                                                                <td class="pointer" data-toggle="modal" data-toggle="modal" data-target=".bd-example-modal-lgss" data-url="{% url 'singleviewnot' pk=notif.id %}">{{notif.date}}</td>
+    
+                                                                
+                                                                <td><a href="{% url 'notif-file' pk=notif.id %}" target="_blank">{{notif.notification_url}}</a>
+                                                                </td>
+    
+                                                                {% if notif.label == "ACTIVE" %}
+                                                                <td><div style="display: inline-flex;"><div class="t-dot bg-success mt-1"></div>&nbsp;{{notif.label}}</div></td>
+            
+                                                                {% elif notif.label == "PENDING" %}
+                                                                <td><div style="display: inline-flex;"><div class="t-dot bg-warning mt-1"></div>&nbsp;{{notif.label}}</div></td>
+            
+                                                                {% else %}
+                                                                <td><div style="display: inline-flex;"><div class="t-dot bg-danger mt-1"></div>&nbsp;{{notif.label}}</div></td>
+            
+                                                                {% endif %}
+            
+             
+            
+    
+    
+                                                                {% if notif.label == "PENDING" %}
+                                                                <td class="text-center">
+                                                                    <div class="dropdown custom-dropdown">
+                                                                        <a class="dropdown-toggle" href="#" role="button"
+                                                                            id="dropdownMenuLink5" data-toggle="dropdown"
+                                                                            aria-haspopup="true" aria-expanded="false">
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24"
+                                                                                height="24" viewBox="0 0 24 24" fill="none"
+                                                                                stroke="currentColor" stroke-width="2"
+                                                                                stroke-linecap="round" stroke-linejoin="round"
+                                                                                class="feather feather-more-horizontal">
+                                                                                <circle cx="12" cy="12" r="1"></circle>
+                                                                                <circle cx="19" cy="12" r="1"></circle>
+                                                                                <circle cx="5" cy="12" r="1"></circle>
+                                                                            </svg>
+                                                                        </a>
+                
+                                                                <div class="dropdown-menu widget-content"
+                                                                aria-labelledby="dropdownMenuLink5"
+                                                                style="will-change: transform;">
+                                                                <a class="dropdown-item" href="javascript:void(0);"
+                                                                data-toggle="modal" data-toggle="modal" data-target=".bd-example-modal-lgss" data-url="{% url 'singleviewnot' pk=notif.id %}">View</a>                                                    
+                                                                <!-- <a class="dropdown-item"
+                                                                href="{% url 'notif-edit' pk=notif.id %}">Edit</a> -->
+                                                                    <a class="dropdown-item" href="javascript:void(0);"
+                                                                    data-toggle="modal" 
+                                                                    data-target=".bd-example-modal-lgs" data-url="{% url 'singleviewnot' pk=notif.id %}">Approve</a>
+                                                                <a class="dropdown-item delete_button" onclick="confirmation('{{notif.id}}')"
+                                                                    href="javascript:void(0);" id="delete_button">Delete</a>
+        
+                                                            </div>
+                                                            
+        
+                                                            </td>
+                                                            {% endif %}
+                                                            {% if notif.label == "ACTIVE" %}
+                                                            <td class="text-center">
+                                                                <div class="dropdown custom-dropdown">
+                                                                    <a class="dropdown-toggle" href="#" role="button"
+                                                                        id="dropdownMenuLink5" data-toggle="dropdown"
+                                                                        aria-haspopup="true" aria-expanded="false">
+                                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24"
+                                                                            height="24" viewBox="0 0 24 24" fill="none"
+                                                                            stroke="currentColor" stroke-width="2"
+                                                                            stroke-linecap="round" stroke-linejoin="round"
+                                                                            class="feather feather-more-horizontal">
+                                                                            <circle cx="12" cy="12" r="1"></circle>
+                                                                            <circle cx="19" cy="12" r="1"></circle>
+                                                                            <circle cx="5" cy="12" r="1"></circle>
+                                                                        </svg>
+                                                                    </a>
+            
+                                                            <div class="dropdown-menu widget-content"
+                                                            aria-labelledby="dropdownMenuLink5"
+                                                            style="will-change: transform;">
+                                                            <a class="dropdown-item" href="javascript:void(0);"
+                                                            data-toggle="modal" data-toggle="modal" data-target=".bd-example-modal-lgss" data-url="{% url 'singleviewnot' pk=notif.id %}">View</a>
+        
+                                                        </div>
+                                                        
+        
+                                                        </td>
+                                                        {% endif %}
+        
+                                                        
+        
+                                                    </tr>
+                                            {% endfor %}
+    
+                                                </tbody>
+    
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        </div>
+                                            <!-- Begin modal -->
+
+                                            <div class="modal fade bd-example-modal-lgs" id="modal2_id" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+                                                <div class="modal-dialog modal-lg" role="document">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header" style="background: #8c12a2; color: #FFFFFF;">
+                                                            <div class="col row" style="text-align: center;">
+                                                                <div>
+                                                                    <!-- <img src="{% static 'assets/img/90x90.jpg'%}" width="50px;" height="50px;" style="border-radius: 5px;" class="navbar-logo" alt="logo"> -->
+                                                                </div>
+                                                                <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                                    <span style="margin: auto; font-size: 20px;"></span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="modal-body" style="padding: 2%;">
+                                                            <div style="padding: 0px 20px 0px 20px;">
+                                                                <div class="col-12 history"><code style="font-size: 14px; font-weight: 700;">Notification Details</code></div>
+                                                                  <table class="table table-hover mb-4" >
+                                                                            <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">
+                                                                                <td style="color: black;">Notification Name</td>
+                                                                                <td style="color: black;">&nbsp;:&nbsp;</td>
+                                                                                <td style="color: black;" id="notifname1"></td>
+                                                                                </td>
+                                                                            </tr>
+                                                                            <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">
+                                                                                <td style="color: black;">Order Number</td>
+                                                                                <td style="color: black;">&nbsp;:&nbsp;</td>
+                                                                                <td style="color: black;" id="ordnumber1"></td>
+                                                                                </td>
+                                                                            </tr>
+                                                                            <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">
+                                                                                <td style="color: black;">Date</td>
+                                                                                <td style="color: black;">&nbsp;:&nbsp;</td>
+                                                                                <td style="color: black;" id="notifdate1"></td>
+                                                                                </td>
+                                                                            </tr>
+                                                                            <!-- <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">
+                                                                                <td style="color: black;">Notification Url</td>
+                                                                                <td style="color: black;">&nbsp;:&nbsp;</td>
+                                                                                <td style="color: black;" id="url1"></td>
+                                                                                </td>
+                                                                            </tr> -->
+                
+                                                                            <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">
+                                                                                <td style="color: black;">Programme</td>
+                                                                                <td style="color: black;">&nbsp;:&nbsp;</td>
+                                                                                <td style="color: black;" id="prgname1"></td>
+                                                                                </td>
+                                                                            </tr>
+                
+                                                                            <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">
+                                                                                <td style="color: black;">Semester</td>
+                                                                                <td style="color: black;">&nbsp;:&nbsp;</td>
+                                                                                <td style="color: black;" id="notifsem1"></td>
+                                                                                </td>
+                                                                            </tr>
+                                                                    </table> 
+                                                            </div>
+                                                            <div class="col-12 mt-2" >
+                                                                <p style="float: right;  " id="created_by2"></p>
+                                                            </div><br>
+                                                            <div class="col-12 history"><hr><code style="font-size: 14px; font-weight: 700;">History</code></div>
+                                                            <div class="table-responsive" >
+                                                                <table id="" class="table" style="width:100%">
+                                                                    <thead>
+                                                                        <tr>
+                                                                            <th class="text-center">Sl.No.</th>
+                                                                            <th class="text-center">Updated By</th>
+                                                                            <th class="text-center"> Updated On</th>
+                                                                            <th class="text-center">Comments</th>
+                                                                        </tr>
+                                                                    </thead>
+                                                                    <tbody id="myTable1">
+                                                                        <!-- <tr>
+                                                                            <td class="text-center">1</td>
+                                                                            <td>Tiger Nixon</td>
+                                                                            <td>12-02-2021</td>
+                                                                            <td>Comments</td>
+                                                                        </tr> -->
+                                                                    </tbody>
+                                                                </table>
+                                                                </div>
+                                                        <div class="clipboard" id="cmtdiv" style="margin: 50px 20px 20px 20px;">
+                                                            <label><code>Comments</code></label>
+                                                            <textarea  class="form-control" id="comment" rows="4" ></textarea>
+                                                            <div id="btndiv" class="col-12"  style="text-align: center; margin-top: 10px">
+                                                                <button type="button"  class="mt-2 mb-3 btn btn-danger"  onclick="revert()" >
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-alert-triangle"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                                                    &nbsp;Revert to Assistant
+                                                                </button>
+                                                                
+                                                        
+
+                                                                <button type="button"  class="mt-2 mb-3 btn btn-success"  onclick="confirmationapproval()" >
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-alert-triangle"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                                                    &nbsp;Verify and Forward
+                                                                </button>
+                                                                
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                        <div class="modal-footer">
+                                                            <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>  
+
+
+                                            <!-- END modal -->
+
+
+                                        <div class="modal fade bd-example-modal-lgss" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true" id="modal_id">
+                                            <div class="modal-dialog modal-lg" role="document">
+                                                <div class="modal-content">
+                                                    <div class="modal-header" style="background: #8c12a2; color: #FFFFFF;">
+                                                        <div class="col row" style="text-align: center;">
+                                                            <div>
+                                                                <!-- <img src="{% static 'assets/img/90x90.jpg'%}" width="50px;" height="50px;" style="border-radius: 5px;" class="navbar-logo" alt="logo"> -->
+                                                            </div>
+                                                            <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                                <span style="margin: auto; font-size: 20px;"></span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-body" style="padding: 2%;">
+                                                        <div style="padding: 0px 20px 0px 20px;">
+                                                            <div class="col-12 history"><code style="font-size: 14px; font-weight: 700;">Notification Details</code></div>
+                                                              <table class="table table-hover mb-4" >
+                                                                        <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">
+                                                                            <td style="color: black;">Notification Name</td>
+                                                                            <td style="color: black;">&nbsp;:&nbsp;</td>
+                                                                            <td style="color: black;" id="notifname"></td>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">
+                                                                            <td style="color: black;">Order Number</td>
+                                                                            <td style="color: black;">&nbsp;:&nbsp;</td>
+                                                                            <td style="color: black;" id="ordnumber"></td>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">
+                                                                            <td style="color: black;">Date</td>
+                                                                            <td style="color: black;">&nbsp;:&nbsp;</td>
+                                                                            <td style="color: black;" id="notifdate"></td>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <!-- <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">
+                                                                            <td style="color: black;">Notification Url</td>
+                                                                            <td style="color: black;">&nbsp;:&nbsp;</td>
+                                                                            <td style="color: black;" id="url"></td>
+                                                                            </td>
+                                                                        </tr> -->
+            
+                                                                        <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">
+                                                                            <td style="color: black;">Programme</td>
+                                                                            <td style="color: black;">&nbsp;:&nbsp;</td>
+                                                                            <td style="color: black;" id="prgname"></td>
+                                                                            </td>
+                                                                        </tr>
+            
+                                                                        <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">
+                                                                            <td style="color: black;">Semester</td>
+                                                                            <td style="color: black;">&nbsp;:&nbsp;</td>
+                                                                            <td style="color: black;" id="notifsem"></td>
+                                                                            </td>
+                                                                        </tr>
+                                                                </table> 
+                                                        </div>
+                                                        <div class="col-12 mt-2" >
+                                                            <p style="float: right; " id="created"></p>
+                                                        </div><br>
+                                                        <div class="col-12 history"><hr><code style="font-size: 14px; font-weight: 700;">History</code></div>
+                                                        <div class="table-responsive" >
+                                                            <table id="" class="table" style="width:100%">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th class="text-center">Sl.No.</th>
+                                                                        <th class="text-center">Updated By</th>
+                                                                        <th class="text-center"> Updated On</th>
+                                                                        <th class="text-center">Comments</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody id="myTable">
+                                                                    <!-- <tr>
+                                                                        <td class="text-center">1</td>
+                                                                        <td>Tiger Nixon</td>
+                                                                        <td>12-02-2021</td>
+                                                                        <td>Comments</td>
+                                                                    </tr> -->
+                                                                </tbody>
+                                                            </table>
+                                                    </div>
+                                                   </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>  
+
+
+                                 <!-- END modal   -->
+										</div>
+									</div>
+									
+									
+								</div>
+								
+							</form>
+							</div>
+						</div>
+
+					</div>
+                </div>
+            </div>
+        </div>
+        <!--  END CONTENT AREA  -->
+
+    </div>
+    <!-- END MAIN CONTAINER -->
+    {% endblock content %}
+    {% block head %}
+
+
+
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+    <!-- <script src="{% static 'assets/js/libs/jquery-3.1.1.min.js'%}" ></script> -->
+    <script src="{% static 'bootstrap/js/popper.min.js'%}" ></script>
+    <script src="{% static 'bootstrap/js/bootstrap.min.js'%}" ></script>
+    <script src="{% static 'plugins/perfect-scrollbar/perfect-scrollbar.min.js'%}" ></script>
+    <script src="{% static 'assets/js/app.js'%}"></script>
+
+    <!-- <script>
+        $(document).ready(function () {
+            App.init();
+        });
+    </script> -->
+
+    <script src="{% static 'plugins/highlight/highlight.pack.js'%}" ></script>
+    <script src="{% static 'assets/js/custom.js'%}" ></script>
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'assets/js/scrollspyNav.js'%}" ></script>
+    <script src="{% static 'plugins/noUiSlider/nouislider.min.js'%}" ></script>
+
+    <script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js'%}" ></script>
+    <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js'%}" ></script>
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    
+	
+	<script>
+		function check() {
+ 			var x = document.getElementById("dbl");
+ 			x.style.display = "flex";
+		}
+	</script>
+	
+	<script>
+		$(function () {
+  			$('[data-toggle="tooltip"]').tooltip()
+		})
+	</script>
+
+	<script src="{% static 'plugins/table/datatable/datatables.js'%}"></script>
+    <script>
+        $('#zero-config').DataTable({
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            "stripeClasses": [],
+            "lengthMenu": [7, 10, 20, 50],
+            "pageLength": 50
+        });
+        $('#zero-configs').DataTable({
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            "stripeClasses": [],
+            "lengthMenu": [7, 10, 20, 50],
+            "pageLength": 50
+        });
+        $('#zero-configss').DataTable({
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            "stripeClasses": [],
+            "lengthMenu": [7, 10, 20, 50],
+            "pageLength": 50,
+
+        });
+        
+
+
+
+    </script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME GLOBAL STYLE -->
+    <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js'%}"></script>
+    <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js'%}"></script>
+    <!-- END THEME GLOBAL STYLE --> 
+
+    <script>
+document.getElementById("myDate").required = false;
+
+    </script>
+        <script>
+            $('#modal_id').on('shown.bs.modal', function(event) 
+    {var url = $(event.relatedTarget).data("url");
+    var res=jQuery.ajax
+    ({
+        type:"GET",
+        url:url,
+        dataType:"json",
+        success:renderlist
+
+    });
+    function renderlist(res)
+    {
+
+
+        // alert(res.data.notificationsing[0].programmeName)
+        $('#prgname').text(res.data.notificationsing[0].programmeName);
+        $('#ordnumber').text(res.data.notificationsing[0].orderNumber);
+        $('#notifdate').text(res.data.notificationsing[0].date);
+        $('#notifname').text(res.data.notificationsing[0].title);
+        $('#notifsem').text(res.data.notificationsing[0].semester);
+        // $('#url').text(res.data.notificationsing[0].notificationUrl);
+        $('#created_on').text(res.data.notificationsing[0].createdOn);
+        $('#created_by').text(res.data.notificationsing[0].createdBy);
+
+
+         $("#myTable").empty();
+         $('#created').empty();
+
+
+
+
+        var  a = res.data.history
+
+        var sno=1;
+
+                    for(var i=0;i<a.length;i++){
+
+                                var row = $('<tr><td class="text-center">' + sno++ + '</td><td class="text-center">' + res.data.history[i].updatedBy+ '</td><td class="text-center" >' + res.data.history[i].updatedOn + '</td><td class="text-center" >' + res.data.history[i].comments + '</td></tr>');
+            $('#myTable').append(row);}
+            $('#created').append('<td>Created By : ' + res.data.notificationsing[0].createdBy + ' </td><td style="padding-right: 10px"> &nbsp;  |  Created On : ' +  res.data.notificationsing[0].createdOn  );
+
+        
+    }            
+
+
+})
+var notifid
+$('#modal2_id').on('shown.bs.modal', function(event) 
+    {var url = $(event.relatedTarget).data("url");
+    var res=jQuery.ajax
+    ({
+        type:"GET",
+        url:url,
+        dataType:"json",
+        success:renderlist
+
+    });
+    function renderlist(res)
+    {
+        $('#prgname1').text(res.data.notificationsing[0].programmeName);
+        $('#ordnumber1').text(res.data.notificationsing[0].orderNumber);
+        $('#notifdate1').text(res.data.notificationsing[0].date);
+        $('#notifname1').text(res.data.notificationsing[0].title);
+        $('#notifsem1').text(res.data.notificationsing[0].semester);
+        // $('#url1').text(res.data.notificationsing[0].notificationUrl);
+        $('#created_on1').text(res.data.notificationsing[0].createdOn);
+        $('#created_by1').text(res.data.notificationsing[0].createdBy);
+        $('#created_by2').empty()
+
+         $("#myTable1").empty();
+         $('#created1').empty();
+
+         notifid=res.data.notificationsing[0].id
+        var sno=1;
+
+
+        var  a = res.data.history
+
+                for(var i=0;i<a.length;i++){
+
+                                var row = $('<tr><td class="text-center">' + sno++ + '</td><td class="text-center">' + res.data.history[i].updatedBy+ '</td><td class="text-center" >' + res.data.history[i].updatedOn + '</td><td class="text-center" >' + res.data.history[i].comments + '</td></tr>');
+            $('#myTable1').append(row);}
+
+
+            $('#created_by2').append('<td>Created By : ' + res.data.notificationsing[0].createdBy + ' </td><td style="padding-right: 10px"> &nbsp;  |  Created On : ' +  res.data.notificationsing[0].createdOn  );
+
+    }            
+})
+
+
+
+        function revert() {   
+
+        var message = $("#comment").val();
+    swal({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            type: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, reject it!',
+            padding: '2em'
+
+        }).then((result) => {
+            if (result.value) {
+                $.ajax({
+                    url:  "{% url 'revert' %}",
+                    type: 'POST',
+                    data: { 'noti_id' : notifid,'text':message,
+                     },
+                    beforeSend: function(xhr) {
+                    xhr.setRequestHeader("X-CSRFToken", "{{ csrf_token }}");
+    
+                    },
+    
+                })
+                    .done(function (response) {
+    
+                    localStorage.setItem("swal",swal({ title:"reverted!", 
+                                                        text:response.message,
+                                                        type:"success",
+                                                        showConfirmButton: true
+                                                        }).then(function(){
+                                                            window.location.href = window.location.href;
+    
+                                                        })
+                                            );
+                    localStorage.getItem("swal");
+                    })
+                    
+                    .fail(function () {
+                        swal('Oops...', 'Something went wrong with ajax !', 'error');
+                    });
+            }
+        })
+    }
+
+
+        </script>
+        <script>
+
+
+ 
+        function confirmationapproval() {
+
+        var message = $("#comment").val();
+            var id = $(this).attr('id');
+              
+                swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, approve it!',
+            }).then((result) => {
+                if (result.value) {
+                    $.ajax({
+                        url:  "{% url 'notificationapproval' %}",
+                        type: 'POST',
+                        data: { 'noti_id' : notifid,'text':message},
+                        beforeSend: function(xhr) {
+                        xhr.setRequestHeader("X-CSRFToken", "{{ csrf_token }}");
+        
+                        },
+        
+        
+                    })
+                        .done(function (response) {
+        
+                            localStorage.setItem("swal",swal({ title:'approved!', 
+                                                            text:response.message,
+                                                            type:"success",
+                                                            showConfirmButton: true
+                                                            }).then(function(){
+                                                                window.location.href = window.location.href;
+        
+                                                            })
+                                                );
+                            localStorage.getItem("swal");
+        
+        
+                        })
+        
+                        .fail(function () {
+                            swal('Oops...', 'Something went wrong with ajax !', 'error');
+                        });
+                }
+            })
+        }
+         
+                
+            function confirmation(post_id) {
+
+                swal({
+                        title: 'Are you sure?',
+                        text: "Enter the reason for deletion",
+                        type: 'warning',
+                        showCancelButton: true,
+                        confirmButtonText: 'Yes, delete it!',
+                        input: 'text',
+                        padding: '2em'
+        
+            }).then((result) => {
+                if (result.value) {
+                    $.ajax({
+                        url:  "{% url 'notificationdelete' %}",
+                        cache: false,
+
+                        type: 'POST',
+                        data: { 'noti_id' : post_id,'text':result.value,
+                         },
+                        beforeSend: function(xhr) {
+                        xhr.setRequestHeader("X-CSRFToken", "{{ csrf_token }}");
+        
+                        },
+        
+                    })
+                        .done(function (response) {
+        
+                        localStorage.setItem("swal",swal({ title:"deleted!", 
+                                                            text:response.message,
+                                                            type:"success",
+                                                            showConfirmButton: true
+                                                            }).then(function(){
+                                                                window.location.href = window.location.href;
+        
+                                                            })
+                                                );
+                        localStorage.getItem("swal");
+                        })
+                        
+                        .fail(function () {
+                            swal('Oops...', 'Something went wrong with ajax !', 'error');
+                        });
+                }
+            })
+            }        
+
+              
+            </script>
+        
+
+
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'assets/js/scrollspyNav.js'%}" ></script>
+    <script src="{% static 'plugins/flatpickr/flatpickr.js'%}" ></script>
+    <script src="{% static 'plugins/noUiSlider/nouislider.min.js'%}" ></script>
+
+    <script src="{% static 'plugins/flatpickr/custom-flatpickr.js'%}" ></script>
+    <script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js'%}" ></script>
+    <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js'%}" ></script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <script>
+        var f3 = flatpickr(document.getElementById('rangeCalendarFlatpickr'), {
+            mode: "range"
+        });
+    </script>
+<script>
+    $("#clrBtn").click(function () {
+      
+       $('#notif_date').attr('type', 'text');
+       $('#start_date').attr('type', 'text');
+       $('#end_date').attr('type', 'text');
+
+    });
+</script>
+</body>
+
+</html>
+
+{% endblock head %}

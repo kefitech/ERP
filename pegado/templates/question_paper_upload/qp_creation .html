@@ -1,0 +1,750 @@
+
+
+{% extends 'base.html' %}
+{% load static %}
+
+
+{% block additional_styles %}
+    
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{% static 'plugins/flatpickr/flatpickr.css'%}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/noUiSlider/nouislider.min.css'%}" rel="stylesheet" type="text/css">
+    <!-- END THEME GLOBAL STYLES -->
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link href="{% static 'assets/css/scrollspyNav.css'%}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css'%}">
+    <link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css'%}">
+    <link href="{% static 'plugins/flatpickr/custom-flatpickr.css'%}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css'%}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css'%}" rel="stylesheet" type="text/css">
+
+
+    <link rel="stylesheet" href="{% static 'https://use.fontawesome.com/releases/v5.6.3/css/all.css'%}"
+        integrity="sha384-UHRtZLI+pbxtHCWp1t77Bi1L4ZtiqrqD80Kn4Z8NTSRyMA2Fd33n5dQ8lWUE00s/" crossorigin="anonymous">
+    <link rel="stylesheet" href="{% static 'https://unpkg.com/bootstrap-table@1.18.2/dist/bootstrap-table.min.css'%}">
+
+    <style>
+        #formValidate .wizard>.content {
+            min-height: 25em;
+        }
+        .select-text2
+        {
+            position: relative;
+            font-family: inherit;
+            background-color: transparent;
+            width: 100%;
+            padding: 10px 10px 10px 0;
+            font-size: 14px;
+            border-radius: 0;
+            border: none;
+            border-bottom: 2px solid red;
+        }
+                /* Remove focus */
+        .select-text2:focus {
+            outline: none;
+            border-bottom: 2px solid #445ede !important;
+        }
+
+            /* Use custom arrow */
+        .select .select-text2 {
+            appearance: none;
+            -webkit-appearance:none
+        }
+
+        #example-vertical.wizard>.content {
+            min-height: 24.5em;
+        }
+
+        #dbl {
+            display: none;
+        }
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <link href="{% static 'assets/css/scrollspyNav.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'plugins/file-upload/file-upload-with-preview.min.css'%}" rel="stylesheet" type="text/css" />
+    <!-- END PAGE LEVEL STYLES -->
+    {% endblock %}
+
+
+
+    
+
+    <!--  BEGIN MAIN CONTAINER  -->
+    
+
+        <!--  BEGIN SIDEBAR  -->
+
+        <!--  END SIDEBAR  -->
+
+        {% block content %}
+        <!--  BEGIN CONTENT AREA  -->
+
+
+                    <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">Question Paper Upload</h4>
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>Question Paper Calculator</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+
+                        <div id="top_div" class="container">
+                            <div class="pl-4">
+                                
+                                    <div class="col- mb-4" style="margin: auto;">
+                                        <div class="row">
+                                            <div class="col">
+                                                <b>Create Question Paper..</b>
+                                                <hr>
+                                            </div>
+                                        </div>
+                                        <br>
+                                        <div class="row form-sec">
+                                            <div class="col-3 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text course_list" id="course_list" required>
+                                                        <option value="" disabled selected></option>
+                                                        {% for course in data.courses %}
+                                                            <option  value="{{ course.course_id }}">{{ course.title }}</option>
+                                                            {% endfor %}
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Courses</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-3 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text scheme_list" id="scheme_list" required>
+
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Scheme</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-3 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text syllabus_list" id="syllabus_list" required>
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Syllabus</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-3 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text sone" required id="sone" name="sone"
+                                                        onChange="check()">
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">QP Pattern</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-12" style="text-align: center;">
+                                        </div>
+                                        <form name="dform" method="POST" enctype="multipart/form-data"  action="{% url 'qus-paper-upload' %}">
+                                            {% csrf_token %}
+                                        <div class="row" id="dbl" style="margin:auto; padding:inherit;">
+                                            <div class="container">
+                                                <!-- Start Image Type-->
+                                                <div class="col-lg-12" id="image"
+                                                style="border: 1px solid #e0e6ed; padding: 30px 50px; border-radius: 6px;">
+                                                <div class="col-sm-12" style="text-align: right;">
+                                                    <button id="downloadsyllabus" class="btn btn-info mb-4"type="button">View Syllabus</button>
+                                                    <button class="btn btn-info mb-4" type="button" data-toggle="modal" data-target=".bd-example-modal-lg">View QP Pattern</button>
+                                                </div>
+                                                    <!-- Begin modal -->
+                                                    <div class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+                                                        <div class="modal-dialog modal-lg" role="document">
+                                                            <div class="modal-content">
+                                                                <div class="modal-header bg-primary">
+                                                                    <div class="col row" style="text-align: center;">
+                                                                        <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                                            <span style="margin: auto; font-size: 18px;">Preview</span>
+                                                                        </div>
+                                                                     </div>  
+                                                                </div>
+                                                                <div class="modal-body" style="padding: 2%;">
+                                                                    <div style="padding: 0px 20px 0px 20px;">
+                                                                        <table id="pattern_count" class="col mt-2 mb-2">
+                                                 
+                                                                        </table>  <hr>
+                                                                    </div>
+                                                                    <div id="preview_data" class="col-12" style="padding: 0 20px;">                                                                      
+                                                                    </div>
+                                                                </div>
+                                                                <div class="modal-footer">
+                                                                    <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>  
+                                                    <!-- END modal -->
+                                                    <div class="row mb-3" style="border-bottom: 1px solid #e0e6ed; border-top: 1px solid #e0e6ed; padding: 10px 25px; color: #87119c; 
+                                                    font-weight: 700; margin: 0px;">
+                                                    <div class="col-sm-5">Choose Question Paper</div>
+                                                    <div class="col-sm-7">Choose Answer Key</div>
+                                                </div>
+                                                <div id="inputFormRow1" class="sample">
+                                                    <div class="custom-file-container">
+                                                        <div class="form-group mb-3 row" style="margin-left: 1px; margin-right: 1px;">
+                                                            <div class="col" style="border: 1px solid #e0e6ed; border-radius: 3px; margin-right: 5px; padding: 1px;">
+                                                                <input type="file" name="file" class="form-control-file exampleFormControlFile1"
+                                                                    id="exampleFormControlFile1"></td>
+                                                            </div>
+                                                            <div class="col" style="border: 1px solid #e0e6ed; border-radius: 3px; margin-right: 5px; padding: 1px;">
+                                                                <input type="file" name="file" class="form-control-file exampleFormControlFile2"
+                                                                    id="exampleFormControlFile2"></td>
+                                                            </div>
+                                                            <div style="border: 1px solid #e0e6ed; border-radius: 3px; padding: 1px;"><button id="removeRow1"
+                                                                    type="button" class="btn btn-outline-danger"><b>X</b></button></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div id="newRow1" ></div>
+                                                <div class="col-12 text-center"><button id="addRow1"
+                                                        type="button"
+                                                        class="btn btn-outline-success"
+                                                        style="width: 50px; height: 50px; border-radius: 50px; box-shadow: 0px 0px 15px 1px rgb(113 106 202 / 20%);"><b>+</b></button>
+                                                </div>
+                                            </div>
+                                            </div>
+                                            <div class="col-12" style="text-align: center; margin-top: 30px">
+                                                <button class="btn btn-primary mt-3 mb-2"
+                                                 type="button" id="buttonp" >Upload</button>
+                                            </div>
+                                        </div>
+
+
+                                    </div>
+
+                                </form>
+                            </div>
+                        </div>
+
+
+
+                    </div>
+        <!--  END CONTENT AREA  -->
+        {% endblock content %}
+
+    <!-- END MAIN CONTAINER -->
+
+    {% block head %}
+
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+
+
+    <script src="{% static 'plugins/highlight/highlight.pack.js'%}"></script>
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+    <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js'%}"></script>
+    <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js'%}"></script>
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{% static 'plugins/noUiSlider/nouislider.min.js'%}"></script>
+
+    <script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js'%}"></script>
+    <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js'%}"></script>
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{% static 'plugins/jquery-step/jquery.steps.min.js'%}"></script>
+    <script src="{% static 'plugins/jquery-step/custom-jquery.steps.js'%}"></script>
+    <script src="{% static 'assets/js/date.time.picker.js'%}"></script>
+    <script src="{% static 'assets/js/jquery.dateFormat.js'%}"></script>
+
+
+    <script type="text/javascript">
+        var select_all = document.getElementById("select_all"); //select all checkbox
+        var checkboxes = document.getElementsByClassName("chkl"); //checkbox items
+
+        //select all checkboxes
+        select_all.addEventListener("change", function (e) {
+            for (i = 0; i < checkboxes.length; i++) {
+                checkboxes[i].checked = select_all.checked;
+            }
+        });
+
+
+        for (var i = 0; i < checkboxes.length; i++) {
+            checkboxes[i].addEventListener('change', function (e) { //".checkbox" change 
+                //uncheck "select all", if one of the listed checkbox item is unchecked
+                if (this.checked == false) {
+                    select_all.checked = false;
+                }
+                //check "select all" if all checkbox items are checked
+                if (document.querySelectorAll('.checkbox:checked').length == checkboxes.length) {
+                    select_all.checked = true;
+                }
+            });
+        }
+    </script>
+
+    <script>
+        function check() {
+            var x = document.getElementById("dbl");
+            x.style.display = "flex";
+        }
+    </script>
+
+    <script>
+        $(function () {
+            $('[data-toggle="tooltip"]').tooltip()
+        })
+    </script>
+    <!-- BEGIN PAGE LEVEL PLUGINS -->
+    <script src="{% static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{% static 'plugins/file-upload/file-upload-with-preview.min.js'%}"></script>
+
+    <script>
+        //First upload
+        var firstUpload = new FileUploadWithPreview('question')
+
+    </script>
+    <!-- END PAGE LEVEL PLUGINS -->
+    <script type="text/javascript">
+
+        $("#addRow1").click(function () {
+            var html = '';
+            html += '<div id="inputFormRow1" class="sample">';
+            html += '<div class="custom-file-container">';
+            html += '<div class="form-group mb-3 row" style="margin-left: 1px; margin-right: 1px;">';
+            html += '<div class="col" style="border: 1px solid #e0e6ed; border-radius: 3px; margin-right: 5px; padding: 1px;"><input type="file" name="file" class="form-control-file exampleFormControlFile1"id="exampleFormControlFile1"></td></div>';
+            html += '<div class="col" style="border: 1px solid #e0e6ed; border-radius: 3px; margin-right: 5px; padding: 1px;"><input type="file" name="file" class="form-control-file exampleFormControlFile2"id="exampleFormControlFile2"></td></div>';
+            html += '<div style="border: 1px solid #e0e6ed; border-radius: 3px; padding: 1px;"><button id="removeRow1" type="button"class="btn btn-outline-danger"><b>X</b></button></div>';
+            html += '</div>';
+            html += '</div>';
+            html += '</div>';
+
+            $('#newRow1').append(html);
+        });
+
+        $(document).on('click', '#removeRow1', function () {
+            $(this).closest('#inputFormRow1').remove();
+        });
+    </script>
+
+
+    <script>
+
+        $("#course_list").change(function () {
+
+            $("#scheme_list")[0].selectedIndex = 0;
+            $("#syllabus_list")[0].selectedIndex = 0;
+            $("#sone")[0].selectedIndex = 0;
+            var course_data = $("#course_list").val()
+            var res=jQuery.ajax            
+            ({
+                type:"GET",
+                url:"{% url 'get-scheme-list-qp-upload' %}",
+                dataType:"json",
+                data:{
+                    "course_id":course_data
+                },
+                success:renderlist       
+            });
+            function renderlist(res)
+            { 
+            $("#scheme_list").empty()
+            var scheme_len = res.data.schemeList.length
+            $("#scheme_list").append('<option value="" disabled selected></option>')
+            for(var i=0;i<scheme_len;++i){
+            $("#scheme_list").append('<option  value="'+res.data.schemeList[i].schemeId+'">'+ res.data.schemeList[i].title+'</option>')
+            }
+            }
+        });   
+        
+        </script>
+
+
+
+    <script>
+
+    $("#scheme_list").change(function () {
+        $("#syllabus_list")[0].selectedIndex = 0;
+        $("#sone")[0].selectedIndex = 0;
+        var scheme_data = $("#scheme_list").val()
+        var res=jQuery.ajax      
+      ({
+          type:"GET",
+          url:"{% url 'qus-paper-upload-syllabus-select' %}",
+          dataType:"json",
+          data:{
+              "scheme_id":scheme_data
+          },
+          success:renderlist   
+      });
+      function renderlist(res)
+      { 
+        $("#syllabus_list").empty()
+        var scheme_len = res.data.syllabusList.length
+        $("#syllabus_list").append('<option value="" disabled selected></option>')
+       for(var i=0;i<scheme_len;++i){
+        $("#syllabus_list").append('<option  value="'+res.data.syllabusList[i].syllabusId+'">'+ res.data.syllabusList[i].title+'</option>')
+       }
+      }
+    });   
+    
+    </script>
+
+
+<script>
+
+    $("#syllabus_list").change(function () {
+        $("#sone")[0].selectedIndex = 0;
+        var syllabus_data = $("#syllabus_list").val()
+        var course_data = $("#course_list").val()
+        var scheme_data = $("#scheme_list").val()
+        var res=jQuery.ajax  
+          
+      ({
+          type:"GET",
+          url:"{% url 'qus-paper-upload-qppattern-select' %}",
+          dataType:"json",
+          data:{
+              "syllabus_id":syllabus_data,
+              "course_id":course_data,
+              "scheme_id":scheme_data
+          },
+          success:renderlist   
+      });
+      function renderlist(res)
+      { 
+        $("#sone").empty()
+        var scheme_len = res.data.qpPattern.length;
+        $("#sone").append('<option value="" disabled selected></option>')
+       for(var i=0;i<scheme_len;++i){
+        $("#sone").append('<option  value="'+res.data.qpPattern[i].id+'">'+ res.data.qpPattern[i].patternName+'</option>')
+       }
+       sessionStorage.clear()  ;
+       sessionStorage.setItem("syllabus",JSON.stringify(res.data.syllabusLink.syllabusPdfPath))
+      }
+    });   
+    
+    </script>
+
+
+
+    <script>
+
+        $("#sone").change(function () {
+            var pattern_data = $("#sone").val()
+            var res=jQuery.ajax                
+          ({
+              type:"GET",
+              url:"{% url 'qppattern-download' %}",
+              dataType:"json",
+              data:{
+                "pattern_id":pattern_data,
+              },
+              success:renderlist   
+          });
+          function renderlist(res)
+          { 
+              $("#pattern_count").empty();  
+              var result = res.data.patternLink.qpPart
+              var counter = 0
+              for (var index = 0; index < result.length; index++) {
+               var counter = result[index].maximumQuestions + counter                                  
+             }
+             $("#pattern_count").append('<tr><th style="width: 60%;"><h6>Pattern name&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;'+res.data.patternLink.patternName+'</h6></td></tr>')
+             $("#pattern_count").append('<tr><th style="width: 60%;"><h6>Number of Questions&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;'+counter+'</h6></td></tr>')
+             $("#pattern_count").append('<tr><th style="width: 40%;"><h6>Total Mark&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;'+res.data.patternLink.maximumMark+'</h6></td></tr>')             
+              $("#preview_data").empty(); 
+              var a = res.data.patternLink.qpPart
+              for (let index = 0; index < a.length; index++) {
+              $("#preview_data").append('<div class="card component-card_1 mb-3"><div class="card-body"><h5 class="card-title">'+ a[index].partName +'</h5><hr><div class="col-12 row"><table class="col"><tr><th style="width: 30%;">Total No.of Questions</th><th style="width: 5%;">&nbsp;:&nbsp;</th><td style="">'+ a[index].maximumQuestions+'</td></tr><tr><th style="">Mark of Single Question</th><th>&nbsp;:&nbsp;</th><td style="">'+a[index].mark +'</td></tr><tr><th style="">Mandatory Questions</th><th>&nbsp;:&nbsp;</th><td style="">'+a[index].mandatoryQuestions +'</td></tr><tr><th style="">Description</th><th>&nbsp;:&nbsp;</th><td style="">'+a[index].description +'</td></tr></table></div><table class="table table-hover mb-4 mt-4"><thead><tr><th class="text-center">Sl.No</th><th>Question Level</th><th>Difficulty Level</th><th class="text-center">Count</th></tr></thead><tbody id="'+index+'"></tbody></table></div></div>')
+                var b = a[index].qpLevel
+                for (let indexe = 0; indexe < b.length; indexe++) {
+                $("#"+index).append('<tr><td class="text-center">'+ (+indexe+1) +'</td><td>'+ b[indexe].qnLevel+'</td><td>'+b[indexe].qndiffLevel+'</td><td class="text-center">'+b[indexe].maximumQuestions+'</td></tr>')              
+                }                   
+             }
+          }
+        });   
+        
+        </script>
+
+
+
+
+<script>
+
+$('#downloadsyllabus').on('click',function(){
+    var a = JSON.parse(sessionStorage.syllabus)
+    window.open(a,'_blank');
+                           
+    });
+</script>
+
+
+
+   <script> 
+    var token = '{{csrf_token}}'
+    $(document).ready(function() {
+        $("#buttonp").click(function() {   
+
+        var course_list = document.getElementById('course_list').value
+        var scheme_list = document.getElementById('scheme_list').value
+        var syllabus_list = document.getElementById('syllabus_list').value
+        var pattern_id = document.getElementById('sone').value
+
+
+        if (course_list.length < 1) {                                                    
+           document.getElementById("course_list").className = "select-text2"
+           document.getElementById('top_div').scrollIntoView();}
+        else if (scheme_list.length<1) {        
+            document.getElementById("scheme_list").className = "select-text2"
+           document.getElementById('top_div').scrollIntoView();              
+          }
+          else if (syllabus_list.length<1) {        
+            document.getElementById("syllabus_list").className = "select-text2"
+           document.getElementById('top_div').scrollIntoView();               
+          }
+          else if (pattern_id.length<1) {        
+            document.getElementById("sone").className = "select-text2"
+           document.getElementById('top_div').scrollIntoView();              
+          }
+            //                 
+            var DesigVars = document.querySelectorAll(".sample");           
+            var DesigLength = DesigVars.length
+            if (DesigLength===0) {
+
+        const toast = swal.mixin({
+            toast: true,
+            position: 'top',
+            showConfirmButton: false,
+            timer: 6000,
+            padding: '2em'
+        });
+        toast({
+            type: 'error',
+            title: "File field empty",
+            text: "Please upload word or pdf document",
+            padding: '2em',
+        }
+
+        )
+        return
+        }
+            var formData = new FormData();
+            for(var i=0;i<DesigLength;++i){
+                desig_input = DesigVars[i]; 
+                var desig_data = desig_input.querySelectorAll(".exampleFormControlFile1");
+                var num_data = desig_input.querySelectorAll(".exampleFormControlFile2");         
+                a = desig_data.length  
+                for (var n=0;n<a;++n){
+                        var DesgVar1Value = desig_data[n]
+                        var NumVar1Value = num_data[n]         
+                }
+                if (typeof DesgVar1Value.files[0] === 'undefined') {
+
+                const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 6000,
+                    padding: '2em'
+                });
+                toast({
+                    type: 'error',
+                    title: "File field empty",
+                    text: "Please upload word or pdf document",
+                    padding: '2em',
+                }
+
+                )
+                return
+                } 
+                 let sel_file = DesgVar1Value.value
+                 let check = ["doc","docm","docx","docx","dot","dotm","pdf"];
+                 var  exten = sel_file.substring(sel_file.lastIndexOf('.') + 1).toLowerCase()
+                 var file_exten = check.includes(exten)
+                 if (file_exten==false) {
+
+                    const toast = swal.mixin({
+                        toast: true,
+                        position: 'top',
+                        showConfirmButton: false,
+                        timer: 6000,
+                        padding: '2em'
+                    });
+                    toast({
+                        type: 'error',
+                        title: "File format not supported",
+                        text: "Please upload word or pdf document",
+                        padding: '2em',
+                    }
+
+                    )
+                    return
+                    }                                
+                formData.append('mydatas',DesgVar1Value.files[0])
+                if (typeof NumVar1Value.files[0] === 'undefined') {
+
+                const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 6000,
+                    padding: '2em'
+                });
+                toast({
+                    type: 'error',
+                    title: "File field empty",
+                    text: "Please upload word or pdf document",
+                    padding: '2em',
+                }
+
+                )
+                return
+                } 
+                 let sel_files = NumVar1Value.value
+                 let checke = ["doc","docm","docx","docx","dot","dotm","pdf"];
+                 var  extene = sel_files.substring(sel_files.lastIndexOf('.') + 1).toLowerCase()
+                 var file_extent = checke.includes(extene)
+                 if (file_extent==false) {
+
+                const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 6000,
+                    padding: '2em'
+                });
+                toast({
+                    type: 'error',
+                    title: "File format not supported",
+                    text: "Please upload word or pdf document",
+                    padding: '2em',
+                }
+
+                )
+                return
+                } 
+                formData.append('mydatas',NumVar1Value.files[0])                              
+        }          
+      formData.append('csrfmiddlewaretoken', '{{ csrf_token }}')
+      formData.append('pattern_id', $('#sone').val())
+      formData.append('syllabus_id', $('#syllabus_list').val())   
+      formData.append('course_id', $('#course_list').val())                         
+      $.ajax({
+      type: 'POST',
+      url: '{% url "qus-paper-upload" %}'+'?format=json',
+      data: formData,
+      cache: false,
+      processData: false,
+      contentType: false,
+      enctype: 'multipart/form-data',
+      success: function (res){
+                   const toast = swal.mixin({
+                        toast: true,
+                        position: 'top',
+                        showConfirmButton: false,
+                        timer: 6000,
+                        padding: '2em'
+                    });
+                            
+                          toast({
+                        type: 'success',
+                        title: "Done",
+                        text:res.message,
+                        padding: '2em',
+                    }).then(() => {
+                    location.reload();
+                    });                
+      }
+      ,
+      error: function(res) {                           
+        const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 6000,
+                    padding: '2em'
+                });                   
+                      toast({
+                    type: 'error',
+                    title: "Oops",
+                    text:res.responseJSON.message,
+                    padding: '2em',
+                }).then(() => {
+                location.reload();
+                });
+      } 
+
+    })               
+        });
+        });
+
+</script>   
+
+<script>
+    $(".course_list").change(function(){
+        document.getElementById("course_list").className = "select-text";
+    })
+    </script>
+
+<script>
+    $(".scheme_list").change(function(){
+        document.getElementById("scheme_list").className = "select-text";
+    })
+    </script>
+
+<script>
+    $(".syllabus_list").change(function(){
+        document.getElementById("syllabus_list").className = "select-text";
+    })
+    </script>
+
+<script>
+    $(".sone").change(function(){
+        document.getElementById("sone").className = "select-text";
+    })
+    </script>
+
+<script>
+
+var panel_id = "{{data.courses}}"
+if (panel_id.length == 2) {
+    const toast = swal.mixin({
+            toast: true,
+            position: 'top',
+            showConfirmButton: false,
+            timer: 6000,
+            padding: '2em'
+        });
+        toast({
+            type: 'error',
+            title: "Permission Denied",
+            text: "You are not allotted to question paper setter panel",
+            padding: '2em',
+        }
+
+        )
+   
+}
+
+
+
+
+</script>
+
+
+
+
+{% endblock head %}

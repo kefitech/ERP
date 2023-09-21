@@ -1,0 +1,937 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block additional_styles %}
+    <style>
+        #formValidate .wizard>.content {
+            min-height: 25em;
+        }
+
+        #example-vertical.wizard>.content {
+            min-height: 24.5em;
+        }
+
+        #dbl {
+            display: none;
+        }
+    </style>
+
+    <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+    </style>
+
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/datatables.css'%}">
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/dt-global_style.css'%}">
+    <link href="{%static 'assets/css/scrollspyNav.css'%}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/select2/select2.min.css'%}">
+
+{% endblock additional_styles %}
+{% block content %}
+
+                    <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100" id="anchor_nav">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">Camp Schedule</h4>
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>Camp Schedule</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+
+                        <div class="container">
+							<div class="pl-5">
+                                <div id="fetchscheduledatas">
+                                 
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="container">
+							<div class="pl-5">
+							<form name="dform" method="POST" action="{%url 'camp-schedule'%}">
+                                {% csrf_token %}
+								<div class="col mb-4" style="margin: auto;">
+                                    <div class="" id="dbl">
+                                            <!-- <div class="row">
+                                                <div class="col">
+                                                    <b>Camp Details</b>
+                                                    <hr>
+                                                </div>
+                                            </div> -->
+                                            <br>
+                                            <div class="row form-sec">
+                                                <div class="col-4 mb-4">
+                                                    <div class="select">
+                                                        <select class="select-text" id="camp_name" name="camp" required>
+                                                            <option value="" disabled selected></option>
+                                                            {% for i in data.campname %}
+                                                            <option value="{{i.id}}" >{{i.camp_name}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Camp Name</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4 mb-4" style="background-color: #FFFFFF;">
+                                                    <div class="select">
+                                                        <select class="select-text" id="subcamp_name" name="sub_camp" required>
+                                                            <option value="" disabled selected></option>
+                                                            {% for i in data.subcamps %}
+                                                        <option value="{{i.id}}">{{i.name}} </option>
+                                                        {% endfor %}
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Sub Camp Name</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4 mb-4" style="background-color: #FFFFFF;">
+                                                    <input class="input-text" type="tel" id="camp_display_name" name="camp_display_name" placeholder=" "
+                                                        required="required">
+                                                    <label>Camp Display Name</label>
+                                                    <div class="cover"></div>
+                                                </div>
+                                            </div>
+                                            <div class="row form-sec">
+                                                <div class="col-4 mt-2 mb-4" style="background-color: #FFFFFF;">
+                                                    <input class="input-text" type="date" id="startdateId" name="start_date" placeholder=" "
+                                                    required="required">
+                                                    <label>Start Date</label>
+                                                    <div class="cover"></div>
+                                                </div>
+                                                <div class="col-4 mt-2 mb-4" style="background-color: #FFFFFF;">
+                                                    <input class="input-text" id="enddateId" name="end_date" type="date" placeholder=" "
+                                                    required="required">
+                                                    <label>End Date</label>
+                                                    <div class="cover"></div>
+                                                </div>
+                                                <div class="col-4 mt-2 mb-4">
+                                                    <div class="select">
+                                                        <select class="select-text" id="month" name="month" required>
+                                                            <option value="" disabled selected></option>
+                                                            {% for j in data.monthandyear %}
+                                                            <option value="{{j.code}}">{{j.code}} </option>
+                                                            {% endfor %}
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Exam</label>
+                                                    </div>
+                                                </div>
+                                                <!-- <div class="col-2 mt-2 mb-4">
+                                                    <div class="select">
+                                                        <select class="select-text" id="year" name="year" required>
+                                                            <option value="" disabled selected></option>
+                                                            
+                                                        <option value="{{i.year}}">{{data.monthandyear.year}} </option>
+                                                  
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Year</label>
+                                                    </div>
+                                                </div> -->
+                                            </div>
+                                            <div class="row form-sec">
+                                                <div class="col-4 mt-2 mb-4">
+                                                    <div class="select">
+                                                        <select class="select-text" id="degree_type" name="degree_type" required>
+                                                            <option value="" disabled selected></option>
+                                                            {% for i in data.degree %}
+                                                        <option value="{{i.id}}">{{i.title}} </option>
+                                                        {% endfor %}
+                                                            
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Degree Type</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4 mt-2 mb-4">
+                                                    <div class="select">
+                                                        <select class="select-text" id="program_type" name="program_type" required>
+                                                            <option value="" disabled selected></option>
+                                                            {% for i in data.programtype %}
+                                                            <option value="{{i.id}}" >{{i.title}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Program Type</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4 mt-2 mb-4">
+                                                    <div class="select">
+                                                        <select class="select-text" id="course_type" name="course_type" required>
+                                                            <option value="" disabled selected></option>
+                                                            {% for i in data.coursetype %}
+                                                            <option value="{{i.id}}" >{{i.title}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Course Type</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                          
+                                            <div class="row">
+                                                <div class="col-sm-12 mt-2" id="mutlipleprogramlist">
+                                                    <label>Program</label>
+                                                    <select class="form-control tagging" id="program_list" name="program_list" multiple required>
+                                                        <!-- {% for i in data.programtypedata %}
+                                                        <option value="{{i.id}}">{{i.title}}</option>
+                                                        {% endfor %} -->
+                                                    </select>
+                                        
+                                                </div>
+                                            </div><hr>
+                                            <div class="card-body" style="padding: 2% 5% 0% 5%;">
+                                                <div class="row" style="border-bottom: 1px solid #e0e6ed; border-top: 1px solid #e0e6ed; color: #1b55e2; font-weight: 700; margin: 10px 3px 20px 3px; padding: 5px 40px 5px 0px;">
+                                                    <div class="col-sm-6 text-center">Course Name</div>
+                                                    <div class="col-sm-6 text-center">Chairman</div>
+                                                </div>
+                                                <div id="inputFormRow" class="coursechairmanlist">
+                                                    <div class="input-group mb-3" style="box-shadow: 0px 0px 15px 1px rgb(113 106 202 / 20%);">
+                                                        <select class="form-control courseselect" id="course_id" name="course_id" required style="background-color: #FFFFFF;" onchange="duplicatecoursename(this)">
+                                                            <option value="" disabled selected>Select Course</option>
+                                                            <!--{% for i in data.courselist %}
+                                                            <option value="{{i.id}}" >{{i.name}}</option>
+                                                            {% endfor %} -->
+                                                        </select>
+                                                        
+                                                        <select class="form-control chairmanselect" id="user_id" name="user_id" required style="background-color: #FFFFFF;" onchange="duplicatechairmanname(this)">
+                                                            <option value="" disabled selected>Select Chairman</option>
+                                                            {% for i in data.chairman %}
+                                                            <option value="{{i.id}}" >{{i.first_name}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                        <div class="input-group-append">   
+                                                            <button id="removeRow" type="button" class="btn btn-outline-danger"><b>X</b></button>
+                                                        </div>
+                                                    </div>
+                                                  
+                                                   
+                                                </div>
+                                                <div id="newRow"></div>
+                                                <div class="col-12 text-center"><button id="addRow1" type="button"  class="btn btn-outline-success addRow1" style="width: 50px; height: 50px; border-radius: 50px; box-shadow: 0px 0px 15px 1px rgb(113 106 202 / 20%);"><b>+</b></button></div><hr>
+                                            </div>
+                                        <div class="col-12 mt-4" style="text-align: center;">
+                                            <button class="mt-3 btn mb-3"
+                                                style="background-color: #304aca; color: #FFFFFF;" type="reset" id="clrBtn">Reset</button>
+                                            <button class="mt-3 btn mb-3"
+                                                style="background-color: #304aca; color: #FFFFFF;" type="button" onclick="scheduledata()">Submit</button>
+                                        </div><hr>
+                                    </div>
+                                    <div class="row">
+										<div class="col">
+											<b>List of Camps</b>
+                                            <span style="float: right;"><a href="#anchor_nav" style="margin: 0px 20px 1px 0px;"><button class=" btn mb-3"
+                                                style="background-color: #304aca; color: #FFFFFF;" type="button" onclick="check()">New Camp Config.</button></a></span>
+											<hr>
+										</div>
+									</div>
+                                    <div class="table-responsive mb-4">
+                                        <table id="default-ordering" class="table table-hover" style="width:100%">
+                                            <thead >
+                                                <tr>
+                                                    <th class="text-center">Sl.No.</th>
+                                                    <th>Camp Name</th>
+                                                    <th>Start Date</th>
+                                                    <th>End Date</th>
+                                                    <th class="text-center">Status</th>
+                                                    <th class="text-center">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for i in data.camp_schedule_list %}
+                                                <tr>
+                                                    <td class="text-center">{{forloop.counter}}</td>
+                                                    <td>{{i.camp_name}}</td>
+                                                    <td>{{i.start_date}}</td>
+                                                    <td>{{i.end_date}}</td>   
+                
+                                                    {% if i.status == 2 %}
+                                                    <td class="text-center"><span class="shadow-none badge outline-badge-danger">Pending</span></td>
+                                                    {% elif i.status == 3 %}
+                                                    <td class="text-center"><span class="shadow-none badge outline-badge-success">Approved</span></td>
+                                                    {% elif i.status == 1 %}
+                                                    <td class="text-center"><span class="shadow-none badge outline-badge-success">Active</span></td>
+                                                    {% elif i.status == 4 %}
+                                                    <td class="text-center"><span class="shadow-none badge outline-badge-danger">Reverted</span></td>
+                                                    {% endif %}  
+                                                    <td class="text-center">
+                                                        <span class="widget-content">
+                                                            <button style="border: none; background-color: transparent;" type="button" onclick="coursechairmanlist('{{i.scheduleid}}')">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-eye table-cancel bs-tooltip" title="View Courses" data-toggle="modal" data-target="#exampleModalCenter"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                                            </button>
+                                                        </span>
+                                                        <button style="border: none; background-color: transparent;" id="fetchschedule" class="fetchschedule"  data-camp-url="{% url 'camp-schedule-update' i.scheduleid %}"
+                                                        onclick="checkedit()" value="{{i.scheduleid}}" >
+                                                        <span class="widget-content">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-activity table-edit bs-tooltip" title="Edit"><polygon points="14 2 18 6 7 17 3 17 3 13 14 2"></polygon><line x1="3" y1="22" x2="21" y2="22"></line></svg>
+                                                        </span>
+                                                        </button>
+
+                                                    
+                                                       <button style="border: none; background-color: transparent;" id="deleteschedule" class="deleteschedule"  data-camp-url="{% url 'camp-schedule-update' i.scheduleid %}"
+                                                        onclick="Deleteschedule('{{i.scheduleid}}')" value="{{i.scheduleid}}" >
+
+                                                        <span class="widget-content">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x-circle table-cancel warning confirm bs-tooltip" title="Delete"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                                                        </span>
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <!-- Begin modal -->
+                                    <div class="modal fade" id="exampleModalCenter" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered" role="document">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title" id="exampleModalCenterTitle">Courses</h5>
+                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                      <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                                                    </button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <table id="style-3" class="table style-3 table-hover dataTable no-footer" role="grid" aria-describedby="style-3_info">
+                                                        <thead>
+                                                            <tr>
+                                                                <th class="text-center">Sl.no</th>
+                                                                <th>Course</th>
+                                                                <th>Chairman</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="coursechairmannamelist">
+                                                            
+                                                               
+                                                        </tbody>
+    
+                                                    </table>
+                                                </div>
+                                                
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- End modal -->
+								</div>
+								
+							</form>
+							</div>
+						</div>
+
+
+
+                    </div>
+
+{% endblock content %}
+{% block head %}
+
+
+
+   
+
+    <script src="{%static 'plugins/highlight/highlight.pack.js'%}"></script>
+    <script src="{%static 'assets/js/custom.js'%}"></script>
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{%static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{%static 'plugins/noUiSlider/nouislider.min.js'%}"></script>
+
+    <script src="{%static 'plugins/noUiSlider/custom-nouiSlider.js'%}"></script>
+    <script src="{%static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js'%}"></script>
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{%static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{%static 'plugins/jquery-step/jquery.steps.min.js'%}"></script>
+    <script src="{%static 'plugins/jquery-step/custom-jquery.steps.js'%}"></script>
+    <script src="{%static 'assets/js/date.time.picker.js'%}"></script>
+    <script src="{%static 'assets/js/jquery.dateFormat.js'%}"></script>
+    <!-- <script>
+        var dateSelect = $('#flight-datepicker');
+        var dateDepart = $('#start-date');
+        var dateReturn = $('#end-date');
+        var spanDepart = $('.date-depart');
+        var spanReturn = $('.date-return');
+        var spanDateFormat = 'ddd, MMMM D yyyy';
+
+        dateSelect.datepicker({
+            autoclose: true,
+            format: "mm/dd",
+            maxViewMode: 0,
+            startDate: "now"
+        }).on('change', function () {
+            var start = $.format.date(dateDepart.datepicker('getDate'), spanDateFormat);
+            var end = $.format.date(dateReturn.datepicker('getDate'), spanDateFormat);
+            spanDepart.text(start);
+            spanReturn.text(end);
+        });
+    </script> -->
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{%static 'plugins/table/datatable/datatables.js'%}"></script>
+    <script>        
+        $('#default-ordering').DataTable( {
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            "order": [[ 0, "asc" ]],
+            "stripeClasses": [],
+            "lengthMenu": [7, 10, 20, 50],
+            "pageLength": 7,
+            drawCallback: function () { $('.dataTables_paginate > .pagination').addClass(' pagination-style-13 pagination-bordered mb-5'); }
+	    } );
+    </script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <script>
+        function check() {
+            var x = document.getElementById("dbl");
+            var y = document.getElementById("fetchscheduledatas");
+            x.style.display = "block";
+            y.style.display = "none";
+            $(".tagging").select2({
+            tags: true
+        });
+
+        }
+    </script>
+     <script>
+        function checkedit() {
+            var x = document.getElementById("dbl");
+            var y = document.getElementById("fetchscheduledatas");
+            x.style.display = "none";
+            y.style.display = "block";
+
+        }
+    </script>
+    <!--  BEGIN CUSTOM SCRIPTS FILE  -->
+    <script src="{%static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{%static 'plugins/select2/select2.min.js'%}"></script>
+    <script src="{%static 'plugins/select2/custom-select2.js'%}"></script>
+    <script>
+        $(".tagging").select2({
+            tags: true
+        });
+    </script>
+    <!--  END CUSTOM SCRIPTS FILE  -->
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script>
+        function addrow() {
+            var x = document.getElementById("dbl");
+            x.style.display = "block";
+        }
+    </script> 
+   
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME GLOBAL STYLE -->
+    <script src="{%static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{%static 'plugins/sweetalerts/sweetalert2.min.js'%}"></script>
+    <script src="{%static 'plugins/sweetalerts/custom-sweetalert.js'%}"></script>
+    <!-- END THEME GLOBAL STYLE -->
+    
+    <script>
+        function Deleteschedule(scheduleid){
+        $('.widget-content .warning.confirm').on('click', function () {
+        swal({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            type: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Delete',
+            padding: '2em'
+            }).then(function(result) {
+            if (result.value==true) {
+                scheduledelete(scheduleid)
+                swal(
+                'Deleted!',
+                'Your file has been deleted.',
+                'success'
+                )
+            }
+            })
+        })
+    }
+    </script>
+    <!--course chairman list view script-->
+    <script>
+        function coursechairmanlist(selectcampid)
+        {
+            document.getElementById('coursechairmannamelist').innerHTML = '';
+
+            fetch("{% url 'camp-schedule' %}" + "?format=json", {
+            method: 'GET',
+            headers: {
+                'Authorization': 'Token cbaa3a285a5ad54094e87889268258dba055c714',
+                'Content-Type': 'application/json',
+            },
+            
+        })
+            .then(response => response.json())
+            .then(data => {
+                // console.log(data)
+                camplist=data.data.campScheduleList
+                for(i=0;i<camplist.length;i++)
+                {
+                    // console.log(camplist[i].campName)
+                    if(camplist[i].scheduleid==selectcampid)
+                    {
+                        
+                        // console.log(camplist[i].courseList)
+                        for(j=0;j<camplist[i].courseList.length;j++)
+                        {
+                            
+                            document.getElementById('coursechairmannamelist').innerHTML+='<tr role="row"> <td class="text-center sorting_1" >' + (j+1) + '</td><td >'+ camplist[i].courseList[j].courseName +'</td><td >' + camplist[i].courseList[j].chairmanName +'</td> </tr>';
+                        }
+                    }
+                }
+ 
+            })
+            .catch((error) => {
+                console.error(error);
+            });
+        }
+    </script>
+<!--Calendar Max Date to 1 Month Script -->
+<script>
+    startdateId.min = new Date().toISOString().split("T")[0];
+    $('#startdateId').change(function(){
+        console.log($(this).val());
+        startdate = new Date($(this).val());
+        selecteddate = startdate
+        maxenddate = new Date(startdate.setMonth(startdate.getMonth()+1));
+        enddateId.min = new Date($(this).val()).toISOString().split("T")[0];
+        enddateId.max= maxenddate.toISOString().split("T")[0];
+        enddateId.value=maxenddate.toISOString().split("T")[0];
+        
+    });
+</script>
+<!--post script-->
+<script>
+    function scheduledata()
+    {
+            var data={
+                "sub_camp":document.getElementById('subcamp_name').value,
+                "month":document.getElementById('month').value,
+                "year":document.getElementById('year').value,
+                "startDate":document.getElementById('startdateId').value,
+                "endDate":document.getElementById('enddateId').value,
+                "camp_display_name":document.getElementById('camp_display_name').value,
+                "course_and_chairman_list":[],
+                "program_list":[]
+            }
+
+            var rows = document.getElementsByClassName('coursechairmanlist');
+            var course_and_chairman_list=[];
+
+            $.each(rows, function (index, row) {
+
+                
+                courseid=Number($(row).children('div').children('select#course_id').val());
+                
+                userid=Number($(row).children('div').children('select#user_id').val());
+                
+                course_and_chairman_list.push({'course_id':courseid,'user_id':userid})
+                
+            });
+            data['course_and_chairman_list']=course_and_chairman_list
+            // console.log(data)
+            // var multiprogram = document.getElementById('mutlipleprogramlist');
+            // var multiprogramrows= $(multiprogram).children('span').children('span').children('span').children('ul').children('li.select2-selection__choice')
+            
+            // console.log(multiprogram)
+            // console.log(multiprogramrows)
+            // programlistarray=$('#program_list').val();
+            
+            // $.each(multiprogramrows, function (index, row) {
+                
+               
+            //     //console.log($(row).attr('data-select2-id'));
+            //     programlistarray.push(Number($(row).attr('data-select2-id')));
+               
+                
+            // });
+            data['program_list']=$('#program_list').val();
+            
+
+      
+    fetch("{% url 'camp-schedule' %}" + "?format=json",   {
+       
+       method: 'POST',
+       body:JSON.stringify(data),
+       headers: {
+       
+       "Authorization": "Token cbaa3a285a5ad54094e87889268258dba055c714",
+       "content-type": "application/json"
+       }
+       })
+       .then(response => response.json())
+       .then(json => {
+            
+           window.location.href = "{% url 'camp-schedule' %}";
+   
+       })
+       .catch(error => {
+           window.location.href = "{% url 'camp-schedule' %}";
+       });
+    }
+</script>
+<script>
+    $('#program_list').change(function()
+    {
+        var prolist=$('#program_list').val();
+        
+    })
+    
+</script>
+<!---fetch script-->
+<script>
+    $(".fetchschedule").click(function () {
+     // var camppk = $(this).val(); 
+      var url =$(this).attr("data-camp-url") ; 
+      $.ajax({                       
+        url: url,                    
+        success: function (data) {  
+            
+        $("#fetchscheduledatas").html(data); 
+        $(".tagging2").select2({
+            tags: true,
+            
+        });
+        $('.select2-search__field').hide();
+        }
+      });
+    });
+  </script>
+<!--end fetch script-->
+
+
+<script>
+    function duplicatecoursename(selectedobj)
+    {      
+        selectedcoursenames=[]
+        selectedobjectcount=0
+        rows=document.getElementsByClassName('courseselect')
+        $.each(rows, function (index, row) {
+
+            selectedcoursenames.push(row.value)
+        });
+        for(let i in selectedcoursenames)
+        {
+            if(selectedcoursenames[i]==selectedobj.value)
+            {
+                selectedobjectcount+=1;
+            }
+
+        }
+       
+        if(selectedobjectcount>1){
+            
+            selectedobj.value=''
+
+            const toast = swal.mixin({
+                        toast: true,
+                        position: 'top-end',
+                        showConfirmButton: false,
+                        timer: 3000,
+                        padding: '2em'
+                    });
+                    toast({
+                        type: 'error',
+                        title: 'Already Assigned!',
+                        padding: '2em',
+                    })
+        }
+
+    }
+    function duplicatechairmanname(selectedobj1)
+    {      
+        selectedchairmannames=[]
+        selectedobjectcounts=0
+        rows=document.getElementsByClassName('chairmanselect')
+        $.each(rows, function (index, row) {
+
+            selectedchairmannames.push(row.value)
+        });
+        for(let i in selectedchairmannames)
+        {
+            if(selectedchairmannames[i]==selectedobj1.value)
+            {
+                selectedobjectcounts+=1;
+            }
+
+        }
+        
+        if(selectedobjectcounts>1){
+            
+            selectedobj1.value=''
+
+            const toast = swal.mixin({
+                        toast: true,
+                        position: 'top-end',
+                        showConfirmButton: false,
+                        timer: 3000,
+                        padding: '2em'
+                    });
+                    toast({
+                        type: 'error',
+                        title: 'Already Assigned!',
+                        padding: '2em',
+                    })
+        }
+
+    }
+var coursenames;
+$("#course_type,#program_list").change(function(){
+    var prolist=$('#program_list').val();
+    var Coursetype=$('#course_type').val();
+    var coursetypeprogramlisturl="{% url 'prgcoursetypecourseselect' %}" + "?format=json";
+        const data = {"programmeIds":prolist,"courseType":Coursetype};
+        if(prolist.length!=0 && Coursetype!=null ){
+        fetch(coursetypeprogramlisturl, {
+            method: 'POST',
+            headers: {
+                //'Authorization': 'Token ' + token,
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(data),
+        })    
+            .then(response =>response.json())
+            .then(data => {
+
+                
+                coursenames=data.data.courses;
+                $(".courseselect").empty()
+                $(".courseselect").append(`<option value="" disabled selected>Select Course</option>`)
+                for(let i in coursenames){
+                $(".courseselect").append(` <option value="${coursenames[i].id}" >${coursenames[i].name}</option> `)
+    }
+ 
+      
+            })
+            .catch((error) => {
+                console.error(error.message);
+            });
+        }
+});
+
+
+$("#degree_type").change(function(){
+    
+    
+    var prg_grp_id = $("#degree_type").val();
+    
+    
+    var urls = "{% url 'programlist' %}"
+    
+    var res=jQuery.ajax
+      
+      ({
+          type:"GET",
+          url:urls,
+          dataType:"json",
+          data:{
+        
+          'programmegroup_id': prg_grp_id,
+          
+          },
+          success:renderlist
+    
+      });
+      
+      function renderlist(res)
+      { 
+            
+            $("#program_list").empty()
+            
+     
+        var prgm_len = res.data.prgm.length
+       for(var i=0;i<prgm_len;++i){
+        $("#program_list").append('<option  value="'+res.data.prgm[i].id+'">'+ res.data.prgm[i].title+'</option>')
+       }
+ 
+      }
+});
+    
+
+  
+</script>
+<!-- delete schedule -->
+
+<script>
+    function scheduledelete(scheduleid,url){
+            
+            fetch(url+"?format=json", {
+            method: 'DELETE',
+            headers: {
+            "Authorization": "Token cbaa3a285a5ad54094e87889268258dba055c714",
+            "content-type": "application/json"
+            }
+            })
+            .then(response => response.json())
+            .then(json => {
+            
+              window.location.href = "{% url 'camp-schedule' %}";
+
+            })
+            .catch(error => {
+               window.location.href = "{% url 'camp-schedule' %}";
+            });
+
+    }  
+    
+</script>
+
+
+<script type="text/javascript">
+    // add row
+   
+    $(".addRow1").click(function () {
+        
+        var html = '';
+        html += '<div id="inputFormRow" class="coursechairmanlist">';
+        html += '<div class="input-group mb-3" style="box-shadow: 0px 0px 15px 1px rgb(113 106 202 / 20%);">';
+        html += ' <select class="form-control courseselect" id="course_id" name="course_id" required style="background-color: #FFFFFF;" onchange="duplicatecoursename(this)">';
+        html +=   ' <option value="" disabled selected>Select Course</option>';
+                  for(let i in coursenames){
+        html += ` <option value="${coursenames[i].id}" >${coursenames[i].name}</option>`;
+                  }
+        html +=      '</select>';
+        html += '<select class="form-control chairmanselect" id="user_id" name="user_id" required style="background-color: #FFFFFF;" onchange="duplicatechairmanname(this)">';
+        html += '<option value="" disabled selected>Select Chairman</option>';
+                 {% for i in data.chairman %}
+        html +=  ' <option value="{{i.id}}" >{{i.first_name}}</option>';
+                  {% endfor %}
+        html += '</select>';
+        html += '<div class="input-group-append">';
+        html += '<button id="removeRow" type="button" class="btn btn-outline-danger"><b>X</b></button>';
+        html += '</div>';
+        html += '</div>';
+        html += '</div>';
+
+        $('#newRow').append(html);
+    });
+
+    // remove row
+    $(document).on('click', '#removeRow', function () {
+        $(this).closest('#inputFormRow').remove();
+    });
+</script>
+{% if messages %}
+       {% for message in messages %} 
+        <script>
+            console.log("{{message.tags}}")
+            const toast = swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                padding: '2em'
+            });
+            toast({
+                type: 'success',
+                title: '{{message}}',
+                padding: '2em',
+            })
+        </script>
+        {% endfor %}
+{% endif %}
+
+<script>
+    $('.deleteschedule').click(
+    function (){
+    var scheduleid=$(this).val()
+    
+    var url=$(this).attr('data-camp-url')
+    
+    const swalWithBootstrapButtons = swal.mixin({
+    confirmButtonClass: 'btn btn-success btn-rounded',
+    cancelButtonClass: 'btn btn-danger btn-rounded mr-3',
+    buttonsStyling: false,
+    })
+    
+    swalWithBootstrapButtons({
+      
+      title: 'Are you sure want to delete?',
+      //text: "You won't be able to revert this!",
+      type: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes, delete it!',
+      cancelButtonText: 'No, cancel!',
+      reverseButtons: true,
+      padding: '2em'
+    }).then(function(result) {
+      if (result.value) {
+          if(result.value==true){
+            scheduledelete(scheduleid,url); //Calling delete API function
+        //    swalWithBootstrapButtons(
+        //         'Deleted successfully!',
+        //         'success'
+        // )}
+        setTimeout(function () {
+            const toast = swal.mixin({
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            padding: '2em'
+        });
+        toast({
+            type: 'success',
+            title: 'Deleted Successfully',
+            padding: '2em',
+        })
+                        }, 8000);
+        
+          }
+        else{
+        swalWithBootstrapButtons(
+                'Error!',
+                'Something went wrong!',
+                'success'
+        )
+    
+        }
+      } else if (
+        result.dismiss === swal.DismissReason.cancel
+      ) {
+        swalWithBootstrapButtons(
+          'Cancelled',
+          
+        )
+      }
+    })
+    
+    }
+    )
+    </script>
+{% endblock head %}

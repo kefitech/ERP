@@ -1,0 +1,405 @@
+{% extends 'base.html' %}
+{% block content %}
+
+{% load static %}
+
+    <style>
+        #formValidate .wizard>.content {
+            min-height: 25em;
+        }
+
+        #example-vertical.wizard>.content {
+            min-height: 24.5em;
+        }
+
+        #dbl {
+            display: none;
+        }
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+    </style>
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css'%}">
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css'%}">
+    <!-- END PAGE LEVEL STYLES -->
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link href="{% static 'assets/css/scrollspyNav.css'%}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/select2/select2.min.css'%}">
+    <!--  END CUSTOM STYLE FILE  -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{% static 'assets/css/scrollspyNav.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'plugins/animate/animate.css'%}" rel="stylesheet" type="text/css" />
+    <script src="{% static 'plugins/sweetalerts/promise-polyfill.js'%}"></script>
+    <link href="{% static 'plugins/sweetalerts/sweetalert2.min.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'plugins/sweetalerts/sweetalert.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/components/custom-sweetalert.css'%}" rel="stylesheet" type="text/css" />
+    <!-- END THEME GLOBAL STYLES -->
+
+        <!--  END SIDEBAR  -->
+
+        <!--  BEGIN CONTENT AREA  -->
+
+                    <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100" id="anchor_nav">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">Notification Upload</h4>
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>Notification Upload</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+
+                        <div class="container">
+							<div class="pl-4">
+							<form name="dform" enctype="multipart/form-data" method="POST"  >
+                            {% csrf_token %}
+
+								<div class="col mb-4" style="margin: auto;">
+                                    <div class="" >
+                                        <div class="row">
+                                            <div class="col">
+                                                <b>Assign Notification..</b>
+                                                <hr>
+                                            </div>
+                                        </div>
+
+                                        <div class="row form-sec">
+                                            <div class="col-4 mb-4 mt-2">
+
+                                                      <div class="select">
+
+                                                    <select class="select-text"  name="programmegroups">    
+                                                        <option value="{{data.programmegroups.id}}">{{data.programmegroups.title}}</option>
+
+                                                    </select> 
+
+
+                                                      
+                                                       <span class="select-highlight"></span>
+                                                     <span class="select-bar"></span>
+                                                       <label class="select-label">Programme Group</label>
+                                                  </div>
+                                            </div>
+                                            <div class="col-4 mb-4 mt-2">
+
+                                                      <div class="select">
+
+                                                   <select class="select-text" name="programmetypes">
+
+                                                    <option value="{{data.programmetypes.id}}">{{data.programmetypes.title}}</option>
+
+                                                </select>
+                                           
+                                                       <span class="select-highlight"></span>
+                                                     <span class="select-bar"></span>
+                                                       <label class="select-label">Programme Type</label>
+                                                  </div>
+                                            </div>
+                                            <div class="col-4 mb-4 mt-2">
+
+                                                      <div class="select">
+
+                                                        <select class="select-text" id="programmeclass" name="programmeclass"  >
+        
+                                                            <option value="{{data.programmeclass.id}}">{{data.programmeclass.title}}</option>
+        
+                                                        </select> 
+    
+                                                       <span class="select-highlight"></span>
+                                                     <span class="select-bar"></span>
+                                                       <label class="select-label">Programme Class</label>
+                                                  </div>
+                                            </div>
+                                        </div>
+                                        <div class="row form-sec">
+                                            <div class="col-4 mb-4 mt-2">
+                                                <div class="select">
+                                                <select class="select-text"  name="programme">
+                                                    {% for i in data.notmap_list%}
+                                                    <option value="{{i.programme_id}}">{{i.programme.title}}</option>
+                                                    {% endfor %}
+
+                                                </select>
+                                                <span class="select-highlight"></span>
+                                                <span class="select-bar"></span>
+                                                  <label class="select-label">Programme</label>
+
+
+                                                </div>
+                                            </div>
+                                            <div class="col-4 mb-4 mt-2">
+                                                 <div class="select">
+
+                                                        <select class="select-text">
+                                                            {% for scheme in data.scheme %}
+                                                                <option value="{{scheme.id}}">{{ scheme.title }} </option>
+                                                            {% endfor %}
+                                                        </select>
+    
+                                                        </select>
+                                                       <span class="select-highlight"></span>
+                                                     <span class="select-bar"></span>
+                                                       <label class="select-label">Scheme</label>
+                                                  </div>
+                                            </div>
+                                            <div class="col-4 mb-4 mt-2">
+                                                 <div class="select">
+
+
+                                                         <select class="select-text" name="semester">
+                                                        {% for i in data.notmap_list%}
+                                                            <option value="{{ i.semester_id }}">{{ i.semester.title }}</option>
+
+                                                        {% endfor %}
+                                                    </select>
+  
+
+                                                       <span class="select-highlight"></span>
+                                                     <span class="select-bar"></span>
+                                                       <label class="select-label">Semester</label>
+                                                  </div>
+                                            </div>
+                                        </div>
+                                        {% for i in data.not_list %}
+
+                                        <div class="row form-sec">
+                                            <div class="col-4 mt-2 mb-4">
+                                                <input class="input-text" type="tel" name="title"  value="{{i.title}}" required="required">
+                                                <label>Notification Title</label>
+                                                <div class="cover"></div>
+                                            </div>
+                                            <div class="col-4 mt-2 mb-4">
+                                                <input class="input-text" type="tel" name="order_number" value="{{i.order_number}}" required="required">
+                                                <label>University Order ID</label>
+                                                <div class="cover"></div>
+                                            </div>
+                                            <div class="col-4 mt-2 mb-4" style="background-color : #FFFFFF;">
+                                                <input class="input-text" type="date" id="notif_date" name="date" value={{i.date|date:'Y-m-d'}}
+
+                                                   required="required">
+                                                <label>Notification Date</label>
+                                                <div class="cover"></div>
+                                            </div>
+                                        </div>
+                                        <div class="row form-sec">
+                                            <div class="col-4 mt-2 mb-4" style="background-color : #FFFFFF;">
+
+                                                <input class="input-text" id="attendence_date"   type="text" onfocus="(this.type='date')" onblur="(this.value == '' ? this.type='text' : this.type='date')" name="attendence_date" placeholder=" " value="{{data.attendence_date|date:'Y-m-d'}}" required="required">
+                                                <label>Last Date for Attendence Upload </label>
+
+                                                <div class="cover"></div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                    <div class="form-group mt-2 mb-4">
+                                        <label for="exampleFormControlFile1">Attachments</label>
+                                        <input type="file" name="notification_url" id="notification_url"class="form-control-file"
+                                            id="exampleFormControlFile1">
+                                    </div>
+                                        {% endfor %}
+
+                                        <div class="col-12" style="text-align: center; margin-top: 10px">
+                                            <!-- <button class="btn mb-1 mt-4" style="background-color: #770f8a; color: #FFFFFF;" type="reset">
+                                            &nbsp;Reset</button> -->
+
+                                            <button class="btn mb-1 mt-4" style="background-color: #770f8a; color: #FFFFFF;" type="submit">
+                                            &nbsp;Edit</button>
+                                        </div><hr>
+                                    </div>
+                               
+
+
+        <!--  END CONTENT AREA  -->
+
+    </div>
+    <!-- END MAIN CONTAINER -->
+
+
+
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+    <script src="{% static 'assets/js/libs/jquery-3.1.1.min.js'%}"></script>
+    <script src="{% static 'bootstrap/js/popper.min.js'%}"></script>
+    <script src="{% static 'bootstrap/js/bootstrap.min.js'%}"></script>
+    <script src="{% static 'plugins/perfect-scrollbar/perfect-scrollbar.min.js'%}"></script>
+    <script src="{% static 'assets/js/app.js'%}"></script>
+
+    <script>
+        $(document).ready(function () {
+            App.init();
+        });
+    </script>
+
+    <script src="{% static 'plugins/highlight/highlight.pack.js'%}"></script>
+    <script src="{% static 'assets/js/custom.js'%}"></script>
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{% static 'plugins/noUiSlider/nouislider.min.js'%}"></script>
+
+    <script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js'%}"></script>
+    <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js'%}"></script>
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{% static 'plugins/jquery-step/jquery.steps.min.js'%}"></script>
+    <script src="{% static 'plugins/jquery-step/custom-jquery.steps.js'%}"></script>
+    <script src="{% static 'assets/js/date.time.picker.js'%}"></script>
+    <script src="{% static 'assets/js/jquery.dateFormat.js'%}"></script>
+    <!-- <script>
+        var dateSelect = $('#flight-datepicker');
+        var dateDepart = $('#start-date');
+        var dateReturn = $('#end-date');
+        var spanDepart = $('.date-depart');
+        var spanReturn = $('.date-return');
+        var spanDateFormat = 'ddd, MMMM D yyyy';
+
+        dateSelect.datepicker({
+            autoclose: true,
+            format: "mm/dd",
+            maxViewMode: 0,
+            startDate: "now"
+        }).on('change', function () {
+            var start = $.format.date(dateDepart.datepicker('getDate'), spanDateFormat);
+            var end = $.format.date(dateReturn.datepicker('getDate'), spanDateFormat);
+            spanDepart.text(start);
+            spanReturn.text(end);
+        });
+    </script> -->
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <!-- <script src="{% static 'plugins/table/datatable/datatables.js'%}"></script> -->
+    <script>        
+        $('#default-ordering').DataTable( {
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            "order": [[ 0, "asc" ]],
+            "stripeClasses": [],
+            "lengthMenu": [7, 10, 20, 50],
+            "pageLength": 7,
+            drawCallback: function () { $('.dataTables_paginate > .pagination').addClass(' pagination-style-13 pagination-bordered mb-5'); }
+	    } );
+    </script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+ 
+
+    
+    <!--  BEGIN CUSTOM SCRIPTS FILE  -->
+    <script src="{% static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{% static 'plugins/select2/select2.min.js'%}"></script>
+    <script src="{% static 'plugins/select2/custom-select2.js'%}"></script>
+    <script>
+        $(".tagging").select2({
+            tags: true
+        });
+    </script>
+    <!--  END CUSTOM SCRIPTS FILE  -->
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script type="text/javascript">
+        // add row
+        $("#addRow").click(function () {
+            var html = '';
+            html += '<div id="inputFormRow">';
+            html += '<div class="input-group mb-3" >';
+            html += '<select class="form-control" required>';
+            html += '<option value="" disabled selected>Course Name</option>';
+            html += '<option value="1">Option 1</option>';
+            html += '<option value="2">Option 2</option>';
+            html += '<option value="3">Option 3</option>';
+            html += '</select>';
+            html += '<select class="form-control" required>';
+            html += '<option value="" disabled selected>Chairman</option>';
+            html += '<option value="1">Option 1</option>';
+            html += '<option value="2">Option 2</option>';
+            html += '<option value="3">Option 3</option>';
+            html += '</select>';
+            html += '<div class="input-group-append">';
+            html += '<button id="removeRow" type="button" class="btn btn-outline-danger"><b>X</b></button>';
+            html += '</div>';
+            html += '</div>';
+            html += '</div>';
+
+            $('#newRow').append(html);
+        });
+
+        // remove row
+        $(document).on('click', '#removeRow', function () {
+            $(this).closest('#inputFormRow').remove();
+        });
+    </script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME GLOBAL STYLE -->
+    <script src="{% static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js'%}"></script>
+    <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js'%}"></script>
+    <!-- END THEME GLOBAL STYLE -->
+    <script>
+    </script>     
+     <!-- <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>  -->
+    {% for message in messages%}
+    {% if message.tags == 'success' %}
+   <script>
+        Swal.fire({
+            "title":"good job",
+            "text":"{{message}}",
+            "icon":"success"
+
+        })
+       
+        
+            </script> 
+
+    {% else %}
+
+    <script>
+        Swal.fire({
+            "title":"try again",
+            "text":"{{message}}",
+            "icon":"error"
+
+        })
+
+    </script>
+
+   {% endif %}
+   {% endfor %} 
+<script>
+            $("#notif_date").change(function (event) {
+        var today2 = $("#notif_date").val()
+        $("#attendence_date").attr('min', today2);
+
+    })
+
+
+</script>
+
+
+   {% endblock content %} 

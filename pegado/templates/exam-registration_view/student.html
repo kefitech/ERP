@@ -1,0 +1,446 @@
+{% load static %}
+<style>
+    .table td:nth-child(2) {
+    cursor: pointer;
+}
+</style>
+<!-- <div class="col-xl-12 col-lg-12 col-sm-12  layout-spacing"> -->
+<div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0 layout-spacing">
+
+    <div class="widget-content br-6">
+        <div class="table-responsive mb-4">
+
+            <input type="hidden" id="programme_id" name ="programme_id" value="{{data.prmid}}"/>
+            <input type="hidden" id="semester_id" name ="semester_id" value="{{data.semid}}"/>
+            <input type="hidden" id="scheme_id" name ="scheme_id" value="{{data.schemeid}}"/>
+            <input type="hidden" id="college_id" name ="college_id" value="{{data.clgid}}"/>
+            <input type="hidden" id="exam_id" name ="exam_id" value="{{data.exam}}"/>
+
+            <table id="zero-config" class="table" style="width:100%">
+                <thead>
+                    <tr>
+                        <th class="text-center">Sl.No.</th>
+                        <th>Candidate Code</th>
+                        <th>Name</th>
+                        <th>Year of Admission</th>
+                        <th>Registration Type</th>
+                        <th>Fee Concession</th>
+                        <th>Community</th>
+                        <th class="text-center">Scribe</th>
+                        <th class="text-center" style="width: 180px;">Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                     {% for std in data.student_details %}
+                    
+                    <tr>
+                        <td class="text-center">{{forloop.counter}}</td>
+                        <td class="pointer" stud_sem="{{std.student_semester_id}}" data-toggle="modal" data-target=".bd-example-modal-lg" data-url="{% url 'exam_registration_std_detail' pk=std.id %}">{{std.candidate_code}}</td>
+                        <td class="text-left pointer" stud_sem="{{std.student_semester_id}}" data-toggle="modal" data-target=".bd-example-modal-lg" data-url="{% url 'exam_registration_std_detail' pk=std.id %}"  >{{std.name|upper}}</td>
+                        <td >{{std.admission_year}}</td>
+                        <td >{{std.reg_type}}</td>
+
+                        <!-- <td class="text-center"><span class="shadow-none badge outline-badge-info">Eligible</span></td> -->
+                            {% if std.fee_concession == True %}
+                            <td>
+                                <div style="display: inline-flex;">
+                                    <div class="t-dot bg-success mt-1"></div>&nbsp;Yes
+                                </div>
+                            </td>
+
+                              {% else %} 
+                              <td>
+                                <div style="display: inline-flex;">
+                                    <div class="t-dot bg-danger mt-1"></div>&nbsp;NO
+                                </div>
+                            </td>
+
+
+                        {% endif %}
+
+                        <td>{{std.community}}</td>
+                            {% if std.scribe == True %}
+                            <td>
+                                <div style="display: inline-flex;">
+                                    <div class="t-dot bg-success mt-1"></div>&nbsp;Yes
+                                </div>
+                            </td>
+
+                             {% else %} 
+                             <td>
+                                <div style="display: inline-flex;">
+                                    <div class="t-dot bg-danger mt-1"></div>&nbsp;No
+                                </div>
+                            </td>
+
+                            {% endif %}
+                            {% if std.status.label == "HALLTICKET PUBLISHED" %}
+                            <td>
+                                <div style="display: inline-flex;">
+                                    <div class="t-dot bg-success mt-1"></div>&nbsp;{{std.status.label}}
+                                </div>
+                            </td>
+
+                             {% else %} 
+                             <td>
+                                <div style="display: inline-flex;">
+                                    <div class="t-dot bg-warning mt-1"></div>&nbsp;{{std.status.label}}
+                                </div>
+                            </td>
+
+                            {% endif %}
+
+
+                            <!-- <td class="text-center" width="200">
+                            {% for i in std.academic%}
+                            {% for j in i.course %}
+                            {{j.code}},                             
+                            {% endfor %}
+                            {% endfor %}
+                            </td> -->
+                            <!-- {{j.code}} -->
+                            <!-- </td> -->
+
+
+                    </tr>                            
+                    {% endfor %}
+
+
+                </tbody>
+            </table>
+        </div>
+        <div class="col-12" style="text-align: center;">
+            <button class="mt-1 btn btn-primary mb-1" type="button" id="print_list" >Print Nominal Roll</button>
+        </div>
+    </div>
+</div>
+    <!-- Begin modal -->
+    <!-- {% for std in data.student_details %} -->
+
+<!-- <div class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true" id="mymodal">
+<div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+        <div class="modal-header" style="background: #8c12a2; color: #FFFFFF;">
+            <div class="col row" style="text-align: center;">
+                <div>
+                   
+                </div>
+                <div class="col" style="padding: 1% 0px 1% 0px;">
+                    <span style="margin: auto; font-size: 18px;" id="studname"></span>
+                </div>
+            </div>
+        </div>
+        <div class="modal-body" style="padding: 2%;">
+            
+            <div class="col-12 history mt-3"><code style="font-size: 14px; font-weight: 700;">Course Registered</code></div>
+            <div class="table-responsive">
+                <table id="zero-configs" class="table table-hover" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th class="text-center">Sl.No.</th>
+                            <th>Course</th>
+                            <th>Course Code</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabledata">
+
+                    </tbody>
+                </table>
+            </div>
+            <div style="padding: 0px 20px 0px 20px;"><hr>
+               
+                    <div class="col-12">
+                        <div class="tot-am d-block text-right  text-dark font-l">
+                            <h5 class="font-weight-bold">Total Paid Amount:
+                                <span id="payment"> </span></h5>
+                        </div>
+                    </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+        </div>
+    </div>
+</div>
+</div>   -->
+<!-- {% endfor %} -->
+<!-- Begin modal -->
+<div class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel"
+    aria-hidden="true" id="mymodal">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-primary">
+                <div class="col row" style="text-align: center;">
+
+                    <div class="col" style="padding: 1% 0px 1% 0px;">
+                        <span style="margin: auto; font-size: 18px;">Student Exam Registration Details</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-body" style="padding: 2%;">
+                <div style="padding: 0px 20px;">
+                    <div class="media">
+                        <img class="rounded" src="" alt="pic1" style="width: 100px; height: 100px;" id="std-img">
+                        <div class="media-body">
+                            <div class="col-12">
+                                <h4 class="media-heading" id="std-name"></h4>
+                                <p class="media-text">Candidate Code :
+                                    <span id="cand-code"></span></p>
+                                <p class="media-text">Address : <span id="std-address"></span>
+                                </p>
+                                <br>
+                                <p class="media-text">College : <span id="std-college"></span></p>
+                                <p class="media-text">Programme : <span id="std-programme"></span>
+                                </p>
+                                <p class="media-text">Semester : <span id="std-semester"></span></p>
+                        </div>
+                        </div>
+                    </div>
+                    <hr>
+                </div>
+                <div class="col-12 history mt-3"><code
+                        style="font-size: 14px; font-weight: 700;">Course Registered</code>
+                </div>
+                <div class="table-responsive" style="padding: 15px 20px;">
+                    <table id="" class="table table-hover" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th class="text-center">Sl.No.</th>
+                                <th>Course Code</th>
+                                <th>Course</th>
+                            </tr>
+                        </thead>
+                        <tbody id="course-list">
+                        </tbody>
+                    </table>
+                </div>
+                <div style="padding: 0px 20px 0px 20px;">
+                    <hr>
+                    <div class="col-12 history"><code style="font-size: 14px; font-weight: 700;">Fee Details</code>
+                    </div>
+                    <table class="table table-hover mb-4">
+                        <tbody id="fees-list">
+
+                        </tbody>
+                    </table>
+                    <div class="col-12">
+                        <div class="tot-am d-block text-right  text-dark font-l">
+                            <h5 class="font-weight-bold">Total Paid
+                                Amount :
+                                <span id="total-fee"></span></h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- End modal -->
+
+<!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+<!-- <script src="{% static 'assets/js/libs/jquery-3.1.1.min.js' %}"></script> -->
+<script src="{% static 'bootstrap/js/popper.min.js' %}"></script>
+<script src="{% static 'bootstrap/js/bootstrap.min.js' %}"></script>
+<script src="{% static 'plugins/perfect-scrollbar/perfect-scrollbar.min.js' %}"></script>
+<script src="{% static 'assets/js/app.js' %}"></script>
+
+<!-- <script>
+    $(document).ready(function () {
+        App.init();
+    });
+</script> -->
+
+<script src="{% static 'plugins/highlight/highlight.pack.js' %}"></script>
+<script src="{% static 'assets/js/custom.js' %}"></script>
+<!-- END GLOBAL MANDATORY SCRIPTS -->
+
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+<script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+<script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+
+<script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+<script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+
+<script>
+    function check() {
+         var x = document.getElementById("dbl");
+         x.style.display = "flex";
+    }
+</script>
+
+<script>
+    $(function () {
+          $('[data-toggle="tooltip"]').tooltip()
+    })
+</script>
+
+<script src="{% static 'plugins/table/datatable/datatables.js' %}"></script>
+<script>
+    $('#zero-config').DataTable({
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "stripeClasses": [],
+        "lengthMenu": [10, 20, 30, 50],
+        "pageLength": 30
+    });
+</script>
+<script>
+    $('#zero-configs').DataTable({
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "stripeClasses": [],
+        "lengthMenu": [10, 20, 30, 50],
+        "pageLength": 30,
+        "bInfo" : false,
+        "paging": false,
+        "ordering": false,
+        "searching": false
+
+        });
+</script>
+<!-- END PAGE LEVEL SCRIPTS -->
+<!-- BEGIN THEME GLOBAL STYLE -->
+<script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+<script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+<!-- END THEME GLOBAL STYLE --> 
+<script>
+    $('.widget-content .warning.confirm').on('click', function () {
+    swal({
+        title: 'Are you sure?',
+        text: "You won't be able to revert password!",
+        type: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Reset',
+        padding: '2em'
+        }).then(function(result) {
+        if (result.value) {
+            swal(
+            'Done!',
+            'Student password has been changed.',
+            'success'
+            )
+        }
+        })
+    })
+</script>  
+<script>
+    $("#print_list").click(function(){
+   var prgmid = $("#programme_id").val()
+   var semid = $("#semester_id").val()
+   var schemeid = $("#scheme_id").val()
+   var colgid = $("#college_id").val()
+   var exam = $("#exam_id").val()
+
+       $.ajax({
+               url:"{% url 'exam-reg-list-print' %}",
+    
+               data:{
+               "pgrm_id":prgmid,
+               "sem_id":semid,
+               "scheme_id":schemeid,
+               "colg_id":colgid,
+               "exam_id":exam
+               },
+               success: function (res) 
+               {
+
+                   //console.log(data)
+                   //var nn="hai"
+                   var w = window.open("exam-reg-list-print");
+                   w.document.open();
+                   w.document.write(res);
+                   w.document.close();
+               }
+       });
+   });
+</script>
+<script>
+    $('#mymodal').on('shown.bs.modal', function(event) 
+    {var url = $(event.relatedTarget).data("url");
+    var student_semester_id = $(event.relatedTarget)[0].attributes[1].value
+    // console.log($(event.relatedTarget))
+    // console.log($(event.relatedTarget)[0].attributes[1].value)
+    var res=jQuery.ajax
+    ({
+        type:"GET",
+        url:url,
+        data: {
+          'student_semester_id': student_semester_id
+          
+        },
+        dataType:"json",
+        success:renderlist
+
+    });
+    function renderlist(res)
+    {
+        // console.log(res)
+        document.getElementById('course-list').innerHTML = '';
+        document.getElementById('fees-list').innerHTML = '';
+        fetchedData = res.data
+        document.getElementById('std-name').innerHTML = fetchedData.studentName;
+        
+        if (fetchedData.studentPhotoUrl) {
+            document.getElementById('std-img').src ="data:image;base64,"+ fetchedData.studentPhotoUrl;
+        } else {
+            document.getElementById('std-img').src ="{% static 'assets/img/default-avatar-profile.jpg' %}"
+        }
+        document.getElementById('cand-code').innerHTML = fetchedData.candidateCode;
+        document.getElementById('std-address').innerHTML = fetchedData.studentAddress;
+        document.getElementById('std-college').innerHTML = fetchedData.collegeName;
+        document.getElementById('std-programme').innerHTML = fetchedData.programmeName;
+        document.getElementById('std-semester').innerHTML = fetchedData.semesterName;
+        
+        // console.log(fetchedData.courses)
+        for (i = 0; i < fetchedData.courses.length; i++) {
+            document.getElementById('course-list').innerHTML += '<tr><td class="text-center">' + (i + 1) + '</td><td>' + fetchedData.courses[i].code + '</td><td>' + fetchedData.courses[i].name + '</td></tr>'
+        }
+       
+        $("#fees-list").html('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;"><td>Amount</td><td style="color: black;">₹ ' + fetchedData.fees[0].amount + '.00</td></tr><tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;"><td>Date of payment</td><td style="color: black;">' +fetchedData.fees[0].txnDate + '</td></tr><tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;"><td>Payment Type</td><td style="color: black;">' +fetchedData.fees[0].paymentMethod + '</td></tr>')
+        
+        document.getElementById('total-fee').innerHTML = '₹ '+Object.values(fetchedData.fees[fetchedData.fees.length - 1])[0]+'.00';
+                
+
+        // $('#tabledata').empty()
+        // var sl_no=1;
+        // $('#studname').empty()
+        // $('#payment').empty()
+        // $('#studname').append("NAME : "+ (res.data.name).toUpperCase())
+        // if(res.data.payment.amount!=null){
+        // $('#payment').append("₹"+res.data.payment.amount)
+        // }
+        // else{
+        // $('#payment').append("NA")
+        // }
+        
+        // res.data.courseDetails.forEach(function(course){
+        //     $('#tabledata').append('<tr><td class="text-center">'+ sl_no++ +' </td><td>'+ course.name+'</td><td>'+course.code+'</td></tr>');
+
+        // })
+    }
+    
+})
+
+
+</script>
+<script src="{% static 'assets/js/elements/custom-search.js' %}"></script>
+
+
+
+

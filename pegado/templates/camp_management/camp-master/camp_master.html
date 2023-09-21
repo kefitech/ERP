@@ -1,0 +1,529 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block additional_styles %}
+
+<style>
+    #formValidate .wizard>.content {
+        min-height: 25em;
+    }
+
+    #example-vertical.wizard>.content {
+        min-height: 24.5em;
+    }
+
+    #dbl {
+        display: block;
+    }
+</style>
+
+<style>
+    input[type=date]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=date]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+
+    label.label {
+    color: #303030;
+}
+label.error {
+      color: red;
+      font-size: 1rem;
+      display: block;
+      margin-top: 33px;
+}
+input.error {
+      /* border: 1px solid red; */
+      font-weight: 300;
+}
+</style>
+
+<link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/datatables.css'%}">
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/dt-global_style.css'%}">
+
+{% endblock additional_styles %}
+{% block content %}
+
+
+
+    
+    
+
+    
+        <!--  BEGIN CONTENT AREA  -->
+      
+
+
+                    <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100" id="anchor_nav">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">Camp Master</h4>
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>Camp Master</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+                        
+                        <div class="container">
+                            
+							<div class="pl-4">
+
+                                
+                                <div class="col-12" id="dbl">
+                                    <div class="filterz">
+                                        <div class="row form-sec">
+                                            <div class="col-3 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" id="district" name="search" required>
+                                                        <option value="0" disabled selected></option>
+                                                        {% for i in data.district %}
+                                                        <option value="{{i.title}}">{{i.title}}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">District</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-3 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" id="status_id" name="search" required>
+                                                        <option value="0" disabled selected></option>
+                                                        <option value="active">Active</option>
+                                                        <option value="pending">Pending</option>
+                                                        <option value="approved">Approved </option>
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Status</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-3 mb-4 mt-1">
+                                                <input class="input-text" type="tel" name="date_search" onfocus="(this.type='date')"
+                                                    onblur="(this.value == '' ? this.type='text' : this.type='date')" required="required">
+                                                <label>Start Date</label>
+                                                <div class="cover"></div>
+                                            </div>
+                                            <div class="col-3 mb-4 mt-1">
+                                                <input class="input-text" type="tel" name="date_search" onfocus="(this.type='date')"
+                                                    onblur="(this.value == '' ? this.type='text' : this.type='date')" required="required">
+                                                <label>End Date</label>
+                                                <div class="cover"></div>
+                                            </div>
+                                        </div>
+                                        <div class="col-12" style="text-align: right; padding: 0px;">
+                                            <button class="mt-1 btn btn-danger mb-1" type="reset">Reset</button>
+                                            <button class="mt-1 btn btn-primary mb-1" type="submit">Submit</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+
+
+                                <div class="col-12" id="campfetchdatas">
+                                    
+                                </div>
+                                
+                                <form name="dform" id="camppost" method="POST" action="{%url 'camp-master' %}" autocomplete="off">
+                                
+                                    {% csrf_token %}
+                                    <div class="row mb-4" style="margin: auto;">
+                                
+                                
+                                
+                                        <div class="table-responsive mb-4 mt-3">
+                                            <table id="default-ordering" class="table" style="width:100%">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="text-center">S No</th>
+                                                        <th>Camp Name</th>
+                                                        <th>Camp Code</th>
+                                                        <th>Display Name</th>
+                                                        <th>District</th>
+                                                        <th>Landmark</th>
+                                                        <th class="text-center">Action</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% for i in data.campdatas %}
+                                                    <tr>
+                                
+                                
+                                
+                                                        <td class="text-center"> {{ forloop.counter }}</td>
+                                                        <td>{{i.camp_name}}</td>
+                                                        <td>{{i.camp_code}}</td>
+                                                        <td>{{i.camp_disp_name}}</td>
+                                                        {% for j in data.district %}
+                                                        {% if j.id == i.camp_district%}
+                                                        <td>{{j.title}}</td>
+                                                        {% endif %}
+                                                        {% endfor %}
+                                                        <td>{{i.camp_landmark}}</td>
+                                
+                                                        <td class="text-center">
+                                                            <span class="widget-content">
+                                                                <button style="border: none; background-color: transparent;" id="fetchcamp"
+                                                                    class="fetchcamp" data-camp-url="{% url 'camp-master-update' i.id %}"
+                                                                    onclick="checkedit()" value="{{i.id}}">
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                                                        stroke-linejoin="round" class="feather feather-activity table-edit bs-tooltip"
+                                                                        title="Edit">
+                                                                        <polygon points="14 2 18 6 7 17 3 17 3 13 14 2"></polygon>
+                                                                        <line x1="3" y1="22" x2="21" y2="22"></line>
+                                                                    </svg>
+                                                                </button>
+                                                            </span>
+                                                            <span class="widget-content">
+                                
+                                                                <button style="border: none; background-color: transparent" id="deletecamp"
+                                                                    class="deletecamp" value="{{i.id}}"
+                                                                    data-camp-url="{% url 'camp-master-update' i.id %}">
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                                                        stroke-linejoin="round"
+                                                                        class="feather feather-x-circle table-cancel warning confirm bs-tooltip"
+                                                                        title="Delete">
+                                                                        <circle cx="12" cy="12" r="10"></circle>
+                                                                        <line x1="15" y1="9" x2="9" y2="15"></line>
+                                                                        <line x1="9" y1="9" x2="15" y2="15"></line>
+                                                                    </svg></button>
+                                                            </span>
+                                                        </td>
+                                
+                                                    </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                
+                                </form>
+							</div>
+						</div>
+                       
+
+
+                    </div>
+
+     
+        <!--  END CONTENT AREA  -->
+
+    
+    <!-- END MAIN CONTAINER -->
+
+
+
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+   
+{% endblock content %}
+{% block head %}
+
+<script src="{%static 'assets/js/libs/jquery-3.1.1.min.js'%}"></script>
+<script src="{%static 'bootstrap/js/popper.min.js'%}"></script>
+<script src="{%static 'bootstrap/js/bootstrap.min.js'%}"></script>
+<script src="{%static 'plugins/perfect-scrollbar/perfect-scrollbar.min.js'%}"></script>
+<script src="{%static 'assets/js/app.js'%}"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.3/dist/jquery.validate.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.3/dist/additional-methods.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        App.init();
+    });
+</script>
+
+<script>
+
+//     jQuery.validator.setDefaults({
+//   debug: true,
+//   success: "valid"
+// });
+ 
+// var form = $( "#camppost" );
+//     form.validate();
+//     if(form.valid()){
+//         $('#campsubmit').removeAttr('disabled')
+//     }
+//     else{
+//         $('#campsubmit').attr('disabled',true)
+//     }
+
+
+$(document).ready(function() {
+    
+     $('.campmaster').on('input change', function() {
+  
+                    $( ".campmaster" ).each(function( index ) {
+
+                        if($(this).val() != '') {
+            
+                   $('#campsubmit').prop('disabled', false);
+               } else {
+                   $('#campsubmit').prop('disabled', true);
+               }
+                    
+
+
+              });
+     });
+});
+
+
+</script>
+
+<script src="{%static 'plugins/highlight/highlight.pack.js'%}"></script>
+<script src="{%static 'assets/js/custom.js'%}"></script>
+<!-- END GLOBAL MANDATORY SCRIPTS -->
+
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+<script src="{%static 'assets/js/scrollspyNav.js'%}"></script>
+<script src="{%static 'plugins/noUiSlider/nouislider.min.js'%}"></script>
+
+<script src="{%static 'plugins/noUiSlider/custom-nouiSlider.js'%}"></script>
+<script src="{%static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js'%}"></script>
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+<script src="{%static 'assets/js/scrollspyNav.js'%}"></script>
+<script src="{%static 'plugins/jquery-step/jquery.steps.min.js'%}"></script>
+<script src="{%static 'plugins/jquery-step/custom-jquery.steps.js'%}"></script>
+<script src="{%static 'assets/js/date.time.picker.js'%}"></script>
+<script src="{%static 'assets/js/jquery.dateFormat.js'%}"></script>
+
+<script src="{%static 'plugins/table/datatable/datatables.js'%}"></script>
+<script>        
+    $('#default-ordering').DataTable( {
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "order": [[ 0, "asc" ]],
+        "stripeClasses": [],
+        "lengthMenu": [7, 10, 20, 50],
+        "pageLength": 7,
+        drawCallback: function () { $('.dataTables_paginate > .pagination').addClass(' pagination-style-13 pagination-bordered mb-5'); }
+    } );
+</script>
+<!-- END PAGE LEVEL SCRIPTS -->
+<script>
+    function check() {
+        event.preventDefault();
+        var x = document.getElementById("dbl");
+        var y = document.getElementById("campfetchdatas");
+        x.style.display = "block";
+        y.style.display = "none";
+
+    }
+</script>
+ <script>
+    function checkedit() {
+        event.preventDefault();
+        var x = document.getElementById("dbl");
+        var y = document.getElementById("campfetchdatas");
+        x.style.display = "none";
+        y.style.display = "block";
+
+    }
+</script>
+<script>
+
+    function formReset() {
+        document.getElementById("clearform").reset();
+    }
+
+</script>
+ <script>
+    $(".fetchcamp").click(function () {
+      var url = $(this).attr("data-camp-url");  // get the url of the `load_cities` view
+    //   var camppk = $(this).val(); 
+      $.ajax({                       // initialize an AJAX request
+        url: url,                    // set the url of the request (= localhost:8000/hr/ajax/load-cities/)
+        // data: {
+        //   'camp_pk': camppk       // add the country id to the GET parameters
+        // },
+        success: function (data) {   // `data` is the return of the `load_cities` view function
+          $("#campfetchdatas").html(data);  // replace the contents of the city input with the data that came from the server
+        }
+      });
+
+    });
+  </script>
+<script>
+    function campdelete(campid,url){
+            
+            fetch(url+"?format=json", {
+            method: 'DELETE',
+            headers: {
+            "Authorization": "Token cbaa3a285a5ad54094e87889268258dba055c714",
+            "content-type": "application/json"
+            }
+            })
+            .then(response => response.json())
+            .then(json => {
+            
+              window.location.href = "{% url 'camp-master' %}";
+
+            })
+            .catch(error => {
+               window.location.href = "{% url 'camp-master' %}";
+            });
+
+    }  
+    
+</script>
+
+
+
+
+
+
+
+
+
+<!-- BEGIN THEME GLOBAL STYLE -->
+<script src="{%static 'assets/js/scrollspyNav.js' %}"></script>
+<script src="{%static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+<script src="{%static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+<!-- END THEME GLOBAL STYLE --> 
+
+<!-- BEGIN SWEET ALERT MESSAGE FOR SAVE AND UPDATE -->   
+{% if messages %}
+       {% for message in messages %} 
+        {% if message.tags == 'error' %}
+        <script>
+            console.log("{{message.tags}}")
+            const toast = swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                padding: '2em'
+            });
+            toast({
+                type: 'error',
+                title: '{{message}}',
+                padding: '2em',
+            })
+        </script>
+        {% else %}
+        <script>
+            console.log("{{message.tags}}")
+            const toast = swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                padding: '2em'
+            });
+            toast({
+                type: 'success',
+                title: '{{message}}',
+                padding: '2em',
+            })
+        </script>
+        {% endif %}
+
+
+        {% endfor %}
+{% endif %}
+<!-- END SWEET ALERT MESSAGE FOR SAVE AND UPDATE -->
+<!-- BEGIN SWEET ALERT FOR DELETE CONFIRMATION -->
+
+<script>
+$('.deletecamp').click(
+function (){
+var campid=$(this).val()
+
+var url=$(this).attr('data-camp-url')
+console.log(url,campid,"hai")
+const swalWithBootstrapButtons = swal.mixin({
+confirmButtonClass: 'btn btn-success btn-rounded',
+cancelButtonClass: 'btn btn-danger btn-rounded mr-3',
+buttonsStyling: false,
+})
+
+swalWithBootstrapButtons({
+  
+  title: 'Are you sure want to delete?',
+  //text: "You won't be able to revert this!",
+  type: 'warning',
+  showCancelButton: true,
+  confirmButtonText: 'Yes, delete it!',
+  cancelButtonText: 'No, cancel!',
+  reverseButtons: true,
+  padding: '2em'
+}).then(function(result) {
+  if (result.value) {
+      if(result.value==true){
+        campdelete(campid,url); //Calling delete API function
+    //    swalWithBootstrapButtons(
+    //         'Deleted successfully!',
+    //         'success'
+    // )}
+    setTimeout(function () {
+        const toast = swal.mixin({
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 3000,
+        padding: '2em'
+    });
+    toast({
+        type: 'success',
+        title: 'Deleted Successfully',
+        padding: '2em',
+    })
+                    }, 8000);
+    
+      }
+    else{
+    swalWithBootstrapButtons(
+            'Error!',
+            'Something went wrong!',
+            'success'
+    )
+
+    }
+  } else if (
+    result.dismiss === swal.DismissReason.cancel
+  ) {
+    swalWithBootstrapButtons(
+      'Cancelled',
+      
+    )
+  }
+})
+
+}
+)
+</script>
+{% endblock head %}
+
+
+
+    
+
+
+
+    
+
+
+
+
+ 
+<!-- END SWEET ALERT FOR DELETE CONFIRMATION -->
+

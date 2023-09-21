@@ -1,0 +1,335 @@
+from django.shortcuts import render
+from util.models import *
+from util.serializers import *
+from django.http import HttpResponse,Http404 # witten httpresponse
+from django.shortcuts import get_object_or_404 # 404 if object is not exists
+from rest_framework.views import APIView # normal view can written API data
+from rest_framework.response import Response# get a perticular response every thing is okey then give 200 response
+from rest_framework import status # basically sent back status
+from django.contrib import messages
+from django.contrib.auth.models import User
+import json
+from util.constants import *
+from rest_framework import generics
+import datetime
+from django.utils import timezone
+from django.db.models import Q
+from rest_framework.exceptions import APIException
+from util.pagination import *
+from rest_framework.pagination import PageNumberPagination
+from rest_framework.generics import ListAPIView, CreateAPIView
+from rest_framework import renderers,viewsets
+from django.contrib import auth
+from django.contrib.auth.models import User,Group
+from django.http import HttpResponseRedirect
+from django_filters.rest_framework import DjangoFilterBackend, filterset #for django filter
+from rest_framework.filters import (
+    SearchFilter,
+    OrderingFilter
+)
+from django_filters import rest_framework as filter  
+import logging,traceback
+from logging import *
+from rest_framework.exceptions import (
+ APIException,               #for api exception
+ ValidationError
+)
+
+logger=logging.getLogger(__name__)
+from django.contrib.auth import authenticate,login , logout
+from rest_framework.permissions import AllowAny ,IsAuthenticated 
+import base64 
+from datetime import datetime as dt
+from cachetools import cached, LRUCache, TTLCache
+from random import randint
+from django.core.mail import EmailMessage
+import threading
+from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import csrf_exempt
+import uuid
+from cryptography.fernet import Fernet
+
+
+class AnswerSheetPrintingPage(ListAPIView):
+
+    def get(self, request):
+        try:
+            pgm_types = ProgrammeGroupSerializer(
+                ProgrammeGroupMaster.objects.filter(status_id=ACTIVE_STATE).order_by('title'),
+                many=True
+            ).data
+            try:
+                hist_serializer = AnswerSheetHistorySerializer(
+                    AnswerSheetGeneration.objects.filter(status_id=ACTIVE_STATE).order_by('-created_on'), 
+                    many=True
+                ).data
+            except Exception as e:
+                hist_serializer = []
+            data = {
+                "pgm_types": pgm_types,
+                "sheet_history": hist_serializer
+            }
+            return render(request, 'answer_sheet_printing.html', data)
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,ANSWER_SHEET_PRINT_FAILURE_MSG,{},status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='answer_sheet_printing.html')
+
+
+    def post(self, request):
+        try:
+
+            seq_start_zfill = request.data['seq_start']
+            zfill_count = []
+            for x in seq_start_zfill:
+                if x == '0':
+                    zfill_count.append(x)
+                else:
+                    break
+
+            loop_count = int(request.data['total_count'])
+            sequance_start = int(request.data['seq_start'])
+            sequance_end = int(request.data['seq_end'])
+            programme = request.data['pgm_type']
+            progrm = ProgrammeGroupMaster.objects.filter(id=request.data['pgm_type']).first()
+
+            bundle_size = int(request.data['total_count'])/int(request.data['seq_end'].lstrip('0'))
+
+            answersheet = AnswerSheetGeneration()
+            answersheet.start = seq_start_zfill
+            answersheet.end = request.data['seq_end']
+            answersheet.programme_group = progrm
+            answersheet.total_count = int(request.data['total_count'])
+            answersheet.order_id = request.data['order_id']
+            answersheet.bundle_size = int(bundle_size) + 1
+            answersheet.created_by_id = request.user.id
+            answersheet.status_id = ACTIVE_STATE
+            answersheet.comments = "Answer sheet printed"
+            answersheet.save()
+
+            data = []
+            # seq1 = request.data['seq_start']
+            seq = int(request.data['seq_start'])
+            y = sequance_start
+
+            with open ("fernet_key.pem", "r") as privatefile:
+                private_key = privatefile.read()
+            
+            fernet_pvt_key = Fernet(private_key.encode())
+
+            for x in range(1, loop_count+1):
+                pvt_key = uuid.uuid4()
+                pvt_key_str = str(pvt_key)
+                pvt_key_bytes = bytes(pvt_key_str, 'utf-8')
+                qr_data = fernet_pvt_key.encrypt(pvt_key_bytes)
+                
+                answer_sheet_exist = AnswerSheetSerialNumber.objects.filter(false_number=qr_data).first()
+                if not answer_sheet_exist:
+                    data_two = {}
+                    data_two['no'] = x
+                    data_two['seq_no'] = str(seq).zfill(len(zfill_count)+1)
+                    data_two['qr_data'] = qr_data
+
+                    data.append(data_two)
+                    if y >= sequance_end:
+                        seq = int(request.data['seq_start'])
+                        y = seq
+                    else:
+                        seq += 1
+                        y += 1
+
+                    sheet_serial_no = AnswerSheetSerialNumber.objects.filter(status_id=ACTIVE_STATE).last()
+
+                    answersheetsingle = AnswerSheetSerialNumber()
+                    answersheetsingle.as_gen = answersheet
+                    answersheetsingle.serial_num = data_two['seq_no']
+                    answersheetsingle.false_number = qr_data
+                    if sheet_serial_no:
+                        answersheetsingle.endorsement_number = int(sheet_serial_no.endorsement_number) + 1
+                    else:
+                        answersheetsingle.endorsement_number = 1
+                    answersheetsingle.created_by_id = request.user.id
+                    answersheetsingle.status_id = ACTIVE_STATE
+                    answersheetsingle.comments = "Answer sheet printed"
+                    answersheetsingle.save()
+
+                    pvt_key = answersheetsingle.endorsement_number
+                    # pvt_key_str = str(pvt_key)
+                    # pvt_key_bytes = bytes(pvt_key_str, 'utf-8')
+                    # qr_data = fernet_pvt_key.encrypt(pvt_key_bytes)
+                    data_two['offce_use_no'] = pvt_key
+
+                else:
+                   x += 1
+                   continue
+
+            if progrm.title == PG_PGM_TITLE:
+                template_name='facing_sheet/facing_sheet_pg.html'
+            else:
+                template_name='facing_sheet/facing_sheet_ug.html'
+                
+            return format_response(
+                True,
+                ANSWER_SHEET_PRINT_SUCCESS_MSG,
+                data,
+                status.HTTP_200_OK,
+                template_name=template_name
+            )
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(
+                False,
+                ANSWER_SHEET_PRINT_FAILURE_MSG,
+                {},
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                template_name='answer_sheet_printing.html'
+            )
+
+
+class AnswerSheetBundleAllocation(ListAPIView):
+
+    def get(self, request):
+        try:
+            users = SerializerUser(
+                User.objects.filter(groups__name=SECTION_OFFICER_PRINTING).all(),
+                many=True
+            ).data
+            try:
+                hist_serializer = AnswerSheetBundleSerializer(
+                    AnswerSheetBundleVerification.objects.filter(status_id__in=[ACTIVE_STATE, PENDING_STATE]).order_by('created_on'), 
+                    many=True
+                ).data
+            except Exception as e:
+                hist_serializer = []
+            data = {
+                "users": users,
+                "sheet_history": hist_serializer
+            }
+            return render(request, 'answersheet_bundle_allocation.html', data)
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,ANSWER_SHEET_PRINT_FAILURE_MSG,{},status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='answer_sheet_printing.html')
+
+
+    def post(self, request):
+        try:
+            sheet = AnswerSheetGeneration.objects.filter(order_id=request.data['order_id']).last()
+            bundles = sheet.total_count/sheet.bundle_size
+            sheets = AnswerSheetSerialNumber.objects.filter(as_gen=sheet).distinct('endorsement_number').order_by('endorsement_number')
+            sheets_values = AnswerSheetSerialNumber.objects.filter(
+                as_gen=sheet
+            ).distinct('endorsement_number').order_by('endorsement_number').values_list('endorsement_number', flat=True)
+            # print(sheets_values)
+            chunks = [sheets[x:x+int(bundles)] for x in range(0, len(sheets), int(bundles))]
+            chunks_values = [sheets_values[x:x+int(bundles)] for x in range(0, len(sheets_values), int(bundles))]
+            # print(chunks_values)
+
+            seq = ''
+
+            # print("agavae", request.data['qr_data'])
+
+            if request.data['qr_data'] != '':
+                # with open ("fernet_key.pem", "r") as hfile:
+                #     private_key = hfile.read()
+                # f = Fernet(private_key)
+                # # myStr=ast.literal_eval(str(base64val))
+                # decrypted_message = f.decrypt(b'gAAAAABjP_ZLm8EjdBoTdr1SsmHv41e_BlLgFtIfZA-PHh6us_8MOAzOOt0Yd8iw5LQZhgBNS_ACxaeyF75A15JDDg74UcLTsYXR7MMEftl3yMfL1_14vkca5cuBVDNBHx7hJtUmeIKJ')
+                # message=decrypted_message.decode()
+                seq = request.data['qr_data']
+            elif request.data['seq_no'] != '':
+                seq = request.data['seq_no']
+            else:
+                messages.error(request,"Invalid Sequance Number.")
+
+            try:
+                list_item = list(str(seq) in sublist for sublist in chunks_values).index(True)
+                # print(list(str(seq) in sublist for sublist in chunks_values).index(True))
+
+                selected_bundle = chunks_values[list_item]
+
+                ans_bndle = AnswerSheetBundleVerification.objects.filter(as_gen=sheet, endorsement_number=(str(selected_bundle[0]) + 'to' + str(selected_bundle[-1]))).first()
+                if not ans_bndle:
+                    ans_bndle = AnswerSheetBundleVerification()
+                    ans_bndle.as_gen = sheet
+                    ans_bndle.start = selected_bundle[0] 
+                    ans_bndle.end = selected_bundle[-1]
+                    ans_bndle.endorsement_number = (str(selected_bundle[0]) + ' to ' + str(selected_bundle[-1]))
+                    ans_bndle.total_number = len(selected_bundle)
+                    ans_bndle.comments = request.data['user']
+                    ans_bndle.status_id = PENDING_STATE
+                    ans_bndle.created_by_id =request.user.id
+                    ans_bndle.created_on = timezone.now()
+                    ans_bndle.save()
+                    messages.success(request,ANSWER_SHEET_BUNDLE_SUCCESS_MSG)
+                    return format_response(
+                        True,
+                        ANSWER_SHEET_BUNDLE_SUCCESS_MSG,
+                        {},
+                        status.HTTP_200_OK,
+                        template_name='answersheet_bundle_allocation.html'
+                    )
+                else:
+                    messages.error(request,"Already Allocated.")
+                    return format_response(
+                        False,
+                        ANSWER_SHEET_BUNDLE_SUCCESS_MSG,
+                        {},
+                        status.HTTP_200_OK,
+                        template_name='answersheet_bundle_allocation.html'
+                    )
+            except Exception as e:
+                messages.error(request, ANSWER_SHEET_INVALID_SEQUENCE_NUMBER_MSG)
+                return format_response(
+                    False,
+                    ANSWER_SHEET_INVALID_SEQUENCE_NUMBER_MSG,
+                    {},
+                    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                    template_name='answersheet_bundle_allocation.html'
+                )
+        except Exception as e:
+            messages.error(request,"Sorry something went wrong")
+            logger.error(e,exc_info=True)
+            return format_response(
+                False,
+                ANSWER_SHEET_PRINT_FAILURE_MSG,
+                {},
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                template_name='answersheet_bundle_allocation.html'
+            )
+
+
+class AnswerSheetBundleVerificationView(ListAPIView):
+
+    def get(self, request):
+        try:
+            return render(request, 'bundle_verification.html', {"user_data":None})
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,ANSWER_SHEET_PRINT_FAILURE_MSG,{"user_data":None},status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='bundle_verification.html')
+
+
+    def post(self, request):
+        try:
+            try:
+                # with open ("fernet_key.pem", "r") as hfile:
+                #         private_key = hfile.read()
+                # f = Fernet(private_key)
+                # # myStr=ast.literal_eval(str(base64val))
+                # decrypted_message = f.decrypt(request.data['snumber'])
+                message=request.data['snumber']
+            except Exception as e:
+                message=request.data['snumber']
+            ans_serial = AnswerSheetSerialNumber.objects.filter(endorsement_number=message).first()
+            ans_bndle = AnswerSheetBundleVerification.objects.filter(as_gen=ans_serial.as_gen).first()
+            user = AnswerSheetBundleSerializer(ans_bndle).data
+            # messages.error(request, ANSWER_SHEET_INVALID_SEQUENCE_NUMBER_MSG)
+            return render(request, 'bundle_verification.html', {"user_data":user})
+        except Exception as e:
+            messages.error(request,"Sorry something went wrong")
+            logger.error(e,exc_info=True)
+            return format_response(
+                False,
+                ANSWER_SHEET_PRINT_FAILURE_MSG,
+                {"user_data":None},
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                template_name='bundle_verification.html'
+            )

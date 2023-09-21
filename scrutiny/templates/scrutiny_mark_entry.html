@@ -1,0 +1,1041 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block additional_styles %}
+
+
+
+
+
+
+
+    
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <!-- <link href="assets/css/scrollspyNav.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="plugins/jquery-step/jquery.steps.css">
+    <link rel="stylesheet" type="text/css" href="assets/css/forms/theme-checkbox-radio.css">
+    <link href="plugins/flatpickr/custom-flatpickr.css" rel="stylesheet" type="text/css">
+    <link href="plugins/noUiSlider/custom-nouiSlider.css" rel="stylesheet" type="text/css">
+    <link href="plugins/bootstrap-range-Slider/bootstrap-slider.css" rel="stylesheet" type="text/css"> -->
+
+    <style>
+        #dbl {
+            display: none;
+        }
+        /* #dblz {
+            display: none;
+        } */
+        #add {
+            display: none;
+        }
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+    </style>
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+    <!-- END PAGE LEVEL STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{% static 'plugins/animate/animate.css' %}" rel="stylesheet" type="text/css" />
+    <script src="{% static 'plugins/sweetalerts/promise-polyfill.js' %}"></script>
+    <link href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'plugins/sweetalerts/sweetalert.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/components/custom-sweetalert.css' %}" rel="stylesheet" type="text/css" />
+    <!-- END THEME GLOBAL STYLES -->
+    <style>
+        a:hover{
+            font-weight: 500;
+        }
+
+        .form-controls {
+        -webkit-transition: none;
+        transition: none;
+        width: 40px;
+        height: 40px;
+        text-align: center;
+        border: solid;
+        }
+
+        .form-controls:focus {
+        color: #3F4254;
+        background-color: #ffffff;
+        border-color: #884377;
+        outline: 0;
+        }
+
+        .form-controls.form-controls-solid {
+        background-color: #F3F6F9;
+        border-color: #F3F6F9;
+        color: #3F4254;
+        transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .form-controls.form-controls-solid:active,
+        .form-controls.form-controls-solid.active,
+        .form-controls.form-controls-solid:focus,
+        .form-controls.form-controls-solid.focus {
+        background-color: #EBEDF3;
+        border-color: #EBEDF3;
+        color: #3F4254;
+        transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+    </style>
+
+
+
+    <!--  BEGIN NAVBAR  -->
+    
+    <!--  END NAVBAR  -->
+
+    <!--  BEGIN MAIN CONTAINER  -->
+
+       
+        <!--  BEGIN SIDEBAR  -->
+       
+        <!--  END SIDEBAR  -->
+
+        <!--  BEGIN CONTENT AREA  -->
+        {% endblock %}
+    {% block content %}
+                
+                    <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">Scrutiny Mark Entry</h4>
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>Scrutiny Mark Entry</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+                        <div class="container">
+                            <div class="pl-4">
+                                <div class="col mb-4" style="margin: auto;">
+                                    <div class="filterz" id="filterz">
+                                        <div class="row">
+                                            <div class="col-6 pt-3 pb-3">
+                                                <span>Scan&nbsp;QR&nbsp;Code<img class="col" src="{% static 'assets/img/qr_06.png' %}" style="max-width: 50px;"></span><br>
+                                                <small>Sample instruction for scaninfg QR code</small>
+                                            </div>
+                                            <div class="col-6 text-center">
+                                                <img src="{% static 'assets/img/code-qr.gif' %}" width="75" height="75" alt="avatar">
+                                            </div>
+                                        </div>
+                                        <!-- SCANNER -->
+                                        <div style="display: none;">
+                                            <div class="row">
+                                                <div class="col-12 col-xs-12">
+                                                    <h3>Methods</h3>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-12 col-xs-12 col-md-5">
+                                                    <div style="margin: 5px 5px 0 5px" class="input-group mb-3">
+                                                          <input id="iTestInput" class="form-control" placeholder="Enter scan code or [key,key,...]" title="Scan code as string or [keyCode,keyCode,...]" />
+                                                        <div class="input-group-append input-group-btn">
+                                                            <input type="button" class="btn btn-primary" id="bFireTestInput" onclick="fireTestInput()" value="simulate()">
+                                                          </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12 col-xs-12 col-md-7">
+                                                    <input style="margin: 5px 5px 0 5px" type="button" id="bGenerateonScan" class="btn btn-primary" onclick="initOnScan()" value="attachTo(document)" />
+                                                    <input style="margin: 5px 5px 0 5px" type="button" id="bDestroyonScan" class="btn btn-primary" onclick="destroyOnScan()" value="detachFrom(document)" />
+                                                    <input style="margin: 5px 5px 0 5px" type="button" id="bGgetonScanSettings" class="btn btn-primary" onclick="getonScanSettings()" value="getOptions()" />
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-12 col-xs-12 col-md-6">
+                                                    <h3>Mode</h3>
+                                                    <div class="form-group row">
+                                                        <label class="control-label col-9 col-xs-9 col-sm-7 col-lg-6">reactToKeydown:</label>
+                                                        <div class="col-3 col-xs-3 col-sm-5 checkbox form-check">
+                                                            <input id="iAcceptKeyInput" type="checkbox" checked="checked"/>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row">
+                                                        <label class="control-label col-9 col-xs-9 col-sm-7 col-lg-6">reactToPaste:</label>
+                                                        <div class="col-3 col-xs-3 col-sm-5 checkbox form-check">
+                                                            <input id="iAcceptPasteInput" type="checkbox" checked="checked"/>
+                                                        </div>
+                                                    </div>
+                                                    <h3>Events / Callbacks</h3>
+                                                    <div class="form-group row">
+                                                        <label class="control-label col-9 col-xs-9 col-sm-7 col-lg-6">onScan:</label>
+                                                        <div class="col-3 col-xs-3 col-sm-5 checkbox form-check">
+                                                            <input id="iOnComplete" type="checkbox" checked="checked"/>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row">
+                                                        <label class="control-label col-9 col-xs-9 col-sm-7 col-lg-6">onScanButtonLongPress:</label>
+                                                        <div class="col-3 col-xs-3 col-sm-5 checkbox form-check">
+                                                            <input id="iOnScanButtonLongPressed" type="checkbox" />
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row">
+                                                        <label class="control-label col-9 col-xs-9 col-sm-7 col-lg-6">onScanError:</label>
+                                                        <div class="col-3 col-xs-3 col-sm-5 checkbox form-check">
+                                                            <input id="iOnError" type="checkbox" />
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row">
+                                                        <label class="control-label col-9 col-xs-9 col-sm-7 col-lg-6">onKeyDetect:</label>
+                                                        <div class="col-3 col-xs-3 col-sm-5 checkbox form-check">
+                                                            <input id="iOnKeyDetect" type="checkbox" />
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row">
+                                                        <label class="control-label col-9 col-xs-9 col-sm-7 col-lg-6">onKeyProcess:</label>
+                                                        <div class="col-3 col-xs-3 col-sm-5 checkbox form-check">
+                                                            <input id="iOnKeyProcessed" type="checkbox" />
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row">
+                                                        <label class="control-label col-9 col-xs-9 col-sm-7 col-lg-6">onPaste:</label>
+                                                        <div class="col-3 col-xs-3 col-sm-5 checkbox form-check">
+                                                            <input id="iOnPaste" type="checkbox" />
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row">
+                                                        <label class="control-label col-9 col-xs-9 col-sm-7 col-lg-6">Use event handlers, not callbacks:</label>
+                                                        <div class="col-3 col-xs-3 col-sm-5 checkbox form-check">
+                                                            <input id="iCompleteHandler" type="checkbox" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12 col-xs-12 col-md-6">
+                                                    <h3>Options</h3>
+                                                    <div class="form-group row">
+                                                        <label class="control-label col-12 col-xs-12 col-sm-7 col-lg-6">timeBeforeScanTest:</label>
+                                                        <div class="col-12 col-xs-12 col-sm-5">
+                                                            <input id="iTimeBeforeScanTest" class="form-control" value="100" />
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row">
+                                                        <label class="control-label col-12 col-xs-12 col-sm-7 col-lg-6">avgTimeByChar:</label>
+                                                        <div class="col-12 col-xs-12 col-sm-5">
+                                                            <input id="iAvgTimeByChar" class="form-control" value="30" />
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row">
+                                                        <label class="control-label col-12 col-xs-12 col-sm-7 col-lg-6">minLength:</label>
+                                                        <div class="col-12 col-xs-12 col-sm-5">
+                                                            <input id="iMinLength" class="form-control" value="6" />
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row">
+                                                        <label class="control-label col-12 col-xs-12 col-sm-7 col-lg-6">suffixKeyCodes:</label>
+                                                        <div class="col-12 col-xs-12 col-sm-5">
+                                                            <input id="iEndChar" class="form-control" value="9,13" />
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row">
+                                                        <label class="control-label col-12 col-xs-12 col-sm-7 col-lg-6">prefixKeyCodes:</label>
+                                                        <div class="col-12 col-xs-12 col-sm-5">
+                                                            <input id="iStartChar" class="form-control" value="" />
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row">
+                                                        <label class="control-label col-9 col-xs-9 col-sm-7 col-lg-6">ignoreIfFocusOn:</label>
+                                                        <div class="col-12 col-xs-12 col-sm-5">
+                                                            <div class="input-group">
+                                                              <div class="input-group-prepend input-group-addon">
+                                                                <div class="input-group-text">
+                                                                  <input id="iIgnoreIfFocusOn" type="checkbox" />
+                                                                </div>
+                                                              </div>
+                                                              <input id="iIgnoreIfFocusOnSelector" class="form-control" value="input" />
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row">
+                                                        <label class="control-label col-12 col-xs-12 col-sm-7 col-lg-6">scanButtonKeyCode:</label>
+                                                        <div class="col-12 col-xs-12 col-sm-5">
+                                                            <input id="iScanButtonKeyCode" class="form-control" value="" />
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row">
+                                                        <label class="control-label col-12 col-xs-12 col-sm-7 col-lg-6">scanButtonLongPressTime:</label>
+                                                        <div class="col-12 col-xs-12 col-sm-5">
+                                                            <input id="iScanButtonLongPressThreshold" class="form-control" value="500" />
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row">
+                                                        <label class="control-label col-12 col-xs-12 col-sm-7 col-lg-6">singleScanQty:</label>
+                                                        <div class="col-12 col-xs-12 col-sm-5">
+                                                            <input id="iSingleScanQty" class="form-control" value="1" />
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row">
+                                                        <label class="control-label col-9 col-xs-9 col-sm-7 col-lg-6">keyCodeMapper:</label>
+                                                        <div class="col-3 col-xs-3 col-sm-5 checkbox form-check">
+                                                            <input id="ikeyCodeMapper" type="checkbox" />
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row">
+                                                        <label class="control-label col-9 col-xs-9 col-sm-7 col-lg-6">stopPropagation:</label>
+                                                        <div class="col-3 col-xs-3 col-sm-5 checkbox form-check">
+                                                            <input id="iStopPropagation" type="checkbox" />
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row">
+                                                        <label class="control-label col-9 col-xs-9 col-sm-7 col-lg-6">preventDefault:</label>
+                                                        <div class="col-3 col-xs-3 col-sm-5 checkbox form-check">
+                                                            <input id="iPreventDefault" type="checkbox" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!-- SCANNER -->
+                                    </div>
+                                    <div id="dbl">
+
+                                        <!-- QRdata here -->
+                                        <input type="hidden"  class="form-control text-center" style="background-color: #ffffff;" id="consoleTextField" >
+
+                                        
+                                        <div class="row mb-4 mt-5">
+                                            <div class="pl-3 pt-2">
+                                                <label><strong>Enter&nbsp;Mark&nbsp;:&nbsp;</strong></label>
+                                            </div>
+                                            <div class="col">
+                                                <input type="tel" class="form-control text-center" style="background-color: #ffffff;" id="mark-original">
+                                                <p id="max_mark" type="hidden"></p>
+                                            </div>
+                                            <div class="col-1"></div>
+                                            <div class="pl-3 pt-2">
+                                                <label><strong>Re-enter&nbsp;Mark&nbsp;:&nbsp;</strong></label>
+                                            </div>
+                                            <div class="col">
+                                                <input type="password" class="form-control text-center" style="background-color: #ffffff;" id="mark-reentry">
+                                            </div>
+                                        </div><hr>
+                                        <div class="col-12" style="text-align: center;" id="btn1">
+                                            <button class="mt-3 btn btn-primary mb-1 send-otp" type="button" onclick="funotp();" id="send-otp">Generate OTP</button>
+                                        </div>
+                                        <div class="row" id="field2" style="display: none;">
+                                            <div class="col-12 form-group mb-4" style="margin:auto;">
+                                                <form class="text-left">
+                                                    <div class="form">
+                                                        <div class="mb-4 mt-4 text-center"><label for="email">Enter OTP</label>
+                                                            <div id="otp" class="flex justify-center">
+                                                            <input class="m-2 text-center form-controls form-controls-solid rounded focus:border-blue-400 focus:shadow-outline" type="text" id="first" maxlength="1" />
+                                                            <input class="m-2 text-center form-controls form-controls-solid rounded focus:border-blue-400 focus:shadow-outline" type="text" id="second" maxlength="1" />
+                                                            <input class="m-2 text-center form-controls form-controls-solid rounded focus:border-blue-400 focus:shadow-outline" type="text" id="third" maxlength="1" />
+                                                            <input class="m-2 text-center form-controls form-controls-solid rounded focus:border-blue-400 focus:shadow-outline" type="text" id="fourth" maxlength="1" />
+                                                            <input class="m-2 text-center form-controls form-controls-solid rounded focus:border-blue-400 focus:shadow-outline" type="text" id="fifth" maxlength="1" />
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+
+
+                                        <div class="col-12" style="text-align: center; display: none;" id="btn3">
+                                            <button class="mt-1 btn btn-warning mb-1 send-otp" type="button">Re-sent OTP</button>
+                                            <button class="mt-1 btn btn-primary mb-1" type="button" id="submit">Submit</button>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+               
+        
+        <!--  END CONTENT AREA  -->
+
+    
+    <!-- END MAIN CONTAINER -->
+
+
+    {% endblock %}
+    {% block head %}
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+    
+
+   
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+    <script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+
+    <script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+    <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+
+    <script>
+        $(function () {
+            $('[data-toggle="tooltip"]').tooltip()
+        })
+    </script>
+
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME GLOBAL STYLE -->
+    <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+    <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+    <!-- END THEME GLOBAL STYLE -->
+    <script>
+        $('.widget-content .warning.confirm').on('click', function () {
+            swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Delete!',
+                padding: '2em'
+            }).then(function (result) {
+                if (result.value) {
+                    swal(
+                        'Deleted!',
+                        'Candidate Removed.',
+                        'success'
+                    )
+                }
+            })
+        })
+
+        $('.widget-content .warnings.confirms').on('click', function () {
+            swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Approve!',
+                padding: '2em'
+            }).then(function (result) {
+                if (result.value) {
+                    swal(
+                        'Approved!',
+                        'Question Paper Approved.',
+                        'success'
+                    )
+                }
+            })
+        })
+    </script>
+
+    <!-- SCANNER_JS Begin -->
+    <script src="{% static 'assets/js/onscan.js' %}"></script>
+    <script type="text/javascript">
+
+        if (typeof console  != "undefined") 
+        if (typeof console.log != 'undefined')
+            console.olog = console.log;
+        else
+            console.olog = function() {};
+
+        console.log = function(message, error) {
+            console.olog(message);
+            var oOutput = document.getElementById('consoleTextField');
+            if (error){ 
+                oOutput.value += "ERROR: " + message + '\n';
+            } else {
+               oOutput.value = (message);
+            processqrcode(message) ;            
+            
+
+            }
+            oOutput.scrollTop = oOutput.scrollHeight;
+        };
+        console.error = console.debug = console.info =  console.log;
+
+        window.onerror = function(msg){
+                console.log(msg, true);
+        }
+        
+        function initOnScan(){
+            
+            
+            var prop;
+            var array;
+            var suffixKeyCodes = [];
+            var prefixKeyCodes = [];
+            
+            
+            if (document.getElementById("iEndChar").value){
+                array = document.getElementById("iEndChar").value.split(",");
+                for (prop in array)
+                    suffixKeyCodes.push(parseInt(array[prop]));
+        //			suffixKeyCodes.push(parseInt(prop));
+            }
+            if (document.getElementById("iStartChar").value){
+                array = document.getElementById("iStartChar").value.split(",")
+                for (prop in document.getElementById("iStartChar").value.split(","))
+                    prefixKeyCodes.push(parseInt(array[prop]));
+            }
+                            
+            var options = {
+                timeBeforeScanTest: parseInt(document.getElementById("iTimeBeforeScanTest").value), 
+                avgTimeByChar: parseInt(document.getElementById("iAvgTimeByChar").value),
+                minLength: parseInt(document.getElementById("iMinLength").value), 
+                suffixKeyCodes: suffixKeyCodes,
+                prefixKeyCodes: prefixKeyCodes, 
+                scanButtonLongPressTime: parseInt(document.getElementById("iScanButtonLongPressThreshold").value), 
+                stopPropagation: document.getElementById("iStopPropagation").checked, 
+                preventDefault: document.getElementById("iPreventDefault").checked,
+                reactToPaste: document.getElementById("iAcceptPasteInput").checked,
+                reactToKeyDown: document.getElementById("iAcceptKeyInput").checked,
+                singleScanQty: parseInt(document.getElementById("iSingleScanQty").value)
+            }
+            
+            if (document.getElementById("iOnComplete").checked){
+                options.onScan = function(barcode, qty){
+                    document.getElementById('consoleTextField').value = "";
+                    console.log(barcode);
+                };
+            } else {
+                options.onScan = function(){};
+            }
+                    
+            if (document.getElementById("iOnError").checked){
+                options.onScanError = function(err){
+                    var sFormatedErrorString = "Error Details: {\n";
+                    for (var i in err){
+                        sFormatedErrorString += '    ' + i + ': ' + err[i] + ",\n";
+                    }
+                    sFormatedErrorString = sFormatedErrorString.trim().replace(/,$/, '') + "\n}";
+                    console.log("[onScanError]: " + sFormatedErrorString);
+                }; 	
+            } else {
+                options.onScanError = function(){};
+            }
+            
+            
+            if (document.getElementById("iOnKeyProcessed").checked){
+                options.onKeyProcess = function(sChar, oEvent){
+                    console.log('[onKeyProcess]: Processed character "' + sChar + '"');
+                };
+            } else {
+                options.onKeyProcess = function(){};
+            }
+            
+            
+            if (document.getElementById("iOnKeyDetect").checked){
+                options.onKeyDetect = function(iKey, oEvent){
+                    var oEventProps = ''
+                        + 'key:"' + oEvent.key + '", '
+                        + 'ctrlKey:' + oEvent.ctrlKey + ', '
+                        + 'altKey:' + oEvent.altKey + ', '
+                        + 'shiftKey:' + oEvent.shiftKey + ', '
+                        + 'metaKey:' + oEvent.metaKey + ', '
+                        + 'keyCode:' + oEvent.keyCode + ', '
+                        + 'charCode:' + oEvent.charCode + ', ';
+                    console.log('[onKeyDetect]: Detected key code "' + iKey + '". Event dump: ' + oEventProps);
+                };
+            } else {
+                options.onKeyDetect = function(){};
+            }
+            
+            if (document.getElementById("iIgnoreIfFocusOn").checked){
+                document.getElementById("iIgnoreIfFocusOnSelector").removeAttribute("disabled");
+                options.ignoreIfFocusOn = document.getElementById("iIgnoreIfFocusOnSelector").value;
+            } else {
+                options.ignoreIfFocusOn = false;
+                document.getElementById("iIgnoreIfFocusOnSelector").disabled = "disabled";
+            }
+            
+            if (document.getElementById("iScanButtonKeyCode").value){
+                options.scanButtonKeyCode = parseInt(document.getElementById("iScanButtonKeyCode").value);
+            } else {
+                options.scanButtonKeyCode = false;
+            }
+            
+            if (document.getElementById("iOnScanButtonLongPressed").checked){
+                options.onScanButtonLongPress = function(){
+                    console.log("[onScanButtonLongPress]: ScanButton has been long-pressed");
+                };
+            } else {
+                options.onScanButtonLongPress = function(){};
+            }
+            
+            if (document.getElementById("iOnPaste").checked){
+                options.onPaste = function(sPasteString){
+                    console.log("[onPaste]: Data has been pasted: " + sPasteString);
+                }
+            } else {
+                options.onPaste = function(){};
+            }
+                                
+            if (document.getElementById("iCompleteHandler").checked){
+                document.addEventListener('scan', scanHandler);
+            } else {
+                document.removeEventListener('scan', scanHandler);
+            }
+            
+            if (document.getElementById("iCompleteHandler").checked){
+                document.addEventListener('scanError', scanErrorHandler);
+            } else {
+                document.removeEventListener('scanError', scanErrorHandler);
+            }
+            
+            if (document.getElementById("ikeyCodeMapper").checked){
+                options.keyCodeMapper = function (e) {
+                    var iKeyCode = e.which;
+                    var sChar = onScan.decodeKeyEvent(e);
+                    console.log('[keyCodeMapper]: Decoding key code "' + iKeyCode + '" to "' + sChar + '"')
+                    return sChar;
+                }
+            }		
+            
+            try {
+                onScan.attachTo(document, options);
+                // console.log("onScan Started!");
+            } catch(e) {
+                onScan.setOptions(document, options);
+                // console.log("onScansettings changed!");
+            }
+            
+
+        }
+        
+        function destroyOnScan(){
+            // console.log("onScan destroyed!");
+            onScan.detachFrom(document);	
+        }
+        
+        function clearTextArea(){
+            document.getElementById('consoleTextField').value = "";
+        }
+        
+        function scanHandler(e){
+            console.log("[scanHandler]: Code: " + e.detail.code);
+        }
+        
+        function scanErrorHandler(e){
+            var sFormatedErrorString = "Error Details: {\n";
+            for (var i in e.detail){
+                sFormatedErrorString += '    ' + i + ': ' + e.detail[i] + ",\n";
+            }
+            sFormatedErrorString = sFormatedErrorString.trim().replace(/,$/, '') + "\n}";
+            console.log("[scanErrorHandler]: " + sFormatedErrorString);
+        }
+        
+        function getonScanSettings(){
+            var sFormatedErrorString = "Scanner Settings: \n";
+                    var aJSONArray = JSON.stringify(onScan.getOptions(document)).split(",");
+                    for (prop = 0; prop < aJSONArray.length - 1; prop++){
+                        if (aJSONArray[prop+1][0] == '\"'){
+                            sFormatedErrorString += aJSONArray[prop] + "," + "\n";
+                        } else {
+                            sFormatedErrorString += aJSONArray[prop] + ",";
+                        }
+                    }
+                    sFormatedErrorString += aJSONArray[aJSONArray.length - 1];
+                    
+                    console.log(sFormatedErrorString);
+            
+            
+        }
+        
+        function fireTestInput(){
+            var sInput = (document.getElementById("iTestInput").value || '').trim();
+            if (sInput.startsWith('[') && sInput.endsWith(']')) {
+                onScan.simulate(document, JSON.parse(sInput));
+            } else {
+                onScan.simulate(document, sInput);
+            }
+        }
+        
+        (function(){
+            initOnScan();
+            document.querySelectorAll("#playground input").forEach(function(oInput){
+                if (oInput.type == 'button' || oInput.readonly) {
+                    return;
+                }
+                
+                oInput.addEventListener('change', function(){
+                    console.log('onScan configuration updated');
+                    onScan.detachFrom(document);
+                    initOnScan();
+                });
+            });
+        })();
+    </script>
+    <!-- SCANNER_JS Begin -->
+    <script>
+        function scan() {
+            var a = document.getElementById("consoleTextField").value;
+            console.log("scan() : ",a)
+        }
+    </script>
+    <script>
+
+function MarkValidation(){
+    
+    var max_mark = Number($("#max_mark").val());
+    var org_mark = Number($("#mark-original").val());
+    var re_enty = Number($("#mark-reentry").val());
+
+    // console.olog("\nMaxMARK IN Valid:: ",max_mark, typeof(max_mark))
+    // console.olog("Org-Mrk: ", org_mark, typeof(org_mark))
+    // console.olog("re_entry: ", re_enty)
+    
+            const toast = swal.mixin({
+                        toast: true,
+                        position: 'top-end',
+                        showConfirmButton: false,
+                        timer: 6000,
+                        padding: '2em'
+                        });
+
+            if (org_mark > max_mark){
+                // console.olog("out range")
+                    
+                toast({
+                    type: 'error',
+                    title: "Mark out of range",
+                    padding: '2em',
+                })  
+                return false;
+            }
+            else if (re_enty != org_mark){
+                // console.olog("Mark does not match")
+                toast({
+                    type: 'error',
+                    title: "Marks do not match",
+                    padding: '2em',
+                })
+                return false;
+            
+            }else{ return true; }
+         
+}
+        function funotp() { 
+            // console.olog("MarkValidation: ",MarkValidation())
+            if(MarkValidation()){
+            // console.olog("Mark vaildated....")
+            document.getElementById("btn1").style.display="none";
+            document.getElementById("field2").style.display="block";
+            document.getElementById("btn3").style.display="block";
+            }
+        }
+    </script>
+    <script src="{% static 'assets/js/authentication/form-2.js' %}"></script>
+    <script>
+        function OTPInput() {
+            const inputs = document.querySelectorAll('#otp > *[id]');
+            for (let i = 0; i < inputs.length; i++) {
+                inputs[i].addEventListener('keydown', function(event) {
+                if (event.key === "Backspace") {
+                    inputs[i].value = '';
+                    if (i !== 0)
+                    inputs[i - 1].focus();
+                } else {
+                    if (i === inputs.length - 1 && inputs[i].value !== '') {
+                    return true;
+                    } else if (event.keyCode > 47 && event.keyCode < 58) {
+                    inputs[i].value = event.key;
+                    if (i !== inputs.length - 1)
+                        inputs[i + 1].focus();
+                    event.preventDefault();
+                    } else if (event.keyCode > 64 && event.keyCode < 91) {
+                    inputs[i].value = String.fromCharCode(event.keyCode);
+                    if (i !== inputs.length - 1)
+                        inputs[i + 1].focus();
+                    event.preventDefault();
+                    }
+                }
+                });
+            }
+        }
+        OTPInput();
+    </script>
+    <script>
+       
+       function processqrcode(e){
+
+        var url = "{% url 'decrypt-candidate-code' %}?format=json";
+                    var token = "{{csrf_token}}";
+
+                    var qrdata = $("#consoleTextField").val();
+                   
+
+                    data = {
+                        "qrdata": qrdata
+
+                    }
+                   
+
+                    $.ajax({
+                        url: url,
+                        type: 'post',
+                        data: data,
+                        headers: {
+                            "X-CSRFToken": token
+                        },
+                        dataType: 'json',
+                        success: function (res) {
+                        
+                            if(res.data.isValid){
+                                // console.olog("MaxMarks: ",res.data.maxMark)
+                                $("#dbl").show();
+                                // document.getElementById("dbl").style.display='block';
+                                $("#mark-original").val('');
+                                $("#mark-reentry").val('');
+
+                                $('#max_mark').val(res.data.maxMark)
+                            }
+                            else {
+                                const toast = swal.mixin({
+                                    toast: true,
+                                    position: 'top-end',
+                                    showConfirmButton: false,
+                                    timer: 6000,
+                                    padding: '2em'
+                                    });
+                    
+                                    toast({
+                                        type: 'error',
+                                        title: res.message,
+                                        padding: '2em',
+                                    })                      
+                                }
+                        }
+    });
+};
+$(document).ready(function(){
+    $("#consoleTextField").val('');
+    $("#otp :input").css("background-color", "darkgrey");
+    $("#mark-original, #mark-reentry").on("input", function(evt) {
+   var self = $(this);
+   self.val(self.val().replace(/[^0-9\.]/g, ''));
+   if ((evt.which != 46 || self.val().indexOf('.') != -1) && (evt.which < 48 || evt.which > 57)) 
+   {
+     evt.preventDefault();
+   }
+ });
+   $(".send-otp").on('click',function(){
+
+    if (MarkValidation()){
+
+    var url = "{% url 'send-otp' %}?format=json";
+                    var token = "{{csrf_token}}";
+                    data = {
+            
+                    }
+
+                    $.ajax({
+                        
+                        url: url,
+                        type: 'post',
+                        data: data,
+                        headers: {
+                            "X-CSRFToken": token
+                        },
+                        dataType: 'json',
+                        contentType: 'application/json',
+                        success: function (res) {
+                            if (res.success==true){
+                            
+                            const toast = swal.mixin({
+                          toast: true,
+                          position: 'top-end',
+                          showConfirmButton: false,
+                          timer: 6000,
+                          padding: '2em'
+                      });
+                              
+                            toast({
+                          type: 'success',
+                          title: "OTP has send to your registerd email address.",
+                          padding: '2em',
+                      })
+                  }
+                        
+        }
+   })
+    }
+    }); 
+
+
+
+    $("#submit").on('click',function(){
+        // console.olog("Submit button Clicked......")
+        var url = "{% url 'mark-entry' %}?format=json";
+        var token = "{{csrf_token}}";
+        var qrdata = $("#consoleTextField").val();
+        var mark=$("#mark-original").val();
+        var mark_reentry=$("#mark-reentry").val();
+        var otp=""
+
+        if (qrdata.trim()=="" || qrdata.includes('ERROR'))
+        {
+            $("#dbl").hide();
+            const toast = swal.mixin({
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 6000,
+                    padding: '2em'
+            });
+
+            toast({
+                type: 'error',
+                title: "Sorry! something went wrong. Please scan the QR code again",
+                padding: '2em',
+                })
+        }else if (mark.trim()==""){
+            const toast = swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 6000,
+                padding: '2em'
+                });
+
+                toast({
+                    type: 'error',
+                    title: "Please Enter a Valid Mark.",
+                    padding: '2em',
+                })
+        }else if (mark!=mark_reentry){
+
+            const toast = swal.mixin({
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 6000,
+                    padding: '2em'
+                });
+
+                toast({
+                    type: 'error',
+                    title: "Mark mismatch.",
+                    padding: '2em',
+                })
+                }else{
+                    $("#otp :input").each(function(index,element){
+                        // console.log(element);
+                        otp+=$(element).val();
+                    });
+                    data = {
+                        "qrdata":qrdata,
+                        "mark":mark,
+                        "mark_reentry":mark_reentry,
+                        "otp":otp
+                    }
+                    $.ajax({ 
+                        url: url,
+                        type: 'post',
+                        data: data,
+                        headers: {
+                            "X-CSRFToken": token
+                        },
+                        dataType: 'json',
+                        success:function (res) {   
+                            $("#otp :input").each(function(index,element){
+                                $(element).val('');
+                            });
+                            $("#dbl").hide();               
+                            $("#consoleTextField").val('');
+                            if (res.success==true){
+                                const toast = swal.mixin({
+                                    toast: true,
+                                    position: 'top-end',
+                                    showConfirmButton: false,
+                                    timer: 6000,
+                                    padding: '2em'
+                                });
+                            
+                                toast({
+                                    type: 'success',
+                                    title: "Scrutiny mark added successfully.",
+                                    padding: '2em',
+                                })
+                                setTimeout(function(){
+                                    location.reload();
+                                },2500);
+                            }
+                            else{
+                                console.olog("Not succ else")
+                                const toast = swal.mixin({
+                                    toast: true,
+                                    position: 'top-end',
+                                    showConfirmButton: false,
+                                    timer: 6000,
+                                    padding: '2em'
+                                });
+
+                                toast({
+                                    type: 'error',
+                                    title: res.message,
+                                    padding: '2em',
+                                });
+
+                                setTimeout(function(){
+                                    location.reload();
+                                },2500);
+
+                                // location.reload();
+                            }
+                        },
+                        error:function(err){
+                        console.olog("Errorajax",err)
+                         data=err.responseJSON;
+                         msg=data.message;
+                         $("#otp :input").each(function(index,element){
+                                         // console.log(element);
+                                             $(element).val('');
+                         });
+                         // document.getElementById("dbl").style.display='hidden';
+                         $("#dbl").hide();
+                         $("#field2").hide();
+                         
+                         $("#consoleTextField").val('');
+                     
+                         const toast = swal.mixin({
+                                 toast: true,
+                                 position: 'top-end',
+                                 showConfirmButton: false,
+                                 timer: 6000,
+                                 padding: '2em'
+                            });
+                                toast({
+                                type: 'error',
+                                title:msg,
+                                padding: '2em',
+                            })
+                            
+                            // setTimeout(function(){
+                            //     console.log("TiemOUT")
+                            //     windows.location.reload();
+                            // },500);
+                            
+                         //console.log(err);
+                         }
+                })  
+        } 
+
+
+    }); 
+
+}); 
+</script>
+{% endblock %}
+

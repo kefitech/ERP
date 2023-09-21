@@ -1,0 +1,749 @@
+{% extends 'base.html'%}
+{% load static %}
+{% block additional_styles %}
+
+
+    
+        <!-- BEGIN PAGE LEVEL STYLES -->
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+    <!-- END PAGE LEVEL STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    
+    <!-- END THEME GLOBAL STYLES -->
+    <link href="{% static 'assets/css/components/tabs-accordian/custom-tabs.css' %}" rel="stylesheet" type="text/css" />
+
+
+    {% endblock additional_styles %}
+    {% block content %}
+
+    <!--  BEGIN NAVBAR  -->
+                    <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">Mark Regenerate</h4>
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>Mark Regenerate</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+                        <div class="container">
+                            <div class="pl-4">
+                                <div class="col-12 mb-4">
+                                    <div class="filterz">
+                                        <div class="row form-sec">
+                                            <div class="col-4 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" required id="prgtype">
+                                                        <option value="" disabled selected></option>
+                                                        <!-- <option value="1">Option 1</option>
+                                                        <option value="2">Option 2</option>
+                                                        <option value="3">Option 3</option> -->
+
+                                                        {% for i in data.prg_type %}
+    
+                                                        <option value="{{i.id}}">{{i.title}}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Programme Type</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-4 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" required id="programmegroup">
+                                                        <option value="" disabled selected></option>
+                                                        <!-- <option value="1">Option 1</option>
+                                                        <option value="2">Option 2</option>
+                                                        <option value="3">Option 3</option> -->
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Programme Group</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-4 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" required id="programmeclass">
+                                                        <option value="" disabled selected></option>
+                                                        <!-- <option value="1">Option 1</option>
+                                                        <option value="2">Option 2</option>
+                                                        <option value="3">Option 3</option> -->
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Programme Class</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row form-sec">
+                                            <div class="col-4 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" required id="programme">
+                                                        <option value="" disabled selected></option>
+                                                        <!-- <option value="1">Option 1</option>
+                                                        <option value="2">Option 2</option>
+                                                        <option value="3">Option 3</option> -->
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Programme</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-4 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" required id="scheme">
+                                                        <option value="" disabled selected></option>
+                                                        <!-- <option value="1">Option 1</option>
+                                                        <option value="2">Option 2</option>
+                                                        <option value="3">Option 3</option> -->
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Scheme</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-4 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" required id="semester">
+                                                        <option value="" disabled selected></option>
+                                                        <!-- <option value="1">Option 1</option>
+                                                        <option value="2">Option 2</option>
+                                                        <option value="3">Option 3</option> -->
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Semester</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row form-sec">
+                                            <div class="col-4 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" required id="exam">
+                                                        <option value="" disabled selected></option>
+                                                        <!-- <option value="1">Option 1</option>
+                                                        <option value="2">Option 2</option>
+                                                        <option value="3">Option 3</option> -->
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Examination</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-4 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" required id="courses">
+                                                        <option value="" disabled selected></option>
+                                                        <!-- <option value="1">Option 1</option>
+                                                        <option value="2">Option 2</option>
+                                                        <option value="3">Option 3</option> -->
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Course</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-12 widget-content" style="text-align: right; padding: 0px;">
+                                            <button class="mt-1 btn btn-danger mb-1" type="reset" id="reset">Reset</button>
+                                            <button class="mt-1 btn btn-primary mb-1 warnings confirms" type="button">Regenerate</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--  END CONTENT AREA  -->
+
+    </div>
+    <!-- END MAIN CONTAINER -->
+
+    {% endblock content %}
+ 
+    {% block head %}
+
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+    <!-- <script src="assets/js/libs/jquery-3.1.1.min.js"></script>
+    <script src="bootstrap/js/popper.min.js"></script>
+    <script src="bootstrap/js/bootstrap.min.js"></script>
+    <script src="plugins/perfect-scrollbar/perfect-scrollbar.min.js"></script>
+    <script src="assets/js/app.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            App.init();
+        });
+    </script>
+
+    <script src="plugins/highlight/highlight.pack.js"></script>
+    <script src="assets/js/custom.js"></script> -->
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+    <script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+
+    <script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+    <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+
+    <script>
+        function check() {
+            var x = document.getElementById("dbl");
+            x.style.display = "block";
+        }
+        function checkz() {
+            var z = document.getElementById("con_data");
+            z.style.display = "flex";
+        }
+        function check1() {
+ 			var x = document.getElementById("dbl1");
+            var y = document.getElementById("dbl2");
+ 			x.style.display = "flex";
+            y.style.display = "none";
+		}
+        function check2() {
+            var m = document.getElementById("dbl1");
+            var n = document.getElementById("dbl2");
+ 			m.style.display = "none";
+            n.style.display = "flex";
+		}
+        function checknext() {
+            var k = document.getElementById("dblnext");
+            k.style.display = "flex";
+        }
+    </script>
+
+    <script>
+        $(function () {
+            $('[data-toggle="tooltip"]').tooltip()
+        })
+    </script>
+
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME GLOBAL STYLE -->
+    <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+    <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+    <!-- END THEME GLOBAL STYLE -->
+    <script>
+        $('.widget-content .warning.confirm').on('click', function () {
+            swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Delete!',
+                padding: '2em'
+            }).then(function (result) {
+                if (result.value) {
+                    swal(
+                        'Deleted!',
+                        'Question Paper Deleted.',
+                        'success'
+                    )
+                }
+            })
+        })
+
+        $('.widget-content .warnings.confirms').on('click', function () {
+            swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Regenerate!',
+                padding: '2em'
+            }).then(function (result) {
+                if (result.value) {
+                    var exam = $("#exam option:selected").val()
+                    var course = $("#courses option:selected").val()
+
+                    var token = '{{csrf_token}}'
+        var res = jQuery.ajax
+            ({
+                headers: { "X-CSRFToken": token },
+                type: "POST",
+                url: "{% url 'mark-regeneration' %}?format=json",
+                dataType: "json",
+                data: {
+                    "exam_id": exam,
+                    "course_id": course
+
+                },
+                success: renderlist
+
+            });
+
+            function renderlist(res){
+                if(res.success==true){
+                    swal(
+                        'Done!',
+                         res.message,
+                        'success'
+                    )
+                }
+                else{
+                    swal(
+                        'Error!',
+                         res.message,
+                        'error'
+                    )
+                }
+            }
+                }
+            })
+        })
+    </script>
+
+<script>
+    $("#prgtype").change(function () {        
+        // $('#style-3').dataTable().fnClearTable();
+
+            
+            $("#programmeclass").empty()
+            $("#programmegroup").empty()
+            $("#programme").empty()
+            $("#scheme").empty()
+            $("#semester").empty()
+            $("#exam").empty()
+            $("#courses").empty()
+            var prgtype = $("#prgtype option:selected").val()
+            // alert(prgtype)
+            var token = '{{csrf_token}}'
+            var res = jQuery.ajax
+                ({
+                    headers: { "X-CSRFToken": token },
+                    type: "POST",
+                    url: "{% url 'prg-mgmt-list' %}?format=json",
+                    dataType: "json",
+                    data: {
+                        "prg_typ_id": prgtype,
+
+                    },
+                    success: renderlist
+
+                });
+            function renderlist(res) {
+               
+                $("#programmegroup").empty()
+                $("#programmegroup").append('<option value=""></option>')
+                $.each(res.data.prggrp, function (j, value) {
+                    $("#programmegroup").append('<option value="' + value.id + '">' + value.title + '</option>');
+                });
+            }
+        })
+    
+    $("#programmegroup").change(function () {
+
+        // $('#style-3').dataTable().fnClearTable();
+
+        $("#programmeclass").empty()
+        $("#programme").empty()
+        $("#scheme").empty()
+        $("#semester").empty()
+        $("#exam").empty()
+        $("#courses").empty()
+
+        var prggrp = $("#programmegroup option:selected").val()
+        var prgtype = $("#prgtype option:selected").val()
+
+        var token = '{{csrf_token}}'
+        var res = jQuery.ajax
+            ({
+                headers: { "X-CSRFToken": token },
+                type: "POST",
+                url: "{% url 'prg-class-list' %}?format=json",
+                dataType: "json",
+                data: {
+                    "prggrp": prggrp,
+                    "prgtype": prgtype
+
+                },
+                success: renderlist
+
+            });
+        function renderlist(res) {
+            $("#programmeclass").empty()
+            $("#programmeclass").append('<option value=""></option>')
+            $.each(res.data.prgclass, function (j, value) {
+                $("#programmeclass").append('<option value="' + value.id + '">' + value.title + '</option>');
+            });
+        }
+    })
+        $("#programmeclass").change(function () {
+            // $('#style-3').dataTable().fnClearTable();
+           
+
+            $("#programme").empty()
+
+            $("#scheme").empty()
+            $("#semester").empty()
+            $("#exam").empty()
+            $("#courses").empty()
+            var prggrp = $("#programmegroup option:selected").val()
+            var prgtype = $("#prgtype option:selected").val()
+            var prgclassid = $("#programmeclass option:selected").val()
+
+            var token = '{{csrf_token}}'
+            var res = jQuery.ajax
+
+                ({
+                    headers: { "X-CSRFToken": token },
+                    type: "POST",
+                    url: "{% url 'programme-list' %}?format=json",
+                    dataType: "json",
+                    data: {
+                        "prggrp": prggrp,
+                        "prg_typ_id": prgtype,
+                        "prg_class_id": prgclassid
+
+                    },
+                    success: renderlist
+
+                });
+            function renderlist(res) {
+                $("#programme").empty()
+                $("#programme").append('<option value=""></option>')
+                $.each(res.data.prg, function (j, value) {
+                    var prgtitle=value.title+" ("+value.code+")"
+
+                    $("#programme").append('<option value="' + value.id + '">' + prgtitle + '</option>');
+                });
+
+            }
+        })
+
+
+        $("#programme").change(function () {
+    // $('#style-3').dataTable().fnClearTable();
+
+
+    $("#scheme").empty()
+    $("#semester").empty()
+    $("#exam").empty()
+    $("#courses").empty()
+    
+
+    var prg = $("#programme option:selected").val()
+    var token='{{csrf_token}}'
+    var res=jQuery.ajax
+  
+  ({  headers: { "X-CSRFToken": token },
+      type:"POST",
+      url:"{% url 'scheme-list' %}?format=json",
+      dataType:"json",
+      data:{
+          "prg_id":prg,
+          
+      },
+      success:renderlist
+
+  });
+  function renderlist(res)
+  {
+
+
+    $("#scheme").empty()
+        $("#scheme").append('<option value=""></option>')
+    $.each(res.data.prg, function (j, value) {
+        $("#scheme").append('<option value="' + value.schemeId + '">' + value.schemeName + '</option>');
+    });
+
+    }
+})
+
+$("#scheme").change(function () {
+    // $('#style-3').dataTable().fnClearTable();
+
+    $("#semester").empty()
+    $("#exam").empty()
+    $("#courses").empty()    
+
+
+var prg = $("#programme option:selected").val()
+var token='{{csrf_token}}'
+var res=jQuery.ajax
+  
+  ({  headers: { "X-CSRFToken": token },
+      type:"POST",
+      url:"{% url 'semester-list' %}?format=json",
+      dataType:"json",
+      data:{
+          "prg_id":prg,
+          
+      },
+      success:renderlist
+
+  });
+  function renderlist(res)
+  {
+
+
+    $("#semester").empty()
+    $("#semester").append('<option value=""></option>')
+    $.each(res.data.semesters, function (j, value) {
+        $("#semester").append('<option value="' + value.id + '">' + value.title + '</option>');
+    });
+
+    }
+})
+$("#semester").change(function () {
+    // $('#style-3').dataTable().fnClearTable();
+
+    $("#exam").empty()
+    $("#exam").append('<option value=""></option>')
+    $("#courses").empty()
+    // $("#courses").empty()
+    // $("#level").empty()
+
+
+
+var prg = $("#programme option:selected").val()
+var sem = $("#semester option:selected").val()
+
+
+var token='{{csrf_token}}'
+var res=jQuery.ajax
+  
+  ({  headers: { "X-CSRFToken": token },
+      type:"GET",
+      url:"{% url 'mark-regeneration-exam-list' %}?format=json",
+      dataType:"json",
+      data:{
+          "prg":prg,
+          "sem":sem          
+      },
+      success:renderlist
+
+  });
+  function renderlist(res)
+  {
+    $("#exam").empty();
+    $("#exam").append('<option value=""></option>')
+
+    // $("#course").empty()
+    // $("#month").empty()
+    // $("#year").append('<option value=""></option>')
+    $.each(res.data.exams, function (j, value) {
+    $("#exam").append('<option value="' + value.id + '">' + value.title + '</option>');
+    });
+    // $("#month").append('<option value=""></option>')
+    // $.each(res.data.exams, function (j, value) {
+    // $("#month").append('<option value="' + value.month + '">' + value.month + '</option>');
+    // });
+
+    }
+})
+
+$("#exam").change(function () {
+// $('#style-3').dataTable().fnClearTable();
+
+var exam=$("#exam option:selected").val()
+var coursetype="All";
+var token='{{csrf_token}}'
+$("#courses").empty()
+var res=jQuery.ajax
+  
+  ({  headers: { "X-CSRFToken": token },
+      type:"GET",
+      url:"{% url 'course-list-evaluation' %}?format=json",
+      dataType:"json",
+      data:{
+          "exam":exam,
+          "coursetype":coursetype,
+      },
+
+      success:renderlist
+
+  });
+  function renderlist(res)
+  {
+    // $("#courses").empty()
+    // $("#courses").append('<option value=""></option>')
+    if(res.data.courses.length!=0){
+    $("#courses").append('<option value=""></option>')
+    
+    }
+
+    $.each(res.data.courses, function (j, value) {
+    $("#courses").append('<option value="' + value.courseId + '">' + value.course + '</option>');
+    });
+
+    }
+})
+
+
+
+// $("#submitbutton").click(function(){
+
+// blockUI();
+
+// var prg = $("#programme option:selected").val()
+
+
+// var token='{{csrf_token}}'
+// fetch("{% url 'result-generation-examlist' %}", {
+// method: 'post',
+// headers: {
+// 'Accept': 'application/json',
+// 'Content-Type': 'application/json', "X-CSRFToken": token
+// },
+// body: JSON.stringify({
+// "prg_id": prg
+// })
+// }).then(function (res) { return res.json(); })
+// .then(function (data) {
+//     unblockUI();
+
+//         values=data.data.examinationser
+//         var  table =$('#style-3').DataTable();
+//         $('#style-3').dataTable().fnClearTable();
+
+//         console.log(values)
+//         var slno=1;
+//         values.forEach(function(i){
+//             console.log(i)
+//             if(i.status=="NOT READY TO GENERATE"){
+//                 var bdg='warning'
+//             }
+//             else if(i.status=="READY TO GENERATE"){
+//                 var bdg='success'
+//             }
+//             else{
+//                 var bdg='info'
+
+//             }
+
+//             var dropdown='<td class="text-center"><div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item view_button" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" data_exam='+i.id+'>View</a></div></div></td>'
+//             tr =$('<tr><td class="text-center">'+ slno++ +'</td><td class="">'+i.code+'</td><td class="">'+i.programme+'</td><td class="">'+ i.scheme +'</td><td class="">'+i.semester+'</td><td><div style="display: inline-flex;"><div class="t-dot bg-'+bdg+' mt-1"></div>&nbsp;'+i.status+'</div></td>'+dropdown+'</tr>');
+//             table.row.add(tr[0]).draw();
+
+//         })
+
+//     });
+
+
+
+
+
+// })
+
+// $(document).on('click', "a.view_button", function(e){
+// e.preventDefault();
+// var token = '{{csrf_token}}'
+// var examid = Number($(this).attr("data_exam"))
+// var urls = "{% url 'result-generation-view' %}?format=json"    
+// blockUI();
+//     $.ajax({
+//         headers: { "X-CSRFToken": token },
+//         type: "POST",
+//         url: urls,
+//         data: {
+//             'examid': examid,
+//         },
+
+//         success: function (res) {
+//             unblockUI();
+
+//     if(res.success==true){
+//         $("#modal_details").empty()
+//         modal_details.innerHTML+='<tr><td class="text-primary">Examination</td><td>&nbsp;:&nbsp;</td><td>'+res.data.examinationser.title+'</td></tr><tr><td class="text-primary">Exam Code</td><td>&nbsp;:&nbsp;</td><td>'+res.data.examinationser.code+'</td></tr><tr><td class="text-primary">Programme</td><td>&nbsp;:&nbsp;</td><td>'+res.data.examinationser.programme+'</td></tr><tr><td class="text-primary">Scheme</td><td>&nbsp;:&nbsp;</td><td>'+res.data.examinationser.scheme+'</td></tr><tr><td class="text-primary">Semester</td><td>&nbsp;:&nbsp;</td><td>'+res.data.examinationser.semester+'</td></tr>' 
+//         $("#bdivid").empty()
+//         $("#bdivid").append('<button type="button" class="btn" data-dismiss="modal">Close</button><button type="buttonid" id="buttonid" onclick="generatebutton('+res.data.examinationser.id+')" class="btn btn-primary"> Generate</button>')
+//             if(res.data.examinationser.status=="NOT READY TO GENERATE"|| res.data.examinationser.status=="IN PROGRESS" || res.data.examinationser.status=="RESULT GENERATED"){
+//                 $("#buttonid").prop("disabled",true)
+//             }
+//     }
+// }
+// })
+// })
+// function generatebutton(id){
+// // alert(id)
+// var token = '{{csrf_token}}'
+// blockUI();
+
+// fetch("{% url 'result-generation-add' %}", {
+// method: 'post',
+// headers: {
+// 'Accept': 'application/json',
+// 'Content-Type': 'application/json', "X-CSRFToken": token
+// },
+// body: JSON.stringify({
+// "examid": id
+// })
+// }).then(function (res) { return res.json(); })
+// .then(function (data) {
+//     unblockUI();
+//     if(data.success==true){
+                    
+//                     swal({
+//                         title: 'Done!',
+//                         text: data.message,
+//                         type: 'success',
+//                         padding: '2em',
+      
+
+//         }).then(() => {
+//             location.reload();
+//             });
+//         }
+//         else{
+//             Swal({
+//                 "title":"Oops!",
+//                 type: 'error',
+//                 "text":data.message,
+               
+//                 padding: '2em'
+//               })
+        
+//               }
+
+
+//     });
+
+
+
+
+
+// }
+
+$("#reset").click(function(){
+   
+$("#prgtype").val('');
+$("#programmeclass").empty();
+$("#programmegroup").empty();
+$("#programme").empty();
+$("#scheme").empty();
+$("#semester").empty();
+$("#exam").empty();
+$("#courses").empty();
+
+
+
+
+// $('#style-3').dataTable().fnClearTable();
+});
+
+
+
+</script>
+{% endblock head %}
+
+
+
+
+

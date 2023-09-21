@@ -1,0 +1,494 @@
+{% extends 'base.html'%}
+{% load static %}
+    {% block additional_styles%}
+    <style>
+        #dbl {
+            display: none;
+        }
+        #dblz {
+            display: none;
+        }
+        #add {
+            display: none;
+        }
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+
+        /* Chrome, Safari, Edge, Opera */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+        }
+
+        /* Firefox */
+        input[type=number] {
+        -moz-appearance: textfield;
+        }
+    </style>
+
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <!-- <link rel="stylesheet" type="text/css" href="plugins/table/datatable/datatables.css">
+    <link rel="stylesheet" type="text/css" href="plugins/table/datatable/dt-global_style.css"> -->
+    <!-- END PAGE LEVEL STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <!-- <link href="plugins/animate/animate.css" rel="stylesheet" type="text/css" />
+    <script src="plugins/sweetalerts/promise-polyfill.js"></script>
+    <link href="plugins/sweetalerts/sweetalert2.min.css" rel="stylesheet" type="text/css" />
+    <link href="plugins/sweetalerts/sweetalert.css" rel="stylesheet" type="text/css" />
+    <link href="assets/css/components/custom-sweetalert.css" rel="stylesheet" type="text/css" /> -->
+    <!-- END THEME GLOBAL STYLES -->
+
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+    <!-- END PAGE LEVEL STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{% static 'plugins/animate/animate.css' %}" rel="stylesheet" type="text/css" />
+    <script src="{% static 'plugins/sweetalerts/promise-polyfill.js' %}"></script>
+    <link href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'plugins/sweetalerts/sweetalert.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/components/custom-sweetalert.css' %}" rel="stylesheet" type="text/css" />
+
+    {% endblock additional_styles%}
+
+{% block content %}
+   
+    
+        <!--  BEGIN CONTENT AREA  -->
+        <!-- <div id="content" class="main-content"> -->
+            <!-- <div class="container">
+                <div class="container"> -->
+                    
+                    <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">Remuneration</h4>
+                                    <!-- <p>{{data.camp_details}}</p> -->
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>Remuneration</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+                        <div class="container">
+                            <div class="pl-4">
+                                <div class="col mb-4" style="margin: auto;">
+
+                                    <div class="filterz">
+                                        <form id="my_form" method="POST">
+
+                                            <div class="row form-sec">
+                                                    <!-- Camp -->
+                                                <div class="col-6 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" id = "camp_select" required>
+                                                            <option value="" disabled selected></option>
+                                                            
+                                                            {% for camp_info in data.camp_details %}
+                                                                <option value="{{camp_info.id}}">{{camp_info.camp_display_name}}</option>
+                                                            {% endfor %}
+                                                                
+                                                            
+                                                            <!-- <option value="2">Option 2</option>
+                                                            <option value="3">Option 3</option> -->
+
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Camp</label>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Course -->
+                                                <!-- Use when adding course filter -->
+                                                <div class="col-6 mb-4 mt-1">
+                                                    <!-- <div class="select">
+                                                        <select class="select-text" id="course_select">
+                                                            <option value="" disabled selected></option>
+
+                                                            <option value="1">Option 1</option>
+                                                            <option value="2">Option 2</option>
+                                                            <option value="3">Option 3</option>
+
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Course (Optional)</label>
+                                                    </div> -->
+                                                </div>
+
+                                                <!-- Remuneration amount -->
+                                                <div class="col-6 mb-4 mt-2">
+                                                    <input class="input-text" type="number" step="0.1" id="chief_remun" required="required">
+                                                    <label>Remuneration for Chief per paper</label>
+                                                    <div class="cover"></div>
+                                                </div>
+                                                <div class="col-6 mb-4 mt-2">
+                                                    <input class="input-text" type="number" step="0.1" id="additional_remun" required="required">
+                                                    <label>Remuneration for Additional per paper</label>
+                                                    <div class="cover"></div>
+                                                </div>
+
+                                            </div>
+                                            <div class="col-12" style="text-align: right; padding: 0px;">
+                                                <button class="mt-1 btn btn-danger mb-1" type="button" id="reset_button">Reset</button>
+                                                <button class="mt-1 btn btn-primary mb-1" type="button" id="submit_button">Submit</button>
+                                            </div>
+                                        </form>
+                                    </div>
+
+                                    <div class="row layout-top-spacing">
+                                        <div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0">
+                                            <div class="widget-content br-6">
+                                                <div class="table-responsive mb-4 mt-3" style="overflow-x: visible;">
+
+                                                    <table id="style-3" class="table style-3 mt-3">
+                                                        <thead>
+                                                            <!-- <tr>
+                                                                <th class="text-center">Sl.No.</th>
+                                                                <th>Type</th>
+                                                                <th class="text-center">Benificiary&nbsp;ID</th>
+                                                                <th>Name</th>
+                                                                <th class="text-center">No.of Papers</th>
+                                                                <th class="text-center">Amount</th>
+                                                            </tr> -->
+                                                            <tr>
+                                                                <tr>
+                                                                    <th class="text-center" rowspan="2">Sl.No.</th>
+                                                                    <th class="text-center" rowspan="2">Type</th>
+                                                                    <th class="text-center" rowspan="2">Benif. id</th>
+                                                                    <th rowspan="2">Teacher</th>
+                                                                    <!-- <th rowspan="2">Teacher</th> -->
+                                                                    <!-- <th class="text-center" rowspan="2">No.of Bundles</th> -->
+                                                                    <th class="text-center" colspan="3" style="border-bottom: 1px solid #FFFFFF; border-left: 1px solid #FFFFFF; border-right: 1px solid #FFFFFF;">Total&nbsp;No.of&nbsp;Answer&nbsp;Sheets</th>
+                                                                    <th class="text-center" rowspan="2">Amount</th>
+                                                                    <th class="text-center" rowspan="2">Total</th>
+                                                                </tr>
+                                                                  <tr>
+                                                                    <th class="text-center" style=" border-left: 1px solid #FFFFFF;">Received</th>
+                                                                    <th class="text-center" style=" border-left: 1px solid #FFFFFF; ">Evaluated</th>
+                                                                    <th class="text-center" style=" border-left: 1px solid #FFFFFF; border-right: 1px solid #FFFFFF;">Returned</th>
+                                                                </tr> 
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id = "table_body">
+                                                            <!-- <tr>
+                                                                <td class="text-center">1</td>
+                                                                <td>Chief</td>
+                                                                <td class="text-center">454545</td>
+                                                                <td>Lorem ipsum </td>
+                                                                <td class="text-center">00</td>
+                                                                <td class="text-center">000/-</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="text-center">1</td>
+                                                                <td>Additional</td>
+                                                                <td class="text-center">454545</td>
+                                                                <td>Lorem ipsum Lorem</td>
+                                                                <td class="text-center">00</td>
+                                                                <td class="text-center">000/-</td>
+                                                            </tr> -->
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                                <div class="col-12" style="text-align: center;">
+                                                    <button class="mt-1 btn btn-primary mb-1" type="button"id="export_csv" >Export to CSV</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                <!-- </div> -->
+            <!-- </div> -->
+        <!-- </div> -->
+        <!--  END CONTENT AREA  -->
+
+    <!-- </div> -->
+    <!-- END MAIN CONTAINER -->
+    {% endblock content %}
+
+    {% block head %}
+        
+    <script src="{% static 'plugins/highlight/highlight.pack.js' %}"></script>
+    <script src="{% static 'assets/js/custom.js' %}"></script>
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+    <script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+
+    <script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+    <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+        
+
+
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+    <!-- <script src="assets/js/libs/jquery-3.1.1.min.js"></script>
+    <script src="bootstrap/js/popper.min.js"></script>
+    <script src="bootstrap/js/bootstrap.min.js"></script>
+    <script src="plugins/perfect-scrollbar/perfect-scrollbar.min.js"></script>
+    <script src="assets/js/app.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            App.init();
+        });
+    </script> -->
+
+    <!-- <script src="plugins/highlight/highlight.pack.js"></script>
+    <script src="assets/js/custom.js"></script> -->
+    <script>
+        function check() {
+            var x = document.getElementById("dbl");
+            x.style.display = "flex";
+        }
+    </script>
+
+    <script>
+        $(function () {
+            $('[data-toggle="tooltip"]').tooltip()
+        })
+    </script>
+
+<script src="{% static 'plugins/table/datatable/datatables.js' %}"></script>
+<script>
+    // var e;
+    c1 = $('#style-1').DataTable({
+        headerCallback:function(e, a, t, n, s) {
+            e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        },
+        columnDefs:[ {
+            targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
+                return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+            }
+        }],
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "lengthMenu": [10, 20, 50, 100],
+        "pageLength": 10
+    });
+
+    multiCheck(c1);
+
+    c2 = $('#style-2').DataTable({
+        headerCallback:function(e, a, t, n, s) {
+            e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        },
+        columnDefs:[ {
+            targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
+                return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+            }
+        }],
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "lengthMenu": [10, 20, 50, 100],
+        "pageLength": 10 
+    });
+
+    multiCheck(c2);
+
+    c3 = $('#style-3').DataTable({
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "stripeClasses": [],
+        "lengthMenu": [10, 20, 30, 50],
+        "pageLength": 50
+    });
+
+    multiCheck(c3);
+
+</script>
+
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME GLOBAL STYLE -->
+    <script src= "{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+    <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+    <!-- END THEME GLOBAL STYLE -->
+    <script>
+        // $('.widget-content .warning.confirm').on('click', function () {
+        //     swal({
+        //         title: 'Are you sure?',
+        //         text: "You won't be able to revert this!",
+        //         type: 'warning',
+        //         showCancelButton: true,
+        //         confirmButtonText: 'Yes, Delete!',
+        //         padding: '2em'
+        //     }).then(function (result) {
+        //         if (result.value) {
+        //             swal(
+        //                 'Deleted!',
+        //                 'Question Paper Deleted.',
+        //                 'success'
+        //             )
+        //         }
+        //     })
+        // })
+
+        // $('.widget-content .warnings.confirms').on('click', function () {
+        //     swal({
+        //         title: 'Are you sure?',
+        //         text: "You won't be able to revert this!",
+        //         type: 'warning',
+        //         showCancelButton: true,
+        //         confirmButtonText: 'Yes, Approve!',
+        //         padding: '2em'
+        //     }).then(function (result) {
+        //         if (result.value) {
+        //             swal(
+        //                 'Approved!',
+        //                 'Question Paper Approved.',
+        //                 'success'
+        //             )
+        //         }
+        //     })
+        // })
+
+        
+    </script>
+
+    
+
+    <script>
+    
+        $("#reset_button").click(function() {
+            $("#course_select").val("")
+            $("#camp_select").val("")
+            
+            $("#chief_remun").val("")
+            $("#additional_remun").val("")
+
+        });
+
+        $("#submit_button").on('click', function(){
+
+            var camp_id = $("#camp_select option:selected").val()
+            var chief_remun = $("#chief_remun").val()
+            var additional_remun = $("#additional_remun").val()
+        
+            var token = '{{csrf_token}}'
+            $.ajax({
+                headers: { "X-CSRFToken": token },
+                type: 'POST',
+                url: "{% url 'remuneration-view' %}",
+                data: {"camp_shed_id":camp_id,
+                        "chief_remun":chief_remun,
+                        "additional_remun": additional_remun        
+                    },
+                dataType: 'json',
+                success: function(res){
+                    data = res.data.remunDetails
+                    jdata = JSON.parse(data);
+
+                    var table = $('#style-3').DataTable()
+                    $('#style-3').dataTable().fnClearTable();
+                    var slno=1
+                    jdata.forEach(function(remun){
+                            tr =$(
+                                '<tr>'+
+                                    '<td class="text-center">' +  slno++  + '</td>' + 
+                                    '<td class="text-center">' + remun.bund_dist_name + '</td>' + 
+                                    '<td class="text-center">' + remun.benif_id + '</td>' +
+                                    // '<td class="text-center">' + remun.teacher_name + '</td>' +
+                                    '<td id="'+ remun.user_id+'"class="primary" tcode="'+remun.user_id+'" >' + remun.teacher_name + '</td>'+ 
+                                    '<td class="text-center" >' + remun.no_of_answerscript + '</td>'+ 
+                                    '<td class="text-center" >' + remun.no_of_evaluated + '</td>'+
+                                    '<td class="text-center" >' + remun.no_of_returned + '</td>'+
+                                    '<td class="text-center" >₹ ' + remun.remun_amt + '</td>'+ 
+                                    '<td class="text-center" >₹ ' + remun.remun_tot + '</td>'+ 
+                                    // '<td class="text-center" > --- </td>'+ 
+                                    // '<td class="text-center" > --- </td>'+ 
+                                '</tr>'
+                                );
+                            table.row.add(tr[0]).draw();
+                    })
+
+                }
+            })
+           
+        });
+
+
+        // ---- Export to CSV ---- //
+        $("#export_csv").on("click",function(){
+            var csvFileData = [];  
+            jdata.forEach(function(i){
+                csvFileData.push([i.benif_id,i.bund_dist_name,
+                                    i.teacher_name,i.no_of_answerscript,
+                                    i.no_of_evaluated,i.no_of_returned,
+                                    i.remun_amt,i.remun_tot,
+                                    // i.courseName,i.totalInCamp,
+                                    // i.courseName,i.totalInCamp,
+                                    // i.courseName,i.totalInCamp,
+                                ])
+            })
+            // CSV heading row
+            var csv = 'Benificiary ID ,Type ,Teacher,Sheets received,Sheets evaluated,'+
+                        'Sheets returned,Amount ,Total'+
+                        ' \n';  
+      
+            csvFileData.forEach(function(row) {  
+                csv += row.join(',');  
+                csv += "\n";
+            })
+
+            downloadBlob(csv, 'remuneration_report.csv', 'text/csv;charset=utf-8;')
+
+        })
+        function downloadBlob(content, filename, contentType) {
+            // Create a blob
+            var blob = new Blob([content], { type: contentType });
+            var url = URL.createObjectURL(blob);
+
+            //   Create a link to download it
+            var pom = document.createElement('a');
+            pom.href = url;
+            pom.setAttribute('download', filename);
+            pom.click();
+            }
+        
+        
+        
+    </script>
+{% endblock head %}

@@ -1,0 +1,1856 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block additional_styles %}
+
+
+<!-- BEGIN GLOBAL MANDATORY STYLES -->
+
+<!-- END GLOBAL MANDATORY STYLES -->
+<!-- BEGIN THEME GLOBAL STYLES -->
+
+<!-- END THEME GLOBAL STYLES -->
+<!--  BEGIN CUSTOM STYLE FILE  -->
+<!-- <link href="assets/css/scrollspyNav.css" rel="stylesheet" type="text/css" />
+<link rel="stylesheet" type="text/css" href="plugins/jquery-step/jquery.steps.css">
+<link rel="stylesheet" type="text/css" href="assets/css/forms/theme-checkbox-radio.css">
+<link href="plugins/flatpickr/custom-flatpickr.css" rel="stylesheet" type="text/css">
+<link href="plugins/noUiSlider/custom-nouiSlider.css" rel="stylesheet" type="text/css">
+<link href="plugins/bootstrap-range-Slider/bootstrap-slider.css" rel="stylesheet" type="text/css">
+
+<style>
+    #dbl {
+        display: none;
+    }
+
+    #con_data {
+        display: none;
+    }
+
+    #dbl1 {
+        display: none;
+    }
+
+    #dbl2 {
+        display: none;
+    }
+
+    #dblnext {
+        display: none;
+    }
+
+    .space {
+        padding: 5px 0px;
+    }
+
+    .foc {
+        top: -15px !important;
+        font-size: 14px !important;
+        transform: translateY(0) !important;
+        left: 15px !important;
+        opacity: 1 !important;
+        color: #8f12a5 !important;
+    }
+
+    .foci {
+        border-bottom: 2px solid #8c12a2 !important;
+    }
+</style>
+END CUSTOM STYLE FILE  -->
+<!--<style>
+    input[type=date]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=date]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+
+    input[type=month]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=month]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+
+    input[readonly]+label {
+        top: -15px;
+        font-size: 14px;
+        transform: translateY(0);
+        left: 15px;
+        opacity: 1;
+        color: #8f12a5;
+    }
+</style>-->
+
+<style>
+    .frame {
+        width: 100%;
+        height: 1200px;
+        border: 1px solid #f1f2f3;
+        border-radius: 5px;
+        padding: 40px;
+    }
+
+    table {
+        margin: auto;
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .border {
+        border: 1px solid gray;
+        text-align: center;
+    }
+
+    .border-l {
+        border-left: 1px solid gray;
+        padding: 5px 3px;
+        text-align: center;
+    }
+
+    .pth {
+        padding: 5px;
+    }
+
+    .inst {
+        border: none;
+        font-size: 15px;
+        text-align: left;
+        margin-top: 20px;
+        margin-bottom: 40px;
+    }
+
+    .inst-t {
+        padding: 7px 0px;
+    }
+
+    .inst-th {
+        padding: 5px 0px;
+    }
+
+    .space {
+        padding: 3px 0px;
+    }
+
+
+    /* Hide scrollbar for Chrome, Safari and Opera */
+    #scroll::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+        background: transparent;
+    }
+
+    /* Hide scrollbar for IE, Edge and Firefox */
+    #scroll {
+        -ms-overflow-style: none;
+        /* IE and Edge */
+        scrollbar-width: none;
+        /* Firefox */
+    }
+</style>
+<!-- BEGIN PAGE LEVEL STYLES -->
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %} ">
+<script src="https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+<!-- END PAGE LEVEL STYLES -->
+<!-- BEGIN THEME GLOBAL STYLES -->
+<!-- <link href="plugins/animate/animate.css" rel="stylesheet" type="text/css" />
+<script src="{% static 'plugins/sweetalerts/promise-polyfill.js' %}"></script>
+<link href="plugins/sweetalerts/sweetalert2.min.css" rel="stylesheet" type="text/css" />
+<link href="plugins/sweetalerts/sweetalert.css" rel="stylesheet" type="text/css" />
+<link href="assets/css/components/custom-sweetalert.css" rel="stylesheet" type="text/css" /> -->
+<!-- END THEME GLOBAL STYLES -->
+<!-- <link href="assets/css/components/tabs-accordian/custom-tabs.css" rel="stylesheet" type="text/css" /> -->
+
+
+
+<!--  BEGIN NAVBAR  -->
+
+<!--  END NAVBAR  -->
+
+<!--  BEGIN MAIN CONTAINER  -->
+
+
+
+<!--  BEGIN SIDEBAR  -->
+
+<!--  END SIDEBAR  -->
+
+<!--  BEGIN CONTENT AREA  -->
+{% endblock additional_styles %}
+
+{% block content %}
+
+<div class="row layout-top-spacing" id="cancel-row">
+    <div class="d-flex justify-content-between w-100">
+        <div id="date_time_picker" class=" layout-top-spacing">
+            <div class="seperator-header mx-3">
+                <h4 class="">Bridge Course Mark List Publish</h4>
+            </div>
+        </div>
+        <div>
+            <nav class="breadcrumb-one" aria-label="breadcrumb">
+                <ol class="breadcrumb bg-white mt-3">
+                    <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page"><span>Mark List
+                            Publish</span>
+                    </li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    <div class="container">
+        <div class="pl-4">
+            <div class="col-12 mb-4">
+                <div class="filterz">
+                    <div class="row form-sec">
+                        <div class="col-4 mb-4 mt-1">
+                            <div class="select">
+                                <select class="select-text" required id="prg-type">
+                                    <option value="" disabled selected></option>
+                                    <!-- <option value="1">Option 1</option>
+                                    <option value="2">Option 2</option>
+                                    <option value="3">Option 3</option> -->
+                                    {% for prg_type in data.prg_types %}
+                                    <option value="{{prg_type.id}}"> {{prg_type.title}}</option>
+                                    {% endfor %}
+                                </select>
+                                <span class="select-highlight"></span>
+                                <span class="select-bar"></span>
+                                <label class="select-label">Programme Type</label>
+                            </div>
+                        </div>
+                        <div class="col-4 mb-4 mt-1">
+                            <div class="select">
+                                <select class="select-text" required id="prg-grp">
+                                    <option value="" disabled selected></option>
+                                    <!-- <option value="1">Option 1</option>
+                                    <option value="2">Option 2</option>
+                                    <option value="3">Option 3</option> -->
+                                </select>
+                                <span class="select-highlight"></span>
+                                <span class="select-bar"></span>
+                                <label class="select-label">Programme Group</label>
+                            </div>
+                        </div>
+                        <div class="col-4 mb-4 mt-1">
+                            <div class="select">
+                                <select class="select-text" required id="prgms">
+                                    <option value="" disabled selected></option>
+                                    <!-- <option value="1">Option 1</option>
+                                    <option value="2">Option 2</option>
+                                    <option value="3">Option 3</option> -->
+                                </select>
+                                <span class="select-highlight"></span>
+                                <span class="select-bar"></span>
+                                <label class="select-label">Programme</label>
+                            </div>
+                        </div>
+                        <div class="col-4 mb-4 mt-1">
+                            <div class="select">
+                                <select class="select-text" required id="clgs">
+                                    <option value="" disabled selected></option>
+                                    <!-- <option value="1">Option 1</option>
+                                    <option value="2">Option 2</option>
+                                    <option value="3">Option 3</option> -->
+                                </select>
+                                <span class="select-highlight"></span>
+                                <span class="select-bar"></span>
+                                <label class="select-label">College</label>
+                            </div>
+                        </div>
+                        <div class="col-4 mb-4 mt-1">
+                            <div class="select">
+                                <select class="select-text" required id="schemes">
+                                    <option value="" disabled selected></option>
+                                    <!-- <option value="1">Option 1</option>
+                                    <option value="2">Option 2</option>
+                                    <option value="3">Option 3</option> -->
+                                </select>
+                                <span class="select-highlight"></span>
+                                <span class="select-bar"></span>
+                                <label class="select-label">Scheme</label>
+                            </div>
+                        </div>
+                        <div class="col-4 mb-4 mt-1">
+                            <div class="select">
+                                <select class="select-text" required id="semesters">
+                                    <option value="" disabled selected></option>
+                                    <!-- <option value="1">Option 1</option>
+                                    <option value="2">Option 2</option>
+                                    <option value="3">Option 3</option> -->
+                                </select>
+                                <span class="select-highlight"></span>
+                                <span class="select-bar"></span>
+                                <label class="select-label">Semester</label>
+                            </div>
+                        </div>
+                        <div class="col-8 mb-4 mt-1">
+                            <div class="select">
+                                <select class="select-text" required id="exams">
+                                    <option value="" disabled selected></option>
+                                    <!-- <option value="1">Option 1</option>
+                                    <option value="2">Option 2</option>
+                                    <option value="3">Option 3</option> -->
+                                </select>
+                                <span class="select-highlight"></span>
+                                <span class="select-bar"></span>
+                                <label class="select-label">Examination</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12" style="text-align: right; padding: 0px;">
+                        <button class="mt-1 btn btn-danger mb-1" type="reset" id="reset">Reset</button>
+                        <button class="mt-1 btn btn-primary mb-1" type="button" onclick="check()"
+                            id="submit">Submit</button>
+                    </div>
+                </div>
+
+                <div class="col-12 layout-top-spacing pl-0 pr-0" id="dbl">
+                    <div id="scroll" class="col-12 frame" style="overflow: scroll;">
+                        <!-- BEGIN Mark List-->
+                        <!-- <section class="main">
+                            <table>
+                                <tr>
+                                    <th style="text-align: left; width: 25% !important;"><img
+                                            src="{% static 'assets/img/qr.png' %}" width="75px;" height="75px;"></th>
+                                    <th style="text-align: center; width: 50% !important;"><img
+                                            src="{% static 'assets/img/uok_logo.png' %}" width="75px;" height="75px;">
+                                    </th>
+                                    <th style="text-align: right; width: 25% !important;"></th>
+                                </tr>
+                                <tr>
+                                    <th colspan="3" style="text-align: center; font-size: 19px; padding: 5px 0px;">
+                                        UNIVERSITY OF KERALA</th>
+                                </tr>
+                                <tr style="text-align: center; font-size: 11px;">
+                                    <td colspan="3" style="width: auto; padding: 0px 0px 5px 0px;">
+                                        Re-accredited&nbsp;by&nbsp;NAAC&nbsp;with&nbsp;A++&nbsp;GRADE
+                                    </td>
+                                </tr>
+                            </table>
+                            <table style="margin-bottom: 10px;">
+                                <tr style="text-align: left; font-size: 13px;">
+                                    <td class="space">Serial No.&nbsp;:&nbsp;023</td>
+                                    <td class="space" style="text-align: right;">Thiruvananthapuram</td>
+                                </tr>
+                                <tr style="text-align: left; font-size: 13px;">
+                                    <td class="space"></td>
+                                    <td class="space" style="text-align: right;">20-05-2022</td>
+                                </tr>
+                            </table>
+                            <table style="margin-bottom: 10px;">
+                                <tr style="text-align: left; font-size: 14px;">
+                                    <td class="space">Programme</td>
+                                    <td class="space">:</td>
+                                    <td class="space" colspan="4">Post Graduate Certificate in
+                                        Instrumental Methods of Chemical Analysis</td>
+                                </tr>
+                                <tr style="text-align: left; font-size: 14px;">
+                                    <td class="space" style="width: 20%;">Candidate Code</td>
+                                    <td class="space" style="width: 3%;">:</td>
+                                    <td class="space">960421104091</td>
+                                    <td class="space" style="text-align: right;">Semester</td>
+                                    <td class="space" style="text-align: right;">:</td>
+                                    <td class="space" style="text-align: right;">04</td>
+                                </tr>
+                                <tr style="text-align: left; font-size: 14px;">
+                                    <td class="space">Candidate</td>
+                                    <td class="space">:</td>
+                                    <th class="space">Lorem Ipsum</th>
+                                    <td class="space" style="text-align: right;">Month & Year</td>
+                                    <td class="space" style="text-align: right;">:</td>
+                                    <td class="space" style="text-align: right;">June 2022</td>
+                                </tr>
+                                <tr>
+                                    <th colspan="6"
+                                        style="text-align: center; font-size: 19px; padding: 20px 0px 10px;">
+                                        Statement of Marks</th>
+                                </tr>
+                            </table>
+                            <table class="border" style="text-align: center; font-size: 13px;">
+                                <tr>
+                                    <th class="border pth" rowspan="2">Course Code</th>
+                                    <th class="border pth" rowspan="2">Course</th>
+                                    <th class="border pth" colspan="3">CA</th>
+                                    <th class="border pth" colspan="3">ESA</th>
+                                    <th class="border pth" colspan="3">Total (CA+ESA)</th>
+                                </tr>
+                                <tr>
+                                    <th class="border pth">Awarded</th>
+                                    <th class="border pth">Max.</th>
+                                    <th class="border pth">Min.</th>
+                                    <th class="border pth">Awarded</th>
+                                    <th class="border pth">Max.</th>
+                                    <th class="border pth">Min.</th>
+                                    <th class="border pth">Awarded</th>
+                                    <th class="border pth">Max.</th>
+                                    <th class="border pth">Min.</th>
+                                </tr>
+                                <tr>
+                                    <td class="border-l">CS 0001</td>
+                                    <td class="border-l" style="text-align: left;">Spectroscopic Methods
+                                        ofAnalysis</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="border-l">CS 0002</td>
+                                    <td class="border-l" style="text-align: left;">Mass Spectroscopy
+                                    </td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="border-l">CS 0003</td>
+                                    <td class="border-l" style="text-align: left;">Electro Analytical
+                                        Techniques</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="border-l">CS 0004</td>
+                                    <td class="border-l" style="text-align: left;">Applications of
+                                        Analytical Techniques & Project</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="border-l">CS 0001</td>
+                                    <td class="border-l" style="text-align: left;">Spectroscopic Methods
+                                        ofAnalysis</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+
+                                </tr>
+                                <tr>
+                                    <td class="border-l">CS 0002</td>
+                                    <td class="border-l" style="text-align: left;">Mass Spectroscopy
+                                    </td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="border-l">CS 0003</td>
+                                    <td class="border-l" style="text-align: left;">Electro Analytical
+                                        Techniques</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="border-l">CS 0004</td>
+                                    <td class="border-l" style="text-align: left;">Applications of
+                                        Analytical Techniques & Project</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                </tr>
+                                <tr>
+                                    <th style="border: 1px solid gray; text-align:center" class="pth" colspan="2">Group
+                                        Total</th>
+                                    <th style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</th>
+                                    <th style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</th>
+                                    <th style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</th>
+                                    <th style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</th>
+                                    <th style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</th>
+                                    <th style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</th>
+                                    <th style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</th>
+                                    <th style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</th>
+                                    <th style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</th>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid gray; text-align:right" class="pth" colspan="8">
+                                        Semester 1</td>
+                                    <td style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</td>
+                                    <td style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</td>
+                                    <td style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</td>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid gray; text-align:right" class="pth" colspan="8">
+                                        Semester 2</td>
+                                    <td style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</td>
+                                    <td style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</td>
+                                    <td style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</td>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid gray; text-align:right" class="pth" colspan="8">
+                                        Semester 3</td>
+                                    <td style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</td>
+                                    <td style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</td>
+                                    <td style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</td>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid gray; text-align:right" class="pth" colspan="8">
+                                        Semester 4</td>
+                                    <td style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</td>
+                                    <td style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</td>
+                                    <td style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</td>
+                                </tr>
+                                <tr>
+                                    <th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="2">
+                                        Result : Passed</th>
+                                    <th style="border-top: 1px solid gray; text-align:right" class="pth" colspan="9">
+                                        Grand Total : 000</th>
+                                </tr>
+                            </table>
+                            <table style="page-break-after: always; margin-top: 10px;">
+                                <tr>
+                                    <td class="space" style="text-align: left; font-size: 13px;">
+                                        Prepared by : Lorem Ipsum</td>
+                                    <td style="text-align: right; font-size: 13px;" rowspan="3"><img
+                                            src="{% static 'assets/img/profile.png' %}" width="150px;" height="60px;">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="space" style="text-align: left; font-size: 13px;">Checked
+                                        by : Lorem Ipsum</td>
+                                </tr>
+                                <tr>
+                                    <td class="space" style="text-align: left; font-size: 13px;">Section
+                                        Officer : Lorem Ipsum</td>
+                                </tr>
+                                <tr>
+                                    <td class="space" style="text-align: left; font-size: 13px;"></td>
+                                    <td style="text-align: right; font-size: 15px;">Controller of
+                                        Examinations</td>
+                                </tr>
+                            </table>
+                        </section> -->
+                        <!-- END Mark List-->
+                        <hr>
+                        <!-- BEGIN Mark List-->
+                        <!-- <section class="main">
+                            <table>
+                                <tr>
+                                    <th style="text-align: left; width: 25% !important;"><img
+                                            src="{% static 'assets/img/qr.png' %}" width="75px;" height="75px;"></th>
+                                    <th style="text-align: center; width: 50% !important;"><img
+                                            src="{% static 'assets/img/uok_logo.png' %}" width="75px;" height="75px;">
+                                    </th>
+                                    <th style="text-align: right; width: 25% !important;"></th>
+                                </tr>
+                                <tr>
+                                    <th colspan="3" style="text-align: center; font-size: 19px; padding: 5px 0px;">
+                                        UNIVERSITY OF KERALA</th>
+                                </tr>
+                                <tr style="text-align: center; font-size: 11px;">
+                                    <td colspan="3" style="width: auto; padding: 0px 0px 5px 0px;">
+                                        Re-accredited&nbsp;by&nbsp;NAAC&nbsp;with&nbsp;A++&nbsp;GRADE
+                                    </td>
+                                </tr>
+                            </table>
+                            <table style="margin-bottom: 10px;">
+                                <tr style="text-align: left; font-size: 13px;">
+                                    <td class="space">Serial No.&nbsp;:&nbsp;023</td>
+                                    <td class="space" style="text-align: right;">Thiruvananthapuram</td>
+                                </tr>
+                                <tr style="text-align: left; font-size: 13px;">
+                                    <td class="space"></td>
+                                    <td class="space" style="text-align: right;">20-05-2022</td>
+                                </tr>
+                            </table>
+                            <table style="margin-bottom: 10px;">
+                                <tr style="text-align: left; font-size: 14px;">
+                                    <td class="space">Programme</td>
+                                    <td class="space">:</td>
+                                    <td class="space" colspan="4">Post Graduate Certificate in
+                                        Instrumental Methods of Chemical Analysis</td>
+                                </tr>
+                                <tr style="text-align: left; font-size: 14px;">
+                                    <td class="space" style="width: 20%;">Candidate Code</td>
+                                    <td class="space" style="width: 3%;">:</td>
+                                    <td class="space">960421104091</td>
+                                    <td class="space" style="text-align: right;">Semester</td>
+                                    <td class="space" style="text-align: right;">:</td>
+                                    <td class="space" style="text-align: right;">04</td>
+                                </tr>
+                                <tr style="text-align: left; font-size: 14px;">
+                                    <td class="space">Candidate</td>
+                                    <td class="space">:</td>
+                                    <th class="space">Lorem Ipsum</th>
+                                    <td class="space" style="text-align: right;">Month & Year</td>
+                                    <td class="space" style="text-align: right;">:</td>
+                                    <td class="space" style="text-align: right;">June 2022</td>
+                                </tr>
+                                <tr>
+                                    <th colspan="6"
+                                        style="text-align: center; font-size: 19px; padding: 20px 0px 10px;">
+                                        Statement of Marks</th>
+                                </tr>
+                            </table>
+                            <table class="border" style="text-align: center; font-size: 13px;">
+                                <tr>
+                                    <th class="border pth" rowspan="2">Course Code</th>
+                                    <th class="border pth" rowspan="2">Course</th>
+                                    <th class="border pth" colspan="3">CA</th>
+                                    <th class="border pth" colspan="3">ESA</th>
+                                    <th class="border pth" colspan="3">Total (CA+ESA)</th>
+                                </tr>
+                                <tr>
+                                    <th class="border pth">Awarded</th>
+                                    <th class="border pth">Max.</th>
+                                    <th class="border pth">Min.</th>
+                                    <th class="border pth">Awarded</th>
+                                    <th class="border pth">Max.</th>
+                                    <th class="border pth">Min.</th>
+                                    <th class="border pth">Awarded</th>
+                                    <th class="border pth">Max.</th>
+                                    <th class="border pth">Min.</th>
+                                </tr>
+                                <tr>
+                                    <td class="border-l">CS 0001</td>
+                                    <td class="border-l" style="text-align: left;">Spectroscopic Methods
+                                        ofAnalysis</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="border-l">CS 0002</td>
+                                    <td class="border-l" style="text-align: left;">Mass Spectroscopy
+                                    </td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="border-l">CS 0003</td>
+                                    <td class="border-l" style="text-align: left;">Electro Analytical
+                                        Techniques</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="border-l">CS 0004</td>
+                                    <td class="border-l" style="text-align: left;">Applications of
+                                        Analytical Techniques & Project</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="border-l">CS 0001</td>
+                                    <td class="border-l" style="text-align: left;">Spectroscopic Methods
+                                        ofAnalysis</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+
+                                </tr>
+                                <tr>
+                                    <td class="border-l">CS 0002</td>
+                                    <td class="border-l" style="text-align: left;">Mass Spectroscopy
+                                    </td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="border-l">CS 0003</td>
+                                    <td class="border-l" style="text-align: left;">Electro Analytical
+                                        Techniques</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="border-l">CS 0004</td>
+                                    <td class="border-l" style="text-align: left;">Applications of
+                                        Analytical Techniques & Project</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                    <td class="border-l">00.00</td>
+                                </tr>
+                                <tr>
+                                    <th style="border: 1px solid gray; text-align:center" class="pth" colspan="2">Group
+                                        Total</th>
+                                    <th style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</th>
+                                    <th style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</th>
+                                    <th style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</th>
+                                    <th style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</th>
+                                    <th style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</th>
+                                    <th style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</th>
+                                    <th style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</th>
+                                    <th style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</th>
+                                    <th style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</th>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid gray; text-align:right" class="pth" colspan="8">
+                                        Semester 1</td>
+                                    <td style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</td>
+                                    <td style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</td>
+                                    <td style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</td>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid gray; text-align:right" class="pth" colspan="8">
+                                        Semester 2</td>
+                                    <td style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</td>
+                                    <td style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</td>
+                                    <td style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</td>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid gray; text-align:right" class="pth" colspan="8">
+                                        Semester 3</td>
+                                    <td style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</td>
+                                    <td style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</td>
+                                    <td style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</td>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid gray; text-align:right" class="pth" colspan="8">
+                                        Semester 4</td>
+                                    <td style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</td>
+                                    <td style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</td>
+                                    <td style="border: 1px solid gray; text-align:center" class="pth">
+                                        000</td>
+                                </tr>
+                                <tr>
+                                    <th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="2">
+                                        Result : Passed</th>
+                                    <th style="border-top: 1px solid gray; text-align:right" class="pth" colspan="9">
+                                        Grand Total : 000</th>
+                                </tr>
+                            </table>
+                            <table style="page-break-after: always; margin-top: 10px;">
+                                <tr>
+                                    <td class="space" style="text-align: left; font-size: 13px;">
+                                        Prepared by : Lorem Ipsum</td>
+                                    <td style="text-align: right; font-size: 13px;" rowspan="3"><img
+                                            src="{% static 'assets/img/profile.png' %}" width="150px;" height="60px;">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="space" style="text-align: left; font-size: 13px;">Checked
+                                        by : Lorem Ipsum</td>
+                                </tr>
+                                <tr>
+                                    <td class="space" style="text-align: left; font-size: 13px;">Section
+                                        Officer : Lorem Ipsum</td>
+                                </tr>
+                                <tr>
+                                    <td class="space" style="text-align: left; font-size: 13px;"></td>
+                                    <td style="text-align: right; font-size: 15px;">Controller of
+                                        Examinations</td>
+                                </tr>
+                            </table>
+                        </section> -->
+                        <!-- END Mark List-->
+                    </div>
+                    <div class="col-12" style="text-align: center;">
+                        <button class="btn btn-primary mt-3 mb-2" type="button" id="publish">Publish</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--  END CONTENT AREA  -->
+{% endblock content %}
+
+<!-- END MAIN CONTAINER -->
+{% block head %}
+
+
+
+<!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+<!-- <script src="{% static 'assets/js/libs/jquery-3.1.1.min.js' %}"></script>
+<script src="{% static 'bootstrap/js/popper.min.js' %}"></script>
+<script src="{% static 'bootstrap/js/bootstrap.min.js' %}"></script>
+<script src="{% static 'plugins/perfect-scrollbar/perfect-scrollbar.min.js' %}"></script>
+<script src="{% static 'assets/js/app.js' %}"></script>
+
+<script>
+    $(document).ready(function () {
+        App.init();
+    });
+</script> -->
+
+<!-- <script src="{% static 'plugins/highlight/highlight.pack.js' %}"></script>
+<script src="{% static 'assets/js/custom.js' %}"></script> -->
+<!-- END GLOBAL MANDATORY SCRIPTS -->
+
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+<script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+<script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+
+<script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+<script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+
+<script>
+    function check() {
+        var x = document.getElementById("dbl");
+        x.style.display = "block";
+    }
+    function checkz() {
+        var z = document.getElementById("con_data");
+        z.style.display = "flex";
+    }
+    function check1() {
+        var x = document.getElementById("dbl1");
+        var y = document.getElementById("dbl2");
+        x.style.display = "flex";
+        y.style.display = "none";
+    }
+    function check2() {
+        var m = document.getElementById("dbl1");
+        var n = document.getElementById("dbl2");
+        m.style.display = "none";
+        n.style.display = "flex";
+    }
+    function checknext() {
+        var k = document.getElementById("dblnext");
+        k.style.display = "flex";
+    }
+</script>
+
+<script>
+    $(function () {
+        $('[data-toggle="tooltip"]').tooltip()
+    })
+</script>
+
+<!-- END PAGE LEVEL SCRIPTS -->
+<!-- BEGIN THEME GLOBAL STYLE -->
+<script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+<script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+<!-- END THEME GLOBAL STYLE -->
+<script>
+    $('.widget-content .warning.confirm').on('click', function () {
+        swal({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            type: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Delete!',
+            padding: '2em'
+        }).then(function (result) {
+            if (result.value) {
+                swal(
+                    'Deleted!',
+                    'Question Paper Deleted.',
+                    'success'
+                )
+            }
+        })
+    })
+
+    $('.widget-content .warnings.confirms').on('click', function () {
+        swal({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            type: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Approve!',
+            padding: '2em'
+        }).then(function (result) {
+            if (result.value) {
+                swal(
+                    'Approved!',
+                    'Question Paper Approved.',
+                    'success'
+                )
+            }
+        })
+    });
+
+
+    $(document).ready(function () {
+        $("#scroll").empty();
+        $("#publish").hide();
+        $("#iconsAccordion").hide();
+        // $("#style-2").dataTable().fnClearTable();
+        $("#submit").prop('disabled', true)
+        // $("#style-21").dataTable().fnClearTable();
+        // $("#style-23").dataTable().fnClearTable();
+        $("#prg-type").change(function () {
+
+            var prg_type = $(this).val()
+
+            var token = '{{csrf_token}}';
+            var url = "{% url 'consolidated-programme-group' %}?format=json";
+            var res = $.ajax
+                ({
+                    headers: { "X-CSRFToken": token },
+                    type: "post",
+                    url: url,
+                    dataType: "json",
+                    data: {
+                        'prg_type': prg_type,
+                    },
+                    success: (res) => {
+                        if (res.success == true) {
+                            var data = res.data;
+                            var prg_grps = data.programmeGroups;
+
+                            // console.log(data)
+                            $("#prg-grp").empty();
+                            $("#prg-grp").append('<option value="" disabled selected></option>');
+                            $.each(prg_grps, function (index, prg_grp) {
+
+
+                                $("#prg-grp").append(`<option value="${prg_grp.id}">${prg_grp.title}</option>`);
+
+                            })
+
+
+                        }
+
+
+
+                    }
+                });
+        });
+
+
+        $("#prg-grp").change(function () {
+
+            var prg_type = $("#prg-type").val()
+
+            var prg_grp = $(this).val()
+
+
+            var token = '{{csrf_token}}';
+            var url = "{% url 'consolidated-programmes' %}?format=json";
+            var res = $.ajax
+                ({
+                    headers: { "X-CSRFToken": token },
+                    type: "post",
+                    url: url,
+                    dataType: "json",
+                    data: {
+                        'prg_type': prg_type,
+                        'prg_grp': prg_grp
+                    },
+                    success: (res) => {
+
+                        if (res.success == true) {
+                            var data = res.data;
+                            var prgms = data.programmes;
+
+                            // console.log(data)
+                            $("#prgms").empty();
+                            $("#prgms").append('<option value="" disabled selected></option>');
+                            $.each(prgms, function (index, prgm) {
+
+
+                                $("#prgms").append(`<option value="${prgm.id}">${prgm.title}</option>`);
+
+                            })
+
+
+                        }
+                    }
+
+
+                });
+        });
+
+        $("#prgms").change(function () {
+
+            var prgm = $(this).val()
+
+
+            var token = '{{csrf_token}}';
+            var url = "{% url 'consolidated-colleges' %}?format=json";
+            var res = $.ajax
+                ({
+                    headers: { "X-CSRFToken": token },
+                    type: "post",
+                    url: url,
+                    dataType: "json",
+                    data: {
+                        'prgm': prgm
+
+                    },
+                    success: (res) => {
+
+                        if (res.success == true) {
+                            var data = res.data;
+                            var colleges = data.colleges;
+
+                            // console.log(data)
+                            $("#clgs").empty();
+                            $("#clgs").append('<option value="" disabled selected></option>');
+                            $.each(colleges, function (index, college) {
+
+
+                                $("#clgs").append(`<option value="${college.id}">${college.name}</option>`);
+
+                            })
+
+
+                        }
+                    }
+
+
+                });
+        });
+        $("#clgs").change(function () {
+
+            var prgm = $("#prgms").val()
+
+
+            var token = '{{csrf_token}}';
+            var url = "{% url 'consolidated-schemes' %}?format=json";
+            var res = $.ajax
+                ({
+                    headers: { "X-CSRFToken": token },
+                    type: "post",
+                    url: url,
+                    dataType: "json",
+                    data: {
+                        'prgm': prgm
+
+                    },
+                    success: (res) => {
+
+                        if (res.success == true) {
+                            var data = res.data;
+                            var schemes = data.schemes;
+
+                            // console.log(data)
+                            $("#schemes").empty();
+                            $("#schemes").append('<option value="" disabled selected></option>');
+
+                            $.each(schemes, function (index, scheme) {
+
+
+                                $("#schemes").append(`<option value="${scheme.id}">${scheme.name}</option>`);
+
+                            })
+
+
+                        }
+                    }
+
+
+                });
+
+        });
+
+
+        $("#schemes").change(function () {
+
+            var prgm = $("#prgms").val()
+
+
+            var token = '{{csrf_token}}';
+            var url = "{% url 'consolidated-semesters' %}?format=json";
+            var res = $.ajax
+                ({
+                    headers: { "X-CSRFToken": token },
+                    type: "post",
+                    url: url,
+                    dataType: "json",
+                    data: {
+                        'prgm': prgm
+
+                    },
+                    success: (res) => {
+
+                        if (res.success == true) {
+                            var data = res.data;
+                            var semesters = data.semesters;
+                            // console.log(semesters)
+
+                            // console.log(data)
+                            $("#semesters").empty();
+                            $("#semesters").append('<option value="" disabled selected></option>');
+
+                            $.each(semesters, function (index, semester) {
+
+
+                                $("#semesters").append(`<option value="${semester.id}">${semester.semTitle}</option>`);
+
+                            })
+
+
+                        }
+                    }
+
+
+                });
+
+        });
+
+        $("#semesters").change(function () {
+
+            var prgm_sem = $("#semesters").val()
+
+            // console.log(prgm_sem.sem_id)
+            var token = '{{csrf_token}}';
+            var url = "{% url 'consolidated-examinations' %}?format=json";
+            var res = $.ajax
+                ({
+                    headers: { "X-CSRFToken": token },
+                    type: "post",
+                    url: url,
+                    dataType: "json",
+                    data: {
+                        'prgm_sem': prgm_sem
+
+                    },
+                    success: (res) => {
+
+                        if (res.success == true) {
+                            var data = res.data;
+                            // console.log(data)
+                            var examinations = data.examinations;
+
+                            // console.log(data)
+                            $("#exams").empty();
+                            $("#exams").append('<option value="" disabled selected></option>');
+
+                            $.each(examinations, function (index, examination) {
+
+
+                                $("#exams").append(`<option value="${examination.id}">${examination.title}</option>`);
+
+                            })
+
+
+                        }
+                    }
+
+
+                });
+
+        });
+
+        $("#exams").change(function () {
+            $("#submit").prop('disabled', false)
+        })
+
+        var total_data = '';
+
+        $("#submit").click(function () {
+            // $("#style-2").dataTable().fnClearTable();
+            $("#scroll").empty();
+            $("#publish").show();
+
+            var prgm = $("#prgms").val();
+            var exam = $("#exams").val();
+            var clg = $("#clgs").val();
+
+
+            var token = '{{csrf_token}}';
+            var url = "{% url 'bridgecourse-consolidated-generate' %}?format=json";
+            var res = $.ajax
+                ({
+                    headers: { "X-CSRFToken": token },
+                    type: "post",
+                    url: url,
+                    dataType: "json",
+                    data: {
+                        "prgm": prgm,
+                        "exam": exam,
+                        "clg": clg
+
+                    },
+                    success: (res) => {
+
+                        if (res.success == true) {
+                            var data = res.data;
+                            total_data = data;
+                            var candidates = data.candidates;
+
+
+
+
+                            candidates = candidates.filter((obj) => obj.generationStatus == "GENERATED")
+
+                            if ($.isEmptyObject(candidates)) {
+                                swal(
+                                    "Warning",
+                                    "Marklist is not generated.",
+                                    "warning"
+                                )
+                                return;
+                            }
+
+                            $.each(candidates, function (index, candidate) {
+                                // console.log(candidate)
+
+                                var data = candidate;
+                                var results = data.internalData;
+                                var final_sem = data.isFinalSem;
+                                var result_status = data.resultStatus;
+
+                                // var sgpa = data.sgpaList.sgpaMark;
+                                var verify = data.verify
+                                // console.log(results)
+                                if ((results.length == 0)) {
+                                    swal("Warning!",
+                                        "Marklist is not available.",
+                                        "warning");
+
+                                    $("#reset").trigger('click')
+                                    return
+
+                                }
+                                var qr;
+                                (function () {
+                                    qr = new QRious({
+                                        // element: document.getElementById("qr-code"),
+                                        // size: 97,
+                                        value: verify
+
+                                    });
+                                })();
+
+                                qr_data = $(qr.image).attr('src');
+                                var x = document.getElementById("dbl");
+                                x.style.display = "block";
+                                // console.log(data)
+                                var candidate_code = data.candidateCode;
+                                var candidate_name = data.candidateName;
+                                var programme_name = data.programmeName;
+                                var semester = data.semester;
+                                var month_year = data.examData.examMonth + " " + data.examData.examYear
+                                var sign = data.sign;
+                                // var apprvl_date = data.apprvlDate.toString()
+                                var pass_min = (data.totalMax*50)/100
+                                var final_status = ''
+                                var candidate_cert = `
+                                <section class="main">
+                            <table>
+                                <tr>
+                                    <th style="text-align: left; width: 25% !important;"><img
+                                            src="${qr_data}" width="75px;" height="75px;" id="qr-code"></th>
+                                    <th style="text-align: center; width: 50% !important;"><img
+                                            src="{% static 'assets/img/uok_logo.png' %}" width="75px;" height="75px;">
+                                    </th>
+                                    <th style="text-align: right; width: 25% !important;"></th>
+                                </tr>
+                                <tr>
+                                    <th colspan="3" style="text-align: center; font-size: 19px; padding: 5px 0px;">
+                                        UNIVERSITY OF KERALA</th>
+                                </tr>
+                                <tr style="text-align: center; font-size: 11px;">
+                                    <td colspan="3" style="width: auto; padding: 0px 0px 5px 0px;">
+                                        Re-accredited&nbsp;by&nbsp;NAAC&nbsp;with&nbsp;A++&nbsp;GRADE
+                                    </td>
+                                </tr>
+                            </table>
+                            <table style="margin-bottom: 10px;">
+                                    <tr style="text-align: left; font-size: 13px;">
+                                    <td class="space"></td>
+                                    <td class="space" style="text-align: right;">Thiruvananthapuram
+                                    </td>
+                                </tr>
+                                <tr style="text-align: left; font-size: 13px;">
+                                    <td class="space"></td>
+                                    <td class="space" style="text-align: right;">${candidate.genDate}</td>
+                                </tr>
+                            </table>
+                            <table style="margin-bottom: 10px;">
+                                <tr style="text-align: left; font-size: 14px;">
+                                    <td class="space">Programme</td>
+                                    <td class="space">:</td>
+                                    <td class="space">${candidate.programmeName}</td>
+                                    <td class="space" style="text-align: right;">Exam Code</td>
+                                    <td class="space" style="text-align: right;">:</td>
+                                    <td class="space" style="text-align: right;">${candidate.examData.examCode}</td>
+                                </tr>
+                                <tr style="text-align: left; font-size: 14px;">
+                                    <td class="space" style="width: 20%;">Candidate Code</td>
+                                    <td class="space" style="width: 3%;">:</td>
+                                    <td class="space">${candidate.candidateCode}</td>
+                                    <td class="space" style="text-align: right;">Semester</td>
+                                    <td class="space" style="text-align: right;">:</td>
+                                    <td class="space" style="text-align: right;">${candidate.semester}</td>
+                                </tr>
+                                <tr style="text-align: left; font-size: 14px;">
+                                    <td class="space">Candidate</td>
+                                    <td class="space">:</td>
+                                    <th class="space">${candidate.candidateName}</th>
+                                    <td class="space" style="text-align: right;">Month & Year</td>
+                                    <td class="space" style="text-align: right;">:</td>
+                                    <td class="space" style="text-align: right;">${candidate.examData.examMonth} ${candidate.examData.examYear}</td>
+                                </tr>
+                                <tr>
+                                    <th colspan="6"
+                                        style="text-align: center; font-size: 19px; padding: 20px 0px 10px;">
+                                        Statement of Marks</th>
+                                </tr>
+                            </table>
+                                <table class="border" style="text-align: center; font-size: 13px;">
+                                <tr>
+                                    <th class="border pth" rowspan="2">Course Code</th>
+                                    <th class="border pth" rowspan="2">Course</th>
+                                    <th class="border pth" colspan="3">Mark Awarded</th>
+                                </tr>
+                                <tr>
+                                    <th class="border pth">CA</th>
+                                    <th class="border pth">ESA</th>
+                                    <th class="border pth">Total</th>
+                                </tr>
+                                `
+
+
+
+                                $.each(results, function (index, result) {
+
+                                    var max_intern = result.internMax
+                                    if (max_intern == "-") {
+                                        max_intern = 0.0
+                                    }
+                                    var max_extern = result.externalMax
+                                    if (max_extern == "-") {
+                                        max_extern = 0.0
+                                    }
+
+                                    var total = max_intern + max_extern
+                                    if (total == 0.0) {
+                                        total = "-"
+                                    }
+
+                                    candidate_cert +=
+                                        `
+                                    <tr>
+                                        <td class="border-l">${result.courseCode}</td>
+                                        <td class="border-l" style="text-align: left;">${result.courseName}</td>
+                                        <td class="border-l">${result.intern}</td>
+                                        <td class="border-l">${result.final}</td>
+                                        <td class="border-l">${result.total}</td>
+
+                                    </tr>
+                                     `
+                                });
+                                // if ((final_sem && (result_status == "PASSED"))) {
+                                //     $.each(sgpa, function (ind, sg) {
+
+                                //         if (sg.semester != semester) {
+
+                                //             candidate_cert +=
+
+                                //                 `<tr>
+                                //             <td style="border: 1px solid gray; text-align:right" class="pth" colspan="8">
+                                //                 Semester ${sg.semester}</td>
+                                //             <td style="border: 1px solid gray; text-align:center" class="pth">
+                                //                ${sg.total}</td>
+                                //             <td style="border: 1px solid gray; text-align:center" class="pth">
+                                //                 ${sg.maxMark}</td>
+                                //             <td style="border: 1px solid gray; text-align:center" class="pth">
+                                //                 ${sg.minMark}</td>
+                                //         </tr>`
+                                //         }
+                                //     });
+                                // }
+                                if(data.resultStatus=="PASSED")
+                                {
+                                    // console.log("passed")
+                                    if(data.grandTotal >= pass_min){
+                                        final_status = "PASSED"
+                                    }
+                                    else{
+                                        final_status = "FAILED"
+                                    }
+                                }
+                                else{
+                                    final_status = "FAILED"
+                                }
+                                candidate_cert +=
+                                    `<tr>
+                                        <th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="2">
+                                            Result : ${final_status}</th>
+                                        <th style="border-top: 1px solid gray; text-align:right" class="pth" colspan="9">
+                                            Grand Total :  ${data.grandTotal}</th>
+                                    </tr>
+                                </table>
+                                <table style="page-break-after: always; margin-top: 10px;">
+                                    <tr>
+                                        <td class="space" style="text-align: left; font-size: 13px; visibility:hidden">
+                                            Prepared by : Lorem Ipsum</td>
+                                        <td style="text-align: right; font-size: 13px;" rowspan="3"><img
+                                                src="${sign}" width="150px;" height="60px;">
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="space" style="text-align: left; font-size: 13px;visibility:hidden">Checked
+                                            by : Lorem Ipsum</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="space" style="text-align: left; font-size: 13px;visibility:hidden">Section
+                                            Officer : Lorem Ipsum</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="space" style="text-align: left; font-size: 13px;visibility:hidden"></td>
+                                        <td style="text-align: right; font-size: 15px;">Controller of
+                                            Examinations</td>
+                                    </tr>
+                                </table > </section >`
+                                $("#scroll").append(candidate_cert);
+
+
+
+
+
+
+
+
+                                // $("#style-2").DataTable().row.add([
+                                //     candidate.user,
+                                //     index + 1,
+                                //     candidate.candidateCode,
+                                //     candidate.candidateName,
+                                //     candidate.resultStatus,
+                                //     candidate.generationStatus,
+                                //     candidate.user
+
+
+
+
+
+                                // ]).draw();
+
+                            })
+
+
+                        }
+
+                        else {
+                            swal(
+                                'Warning!',
+                                res.message,
+                                'warning'
+                            )
+                        }
+                    },
+                    error: (res, t, e) => {
+
+                        var message = res.responseJSON.message
+
+                        // console.log(message)
+
+                        swal(
+                            'Error!',
+                            message,
+                            'error'
+                        )
+
+                    }
+
+
+                });
+
+
+
+
+
+
+        });
+
+        $("#modal_id4").on('show.bs.modal', function (e) {
+
+
+            //     var x = document.getElementById("dbl");
+            //     x.style.display = "block";
+            //     console.log(data)
+            //     var candidate_code = data.candidateCode;
+            //     var candidate_name = data.candidateName;
+            //     var programme_name = data.programmeName;
+            //     var semester = data.semester;
+            //     var month_year = data.examData.examMonth + " " + data.examData.examYear
+            //     var sign = data.sign;
+            //     var apprvl_date = data.apprvlDate.toString()
+            //     $("#cand-code").html(candidate_code);
+            //     $("#sem-title").html(semester);
+            //     $("#cand-name").html(candidate_name);
+            //     $("#prgm-title").html(programme_name);
+            //     $("#month-year").html(month_year);
+
+
+            //     var tbody = $("#preview-body");
+            //     tbody.empty();
+            //     $.each(results, function (index, result) {
+
+            //         tbody.append(
+            //             `<tr>
+            //                             <td class="border-l">${result.courseCode}</td>
+            //                             <td class="border-l" style="text-align: left;">${result.courseName}</td>
+            //                             <td class="border-l">${result.intern}</td>
+            //                             <td class="border-l">${result.internMax}</td>
+            //                             <td class="border-l">-</td>
+            //                             <td class="border-l">${result.final}</td>
+            //                             <td class="border-l">${result.externalMax}</td>
+            //                             <td class="border-l">${result.externalMin}</td>
+            //                             <td class="border-l">${result.total}</td>
+            //                             <td class="border-l">${result.internMax + result.externalMax}</td>
+            //                             <td class="border-l">${result.courseMin}</td>
+            //                         </tr>
+            //                            `
+            //         )
+            //     });
+
+            //     tbody.append(`
+            //                 <tr>
+            //                                 <th style="border: 1px solid gray; text-align:center" class="pth" colspan="2">
+            //                                     Group
+            //                                     Total</th>
+            //                                 <th style="border: 1px solid gray; text-align:center" class="pth">${data.caAwarded}</th>
+            //                                 <th style="border: 1px solid gray; text-align:center" class="pth">${data.caMax}</th>
+            //                                 <th style="border: 1px solid gray; text-align:center" class="pth">${data.caMin}</th>
+            //                                 <th style="border: 1px solid gray; text-align:center" class="pth">${data.esaAwarded}</th>
+            //                                 <th style="border: 1px solid gray; text-align:center" class="pth">${data.esaMax}</th>
+            //                                 <th style="border: 1px solid gray; text-align:center" class="pth">${data.esaMin}</th>
+            //                                 <th style="border: 1px solid gray; text-align:center" class="pth">${data.totalAwarded}</th>
+            //                                 <th style="border: 1px solid gray; text-align:center" class="pth">${data.totalMax}</th>
+            //                                 <th style="border: 1px solid gray; text-align:center" class="pth">${data.totalMin}</th>
+            //                             </tr>
+            //                            `);
+
+
+            //     if (final_sem && (result_status == "PASSED")) {
+            //         $.each(sgpa, function (ind, sg) {
+            //             tbody.append(`
+            //                     <tr>
+            //                     <td style="border: 1px solid gray; text-align:right" class="pth" colspan="8">
+            //                         Semester ${sg.semester}</td >
+            //                     <td style="border: 1px solid gray; text-align:center" class="pth">${sg.total}</td>
+            //                     <td style="border: 1px solid gray; text-align:center" class="pth">${sg.maxMark}</td>
+            //                     <td style="border: 1px solid gray; text-align:center" class="pth">${sg.minMark}</td>
+            //                 </tr >
+            //                     `)
+
+            //         })
+            //     }
+
+            //     tbody.append(`
+            //                 <tr>
+            //                     <th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="2">
+            //                         Result : ${data.resultStatus}</th>
+            //                     <th style="border-top: 1px solid gray; text-align:right" class="pth"
+            //                         colspan="9">
+            //                         Grand Total : ${data.grandTotal}</th>
+            //                 </tr>
+
+
+            //                 `);
+
+            //     $("#auth-sign").attr('src', sign)
+            //     $("#apprvl-date").html(apprvl_date)
+            // }
+            //         }
+
+            //     });
+
+
+
+
+
+
+        });
+        $(".bd-example-modal-lgsb").on('show.bs.modal', function (e) {
+            let relatedElement = e.relatedTarget;
+            dataset = relatedElement.dataset;
+            var user_id = dataset.user;
+            candidates = total_data.candidates;
+            // data = total_data
+            data = candidates.filter((obj) => obj.user == user_id)[0]
+            var results = data.internalData;
+            
+
+
+            var final_sem = data.isFinalSem;
+            var result_status = data.resultStatus;
+
+            // var sgpa = data.sgpaList.sgpaMark;
+
+            var candidate_code = data.candidateCode;
+            var candidate_name = data.candidateName;
+            var programme_name = data.programmeName;
+            var semester = data.semester;
+            var month_year = data.examData.examMonth + " " + data.examData.examYear
+            var sign = ''//data.sign;
+            var apprvl_date = 'tt';//data.apprvlDate.toString()
+            $("#cand-code").html(candidate_code);
+            $("#sem-title").html(semester);
+            $("#cand-name").html(candidate_name);
+            $("#prgm-title").html(programme_name);
+            $("#month-year").html(month_year);
+
+
+            var tbody = $("#preview-body");
+            tbody.empty();
+            $.each(results, function (index, result) {
+
+                var max_intern = result.internMax
+                if (max_intern == "-") {
+                    max_intern = 0.0
+                }
+                
+
+                tbody.append(
+                    `<tr>
+                                        <td class="border-l">${result.courseCode}</td>
+                                        <td class="border-l" style="text-align: left;">${result.courseName}</td>
+                                        <td class="border-l">${result.intern}</td>
+                                        <td class="border-l">${result.internMax}</td>
+                                        <td class="border-l">-</td>
+                                        <td class="border-l">${result.final}</td>
+                                        <td class="border-l">${result.externalMax}</td>
+                                        <td class="border-l">${result.externalMin}</td>
+                                        <td class="border-l">${result.total}</td>
+                                        <td class="border-l">${max_intern + result.externalMax}</td>
+                                        <td class="border-l">${result.courseMin}</td>
+                                    </tr>
+                                       `
+                )
+            });
+
+            tbody.append(`
+                            <tr>
+                                            <th style="border: 1px solid gray; text-align:center" class="pth" colspan="2">
+                                                Group
+                                                Total</th>
+                                            <th style="border: 1px solid gray; text-align:center" class="pth">${data.caAwarded}</th>
+                                            <th style="border: 1px solid gray; text-align:center" class="pth">${data.caMax}</th>
+                                            <th style="border: 1px solid gray; text-align:center" class="pth">${data.caMin}</th>
+                                            <th style="border: 1px solid gray; text-align:center" class="pth">${data.esaAwarded}</th>
+                                            <th style="border: 1px solid gray; text-align:center" class="pth">${data.esaMax}</th>
+                                            <th style="border: 1px solid gray; text-align:center" class="pth">${data.esaMin}</th>
+                                            <th style="border: 1px solid gray; text-align:center" class="pth">${data.totalAwarded}</th>
+                                            <th style="border: 1px solid gray; text-align:center" class="pth">${data.totalMax}</th>
+                                            <th style="border: 1px solid gray; text-align:center" class="pth">${data.totalMin}</th>
+                                        </tr>
+                                       `);
+
+
+            // if (final_sem && (result_status == "PASSED")) {
+            //     // $.each(sgpa, function (ind, sg) {
+            //     //     tbody.append(`
+            //     //                 <tr>
+            //     //                 <td style="border: 1px solid gray; text-align:right" class="pth" colspan="8">
+            //     //                     Semester ${sg.semester}</td >
+            //     //                 <td style="border: 1px solid gray; text-align:center" class="pth">${sg.total}</td>
+            //     //                 <td style="border: 1px solid gray; text-align:center" class="pth">${sg.maxMark}</td>
+            //     //                 <td style="border: 1px solid gray; text-align:center" class="pth">${sg.minMark}</td>
+            //     //             </tr >
+            //     //                 `)
+
+            //     })
+            // }
+
+            tbody.append(`
+                            <tr>
+                                <th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="2">
+                                    Result : ${data.resultStatus}</th>
+                                <th style="border-top: 1px solid gray; text-align:right" class="pth"
+                                    colspan="9">
+                                    Grand Total : ${data.grandTotal}</th>
+                            </tr>
+
+
+                            `);
+
+        });
+
+
+        $("#publish").click(function () {
+            // $("#style-2").dataTable().fnClearTable();
+
+
+            var prgm = $("#prgms").val();
+            var exam = $("#exams").val();
+            var clg = $("#clgs").val();
+
+
+            var token = '{{csrf_token}}';
+            var url = "{% url 'bridgecourse-consolidated-publish' %}?format=json";
+            var res = $.ajax
+                ({
+                    headers: { "X-CSRFToken": token },
+                    type: "post",
+                    url: url,
+                    dataType: "json",
+                    data: {
+                        "prgm": prgm,
+                        "exam": exam,
+                        "clg": clg
+
+                    },
+                    success: (res) => {
+
+                        if (res.success == true) {
+                            swal(
+                                'Success!',
+                                'Successfully published.',
+                                'success'
+                            )
+                        }
+                    }
+                });
+        });
+        $("#reset").click(function () {
+            $("#prg-type").val('')
+            $("#prg-grp").empty();
+            $("#prgms").empty()
+            $("#schemes").empty()
+            $("#semesters").empty()
+            $("#exams").empty()
+            $("#clgs").empty()
+            $("#scroll").empty();
+        })
+
+    });
+
+
+
+
+
+</script>
+
+
+
+{% endblock head %}

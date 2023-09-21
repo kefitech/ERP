@@ -1,0 +1,260 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}     
+
+            <!--  BEGIN CONTENT AREA  -->
+            
+                        <div class="row layout-top-spacing" id="cancel-row">
+                            <div class="d-flex justify-content-between w-100">
+                                <div id="date_time_picker" class=" layout-top-spacing">
+                                    <div class="seperator-header mx-3">
+                                        <h4 class="">Question Contributor Invite</h4>
+                                    </div>
+                                </div>
+                                <div>
+                                    <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                        <ol class="breadcrumb bg-white mt-3">
+                                            <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                                            <li class="breadcrumb-item active" aria-current="page"><span>Question Contributor Invite</span>
+                                            </li>
+                                        </ol>
+                                    </nav>
+    							</div>
+                            </div>
+
+    						
+    						<div class="container">
+    							<div class="pl-5">
+
+                                    <form name = "form" action = "{% url 'qus-bank-contribute-invite' %}"   method = "POST" onsubmit="return invite_validation()">
+                                        
+                                        {% csrf_token %}    						
+                                        <div class="col- mb-4" style="margin: auto;">
+                                          <div class="row">
+                                            <div class="col">
+                                              <b>Register here...</b>
+                                              <hr>
+                                            </div>
+                                          </div>
+                                          <br>
+                                        <div class="row form-sec">
+                                        <div class="col-6 mb-4 mt-1" style="min-width: 280px; margin: auto;">
+                                        <div class="select">
+                                                 	<select class="select-text" id="programme_select_grp" required>
+                                                     	<option value="" disabled selected></option>
+                                                      	{% for i in  data.pg_gp_list %}
+                                                    <option value="{{i.id}}">{{i.title}}</option>
+                                                        {% endfor %}
+                                                  		
+                                                  	</select>
+                                                   	<span class="select-highlight"></span>
+                                             		<span class="select-bar"></span>
+                                           			<label class="select-label">Programme Group</label>
+                                              	</div>
+                                  </div>
+                                  <div class="col-6 mb-4 mt-1" style="min-width: 280px; margin: auto;">
+                                    <div class="select">
+                                                 	<select class="select-text" id="programme_select" required>
+                                                     	<option value="" disabled selected></option>
+                                                      	{% for i in  data.pg_ty_list %}
+                                                    <option value="{{i.id}}">{{i.title}}</option>
+                                                        {% endfor %}
+                                                  		
+                                                  	</select>
+                                                   	<span class="select-highlight"></span>
+                                             		<span class="select-bar"></span>
+                                           			<label class="select-label">Programme Type</label>
+                                              	</div>
+                                    </div>
+                                  </div>
+                                  <div class="row">
+                                  <div class="col-sm-12 mb-2 mt-2">
+                                                <span class="n-chk">
+                                                    <label>Programme</label>
+                                                </span>
+                                                <select class="form-control tagging" name="program_id" id="programme_list" required multiple>
+
+                                                </select>
+                                            </div>
+                                        </div>
+    									
+    									            <div class="col mb-4 mt-4" style="margin: auto;" id="dbl1">
+                                            <div class="row">
+                                                <div class="col">
+                                                    <b>Compose..</b>
+                                                    <hr>
+                                                </div>
+                                            </div>
+                                            <div class="form-group mb-5">
+                                                <label>Email</label>
+                                                <input multiple type="email" minlength ="5" name = "email" placeholder="invite user emails..." class="form-control" required="">
+                                            </div>
+                                            <div class="form-group mb-4">
+                                                <label>Subject</label>
+                                                <input id="t-text" type="text" name="subject" placeholder="Subject.." class="form-control" required="">
+                                            </div> 
+                                            
+                                            <div class="form-group mb-4">
+                                                <label>Content</label>
+                                            
+       <textarea  name="editor" placeholder="content..."></textarea> 
+      
+    <script>
+      CKEDITOR.replace('editor' , {
+        fullPage: false,
+        allowedContent: true,
+        enterMode: CKEDITOR.ENTER_BR
+    } ); 
+    </script>  
+   
+                                            <div class="col-12" style="text-align: center; margin-top: 10px">
+                                                <button class="btn mb-1 mt-4" style="background-color: #304aca; color: #FFFFFF;" type="reset">
+                                                &nbsp;Cancel</button>
+                                                <button class="btn mb-1 mt-4" style="background-color: #304aca; color: #FFFFFF;" type="submit">
+                                                &nbsp;Invite</button>
+                                            </div>
+                                        </div>							
+    								</div>							
+    							</form>
+    							</div>
+    						</div>
+                
+    					</div>
+                    
+
+    
+            <!--  BEGIN CUSTOM SCRIPTS FILE  -->
+
+
+
+{% endblock content %} 
+
+{% block additional_styles %}
+<style>
+    #formValidate .wizard>.content {
+        min-height: 25em;
+    }
+
+    #example-vertical.wizard>.content {
+        min-height: 24.5em;
+    }
+    #dbl {
+        display:non;
+    }
+</style>
+<!--  END CUSTOM STYLE FILE  -->
+<!-- BEGIN PAGE LEVEL CUSTOM STYLES -->
+
+<!--  BEGIN CUSTOM STYLE FILE  -->
+<link href="{% static 'assets/css/scrollspyNav.css' %}" rel="stylesheet" type="text/css" />
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/select2/select2.min.css' %}">
+<!--  END CUSTOM STYLE FILE  -->
+
+
+
+<script src="https://cdn.ckeditor.com/4.16.0/standard/ckeditor.js"></script>
+
+{% endblock additional_styles %} 
+
+
+{% block head %}
+
+    <script>
+        $(document).ready(function () {
+            App.init();
+        });
+    </script>
+
+    
+
+    <script>
+        function check() {
+             var x = document.getElementById("dbl");
+             x.style.display = "flex";
+        }
+    </script>
+    
+
+      <script src="{% static  'assets/js/scrollspyNav.js' %}"></script>
+      <script src="{% static  'plugins/select2/select2.min.js' %}"></script>
+      <script src="{% static  'plugins/select2/custom-select2.js' %}"></script>
+      <script>
+          $(".tagging").select2({
+                  tags: true
+          });
+      </script>
+      
+<!-- programme select on click of prgm type-->
+<script>
+
+
+$("#programme_select").change(function () {
+      var progrm_group = $("#programme_select").val()
+
+      var progrm_type =  $("#programme_select_grp").val() 
+      console.log(progrm_group)
+      console.log(progrm_type);
+
+      var res=jQuery.ajax({
+            type:"GET",
+            url :"{% url 'quscontributor-invite-programme-select' %}",
+            dataType:"json",
+            data :{
+              "prgm_type_id" : progrm_type,
+              "prgm_grp_id" :progrm_group
+            },
+            success :renderlist
+      });
+      function renderlist(res){
+        console.log(res.data);
+          $("#programme_list").empty()    
+          var progm_len = res.data.pgList.length
+          console.log(progm_len);
+          for(var i=0;i<progm_len;++i){
+            $("#programme_list").append('<option  value="'+res.data.pgList[i].id+'">'+ res.data.pgList[i].name+'</option>')
+            }
+      }
+});
+
+</script>
+
+
+
+<script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    {% if messages%}
+        {% for message in messages %}
+    
+            <script>
+                Swal.fire({
+                    "title":'Done!',
+                    "text":"{{message}}",
+                    "icon":"success"
+                });
+            </script>
+        
+
+    {% endfor %}
+    {% endif %}
+
+
+
+    
+          <!-- validation-->
+          <!--https://www.geeksforgeeks.org/form-validation-using-html-javascript/-->
+<script>
+function invite_validation(){
+  var subj = document.forms["form"]["subject"];
+  console.log(subj)
+  
+  if (subj.value == "") {
+            window.alert("Please enter characters only.");
+            subj.focus();
+            return false;
+        }
+        return true;
+}
+
+</script>
+
+{% endblock head %} 

@@ -1,0 +1,2151 @@
+
+{% extends 'base.html' %}
+{% load static %}
+{% block additional_styles %}
+
+
+    <!-- BEGIN GLOBAL MANDATORY STYLES -->
+
+
+
+    <!-- END GLOBAL MANDATORY STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{% static 'plugins/flatpickr/flatpickr.css'%}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/noUiSlider/nouislider.min.css'%}" rel="stylesheet" type="text/css">
+    <!-- END THEME GLOBAL STYLES -->
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link href="{% static 'assets/css/scrollspyNav.css'%}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css'%}">
+    <link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css'%}">
+    <link href="{% static 'plugins/flatpickr/custom-flatpickr.css'%}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css'%}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css'%}" rel="stylesheet" type="text/css">
+    <style>
+        #formValidate .wizard>.content {
+            min-height: 25em;
+        }
+
+        #example-vertical.wizard>.content {
+            min-height: 24.5em;
+        }
+        #dbl1 {
+			display:none;
+		}
+        #dbl2 {
+			display:none;
+		}
+        .clipboard {
+            background-color: #f1f2f3;
+            padding: 20px;
+            border-radius: 6px;
+        }
+        .history {
+            color: crimson;
+            font-weight: 800;
+            font-size: 14px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-align: center;
+        }
+        .select-text2
+        {
+            position: relative;
+            font-family: inherit;
+            background-color: transparent;
+            width: 100%;
+            padding: 10px 10px 10px 0;
+            font-size: 14px;
+            border-radius: 0;
+            border: none;
+            border-bottom: 2px solid red;
+        }
+                /* Remove focus */
+        .select-text2:focus {
+            outline: none;
+            border-bottom: 2px solid #445ede !important;
+        }
+
+            /* Use custom arrow */
+        .select .select-text2 {
+            appearance: none;
+            -webkit-appearance:none
+        }
+       code {
+           user-select: none;
+       }
+       /* Chrome, Safari, Edge, Opera */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+        }
+        /* Firefox */
+        input[type=number] {
+        -moz-appearance: textfield;
+        }
+        
+    </style>
+<style>
+    .input-text2{
+    background-color: #fff !important;
+    border-bottom: 2px solid rgb(241, 6, 6) !important;
+    }
+    .input-text2:focus{
+    border-bottom: 2px solid #445ede !important;
+    }
+</style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link href="{% static 'assets/css/scrollspyNav.css'%}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/select2/select2.min.css'%}">
+    <!--  END CUSTOM STYLE FILE  -->
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link href="{% static 'assets/css/scrollspyNav.css'%}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/bootstrap-select/bootstrap-select.min.css'%}">
+    <!--  END CUSTOM STYLE FILE  -->
+    <!-- BEGIN PAGE LEVEL CUSTOM STYLES -->
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css'%}">
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css'%}">
+    <!-- END PAGE LEVEL CUSTOM STYLES -->
+    <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+    </style>
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{% static 'plugins/animate/animate.css'%}" rel="stylesheet" type="text/css" />
+    <script src="{% static 'plugins/sweetalerts/promise-polyfill.js'%}"></script>
+    <link href="{% static 'plugins/sweetalerts/sweetalert2.min.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'plugins/sweetalerts/sweetalert.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/components/custom-sweetalert.css'%}" rel="stylesheet" type="text/css" />
+    {% endblock %}
+
+    {% block content %}
+
+
+
+
+            <div class="row layout-top-spacing" id="cancel-row">
+                <div class="d-flex justify-content-between w-100">
+                    <div id="date_time_picker" class=" layout-top-spacing">
+                        <div class="seperator-header mx-3">
+                            <h4 class="">Panel Configuration</h4>
+                        </div>
+                    </div>
+                    <div>
+                        <nav class="breadcrumb-one" aria-label="breadcrumb">
+                            <ol class="breadcrumb bg-white mt-3">
+                                <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                                <li class="breadcrumb-item active" aria-current="page"><span>Panel Configuration</span>
+                                </li>
+                            </ol>
+                        </nav>
+                    </div>
+                </div>
+
+                <div class="container" id="pgm_type_div">
+                    <div class="pl-5">
+                        <div id="fetchscheduledatas">
+
+                            
+                        </div>
+                    </div>
+                </div>
+
+                <div id ="temp" class="container">
+                    <div class="pl-4">                        
+                            <div class="col-12 mb-4 pl-1" id="dbl" style="margin: auto;">
+                                <div class="row">
+                                    <div class="col">
+                                        <div class="row form-sec" style="padding-left: 10px;">
+                                            <div class="col-6 mb-2 mt-3">
+                                                <div class="select">
+                                                    <select id="pty" class="select-text" required onchange="checkz()">
+                                                        <option value="" disabled selected></option>
+                                                        {% for pnl_type in data.paneltype %}
+                                                        <option  value="{{ pnl_type.id }}">{{ pnl_type.name }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Panel Type</label>
+                                                    </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            <form>
+                                <div style="padding: 0px 10px;" class="mt-3" id="dbl1">
+                                    <div class="row form-sec">
+                                        <div class="col-6 mb-4 mt-1">
+                                            <input class="input-text panel_name1" type="tel" id="panel_name1" required>
+                                            <label class="focus">Panel Name</label>
+                                            <div class="cover"></div>
+                                        </div>
+                                        <div class="col-6 mb-4 mt-1">
+                                            <div class="select">
+                                                <select class="select-text seasons" id="seasons" name="season_id" required>
+                                                    <option value="" disabled selected></option>
+                                                    {% for programmegroup in data.season %}
+                                                    <option  value="{{ programmegroup.id }}">{{ programmegroup.title }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                                <span class="select-highlight"></span>
+                                                <span class="select-bar"></span>
+                                                <label class="select-label">Season </label>
+                                                </div>
+                                        </div>
+                                    </div>
+                                    <div class="form-group mb-4">
+                                        <label for="exampleFormControlTextarea1">Description</label>
+                                        <code id="des_valid" style="float: right;"></code>
+                                        <textarea class="form-control"
+                                            id="exampleFormControlTextarea1" rows="3"
+                                            style="margin-top: 0px; margin-bottom: 0px; height: 99px;"></textarea>
+                                    </div>
+                                    <div class="col-12"
+                                    style="margin:auto; padding:inherit;">
+                                    <div class="container">
+                                        <div style="padding: 0px 30px;">
+                                            <div class="alert alert-primary mb-4" role="alert">
+                                                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x close" data-dismiss="alert"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                                                </button>
+                                                <strong>Note!</strong>&nbsp;Kindly add the personnel in order of hierarchy. eg: Add Chairman in the first row Add Deputy Chairman in the second row . . .
+                                            </div>
+                                            <div class="row mb-3" style="border-bottom: 1px solid #e0e6ed; border-top: 1px solid #e0e6ed; padding: 10px 50px 10px 0px; color: #1b55e2; font-weight: 700; margin: 0px;">
+                                                <div class="col-sm-6 text-center">Designation</div>
+                                                <div class="col-sm-6 text-center">No. of Persons</div>
+                                            </div>
+                                            <div id="inputFormRow" class="sample">
+                                            <div class="input-group mb-3" >
+                                                    <select class="form-control desig" id="desig" required>
+                                                        <option value="" disabled selected>Select Designation</option>
+                                                        {% for programmegroup in data.designation %}
+                                                <option  value="{{ programmegroup.name }}">{{ programmegroup.name }}</option>
+                                                {% endfor %}
+                                                    </select>
+                                                    <input type="number" class="form-control num_prm" id="num_prm" placeholder="No. of Persons">
+                                                <div class="input-group-append">
+                                                    <button disabled id="removeRow" type="button" class="btn btn-outline-danger"><b>X</b></button>
+                                                </div>
+                                            </div>
+                                            </div>
+                                            <div id="newRow"></div>
+                                            <div class="col-12 text-center"><button id="addRow" type="button"  class="btn btn-outline-success" style="width: 50px; height: 50px; border-radius: 50px; box-shadow: 0px 0px 15px 1px rgb(113 106 202 / 20%);"><b>+</b></button></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                    <div class="col-12 mt-4" style="text-align: center;">
+                                        <button class="mt-3 btn btn-outline-primary mb-3" type="reset" id="clrBtn_smp">Reset</button>
+                                        <button class="mt-3 btn btn-primary mb-3" id="preview_button" type="button" data-toggle="modal_" data-target=".bd-example-modal-lg_">Preview</button>
+                                    </div><hr>
+                                </div>
+                            </form>
+                            <form>
+                                <div style="padding: 0px 10px;" class="mt-3" id="dbl2">
+                                    <div class="row form-sec">
+                                        <div class="col-6 mb-4 mt-1">
+                                            <input class="input-text panel_names" type="tel" id="panel_names" required="required">
+                                            <label>Panel Name</label>
+                                            <div class="cover"></div>
+                                        </div>
+                                        <div class="col-3 mb-4 mt-1">
+                                            <div class="select">
+                                                <select class="select-text programmegroup" id="programmegroup"  required>
+                                                    <option value="" disabled selected></option>
+                                                    {% for programmegroup in data.groupdatas %}
+                                                    <option  value="{{ programmegroup.id }}">{{ programmegroup.title }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                                <span class="select-highlight"></span>
+                                                <span class="select-bar"></span>
+                                                <label class="select-label">Program Group</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-3 mb-4 mt-1">
+                                            <div class="select">
+                                                <select class="select-text programmetype" id="programmetype" required>
+                                                    <option value="" disabled selected></option>
+                                                    {% for programmetype in data.typedatas %}
+                                                    <option  value="{{ programmetype.id }}">{{ programmetype.title }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                                <span class="select-highlight"></span>
+                                                <span class="select-bar"></span>
+                                                <label class="select-label">Program Type</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-sm-6 mb-2 mt-2">
+                                                <span class="n-chk">
+                                                    <label>Programme class</label>
+                                                    <code id="prgclass_valid" style="float: right;"></code>
+                                                </span>
+                                                <select class="form-control tagging" id="prgclass_select" name="prg_id" required multiple>
+                                                {% for programmeclass in data.classdatas %}
+                                                    <option value="{{programmeclass.id}}">{{programmeclass.title}}</option>
+                                                        {% endfor %}
+                                                    
+                                                </select>
+                                            </div>
+                                            <div class="col-sm-6 mb-2 mt-2">
+                                            <span class="n-chk">
+                                                <label>Programme </label>
+                                                <code id="prg_valid" style="float: right;"></code>
+                                            </span>
+                                            <select class="form-control tagging" id="programme_select" name="program_id[]" required multiple>
+                                            
+                                            </select>
+                                        </div>
+                                </div>
+                                    <div class="row form-sec">
+                                        <div class="col-6 mb-4 mt-2">
+                                            <div class="select">
+                                                <select class="select-text" id="course_select"required>
+                                                    <option value="" disabled selected></option>
+                                                </select>
+                                                <span class="select-highlight"></span>
+                                                <span class="select-bar"></span>
+                                                <label class="select-label">Course</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-6 mb-4 mt-2">
+                                            <div class="select">
+                                                <select class="select-text" id="scheme_select" required>
+                                                </select>
+                                                <span class="select-highlight"></span>
+                                                <span class="select-bar"></span>
+                                                <label class="select-label">Scheme</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="form-group mb-4">
+                                        <label for="exampleFormControlTextareas">Description</label>
+                                        <code id="description_valid" style="float: right;"></code>
+                                        <textarea class="form-control"
+                                            id="exampleFormControlTextareas" rows="3"
+                                            style="margin-top: 0px; margin-bottom: 0px; height: 99px;"></textarea>
+                                    </div>
+                                    <div class="col-12"
+                                    style="margin:auto; padding:inherit;">
+                                    <hr>
+                                    <div class="container">
+                                        <div style="padding: 0px 30px;">
+                                            <div class="alert alert-primary mb-4" role="alert">
+                                                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x close" data-dismiss="alert"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                                                </button>
+                                                <strong>Note!</strong>&nbsp;Kindly add the personnel in order of hierarchy. eg: Add Chairman in the first row Add Deputy Chairman in the second row . . .
+                                            </div>
+                                            <div class="row mb-3" style="border-bottom: 1px solid #e0e6ed; border-top: 1px solid #e0e6ed; padding: 10px 50px 10px 0px; color: #1b55e2; font-weight: 700; margin: 0px;">
+                                                <div class="col-sm-6 text-center">Designation</div>
+                                                <div class="col-sm-6 text-center">No. of Persons</div>
+                                            </div>
+                                            <div id="inputFormRow" class="samples">
+                                            <div class="input-group mb-3" >
+                                                    <select class="form-control desigs" id="desigs" required>
+                                                        <option value="" disabled selected>Select Designation</option>
+                                                        {% for programmegroup in data.designation %}
+                                                <option  value="{{ programmegroup.name }}">{{ programmegroup.name }}</option>
+                                                {% endfor %}
+                                                    </select>
+                                                    <input type="number" class="form-control num_prms" id="num_prms" placeholder="No. of Persons">
+                                                <div class="input-group-append">
+                                                    <button disabled id="removeRow" type="button" class="btn btn-outline-danger"><b>X</b></button>
+                                                </div>
+                                            </div>
+                                            </div>
+                                            <div id="newRows"></div>
+                                            <div class="col-12 text-center"><button id="addRows" type="button"  class="btn btn-outline-success" style="width: 50px; height: 50px; border-radius: 50px; box-shadow: 0px 0px 15px 1px rgb(113 106 202 / 20%);"><b>+</b></button></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                    <div class="col-12 mt-4" style="text-align: center;">
+                                        <button class="mt-3 btn btn-outline-primary mb-3" type="reset" id="clrBtn_setter">Reset</button>
+                                        <button class="mt-3 btn btn-primary mb-3" type="button" data-toggle="modal" id="setter_preview" data-target=".bd-example-modal-lgm_">Preview</button>
+                                    </div><hr>
+                                </div>
+                            </form>
+                            </div>
+                            <div class="table-responsive mb-4" id ="ukn">
+                                <table id="default-ordering" class="table" style="width:100%" >
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center">Sl.No.</th>
+                                            <th>Panel Name</th>
+                                            <th>Code</th>
+                                            <th>Status</th>
+                                            <th class="text-center">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for i in data.panellist %}
+                                        <tr>
+                                            <td class="text-center">{{ forloop.counter }}</td>  
+                                            <td data-toggle="modal" data-target=".bd-example-modal-lgs">{{i.name}}</td>
+                                            <td>{{i.code}}</td>
+
+                                            {% if i.status == 'PENDING' %}
+                                            <td><div style="display: inline-flex;"><div class="t-dot bg-danger mt-1"></div>&nbsp;Pending</div></td>
+                                            {% elif i.status == 'APPROVE' %}
+                                            <td><div style="display: inline-flex;"><div class="t-dot bg-success mt-1"></div>&nbsp;Approved</div></td>
+                                            {% endif %} 
+
+                                            {% if i.status == 'PENDING' %}
+
+
+                                            <td class="text-center">                                                    
+                                                <div class="dropdown custom-dropdown">
+                                                    <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                                                    </a>
+                                                    <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">
+                                                        <a class="dropdown-item" href="javascript:void(0);" data-url="{% url 'panel-data' pk=i.id %}" data-toggle="modal" data-target=".bd-example-modal-lgs">View</a>
+                                                        <a class="dropdown-item fetchschedule" onclick="checkedit()"  data-panel-url="{% url 'panel-update' i.id %}" href="javascript:void(0);">Edit</a>
+                                                        <a class="dropdown-item " onclick="Deletecamp('{{i.id}}')" >Delete</a>
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                            {% elif i.status == 'APPROVE' %}
+
+                                            <td class="text-center">                                                    
+                                                <div class="dropdown custom-dropdown">
+                                                    <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                                                    </a>
+                                                    <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">
+                                                        <a class="dropdown-item" href="javascript:void(0);" data-url="{% url 'panel-data' pk=i.id %}" data-toggle="modal" data-target=".bd-example-modal-lgs">View</a>
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                            {% endif %} 
+
+
+                                        </tr>
+                                        
+                                        {% endfor %}
+                                        
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="modal fade bd-example-modal-lgs" tabindex="-1" role="dialog" id="modal_id" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+                                <div class="modal-dialog modal-lg" role="document">
+                                    <div class="modal-content">
+                                        <div class="modal-header bg-primary">
+                                            <div class="col row" style="text-align: center;">
+                                                <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                    <span style="margin: auto; font-size: 18px;">Panel Preview</span>
+                                                </div>
+                                             </div>  
+                                        </div>
+                                        <div class="modal-body">
+                                            <h6>Panel Details</h6>
+                                            <div class="table-responsive mb-1">
+                                                <table class="table">
+                                                    <tbody id="camp_empty">
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            <h6>Panel Designations</h6>
+                                            <div class="table-responsive mb-1">
+                                                <table class="table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th class="text-center">Si No</th> 
+                                                            <th class="text-center">Designation</th>
+                                                            <th class="text-center">No. Of Persons</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="member_data">
+                                            
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            <div id = "info" class="col-12 mt-2">
+                                            </div><br><hr>
+                                            <h6>History</h6>
+                                            <div class="table-responsive">
+                                                <table id="zero-configss_" class="table" style="padding-left: -15px !important; padding-right: -15px !important;">
+                                                    <thead>
+                                                        <tr>
+                                                            <th class="text-center">Sl.No.</th>
+                                                            <th>Updated By</th>
+                                                            <th>Updated On</th>
+                                                            <th>Comments</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id=camp_history>
+                                                    
+                                                    </tbody>
+                                                </table>
+                                            </div>
+
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>  
+                            <!-- Begin modal 2-->
+                            <div class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog" id="modal_idp" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+                                <div class="modal-dialog modal-lg" role="document">
+                                    <div class="modal-content">
+                                        <div class="modal-header bg-primary">
+                                            <div class="col row" style="text-align: center;">
+                                                <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                    <span style="margin: auto; font-size: 18px;">Panel Creation Preview</span>
+                                                </div>
+                                             </div>  
+                                        </div>
+                                        <div class="modal-body">
+                                            <h6>Panel Details</h6>
+                                            <div class="table-responsive mb-1">
+                                                <table class="table">
+                                                    <tbody id="modal_season">
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            <h6>Panel Designations</h6>
+                                            <div class="table-responsive mb-1">
+                                                <table class="table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th class="text-center">Si No</th> 
+                                                            <th class="text-center">Designation</th>
+                                                            <th class="text-center">No. Of Persons</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="modal_sample">
+                                            
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn" data-dismiss="modal">Back to Edit</button>
+                                            <button id="buttonp" type="button" class="btn btn-primary">Create</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- END modal -->
+                            <!-- Begin modal 3-->
+                            <div class="modal fade bd-example-modal-lgm" tabindex="-1" role="dialog" id="modal_ids" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+                                <div class="modal-dialog modal-lg" role="document">
+                                    <div class="modal-content">
+                                        <div class="modal-header bg-primary">
+                                            <div class="col row" style="text-align: center;">
+                                                <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                    <span style="margin: auto; font-size: 18px;">Panel Creation Preview</span>
+                                                </div>
+                                             </div>  
+                                        </div>
+                                        <div class="modal-body">
+                                            <h6>Panel Details</h6>
+                                            <div class="table-responsive mb-1">
+                                                <table class="table">
+                                                    <tbody id="course_modal">
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            <h6>Panel Designations</h6>
+                                            <div class="table-responsive mb-1">
+                                                <table class="table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th class="text-center">Si No</th> 
+                                                            <th class="text-center">Designation</th>
+                                                            <th class="text-center">No. Of Persons</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="modal_courselist">
+                                            
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn" data-dismiss="modal">Back to Edit</button>
+                                            <button id="buttons" type="button" class="btn btn-primary">Create</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        <!-- END modal -->
+                        
+                    </div>
+            </div>
+
+    {% endblock content %}
+
+
+
+
+
+
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+
+
+
+
+
+    {% block head %}
+    <script src="{% static 'plugins/highlight/highlight.pack.js'%}"></script>
+
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+    <script>
+       function checkz() {
+           var c = document.getElementById("pty")
+ 			var x = document.getElementById("dbl1");
+            var y = document.getElementById("dbl2");
+            var d = $('#pty').children(':selected').text();
+            if(d === "SMP PANEL")
+            {
+                x.style.display = "block";
+                y.style.display = "none";
+            }
+            else {
+                x.style.display = "none";
+                y.style.display = "block";
+            }
+ 			
+		}
+    </script>
+    <script>
+        function check() {
+            var x = document.getElementById("dbl");
+            var y = document.getElementById("add-btn");
+            x.style.display = "block";
+            y.style.display = "none";
+        }
+    </script>
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script type="text/javascript">
+        
+        
+            var selectedOptions = [];
+            $("#addRow").click(function () {
+  
+            
+                    var DesigVars = document.querySelectorAll(".sample");
+                    var backName = []
+                    var backId = []
+                    var sel_desigid = []
+                    {% for programmegroup in data.designation %};
+                    backName.push('{{ programmegroup.name }}');
+                    backId.push('{{ programmegroup.id }}');
+                    {% endfor %}
+                    var desig_list = []
+                    for(var i=0;i<DesigVars.length;++i){
+                        desig_input = DesigVars[i]; 
+                        var desig_data = desig_input.querySelectorAll(".desig");
+                        var num_data = desig_input.querySelectorAll(".num_prm");
+                        for (var n=0;n<desig_data.length;++n){                           
+                                var DesgVar1Value = desig_data[n]
+                                var NumVar1Value = num_data[n]        
+                        }
+
+                        var value_entered = ['+','-', '.','e','E'].some(el => NumVar1Value.value.includes(el));
+                    if (value_entered===true) { 
+
+                        const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 6000,
+                    padding: '2em'
+                });                   
+                      toast({
+                    type: 'error',
+                    title: "No. of Persons invalid",
+                    text:"Please enter a valid count ",
+                    padding: '2em',
+                })           
+                        return 
+
+                    } 
+                   if (backId[backName.indexOf(DesgVar1Value.value)]=== undefined) { 
+
+                    const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 6000,
+                    padding: '2em'
+                });                   
+                      toast({
+                    type: 'error',
+                    title: "Designation not selected",
+                    text:"Please Select Designation",
+                    padding: '2em',
+                })           
+                        return 
+
+                    }                 
+                    if (NumVar1Value.value === "") { 
+
+                        const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 6000,
+                    padding: '2em'
+                });                   
+                      toast({
+                    type: 'error',
+                    title: "No. of Persons invalid",
+                    text:"Please enter a valid count ",
+                    padding: '2em',
+                })           
+                        return 
+
+                    }                  
+                sel_desigid.push(backId[backName.indexOf(DesgVar1Value.value)])
+                let findDuplicates = arr => arr.filter((item, index) => arr.indexOf(item) != index)
+                   if (findDuplicates(sel_desigid).length !==0) { 
+
+                    const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 6000,
+                    padding: '2em'
+                });                   
+                      toast({
+                    type: 'error',
+                    title: "Designation repeatedly selected",
+                    text:"Please remove the duplicate Designation",
+                    padding: '2em',
+                })           
+                        return 
+
+                    } 
+                    function count(str, find) {
+                        return (str.split(find)).length - 1;
+                    }
+                    if (count(NumVar1Value.value, "0") === NumVar1Value.value.length) { 
+                    const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 6000,
+                    padding: '2em'
+                    });                   
+                    toast({
+                    type: 'error',
+                    title: "No. of Persons invalid",
+                    text:"Please enter a valid count ",
+                    padding: '2em',
+                    })           
+                    return 
+
+                    } 
+                            desig_list.push({"id":backId[backName.indexOf(DesgVar1Value.value)],"number":NumVar1Value.value})         
+                } 
+
+                    var elms = document.querySelectorAll("[id='desig']");
+                    for(var i = 0; i < elms.length; i++){
+                    selectedOptions.push(elms[i].value);
+                    }
+                    var html = '';
+                    html += '<div id="inputFormRow" class="sample">';
+                    html += '<div class="input-group mb-3" >';
+                    html += '<select class="form-control desig" id="desig" required>';
+                    html += '<option value="" disabled selected>Select Designation</option>';
+                        var backOption = []
+                        {% for programmegroup in data.designation %};
+                        backOption.push('{{ programmegroup.name }}');
+                        {% endfor %};
+                       var reqOptions = backOption.filter(n => !selectedOptions.includes(n));          
+                         for(i=0; i<reqOptions.length; i++) {  
+                            html += '<option value="' + reqOptions[i] +'">' + reqOptions[i] + '</option>';
+                }
+                    html += '</select>';
+                    html += '<input type="number" class="form-control num_prm" id="num_prm" placeholder="No. of Persons">';
+                    html += '<div class="input-group-append">';
+                    html += '<button id="removeRow" type="button" class="btn btn-outline-danger"><b>X</b></button>';
+                    html += '</div>';
+                    html += '</div>';
+                    html += '</div>';
+                    if (reqOptions.length == 1||reqOptions.length == undefined ) {
+                        document.getElementById("addRow").disabled = true;
+                    }
+                    $('#newRow').append(html);
+                });
+        
+                $(document).on('click', '#removeRow', function () {
+                    var print = $(this).closest('#inputFormRow').children('.input-group').children('#desig').find(":selected").text();
+                    var filtered = selectedOptions.filter(function(value, index, arr){ 
+                        return value != print;
+                    });
+                    selectedOptions = filtered;
+                    $(this).closest('#inputFormRow').remove();
+                    document.getElementById("addRow").disabled = false;
+                });
+            
+          </script>
+
+           <script>
+
+$(document).ready(function(){//season preview
+
+
+    $("#preview_button").click(function(){
+        
+        var DesigVars = document.querySelectorAll(".sample");
+                    var backName = []
+                    var backId = []
+                    var sel_desigid = []
+                    {% for programmegroup in data.designation %};
+                    backName.push('{{ programmegroup.name }}');
+                    backId.push('{{ programmegroup.id }}');
+                    {% endfor %}
+                    var desig_list = []
+                    for(var i=0;i<DesigVars.length;++i){
+                        desig_input = DesigVars[i]; 
+                        var desig_data = desig_input.querySelectorAll(".desig");
+                        var num_data = desig_input.querySelectorAll(".num_prm");
+                        for (var n=0;n<desig_data.length;++n){                           
+                                var DesgVar1Value = desig_data[n]
+                                var NumVar1Value = num_data[n]        
+                        }
+
+                        var value_entered = ['+','-', '.','e','E'].some(el => NumVar1Value.value.includes(el));
+                    if (value_entered===true) { 
+
+                        const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 6000,
+                    padding: '2em'
+                });                   
+                      toast({
+                    type: 'error',
+                    title: "No. of Persons invalid",
+                    text:"Please enter a valid count ",
+                    padding: '2em',
+                })           
+                        return 
+
+                    } 
+                   if (backId[backName.indexOf(DesgVar1Value.value)]=== undefined) { 
+
+                    const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 6000,
+                    padding: '2em'
+                });                   
+                      toast({
+                    type: 'error',
+                    title: "Designation not selected",
+                    text:"Please Select Designation",
+                    padding: '2em',
+                })           
+                        return 
+
+                    }                 
+                    if (NumVar1Value.value === "") { 
+
+                        const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 6000,
+                    padding: '2em'
+                });                   
+                      toast({
+                    type: 'error',
+                    title: "No. of Persons invalid",
+                    text:"Please enter a valid count ",
+                    padding: '2em',
+                })           
+                        return 
+
+                    }
+                    function count(str, find) {
+                        return (str.split(find)).length - 1;
+                    }
+                    if (count(NumVar1Value.value, "0") === NumVar1Value.value.length) { 
+                    const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 6000,
+                    padding: '2em'
+                    });                   
+                    toast({
+                    type: 'error',
+                    title: "No. of Persons invalid",
+                    text:"Please enter a valid count ",
+                    padding: '2em',
+                    })           
+                    return 
+
+                    }                   
+                sel_desigid.push(backId[backName.indexOf(DesgVar1Value.value)])
+                let findDuplicates = arr => arr.filter((item, index) => arr.indexOf(item) != index)
+                   if (findDuplicates(sel_desigid).length !==0) { 
+
+                    const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 6000,
+                    padding: '2em'
+                });                   
+                      toast({
+                    type: 'error',
+                    title: "Designation repeatedly selected",
+                    text:"Please remove the duplicate Designation",
+                    padding: '2em',
+                })           
+                        return 
+
+                    } 
+                            desig_list.push({"id":backId[backName.indexOf(DesgVar1Value.value)],"number":NumVar1Value.value})         
+                } 
+        
+      
+        var pgm_type = document.getElementById('panel_name1').value
+        var sel_season = document.getElementById('seasons').value
+        var description_season = document.getElementById('exampleFormControlTextarea1').value
+
+        if (pgm_type.length < 1) {                                                    
+           document.getElementById("panel_name1").className = "input-text2"
+           document.getElementById('pgm_type_div').scrollIntoView();}
+        else if (sel_season.length<1) {        
+            document.getElementById("seasons").className = "select-text2";
+            document.getElementById('pgm_type_div').scrollIntoView();               
+          }
+        else if (description_season.length<1) {         
+           document.getElementById("des_valid").innerHTML="* This field is required";
+           document.getElementById('pgm_type_div').scrollIntoView();               
+          }
+
+        else{ 
+            $("#modal_idp").modal("show");
+        }                      
+    })
+
+    $('#modal_idp').on('shown.bs.modal', function(event) 
+            {                                              
+                    var DesigVars = document.querySelectorAll(".sample");
+                    var DesigLength = DesigVars.length
+                    var backName = []
+                    var backId = []
+                    var desig_list = []
+                    for(var i=0;i<DesigLength;++i){
+                        desig_input = DesigVars[i]; 
+                        var desig_data = desig_input.querySelectorAll(".desig");
+                        var num_data = desig_input.querySelectorAll(".num_prm");
+                        a = desig_data.length
+                        for (var n=0;n<a;++n){
+                                var DesgVar1Value = desig_data[n]
+                                var NumVar1Value = num_data[n]                                             
+                        }
+                            desig_list.push({"name":DesgVar1Value.value,"number":NumVar1Value.value})          
+                }               
+                var panel_modalname = $("#panel_name1").val() 
+                var today = new Date();
+                var dd = String(today.getDate()).padStart(2, '0');
+                var mm = String(today.getMonth() + 1).padStart(2, '0');
+                var yyyy = today.getFullYear();
+                today = dd + '-' + mm + '-' + yyyy;
+                var year_month = $('#seasons').children(':selected').text();
+            $("#modal_season").empty();     
+                $("#modal_season").append('<tr><td>Panel Name</td><td>&nbsp;:&nbsp;</td><td id="panel_name">'+panel_modalname+'</td></tr>')
+                $("#modal_season").append('<tr><td>Date</td><td>&nbsp;:&nbsp;</td><td id="panel_name">'+today+'</td></tr>')   
+                $("#modal_season").append('<tr><td>Season</td><td>&nbsp;:&nbsp;</td><td id="panel_name">'+year_month+'</td></tr>')              
+                c = desig_list    
+                $("#modal_sample").empty();
+                for(var i=0;i<c.length;i++)
+                {                       
+                    $("#modal_sample").append('<tr><td class="text-center">'+(i+1)+'</td><td class="text-center">'+desig_list[i].name+'</td><td class="text-center">'+desig_list[i].number+'</td></tr>')
+                }       
+            });   
+          })
+
+          </script> 
+
+          <script>
+              $(".panel_name1").change(function(){
+
+                document.getElementById("panel_name1").className = "input-text";
+
+                    })
+          </script>
+            <script>
+            $("#seasons").change(function(){
+
+                document.getElementById("seasons").className = "select-text";
+
+            })
+            </script>
+            <script>
+                $("#exampleFormControlTextarea1").change(function(){//
+
+            document.getElementById("des_valid").innerHTML="";
+            })
+            </script> 
+
+
+
+        <script>
+            var token = '{{csrf_token}}'
+            $(document).ready(function() {
+                $("#buttonp").click(function() { 
+                    var panel_name = $("#panel_name1").val()            
+                    var season = $("#seasons").val()         
+                    var description = $("#exampleFormControlTextarea1").val()            
+                    var DesigVars = document.querySelectorAll(".sample");
+                    var section = 1
+                    var panel_type = $("#pty").val() 
+                    var DesigLength = DesigVars.length
+                    var backName = []
+                    var backId = []
+                    var sel_desigid = []
+                    {% for programmegroup in data.designation %};
+                    backName.push('{{ programmegroup.name }}');
+                    backId.push('{{ programmegroup.id }}');
+                    {% endfor %}
+                    var desig_list = []
+                    for(var i=0;i<DesigLength;++i){
+                        desig_input = DesigVars[i]; 
+                        var desig_data = desig_input.querySelectorAll(".desig");
+                        var num_data = desig_input.querySelectorAll(".num_prm");
+                        a = desig_data.length
+                        for (var n=0;n<a;++n){
+                            
+                                var DesgVar1Value = desig_data[n]
+                                var NumVar1Value = num_data[n]        
+                        }
+                        //
+                                  //
+                                  sel_desigid.push(backId[backName.indexOf(DesgVar1Value.value)])
+                        let findDuplicates = arr => arr.filter((item, index) => arr.indexOf(item) != index)
+                   if (findDuplicates(sel_desigid).length !==0) { 
+                    Swal.fire({
+                    title:"Designation repeatedly selected",
+                    text:"Please remove the duplicate Designation",
+                    type: 'error',
+                    padding: '2em'
+                }            
+                )               
+                        return 
+                    } 
+                            //
+                        //
+                       
+                        if (i===0) {
+                            var heighest_desig =  backId[backName.indexOf(DesgVar1Value.value)]
+                           
+                            }
+
+
+                            desig_list.push({"id":backId[backName.indexOf(DesgVar1Value.value)],"number":NumVar1Value.value,"order":i+1})  //,"level":level_dataValue.value})           
+                } 
+            
+                blockUI();
+                        fetch("{% url 'panel-config' %}", {
+                method: 'post',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',"X-CSRFToken":token
+                },
+                body: JSON.stringify({
+                    "name":panel_name,
+                    "season":season,
+                    "description":description,      
+                    "desig_list":desig_list,
+                    "section":section,
+                    "panel_type":panel_type,
+                    "heighest_desig_id":heighest_desig
+                                })
+                }).then(function(res){ return res.json(); })
+                .then(function(data){   
+                
+                    if(data.success==true){
+                        unblockUI();
+                        const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 1000,
+                    padding: '2em'
+                });                   
+                      toast({
+                    type: 'success',
+                    title: "Done",
+                    text:data.message,
+                    padding: '2em',
+                }).then(() => {
+                location.reload();
+                });                       
+                    }
+                    else{
+                        unblockUI();
+                        const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 1000,
+                    padding: '2em'
+                });                   
+                      toast({
+                    type: 'error',
+                    title: "Oops",
+                    text:data.message,
+                    padding: '2em',
+                }).then(() => {
+                location.reload();
+                });
+
+                   
+                    }
+                });
+                });
+                });
+        </script>
+
+<!-- course wise scripts -->
+        <script>
+
+        $("#programmegroup").change(function () {
+            $("#programmetype")[0].selectedIndex = 0;  
+            $('#prgclass_select').val(null).trigger('change');             
+            $("#programme_select")[0].selectedIndex = 0;
+            $("#course_select")[0].selectedIndex = 0;
+            $("#scheme_select")[0].selectedIndex = 0;
+               
+        });   
+
+        </script> 
+
+        <script>
+
+                $("#programmetype").change(function () {
+                $('#prgclass_select').val(null).trigger('change'); 
+                $("#course_select")[0].selectedIndex = 0;
+                $("#scheme_select")[0].selectedIndex = 0;
+
+            });   
+
+            </script> 
+
+
+        <script>
+
+            $("#prgclass_select").change(function () {
+                $("#programme_select")[0].selectedIndex = 0;
+                $("#course_select")[0].selectedIndex = 0;
+                $("#scheme_select")[0].selectedIndex = 0;
+                var prg_class = $("#prgclass_select").val();
+                var programmegroupId = $('#programmegroup').children("option:selected").val();
+                var programmetypeId = $('#programmetype').children("option:selected").val();  
+                var res=jQuery.ajax            
+                ({
+                    type:"GET",
+                    url:"{% url 'programme_select_qp' %}",
+                    dataType:"json",
+                    data:{
+                        "prgclass_id":prg_class,
+                        "programmegroup_id":programmegroupId,
+                        "programmetype_id":programmetypeId
+                    },
+                    success:renderlist       
+                });
+                function renderlist(res)
+                { 
+                    sessionStorage.clear()  ;
+                    sessionStorage.setItem("programmes",JSON.stringify(res.data.programmes))
+                    
+                
+                $("#programme_select").empty()
+                var scheme_len = res.data.programmes.length
+                for(var i=0;i<scheme_len;++i){
+                $("#programme_select").append('<option  value="'+res.data.programmes[i].id+'">'+ res.data.programmes[i].title+'</option>')
+                }
+                }
+            });   
+            
+            </script>
+
+
+        <script>  
+
+
+            $("#programme_select").change(function () {
+
+                $("#course_select")[0].selectedIndex = 0;
+                $("#scheme_select")[0].selectedIndex = 0;
+                $("#course_select").empty()
+                var course_data = $("#programme_select").val()
+                var res=jQuery.ajax            
+                ({
+                    type:"GET",
+                    url:"{% url 'course_select_qp' %}",
+                    dataType:"json",
+                    data:{
+                        "programme_ids":course_data
+                    },
+                    success:renderlist       
+                });
+                function renderlist(res)
+                
+                { 
+
+                $("#course_select").empty()
+                var scheme_len = res.data.courses.length
+                $("#course_select").append('<option value="" disabled selected></option>')
+                for(var i=0;i<scheme_len;++i){
+                $("#course_select").append('<option  value="'+res.data.courses[i].id+'">'+ res.data.courses[i].title+'</option>')
+                }
+                }
+            });   
+            
+            </script>
+
+
+        <script>  
+
+
+            $("#course_select").change(function () {
+
+                $("#scheme_select")[0].selectedIndex = 0;
+                var course_data = $("#programme_select").val()
+                var res=jQuery.ajax            
+                ({
+                    type:"GET",
+                    url:"{% url 'scheme_select_qp' %}",
+                    dataType:"json",
+                    data:{
+                        "prg_ids":course_data
+                    },
+                    success:renderlist       
+                });
+                function renderlist(res)
+                
+                { 
+
+                $("#scheme_select").empty()
+                var scheme_len = res.data.schemes.length
+                $("#scheme_select").append('<option value="" disabled selected></option>')
+                for(var i=0;i<scheme_len;++i){
+                $("#scheme_select").append('<option  value="'+res.data.schemes[i].id+'">'+ res.data.schemes[i].title+'</option>')
+                }
+                }
+            });   
+            
+            </script>  
+
+<script type="text/javascript">
+
+    var selectedOptions = [];
+    $("#addRows").click(function () {
+        //
+        var DesigVars = document.querySelectorAll(".samples");
+                    var backName = []
+                    var backId = []
+                    var sel_desigid = []
+                    {% for programmegroup in data.designation %};
+                    backName.push('{{ programmegroup.name }}');
+                    backId.push('{{ programmegroup.id }}');
+                    {% endfor %}
+                    var desig_list = []
+                    for(var i=0;i<DesigVars.length;++i){
+                        desig_input = DesigVars[i]; 
+                        var desig_data = desig_input.querySelectorAll(".desigs");
+                        var num_data = desig_input.querySelectorAll(".num_prms");
+                        for (var n=0;n<desig_data.length;++n){                           
+                                var DesgVar1Value = desig_data[n]
+                                var NumVar1Value = num_data[n]        
+                        }
+                        var value_entered = ['+','-', '.','e','E'].some(el => NumVar1Value.value.includes(el));
+                    if (value_entered===true) { 
+
+                        const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 6000,
+                    padding: '2em'
+                });                   
+                      toast({
+                    type: 'error',
+                    title: "No. of Persons invalid",
+                    text:"Please enter a valid count ",
+                    padding: '2em',
+                })           
+                        return 
+
+                    } 
+                   if (backId[backName.indexOf(DesgVar1Value.value)]=== undefined) { 
+
+                    const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 6000,
+                    padding: '2em'
+                });                   
+                      toast({
+                    type: 'error',
+                    title: "Designation not selected",
+                    text:"Please Select Designation",
+                    padding: '2em',
+                })           
+                        return 
+
+                    }                 
+                    if (NumVar1Value.value === "") { 
+
+                        const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 6000,
+                    padding: '2em'
+                });                   
+                      toast({
+                    type: 'error',
+                    title: "No. of Persons invalid",
+                    text:"Please enter a valid count ",
+                    padding: '2em',
+                })           
+                        return 
+
+                    }  
+                    function count(str, find) {
+                        return (str.split(find)).length - 1;
+                    }
+                    if (count(NumVar1Value.value, "0") === NumVar1Value.value.length) { 
+                    const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 6000,
+                    padding: '2em'
+                    });                   
+                    toast({
+                    type: 'error',
+                    title: "No. of Persons invalid",
+                    text:"Please enter a valid count ",
+                    padding: '2em',
+                    })           
+                    return 
+
+                    }                 
+                sel_desigid.push(backId[backName.indexOf(DesgVar1Value.value)])
+                let findDuplicates = arr => arr.filter((item, index) => arr.indexOf(item) != index)
+                   if (findDuplicates(sel_desigid).length !==0) { 
+
+                    const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 6000,
+                    padding: '2em'
+                });                   
+                      toast({
+                    type: 'error',
+                    title: "Designation repeatedly selected",
+                    text:"Please remove the duplicate Designation",
+                    padding: '2em',
+                })           
+                        return 
+
+                    } 
+                            desig_list.push({"id":backId[backName.indexOf(DesgVar1Value.value)],"number":NumVar1Value.value})         
+                } 
+       
+            var elms = document.querySelectorAll("[id='desigs']");
+            for(var i = 0; i < elms.length; i++){
+            selectedOptions.push(elms[i].value);
+            }
+            var html = '';
+            html += '<div id="inputFormRows" class="samples">';
+            html += '<div class="input-group mb-3" >';
+            html += '<select class="form-control desigs" id="desigs" required>';
+            html += '<option value="" disabled selected>Select Designation</option>';
+                var backOption = []
+                {% for programmegroup in data.designation %};
+                backOption.push('{{ programmegroup.name }}');
+                {% endfor %};
+               var reqOptions = backOption.filter(n => !selectedOptions.includes(n));
+                 for(i=0; i<reqOptions.length; i++) {  
+                    html += '<option value="' + reqOptions[i] +'">' + reqOptions[i] + '</option>';
+        }
+            html += '</select>';
+            html += '<input type="number" class="form-control num_prms" id="num_prms" placeholder="No. of Persons">';
+            html += '<div class="input-group-append">';
+            html += '<button id="removeRow1" type="button" class="btn btn-outline-danger"><b>X</b></button>';
+            html += '</div>';
+            html += '</div>';
+            html += '</div>';
+            if (reqOptions.length == 1||reqOptions.length == undefined ) {
+                document.getElementById("addRows").disabled = true;
+            }
+            $('#newRows').append(html);
+        });
+
+        $(document).on('click', '#removeRow1', function () {
+            var print = $(this).closest('#inputFormRows').children('.input-group').children('#desigs').find(":selected").text();
+            var filtered = selectedOptions.filter(function(value, index, arr){ 
+                return value != print;
+            });
+            selectedOptions = filtered;
+            $(this).closest('#inputFormRows').remove();
+            document.getElementById("addRows").disabled = false;
+        });
+    
+  </script>  
+
+
+
+
+            <script>
+                   
+                var token = '{{csrf_token}}'
+                $(document).ready(function() {
+                    $("#buttons").click(function() { 
+                        var panel_name = $("#panel_names").val()  
+                        var programme = $("#programme_select").val()  
+                        var scheme = $("#scheme_select").val() 
+                        var course = $("#course_select").val()             
+                        var description = $("#exampleFormControlTextareas").val()            
+                        var DesigVars = document.querySelectorAll(".samples");
+                        var section = 2
+                        var panel_type = $("#pty").val() 
+                        var DesigLength = DesigVars.length
+                        var backName = []
+                        var backId = []
+                        var sel_desigid = []
+                        {% for programmegroup in data.designation %};
+                        backName.push('{{ programmegroup.name }}');
+                        backId.push('{{ programmegroup.id }}');
+                        {% endfor %}
+                        var desig_list = []
+                        for(var i=0;i<DesigLength;++i){
+                            desig_input = DesigVars[i]; 
+                            var desig_data = desig_input.querySelectorAll(".desigs");
+                            var num_data = desig_input.querySelectorAll(".num_prms");
+                            a = desig_data.length
+                            for (var n=0;n<a;++n){
+                                    var DesgVar1Value = desig_data[n]
+                                    var NumVar1Value = num_data[n]  
+                            }
+                            //
+                            sel_desigid.push(backId[backName.indexOf(DesgVar1Value.value)])
+                        let findDuplicates = arr => arr.filter((item, index) => arr.indexOf(item) != index)
+                   if (findDuplicates(sel_desigid).length !==0) { 
+                    Swal.fire({
+                    title:"Designation repeatedly selected",
+                    text:"Please remove the duplicate Designation",
+                    type: 'error',
+                    padding: '2em'
+                }            
+                )               
+                        return 
+                    } 
+                            //
+                           if (i===0) {
+                            var heighest_desig =  backId[backName.indexOf(DesgVar1Value.value)]
+                           
+                            }                                                                                                                  
+                                desig_list.push({"id":backId[backName.indexOf(DesgVar1Value.value)],"number":NumVar1Value.value,"order":i+1}) //,"level":level_dataValue.value})           
+                    }  
+                    blockUI();
+                            fetch("{% url 'panel-config' %}", {
+                    method: 'post',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',"X-CSRFToken":token
+                    },
+                    body: JSON.stringify({
+                        "name":panel_name,
+                        "programme":programme,
+                        "course":course,
+                        "scheme":scheme,
+                        "description":description,
+                        "desig_list":desig_list,
+                        "section":section,
+                        "panel_type":panel_type,
+                        "heighest_desig_id":heighest_desig
+                                    })
+                    }).then(function(res){ return res.json(); })
+                    .then(function(data){   
+                    
+                        if(data.success==true){
+                            unblockUI();
+
+                            const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 1000,
+                    padding: '2em'
+                });                   
+                      toast({
+                    type: 'success',
+                    title: "Done",
+                    text:data.message,
+                    padding: '2em',
+                }).then(() => {
+                location.reload();
+                });  
+                            
+                        }
+                        else{
+                            unblockUI();
+                            const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 1000,
+                    padding: '2em'
+                });                   
+                      toast({
+                    type: 'error',
+                    title: "Oops",
+                    text:data.message,
+                    padding: '2em',
+                }).then(() => {
+                location.reload();
+                });
+                        }
+                    });
+                    });
+                    });
+            </script>
+
+
+
+
+
+<script>
+    $(document).ready(function(){
+        $("#clrBtn_setter").click(function(){
+            $('#prgclass_select').val(null).trigger('change');  
+            $('#prgogramme_select').val(null).trigger('change');             
+            
+
+
+        })
+    })
+        </script>
+
+
+ <script>
+        
+$(document).ready(function(){
+
+
+    $("#setter_preview").click(function(){//
+
+      
+    
+                    var DesigVars = document.querySelectorAll(".samples");
+                    var backName = []
+                    var backId = []
+                    var sel_desigid = []
+                    {% for programmegroup in data.designation %};
+                    backName.push('{{ programmegroup.name }}');
+                    backId.push('{{ programmegroup.id }}');
+                    {% endfor %}
+                    var desig_list = []
+                    for(var i=0;i<DesigVars.length;++i){
+                        desig_input = DesigVars[i]; 
+                        var desig_data = desig_input.querySelectorAll(".desigs");
+                        var num_data = desig_input.querySelectorAll(".num_prms");
+                        for (var n=0;n<desig_data.length;++n){                           
+                                var DesgVar1Value = desig_data[n]
+                                var NumVar1Value = num_data[n]        
+                        }
+                        var value_entered = ['+','-', '.','e','E'].some(el => NumVar1Value.value.includes(el));
+                    if (value_entered===true) { 
+
+                        const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 6000,
+                    padding: '2em'
+                });                   
+                      toast({
+                    type: 'error',
+                    title: "No. of Persons invalid",
+                    text:"Please enter a valid count ",
+                    padding: '2em',
+                })           
+                        return 
+
+                    } 
+                   if (backId[backName.indexOf(DesgVar1Value.value)]=== undefined) { 
+
+                    const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 6000,
+                    padding: '2em'
+                });                   
+                      toast({
+                    type: 'error',
+                    title: "Designation not selected",
+                    text:"Please Select Designation",
+                    padding: '2em',
+                })           
+                        return 
+
+                    }                 
+                    if (NumVar1Value.value === "") { 
+
+                        const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 6000,
+                    padding: '2em'
+                });                   
+                      toast({
+                    type: 'error',
+                    title: "No. of Persons invalid",
+                    text:"Please enter a valid count ",
+                    padding: '2em',
+                })           
+                        return 
+
+                    }  
+                    function count(str, find) {
+                        return (str.split(find)).length - 1;
+                    }
+                    if (count(NumVar1Value.value, "0") === NumVar1Value.value.length) { 
+                    const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 6000,
+                    padding: '2em'
+                    });                   
+                    toast({
+                    type: 'error',
+                    title: "No. of Persons invalid",
+                    text:"Please enter a valid count ",
+                    padding: '2em',
+                    })           
+                    return 
+
+                    }                 
+                sel_desigid.push(backId[backName.indexOf(DesgVar1Value.value)])
+                let findDuplicates = arr => arr.filter((item, index) => arr.indexOf(item) != index)
+                   if (findDuplicates(sel_desigid).length !==0) { 
+
+                    const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 6000,
+                    padding: '2em'
+                });                   
+                      toast({
+                    type: 'error',
+                    title: "Designation repeatedly selected",
+                    text:"Please remove the duplicate Designation",
+                    padding: '2em',
+                })           
+                        return 
+
+                    } 
+                            desig_list.push({"id":backId[backName.indexOf(DesgVar1Value.value)],"number":NumVar1Value.value})         
+                } 
+        
+      
+        var panel_nameseason = document.getElementById('panel_names').value
+        var sel_prggroup = document.getElementById('programmegroup').value
+        var sel_prgtype = document.getElementById('programmetype').value
+        var sel_prgclass = document.getElementById('prgclass_select').value
+        var sel_prg = document.getElementById('programme_select').value
+        var sel_course = document.getElementById('course_select').value
+        var sel_scheme = document.getElementById('scheme_select').value
+
+        var description_setter = document.getElementById('exampleFormControlTextareas').value
+
+        if (panel_nameseason.length < 1) {                                                    
+           document.getElementById("panel_names").className = "input-text2"
+           document.getElementById('pgm_type_div').scrollIntoView();}
+
+        else if (sel_prggroup.length<1) {        
+            document.getElementById("programmegroup").className = "select-text2";
+            document.getElementById('pgm_type_div').scrollIntoView();   
+
+          }
+        else if (sel_prgtype.length<1) {        
+            document.getElementById("programmetype").className = "select-text2";
+            document.getElementById('pgm_type_div').scrollIntoView();   
+
+          }
+
+        else if (sel_prgclass.length<1) {         
+           document.getElementById("prgclass_valid").innerHTML="* This field is required";
+           document.getElementById('pgm_type_div').scrollIntoView();               
+          }
+
+        else if (sel_prg.length<1) {         
+           document.getElementById("prg_valid").innerHTML="* This field is required";
+           document.getElementById('pgm_type_div').scrollIntoView();               
+          }
+
+          else if (sel_course.length<1) {        
+            document.getElementById("course_select").className = "select-text2";
+            document.getElementById('pgm_type_div').scrollIntoView();   
+
+          }
+          
+          else if (sel_scheme.length<1) {        
+            document.getElementById("scheme_select").className = "select-text2";
+            document.getElementById('pgm_type_div').scrollIntoView();   
+
+          }
+
+        
+
+        else if (description_setter.length<1) {         
+           document.getElementById("description_valid").innerHTML="* This field is required";
+           document.getElementById('pgm_type_div').scrollIntoView();               
+          }
+
+        else{ 
+            $("#modal_ids").modal("show");
+        }                      
+    })
+
+    $('#modal_ids').on('shown.bs.modal', function(event) 
+            {                                              
+
+                    var DesigVars = document.querySelectorAll(".samples");
+                    var DesigLength = DesigVars.length
+                    var backName = []
+                    var backId = []
+                    var desig_list = []
+                for(var i=0;i<DesigLength;++i){
+                        desig_input = DesigVars[i]; 
+                        var desig_data = desig_input.querySelectorAll(".desigs");
+                        var num_data = desig_input.querySelectorAll(".num_prms");
+                        a = desig_data.length
+                        for (var n=0;n<a;++n){
+                                var DesgVar1Value = desig_data[n]
+                                var NumVar1Value = num_data[n]  
+                                           
+                        }
+                            desig_list.push({"name":DesgVar1Value.value,"number":NumVar1Value.value}) //,"level":parseInt(LevelData.value)})            
+                }                 
+                var panel_modalname = $("#panel_names").val() 
+                var today = new Date();
+                var dd = String(today.getDate()).padStart(2, '0');
+                var mm = String(today.getMonth() + 1).padStart(2, '0');
+                var yyyy = today.getFullYear();
+                today = dd + '-' + mm + '-' + yyyy;
+                var prg_group = $('#programmegroup').children(':selected').text();
+                var prg_type = $('#programmetype').children(':selected').text();
+                var prg_class = $('#programmeclass').children(':selected').text();
+                var selected = []
+                for (var option of document.getElementById('programme_select').options)
+                {
+                    if (option.selected) {
+                        selected.push(option.text);
+                    }
+                }
+                var final_prg = []
+                for (let i = 0; i < selected.length; i++) {     
+                if (i===0) {
+                final_prg.push(selected[i])                      
+                } else {
+                final_prg.push("<br>"+selected[i])                     
+                }                                                             
+                }  
+   
+                var course = $('#course_select').children(':selected').text();
+                var scheme = $('#scheme_select').children(':selected').text();
+             $("#course_modal").empty();     
+             $("#course_modal").append('<tr><td>Panel Name</td><td>&nbsp;:&nbsp;</td><td id="panel_name">'+panel_modalname+'</td></tr>')
+                $("#course_modal").append('<tr><td>Date</td><td>&nbsp;:&nbsp;</td><td id="panel_name2">'+today+'</td></tr>')   
+                $("#course_modal").append('<tr><td>Programme Group</td><td>&nbsp;:&nbsp;</td><td id="panel_name2">'+prg_group+'</td></tr>')   
+                $("#course_modal").append('<tr><td>Programme Type</td><td>&nbsp;:&nbsp;</td><td id="panel_name2">'+prg_type+'</td></tr>')  
+                $("#course_modal").append('<tr><td>Programme</td><td>&nbsp;:&nbsp;</td><td id="panel_name2">'+final_prg+'</td></tr>')  
+                $("#course_modal").append('<tr><td>Course</td><td>&nbsp;:&nbsp;</td><td id="panel_name2">'+course+'</td></tr>')  
+                $("#course_modal").append('<tr><td>Scheme</td><td>&nbsp;:&nbsp;</td><td id="panel_name2">'+scheme+'</td></tr>') 
+                c = desig_list    
+                $("#modal_courselist").empty();
+                for(var i=0;i<c.length;i++)
+                {                       
+                    $("#modal_courselist").append('<tr><td class="text-center">'+(i+1)+'</td><td class="text-center">'+desig_list[i].name+'</td><td class="text-center">'+desig_list[i].number+'</td></tr>')
+                 } 
+                
+                
+            });   
+            
+          })
+
+          </script> 
+
+<script>
+    $(".panel_names").change(function(){
+
+      document.getElementById("panel_names").className = "input-text";
+
+          })
+</script>
+    <script>
+    $(".programmegroup").change(function(){
+        document.getElementById("programmegroup").className = "select-text";
+    })
+    </script>
+
+<script>
+    $(".programmetype").change(function(){
+        document.getElementById("programmetype").className = "select-text";
+    })
+    </script>
+    
+
+    <script>
+        $("#course_select").change(function(){
+            document.getElementById("course_select").className = "select-text";
+        })
+        </script>
+
+         <script>
+            $("#prgclass_select").change(function(){//
+
+        document.getElementById("prgclass_valid").innerHTML="";
+        })
+        </script> 
+        
+        <script>
+            $("#programme_select").change(function(){//
+
+        document.getElementById("prg_valid").innerHTML="";
+        })
+        </script> 
+
+        <script>
+            $("#scheme_select").change(function(){
+                document.getElementById("scheme_select").className = "select-text";
+            })
+            </script>
+
+                <script>
+                    $("#exampleFormControlTextareas").change(function(){//
+    
+                document.getElementById("description_valid").innerHTML="";
+                })
+                </script> 
+
+        
+        
+
+
+        <script> 
+        
+        $('#modal_id').on('shown.bs.modal', function(event) 
+        {var url = $(event.relatedTarget).data("url");
+        $("#camp_empty").empty(); 
+        $("#member_data").empty(); 
+        $("#info").empty(); 
+        $("#camp_history").empty();
+            var res=jQuery.ajax
+        ({
+            type:"GET",
+            url:url,
+            dataType:"json",
+            success:renderlist
+
+        });
+        function renderlist(res)
+        {
+            
+           
+                $("#camp_empty").empty();     
+                $("#camp_empty").append('<tr><td>Panel Name</td><td>&nbsp;:&nbsp;</td><td id="panel_name">'+res.data.primaryData.name+'</td></tr>')
+                $("#camp_empty").append('<tr><td>Panel Code</td><td>&nbsp;:&nbsp;</td><td id="panel_code">'+res.data.primaryData.code+'</td></tr>')
+                $("#camp_empty").append('<tr><td>Date</td><td>&nbsp;:&nbsp;</td><td id="panel_date">'+res.data.primaryData.createdOn+'</td></tr>')
+                if (res.data.panelSeason != null) {
+                    $("#camp_empty").append('<tr><td>Season</td><td>&nbsp;:&nbsp;</td><td id="course_id">'+res.data.panelSeason+'</td></tr>')     
+                 }
+                 if (res.data.prgType != null) {
+                    $("#camp_empty").append('<tr><td>Programme Type</td><td>&nbsp;:&nbsp;</td><td id="prgtype_id">'+res.data.prgType+'</td></tr>')   
+                 }
+             if (res.data.programmes != null) {
+                 final_data =[]
+                 for(var i=0;i<res.data.programmes.length;i++)
+                    { 
+                        if (i===0) {
+                            final_data.push(res.data.programmes[i])                     
+                    } else {
+                        final_data.push("<br>"+res.data.programmes[i])                     
+                    }                                                                                                               
+                    } 
+                    $("#camp_empty").append('<tr><td>Programme</td><td>&nbsp;:&nbsp;</td><td id="course_id">'+final_data+'</td></tr>')     
+                 }       
+                 if (res.data.course != null) {
+                    $("#camp_empty").append('<tr><td>Course</td><td>&nbsp;:&nbsp;</td><td id="course_id">'+res.data.course+'</td></tr>')     
+                 }
+                 //
+                 if (res.data.scheme != null) {
+                    $("#camp_empty").append('<tr><td>Scheme</td><td>&nbsp;:&nbsp;</td><td id="course_id">'+res.data.scheme+'</td></tr>')     
+                 }               
+                $("#member_data").empty();
+                var temp = res.data.desigData.panelDesignation
+                function compare( a, b ) {
+                if ( a.desigLvlcount < b.desigLvlcount ){
+                    return -1;
+                }
+                if ( a.desigLvlcount > b.desigLvlcount ){
+                    return 1;
+                }
+                return 0;
+                }
+                var finaldesig_list = temp.sort( compare );
+                for(var i=0;i<res.data.desigData.panelDesignation.length;i++)
+                {                       
+                    $("#member_data").append('<tr><td class="text-center">'+(i+1)+'</td><td class="text-center">'+finaldesig_list[i].group_Name+'</td><td class="text-center">'+finaldesig_list[i].noOfMembers+'</td></tr>')
+                } 
+                $("#info").empty();
+                $("#info").append('<p style="float: right; text-transform:capitalize;">Created By :'+res.data.primaryData.createdBy+'&nbsp;|&nbsp; Created On :'+res.data.primaryData.createdOn+'</p>')        
+                b=res.data.historyData        
+                $("#camp_history").empty();
+                for(var i=0;i<b.length-2;i++)
+                {                        
+                    $("#camp_history").append('<tr><td class="text-center">'+(i+1)+'</td><td>'+res.data.historyData[i].updatedBy+'</td><td>'+res.data.historyData[i].updatedOn+'</td><td class="textcenter">'+res.data.historyData[i].comments+'</td></tr>')
+                }                            
+                    
+            }  
+            });
+        
+        </script>
+
+        <script>
+            $(".fetchschedule").click(function () {
+                var a = document.getElementById("temp");
+                a.style.display = "none";
+
+
+                var url =$(this).attr("data-panel-url") ; 
+                $.ajax({                       
+                    url: url,                    
+                    success: function (data) { 
+                    $("#fetchscheduledatas").html(data); 
+                    $(".tagging2").select2({
+                        tags: true
+        });
+                    }
+                });
+            });
+           
+        </script>
+
+        <script>
+            function checkedit() {
+                var a = document.getElementById("temp");
+                var x = document.getElementById("dbl");
+                var y = document.getElementById("fetchscheduledatas");
+                var z = document.getElementById("add-btn");              
+                x.style.display = "none";
+                y.style.display = "block";
+                z.style.display = "none";
+                a.style.display = "none";
+
+                   
+            }
+        </script>
+
+
+
+
+        <!-- END PAGE LEVEL SCRIPTS -->
+    <!--  BEGIN CUSTOM SCRIPTS FILE  -->
+    <script src="{% static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{% static 'plugins/select2/select2.min.js'%}"></script>
+    <script src="{% static 'plugins/select2/custom-select2.js'%}"></script>
+    <script>
+        $(".tagging").select2({
+            tags: true
+        });
+    </script>
+    <!--  BEGIN CUSTOM SCRIPTS FILE  -->
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{% static 'plugins/bootstrap-select/bootstrap-select.min.js'%}"></script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'plugins/table/datatable/datatables.js'%}"></script>
+    <script>        
+        $('#default-ordering').DataTable( {
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            "order": [[ 0, "asc" ]],
+            "stripeClasses": [],
+            "lengthMenu": [7, 10, 20, 50],
+            "pageLength": 7,
+            drawCallback: function () { $('.dataTables_paginate > .pagination').addClass(' pagination-style-13 pagination-bordered mb-5'); }
+	    } );
+        $('#zero-configs').DataTable({
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            "stripeClasses": [],
+            "lengthMenu": [7, 10, 20, 50],
+            "pageLength": 7
+        });
+        $('#zero-configss').DataTable({
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            "stripeClasses": [],
+            "lengthMenu": [7, 10, 20, 50],
+            "pageLength": 7
+        });
+    </script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME GLOBAL STYLE -->
+    <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js'%}"></script>
+    <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js'%}"></script>
+    <!-- END THEME GLOBAL STYLE --> 
+
+
+    <script>
+        function Deletecamp(campid){
+            var token = '{{csrf_token}}'
+            var schedulepk = campid
+
+            
+        
+            const swalWithBootstrapButtons = swal.mixin({
+        confirmButtonClass: 'btn btn-success btn-rounded',
+        cancelButtonClass: 'btn btn-danger btn-rounded mr-3',
+        buttonsStyling: false,
+        })
+        
+        swalWithBootstrapButtons({
+          
+          title: 'Are you sure want to delete?',
+          type: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'Yes, delete it!',
+          cancelButtonText: 'No, cancel!',
+          reverseButtons: true,
+          padding: '2em'
+        }).then(function(result) {//flag
+                    
+                    if(result.value){ 
+                       
+                      
+                        var state = "DELETE"
+                        blockUI();
+                        
+                        fetch("{% url 'panel-update' 0 %}".replace('0', schedulepk), {
+              
+
+              method: 'delete',
+              
+              headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',"X-CSRFToken":token
+                    },
+                    body: JSON.stringify({
+                        "pnl_id":schedulepk,
+                        
+                        "next_status":state
+                                        
+                                    })
+                    }).then(function(res){ return res.json(); })
+                    .then(function(data){ 
+                        unblockUI();
+                        
+                        
+                        if(data.success==true){
+                            
+                           const toast = swal.mixin({
+                        toast: true,
+                        position: 'top',
+                        showConfirmButton: false,
+                        timer: 2000,
+                        padding: '2em'
+                    });
+                            
+                          toast({
+                        type: 'success',
+                        title: "Panel deleted successfully.",
+                        padding: '2em',
+                    }).then(() => {
+                    location.reload();
+                    });
+                    
+                }
+                else{
+                    const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 2000,
+                    padding: '2em'
+                });                   
+                      toast({
+                    type: 'error',
+                    title: "Oops",
+                    text:data.message,
+                    padding: '2em',
+                }).then(() => {
+                location.reload();
+                });
+                    
+                    }
+        
+            }); 
+          }        
+                 
+        
+                })
+      
+        
+        }
+    </script>
+
+
+
+{% endblock head %}

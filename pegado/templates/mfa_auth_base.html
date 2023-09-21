@@ -1,0 +1,125 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no">
+    <title>University of Kerala</title>
+
+    <link rel="icon" type="image/x-icon" href="{% static 'assets/img/logow.gif' %}"/>
+    <!-- BEGIN GLOBAL MANDATORY STYLES -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+        rel="stylesheet">
+    <link href="{%static 'bootstrap/css/bootstrap.min.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{%static 'assets/css/plugins.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{%static 'assets/css/authentication/form-2.css'%}" rel="stylesheet" type="text/css" />
+    <!-- END GLOBAL MANDATORY STYLES -->
+    <link rel="stylesheet" type="text/css" href="{%static 'assets/css/forms/theme-checkbox-radio.css'%}">
+    <link rel="stylesheet" type="text/css" href="{%static 'assets/css/forms/switches.css'%}">
+    <style>
+        a:hover {
+            font-weight: 500;
+        }
+
+        .form-controls {
+            -webkit-transition: none;
+            transition: none;
+            width: 96%;
+            height: 40px;
+            text-align: center;
+            border: solid;
+        }
+
+        .form-controls:focus {
+            color: #3F4254;
+            background-color: #ffffff;
+            border-color: #884377;
+            outline: 0;
+        }
+
+        .form-controls.form-controls-solid {
+            background-color: #F3F6F9;
+            border-color: #F3F6F9;
+            color: #3F4254;
+            transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .form-controls.form-controls-solid:active,
+        .form-controls.form-controls-solid.active,
+        .form-controls.form-controls-solid:focus,
+        .form-controls.form-controls-solid.focus {
+            background-color: #EBEDF3;
+            border-color: #EBEDF3;
+            color: #3F4254;
+            transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+    </style>
+</head>
+
+<body class="form no-image-content">
+
+    <div class="form-container outer">
+        <div class="form-form">
+            <div class="form-form-wrap">
+                <div class="form-container">
+                    <div class="form-content">
+                        <img src="{% static 'assets/img/uok_logo.png' %}"
+                            style="border-radius: 5px; margin: 5px 0px 10px 0px;" width="70" height="70" alt="logo">
+
+                        <h1 class="">University of Kerala</h1>
+                        <p class="signup-link recovery">Two-factor authentication!</p>
+
+                        <p>OTP has been sent to your registered email address</p>
+                        
+                        <div class="text-left">
+                            <div class="form">
+                                {% block content %}
+                                {% endblock %}
+
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- <div class="form-container outer">
+        <div class="form-form">
+            <div class="form-form-wrap">
+                <div class="form-container">
+                    <div class="form-content">
+                        <h1 class="">University of Kerala</h1>
+                        <p class="signup-link recovery">Two-factor authentication!</p>
+
+                        <div class="card-header" style="color: #445ede;" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="feather feather-refresh-ccw">
+                            <polyline points="1 4 1 10 7 10" />
+                            <polyline points="23 20 23 14 17 14" />
+                            <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"><b
+                                    style="font-size:20px;">Login </b>
+                        </div>
+
+                        
+                    </div>
+                </div>
+            </div> -->
+
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+    <script src="{%static 'assets/js/libs/jquery-3.1.1.min.js'%}"></script>
+    <script src="{%static 'bootstrap/js/popper.min.js'%}"></script>
+    <script src="{%static 'bootstrap/js/bootstrap.min.js'%}"></script>
+
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+    <script src="{%static 'assets/js/authentication/form-2.js'%}"></script>
+    {% block head %}
+    {% endblock %}
+</body>
+
+</html>

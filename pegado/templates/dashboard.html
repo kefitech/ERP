@@ -1,0 +1,927 @@
+{% extends 'base_dash_board.html' %}
+{% load static %}
+
+{% block additional_styles %}
+<!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM STYLES -->
+<link href="{%static 'plugins/apex/apexcharts.css' %}" rel="stylesheet" type="text/css">
+<link rel="stylesheet" type="text/css" href="{%static 'assets/css/widgets/modules-widgets.css' %}">
+<!-- END PAGE LEVEL PLUGINS/CUSTOM STYLES -->
+<link rel="stylesheet" href="path/to/font-awesome/css/font-awesome.min.css" type="image/x-icon">
+
+<!-- BEGIN GLOBAL MANDATORY STYLES -->
+<link
+    href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&amp;display=swap"
+    rel="stylesheet">
+<link href="{% static 'bootstrap/css/bootstrap.min.css' %}" rel="stylesheet" type="text/css" />
+<link href="{% static 'assets/css/plugins.css' %}" rel="stylesheet" type="text/css" />
+<!-- END GLOBAL MANDATORY STYLES -->
+
+<!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM STYLES -->
+<link href="{% static 'plugins/apex/apexcharts.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'assets/css/dashboard/dash_1.css' %}" rel="stylesheet" type="text/css" />
+<link href="{% static 'assets/css/users/user-profile.css' %}" rel="stylesheet" type="text/css" />
+<link href="{% static 'plugins/fullcalendar/fullcalendar.css' %}" rel="stylesheet" type="text/css" />
+<link href="{% static 'plugins/fullcalendar/custom-fullcalendar.advance.css' %}" rel="stylesheet" type="text/css" />
+<link href="{% static 'plugins/flatpickr/flatpickr.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/flatpickr/custom-flatpickr.css' %}" rel="stylesheet" type="text/css">
+<!-- END PAGE LEVEL PLUGINS/CUSTOM STYLES -->
+<style>
+    .head {
+            color: #ffff;
+            font-weight: 600;
+            /* font-family: 'Ultra', sans-serif;    */
+            font-size: 30px;
+            /* text-transform: capitalize; */
+            margin-bottom: .1rem;
+            margin-top: .1rem;
+        }
+
+        .sub {
+            color: #ffff;
+            font-size: 12px;
+            padding: 0px 0px 0px 30px;
+            margin: 0px;
+        }
+</style>
+{% endblock additional_styles %}
+
+{% block content %}
+
+
+<!--  BEGIN CONTENT AREA  -->
+<div class="layout-px-spacing">
+
+
+
+    <div class="row layout-top-spacing">
+        <div class="col-lg-12 col-md-12 ">
+            <div class="student-profile ">
+                <div class="student-card">
+                    <div class="profile-img">
+                        {% with user_data=data.user_data.student_image|first %}
+                        {% if photo_url %}
+                        <img src="data:image;base64,{{photo_url}}" alt="" class="w-100">
+                        {% else %}
+                        <img src="{% static 'assets/img/default-avatar-profile.jpg' %}" alt="" class="w-100">
+                        {% endif %}
+                        <h3 style="text-transform:uppercase">{{user_data.full_name}}</h3>
+                        {% with desig=data.user_data.designation|first %}
+                        <p>{{desig.name}}</p>
+                        {% endwith %}
+                        {% endwith %}
+                    </div>
+                    
+                    <div class="card-element">
+                        <div class="card-element-two">
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="student-info d-flex">
+                  {% if data.user_type == "section_Officer" %}
+                    <div class="stu-det ">
+                        {% with section_name=data.section_name %}
+                        <p>Section
+                        <p>
+                        <h6 class="contacts-block__item">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="feather feather-book">
+                                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                            </svg>
+                            {{section_name}}
+                        </h6>
+                        {% endwith %}
+                    </div>
+                  {% endif %}
+                   
+                </div>
+                
+                <!-- <br><br><br> -->
+                <div class="student-inf d-flex">
+                    <div class="stu-det ">
+                        {% with user_gender=data.user_data.student_image|first %}
+                        <p>Gender
+                        <p>
+                        <h6 class="contacts-block__item">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="feather feather-users">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2">
+
+                                </path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                            </svg>
+                            {% if user_gender.gender %}
+                            {{user_gender.gender}}
+                            {% else %}
+                            NA
+                            {% endif %}
+                        </h6>
+                        {% endwith %}
+                    </div>
+                    <div class="stu-det">
+                        {% with date_birth=data.user_data.student_image|first %}
+                        <p>Date of Birth
+                        <p>
+                        <h6 class="contacts-block__item">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="feather feather-users">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2">
+
+                                </path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                            </svg>
+                            {% if date_birth.date_of_birth %}
+                            {{date_birth.date_of_birth}}
+                            {% else %}
+                            NA
+                            {% endif %}
+                        </h6>
+                        {% endwith %}
+                    </div>
+                    <div class="stu-det">
+                        {% with user_phone=data.user_data.student_image|first %}
+                        <p>Phone
+                        <p>
+                        <h6 class="contacts-block__item">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="feather feather-phone">
+                                <path
+                                    d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
+                                </path>
+                            </svg>
+                            {% if user_phone.mobile_number %}
+                            +91 {{user_phone.mobile_number}}
+                            {% else %}
+                            NA
+                            {% endif %}
+                        </h6>
+                        {% endwith %}
+                    </div>
+                    <div class="stu-det">
+                        <p>Mail
+                        <p>
+                        <h6 class="contacts-block__item">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="feather feather-mail">
+                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z">
+                                </path>
+                                <polyline points="22,6 12,13 2,6"></polyline>
+                            </svg>
+
+                            {{data.user_data.email}}
+                        </h6>
+                    </div>
+                   
+
+                </div>
+
+            </div>
+        </div>
+
+
+
+    </div>
+
+
+
+</div>
+<div class="footer-wrapper col">
+    <div class="footer-section f-section-1 col">
+        <p style="text-align: center;">Copyright © 2021 <a target="_blank" href="#">University of Kerala</a>, All Rights Reserved. Powered by PegadoLive</p>
+        <p style="text-align: center;">This site is best viewed in latest versions of Google Chrome, Mozilla Firefox.</p>
+    </div>
+</div>
+
+<!--  END CONTENT AREA  -->
+
+{% endblock content %}
+
+{% block head %}
+
+
+<script src="{%static 'assets/js/custom.js'%}"></script>
+<!-- END GLOBAL MANDATORY SCRIPTS -->
+<!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
+
+<script src="{%static 'plugins/apex/apexcharts.min.js'%}"></script>
+<script src="{%static 'assets/js/widgets/modules-widgets.js'%}"></script>
+<script>
+
+    // Check browser support
+    if (typeof (Storage) !== "undefined") {
+        // Store   
+        sessionStorage.setItem("Token", "{{data.token}}");
+        document.getElementById("result").innerHTML = sessionStorage.getItem("Token");
+    } else {
+        document.getElementById("result").innerHTML = "Sorry, your browser does not support Web Storage...";
+    }
+</script>
+
+<!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
+<script src="{% static 'plugins/apex/apexcharts.min.js' %}"></script>
+<script src="{% static 'assets/js/dashboard/dash_1.js' %}"></script>
+<script src="{% static 'plugins/apex/custom-apexcharts.js' %}"></script>
+<!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+<script src="{% static 'plugins/fullcalendar/moment.min.js' %}"></script>
+<script src="{% static 'plugins/flatpickr/flatpickr.js' %}"></script>
+<script src="{% static 'plugins/fullcalendar/fullcalendar.min.js' %}"></script>
+<!-- END PAGE LEVEL SCRIPTS -->
+
+<!--  BEGIN CUSTOM SCRIPTS FILE  -->
+<!-- <script src="{% static 'plugins/fullcalendar/custom-fullcalendar.advance.js' %}"></script> -->
+<!--  END CUSTOM SCRIPTS FILE  -->
+
+<script>
+    var present_day = Number($("#present_day").val())
+    var total_day = Number($("#total_day").val())
+    var percentage = $("#percentage").val()
+
+    var options12 = {
+        chart: {
+            type: 'donut',
+            width: 380
+        },
+        colors: ['#5c1ac3', '#e2a03f', '#e7515a', '#e2a03f'],
+        dataLabels: {
+            enabled: false
+        },
+        legend: {
+            position: 'bottom',
+            horizontalAlign: 'center',
+            fontSize: '14px',
+            markers: {
+                width: 10,
+                height: 10,
+            },
+            itemMargin: {
+                horizontal: 0,
+                vertical: 8
+            }
+        },
+        plotOptions: {
+            pie: {
+                donut: {
+                    size: '65%',
+                    background: 'transparent',
+                    labels: {
+                        show: true,
+                        name: {
+                            show: true,
+                            fontSize: '14px',
+                            fontFamily: 'Nunito, sans-serif',
+                            color: undefined,
+                            offsetY: -10
+                        },
+                        value: {
+                            show: true,
+                            fontSize: '14px',
+                            fontFamily: 'Nunito, sans-serif',
+                            color: '20',
+                            offsetY: 16,
+                            formatter: function (val) {
+                                return val
+                            }
+                        },
+                        total: {
+                            show: true,
+                            showAlways: true,
+                            //   label: 'Percent',
+                            color: '#888ea8',
+                            formatter: function (w) {
+                                return w.globals.seriesTotals.reduce(function () {
+                                    return percentage
+                                })
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        stroke: {
+            show: true,
+            width: 25,
+        },
+        series: [total_day, present_day],
+        labels: ['Total working day', 'Attendance'],
+        responsive: [{
+            breakpoint: 1599,
+            options: {
+                chart: {
+                    width: '350px',
+                    height: '400px'
+                },
+                legend: {
+                    position: 'bottom'
+                }
+            },
+
+            breakpoint: 1439,
+            options: {
+                chart: {
+                    width: '250px',
+                    height: '390px'
+                },
+                legend: {
+                    position: 'bottom'
+                },
+                plotOptions: {
+                    pie: {
+                        donut: {
+                            size: '65%',
+                        }
+                    }
+                }
+            },
+        }]
+    }
+</script>
+<!--/*
+        =================================
+            Sales By Category | Render
+        =================================
+    */--->
+<script>
+    var chart = new ApexCharts(
+        document.querySelector("#attendance-chart"),
+        options12
+    );
+
+    chart.render();
+
+</script>
+
+
+<!--------------FOR CALENDAR---------->
+
+<script>
+
+    $(document).ready(function () {
+
+        // Get the modal
+        var modal = document.getElementById("addEventsModal2");
+
+        // Get the button that opens the modal
+        var btn = document.getElementById("myBtn");
+
+        // Get the Add Event button
+        var addEvent = document.getElementById("add-e");
+        // Get the Edit Event button
+        var editEvent = document.getElementById("edit-event");
+        // Get the Discard Modal button
+        var discardModal = document.querySelectorAll("[data-dismiss='modal']")[0];
+
+        // Get the Add Event button
+        var addEventTitle = document.getElementsByClassName("add-event-title")[0];
+        // Get the Edit Event button
+        var editEventTitle = document.getElementsByClassName("edit-event-title")[0];
+
+        // Get the <span> element that closes the modal
+        var span = document.getElementsByClassName("close")[0];
+
+        // Get the all <input> elements insdie the modal
+        var input = document.querySelectorAll('input[type="text"]');
+        var radioInput = document.querySelectorAll('input[type="radio"]');
+
+        // Get the all <textarea> elements insdie the modal
+        var textarea = document.getElementsByTagName('textarea');
+
+        // Create BackDrop ( Overlay ) Element
+        function createBackdropElement() {
+            var btn = document.createElement("div");
+            btn.setAttribute('class', 'modal-backdrop fade show')
+            document.body.appendChild(btn);
+        }
+
+        // Reset radio buttons
+
+        function clearRadioGroup(GroupName) {
+            var ele = document.getElementsByName(GroupName);
+            for (var i = 0; i < ele.length; i++)
+                ele[i].checked = false;
+        }
+
+        // Reset Modal Data on when modal gets closed
+        function modalResetData() {
+            modal.style.display = "none";
+            for (i = 0; i < input.length; i++) {
+                input[i].value = '';
+            }
+            for (j = 0; j < textarea.length; j++) {
+                textarea[j].value = '';
+                i
+            }
+            clearRadioGroup("marker");
+            // Get Modal Backdrop
+            var getModalBackdrop = document.getElementsByClassName('modal-backdrop')[0];
+            document.body.removeChild(getModalBackdrop)
+        }
+
+        // When the user clicks on the button, open the modal
+        btn.onclick = function () {
+            modal.style.display = "block";
+            addEvent.style.display = 'block';
+            editEvent.style.display = 'none';
+            addEventTitle.style.display = 'block';
+            editEventTitle.style.display = 'none';
+            document.getElementsByTagName('body')[0].style.overflow = 'hidden';
+            createBackdropElement();
+            enableDatePicker();
+        }
+
+        // Clear Data and close the modal when the user clicks on Discard button
+        discardModal.onclick = function () {
+            modalResetData();
+            document.getElementsByTagName('body')[0].removeAttribute('style');
+        }
+
+        // Clear Data and close the modal when the user clicks on <span> (x).
+        span.onclick = function () {
+            modalResetData();
+            document.getElementsByTagName('body')[0].removeAttribute('style');
+        }
+
+        // Clear Data and close the modal when the user clicks anywhere outside of the modal.
+        window.onclick = function (event) {
+            if (event.target == modal) {
+                modalResetData();
+                document.getElementsByTagName('body')[0].removeAttribute('style');
+            }
+        }
+
+        newDate = new Date()
+        monthArray = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12']
+
+        function getDynamicMonth(monthOrder) {
+            var getNumericMonth = parseInt(monthArray[newDate.getMonth()]);
+            var getNumericMonthInc = parseInt(monthArray[newDate.getMonth()]) + 1;
+            var getNumericMonthDec = parseInt(monthArray[newDate.getMonth()]) - 1;
+
+            if (monthOrder === 'default') {
+
+                if (getNumericMonth < 10) {
+                    return '0' + getNumericMonth;
+                } else if (getNumericMonth >= 10) {
+                    return getNumericMonth;
+                }
+
+            } else if (monthOrder === 'inc') {
+
+                if (getNumericMonthInc < 10) {
+                    return '0' + getNumericMonthInc;
+                } else if (getNumericMonthInc >= 10) {
+                    return getNumericMonthInc;
+                }
+
+            } else if (monthOrder === 'dec') {
+
+                if (getNumericMonthDec < 10) {
+                    return '0' + getNumericMonthDec;
+                } else if (getNumericMonthDec >= 10) {
+                    return getNumericMonthDec;
+                }
+            }
+        }
+
+        /* initialize the calendar
+        -----------------------------------------------------------------*/
+        //FOR APPENDING TABLE DATA FROM schedule_tr
+        var table_row_data = document.querySelectorAll(".schedule_tr");
+        var table_row_data_len = table_row_data.length
+        var newArray = []
+        var bg = ["bg-danger", "bg-success", "bg-primary", "bg-warning", "bg-primary"]
+        for (var m = 0; m < table_row_data_len; ++m) {
+            Table_input = table_row_data[m];
+
+            var course_id_list = Table_input.querySelectorAll(".course_id");
+            var course_code_list = Table_input.querySelectorAll(".course_code");
+            var course_name_list = Table_input.querySelectorAll(".course_name");
+            var start_date_list = Table_input.querySelectorAll(".start_date");
+            var end_date_list = Table_input.querySelectorAll(".end_date");
+            var start_time_list = Table_input.querySelectorAll(".start_time");
+            var end_time_list = Table_input.querySelectorAll(".end_time");
+
+            var myNewLength = course_id_list.length;//activity length
+
+            for (var n = 0; n < myNewLength; ++n) {
+                var Newcourse_id = course_id_list[n]
+                var Newcourse_code = course_code_list[n]
+                var Newcourse_name = course_name_list[n]
+                var Newstart = start_date_list[n]
+                var Newend = end_date_list[n]
+                var Newtime = start_time_list[n]
+                var Newendtime = end_time_list[n]
+                var start_time = Newtime.value
+                var end_time = Newendtime.value
+                var timeSplit1 = start_time.split(':'),
+                    hours,
+                    minutes,
+                    meridian;
+                hours = timeSplit1[0];
+                minutes = timeSplit1[1];
+                if (hours > 12) {
+                    meridian = 'PM';
+                    hours -= 12;
+                } else if (hours < 12) {
+                    meridian = 'AM';
+                    if (hours == 0) {
+                        hours = 12;
+                    }
+                } else {
+                    meridian = 'PM';
+                }
+                // alert(hours + ':' + minutes + ' ' + meridian);
+                final_start_date = hours + ':' + minutes + ' ' + meridian
+                var timeSplit2 = end_time.split(':'),
+                    hours,
+                    minutes,
+                    meridian;
+                hours = timeSplit2[0];
+                minutes = timeSplit2[1];
+                if (hours > 12) {
+                    meridian = 'PM';
+                    hours -= 12;
+                } else if (hours < 12) {
+                    meridian = 'AM';
+                    if (hours == 0) {
+                        hours = 12;
+                    }
+                } else {
+                    meridian = 'PM';
+                }
+                // alert(hours + ':' + minutes + ' ' + meridian);
+                final_end_date = hours + ':' + minutes + ' ' + meridian
+                // var start_date = '2021-07-01'
+                // var end_date = '2021-07-03'
+                var BB = Newend.value
+                var disp = "Data"
+                var exam_time = final_start_date + ' - ' + final_end_date
+                newArray.push({ "id": "event-" + Newcourse_id.value, "title": Newcourse_code.value, "start": Newstart.value, "end": Newend.value, "className": bg[m % bg.length], "description": Newcourse_name.value, "time": exam_time })
+            }
+
+        }
+
+
+        // var A = [
+        //         {
+        //             id: 'event-1',
+        //             title: 'All Date',
+        //             start: newDate.getFullYear() + '-'+ getDynamicMonth('default') +'-01T14:30:00',
+        //             end: newDate.getFullYear() + '-'+ getDynamicMonth('default') +'-02T14:30:00',
+        //             className: "bg-danger",
+        //             description: 'Aenean fermentum quam vel sapien rutrum cursus. Vestibulum imperdiet finibus odio, nec tincidunt felis facilisis eu. '
+        //         },
+        //         {
+        //             id: 'event-2',
+        //             title: 'All Date',
+        //             start: newDate.getFullYear() + '-'+ getDynamicMonth('default') +'-07T14',
+        //             end: newDate.getFullYear() + '-'+ getDynamicMonth('default') +'-09T14',
+        //             className: "bg-danger",
+        //             description: 'Aenean fermentum quam vel sapien rutrum cursus. Vestibulum imperdiet finibus odio, nec tincidunt felis facilisis eu. '
+        //         },
+
+        //     ]
+
+
+        var calendar = $('#calendar').fullCalendar({
+
+            header: {
+                left: 'prev,next today',
+                center: 'title',
+                right: ''
+            },
+            events: newArray,
+
+            editable: true,
+            eventLimit: true,
+            eventMouseover: function (event, jsEvent, view) {
+                $(this).attr('id', event.id);
+                $('#' + event.id).popover({
+
+                    template: '<div class="popover popover-primary" role="tooltip"><div class="arrow"></div><h3 class="popover-header"></h3><div class="popover-body"></div></div>',
+                    title: String(event.time),
+                    content: event.description
+                    // return '<div class="popover-message">' + event.description + '</div>';
+
+                });
+
+                $('#' + event.id).popover('show');
+            },
+            eventMouseout: function (event, jsEvent, view) {
+                $('#' + event.id).popover('hide');
+            },
+            eventClick: function (info) {
+
+                addEvent.style.display = 'none';
+                editEvent.style.display = 'block';
+
+                addEventTitle.style.display = 'none';
+                editEventTitle.style.display = 'block';
+                modal.style.display = "block";
+                document.getElementsByTagName('body')[0].style.overflow = 'hidden';
+                createBackdropElement();
+
+                // Calendar Event Featch
+                var eventTitle = info.title;
+                var eventDescription = info.description;
+
+                // Task Modal Input
+                var taskTitle = $('#write-e');
+                var taskTitleValue = taskTitle.val(eventTitle);
+
+                var taskDescription = $('#taskdescription');
+                var taskDescriptionValue = taskDescription.val(eventDescription);
+
+                var taskInputStarttDate = $("#start-date");
+                var taskInputStarttDateValue = taskInputStarttDate.val(info.start.format("YYYY-MM-DD HH:mm:ss"));
+
+                var taskInputEndDate = $("#end-date");
+                var taskInputEndtDateValue = taskInputEndDate.val(info.end.format("YYYY-MM-DD HH:mm:ss"));
+
+                var startDate = flatpickr(document.getElementById('start-date'), {
+                    enableTime: true,
+                    dateFormat: "Y-m-d H:i",
+                    defaultDate: info.start.format("YYYY-MM-DD HH:mm:ss"),
+                });
+
+                var abv = startDate.config.onChange.push(function (selectedDates, dateStr, instance) {
+                    var endtDate = flatpickr(document.getElementById('end-date'), {
+                        enableTime: true,
+                        dateFormat: "Y-m-d H:i",
+                        minDate: dateStr
+                    });
+                })
+
+                var endtDate = flatpickr(document.getElementById('end-date'), {
+                    enableTime: true,
+                    dateFormat: "Y-m-d H:i",
+                    defaultDate: info.end.format("YYYY-MM-DD HH:mm:ss"),
+                    minDate: info.start.format("YYYY-MM-DD HH:mm:ss")
+                });
+
+                $('#edit-event').off('click').on('click', function (event) {
+                    event.preventDefault();
+                    /* Act on the event */
+                    var radioValue = $("input[name='marker']:checked").val();
+
+                    var taskStartTimeValue = document.getElementById("start-date").value;
+                    var taskEndTimeValue = document.getElementById("end-date").value;
+
+                    info.title = taskTitle.val();
+                    info.description = taskDescription.val();
+                    info.start = taskStartTimeValue;
+                    info.end = taskEndTimeValue;
+                    info.className = radioValue;
+
+                    $('#calendar').fullCalendar('updateEvent', info);
+                    modal.style.display = "none";
+                    modalResetData();
+                    document.getElementsByTagName('body')[0].removeAttribute('style');
+                });
+            }
+        })
+
+
+        function enableDatePicker() {
+            var startDate = flatpickr(document.getElementById('start-date'), {
+                enableTime: true,
+                dateFormat: "Y-m-d H:i",
+                minDate: new Date()
+            });
+
+            var abv = startDate.config.onChange.push(function (selectedDates, dateStr, instance) {
+
+                var endtDate = flatpickr(document.getElementById('end-date'), {
+                    enableTime: true,
+                    dateFormat: "Y-m-d H:i",
+                    minDate: dateStr
+                });
+            })
+
+            var endtDate = flatpickr(document.getElementById('end-date'), {
+                enableTime: true,
+                dateFormat: "Y-m-d H:i",
+                minDate: new Date()
+            });
+        }
+
+
+        function randomString(length, chars) {
+            var result = '';
+            for (var i = length; i > 0; --i) result += chars[Math.round(Math.random() * (chars.length - 1))];
+            return result;
+        }
+        $("#add-e").off('click').on('click', function (event) {
+            var radioValue = $("input[name='marker']:checked").val();
+            var randomAlphaNumeric = randomString(10, '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ')
+            var inputValue = $("#write-e").val();
+            var inputStarttDate = document.getElementById("start-date").value;
+            var inputEndDate = document.getElementById("end-date").value;
+
+            var arrayStartDate = inputStarttDate.split(' ');
+
+            var arrayEndDate = inputEndDate.split(' ');
+
+            var startDate = arrayStartDate[0];
+            var startTime = arrayStartDate[1];
+
+            var endDate = arrayEndDate[0];
+            var endTime = arrayEndDate[1];
+
+            var concatenateStartDateTime = startDate + 'T' + startTime + ':00';
+            var concatenateEndDateTime = endDate + 'T' + endTime + ':00';
+
+            var inputDescription = document.getElementById("taskdescription").value;
+            var myCalendar = $('#calendar');
+            myCalendar.fullCalendar();
+            var myEvent = {
+                timeZone: 'UTC',
+                allDay: false,
+                id: randomAlphaNumeric,
+                title: inputValue,
+                start: concatenateStartDateTime,
+                end: concatenateEndDateTime,
+                className: radioValue,
+                description: inputDescription
+            };
+            myCalendar.fullCalendar('renderEvent', myEvent, true);
+            modal.style.display = "none";
+            modalResetData();
+            document.getElementsByTagName('body')[0].removeAttribute('style');
+        });
+
+
+        // Setting dynamic style ( padding ) of the highlited ( current ) date
+
+        function setCurrentDateHighlightStyle() {
+            getCurrentDate = $('.fc-content-skeleton .fc-today').attr('data-date');
+            if (getCurrentDate === undefined) {
+                return;
+            }
+            splitDate = getCurrentDate.split('-');
+            if (splitDate[2] < 10) {
+                $('.fc-content-skeleton .fc-today .fc-day-number').css('padding', '3px 8px');
+            } else if (splitDate[2] >= 10) {
+                $('.fc-content-skeleton .fc-today .fc-day-number').css('padding', '3px 4px');
+            }
+        }
+        setCurrentDateHighlightStyle();
+
+        const mailScroll = new PerfectScrollbar('.fc-scroller', {
+            suppressScrollX: true
+        });
+
+        var fcButtons = document.getElementsByClassName('fc-button');
+        for (var i = 0; i < fcButtons.length; i++) {
+            fcButtons[i].addEventListener('click', function () {
+                const mailScroll = new PerfectScrollbar('.fc-scroller', {
+                    suppressScrollX: true
+                });
+                $('.fc-scroller').animate({ scrollTop: 0 }, 100);
+                setCurrentDateHighlightStyle();
+            })
+        }
+    });
+</script>
+
+<!--FOR PAYMENT-->
+<script>
+    /*
+        ==================================
+            Sales By Category | Options
+        ==================================
+    */
+    var options13 = {
+        chart: {
+            type: 'donut',
+            width: 380
+        },
+        colors: ['#5c1ac3', '#e2a03f', '#e7515a', '#e2a03f'],
+        dataLabels: {
+            enabled: false
+        },
+        legend: {
+            position: 'bottom',
+            horizontalAlign: 'center',
+            fontSize: '14px',
+            markers: {
+                width: 10,
+                height: 10,
+            },
+            itemMargin: {
+                horizontal: 0,
+                vertical: 8
+            }
+        },
+        plotOptions: {
+            pie: {
+                donut: {
+                    size: '65%',
+                    background: 'transparent',
+                    labels: {
+                        show: true,
+                        name: {
+                            show: true,
+                            fontSize: '14px',
+                            fontFamily: 'Nunito, sans-serif',
+                            color: undefined,
+                            offsetY: -10
+                        },
+                        value: {
+                            show: true,
+                            fontSize: '14px',
+                            fontFamily: 'Nunito, sans-serif',
+                            color: '20',
+                            offsetY: 16,
+                            formatter: function (val) {
+                                return val
+                            }
+                        },
+                        total: {
+                            show: true,
+                            showAlways: true,
+                            label: 'Total',
+                            color: '#888ea8',
+                            formatter: function (w) {
+                                return w.globals.seriesTotals.reduce(function (a, b) {
+                                    return a + b
+                                }, 0)
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        stroke: {
+            show: true,
+            width: 25,
+        },
+        series: [985, 737, 270],
+        labels: ['Apparel', 'Electronic', 'Others'],
+        responsive: [{
+            breakpoint: 1599,
+            options: {
+                chart: {
+                    width: '350px',
+                    height: '400px'
+                },
+                legend: {
+                    position: 'bottom'
+                }
+            },
+
+            breakpoint: 1439,
+            options: {
+                chart: {
+                    width: '250px',
+                    height: '390px'
+                },
+                legend: {
+                    position: 'bottom'
+                },
+                plotOptions: {
+                    pie: {
+                        donut: {
+                            size: '65%',
+                        }
+                    }
+                }
+            },
+        }]
+    }
+</script>
+
+<!--/*
+            =================================
+                Sales By Category | Render
+            =================================
+        */--->
+<script>
+    var chart2 = new ApexCharts(
+        document.querySelector("#payment_chart"),
+        options13
+    );
+
+    chart2.render();
+
+</script>
+<!--FOR STUDENT SCRIPT END-->
+
+
+<!--FOR TEACHER SCRIPT START-->
+
+<!--FOR TEACHER SCRIPT START-->
+
+
+{% endblock head %}

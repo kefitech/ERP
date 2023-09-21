@@ -1,0 +1,1310 @@
+{% extends 'base.html'%}
+{% load static %}
+{% block additional_styles %}
+
+    <style>
+        #dbl {
+            display: none;
+        }
+        /* #dblz {
+            display: none;
+        } */
+        #add {
+            display: none;
+        }
+        .focus {
+            top: -15px !important;
+            font-size: 14px !important;
+            transform: translateY(0) !important;
+            left: 15px !important;
+            opacity: 1 !important;
+            color: #445ede !important;
+        }
+
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+        .input-text2 {
+        background-color: #fff !important;
+        border-bottom: 2px solid rgb(241, 6, 6) !important;
+        }
+        .input-text2:focus {
+            border-bottom: 2px solid #8c12a2 !important;
+        }
+
+    </style>
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css'%}">
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css'%}">
+    <!-- END PAGE LEVEL STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{% static 'plugins/animate/animate.css'%}" rel="stylesheet" type="text/css" />
+    <script src="{% static 'plugins/sweetalerts/promise-polyfill.js'%}"></script>
+    <link href="{% static 'plugins/sweetalerts/sweetalert2.min.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'plugins/sweetalerts/sweetalert.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/components/custom-sweetalert.css'%}" rel="stylesheet" type="text/css" />
+    <!-- END THEME GLOBAL STYLES -->
+    <link href="{% static 'assets/css/components/custom-modal.css'%}" rel="stylesheet" type="text/css" />
+
+    {% endblock additional_styles %}
+
+    {% block content %}
+
+        <!--  BEGIN CONTENT AREA  -->
+        <!-- <div id="content" class="main-content">
+            <div class="container">
+                <div class="container"> -->
+                    <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">Moderation Definition</h4>
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>Moderation Definition</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+                        <div class="container">
+                            <div class="pl-4">
+                                <div class="col mb-4" style="margin: auto;">
+                                    <div class="filterz" id="filterz">
+
+                                        <div class="row form-sec">
+
+                                            <div class="col-4 mb-4 mt-1">
+                                                <div class="select">
+
+                                                    <!-- Programme type Ser -->
+                                                    <select class="select-text" id="prgtype" autocomplete="off" required>
+                                                        <option value="" disabled selected></option>
+                                                        {% for i in data.prg_type_ser %}
+
+                                                        <option value="{{i.id}}">{{i.title}}</option>
+                                                        {% endfor %}
+                                                    </select>
+
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Programme Type</label>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-4 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" id="programmegroup" autocomplete="off" required>
+                                                        <option value="" disabled selected></option>
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Programme Group</label>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-4 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" id="programmeclass" autocomplete="off" required>
+                                                        <option value="" disabled selected></option>
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Programme Class</label>
+                                                </div>
+                                            </div>
+
+                                        </div>
+
+                                        <div class="row form-sec">
+
+                                            <div class="col-4 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" id="programme" autocomplete="off" required>
+                                                        <option value="" disabled selected></option>
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Programme</label>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-4 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" id="scheme" autocomplete="off" required>
+                                                        <option value="" disabled selected></option>
+                                                        <!-- <option value="1">Option 1</option>
+                                                        <option value="2">Option 2</option>
+                                                        <option value="3">Option 3</option> -->
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Scheme</label>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-4 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" id="semester" autocomplete="off" required>
+                                                        <option value="" disabled selected></option>
+                                                        <!-- <option value="1">Option 1</option>
+                                                        <option value="2">Option 2</option>
+                                                        <option value="3">Option 3</option> -->
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Semester</label>
+                                                </div>
+                                            </div>
+
+                                        </div>
+
+                                        <div class="row form-sec">
+
+                                            <div class="col-8 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" id="exam_id" autocomplete="off" required>
+                                                        <option value="" disabled selected></option>
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Examination</label>
+                                                </div>
+                                            </div>
+
+
+                                        </div>
+                
+
+                                        <div class="col-12" style="text-align: right; padding: 0px;">
+                                            <button class="mt-1 btn btn-danger mb-1" type="button" onclick="resetbutton()">Reset</button>
+                                            <button class="mt-1 btn btn-primary mb-1" id="submitbutton" type="button">Submit</button>
+                                        </div>
+                                    </div>
+
+                                    <!-- <div class="filterz">
+                                        <div class="row form-sec">
+                                            <div class="col-6 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" id="exam_id" required>
+                                                        <option value="" disabled selected></option> -->
+
+                                                        <!-- <option value="1">Option 1</option>
+                                                        <option value="2">Option 2</option>
+                                                        <option value="3">Option 3</option> -->
+
+                                                        <!-- {% for i in data.exam_list %}
+    
+                                                        <option value="{{i.exam_id}}">{{i.exam_code}}</option>
+                                                        {% endfor %}
+
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Exam Code</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-6" style="text-align: right; padding: 0px;">
+                                                <button class="mt-3 btn btn-danger mb-1" type="button" onclick="resetfunc()">Reset</button>
+                                                <button class="mt-3 btn btn-primary mb-1" type="button" id="submitbutton" >Submit</button>
+                                            </div>
+                                        </div>
+                                    </div> -->
+
+
+                                    <div id="dbl">
+                                        <div class="col-12 filterz">
+                                            <table>
+                                                <tr>
+                                                    <th style="padding: 3px;">Examination</th>
+                                                    <td style="padding: 3px;">&nbsp;:&nbsp;</td>
+                                                    <td style="padding: 3px;" id="examtitle"></td>
+
+                                                </tr>
+                                                <tr>
+                                                    <th style="padding: 3px;">Programme</th>
+                                                    <td style="padding: 3px;">&nbsp;:&nbsp;</td>
+                                                    <td style="padding: 3px;" id="programme_sub"></td>
+                                                </tr>
+                                                <tr>
+                                                    <th style="padding: 3px;">Scheme</th>
+                                                    <td style="padding: 3px;">&nbsp;:&nbsp;</td>
+                                                    <td style="padding: 3px;" id="scheme_sub"></td>
+                                                </tr>
+                                                <tr>
+                                                    <th style="padding: 3px;">Semester</th>
+                                                    <td style="padding: 3px;">&nbsp;:&nbsp;</td>
+                                                    <td style="padding: 3px;" id="semester_sub"></td>
+                                                </tr>
+                                                <tr>
+                                                    <th style="padding: 3px;">Month & Year</th>
+                                                    <td style="padding: 3px;">&nbsp;:&nbsp;</td>
+                                                    <td style="padding: 3px;" id="month"></td>
+                                                </tr>
+                                                <tr>
+                                                    <th style="padding: 3px;">Academic Year</th>
+                                                    <td style="padding: 3px;">&nbsp;:&nbsp;</td>
+                                                    <td style="padding: 3px;" id="acdaemicyear"></td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                        <div class="row form-sec mt-5">
+                                            <div class="col-6 mb-4">
+                                                <input class="input-text" type="tel" id="moderationname" required="required">
+                                                <label>Moderation Name</label>
+                                                <div class="cover"></div>
+                                            </div>
+                                            <div class="col-6 mb-4">
+                                                <input class="input-text" id="orderid" type="tel" required="required">
+                                                <label>Order ID</label>
+                                                <div class="cover"></div>
+                                            </div>
+                                        </div>
+                                        <div id="formsec" class="row form-sec mt-2">
+                                            <!-- <div class="col-6 mb-4">
+                                                <input class="input-text" id="semmodmark" required="required">
+                                                <label class="focus">Semester Moderation Max. Mark</label>
+                                                <div class="cover"></div>
+                                            </div>
+                                            <div class="col-6 mb-4">
+                                                <input class="input-text" id="classmodmark" required="required">
+                                                <label class="focus">Class Moderation Max. Mark</label>
+                                                <div class="cover"></div>
+                                            </div> -->
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-12 mb-2 mt-2">
+                                                <div class="form-group mb-">
+                                                    <label for="exampleFormControlFile1">Moderation doc.</label>
+                                                    <input type="file" class="form-control-file"
+                                                        id="exampleFormControlFile1">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-12 pl-0 pr-0">
+                                                <div class="table-responsive mb-4 mt-3">
+                                                    <table id="" class="table" style="width:100%">
+                                                        <thead>
+                                                            <tr>
+                                                                <th class="text-center">Sl.No.</th>
+                                                                <th class="text-center">Course</th>
+                                                                <th class="text-center">Subject Moderation Max. Mark</th>
+                                                                <th class="text-center">Common Moderation Max. Mark</th>
+                                                                <!-- <th class="text-center">Moderation Type</th> -->
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="tablebody">
+                                                            <!-- <tr>
+                                                                <td class="text-center">1</td>
+                                                                <td class="text-center">Lorem ipsum Lorem ipsum</td>
+                                                                <td class="text-center"><input type="number" class="form-control" value=""></td>
+                                                                <td class="text-center"><input type="number" class="form-control" value=""></td>
+                                                                <td class="">
+                                                                    <label class="new-control new-checkbox checkbox-primary">
+                                                                        <input type="checkbox" name="qpdel" class="new-control-input">
+                                                                        <span class="new-control-indicator"></span>&nbsp;Both
+                                                                    </label>
+                                                                    <label class="new-control new-checkbox checkbox-primary">
+                                                                        <input type="checkbox" name="qpdel" class="new-control-input">
+                                                                        <span class="new-control-indicator"></span>&nbsp;Common
+                                                                    </label>
+                                                                </td>
+                                                            </tr> -->
+                                                            <!-- <tr>
+                                                                <td class="text-center">2</td>
+                                                                <td class="text-center">Lorem ipsum Lorem ipsum</td>
+                                                                <td class="text-center"><input type="number" class="form-control" value=""></td>
+                                                                <td class="text-center"><input type="number" class="form-control" value=""></td>
+                                                                <td class="">
+                                                                    <label class="new-control new-checkbox checkbox-primary">
+                                                                        <input type="checkbox" name="qpdel" class="new-control-input">
+                                                                        <span class="new-control-indicator"></span>&nbsp;Both
+                                                                    </label>
+                                                                    <label class="new-control new-checkbox checkbox-primary">
+                                                                        <input type="checkbox" name="qpdel" class="new-control-input">
+                                                                        <span class="new-control-indicator"></span>&nbsp;Common
+                                                                    </label>
+                                                                </td>
+                                                            </tr> -->
+                                                            <!-- <tr>
+                                                                <td class="text-center">3</td>
+                                                                <td class="text-center">Lorem ipsum Lorem ipsum</td>
+                                                                <td class="text-center"><input type="number" class="form-control" value=""></td>
+                                                                <td class="text-center"><input type="number" class="form-control" value=""></td>
+                                                                <td class="">
+                                                                    <label class="new-control new-checkbox checkbox-primary">
+                                                                        <input type="checkbox" name="qpdel" class="new-control-input">
+                                                                        <span class="new-control-indicator"></span>&nbsp;Both
+                                                                    </label>
+                                                                    <label class="new-control new-checkbox checkbox-primary">
+                                                                        <input type="checkbox" name="qpdel" class="new-control-input">
+                                                                        <span class="new-control-indicator"></span>&nbsp;Common
+                                                                    </label>
+                                                                </td>
+                                                            </tr> -->
+                                                        </tbody>
+                                                    </table>
+                                                    <code id="is_valid"></code>
+
+                                                </div>
+                                            </div>
+                                        <div class="col-12" style="text-align: center;">
+                                            <button class="mt-1 btn btn-primary mb-1" type="button"  id="preview_button">Preview</button>
+                                        </div>
+                                        <!-- Begin modal -->
+                                        <div class="modal fade bd-example-modal-lg1" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true" id="preview_window">
+                                            <div class="modal-dialog modal-lg" role="document">
+                                                <div class="modal-content">
+                                                    <div class="modal-header bg-primary">
+                                                        <div class="col row" style="text-align: center;">
+                                                            <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                                <span style="margin: auto; font-size: 18px;">Moderation Definition</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <div class="table-responsive">
+                                                            <table class="table mb-4">
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td class="text-primary">Examination</td>
+                                                                        <td>&nbsp;:&nbsp;</td>
+                                                                        <td id="exampreview"></td>
+
+                                                                    </tr>
+                                                                    <!-- <tr>
+                                                                        <td class="text-primary">Exam Code</td>
+                                                                        <td>&nbsp;:&nbsp;</td>
+                                                                        <td>Lorem ipsum</td>
+                                                                    </tr> -->
+                                                                    <tr>
+                                                                        <td class="text-primary">Moderation Name</td>
+                                                                        <td>&nbsp;:&nbsp;</td>
+                                                                        <td id="moderationnamepreview"></td>
+                                                                    </tr>
+                                                                    <!-- <tr>
+                                                                        <td class="text-primary">Moderation Code</td>
+                                                                        <td>&nbsp;:&nbsp;</td>
+                                                                        <td>Lorem ipsum</td>
+                                                                    </tr> -->
+                                                                    <tr>
+                                                                        <td class="text-primary">Programme</td>
+                                                                        <td>&nbsp;:&nbsp;</td>
+                                                                        <td id="previewprogramme"></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td class="text-primary">Scheme</td>
+                                                                        <td>&nbsp;:&nbsp;</td>
+                                                                        <td id="previewscheme"></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td class="text-primary">Semester</td>
+                                                                        <td>&nbsp;:&nbsp;</td>
+                                                                        <td id="previewsemester"></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td class="text-primary">Month & Year</td>
+                                                                        <td>&nbsp;:&nbsp;</td>
+                                                                        <td id="previewmonth"></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td class="text-primary">Academic Year</td>
+                                                                        <td>&nbsp;:&nbsp;</td>
+                                                                        <td id="previewacademiyear"></td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                        <h6> Programme Level Moderation Marks</h6>
+                                                        <div class="table-responsive">
+                                                            <table class="table mb-4">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th class="text-center">Sl.no</th>
+                                                                        <th class="text-center">Moderation Type</th>
+                                                                        <th class="text-center">Max. Mark</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td class="text-center">1</td>
+                                                                        <td class="text-center">Class Moderation</td>
+                                                                        <td class="text-center" id="classmodpreview"></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td class="text-center">2</td>
+                                                                        <td class="text-center">Semester Moderation</td>
+                                                                        <td class="text-center" id="semmodpreview"></td>
+                                                                    </tr>
+                                                                    <tr id="genmodtr">
+                                                                        <td class="text-center">3</td>
+                                                                        <td class="text-center">General Moderation</td>
+                                                                        <td class="text-center" id="genmodpreview"></td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                        <h6>Course Level Moderation Marks</h6>
+                                                        <div class="table-responsive">
+                                                            <table class="table mb-4">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th class="text-center" rowspan="2">Sl.no</th>
+                                                                        <th class="text-center" rowspan="2">Course</th>
+                                                                        <th class="text-center" colspan="2" style="border-bottom: 1px solid #ffffff; border-left: 1px solid #ffffff;">Max. Moderation Mark</th>
+                                                                        <!-- <th class="text-center" colspan="2" style="border-bottom: 1px solid #ffffff; border-left: 1px solid #ffffff;">Moderation Type</th> -->
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <th class="text-center" style="border-left: 1px solid #ffffff;">Subject</th>
+                                                                        <th class="text-center" style="border-left: 1px solid #ffffff;">Common</th>
+                                                                        <!-- <th style="border-left: 1px solid #ffffff;">Both</th>
+                                                                        <th style="border-left: 1px solid #ffffff;">Common</th> -->
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody id="tablemodal">
+                                                                    <!-- <tr>
+                                                                        <td class="text-center">1</td>
+                                                                        <td class="text-center">Lorem ipsum Lorem ipsum Lorem ipsum</td>
+                                                                        <td class="text-center">01</td>
+                                                                        <td class="text-center">01</td>
+                                                                        <td class="text-center">
+                                                                            <div style="display: inline-flex;">
+                                                                                <div class="t-dot bg-success mt-1"></div>
+                                                                                &nbsp;True
+                                                                            </div>
+                                                                        </td>
+                                                                        <td class="text-center">
+                                                                            <div style="display: inline-flex;">
+                                                                                <div class="t-dot bg-danger mt-1"></div>
+                                                                                &nbsp;False
+                                                                            </div>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td class="text-center">2</td>
+                                                                        <td class="text-center">Lorem ipsum Lorem ipsum Lorem ipsum</td>
+                                                                        <td class="text-center">01</td>
+                                                                        <td class="text-center">01</td>
+                                                                        <td class="text-center">
+                                                                            <div style="display: inline-flex;">
+                                                                                <div class="t-dot bg-danger mt-1"></div>
+                                                                                &nbsp;False
+                                                                            </div>
+                                                                        </td>
+                                                                        <td class="text-center">
+                                                                            <div style="display: inline-flex;">
+                                                                                <div class="t-dot bg-success mt-1"></div>
+                                                                                &nbsp;True
+                                                                            </div>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td class="text-center">3</td>
+                                                                        <td class="text-center">Lorem ipsum Lorem ipsum Lorem ipsum</td>
+                                                                        <td class="text-center">01</td>
+                                                                        <td class="text-center">01</td>
+                                                                        <td class="text-center">
+                                                                            <div style="display: inline-flex;">
+                                                                                <div class="t-dot bg-danger mt-1"></div>
+                                                                                &nbsp;False
+                                                                            </div>
+                                                                        </td>
+                                                                        <td class="text-center">
+                                                                            <div style="display: inline-flex;">
+                                                                                <div class="t-dot bg-danger mt-1"></div>
+                                                                                &nbsp;False
+                                                                            </div>
+                                                                        </td>
+                                                                    </tr> -->
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn" data-dismiss="modal">Close</button>
+                                                        <button type="button" class="btn btn-primary" id="submitbutton_update">Submit</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>  
+                                        <!-- End modal -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+{% endblock content %}
+
+{% block head %}
+                    
+                
+
+
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+
+    <script src="{% static 'plugins/highlight/highlight.pack.js'%}"></script>
+    <script src="{% static 'assets/js/custom.js'%}"></script>
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{% static 'plugins/noUiSlider/nouislider.min.js'%}"></script>
+
+    <script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js'%}"></script>
+    <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js'%}"></script>
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+
+    <script>
+        $(function () {
+            $('[data-toggle="tooltip"]').tooltip()
+        })
+    </script>
+
+<script src="{% static 'plugins/table/datatable/datatables.js'%}"></script>
+<script>
+    // var e;
+    c1 = $('#style-1').DataTable({
+        headerCallback:function(e, a, t, n, s) {
+            e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        },
+        columnDefs:[ {
+            targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
+                return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+            }
+        }],
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "lengthMenu": [5, 10, 20, 50],
+        "pageLength": 5
+    });
+
+    multiCheck(c1);
+
+    c2 = $('#style-2').DataTable({
+        headerCallback:function(e, a, t, n, s) {
+            e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        },
+        columnDefs:[ {
+            targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
+                return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+            }
+        }],
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "lengthMenu": [5, 10, 20, 50],
+        "pageLength": 5 
+    });
+
+    multiCheck(c2);
+
+    c3 = $('#style-3').DataTable({
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "stripeClasses": [],
+        "lengthMenu": [5, 10, 20, 50],
+        "pageLength": 5
+    });
+
+    multiCheck(c3);
+
+</script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME GLOBAL STYLE -->
+    <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js'%}"></script>
+    <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js'%}"></script>
+    <!-- END THEME GLOBAL STYLE -->
+    <script>
+        $('.widget-content .warning.confirm').on('click', function () {
+            swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Delete!',
+                padding: '2em'
+            }).then(function (result) {
+                if (result.value) {
+                    swal(
+                        'Deleted!',
+                        'Candidate Removed.',
+                        'success'
+                    )
+                }
+            })
+        })
+
+        $('.widget-content .warnings.confirms').on('click', function () {
+            swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Approve!',
+                padding: '2em'
+            }).then(function (result) {
+                if (result.value) {
+                    swal(
+                        'Approved!',
+                        'Question Paper Approved.',
+                        'success'
+                    )
+                }
+            })
+        })
+    </script>
+
+    <script>
+        function check() {
+            var x = document.getElementById("dbl");
+            x.style.display = "block";
+        }
+
+    $("#prgtype").change(function () {
+                $("#programmeclass").empty()
+                $("#programmegroup").empty()
+                $("#programme").empty()
+                $('#style-3').dataTable().fnClearTable();
+                $("#scheme").empty()
+                $("#semester").empty()
+                $("#exam_id").empty()
+                // $("#month").val('')
+
+                // $("#exam").empty()
+                // $("#districts").empty()
+                // $("#college").empty()
+                var prgtype = $("#prgtype option:selected").val()
+                var token = '{{csrf_token}}'
+                var res = jQuery.ajax
+                    ({
+                        headers: { "X-CSRFToken": token },
+                        type: "POST",
+                        url: "{% url 'prg-mgmt-list' %}?format=json",
+                        dataType: "json",
+                        data: {
+                            "prg_typ_id": prgtype,
+
+                        },
+                        success: renderlist
+
+                    });
+                function renderlist(res) {
+                    $("#programmegroup").empty()
+                    $("#programmegroup").append('<option value=""></option>')
+                    $.each(res.data.prggrp, function (j, value) {
+                        $("#programmegroup").append('<option value="' + value.id + '">' + value.title + '</option>');
+                    });
+                }
+            })
+
+    $("#programmegroup").change(function () {
+        $("#programmeclass").empty()
+        $("#programme").empty()
+        $('#style-3').dataTable().fnClearTable();
+        $("#programme").empty()
+        $("#scheme").empty()
+        $("#semester").empty()
+        $("#exam_id").empty()
+        // $("#month").val('')
+        // $("#exam").empty()
+
+        var prggrp = $("#programmegroup option:selected").val()
+        var prgtype = $("#prgtype option:selected").val()
+
+        var token = '{{csrf_token}}'
+        var res = jQuery.ajax
+            ({
+                headers: { "X-CSRFToken": token },
+                type: "POST",
+                url: "{% url 'prg-class-list' %}?format=json",
+                dataType: "json",
+                data: {
+                    "prggrp": prggrp,
+                    "prgtype": prgtype
+                
+                },
+                success: renderlist
+            
+            });
+
+        function renderlist(res) {
+            $("#programmeclass").empty()
+            $("#programmeclass").append('<option value=""></option>')
+            $.each(res.data.prgclass, function (j, value) {
+                $("#programmeclass").append('<option value="' + value.id + '">' + value.title + '</option>');
+            });
+        }
+        })
+
+    $("#programmeclass").change(function () {
+        $('#style-3').dataTable().fnClearTable();
+        $("#programme").empty()
+        $("#scheme").empty()
+        $("#semester").empty()
+        $("#exam_id").empty()
+        // $("#month").val('')
+        // $("#exam").empty()
+
+        var prggrp = $("#programmegroup option:selected").val()
+        var prgtype = $("#prgtype option:selected").val()
+        var prgclassid = $("#programmeclass option:selected").val()
+
+        var token = '{{csrf_token}}'
+        var res = jQuery.ajax
+        ({
+            headers: { "X-CSRFToken": token },
+            type: "POST",
+            url: "{% url 'programme-list' %}?format=json",
+            dataType: "json",
+            data: {
+                "prggrp": prggrp,
+                "prg_typ_id": prgtype,
+                "prg_class_id": prgclassid
+            
+            },
+            success: renderlist
+        
+        });
+
+        function renderlist(res) {
+            $("#programme").empty()
+            $("#programme").append('<option value=""></option>')
+            $.each(res.data.prg, function (j, value) {
+                var prgtitle=value.title+" ("+value.code+")"
+                $("#programme").append('<option value="' + value.id + '">' + prgtitle + '</option>');
+            });
+
+        }
+        })
+
+
+    $("#programme").change(function () {
+
+        $("#scheme").empty()
+        $("#semester").empty()
+        $("#exam").empty()
+        $("#exam_id").empty()
+        // $("#subcamp").empty()
+        // $("#courses").empty()
+        // $("#level").empty()
+        // $("#year").val('')
+        // $("#month").val('')
+        $('#style-3').dataTable().fnClearTable();
+
+        var prg = $("#programme option:selected").val()
+        var token='{{csrf_token}}'
+        var res=jQuery.ajax
+
+        ({  
+            headers: { "X-CSRFToken": token },
+            type:"POST",
+            url:"{% url 'scheme-list' %}?format=json",
+            dataType:"json",
+            data:{
+                "prg_id":prg,
+                },
+                success:renderlist
+
+        });
+        function renderlist(res){
+            $("#scheme").empty()
+            $("#scheme").append('<option value=""></option>')
+            $.each(res.data.prg, function (j, value) {
+                $("#scheme").append('<option value="' + value.schemeId + '">' + value.schemeName + '</option>');
+            });
+
+        }
+    })
+
+    $("#scheme").change(function () {
+        $("#semester").empty()
+        $("#exam").empty()
+        $("#subcamp").empty()
+        $("#courses").empty()
+        $("#level").empty()
+        $("#districts").empty()
+        $("#college").empty()
+        $("#exam_id").empty()
+        // $("#year").val('')
+        // $("#month").val('')
+        $('#style-3').dataTable().fnClearTable();
+
+        var prg = $("#programme option:selected").val()
+        var token='{{csrf_token}}'
+        var res=jQuery.ajax
+        ({
+            headers: { "X-CSRFToken": token },
+            type:"POST",
+            url:"{% url 'semester-list' %}?format=json",
+            dataType:"json",
+            data:{
+                "prg_id":prg, 
+            },
+            success:renderlist
+
+        });
+        function renderlist(res)
+        {
+            $("#semester").empty()
+            $("#semester").append('<option value=""></option>')
+            $.each(res.data.semesters, function (j, value) {
+                $("#semester").append('<option value="' + value.id + '">' + value.title + '</option>');
+            });
+
+        }
+    })
+
+$("#semester").change(function () {
+            $("#districts").empty()
+            $("#college").empty()
+            $("#year").empty()
+            $("#month").empty()
+            $("#exam_id").empty()
+            $('#style-3').dataTable().fnClearTable();
+
+            var prg = $("#programme option:selected").val()
+            var sem = $("#semester option:selected").val()
+            var scheme = $("#scheme option:selected").val()
+
+            var token='{{csrf_token}}'
+            var res=jQuery.ajax
+            ({  
+                headers: { "X-CSRFToken": token },
+                type:"POST",
+                url:"{% url 'tabulation_sheet_examlist' %}?format=json",
+                dataType:"json",
+                data:{
+                    "prg_id":prg,
+                    "sem_id":sem,
+                    "scheme_id":scheme
+
+                },
+                success:renderlist
+            });
+            function renderlist(res)
+            {
+                $("#exam_id").empty()
+                $("#exam_id").append('<option value=""></option>')
+                $.each(res.data.prgTypeSer, function (j, value) {
+                    // console.log("Response data: ",res.data)
+                    var examname=value.examTitle +" ("+value.examCode+")"
+                    
+                    $("#exam_id").append('<option value="' + value.examinationId+ '">' + examname + '</option>');
+                });
+
+            }
+        })
+    // Examination
+    $("#exam_id").change(function(){
+        document.getElementById("dbl").style.display = "none";
+        $("#moderationname").val('')
+        $("#orderid").val('')
+        $("#exampleFormControlFile1").val('')
+
+    })
+
+
+    $("#submitbutton").click(function(){
+        var exam_id=$("#exam_id option:selected").val()
+        var token='{{csrf_token}}'
+
+        var res=jQuery.ajax
+                ({  headers: { "X-CSRFToken": token },
+                    type:"POST",
+                    url:"{% url 'moderation-get-exam-details' %}?format=json",
+                    dataType:"json",
+                    data:{
+                        "exam_id":exam_id,
+                        
+                    },
+                    success:renderlist
+                
+                });
+
+                function renderlist(res)
+                {
+
+                    coursecodelist = []
+                    var x = document.getElementById("dbl");
+                    x.style.display = "block";
+
+                    $("#examtitle").empty()
+                    $("#programme_sub").empty()
+                    $("#scheme_sub").empty()
+                    $("#semester_sub").empty()
+                    $("#month").empty()
+                    $("#tablebody").empty()
+
+                    
+                    // First div
+                    $("#examtitle").text(res.data.exam.examTitle)
+                    var prg_title=res.data.exam.programmeClass+" "+res.data.exam.programme+" ("+res.data.exam.programmeCode+")"
+                    $("#programme_sub").text(prg_title)
+                    $("#scheme_sub").text(res.data.exam.schemeTitle)
+                    $("#semester_sub").text(res.data.exam.semester)
+                    $("#month").text(res.data.exam.month+"-"+res.data.exam.year)
+                    res.data.exam.admissionYr.forEach(i => {
+                        // console.log(i)
+                        $("#acdaemicyear").text(' Onwards ' + i.admissionYear,",") 
+                    });
+
+
+
+                    slno=1;
+                    $("#formsec").empty()
+                    if(res.data.lastSem==false)
+                    {
+                        $("#formsec").append('<div class="col-6 mb-4"><input class="input-text" id="semmodmark" required="required"><label >Semester/General Moderation Max. Mark</label><div class="cover"></div></div><div class="col-6 mb-4"><input class="input-text" id="classmodmark" value="0" readonly required="required"><label class="focus">Class Moderation Max. Mark</label><div class="cover"></div></div>')
+                    }  
+                    else{
+                        $("#formsec").append('<div class="col-6 mb-4"><input class="input-text" id="semmodmark"  required="required"><label class="focus">Semester Moderation Max. Mark</label><div class="cover"></div></div><div class="col-6 mb-4"><input class="input-text" id="classmodmark" required="required"><label class="focus">Class Moderation Max. Mark</label><div class="cover"></div></div>')
+
+                    }   
+
+                    if(res.data.exam.programmeClassCode=='205')
+                    {
+                        $("#formsec").append('<div class="col-6 mb-4"><input class="input-text" id="genmodmark" required="required"><label >General Moderation Max. Mark</label><div class="cover"></div></div>')
+                        $("#genmodtr").show()
+                    }
+                    else {
+                        $("#genmodtr").hide()
+                        }
+                        res.data.course.forEach(function(i){
+                        // console.log(i)
+                        var commonmoderationid="commonmoderationid"+i.id
+                        var subjectmodrationid="subjectmodrationid"+i.id
+                        var bothcheckboxid="bothcheckboxid"+i.id
+                        var commoncheckboxid="commoncheckboxid"+i.id
+                        var coursename=i.courseName+ " ("+i.courseCode+")"
+                        if(jQuery.inArray(i.courseCode, coursecodelist) === -1)
+                        {
+                        $("#tablebody").append('<tr class="tr_class" id='+i.id+'><td class="text-center">'+ slno++ +'</td><td class="">'+coursename+'</td><td class="text-center" id='+subjectmodrationid+'><input type="tel" class="form-control submod" data_id='+i.id+'  value="" ></td><td class="text-center" ><input  type="tel" class="form-control commonmod" data_id='+i.id+' value=""></td></tr>')
+                        }
+                        coursecodelist.push(i.courseCode)
+                        
+                    })
+
+                }
+
+    })
+    
+    function CheckboxOneClick(e){
+        var nid=e.getAttribute('data_id')
+        if($("#bothcheckboxid" + nid).is(":checked")){
+            $("#commoncheckboxid" + nid).prop('checked', false);
+        }
+
+    }
+    function CheckboxtwoClick(e){
+        var nid=e.getAttribute('data_id')
+        if($("#commoncheckboxid" + nid).is(":checked")){
+            $("#bothcheckboxid" + nid).prop('checked', false);
+        }
+
+    }
+
+    function commonmoderationchange(e){
+        // console.log(e,e.getAttribute('data_id'))
+        var nid=e.getAttribute('data_id')
+        // if($("#subjectmodrationid"+nid).val()){
+        //     $("#bothcheckboxid" + nid).prop('checked', true);
+
+        // }
+        // else{
+              if($("#commonmoderationid"+nid).val()){
+
+            $("#bothcheckboxid" + nid).prop('checked', true);
+              }
+              else{
+                $("#bothcheckboxid" + nid).prop('checked', false);
+              }
+
+        // }
+
+
+    }
+    function subjectmoderationchange(e){
+        // console.log(e,e.getAttribute('data_id'))
+        var nid=e.getAttribute('data_id')
+        // console.log(nid,typeof(nid))
+        // console.log($("#commonmoderationid"+nid).val(),"kkkkk")
+        if($("#commonmoderationid"+nid).val()){
+            $("#bothcheckboxid" + nid).prop('checked', true);
+
+        }
+        else{
+            $("#bothcheckboxid" + nid).prop('checked', false);
+            $("#commoncheckboxid" + nid).prop('checked', false);
+
+        }
+
+
+
+    }
+    $("#preview_button").click(function(){
+
+        const myInput = document.getElementById('exampleFormControlFile1');
+        // console.log(myInput.files[0])
+        var moderationnameval = document.getElementById('moderationname').value
+            var classmodmarkvalue = document.getElementById('classmodmark').value
+            var semmodmarkval = document.getElementById('semmodmark').value
+        var course_tr = document.querySelectorAll(".tr_class")
+        var commonmod_data_list2=[]
+        var submod_data_list=[]
+        var order_number=document.getElementById('orderid').value
+
+        for (var m = 0; m < course_tr.length; ++m) {
+            courseinput = course_tr[m];
+            var  submod= courseinput.querySelectorAll(".submod")
+            var commonmod = courseinput.querySelectorAll(".commonmod")
+            for (var n = 0; n < submod.length; ++n) {
+                var courseValue = submod[n]
+                var course_data_len = courseValue.value.length
+                submod_data_list.push(course_data_len)
+            }
+            for (var p = 0; p < commonmod.length; ++p) {
+                var courseValue2 = commonmod[p]
+                var course_data_len2 = courseValue2.value.length
+                commonmod_data_list2.push(course_data_len2)
+            }
+            }
+            // console.log(commonmod_data_list2,submod_data_list)
+            if (moderationnameval.length < 1){
+                document.getElementById("moderationname").className = "input-text2";
+            }
+            // else if (semmodmarkval.length < 1){
+            //     document.getElementById("semmodmark").className = "input-text2";
+            // }
+            // else if (classmodmarkvalue.length < 1){
+            //     document.getElementById("classmodmark").className = "input-text2";
+            // }
+
+        // else if (submod_data_list.includes(0) && commonmod_data_list2.includes(0)) {
+        //     document.getElementById("is_valid").innerHTML = "* All fields are required";
+        // }
+
+        else if (myInput.files[0]==undefined) {
+            document.getElementById("is_valid").innerHTML = "* All fields are required";
+        }
+        else if (order_number.length < 1) {
+            document.getElementById("is_valid").innerHTML = "* All fields are required";
+        }
+
+        
+
+
+            else{
+                // console.log("j")
+                $("#preview_window").modal("show");
+                document.getElementById("is_valid").innerHTML = "";
+
+            }
+
+
+    })
+    $("#moderationname").change(function(){
+        document.getElementById("moderationname").className = "input-text";
+
+    })
+    $("#semmodmark").change(function(){
+        document.getElementById("semmodmark").className = "input-text";
+
+    })
+    $("#classmodmark").change(function(){
+        document.getElementById("classmodmark").className = "input-text";
+
+    })
+
+    
+    $("#preview_window").on('shown.bs.modal', function () {
+
+                $("#tablemodal").empty()
+                $("#exampreview").text($("#examtitle").text())
+                $("#previewmonth").text( $("#month").text())
+                $("#previewsemester").text( $("#semester").val())
+                $("#previewscheme").text( $("#scheme").text())
+                $("#previewprogramme").text($("#programme :selected").text())
+                $("#previewacademiyear").text(' Onwards ' + $("#acdaemicyear").text())
+                $("#moderationnamepreview").text($("#moderationname").val())
+                var classmodmark=(($("#classmodmark").val()) ? ($("#classmodmark").val()) : ('__'))
+                var semmodmark=(($("#semmodmark").val()) ? ($("#semmodmark").val()) : ('__'))
+                var genmodmark=(($("#genmodmark").val()) ? ($("#genmodmark").val()) : ('__'))
+                $("#classmodpreview").text(classmodmark)
+                $("#semmodpreview").text(semmodmark)
+                $("#genmodpreview").text(genmodmark)
+                
+
+                var slno=1;
+                $('#tablebody tr').each(function(index, tr) {
+                    var submod=(($(tr).find("td:eq(2) input[type='tel']").val()) ? ($(tr).find("td:eq(2) input[type='tel']").val()) : ('__'))
+                    var commonmod=(($(tr).find("td:eq(3) input[type='tel']").val()) ? ($(tr).find("td:eq(3) input[type='tel']").val()) : ('__'))
+
+                    $("#tablemodal").append('<tr><td class="text-center">'+slno++ +'</td><td class="text-center">'+$(tr).find("td:eq(1)").text()+'</td><td class="text-center">'+submod+'</td><td class="text-center">'+commonmod+'</td></tr>')
+                //     console.log(tr,    $(tr).find("td:eq(1)").text()
+                // )
+
+});        
+
+});
+
+$("#submitbutton_update").click(function(){
+
+    input_data=[]
+    moderation_type_list=[]
+    mod_course_mark_rule_list=[]
+    mod_course_mark_list=[]
+    var moderationname=$("#moderationname").val()
+    var exam_id=$("#exam_id option:selected").val()
+    var order_number=$("#orderid").val()
+    var semmodmark=$("#semmodmark").val()
+    var classmodmark=$("#classmodmark").val()
+    var genmodmark=$("#genmodmark").val()
+    moderation_dict_1={"moderation_type":String("0"+"1"),"max_marks":semmodmark}
+    moderation_dict_2={"moderation_type":String("0"+"2"),"max_marks":classmodmark}
+    moderation_dict_3={"moderation_type":String("0"+"5"),"max_marks":genmodmark}
+
+    if(semmodmark){
+        moderation_type_list.push(moderation_dict_1)
+    }
+    if(classmodmark){
+        moderation_type_list.push(moderation_dict_2)
+    }
+    if(genmodmark){
+    moderation_type_list.push(moderation_dict_3)
+    }
+    
+    $('#tablebody tr').each(function(index, tr) {
+        var subjectmarks=$(tr).find("td:eq(2) input[type='tel']").val()
+        var commonmarks=$(tr).find("td:eq(3) input[type='tel']").val()
+         flag1=true
+         flag2=true
+        if(subjectmarks==''){
+            flag1=false
+        }
+        
+        if(commonmarks==''){
+            flag2=false
+        }
+
+        input_dict1={"prgm_course_sem_id":$(tr).find("td:eq(2) input[type='tel']").attr('data_id')}
+        input_data.push(input_dict1)
+        mod_course_dict1={"prgm_course_sem_id":$(tr).find("td:eq(2) input[type='tel']").attr('data_id'),"mark":$(tr).find("td:eq(2) input[type='tel']").val(),"moderation_type":String("0"+"4")}
+        mod_course_dict2={"prgm_course_sem_id":$(tr).find("td:eq(2) input[type='tel']").attr('data_id'),"mark":$(tr).find("td:eq(3) input[type='tel']").val(),"moderation_type":String("0"+"3")}
+
+        if(flag1==true){
+        mod_course_mark_list.push(mod_course_dict1)
+        }
+        if(flag2==true){
+            mod_course_mark_list.push(mod_course_dict2)
+
+        }
+
+        if((flag1==true && flag2==true)|| flag1==true){
+            mod_cours_mark_rule_dict={"prgm_course_sem_id":$(tr).find("td:eq(2) input[type='tel']").attr('data_id'),"is_both_applicable":true,"is_common":false}
+
+        }
+        else{
+            mod_cours_mark_rule_dict={"prgm_course_sem_id":$(tr).find("td:eq(2) input[type='tel']").attr('data_id'),"is_both_applicable":false,"is_common":true}
+
+        }
+        mod_course_mark_rule_list.push(mod_cours_mark_rule_dict)
+
+
+    })
+    const myInput = document.getElementById('exampleFormControlFile1');
+    const formData = new FormData()
+    formData.append('csrfmiddlewaretoken', '{{ csrf_token }}')
+    formData.append('myFile', myInput.files[0])
+    formData.append('mod_def_name', moderationname)
+    formData.append('exam_id', exam_id)
+    formData.append('schedule_list', JSON.stringify(input_data))
+    formData.append('mod_cours_mark_list', JSON.stringify(mod_course_mark_list))
+    formData.append('mod_cours_mark_rule_list', JSON.stringify(mod_course_mark_rule_list))
+    formData.append('moderation_type_list', JSON.stringify(moderation_type_list))
+    formData.append('order_num', JSON.stringify(order_number))
+
+
+
+    $.ajax({
+                type: 'POST',
+                url: "{% url 'add-moderation-definition' %}"+'?format=json',
+                data: formData,
+                cache: false,
+                processData: false,
+                contentType: false,
+                enctype: 'multipart/form-data',
+                success: function (res){
+            if(res.success==true){
+                            
+                            swal({
+                                title: 'Done!',
+                                text: res.message,
+                                type: 'success',
+                                padding: '2em',
+              
+        
+                }).then(() => {
+                    location.reload();
+                    });
+                }
+                else{
+                    Swal({
+                        "title":"Oops!",
+                        type: 'error',
+                        "text":res.message,
+                       
+                        padding: '2em'
+                      })
+                
+                      }
+}
+                    })
+
+
+
+    
+})
+
+function resetfunc(){
+    document.getElementById("dbl").style.display = "none";
+    $("#moderationname").val('')
+    $("#orderid").val('')
+    $("#exampleFormControlFile1").val('')
+    $("#exam_id").val('')
+}
+    </script>
+    {% endblock head %} 

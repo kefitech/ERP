@@ -1,0 +1,1229 @@
+{% extends 'base.html'%}
+{% load static %}
+{% block additional_styles %}
+    
+
+    <style>
+        #dbl {
+            display: none;
+        }
+        #pichart {
+            user-select: none;
+            display: non;
+        }
+        #barchart {
+            user-select: none;
+            display: none;
+        }
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+    </style>
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+    <!-- END PAGE LEVEL STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{% static 'plugins/animate/animate.css' %}" rel="stylesheet" type="text/css" />
+    <script src="{% static 'plugins/sweetalerts/promise-polyfill.js' %}"></script>
+    <link href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'plugins/sweetalerts/sweetalert.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/components/custom-sweetalert.css' %}" rel="stylesheet" type="text/css" />
+    <!-- END THEME GLOBAL STYLES -->
+
+    <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM STYLES -->
+    <link href="{% static 'plugins/apex/apexcharts.css' %}" rel="stylesheet" type="text/css">
+    <link href="{% static 'assets/css/dashboard/dash_2.css' %}" rel="stylesheet" type="text/css" />
+    <style>
+        .apexcharts-canvas {
+            margin: 0 auto;
+        }
+    </style>
+        {% endblock additional_styles %}
+
+        {% block content %}
+    
+    <!-- END PAGE LEVEL PLUGINS/CUSTOM STYLES -->
+        <!--  BEGIN CONTENT AREA  -->
+        <!-- <div id="content" class="main-content">
+            <div class="container">
+                <div class="container">
+                    <div class="row layout-top-spacing" id="cancel-row"> -->
+                        <div class="d-flex justify-content-between w-100">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">Evaluation Completion Report</h4>
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>Evaluation Completion Report</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+                        <div class="container">
+                            <div class="pl-4">
+                                <div class="col mb-4" style="margin: auto;">
+                                    <div class="filterz">
+                                        <form>
+                                            <div class="row form-sec">
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text"  id="prgtype" required>
+                                                            <option value=""  disabled selected></option>
+                                                            {% for i in data.prg_type_ser %}
+    
+                                                            <option value="{{i.id}}">{{i.title}}</option>
+                                                            {% endfor %}
+                                                            </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Programme Type</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" id="programmegroup" required>
+                                                            <option value="" disabled selected></option>
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Programme Group</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" id="programmeclass" required>
+                                                            <option value="" disabled selected></option>
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Programme Class</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row form-sec">
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" id="programme" required>
+                                                            <option value="" disabled selected></option>
+                                                            <!-- <option value="1">Option 1</option>
+                                                            <option value="2">Option 2</option>
+                                                            <option value="3">Option 3</option> -->
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Programme</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" id="scheme" required>
+                                                            <option value="" disabled selected></option>
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Scheme</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" id="semester" required id="city">
+                                                            <option value="" disabled selected></option>
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Semester</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row form-sec">
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" required id="year" name="year">
+                                                            <!-- <option value="" disabled selected></option> -->
+                                                            <!-- {% for i in data.datelist %}
+                                                            <option value='{{i}}'> {{i}} </option>
+                                                            {% endfor %} -->
+                                                        </select>
+            
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Year</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" id="month" required>
+                                                            <!-- <option value="" disabled selected></option>
+                                                            <option value='Janaury'>Janaury</option>
+                                                            <option value='February'>February</option>
+                                                            <option value='March'>March</option>
+                                                            <option value='April'>April</option>
+                                                            <option value='May'>May</option>
+                                                            <option value='June'>June</option>
+                                                            <option value='July'>July</option>
+                                                            <option value='August'>August</option>
+                                                            <option value='September'>September</option>
+                                                            <option value='October'>October</option>
+                                                            <option value='November'>November</option>
+                                                            <option value='December'>December</option> -->
+                                                                    </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Month</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" id="exam" required>
+                                                            <option value="" disabled selected></option>
+                                                            <!-- <option value='Janaury'>Janaury</option>
+                                                            <option value='February'>February</option>
+                                                            <option value='March'>March</option>
+                                                            <option value='April'>April</option>
+                                                            <option value='May'>May</option>
+                                                            <option value='June'>June</option>
+                                                            <option value='July'>July</option>
+                                                            <option value='August'>August</option>
+                                                            <option value='September'>September</option>
+                                                            <option value='October'>October</option>
+                                                            <option value='November'>November</option>
+                                                            <option value='December'>December</option> -->
+                                                            </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Exam code</label>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                            <div class="row form-sec">
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" id="subcamp" required>
+                                                            <option value="" disabled selected></option>
+                                                            <option value="All">All</option>
+
+                                                            <!-- {% for i in data.datelist %}
+                                                            <option value='{{i}}'> {{i}} </option>
+                                                            {% endfor %} -->
+
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Camp</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" id="courses" required>
+                                                            <option value="" disabled selected></option>
+                                                            <option value="0">All</option>
+                                                            <!-- <option value="1">Option 1</option>
+                                                            <option value="2">Option 2</option>
+                                                            <option value="3">Option 3</option> -->
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Course</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" id="level" required>
+                                                            <option value="" disabled selected></option>
+                                                            <!-- <option value="1">Option 1</option>
+                                                            <option value="2">Option 2</option>
+                                                            <option value="3">Option 3</option> -->
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Level</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-12" style="text-align: right; padding: 0px;">
+                                                <button class="mt-1 btn btn-danger mb-1" type="button" onclick="resetbutton()" >Reset</button>
+                                                <button class="mt-1 btn btn-primary mb-1" type="button"  id="subitbutton">Submit</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                    <div class="row layout-top-spacing" id="dbl">
+                                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 layout-spacing">
+                                            <div class="widget widget-chart-three">
+                                                <div class="widget-heading">
+                                                    <div class="">
+                                                        <h5 class="">Evaluation Status</h5>
+                                                    </div>
+                    
+                                                    <!-- <div class="dropdown  custom-dropdown">
+                                                        <a class="dropdown-toggle" href="#" role="button" id="uniqueVisitors" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                                                        </a>
+                    
+                                                        <div class="dropdown-menu dropdown-menu-right" aria-labelledby="uniqueVisitors">
+                                                            <a class="dropdown-item" href="javascript:void(0);">Export to PDF</a>
+                                                            <a class="dropdown-item" href="javascript:void(0);">Export to Excel</a>
+                                                            <a class="dropdown-item" href="javascript:void(0);">Export to CSV</a>
+                                                        </div>
+                                                    </div> -->
+                                                </div>
+                    
+                                                <div class="widget-content" id="pichart">
+                                                    <div class="col-12 mt-2">
+                                                        <h6 id="chart-title"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                                            stroke-linejoin="round" class="feather feather-pie-chart">
+                                                            <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
+                                                            <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
+                                                        </svg>&nbsp;</h6>
+                                                    </div>
+                                                    <div id="donut-chart"></div>
+                                                    <!-- <div id="s-col"></div> -->
+
+                                                </div>
+                                                <div class="widget-content pt-3" id="barchart">
+                                                    <div id="s-col"></div>
+                                                    <div class="col-12 mt-2 pl-4 mb-3">
+                                                        <!-- <table>
+                                                            <tr>
+                                                                <th>C1&nbsp;-&nbsp;</th>
+                                                                <td>Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <th>C2&nbsp;-&nbsp;</th>
+                                                                <td>Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <th>C3&nbsp;-&nbsp;</th>
+                                                                <td>Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum</td>
+                                                            </tr>
+                                                        </table> -->
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--  END CONTENT AREA  -->
+
+    </div>
+    <!-- END MAIN CONTAINER -->
+    {% endblock content %}
+
+    {% block head %}
+    
+
+
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+    <!-- <script src="assets/js/libs/jquery-3.1.1.min.js"></script>
+    <script src="bootstrap/js/popper.min.js"></script>
+    <script src="bootstrap/js/bootstrap.min.js"></script>
+    <script src="plugins/perfect-scrollbar/perfect-scrollbar.min.js"></script>
+    <script src="assets/js/app.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            App.init();
+        });
+    </script> -->
+
+    <script src="{% static 'plugins/highlight/highlight.pack.js' %}"></script>
+    <script src="{% static 'assets/js/custom.js' %}"></script>
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+    <script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+
+    <script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+    <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+
+    <script>
+        function check() {
+            var x = document.getElementById("dbl");
+            x.style.display = "flex";
+        }
+    </script>
+
+    <script>
+        $(function () {
+            $('[data-toggle="tooltip"]').tooltip()
+        })
+    </script>
+
+
+<style>
+        .apexcharts-canvas {
+            margin: 0 auto;
+        }
+    </style>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME GLOBAL STYLE -->
+    <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+    <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+    <!-- END THEME GLOBAL STYLE -->
+    <script>
+        $('.widget-content .warning.confirm').on('click', function () {
+            swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Delete!',
+                padding: '2em'
+            }).then(function (result) {
+                if (result.value) {
+                    swal(
+                        'Deleted!',
+                        'Question Paper Deleted.',
+                        'success'
+                    )
+                }
+            })
+        })
+
+        $('.widget-content .warnings.confirms').on('click', function () {
+            swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Approve!',
+                padding: '2em'
+            }).then(function (result) {
+                if (result.value) {
+                    swal(
+                        'Approved!',
+                        'Question Paper Approved.',
+                        'success'
+                    )
+                }
+            })
+        })
+    </script>
+    <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
+    <script src="{% static 'plugins/apex/apexcharts.min.js' %}"></script>
+    <script src="{% static 'assets/js/dashboard/dash_2.js' %}"></script>
+    <script>
+       // Donut Chart
+        // var donutChart = {
+        //     chart: {
+        //         height: 350,
+        //         type: 'donut',
+        //         toolbar: {
+        //         show: false,
+        //         }
+        //     },
+        //     colors: ['rgb(0, 227, 150)', 'rgb(255, 69, 96)'],
+        //     series: [45, 55],
+        //     responsive: [{
+        //         breakpoint: 480,
+        //         options: {
+        //             chart: {
+        //                 width: 200
+        //             },
+        //             legend: {
+        //                 position: 'bottom'
+        //             }
+        //         }
+        //     }]
+        // }
+
+        // var donut = new ApexCharts(
+        //     document.querySelector("#donut-chart"),
+        //     donutChart
+        // );
+
+        // donut.render();
+
+
+
+
+        // Simple Column
+        // var sCol = {
+        //     chart: {
+        //         height: 400,
+        //         type: 'bar',
+        //         toolbar: {
+        //         show: false,
+        //         }
+        //     },
+        //     plotOptions: {
+        //         bar: {
+        //             horizontal: false,
+        //             columnWidth: '55%',
+        //             endingShape: 'rounded'  
+        //         },
+        //     },
+        //     colors: ['rgb(0, 227, 150)', 'rgb(255, 69, 96)'],
+        //     dataLabels: {
+        //         enabled: false
+        //     },
+        //     stroke: {
+        //         show: true,
+        //         width: 2,
+        //         colors: ['transparent']
+        //     },
+        //     series: [{
+        //         name: 'Completed',
+        //         data: [44, 55, 57, 56, 61, 58, 63, 60, 66, 98, 87, 100, 91, 45, 94]
+        //     }, {
+        //         name: 'Pending',
+        //         data: [76, 85, 65, 98, 87, 100, 91, 19, 94, 23, 52, 87, 58, 45, 45]
+        //     }],
+        //     xaxis: {
+        //         categories: ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'C11', 'C12', 'C13', 'C14', 'C15'],
+        //     },
+        //     yaxis: {
+        //         title: {
+        //             text: 'Completion Status (%)'
+        //         }
+        //     },
+        //     fill: {
+        //         opacity: 1
+
+        //     },
+        //     tooltip: {
+        //         y: {
+        //             formatter: function (val) {
+        //                 return val + "%"
+        //             }
+        //         }
+        //     }
+        // }
+
+        // var chart = new ApexCharts(
+        //     document.querySelector("#s-col"),
+        //     sCol
+        // );
+
+        // chart.render();
+    </script>
+    <script>
+    $("#prgtype").change(function () {
+            $("#programmeclass").empty()
+            $("#programmegroup").empty()
+            $("#programme").empty()
+            $("#scheme").empty()
+            $("#semester").empty()
+            $("#year").val('')
+            $("#month").val('')
+
+            $("#exam").empty()
+            $("#subcamp").empty()
+            $("#courses").empty()
+            $("#level").empty()
+            var prgtype = $("#prgtype option:selected").val()
+            var token='{{csrf_token}}'
+            var res=jQuery.ajax
+            ({  headers: { "X-CSRFToken": token },
+                type:"POST",
+                url:"{% url 'prg-mgmt-list' %}?format=json",
+                dataType:"json",
+                data:{
+                    "prg_typ_id":prgtype,
+                    
+                },
+                success:renderlist
+            
+            });
+            function renderlist(res)
+            {
+                $("#programmegroup").empty()
+                $("#programmegroup").append('<option value=""></option>')
+            $.each(res.data.prggrp, function (j, value) {
+                    $("#programmegroup").append('<option value="' + value.id + '">' + value.title + '</option>');
+            });
+            }
+})
+    
+$("#programmegroup").change(function () {
+    $("#programmeclass").empty()
+    $("#programme").empty()
+    $("#scheme").empty()
+    $("#semester").empty()
+    $("#exam").empty()
+    $("#subcamp").empty()
+    $("#courses").empty()
+    $("#level").empty()
+    $("#year").val('')
+    $("#month").val('')
+
+    var prggrp = $("#programmegroup option:selected").val()
+    var prgtype = $("#prgtype option:selected").val()
+
+    var token='{{csrf_token}}'
+    var res=jQuery.ajax  
+        ({  headers: { "X-CSRFToken": token },
+            type:"POST",
+            url:"{% url 'prg-class-list' %}?format=json",
+            dataType:"json",
+            data:{
+                "prggrp":prggrp,
+                "prgtype":prgtype
+                
+            },
+            success:renderlist
+    
+        });
+        function renderlist(res)
+        {
+        $("#programmeclass").empty()
+            $("#programmeclass").append('<option value=""></option>')
+            $.each(res.data.prgclass, function (j, value) {
+                $("#programmeclass").append('<option value="' + value.id + '">' + value.title + '</option>');
+            });
+}
+                    })
+    $("#programmeclass").change(function () {
+        $("#programme").empty()
+        $("#scheme").empty()
+        $("#semester").empty()
+        $("#exam").empty()
+        $("#subcamp").empty()
+        $("#courses").empty()
+        $("#level").empty()
+        $("#year").val('')
+        $("#month").val('')
+
+
+        var prggrp = $("#programmegroup option:selected").val()
+        var prgtype = $("#prgtype option:selected").val()
+        var prgclassid = $("#programmeclass option:selected").val()
+
+        var token='{{csrf_token}}'
+        var res=jQuery.ajax
+          
+          ({  headers: { "X-CSRFToken": token },
+              type:"POST",
+              url:"{% url 'programme-list' %}?format=json",
+              dataType:"json",
+              data:{
+                  "prggrp":prggrp,
+                  "prg_typ_id":prgtype,
+                  "prg_class_id":prgclassid
+                  
+              },
+              success:renderlist
+        
+          });
+          function renderlist(res)
+          {
+        $("#programme").empty()
+        $("#programme").append('<option value=""></option>')
+        $.each(res.data.prg, function (j, value) {
+            var prgtitle=value.title+" ("+value.code+")"
+            $("#programme").append('<option value="' + value.id + '">' + prgtitle + '</option>');
+        });
+
+}
+                    })
+$("#programme").change(function () {
+
+    $("#scheme").empty()
+    $("#semester").empty()
+    $("#exam").empty()
+    $("#subcamp").empty()
+    $("#courses").empty()
+    $("#level").empty()
+    $("#year").val('')
+    $("#month").val('')
+
+    var prg = $("#programme option:selected").val()
+    var token='{{csrf_token}}'
+    var res=jQuery.ajax
+  
+  ({  headers: { "X-CSRFToken": token },
+      type:"POST",
+      url:"{% url 'scheme-list' %}?format=json",
+      dataType:"json",
+      data:{
+          "prg_id":prg,
+          
+      },
+      success:renderlist
+
+  });
+  function renderlist(res)
+  {
+
+
+    $("#scheme").empty()
+        $("#scheme").append('<option value=""></option>')
+    $.each(res.data.prg, function (j, value) {
+        $("#scheme").append('<option value="' + value.schemeId + '">' + value.schemeName + '</option>');
+    });
+
+    }
+})
+
+$("#scheme").change(function () {
+    $("#semester").empty()
+    $("#exam").empty()
+    $("#subcamp").empty()
+    $("#courses").empty()
+    $("#level").empty()
+    $("#year").val('')
+    $("#month").val('')
+
+
+var prg = $("#programme option:selected").val()
+var token='{{csrf_token}}'
+var res=jQuery.ajax
+  
+  ({  headers: { "X-CSRFToken": token },
+      type:"POST",
+      url:"{% url 'semester-list' %}?format=json",
+      dataType:"json",
+      data:{
+          "prg_id":prg,
+          
+      },
+      success:renderlist
+
+  });
+  function renderlist(res)
+  {
+
+
+    $("#semester").empty()
+    $("#semester").append('<option value=""></option>')
+    $.each(res.data.semesters, function (j, value) {
+        $("#semester").append('<option value="' + value.id + '">' + value.title + '</option>');
+    });
+
+    }
+})
+$("#year").change(function () {
+    $("#month").val('')
+    $("#exam").empty()
+    $("#subcamp").empty()
+    $("#courses").empty()
+    $("#level").empty()
+
+})
+
+$("#month").change(function () {
+    $("#exam").empty()
+    $("#subcamp").empty()
+    $("#courses").empty()
+    $("#level").empty()
+
+
+
+var month = $("#month option:selected").val()
+var year = $("#year option:selected").val()
+var prg = $("#programme option:selected").val()
+var sem = $("#semester option:selected").val()
+
+
+var token='{{csrf_token}}'
+var res=jQuery.ajax
+  
+  ({  headers: { "X-CSRFToken": token },
+      type:"GET",
+      url:"{% url 'exam-list-evaluation' %}?format=json",
+      dataType:"json",
+      data:{
+          "month_id":month,
+          "year_id":year,
+          "prg":prg,
+          "sem":sem          
+      },
+      success:renderlist
+
+  });
+  function renderlist(res)
+  {
+    $("#exam").empty()
+    $("#exam").append('<option value=""></option>')
+    $.each(res.data.exams, function (j, value) {
+    $("#exam").append('<option value="' + value.id + '">' + value.code + '</option>');
+    });
+
+    }
+})
+
+$("#exam").change(function () {
+    $("#subcamp").empty()
+    $("#courses").empty()
+    $("#level").empty()
+
+
+var exam = $("#exam option:selected").val()
+
+var token='{{csrf_token}}'
+var res=jQuery.ajax
+  
+  ({  headers: { "X-CSRFToken": token },
+      type:"GET",
+      url:"{% url 'subcamp-list' %}?format=json",
+      dataType:"json",
+      data:{
+          "examid":exam,
+
+
+          
+      },
+      success:renderlist
+
+  });
+  function renderlist(res)
+  {
+
+
+    $("#subcamp").empty()
+    if(res.data.camps.length!=0){
+    $("#subcamp").append('<option value=""></option>')
+    $("#subcamp").append('<option value="All">All</option>')
+    }
+
+    $.each(res.data.camps, function (j, value) {
+    $("#subcamp").append('<option value="' + value.id + '">' + value.campName + '</option>');
+    });
+
+}
+            })
+$("#subcamp").change(function () {
+    $("#courses").empty()
+    $("#level").empty()
+
+    var subcamp = $("#subcamp option:selected").val()
+    var exam = $("#exam option:selected").val()
+
+
+    var token='{{csrf_token}}'
+    var res=jQuery.ajax
+    
+    ({  headers: { "X-CSRFToken": token },
+        type:"GET",
+        url:"{% url 'course-evaluation-list' %}?format=json",
+        dataType:"json",
+        data:{
+            "subcampid":subcamp,
+            "examid":exam
+
+
+            
+        },
+        success:renderlist
+
+    });
+    function renderlist(res)
+    {
+    $("#courses").empty()
+    if(res.data.courses.length!=0){
+    $("#courses").append('<option value=""></option>')
+    $("#courses").append('<option value="All">All</option>')
+    }
+    $.each(res.data.courses, function (j, value) {
+        $("#courses").append('<option value="' + value.courseId + '">' + value.course + '</option>');
+    });
+
+    }
+})
+
+
+$("#courses").change(function () {
+    $("#level").empty()
+    var token='{{csrf_token}}'
+    var res=jQuery.ajax
+    ({  headers: { "X-CSRFToken": token },
+        type:"GET",
+        url:"{% url 'levels-evaluation-list' %}?format=json",
+        dataType:"json",
+        success:renderlist
+
+    });
+    function renderlist(res)
+    {
+
+
+    $("#level").empty()
+    $("#level").append('<option value=""></option>')
+
+    $.each(res.data.evaluationtype, function (j, value) {
+        $("#level").append('<option value="' + value.id + '">' + value.name + '</option>');
+    });
+
+    }
+})
+$("#semester").change(function () {
+    $("#exam").empty()
+    $("#subcamp").empty()
+    $("#courses").empty()
+    $("#level").empty()
+
+
+
+var prg = $("#programme option:selected").val()
+var sem = $("#semester option:selected").val()
+
+
+var token='{{csrf_token}}'
+var res=jQuery.ajax
+  
+  ({  headers: { "X-CSRFToken": token },
+      type:"GET",
+      url:"{% url 'exam-list-month-evaluation' %}?format=json",
+      dataType:"json",
+      data:{
+          "prg":prg,
+          "sem":sem          
+      },
+      success:renderlist
+
+  });
+  function renderlist(res)
+  {
+    $("#exam").empty()
+    $("#year").empty()
+    $("#month").empty()
+    $("#year").append('<option value=""></option>')
+    $.each(res.data.exams, function (j, value) {
+    $("#year").append('<option value="' + value.year + '">' + value.year + '</option>');
+    });
+    $("#month").append('<option value=""></option>')
+    $.each(res.data.exams, function (j, value) {
+    $("#month").append('<option value="' + value.month + '">' + value.month + '</option>');
+    });
+
+    }
+})
+$("#courses").click(function () {
+    $("#level").empty()
+    $("#donut-chart").empty()
+    $("#s-col").empty()  
+    document.getElementById('dbl').style.display="none"
+
+})
+
+    $("#subitbutton").click(function () {
+        blockUI();
+        var prg = $("#programme option:selected").val()
+        var sem = $("#semester option:selected").val()
+        var Progm_type = $("#prgtype option:selected").val()
+        var Prgm_grp = $("#programmegroup option:selected").val()
+        var prg_class = $("#programmeclass option:selected").val()
+        var scheme = $("#scheme option:selected").val()
+        var year = $("#year option:selected").val()
+        var month = $("#month option:selected").val()
+        var exam = $("#exam option:selected").text()
+        var camp = $("#subcamp option:selected").text()
+        var course= $("#courses option:selected").text()
+        var level = $("#level option:selected").val()
+        console.log(course,camp,"course",camp)
+        Progm_type_list=[]
+        Prgm_grp_list=[]
+        prg_class_list=[]
+        prg_list=[]
+        sem_list=[]
+        schemelist=[]
+        sem_list=[]
+        semesterlist=[]
+        yearlist=[]
+        month_list=[]
+        exam_list=[]
+        camp_list=[]
+        course_list=[]
+        levellist=[]
+        camplist=[]
+        courselist=[]
+        levellist=[]
+        if(camp=="All"){
+            $("#subcamp option").each(function(){
+                if(($(this).val())!="All" && ($(this).val())){
+                    camplist.push($(this).val())
+
+                }
+            })
+        }
+        else{
+            camplist.push($("#subcamp option:selected").val())
+
+        }
+
+        if(course=="All"){
+            $("#courses option").each(function(){
+                if(($(this).text())!="All"  && ($(this).val()))
+                {
+                    courselist.push($(this).val())
+                }
+            })
+        }
+        else{
+            courselist.push($("#courses option:selected").val())
+
+        }
+
+
+        prg_list.push(prg)
+        sem_list.push(sem)
+        Progm_type_list.push(Progm_type)
+        Prgm_grp_list.push(Prgm_grp)
+        prg_class_list.push(prg_class)
+        schemelist.push(scheme)
+        yearlist.push(year)
+        month_list.push(month)
+        exam_list.push(exam)
+        levellist.push(level)
+        data_col_list=[]
+        console.log(Progm_type_list,Prgm_grp_list,prg_class_list,prg_list,sem_list)
+// data_col_list = {"progm_type":Progm_type_list,"prgm_grp":Prgm_grp_list,"prgm_class":prg_class_list,"prgm":prg_list,"scheme":schemelist,"semester":sem_list,"year":yearlist,"month":month_list,"exam_code":exam_list,"camp":camplist,"course":courselist,"level":levellist}
+// data_col_list={"progm_type":1,"prgm_grp":[4],"prgm_class":[5],"prgm":[8],"scheme":[1],"semester":[1],"year":["2021"],"onth":["November"],"exam_Code":["63420101"],"camp":[1,2],"course":[39,40],"level":[1]}
+        data_col_list = {"programme_type":Progm_type_list,"programme_group":Prgm_grp_list,"programme_class":prg_class_list,"programme":prg_list,"scheme":schemelist,"semester":sem_list,"exam_year":yearlist,"exam_month":month_list,"exam_code":exam_list,"camp":camplist,"course":courselist,"level":levellist}
+
+// console.log(data_col)
+
+        var token='{{csrf_token}}'
+        fetch("{% url 'evaluation-report-fetch' %}", {
+        method: 'post',
+        headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json', "X-CSRFToken": token
+        },
+        body: JSON.stringify({
+            "data_col": data_col_list
+        })
+        }).then(function (res) { return res.json(); })
+            .then(function (data) {
+                // console.log(data.data.evaluationReport[0])
+                if((data.data.evaluationReport[0]))
+                {
+
+                // console.log((data.data.evaluationReport).length)
+    
+                if((data.data.evaluationReport).length==1)
+                {
+                    $("#donut-chart").empty()
+                    console.log(data.data.evaluationReport[0][0])
+                    value=data.data.evaluationReport[0][0]
+                    $("#chart-title").text(value.courseName)
+                    document.getElementById('dbl').style.display="block"
+                    document.getElementById('barchart').style.display="none"
+
+                    document.getElementById('pichart').style.display="block"
+
+                var donutChart = {
+                chart: {
+                    height: 350,
+                    type: 'donut',
+                    toolbar: {
+                    show: false,
+                    }
+                },
+                colors: ['rgb(0, 227, 150)', 'rgb(255, 69, 96)'],
+                series: [value.percentageOfEvaluation, value.evalPending],
+                labels: ['Evaluated', 'Pending'],
+                // chartOptions: {
+                //     labels: ['Apple', 'Mango']
+                // },
+
+                responsive: [{
+                    breakpoint: 480,
+                    options: {
+                        chart: {
+                            width: 200
+                        },
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }]
+            }
+
+            var donut = new ApexCharts(
+                document.querySelector("#donut-chart"),
+                donutChart
+            );
+
+            donut.render();
+            unblockUI();
+
+
+
+            }
+            else{
+                $("#s-col").empty()       
+                document.getElementById('dbl').style.display="block"
+                document.getElementById('barchart').style.display="block"
+                document.getElementById('pichart').style.display="none"
+                // console.log(data.data.evaluationReport[0])
+                values=data.data.evaluationReport
+                completed_list=[]
+                pending_list=[]
+                catogerieslist=[]
+                values.forEach(function(i){
+                    completed_list.push(i[0].percentageOfEvaluation)
+                    pending_list.push(i[0].evalPending)
+                    catogerieslist.push(i[0].courseName)
+
+                })
+
+                console.log(completed_list,pending_list,catogerieslist)
+                            var sCol = {
+                chart: {
+                    height: 400,
+                    type: 'bar',
+                    toolbar: {
+                    show: false,
+                    }
+                },
+                plotOptions: {
+                    bar: {
+                        horizontal: false,
+                        columnWidth: '55%'
+                        // endingShape: 'rounded'  
+                    },
+                },
+                colors: ['rgb(0, 227, 150)', 'rgb(255, 69, 96)'],
+                dataLabels: {
+                    enabled: false
+                },
+                stroke: {
+                    show: true,
+                    width: 2,
+                    colors: ['transparent']
+                },
+                series: [{
+                    name: 'Completed',
+                    data: completed_list
+                }, {
+                    name: 'Pending',
+                    data: pending_list
+                }],
+                xaxis: {
+                    categories: catogerieslist,
+                },
+                yaxis: {
+                    title: {
+                        text: 'Completion Status (%)'
+                    }
+                },
+                fill: {
+                    opacity: 1
+
+                },
+                tooltip: {
+                    y: {
+                        formatter: function (val) {
+                            return val + "%"
+                        }
+                    }
+                }
+            }
+
+            var chart = new ApexCharts(
+                document.querySelector("#s-col"),
+                sCol
+            );
+
+            chart.render();
+            unblockUI();
+
+
+            }
+        }
+    else{
+         unblockUI();
+        }
+    });
+
+                    
+
+});
+
+function resetbutton(){
+    $("#prgtype").val('')
+
+    $("#programmeclass").empty()
+    $("#programmegroup").empty()
+    $("#programme").empty()
+    $("#scheme").empty()
+    $("#semester").empty()
+    $("#year").val('')
+    $("#month").val('')
+
+    $("#exam").empty()
+    $("#subcamp").empty()
+    $("#courses").empty()
+    $("#level").empty()
+    $("#donut-chart").empty()
+
+    $("#s-col").empty()  
+    document.getElementById('dbl').style.display="none"
+         
+
+}
+
+
+// const data = [ {"camp":"kollam","course":1,"total_appeared":"50%","eval_complted":"50%","pending":"50%"}, {"camp":"kollam","course":2,"total_appeared":"50%","eval_complted":"50%","pending":"50%"}]
+
+// let csv = '';
+// let header = Object.keys(data[0]).join(',');
+// let values = data.map(o => Object.values(o).join(',')).join('\n');
+
+// csv += header + '\n' + values;
+// console.log(csv)
+
+// function downloadBlob(content, filename, contentType) {
+//   // Create a blob
+//   var blob = new Blob([content], { type: contentType });
+//   var url = URL.createObjectURL(blob);
+
+// //   Create a link to download it
+//   var pom = document.createElement('a');
+//   pom.href = url;
+//   pom.setAttribute('download', filename);
+//   pom.click();
+// }
+// // downloadBlob(csv, 'export.csv', 'text/csv;charset=utf-8;')
+
+// function ExportData()
+//     {
+//             filename='reports.xlsx';
+//     //    data=[{"jjj": "IN",  "jj": "6", "kk": "2", "kk": "4"},
+//     //    {"jjj": "IN",  "jj": "6", "kk": "2", "kk": "4"},
+//     //    {"jjj": "IN",  "jj": "6", "kk": "2", "kk": "4"},]
+//         var ws = XLSX.utils.json_to_sheet(data);
+//         var wb = XLSX.utils.book_new();
+//         XLSX.utils.book_append_sheet(wb, ws, "");
+//         XLSX.writeFile(wb,filename);
+//      }
+//     //  ExportData()
+    
+
+
+    </script>
+    <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
+
+    {% endblock head %} 

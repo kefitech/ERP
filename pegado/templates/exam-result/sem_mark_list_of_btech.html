@@ -1,0 +1,386 @@
+{% load static %}
+{% load qr_code %}
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <style>
+            table {
+                margin: auto;
+                width: 100%;
+                border-collapse: collapse;
+            }
+            .border {
+                border: 1px solid gray;
+                text-align: center;
+            }
+            .border-l {
+                /* border-left: 1px solid gray; */
+                border: 1px solid gray;
+                padding:10px;
+                text-align: center;
+            }
+            .border-2 {
+                border-left: 1px solid gray;
+                border-right: 1px solid gray;
+                padding:5px;
+                text-align: center;
+            }
+            .border-3 {
+                border-top: 1px solid gray;
+                border-bottom: 1px solid gray;
+                padding:10px;
+            }
+            .pth {
+                padding: 8px;
+            }
+            .inst {
+                border: none;
+                font-size: 15px;
+                text-align: left;
+                margin-top: 20px;
+                margin-bottom: 40px;
+            }
+            .inst-t {
+                padding: 7px 0px;
+            }
+            .inst-th {
+                padding: 5px 0px;
+            }
+            .space {
+                padding: 3px 0px;
+            }
+            /* Hide scrollbar for Chrome, Safari and Opera */
+            body::-webkit-scrollbar {
+            display: none;
+            width: 0;
+            height: 0;
+            background: transparent;
+            }
+
+            #rotate {
+                -moz-transform: rotate(-90.0deg);  /* FF3.5+ */
+                -o-transform: rotate(-90.0deg);  /* Opera 10.5 */
+                -webkit-transform: rotate(-90.0deg);  /* Saf3.1+, Chrome */
+                filter:  progid:DXImageTransform.Microsoft.BasicImage(rotation=0.083);  /* IE6,IE7 */
+                -ms-filter: "progid:DXImageTransform.Microsoft.BasicImage(rotation=0.083)"; /* IE8 */
+            }
+            /* Hide scrollbar for IE, Edge and Firefox */
+            html, body {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+            }
+
+            @media print {
+                @page {
+                    size: Legal portrait !important;
+                    margin: 0.4in !important;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <!-- BEGIN -->
+        <section class="main">
+            <table>
+                <tr>
+                    <th colspan="6" style="text-align: center; font-size: 19px; padding: 5px 0px;"><code>COUNTERFOIL</code></th>
+                </tr>
+                <tr>
+                    <td style="text-align: left; font-size: 14px; width: 20% !important;"><code>Serial No</code></td>
+                    <td style="text-align: left; font-size: 14px; width: 5% !important;"><code>&nbsp;:&nbsp;</code></td>
+                    <td style="text-align: left; font-size: 14px;"><code>{{data.serial_num}}</code></td>
+
+                    <td colspan="3" style="text-align: left; font-size: 14px; width: 20% !important;"><code>Thiruvananthapuram</code></td>
+                </tr>
+                <tr>
+                    <td style="text-align: left; font-size: 14px;"><code>Ref.&nbsp;No.&nbsp;EE</code></td>
+                    <td style="text-align: left; font-size: 14px;"><code>&nbsp;:&nbsp;</code></td>
+                    <td style="text-align: left; font-size: 14px;"><code>{{data.print_id}}</code></td>
+
+                    <td style="text-align: left; font-size: 14px;"><code>Date</code></td>
+                    <td style="text-align: left; font-size: 14px;"><code>&nbsp;:&nbsp;</code></td>
+                    <td style="text-align: left; font-size: 14px;"><code>{% now '' %}</code></td>
+                </tr></code></td>
+                </tr>
+                <tr>
+                    <td style="text-align: left; font-size: 14px;"><code>Name&nbsp;of&nbsp;Programme</code></td>
+                    <td style="text-align: left; font-size: 14px;"><code>&nbsp;:&nbsp;</code></td>
+                    <td colspan="4" style="text-align: left; font-size: 14px;"><code>{{data.programme}}</code></td>
+                </tr>
+                <tr>
+                    <td style="text-align: left; font-size: 14px;"><code>Semester</code></td>
+                    <td style="text-align: left; font-size: 14px;"><code>&nbsp;:&nbsp;</code></td>
+                    <td style="text-align: left; font-size: 14px;"><code>{{data.semester}}</code></td>
+
+                    <td style="text-align: left; font-size: 14px;"><code>Exam&nbsp;Code</code></td>
+                    <td style="text-align: left; font-size: 14px;"><code>&nbsp;:&nbsp;</code></td>
+                    <td style="text-align: left; font-size: 14px;"><code>{{data.exam.code}}</code></td>
+                </tr>
+                <tr>
+                    <td style="text-align: left; font-size: 14px;"><code>Month&nbsp;&&nbsp;Year&nbsp;of&nbsp;Exam</code></td>
+                    <td style="text-align: left; font-size: 14px;"><code>&nbsp;:&nbsp;</code></td>
+                    <td style="text-align: left; font-size: 14px;"><code>{{data.exam.month}} {{data.exam.year}}</code></td>
+
+                    <td style="text-align: left; font-size: 14px;"><code>Candidate&nbsp;Code</code></td>
+                    <td style="text-align: left; font-size: 14px;"><code>&nbsp;:&nbsp;</code></td>
+                    <td style="text-align: left; font-size: 14px;"><code>{{data.candidate_code}}</code></td>
+                </tr>
+                <tr>
+                    <td style="text-align: left; font-size: 14px;"><code>Name&nbsp;of&nbsp;Student</code></td>
+                    <td style="text-align: left; font-size: 14px;"><code>&nbsp;:&nbsp;</code></td>
+                    <td style="text-align: left; font-size: 14px;"><code><strong>{{data.student_full_name}}</strong></code></td>
+
+                    <td style="text-align: left; font-size: 14px;"><code></code></td>
+                    <td style="text-align: left; font-size: 14px;"><code></code></td>
+                    <td style="text-align: left; font-size: 14px;"><code></code></td>
+                </tr>
+                <tr>
+                    <td style="text-align: left; font-size: 14px;"><code>GPA&nbsp;Awarded</code></td>
+                    <td style="text-align: left; font-size: 14px;"><code>&nbsp;:&nbsp;</code></td>
+                    <td style="text-align: left; font-size: 14px;"><code>{{data.sgpa_list.0.sgpa_mark.0.sgpa}}</code></td>
+
+                    <td style="text-align: left; font-size: 14px;"><code></code></td>
+                    <td style="text-align: left; font-size: 14px;"><code></code></td>
+                    <td style="text-align: left; font-size: 14px;"><code></code></td>
+                </tr>
+            </table>
+            <table style="border-bottom: 2px solid gray; margin-top: 15px;margin-bottom: 30px;">
+                <tr>
+                    <td style="text-align: left; font-size: 14px;"><code>Prepared&nbsp;by</code></td>
+                    <td style="text-align: center; font-size: 14px;"><code>Checked&nbsp;by</code></td>
+                    <td style="text-align: right; font-size: 14px;"><code>Section&nbsp;Officer</code></td>
+                </tr>
+            </table>
+
+            <table>
+                <tr>
+                    <th style="text-align: left; width: 25% !important;">{% qr_from_text data.qr_data size="s" %}</th>
+                    <th style="text-align: center; width: 50% !important;"><img src="{% static 'assets/img/uok_logo.png' %}" width="75px;" height="75px;"></th>
+                    <th style="text-align: right; width: 25% !important;"></th>
+                </tr>
+                <tr>
+                    <th colspan="3" style="text-align: center; font-size: 19px; padding: 5px 0px;">UNIVERSITY OF KERALA</th>
+                </tr>
+                <tr style="text-align: center; font-size: 11px;">
+                    <td colspan="3" style="width: auto; padding: 0px 0px 5px 0px;">Re-accredited&nbsp;by&nbsp;NAAC&nbsp;with&nbsp;A-GRADE</td>
+                </tr>
+            </table>
+            <table>
+                <tr>
+                    <td style="text-align: left; font-size: 14px; width: 20% !important;">Serial No</td>
+                    <td style="text-align: left; font-size: 14px; width: 5% !important;">&nbsp;:&nbsp;</td>
+                    <td style="text-align: left; font-size: 14px;">{{data.serial_num}}</td>
+
+                    <td colspan="3" style="text-align: left; font-size: 14px; width: 20% !important;">Thiruvananthapuram</td>
+                </tr>
+                <tr>
+                    <td style="text-align: left; font-size: 14px;">Ref.&nbsp;No.&nbsp;EE</td>
+                    <td style="text-align: left; font-size: 14px;">&nbsp;:&nbsp;</td>
+                    <td style="text-align: left; font-size: 14px;">{{data.print_id}}</td>
+
+                    <td style="text-align: left; font-size: 14px;">Date</td>
+                    <td style="text-align: left; font-size: 14px;">&nbsp;:&nbsp;</td>
+                    <td style="text-align: left; font-size: 14px;">{% now '' %}</td>
+                </tr>
+                <tr>
+                    <td style="text-align: left; font-size: 14px;">Name&nbsp;of&nbsp;Programme</td>
+                    <td style="text-align: left; font-size: 14px;">&nbsp;:&nbsp;</td>
+                    <td colspan="4" style="text-align: left; font-size: 14px;">{{data.programme}}</td>
+                </tr>
+                <tr>
+                    <td style="text-align: left; font-size: 14px;">Semester</td>
+                    <td style="text-align: left; font-size: 14px;">&nbsp;:&nbsp;</td>
+                    <td style="text-align: left; font-size: 14px;">{{data.semester}}</td>
+
+                    <td style="text-align: left; font-size: 14px;">Exam&nbsp;Code</td>
+                    <td style="text-align: left; font-size: 14px;">&nbsp;:&nbsp;</td>
+                    <td style="text-align: left; font-size: 14px;">{{data.exam.code}}</td>
+                </tr>
+                <tr>
+                    <td style="text-align: left; font-size: 14px;">Month&nbsp;&&nbsp;Year&nbsp;of&nbsp;Exam</td>
+                    <td style="text-align: left; font-size: 14px;">&nbsp;:&nbsp;</td>
+                    <td style="text-align: left; font-size: 14px;">{{data.exam.month}} {{data.exam.year}}</td>
+
+                    <td style="text-align: left; font-size: 14px;">Candidate&nbsp;Code</td>
+                    <td style="text-align: left; font-size: 14px;">&nbsp;:&nbsp;</td>
+                    <td style="text-align: left; font-size: 14px;">{{data.candidate_code}}</td>
+                </tr>
+                <tr>
+                    <td style="text-align: left; font-size: 14px;">Name&nbsp;of&nbsp;Student</td>
+                    <td style="text-align: left; font-size: 14px;">&nbsp;:&nbsp;</td>
+                    <td style="text-align: left; font-size: 14px;"><strong>{{data.student_full_name}}</strong></td>
+
+                    <td style="text-align: left; font-size: 14px;"></td>
+                    <td style="text-align: left; font-size: 14px;"></td>
+                    <td style="text-align: left; font-size: 14px;"></td>
+                </tr>
+                <tr>
+                    <th colspan="6" style="text-align: center; font-size: 19px; padding: 20px 0px 10px;">Statement of Marks</th>
+                </tr>
+            </table>
+            
+            <table class="border"  class="border" style="text-align: center; font-size: 13px; margin-bottom: 5px;">
+                <tr class="border" >
+                    <th rowspan="2" class="border-l pth">Subject Code</th>
+                    <th rowspan="2" class="border-l pth">Subjects</th>
+                    <th rowspan="2" class="border-l pth">Credits</th>
+                    <th colspan="3" class="border-l pth">Marks Awarded</th>
+                    <th rowspan="2" class="border-l pth">Letter Grade</th>
+                </tr>
+                <tr class="border" >
+                    <th class="border-l pth">SM</th>
+                    <th class="border-l pth">UM</th>
+                    <th class="border-l pth">Total</th>
+                </tr>
+
+
+
+                {% for x in data.internal_data.0 %}
+                <tr>
+                    <td class="border-2">{{x.course_code}}</td>
+                    <td class="border-2" style="text-align: left;">{{x.course_name}}</td>
+                    <td class="border-2">{{x.credit}}</td>
+                    <td class="border-2">{{x.intern}}</td>
+                    <td class="border-2">{{x.final}}</td>
+                    <td class="border-2"><strong>{{x.total}}</strong></td>
+                    <td class="border-2"><strong>{{x.grade}}</strong></td>
+                </tr>
+                {% endfor %}
+
+                {% for x in data.intern_mark.0 %}
+                <tr>
+                    <td class="border-2">{{x.course_code}}</td>
+                    <td class="border-2" style="text-align: left;">{{x.course_name}}</td>
+                    <td class="border-2">{{x.credit}}</td>
+                    <td class="border-2">{{x.inern}}</td>
+                    <td class="border-2">-</td>
+                    <td class="border-2"><strong>{{x.inern}}</strong></td>
+                    <td class="border-2"><strong>-</strong></td>
+                </tr>
+                {% endfor %}
+                <tr>
+                    <td colspan="3" style="text-align: left;" class="border-3">Semester : {% if data.sgpa_list.0.sgpa_mark.0.sgpa == True %}Passed{% else %}Failed{% endif %}</td>
+                    <td colspan="3" style="text-align: right;" class="border-3">Sem Total : <strong>{{data.sem_total}}</strong></td>
+                    <td class="border-l">G.P.A : <strong>{{data.sgpa_list.0.sgpa_mark.0.sgpa}}</strong></td>
+                </tr>
+            </table>
+
+            <table style="margin-top: 30px; text-align: center; font-size: 13px; margin-bottom: 5px; font-style: italic;">
+                <tr>
+                    <th style="text-align: left; padding: 3px;">Grade Details</th>
+                </tr>
+            </table>
+            <table class="border" style="text-align: center; font-size: 13px; font-style: italic;">
+                <tr style="border: 1px solid gray;">
+                    <td style="text-align: left; padding: 3px;">Grade</td>
+                    <td style="text-align: center; padding: 3px;">Grade Point</td>
+                    <td style="text-align: left; padding: 3px;">% of Total Marks (CA+UE)</td>
+                    <td style="text-align: left; padding: 3px; border-left: 1px solid gray;">Grade</td>
+                    <td style="text-align: center; padding: 3px;">Grade Point</td>
+                    <td style="text-align: left; padding: 3px;">% of Total Marks (CA+UE)</td>
+                </tr>
+                <tr>
+                    <td style="text-align: left; padding: 1px 3px;">S</td>
+                    <td style="text-align: center; padding: 1px 3px;">10</td>
+                    <td style="text-align: left; padding: 1px 3px;">90% and above</td>
+                    <td style="text-align: left; padding: 1px 3px; border-left: 1px solid gray;">C Plus</td>
+                    <td style="text-align: center; padding: 1px 3px;">7</td>
+                    <td style="text-align: left; padding: 1px 3px;">65% and above but less than 70%</td>
+                </tr>
+                <tr>
+                    <td style="text-align: left; padding: 1px 3px;">A Plus</td>
+                    <td style="text-align: center; padding: 1px 3px;">9</td>
+                    <td style="text-align: left; padding: 1px 3px;">85% and above but less than 90%</td>
+                    <td style="text-align: left; padding: 1px 3px; border-left: 1px solid gray;">C</td>
+                    <td style="text-align: center; padding: 1px 3px;">6.5</td>
+                    <td style="text-align: left; padding: 1px 3px;">60% and above but less than 65%</td>
+                </tr>
+                <tr>
+                    <td style="text-align: left; padding: 1px 3px;">A</td>
+                    <td style="text-align: center; padding: 1px 3px;">8.9</td>
+                    <td style="text-align: left; padding: 1px 3px;">80% and above but less than 85%</td>
+                    <td style="text-align: left; padding: 1px 3px; border-left: 1px solid gray;">D</td>
+                    <td style="text-align: center; padding: 1px 3px;">6</td>
+                    <td style="text-align: left; padding: 1px 3px;">55% and above but less than 60%</td>
+                </tr>
+                <tr>
+                    <td style="text-align: left; padding: 1px 3px;">B Plus</td>
+                    <td style="text-align: center; padding: 1px 3px;">8</td>
+                    <td style="text-align: left; padding: 1px 3px;">75% and above but less than 80%</td>
+                    <td style="text-align: left; padding: 1px 3px; border-left: 1px solid gray;">E</td>
+                    <td style="text-align: center; padding: 1px 3px;">5.5</td>
+                    <td style="text-align: left; padding: 1px 3px;">50% and above but less than 55%</td>
+                </tr>
+                <tr>
+                    <td style="text-align: left; padding: 1px 3px;">B</td>
+                    <td style="text-align: center; padding: 1px 3px;">7.5</td>
+                    <td style="text-align: left; padding: 1px 3px;">70% and above but less than 75%</td>
+                    <td style="text-align: left; padding: 1px 3px; border-left: 1px solid gray;">F</td>
+                    <td style="text-align: center; padding: 1px 3px;">5</td>
+                    <td style="text-align: left; padding: 1px 3px;">Below 50% for CA+UE or below 40% for UE only</td>
+                </tr>
+            </table>
+            <table style="text-align: center; font-size: 13px; margin-bottom: 5px; font-style: italic;">
+                <tr>
+                    <td style="text-align: left; padding: 3px;">Semester Pass Requirement : GPA of 5.5 or above</td>
+                    <td style="text-align: left; padding: 3px;">&nbsp;|&nbsp;&nbsp;</td>
+                    <td style="text-align: left; padding: 3px;">GPA = sum(credits*Grade point)/sum(credits))</td>
+                    <td style="text-align: lefts; padding: 3px;">&nbsp;|&nbsp;&nbsp;</td>
+                    <td style="text-align: left; padding: 3px;">Semester Total = 1200</td>
+                </tr>
+            </table>
+
+            <table style="border-bottom: 2px solid gray; margin-top: 30px; page-break-after: always;">
+                <tr>
+                    <td style="text-align: left; font-size: 14px;"><code>Prepared&nbsp;by&nbsp;&nbsp;&nbsp;</code></td>
+                    <td style="text-align: center; font-size: 14px;"><code>Checked&nbsp;by&nbsp;&nbsp;&nbsp;</code></td>
+                    <td style="text-align: center; font-size: 14px;"><code>Section&nbsp;Officer&nbsp;&nbsp;&nbsp;</code></td>
+                    <td style="text-align: right; font-size: 14px;"><code>Controller&nbsp;of&nbsp;Examinations</code></td>
+                </tr>
+            </table>
+            <table class="border"  class="border" style="text-align: center; font-size: 13px; margin-top: 20px; page-break-after: always;">
+                <tr class="border" >
+                    <th rowspan="2" class="border-l pth">Subject Code</th>
+                    <th rowspan="2" class="border-l pth">Subjects</th>
+                    <th colspan="2" class="border-l pth">SM</th>
+                    <th colspan="2" class="border-l pth">UM</th>
+                    <th colspan="2" class="border-l pth">Total</th>
+                </tr>
+                <tr class="border" >
+                    <th class="border-l pth">Max.</th>
+                    <th class="border-l pth">Min.</th>
+                    <th class="border-l pth">Max.</th>
+                    <th class="border-l pth">Min.</th>
+                    <th class="border-l pth">Max.</th>
+                    <th class="border-l pth">Min.</th>
+                </tr>
+                {% for x in data.internal_data.0 %}
+                    <tr>
+                        <td class="border-2">{{x.course_code}}</td>
+                        <td class="border-2" style="text-align: left;">{{x.course_name}}</td>
+                        <td class="border-2">50</td>
+                        <td class="border-2">-</td>
+                        <td class="border-2">100</td>
+                        <td class="border-2">40.0</td>
+                        <td class="border-2">150</td>
+                        <td class="border-2">75.0</td>
+                    </tr>
+                {% endfor %}
+
+                {% for x in data.intern_mark.0 %}
+                    <tr>
+                        <td class="border-2">{{x.course_code}}</td>
+                        <td class="border-2" style="text-align: left;">{{x.course_name}}</td>
+                        <td class="border-2">50</td>
+                        <td class="border-2">-</td>
+                        <td class="border-2">100</td>
+                        <td class="border-2">40.0</td>
+                        <td class="border-2">150</td>
+                        <td class="border-2">75.0</td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </section>
+        <!-- END -->
+    </body>
+</html>

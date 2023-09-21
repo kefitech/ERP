@@ -1,0 +1,557 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block additional_styles %}
+        <!-- BEGIN THEME GLOBAL STYLES -->
+        <link href="{% static 'plugins/flatpickr/flatpickr.css' %}" rel="stylesheet" type="text/css">
+        <link href="{% static 'plugins/noUiSlider/nouislider.min.css' %}" rel="stylesheet" type="text/css">
+        <!-- END THEME GLOBAL STYLES -->
+        <!--  BEGIN CUSTOM STYLE FILE  -->
+        <link href="{% static 'assets/css/scrollspyNav.css' %}" rel="stylesheet" type="text/css" />
+        <link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css' %}">
+        <link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css' %}">
+        <link href="{% static 'plugins/flatpickr/custom-flatpickr.css' %}" rel="stylesheet" type="text/css">
+        <link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css' %}" rel="stylesheet" type="text/css">
+        <link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css' %}" rel="stylesheet" type="text/css">
+        
+        
+        <link rel="stylesheet" href="{% static 'https://use.fontawesome.com/releases/v5.6.3/css/all.css' %}" integrity="sha384-UHRtZLI+pbxtHCWp1t77Bi1L4ZtiqrqD80Kn4Z8NTSRyMA2Fd33n5dQ8lWUE00s/" crossorigin="anonymous">
+        <link rel="stylesheet" href="{% static 'https://unpkg.com/bootstrap-table@1.18.2/dist/bootstrap-table.min.css' %}">
+        
+        <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=j3Z2w2frHaMoAWrqDv9Am3A22568SpH-NDJoSoG0SQU61HMjgv2jud23imjplPtRByRuc4Lb8oV_W1vh0pYiix9liroikqtokKgZNGKjx1CYsyszJ_RY-qYeAxF690fySb67asT9CM-TULHPdDpl-dpJdV2ugF0MGJlZeoZccaIdCWm1hzvZ_DfwdPkQlES_2WoIgiLmIcdXj_rF3x_EnGpdaGYveuNRK05D5dyHmtMN9vSyv7hZwFoITa8ut9p5mzvtNVp5_l1FpmDAWkn89HalfSIPLnQHhjpWQAkfL9wx5qT-RCZ_uhKlFWdOVz_OglHow5JXbtwpHhklFD74CY96Y3gd5Ykus2NoyZ5O-NeQ0QOhzztcRlRZVZKu8g6JQXBF-PamNkubDmfiALJ0lZq06hFtS7QhSep1HdRvT7B9SzvZY550Sf_DgbcxoRBKmmFwKSFVV-qPV9MB1cmZqqf1ftuag-Bb3SSAfgJTG6V6_Qk3dmMM0JON7l33InFxjTfoKvvS62P_SGizP1_DUEdguPji3P4M4T2OCO8cFZv2dT5gLoqwiINfpVtZjELvToo4u7CygM0Y5Yg2TIY_P3LypAgBlRE5E0Nf7W6wFrvqsvmlh9uUINGiFFKTP6p5nY7FPbrAzBKYoe-T0oTWTDMKB5eN0A7S19kUoVOJcDY4xFtr_WGZTxtPc5iQazyPg3-ZavFiFDQA1vsJs_TG0EZEO-CjsDg9wEC3hSvGCb4WhMrP5F9pF1qqF6-O_p2YOFRY01PduWPXzRCHfq4GEa6lPiT04rvjM_1qAFM1SkUDpSh3piuFfLYuM_Z79Vu5_Ox13vDWoG-oox5Ew3WqQCC_Q2obyv6GpgAZQvtPiNsIZUuKNwDUnRfVmm8iHTssyybBDwS4HhnV7gePC0sGdVJ_LOsfd30psQijpe4bVsquJHbOhFuzD7WnwgIFolZQ2iqVoqqL71gBl_6W4gNgyB2bWpaBS1dNNLlh0-6icWJfxl9cI6fBxGyCmpF5jZKxjPABSWhPjlQgrBRd_u_BaQ8NspGws3s9ybgmz8GgXieQbBE0C1WLyWdo3iSpyNp_zChTEKjP-lJgm5NPo5v7LZfnjhBr14wdjDCMZiInxF_w8waX6Z7vNmZRFAEHae-W7866CIzMHpgxIJxksSIzAdfzcRUiDys2FPIuBx8QsTbqnmLiHBt-HLILYNNmJBCwxJC0szODGLJMuoj9UQcUf-1tZwqSnL3fPtUBPUchvfq362k-giHk7eWBJNZRUwtVdCKG3SsVWOMJj0JSpTg_dexyF73vmg4LTL91VDVEi4ekTh9z2M2fHrXhha2uMPgIQFmAc-AdcMeYmNk-zAiNT9zgLDqh3WCy-9bbiEQIqh_xIkMJaZdA1zQXb2gcs-QrJ2I3TV1mz-3uP5B7B9RWEfe1OZH57dlVUystJHvUqOLs2Bi34QboXU-uCVZWXnbCBkVCyRkdRR7nRgJ-X-IdjITQ5pJK-DdyX_K5vlDwIzzFp3ny3ayQeBxnbkcEMDA0g852UdDFd6lH_AL6WhyiNhP-9Xz1BCzJ7efv9LYX2591kx3B1xAXBdVk4ekLu-qgVcP4SFgzliSm8JLmbjVRHmRMdaPBZJxLEXtf_KCVCFO7CD_HXrDzRZ-v_3uuoWU3CwcnQDDv4ybKZtMHOIK0jsMqnNlBcvNdJCXnHc2hfyARvZDVMj7qrczoHDMBFIOAMogWHmI0IQLAVpK3jgCz9m7vER0XhrWJGheSa_1hWODlMlVo3AVANJLM3K4vXXWEhjDq4YqSjKblNv7LsK8P4koVG1_LIbhl-lhVZrWcfUJMoTu4Lh4GPJtDqV8SK5Wo3ApWSTBlo1AAThesN22l6rDXE1z17BcnmnL0EspcBzmBBQ2ciiXoUNbeEem7QgxKp2OOxHyIu8v61DMpJa1wHX-Nz1_wjsPTORSp6oTw1X9tzxSlKuMgC8qrIbJTwu2tSGBzpUYezR295fXcu-Mp3ThdbAkCrDVSp6cYXDFfg7rIQ7UG8Z8OtO390JF5lTRhaUcxc3tvdQaDEBU3jzSshSENRKWq3MxdY388OIXO8nmDw-1d-sBfuXXKGIm-QANmlod9zS9xdiJnpd-X1ITsc2opPrhZQ3nUdmbbwkRX9kVqtz9peJGi0GwqlUvh7I5v1ewQ1-XJ917_p66aobMUn5CsPxMz_grepHWV0GCW8p_YXJZlwQrRy6qykZjASo9s3kkWu4ovey7TcB4sEcaLREYaRmPWSimeEwJJLDAr4FHmrzrJ-4YRhytpfsuWvbey970cBXA6VYNE8YF6w1OaKhlpdHO4SlwEQSsqwIdTvHz52nPGmhk7ZYzq1RgoOFU6xJHy2ZU7fjPAaCYZu9-LAdOdb2c7eAdCoE7anWhw6ka-1YU-OSqYB0z4lx5pBbSzja59uJOwUYM6SxyXxwbNEQ" charset="UTF-8"></script><style>
+            #formValidate .wizard>.content {
+                min-height: 25em;
+            }
+
+            #example-vertical.wizard>.content {
+                min-height: 24.5em;
+            }
+            #dbl {
+                display:non;
+            }
+        </style>
+        <!--  END CUSTOM STYLE FILE  -->
+        <!-- BEGIN PAGE LEVEL CUSTOM STYLES -->
+        <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+        <link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css' %}">
+        <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+        <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/custom_dt_custom.css' %}">
+        <!-- END PAGE LEVEL CUSTOM STYLES -->
+        <!--  BEGIN CUSTOM STYLE FILE  -->
+       
+        <link href="{% static 'assets/css/components/tabs-accordian/custom-accordions.css' %}" rel="stylesheet" type="text/css" />
+        <!--  END CUSTOM STYLE FILE  -->
+        <!-- BEGIN THEME GLOBAL STYLES -->
+        <link href="{% static 'plugins/animate/animate.css' %}" rel="stylesheet" type="text/css" />
+        <script src="{% static 'plugins/sweetalerts/promise-polyfill.js' %}"></script>
+        <link href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'plugins/sweetalerts/sweetalert.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'assets/css/components/custom-sweetalert.css' %}" rel="stylesheet" type="text/css" />
+        <!-- END THEME GLOBAL STYLES -->
+
+   
+    {% endblock %}
+
+
+    {% block content %}   
+<!--  BEGIN CONTENT AREA  -->
+
+                    <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">Course Select</h4>
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>Course Select</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+							</div>
+						</div>
+						
+						<div class="container">
+							<div class="pl-5">
+                 <form name="dform">
+                  {% csrf_token %}
+
+								<div class="col- mb-4" style="margin: auto;">
+									<div class="row">
+										<div class="col">
+											<b>Course List</b>
+											<hr>
+										</div>
+									</div> 
+                                    <div class="row form-sec">
+                                        <div class="col-4 mt-2 mb-3">
+                                            <div class="select">
+                                                    
+                                                    <select class="select-text" id="programme"
+                                                     name="programme"
+                                                     schemesyllabus-url ="{% url 'qus-bank-contributor-scheme-syllabus-list' %}" 
+                                                     
+                                                      required>
+                                                        <option value="" disabled selected></option>  
+
+                                                        {% for i in  data.contributor_programmes %}
+                                                        <option value="{{i.programme_id}}">{{i.title}}</option>
+                                                            {% endfor %}                                                       
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Programme</label>
+                                                </div>
+                                        </div>                                       
+
+                                        <div class="col-4 mt-2 mb-3">
+                                            <div class="select">
+                                            
+                                                <select class="select-text" id ="scheme" name="scheme" 
+                                                required>
+                                                    
+                                                </select>
+                                                <span class="select-highlight"></span>
+                                                <span class="select-bar"></span>
+                                                <label class="select-label">Scheme</label>
+                                            </div>
+                                        </div>
+
+
+
+                                        <div class="col-4 mt-2 mb-3">
+                                            <div class="select">
+                                                <select class="select-text" id = "syllabus" name ="syllabus" 
+                                            semesterselect-url ="{% url 'qus-bank-contributor-syllabus-course-selection' %}"  required>
+                                                   
+                                                </select>
+                                                <span class="select-highlight"></span>
+                                                <span class="select-bar"></span>
+                                                <label class="select-label">Syllabus</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 mb-4 mt-5 text-center">
+
+                                <a  id="downloadsyllabus" role = "button" class="btn mb-1" style="background-color: #304aca; color: #FFFFFF;" type="button" >
+
+
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-file-text"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                                            &nbsp;View Syllabus</a>
+                                    </div>
+									<div class="" id="dbl" style="margin:auto; padding:inherit;"><hr>
+
+<!--semester section started --> 
+                                        <div id="toggleAccordion"  class="sem_empty">                                     
+                                        </div>
+<!--semester section end --> 
+
+										<div class="col" style="text-align: center; margin-top: 30px">
+											<button class="btn mb-1" style="background-color: #304aca; color: #FFFFFF;" type="submit" id="courseSubmit">Submit</button>
+										</div>
+									</div>								
+									
+								</div>
+								</form>
+							</div>
+						</div>
+                        
+
+
+					</div>
+       </div>
+          
+ <!--  END CONTENT AREA  -->
+
+{% endblock content %} 
+
+
+
+
+
+{% block head %}
+
+              <script src="{% static 'plugins/highlight/highlight.pack.js' %}"></script>
+            
+
+              <!-- BEGIN PAGE LEVEL SCRIPTS -->
+              <script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+              <script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+
+              <script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+              <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+              <!-- BEGIN PAGE LEVEL SCRIPTS -->
+              <script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+              <script src="{% static 'plugins/jquery-step/jquery.steps.min.js' %}"></script>
+              <script src="{% static 'plugins/jquery-step/custom-jquery.steps.js' %}"></script>
+              <script src="{% static 'assets/js/date.time.picker.js' %}"></script>
+              <script src="{% static 'assets/js/jquery.dateFormat.js' %}"></script>
+              
+              
+              <script type="text/javascript">  
+                      var select_all = document.getElementById("select_all"); //select all checkbox
+                      var checkboxes = document.getElementsByClassName("chkl"); //checkbox items
+
+                      //select all checkboxes
+                      select_all.addEventListener("change", function(e){
+                          for (i = 0; i < checkboxes.length; i++) { 
+                              checkboxes[i].checked = select_all.checked;
+                          }
+                      });
+
+
+                      for (var i = 0; i < checkboxes.length; i++) {
+                          checkboxes[i].addEventListener('change', function(e){ //".checkbox" change 
+                          //uncheck "select all", if one of the listed checkbox item is unchecked
+                              if(this.checked == false){
+                                  select_all.checked = false;
+                              }
+                              //check "select all" if all checkbox items are checked
+                              if(document.querySelectorAll('.checkbox:checked').length == checkboxes.length){
+                              select_all.checked = true;
+                              }
+                          });
+                      }            
+              </script>
+              
+              <script>
+                  function check() {
+                      var x = document.getElementById("dbl");
+                      x.style.display = "flex";
+                  }
+              </script>
+              
+              <script>
+                  $(function () {
+                      $('[data-toggle="tooltip"]').tooltip()
+                  })
+              </script>
+              <script src="{% static 'plugins/table/datatable/datatables.js' %}"></script>
+              <script>
+                  // var e;
+                  c1 = $('#style-1').DataTable({
+                      headerCallback:function(e, a, t, n, s) {
+                          e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+                      },
+                      columnDefs:[ {
+                          targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
+                              return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+                          }
+                      }],
+                      "oLanguage": {
+                          "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                          "sInfo": "Showing page _PAGE_ of _PAGES_",
+                          "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                          "sSearchPlaceholder": "Search...",
+                        "sLengthMenu": "Results :  _MENU_",
+                      },
+                      "lengthMenu": [5, 10, 20, 50],
+                      "pageLength": 5
+                  });
+
+                  multiCheck(c1);
+
+                  c2 = $('#style-2').DataTable({
+                      headerCallback:function(e, a, t, n, s) {
+                          e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+                      },
+                      columnDefs:[ {
+                          targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
+                              return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+                          }
+                      }],
+                      "oLanguage": {
+                          "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                          "sInfo": "Showing page _PAGE_ of _PAGES_",
+                          "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                          "sSearchPlaceholder": "Search...",
+                        "sLengthMenu": "Results :  _MENU_",
+                      },
+                      "lengthMenu": [5, 10, 20, 50],
+                      "pageLength": 5 
+                  });
+
+                  multiCheck(c2);
+
+                  c3 = $('#style-3').DataTable({
+                      "oLanguage": {
+                          "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                          "sInfo": "Showing page _PAGE_ of _PAGES_",
+                          "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                          "sSearchPlaceholder": "Search...",
+                        "sLengthMenu": "Results :  _MENU_",
+                      },
+                      "stripeClasses": [],
+                      "lengthMenu": [5, 10, 20, 50],
+                      "pageLength": 5
+                  });
+
+                  multiCheck(c3);
+              </script>
+              <!-- BEGIN PAGE LEVEL SCRIPTS -->
+              <script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+              <script src="{% static 'assets/js/components/ui-accordions.js' %}"></script>
+              <!-- END PAGE LEVEL SCRIPTS --> 
+
+      <!-- script for selecting scheme wise syllabus by using programme  start-->
+
+      <!-- BEGIN THEME GLOBAL STYLE -->
+          <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+          <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+          
+          <!-- END THEME GLOBAL STYLE -->
+
+      <script>
+
+        var scheme_list ;
+        var syllabus_list;
+        var List;
+
+        var token = '{{csrf_token}}';
+
+      //while click on programme, scheme lsit out occur
+        $("#programme").change(function(){
+
+            const url = $("#programme").attr("schemesyllabus-url")+ "?format=json";
+            const programmeId = $(this).val();
+
+            $.ajax({
+              headers: { "X-CSRFToken": token },
+              url : url,
+              type: 'POST',              
+              data : {                      
+                      'programme_id' : programmeId,                          
+                    },                     
+              
+              success : function (res)
+                {
+                  //console.log(res);   
+
+                  scheme_list = res.data.schemeList;
+                  
+                  $("#scheme").empty();
+                  $("#scheme").append('<option value="" disabled selected></option>');
+                  console.log(scheme_list);
+
+                  for (i=0;i<scheme_list.length;i++) 
+                    {
+
+                    console.log(scheme_list[i]);
+                      $("#scheme").append('<option class="syllabus-options"  value="'+scheme_list[i].id+'" >'+scheme_list[i].name+'</option>');
+
+                    }
+                }
+            });      
+        });  
+      //while click on  scheme , syllabus listing occur
+
+        $("#scheme").change(function(){
+                        console.log("abc")
+                        console.log(scheme_list);
+                        var id = $("#scheme option:selected").val();
+                        console.log(id)
+                        var selected_scheme = scheme_list.filter(scheme => scheme.id ==id );
+                        console.log(123);
+                        console.log(selected_scheme)
+                        var syllabus_list = selected_scheme[0].syllabusList;
+                        console.log(878);
+                        console.log(syllabus_list);
+
+                        $("#syllabus").empty();
+                        $("#syllabus").append('<option value="" disabled selected></option>');
+                        
+
+                        for (i=0;i<syllabus_list.length;i++)
+                        {
+
+                          //console.log(syllabus_list[i]);
+                          console.log(syllabus_list[i].title);
+                          $("#syllabus").append('<option class="scheme-options"  value="'+syllabus_list[i].syllabus+'" >'+syllabus_list[i].syllabusName +'</option>');
+                        }
+                      
+                });
+
+      //while syllabus click on, corresponding syllabus path shown in download syllabus button
+
+        $("#syllabus").change(function(){
+
+      //start download syllabus //
+                        syllabus_list = scheme_list[0].syllabusList;           
+
+                        var id = $("#syllabus option:selected").val();
+                  
+                        var selected_syllabus = syllabus_list.filter(syllabus => syllabus.syllabus == id );
+                        
+                        console.log(selected_syllabus[0]);
+
+                        var syllabus_path = selected_syllabus[0].syllabusPaths;
+                        console.log(syllabus_path)
+                      
+                        $('#downloadsyllabus').on('click',function(){
+                                window.open(syllabus_path,'_blank');
+                                
+                        });
+
+                    
+
+      /// end download syllabus //
+
+
+      // abus to semestercourse section const url = $("#syllabus").attr("semesterselect-url")+ "?format=json";
+            const url = $("#syllabus").attr("semesterselect-url")+ "?format=json";
+            const syllabusId = $(this).val();
+            console.log(syllabusId);
+
+            $.ajax({
+              headers: { "X-CSRFToken": token },
+              url : url,
+              type: 'POST',              
+              data : {                      
+                      'syllabus_id' : syllabusId,                          
+                    },       
+              success : function (res)
+                    {
+                
+                      console.log(res);   
+                      List = res.data.semester;              
+                                  
+                                  console.log("a"); 
+                                  console.log(List.length)
+                                    for ( i=0;i<List.length;++i)
+                                    {          
+                                              
+                                      var sem_course_length = res.data.semester[i].courseList.length;
+                                      console.log("b"); 
+                                      console.log(sem_course_length); 
+                                                                
+                                      $(".sem_empty").append('<div class="card"><div class="card-header" id="headingOne1"><section class="mb-0 mt-0"><div role="menu" class="collapsed" data-toggle="collapse" data-target="#defaultAccordionOne'+i+'" aria-expanded="true" aria-controls="defaultAccordionOne">'+res.data.semester[i].semTitle+'<div class="icons"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-down"><polyline points="6 9 12 15 18 9"></polyline></svg></div></div></section></div><div id="defaultAccordionOne'+i+'" class="collapse" aria-labelledby="headingOne1" data-parent="#toggleAccordion"><div class="card-body" style="padding: 3%;"><div class="table-responsive"><table id="style-2'+i+'" name="'+res.data.semester[i].semTitle+'" class="table style-2  table-hover"></table></div></div></div>');
+
+                                      $("table[name = '"+res.data.semester[i].semTitle+"']").append('<thead><tr><th></th><th>Sl.No.</th><th class="checkbox-column" name = ""> Record Id </th><th>Course Name</th></tr></thead><tbody></tbody>');
+                                    
+                                    for (j=0;j<sem_course_length;j++){
+                                    
+                                      $("table[name = '"+res.data.semester[i].semTitle+"'] tbody").append('<tr><td></td><td>'+(j+1)+'</td><td class="checkbox-column">'+res.data.semester[i].courseList[j].id+'</td><td>'+res.data.semester[i].courseList[j].name+'</td> </tr>');
+
+                                          }   
+
+                                          
+                c2 = $('#style-2'+i).DataTable({
+                      headerCallback:function(e, a, t, n, s) {
+                          e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info" >\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+                      },
+                      columnDefs:[ {
+                          targets:0, width:"30px", className:"",orderable:!1, render:function(e, a, t, n) {
+                              return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info" name = "customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+                          }
+                      }],
+                      "oLanguage": {
+                          "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                          "sInfo": "Showing page _PAGE_ of _PAGES_",
+                          "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                          "sSearchPlaceholder": "Search...",
+                        "sLengthMenu": "Results :  _MENU_",
+                      },
+                      "lengthMenu": [5, 10, 20, 50],
+                      "pageLength": 5 
+                  });
+
+                  multiCheck(c2);   
+
+                                    }
+
+                    }
+            });      
+
+
+      //end of syllabus to semester course section
+
+                  });
+
+
+      // onclick on submit button - course select 
+
+      $(document).ready(function(){
+
+            $('#courseSubmit').click(function(e){
+              e.preventDefault();
+              var values = new Array();
+              $.each($("input[name='customer-all-info']:checked").closest("td").siblings("td"),        
+                  function () {
+                    if($(this).hasClass('checkbox-column')){
+                      values.push($(this).text());
+                    }                  
+                  });
+
+                  console.log(values)
+
+                  var data =JSON.stringify({
+                    qus_contributor_prgm :$('#programme').val(),
+                    course :values
+                    })
+                  console.log(data);
+                // Fetch Post
+                fetch('{% url 'qus-bank-contributor-course-selection' %}', {
+                  method: 'post',
+                  headers: {
+                    'Accept': 'application/json, text/plain, */*',
+                    'Content-Type': 'application/json',
+                    "X-CSRFToken": token 
+                  },
+                  
+                  body:data  
+
+                }).then(function(res){ return res.json();
+                console.log(res); })
+                // .then(res => console.log(res));
+                  .then(function(data){ 
+                    console.log(123)
+                    console.log (data)
+                  
+                    if(data.success==true){
+                              
+                            swal({
+                                  title: 'Done!',
+                                  text: data.message,
+                                  type: 'success',
+                                  padding: '2em',
+                
+
+                  }).then(() => {
+                      location.reload();
+                      });
+                      //   location.reload();
+                  }
+
+                else{
+                      Swal({
+                          "title":"Oops!",
+                          type: 'error',
+                          "text":data.message,
+                        
+                          padding: '2em'
+                        }
+                  
+                        )}
+                    }); 
+            
+
+      //fetch post end
+
+
+                  
+        
+
+            });
+
+      });
+
+      // onclick on submit button - course select  end ///
+
+      </script> 
+      <!-- script for course selecting api  end -->
+
+{% endblock head %} 

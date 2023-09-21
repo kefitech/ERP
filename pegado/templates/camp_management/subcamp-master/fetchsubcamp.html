@@ -1,0 +1,188 @@
+<div name="d1form" id="d1form">
+
+    <div class="" id="db2">
+     <div class="row">
+        <div class="col">
+            <b>Edit SubCamp</b>
+           
+            <hr>
+        </div>
+    </div>
+    <br>
+    <div class="row form-sec">
+        <div class="col-4 mb-4 mt-2">
+            <input class="input-text" id="name" type="tel" required="required" name="name" value="{{data.subcampdata.name}}">
+            <label>Sub Camp Name</label>
+            <div class="cover"></div>
+        </div>
+        <div class="col-4 mt-2 mb-4">
+            <div class="select">
+                <select class="select-text" id="camp" name="camp" required >
+                    <option value="" disabled ></option>    
+                    {% for j in data.campdata %}
+                    {% if j.id == data.subcampdata.camp %}
+                    <option value="{{j.id}}" selected>{{j.camp_name}}</option>
+                    {% else %}
+                    <option value="{{j.id}}" >{{j.camp_name}}</option>
+                    {% endif %}
+                    {% endfor %}
+                </select>
+                <span class="select-highlight"></span>
+                <span class="select-bar"></span>
+                <label class="select-label">Main Camp Name</label>
+            </div>
+        </div>
+        <!-- <div class="col-4 mb-4 mt-2">
+            <input class="input-text" id="code" type="tel" required="required" name="code" value="{{data.subcampdata.code}}">
+            <label>Sub Camp Code</label>
+            <div class="cover"></div>
+        </div> -->
+        <div class="col-4 mb-4 mt-2">
+            <input class="input-text" id="display_name" type="tel" required="required" name="display_name" value="{{data.subcampdata.display_name}}">
+            <label>Display Name</label>
+            <div class="cover"></div>
+        </div>
+    </div>
+    <div class="row form-sec">
+        {% for m in data.subcampaddr %}
+        <div class="col-4  mb-4">
+            <input class="input-text" type="tel" required="required" id="address_line_1" name="address_line_1" value="{{m.address_line_1}}">
+            <label>Address Line1</label>
+            <div class="cover"></div>
+        </div>
+        <div class="col-4  mb-4">
+            <input class="input-text" type="tel" required="required" id="address_line_2" name="address_line_2" value="{{m.address_line_2}}">
+            <label>Address Line2</label>
+            <div class="cover"></div>
+        </div>
+        <div class="col-4  mb-4">
+            <input class="input-text" type="tel" required="required" id="address_line_3" name="address_line_3" value="{{m.address_line_3}}">
+            <label>Address Line3</label>
+            <div class="cover"></div>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="row form-sec">
+        {% for n in data.subcampaddr %}
+        <div class="col-4 mb-4 mt-2">
+            <input class="input-text" type="tel" required="required" id="zip_code" name="zip_code" value="{{n.zip_code}}">
+            <label>Zip Code</label>
+            <div class="cover"></div>
+        </div>
+        
+        <div class="col-4 mb-4 mt-2">
+            <input class="input-text" type="tel" required="required" id="city_name" name="city_name" value="{{n.city_name}}">
+            <label>City Name</label>
+            <div class="cover"></div>
+        </div>
+        {% endfor %}
+        <div class="col-4 mb-4 mt-2">
+            <div class="select">
+                <select class="select-text" id="district" name="district" required >
+                    <option value="" disabled ></option>    
+                    {% for i in data.district %}
+                    
+                    {% if i.id == data.subcampdata.district %}
+                    <option value="{{i.id}}" >{{i.id}}</option>
+                    {% else %}
+                    <option value="{{i.id}}" >{{i.id}}</option>
+                    {% endif %}
+                    {% endfor %}    
+                </select>
+                
+                <span class="select-highlight"></span>
+                <span class="select-bar"></span>
+                <label class="select-label">District</label>
+            </div>
+        </div> 
+    </div>
+    <div class="row form-sec">
+        {% for p in data.subcampaddr %}
+        <div class="col-4 mb-4 mt-2">
+            <input class="input-text" type="tel" id="lattitude" required="required" id="lattitude" name="lattitude" value="{{p.lattitude}}">
+            <label>Lattitude</label>
+            <div class="cover"></div>
+        </div>
+        <div class="col-4 mb-4 mt-2">
+            <input class="input-text" type="tel" id="longitude" required="required" id="longitude" name="longitude" value="{{p.longitude}}">
+            <label>Longitude</label>
+            <div class="cover"></div>
+        </div>
+        {% endfor %}
+        <div class="col-4 mb-4 mt-2">
+            <input class="input-text" id="land_mark" type="tel" required="required" name="land_mark" value="{{data.subcampdata.land_mark}}"> 
+            <label>Landmark</label>
+            <div class="cover"></div>
+        </div>
+        
+    </div>
+    <div class="row"> 
+        {% for u in data.subcampaddr %}                                    
+        <div class="col-12 mb-4 mt-2">
+            <!-- <input class="input-text" type="tel" name="description"> -->
+            <label>Description</label>
+            <textarea class="form-control" rows="2" placeholder="" id="description" name="description" value="{{u.description}}"></textarea>
+        </div>
+        {% endfor %}
+    </div>
+<div class="col-12 mt-4" style="text-align: center;">
+
+    <button class="mt-3 btn mb-3"
+        style="background-color: #770f8a; color: #FFFFFF;  " type="button" id="updatesubcamp" onclick="subcampupdate()" >Update</button>
+</div><hr>
+</div>
+</div>
+
+<!-- put method for camp -->
+<script>
+
+    
+    function subcampupdate(){
+    
+        formData={
+                    "name": document.getElementById('name').value,
+                    "camp": parseInt(document.getElementById('camp').value),
+                    "displayName": document.getElementById('display_name').value,
+                    "district":parseInt($("select[name='district']").val()),
+                    "landMark": document.getElementById('land_mark').value,
+                    "address_line_1": document.getElementById('address_line_1').value,
+                    "address_line_2": document.getElementById('address_line_2').value,
+                    "address_line_3": document.getElementById('address_line_3').value,
+                    "cityName": document.getElementById('city_name').value,
+                    "lattitude": document.getElementById('lattitude').value,
+                    "longitude": document.getElementById('longitude').value,
+                    "description": document.getElementById('description').value,
+                    "zip_code": document.getElementById('zip_code').value,
+
+                }
+
+    
+    fetch("{% url 'subcamp-master-update' data.subcampdata.id %}" + "?format=json" , {
+       
+    method: 'PUT',
+    body:JSON.stringify(formData),
+    // headers: {
+    
+    // "Authorization": '{{ csrf_token }}',
+    // "content-type": "application/json"
+    // }
+    headers: {
+
+        'Accept': 'application/json',
+
+        'Content-Type': 'application/json',"X-CSRFToken":'{{ csrf_token }}'
+
+    },
+    })
+    .then(response => response.json())
+    .then(json => {
+         
+        window.location.href = "{% url 'subcamp-approval-datalist' %}";
+
+    })
+    .catch(error => {
+        window.location.href = "{% url 'subcamp-approval-datalist' %}";
+    });
+   
+}
+</script>

@@ -1,0 +1,722 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block additional_styles %}
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link href="{%static 'assets/css/scrollspyNav.css'%}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/jquery-step/jquery.steps.css'%}">
+    <link rel="stylesheet" type="text/css" href="{%static 'assets/css/forms/theme-checkbox-radio.css'%}">
+    <link href="{%static 'plugins/flatpickr/custom-flatpickr.css'%}" rel="stylesheet" type="text/css">
+    <link href="{%static 'plugins/noUiSlider/custom-nouiSlider.css'%}" rel="stylesheet" type="text/css">
+    <link href="{%static 'plugins/bootstrap-range-Slider/bootstrap-slider.css'%}" rel="stylesheet" type="text/css">
+	<style>
+        #formValidate .wizard>.content {
+            min-height: 25em;
+        }
+
+        #example-vertical.wizard>.content {
+            min-height: 24.5em;
+        }
+        #dbl {
+            display:block;
+        }
+      
+        .clipboard {
+            background-color: #f1f2f3;
+            padding: 20px;
+            border-radius: 6px;
+        }
+        .history {
+            color: crimson;
+            font-weight: 800;
+            font-size: 14px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-align: center;
+        }
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/datatables.css'%}">
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/dt-global_style.css'%}">
+    <!-- END PAGE LEVEL STYLES -->
+    <!-- BEGIN PAGE LEVEL CUSTOM STYLES -->
+    <link href="{%static 'assets/css/scrollspyNav.css'%}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{%static 'assets/css/forms/theme-checkbox-radio.css'%}">
+    <link href="{%static 'assets/css/tables/table-basic.css'%}" rel="stylesheet" type="text/css" />
+    <!-- END PAGE LEVEL CUSTOM STYLES -->
+{% endblock additional_styles %}
+
+{% block content %}
+    <div class="row layout-top-spacing" id="cancel-row">
+        <div class="d-flex justify-content-between w-100">
+            <div id="date_time_picker" class=" layout-top-spacing">
+                <div class="seperator-header mx-3">
+                    <h4 class="">Camp Schedule List</h4>
+                </div>
+            </div>
+            <div>
+                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                    <ol class="breadcrumb bg-white mt-3">
+                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                        <li class="breadcrumb-item active" aria-current="page"><span>Camp Schedule List</span>
+                        </li>
+                    </ol>
+                </nav>
+            </div>
+        </div>  
+        <div class="container">
+            <div class="pl-5">
+                <div id="fetchscheduledatas">
+                 
+                </div>
+            </div>
+        </div>                  
+        <div class="container">
+            <div class="pl-4">
+                <form name="dform" method="POST" action="{%url 'schedule-filter-approval' %}" onsubmit=blockUI();>
+                    {% csrf_token %}
+                    
+                <div class="col mb-4" style="margin: auto;">
+                    <div class="filterz">
+                        <div class="row form-sec">
+                            <div class="col-3 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" id="camp_name" name="data_serach" required>
+                                        <option value="0" disabled selected></option>
+                                        {% for i in data.campdata %}
+                                        <option value="{{i.name}}" >{{i.name}}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Subcamp</label>
+                                </div>
+                            </div>
+                            <div class="col-3 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" id="course_name" name="data_serach" required>
+                                        <option value="0" disabled selected></option>
+                                        {% for i in data.coursedata %}
+                                        <option value="{{i.couser_name}}" >{{i.couser_name}}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Course</label>
+                                </div>
+                            </div>
+                            <div class="col-3 mb-4 mt-1">
+                                <input class="input-text" type="tel" name="date_search" onfocus="(this.type='date')" onblur="(this.value == '' ? this.type='text' : this.type='date')" >
+                                <label>Start Date</label>
+                                <div class="cover"></div>
+                            </div>
+                            <div class="col-3 mb-4 mt-1">
+                                <input class="input-text" type="tel" name="date_search" onfocus="(this.type='date')" onblur="(this.value == '' ? this.type='text' : this.type='date')" >
+                                <label>End Date</label>
+                                <div class="cover"></div>
+                            </div>
+                        </div>
+                        <div class="col-12" style="text-align: right; padding: 0px;">
+                            <button class="mt-1 btn btn-danger mb-1" type="reset">Reset</button>
+                            <button class="mt-1 btn btn-primary mb-1" type="submit">Submit</button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive mb-4">
+                        <table id="default-ordering" class="table">
+                            <thead>
+                                <tr>
+                                    <th class="text-center">Sl.No.</th>
+                                    <th>Camp Name</th>
+                                    <th>Camp Schedule Name</th>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
+                                    <th class="text-center">Status</th>
+                                    <th class="text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                    {% for i in data.camp_schedule_list %}
+                                            <tr>
+                                                <td class="text-center">{{ forloop.counter }}</td>
+                                                <td>{{i.campdisplay_name}}</td>
+                                                <td>{{i.schedule_name}}</td>
+                                                <td>{{i.start_date}}</td>
+                                                <td>{{i.end_date}}</td>
+                                                                                                        
+                                                {% if i.status == 2 %}
+                                                <td>
+                                                    <div style="display: inline-flex;">
+                                                        <div class="t-dot bg-warning mt-1"></div>&nbsp;Pending
+                                                    </div>
+                                                </td>
+                                                {% elif i.status == 3 %}
+                                                <td>
+                                                    <div style="display: inline-flex;">
+                                                        <div class="t-dot bg-success mt-1"></div>&nbsp;Approved
+                                                    </div>
+                                                </td>
+                                                {% elif i.status == 1 %}
+                                                <td>
+                                                    <div style="display: inline-flex;">
+                                                        <div class="t-dot bg-info mt-1"></div>&nbsp;Active
+                                                    </div>
+                                                </td>
+                                                {% elif i.status == 5 %}
+                                                <td>
+                                                    <div style="display: inline-flex;">
+                                                        <div class="t-dot bg-danger mt-1"></div>&nbsp;Deleted
+                                                    </div>
+                                                </td>
+                                                {% elif i.status == 18 %}
+                                                <td>
+                                                    <div style="display: inline-flex;">
+                                                        <div class="t-dot bg-success mt-1"></div>&nbsp;Completed
+                                                    </div>
+                                                </td>
+                                                {% elif i.status == 4 %}
+                                                <td>
+                                                    <div style="display: inline-flex;">
+                                                        <div class="t-dot bg-warning mt-1"></div>&nbsp;Revert
+                                                    </div>
+                                                </td>
+                                                {% endif %} 
+                                                {% if i.status == 1 %}
+                                                <td class="text-center">
+                                                    <div class="dropdown custom-dropdown">
+                                                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                                                        </a>
+                                                    
+                                                        <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">
+                                                            <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modalview" data-url="{% url 'schedule-data' pk=i.id %}" value="View" >View</a>
+                                                            
+                                                                <!-- <button style="border: none; background-color: transparent; padding: 0px; width: 100%; text-align: left;"
+                                                                id="fetchschedule" class="fetchschedule"  data-camp-url="{% url 'camp-schedule-update' pk=i.id %}"
+                                                                    onclick="checkedit()"><a class="dropdown-item">Edit</a></button> -->
+                                                                        
+                                                            <!-- <a class="dropdown-item" href="javascript:void(0);" >Approve</a> -->
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                {% else %}
+                                                <td class="text-center">
+                                                    <div class="dropdown custom-dropdown">
+                                                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                                                        </a>
+                                                    
+                                                        <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">
+                                                            
+                                                            <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" data-url="{% url 'schedule-data' pk=i.id %}" value="View" >Approve</a>
+                                                            <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modalview" data-url="{% url 'schedule-data' pk=i.id %}" value="View" >View</a>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                {% endif %} 
+                                            </tr>                                               
+                                    {% endfor %}                                                              
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </form>
+
+            <!-- modal for approved -->
+ 
+                <!-- Begin modal -->
+                <div class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true"  id="modal_id" >
+                    <form id="approvalform" name="approvalform" method="POST"  action="{%url 'schedule-approval' %}" onsubmit=blockUI();>
+                        {% csrf_token %}
+                        <input class="input-text" id="scheduleid" type="text" hidden  name="scheduleid" value="{{scheduleid}}">
+                        <input class="input-text" id="approvaloption" type="text" hidden  name="approvaloption" value="true">
+                        <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header bg-primary">
+                                <div class="col row" style="text-align: center;">
+                                    
+                                    <div class="col" style="padding: 1% 0px 1% 0px;">
+                                        <span style="margin: auto; font-size: 18px;">Camp Schedule Approval</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-body" style="padding: 5%;">
+                                <div style="padding: 0px 20px 0px 20px;">
+                                    <div class="col-12 history"><code style="font-size: 14px; font-weight: 700;">Camp Details</code></div>
+                                        <table class="table mb-4" id="schedule_empty">
+                                        </table>
+                                </div>
+                                <div style="padding: 0px 20px 0px 20px;">
+                                    <h6>Course Details</h6>
+                                <table  class="table    " role="grid" aria-describedby="style-3_info">
+                                    <thead>
+                                        <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;" >
+                                            <th  style="color: black;">Sl.no</th>
+                                            <th style="color: black;">Course</th>
+                                            <th style="color: black;">Chairman</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="coursechairmannamelist">
+                                    </tbody>
+                                </table> 
+                                </div>                                  
+                                <h6>History</h6>
+                                <div class="table-responsive">
+                                    <table id="zero-config1" class="table" style="width:100%">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center">Sl.No.</th>
+                                                <th>Verified Person</th>
+                                                <th>Designation</th>
+                                                <th>Comments</th>
+                                                <th>Verified Date</th>
+                                                <th>Verified Time</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id=schedule_history>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div id="approvaldiv" class="clipboard" style="margin: 20px 20px 50px 20px;" >
+                                <label><code>Comments</code></label>
+                                <textarea class="form-control" rows="4" placeholder="" id="comments" name="comments"></textarea>
+                                <div class="col-12" style="text-align: center; margin-top: 10px">
+                                    <button class="mt-2 mb-3 btn btn-danger" type="button"
+                                    id="reveted" onclick="revert_to_assisant()">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-alert-triangle"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                        &nbsp;Reject
+                                    </button>
+                                    <button class="mt-2 mb-3 btn btn-success" type="submit" id="verifyforward"   >
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-check-circle"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                        &nbsp;Approve
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                </div>
+                <!-- End modal -->
+                <!-- view model -->
+
+                <div class="modal fade bd-example-modalview" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true"  id="modal_view" > -->
+                    
+                        <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header bg-primary">
+                                <div class="col row" style="text-align: center;">
+                                    
+                                    <div class="col" style="padding: 1% 0px 1% 0px;">
+                                        <span style="margin: auto; font-size: 18px;">Camp Schedule View</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-body" style="padding: 5%;">
+                                <div style="padding: 0px 20px 0px 20px;">
+                                    <div class="col-12 history"><code style="font-size: 14px; font-weight: 700;">Camp Details</code></div>
+                                        <table class="table mb-4" id="schedule_details">
+                                        </table>
+                                </div>
+                                <div style="padding: 0px 20px 0px 20px;">
+                                    <h6>Course Details</h6>
+                                <table  class="table    " role="grid" aria-describedby="style-3_info">
+                                    <thead>
+                                        <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;" >
+                                            <th  style="color: black;">Sl.no</th>
+                                            <th style="color: black;">Course</th>
+                                            <th style="color: black;">Programme</th>
+                                            <th style="color: black;">Chairman</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="curschairman">
+                                    </tbody>
+                                </table> 
+                                </div>                                  
+                                <h6>History</h6>
+                                <div class="table-responsive">
+                                    <table id="zero-config" class="table" style="width:100%">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center">Sl.No.</th>
+                                                <th>Verified Person</th>
+                                                <th>Designation</th>
+                                                <th>Comments</th>
+                                                <th>Verified Date</th>
+                                                <th>Verified Time</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id=schedule_view_history>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                
+                </div> 
+                <!-- end view model -->
+            
+            </div>
+        </div>
+    </div>
+{% endblock content %}
+
+{% block head %}    
+                              
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+    <script src="{%static 'plugins/highlight/highlight.pack.js'%}"></script>
+    <script src="{%static 'assets/js/custom.js'%}"></script>
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+    <!-- <script>
+        function check1() {
+            var x = document.getElementById("dbl1");
+            var y = document.getElementById("dbl2");
+            x.style.display = "none";
+            y.style.display = "block";
+        }
+        function check2() {
+            var m = document.getElementById("dbl1");
+            var n = document.getElementById("dbl2");
+            m.style.display = "block";
+            n.style.display = "none";
+        }
+    </script> -->
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{%static 'plugins/table/datatable/datatables.js' %}"></script>
+    <script>        
+        $('#default-ordering').DataTable( {
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            // "order": [[ 0, "asc" ]],
+            // "stripeClasses": [],
+            "lengthMenu": [10, 20, 50, 100],
+            "pageLength": 10,
+           // drawCallback: function () { $('.dataTables_paginate > .pagination').addClass(' pagination-style-13 pagination-bordered mb-5'); }
+        } );
+
+        $('#zero-config1').DataTable({
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            "stripeClasses": [],
+            "lengthMenu": [7, 10, 20, 50],
+            "pageLength": 7
+        });
+
+        $('#zero-config').DataTable({
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            "stripeClasses": [],
+            "lengthMenu": [7, 10, 20, 50],
+            "pageLength": 7
+        });
+    </script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{%static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{%static 'plugins/flatpickr/flatpickr.js'%}"></script>
+    <script src="{%static 'plugins/noUiSlider/nouislider.min.js'%}"></script>
+    <script src="{%static 'plugins/flatpickr/custom-flatpickr.js'%}"></script>
+    <script src="{%static 'plugins/noUiSlider/custom-nouiSlider.js'%}"></script>
+    <script src="{%static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js'%}"></script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <script src="{%static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+    <script src="{%static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+    <!-- END THEME GLOBAL STYLE --> 
+    {% if messages %}
+    {% for message in messages %} 
+    {% if message.tags == 'error' %}
+    <script>
+        console.log("{{message.tags}}")
+        const toast = swal.mixin({
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            padding: '2em'
+        });
+        toast({
+            type: 'error',
+            title: '{{message}}',
+            padding: '2em',
+        })
+    </script>
+    {% else %}
+    <script>
+        console.log("{{message.tags}}")
+        const toast = swal.mixin({
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            padding: '2em'
+        });
+        toast({
+            type: 'success',
+            title: '{{message}}',
+            padding: '2em',
+        })
+    </script>
+    {% endif %}
+    {% endfor %}
+    {% endif %}
+
+    <!-- END SWEET ALERT MESSAGE FOR SAVE AND UPDATE -->
+
+   
+   
+   
+   
+   <script>
+        var f3 = flatpickr(document.getElementById('rangeCalendarFlatpickr'), {
+            mode: "range"
+        });
+    </script>
+
+<script>
+    function checkedit() {
+        event.preventDefault();
+        var x = document.getElementById("dbl");
+        var y = document.getElementById("fetchscheduledatas");
+        x.style.display = "none";
+        y.style.display = "block";
+
+    }
+</script>
+
+<!---fetch script-->
+<script>
+    $(".fetchschedule").click(function () {
+     // var camppk = $(this).val(); 
+      var url =$(this).attr("data-camp-url") ;
+      $.ajax({                       
+        url: url,                    
+        success: function (data) { 
+             
+        $("#fetchscheduledatas").html(data); 
+        $(".tagging2").select2({
+            tags: true,
+            
+        });
+        $('.select2-search__field').hide();
+        }
+      });
+    });
+  </script>
+<!--end fetch script-->
+
+<script>
+    //triggered when modal is shown 
+    $('#modal_id').on('shown.bs.modal', function(event) 
+   {var url = $(event.relatedTarget).data("url");
+    var res=jQuery.ajax
+   ({
+       type:"GET",
+       url:url,
+       dataType:"json",
+       success:renderlist
+   });
+   function renderlist(res)
+   {
+       $("#schedule_empty").empty();
+       $("#coursechairmannamelist").empty();
+        var  camplist = res.data.scheduleData[0]
+        
+       var scheduleid=res.data.scheduleData[0].id  
+            
+       if(res.data.scheduleData.status==1){
+         $("#approvaldiv ").prop('hidden', true);
+       }
+       else{   
+        $("#approvaldiv ").prop('hidden', false);
+       }            
+        $("#schedule_empty").append('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">  <td style="color: black;">Camp Name</td><td style="color: black;" id="camp_name">'+res.data.scheduleData[0].campName+'</td></tr>')
+        $("#schedule_empty").append(' <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;"> <td style="color: black;">Sub Camp Name </td> <td style="color: black;" id="pgm_type">'+res.data.scheduleData[0].subcampName+'</td></tr>')
+        $("#schedule_empty").append('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;"><td style="color: black;">Start Date</td><td style="color: black;" id="startdate">'+res.data.scheduleData[0].startDate+'</td></tr> ')
+        $("#schedule_empty").append('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;"><td style="color: black;">End Date</td><td style="color: black;" id="enddate">'+res.data.scheduleData[0].endDate+'</td></tr> ')
+        document.getElementById("scheduleid").value =res.data.scheduleData[0].id
+        for(j=0;j<camplist.courseList.length;j++)
+         {
+         $("#coursechairmannamelist").append('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;"> <td style="color: black;" >' + (j+1) + '</td><td >'+ camplist.courseList[j].courseName +'</td><td style="text-transform:capitalize">' + camplist.courseList[j].chairmanName +'</td> </tr>')
+        }
+        b=res.data.historydata
+        var desig=" "        
+        $("#schedule_history").empty();
+        for(var i=0;i<b.length;i++)
+        {         
+            $("#schedule_history").append('<tr><td class="text-center">'+(i+1)+'</td><td class="text-center">'+res.data.historydata[i].updatedBy+'</td><td class="text-center">'+res.data.historydata[i].designation[0].name+'</td><td class="text-center">'+res.data.historydata[i].comments+'</td><td class="text-center">'+res.data.historydata[i].updatedOn+'</td><td class="text-center">'+res.data.historydata[i].updatedTime+'</td></tr>')
+        }         
+    }  
+    });   
+</script>
+
+<script>
+    //triggered when modal is shown 
+    $('#modal_view').on('shown.bs.modal', function(event) 
+   {var url = $(event.relatedTarget).data("url");
+    var res=jQuery.ajax
+   ({
+       type:"GET",
+       url:url,
+       dataType:"json",
+       success:renderlist
+   });
+   function renderlist(res)
+   {
+       $("#schedule_details").empty();
+       $("#curschairman").empty();
+        var  camplist = res.data.scheduleData[0]
+        
+       var scheduleid=res.data.scheduleData[0].id      
+       if(res.data.scheduleData.status==1){
+         $("#approvaldives ").prop('hidden', true);
+       }
+       else{   
+        $("#approvaldives ").prop('hidden', false);
+       }            
+        $("#schedule_details").append('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">  <td style="color: black;">Camp Name</td><td style="color: black;" id="camp_name">'+res.data.scheduleData[0].campName+'</td></tr>')
+        $("#schedule_details").append(' <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;"> <td style="color: black;">Sub Camp Name </td> <td style="color: black;" id="pgm_type">'+res.data.scheduleData[0].subcampName+'</td></tr>')
+        $("#schedule_details").append('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;"><td style="color: black;">Start Date</td><td style="color: black;" id="startdate">'+res.data.scheduleData[0].startDate+'</td></tr> ')
+        $("#schedule_details").append('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;"><td style="color: black;">End Date</td><td style="color: black;" id="enddate">'+res.data.scheduleData[0].endDate+'</td></tr> ')
+        // document.getElementById("scheduleid").value =res.data.scheduleData[0].id
+        for(j=0;j<camplist.courseList.length;j++)
+         {
+         $("#curschairman").append('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;"> <td style="color: black;" >' + (j+1) + '</td><td >'+ camplist.courseList[j].courseName +'</td><td >'+ camplist.courseList[j].prgmName +'</td><td style="text-transform:capitalize">' + camplist.courseList[j].chairmanName +'</td> </tr>')
+        }
+        b=res.data.historydata
+        var desig=" "        
+        $("#schedule_view_history").empty();
+        for(var i=0;i<b.length;i++)
+        {         
+            $("#schedule_view_history").append('<tr><td class="text-center">'+(i+1)+'</td><td class="text-center">'+res.data.historydata[i].updatedBy+'</td><td class="text-center">'+res.data.historydata[i].designation[0].name+'</td><td class="text-center">'+res.data.historydata[i].comments+'</td><td class="text-center">'+res.data.historydata[i].updatedOn+'</td><td class="text-center">'+res.data.historydata[i].updatedTime+'</td></tr>')
+        }      
+    }  
+    });   
+</script>
+
+    <script> 
+        function revert_to_assisant(){
+           document.getElementById("approvaloption").value ="false";
+           document.getElementById("approvalform").submit();
+           }
+     </script>
+
+<script>
+    function Deleteschedule(scheduleid){
+    $('.widget-content .warning.confirm').on('click', function () {
+    swal({
+        title: 'Are you sure?',
+        text: "You won't be able to revert this!",
+        type: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Delete',
+        padding: '2em'
+        }).then(function(result) {
+        if (result.value==true) {
+            scheduledelete(scheduleid)
+            swal(
+            'Deleted!',
+            'Your file has been deleted.',
+            'success'
+            )
+        }
+        })
+    })
+}
+</script>
+
+
+
+<script>
+
+    $(document).on('click', "a.deleteschedule", function(e){
+    
+    var subcampid=$(this).data("value");
+    url_delete = "{% url 'camp-schedule-update' 123 %}"
+    ul = url_delete.replace('123', subcampid);
+    var token = '{{csrf_token}}'
+            swal({
+                title: 'Do you want to delete?',
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, delete it!',
+                input: 'text',
+                padding: '2em',
+                inputValidator: (value) => {
+                    return !value && 'Type the reason for deleting!'
+                }
+
+
+        }).then((result) => {
+        if (result.value) {
+            blockUI();
+        fetch(ul + "?format=json", {
+            method: 'DELETE',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json', "X-CSRFToken": token
+            },
+            body: JSON.stringify({
+                
+                "comments":result.value
+
+            })
+        }).then(function (res) { return res.json(); })
+            .then(function (data) {
+                unblockUI();
+                if (data.success == true) {
+
+            swal({
+                title: 'Done!',
+                text: data.message,
+                type: 'success',
+                padding: '2em',
+
+
+            }).then(() => {
+                location.reload();
+            });
+            //   location.reload();
+            }
+            else {
+            Swal({
+                "title": "Oops!",
+                type: 'error',
+                "text": data.message,
+                padding: '2em'
+            }
+
+            )
+            }
+
+            });
+
+        }
+    })
+
+})
+</script>
+{% endblock head %}

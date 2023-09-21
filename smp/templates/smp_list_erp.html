@@ -1,0 +1,1321 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block additional_styles %}
+<link href="{% static 'assets/css/scrollspyNav.css' %}" rel="stylesheet" type="text/css" />
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css"' %}>
+<link rel="stylesheet" type="text/css" href="{% static ' assets/css/forms/theme-checkbox-radio.css' %}">
+<link href="{% static 'plugins/flatpickr/custom-flatpickr.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css' %}" rel="stylesheet" type="text/css">
+
+
+<style>
+    #dbl {
+        display: none;
+    }
+
+    #dblz {
+        display: none;
+    }
+
+    #add {
+        display: none;
+    }
+</style>
+<!--  END CUSTOM STYLE FILE  -->
+<style>
+    input[type=date]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=date]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+
+    input[type=month]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=month]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+</style>
+<!-- BEGIN PAGE LEVEL STYLES -->
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+<!-- END PAGE LEVEL STYLES -->
+<!-- BEGIN THEME GLOBAL STYLES -->
+
+<!-- END THEME GLOBAL STYLES -->
+
+{% endblock %}
+
+{% block content %}
+
+<div class="row layout-top-spacing" id="cancel-row">
+    <div class="d-flex justify-content-between w-100">
+        <div id="date_time_picker" class=" layout-top-spacing">
+            <div class="seperator-header mx-3">
+                <h4 class="">Malpractice Report (Examwise)</h4>
+            </div>
+        </div>
+        <div>
+            <nav class="breadcrumb-one" aria-label="breadcrumb">
+                <ol class="breadcrumb bg-white mt-3">
+                    <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page"><span>Malpractice Report
+                            (Examwise)</span>
+                    </li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    <div class="container">
+        <div class="pl-4">
+            <div class="col mb-4" style="margin: auto;">
+                <div class="filterz">
+                    <div class="row form-sec">
+                        <div class="col-6 mb-4 mt-1">
+                            <div class="select">
+                                <select class="select-text" required id="sel_exam">
+                                    <option value="" disabled selected></option>
+                                    <!-- <option value=" 1">Option 1</option>
+                                    <option value="2">Option 2</option>
+                                    <option value="3">Option 3</option> -->
+                                    {% for programmegroup in data.exams %}
+                                    <option value="{{ programmegroup.exam_id }}">{{ programmegroup.exam__code }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                <span class="select-highlight"></span>
+                                <span class="select-bar"></span>
+                                <label class="select-label">Examination</label>
+                            </div>
+                        </div>
+                        <div class="col-6" style="text-align: right; padding: 0px;">
+                            <button class="mt-3 btn btn-danger mb-1" type="reset">Reset</button>
+                            <button class="mt-3 btn btn-primary mb-1" type="button" onclick="check()"
+                                id="submit">Submit</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="row layout-top-spacing" id="dbl">
+                    <div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0">
+                        <div class="widget-content br-6">
+                            <div class="table-responsive mb-4 mt-3">
+                                <table id="style-2" class="table style-2" style="width:100%">
+                                    <thead>
+                                        <tr>
+                                            <th class="checkbox-column" onclick="checkz()"> Record
+                                                Id </th>
+                                            <th class="text-center">Sl.No.</th>
+                                            <th>Name</th>
+                                            <th class="text-center">Candidate&nbsp;Code</th>
+                                            <th>College</th>
+                                            <th>Date</th>
+                                            <th>SMP&nbsp;Reason</th>
+                                            <th class="text-center">Status</th>
+                                            <th class="text-center">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- <tr>
+                                            <td class="checkbox-column" onclick="checkz()"> 1 </td>
+                                            <td class="text-center">1</td>
+                                            <td>Tom Daris</td>
+                                            <td class="text-center">65165151</td>
+                                            <td>Exam Center -1</td>
+                                            <td>02/07/2021</td>
+                                            <td>Exchanged Answer Sheets</td>
+                                            <td>
+                                                <div style="display: inline-flex;">
+                                                    <div class="t-dot bg-success mt-1"></div>
+                                                    &nbsp;Approved
+                                                </div>
+                                            </td>
+                                            <td class="text-center">
+                                                <div class="dropdown custom-dropdown">
+                                                    <a class="dropdown-toggle" href="#" role="button"
+                                                        id="dropdownMenuLink5" data-toggle="dropdown"
+                                                        aria-haspopup="true" aria-expanded="false">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                            stroke-width="2" stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                            class="feather feather-more-horizontal">
+                                                            <circle cx="12" cy="12" r="1"></circle>
+                                                            <circle cx="19" cy="12" r="1"></circle>
+                                                            <circle cx="5" cy="12" r="1"></circle>
+                                                        </svg>
+                                                    </a>
+                                                    <div class="dropdown-menu widget-content"
+                                                        aria-labelledby="dropdownMenuLink5"
+                                                        style="will-change: transform;">
+                                                        <a class="dropdown-item" href="javascript:void(0);"
+                                                            <td class="checkbox-column" onclick="checkz()"> 1 </td>
+                                            <td class="text-center">1</td>
+                                            <td>Tom Daris</td>
+                                            <td class="text-center">65165151</td>
+                                            <td>Exam Center -1</td>
+                                            <td>02/07/2021</td>
+                                            <td>Exchanged Answer Sheets</td>
+                                            <td>
+                                                <div style="display: inline-flex;">
+                                                    <div class="t-dot bg-success mt-1"></div>
+                                                    &nbsp;Approved
+                                                </div>
+                                            </td>
+                                            <td class="text-center">
+                                                <div class="dropdown custom-dropdown">
+                                                    <a class="dropdown-toggle" href="#" role="button"
+                                                        id="dropdownMenuLink5" data-toggle="dropdown"
+                                                        aria-haspopup="true" aria-expanded="false">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                            stroke-width="2" stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                            class="feather feather-more-horizontal">
+                                                            <circle cx="12" cy="12" r="1"></circle>
+                                                            <circle cx="19" cy="12" r="1"></circle>
+                                                            <circle cx="5" cy="12" r="1"></circle>
+                                                        </svg>
+                                                    </a>
+                                                    <div class="dropdown-menu widget-content"
+                                                        aria-labelledby="dropdownMenuLink5"
+                                                        style="will-change: transform;">
+                                                        <a class="dropdown-item" href="javascript:void(0);"
+                                                            data-toggle="modal"
+                                                            data-target=".bd-example-modal-lg">View</a>
+                                                        <a class="dropdown-item" href="javascript:void(0);"
+                                                            data-toggle="modal"
+                                                            data-target=".bd-example-modal-lg1">Verify</a>
+                                                        <a class="dropdown-item" href="javascript:void(0);"
+                                                            data-toggle="modal"
+                                                            data-target=".bd-example-modal-lg2">Decision</a>
+                                                        <a class="dropdown-item" href="javascript:void(0);">Generate
+                                                            Memo</a>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>data-toggle="modal"
+                                                            data-target=".bd-example-modal-lg">View</a>
+                                                        <a class="dropdown-item" href="javascript:void(0);"
+                                                            data-toggle="modal"
+                                                            data-target=".bd-example-modal-lg1">Verify</a>
+                                                        <a class="dropdown-item" href="javascript:void(0);"
+                                                            data-toggle="modal"
+                                                            data-target=".bd-example-modal-lg2">Decision</a>
+                                                        <a class="dropdown-item" href="javascript:void(0);">Generate
+                                                            Memo</a>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="checkbox-column" onclick="checkz()"> 2 </td>
+                                            <td class="text-center">2</td>
+                                            <td>Manu Das</td>
+                                            <td class="text-center">65165151</td>
+                                            <td>Exam Center -1</td>
+                                            <td>02/07/2021</td>
+                                            <td>Bit found</td>
+                                            <td>
+                                                <div style="display: inline-flex;">
+                                                    <div class="t-dot bg-warning mt-1"></div>
+                                                    &nbsp;Pending
+                                                </div>
+                                            </td>
+                                            <td class="text-center">
+                                                <div class="dropdown custom-dropdown">
+                                                    <a class="dropdown-toggle" href="#" role="button"
+                                                        id="dropdownMenuLink5" data-toggle="dropdown"
+                                                        aria-haspopup="true" aria-expanded="false">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                            stroke-width="2" stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                            class="feather feather-more-horizontal">
+                                                            <circle cx="12" cy="12" r="1"></circle>
+                                                            <circle cx="19" cy="12" r="1"></circle>
+                                                            <circle cx="5" cy="12" r="1"></circle>
+                                                        </svg>
+                                                    </a>
+                                                    <div class="dropdown-menu widget-content"
+                                                        aria-labelledby="dropdownMenuLink5"
+                                                        style="will-change: transform;">
+                                                        <a class="dropdown-item" href="javascript:void(0);"
+                                                            data-toggle="modal"
+                                                            data-target=".bd-example-modal-lg">View</a>
+                                                        <a class="dropdown-item" href="javascript:void(0);"
+                                                            data-toggle="modal"
+                                                            data-target=".bd-example-modal-lg1">Verify</a>
+                                                        <a class="dropdown-item" href="javascript:void(0);"
+                                                            data-toggle="modal"
+                                                            data-target=".bd-example-modal-lg2">Decision</a>
+                                                        <a class="dropdown-item" href="javascript:void(0);">Generate
+                                                            Memo</a>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr> -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <!-- Begin modal -->
+                            <div class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog"
+                                aria-labelledby="myLargeModalLabel" aria-hidden="true">
+                                <div class="modal-dialog modal-lg" role="document">
+                                    <div class="modal-content">
+                                        <div class="modal-header bg-primary">
+                                            <div class="col row" style="text-align: center;">
+                                                <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                    <span style="margin: auto; font-size: 18px;">SMP
+                                                        Verification</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="modal-body">
+                                            <h6 style="padding: 10px 20px 0px 20px;">SMP Details
+                                            </h6>
+                                            <div class="table-responsive" style="padding: 0px 20px 0px 20px;">
+                                                <table class="table">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td class="text-primary">Programme</td>
+                                                            <td>:</td>
+                                                            <td id="view-pgm"></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="text-primary">Course</td>
+                                                            <td>:</td>
+                                                            <td id="view-cors"></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="text-primary">Reported By
+                                                            </td>
+                                                            <td>:</td>
+                                                            <td id="view-rpt-by"></td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            <h6 style="padding: 10px 20px 0px 20px;">Uploaded
+                                                Documents</h6>
+                                            <div class="col-12" style="padding: 0px 20px 10px 20px;">
+                                                <div class="row" id="images">
+                                                    <!-- <div class="col-4 mb-3">
+                                                        <img src="{% static 'assets/img/bg.png' %}" alt=""
+                                                            style="width: inherit;">
+                                                    </div>
+                                                    <div class="col-4 mb-3">
+                                                        <img src="{% static 'assets/img/bg.png' %}" alt=""
+                                                            style="width: inherit;">
+                                                    </div>
+                                                    <div class="col-4 mb-3">
+                                                        <img src="{% static 'assets/img/bg.png' %}" alt=""
+                                                            style="width: inherit;">
+                                                    </div> -->
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-primary"
+                                                data-dismiss="modal">Close</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- End modal -->
+                            <!-- Begin modal -->
+                            <div class="modal fade bd-example-modal-lg1" tabindex="-1" role="dialog"
+                                aria-labelledby="myLargeModalLabel" aria-hidden="true">
+                                <div class="modal-dialog modal-lg" role="document">
+                                    <div class="modal-content">
+                                        <div class="modal-header bg-primary">
+                                            <div class="col row" style="text-align: center;">
+                                                <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                    <span style="margin: auto; font-size: 18px;">SMP
+                                                        Verification</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="clipboard" style="margin: 20px 20px 20px 20px;">
+                                                <label><code>Comments</code></label>
+                                                <textarea class="form-control" rows="4" placeholder=""></textarea>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn" data-dismiss="modal">Close</button>
+                                            <button type="button" class="btn btn-primary">Submit</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- End modal -->
+                            <!-- Begin modal -->
+                            <div class="modal fade bd-example-modal-lg2" tabindex="-1" role="dialog"
+                                aria-labelledby="myLargeModalLabel" aria-hidden="true">
+                                <div class="modal-dialog modal-md" role="document">
+                                    <div class="modal-content">
+                                        <div class="modal-header bg-primary">
+                                            <div class="col row" style="text-align: center;">
+                                                <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                    <span style="margin: auto; font-size: 18px;">Decision</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="form-group mb-4 pl-2 pr-2">
+                                                <label for="txt-decision">Decision
+                                                    Description</label>
+                                                <textarea class="form-control" id="txt-decision" rows="5"></textarea>
+                                            </div>
+                                            <div class="row form-sec" style="padding: 20px 20px 0px;">
+                                                <!-- <div class="col-12 mb-4 mt-1">
+                                                                    <label for="">Select the Dates</label>
+                                                                </div> -->
+                                                <div class="col-6 mb-4 mt-1" style="background-color: #FFFFFF;">
+                                                    <input class="input-text" type="date" id="dec-start-date">
+                                                    <label>Start Date</label>
+                                                    <div class="cover"></div>
+                                                </div>
+                                                <div class="col-6 mb-4 mt-1" style="background-color: #FFFFFF;">
+                                                    <input class="input-text" type="date" id="dec-end-date">
+                                                    <label>End Date</label>
+                                                    <div class="cover"></div>
+                                                </div>
+                                                <!-- <div class="col-12" style="text-align: center; margin-top: 10px">
+                                                                    <button class="mt-2 mb-3 btn btn-danger">
+                                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-alert-triangle"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                                                        &nbsp;Revert to Assistant
+                                                                    </button>
+                                                                    <button class="mt-2 mb-3 btn btn-success">
+                                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-check-circle"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                                                        &nbsp;Verify and Forward
+                                                                    </button>
+                                                                </div> -->
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn" data-dismiss="modal">Close</button>
+                                            <button type="button" class="btn btn-primary"
+                                                id="dec-submit">Submit</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- End modal -->
+                            <!-- Begin modal -->
+                            <div class="modal fade bd-example-modal-lg3" tabindex="-1" role="dialog"
+                                aria-labelledby="myLargeModalLabel" aria-hidden="true">
+                                <div class="modal-dialog modal-md" role="document">
+                                    <div class="modal-content">
+                                        <div class="modal-header bg-primary">
+                                            <div class="col row" style="text-align: center;">
+                                                <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                    <span style="margin: auto; font-size: 18px;">SDC
+                                                        Status</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="col-12">
+                                                <label>Choose Status</label>
+                                                <div class="n-chk mt-2 mb-4">
+                                                    <label class="new-control new-checkbox checkbox-outline-success">
+                                                        <input type="radio" name="qpdel" class="new-control-input"
+                                                            checked id="rdb-approved">
+                                                        <span class="new-control-indicator"></span>&nbsp;Approved
+                                                    </label>
+                                                    <label class="new-control new-checkbox checkbox-outline-warning">
+                                                        <input type="radio" name="qpdel" class="new-control-input"
+                                                            id="rdb-pending">
+                                                        <span class="new-control-indicator"></span>&nbsp;Pending
+                                                    </label>
+                                                    <label class="new-control new-checkbox checkbox-outline-danger">
+                                                        <input type="radio" name="qpdel" class="new-control-input"
+                                                            id="rdb-rejected">
+                                                        <span class="new-control-indicator"></span>&nbsp;Rejected
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <div class="form-group mb-4 pl-2 pr-2">
+                                                <label for="exampleFormControlTextarea1">Comments</label>
+                                                <textarea class="form-control" id="exampleFormControlTextarea1" rows="3"
+                                                    id="txt-status"></textarea>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn" data-dismiss="modal">Close</button>
+                                            <button type="button" class="btn btn-primary"
+                                                id="btn-status">Submit</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- End modal -->
+                            <!-- Begin modal -->
+                            <div class="modal fade bd-example-modal-lg4" tabindex="-1" role="dialog"
+                                aria-labelledby="myLargeModalLabel" aria-hidden="true">
+                                <div class="modal-dialog modal-md" role="document">
+                                    <div class="modal-content">
+                                        <div class="modal-header bg-primary">
+                                            <div class="col row" style="text-align: center;">
+                                                <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                    <span style="margin: auto; font-size: 18px;">Hearing
+                                                        Date</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="form-group mb-4 pl-2 pr-2">
+                                                <label for="exampleFormControlTextarea1">Hearing
+                                                    Description</label>
+                                                <textarea class="form-control" id="txt-hearing" rows="5"></textarea>
+                                            </div>
+                                            <div class="row form-sec" style="padding: 20px 20px 0px;">
+                                                <!-- <div class="col-12 mb-4 mt-1">
+                                                                    <label for="">Select the Dates</label>
+                                                                </div> -->
+                                                <div class="col-12 mb-4 mt-1" style="background-color: #FFFFFF;">
+                                                    <input class="input-text" type="date" required="required"
+                                                        id="date-hearing">
+                                                    <label>Select a Date of Hearing</label>
+                                                    <div class="cover"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn" data-dismiss="modal">Close</button>
+                                            <button type="button" class="btn btn-primary"
+                                                id="sub-hearing">Submit</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- End modal -->
+                        </div>
+                    </div>
+                    <div class="col-12" id="dblz" style="text-align: center;">
+                        <button class="btn btn-primary mt-3 mb-2" data-toggle="modal"
+                            data-target=".bd-example-modal-lg3" type="button">Status</button>
+                        <button class="btn btn-primary mt-3 mb-2" data-toggle="modal"
+                            data-target=".bd-example-modal-lg4" type="button">Hearing Date</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock content %}
+{% block head %}
+
+
+<!-- END GLOBAL MANDATORY SCRIPTS -->
+
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+<script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+<script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+
+<script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+<script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+
+<script>
+    function check() {
+        var x = document.getElementById("dbl");
+        x.style.display = "flex";
+    }
+    function checkz() {
+        var z = document.getElementById("dblz");
+        z.style.display = "block";
+    }
+    function add() {
+        var a = document.getElementById("dbl");
+        var b = document.getElementById("add");
+        var c = document.getElementById("filterz");
+        a.style.display = "none";
+        b.style.display = "flex";
+        c.style.display = "none";
+    }
+    function addback() {
+        var a = document.getElementById("dbl");
+        var b = document.getElementById("add");
+        var c = document.getElementById("filterz");
+        a.style.display = "flex";
+        b.style.display = "none";
+        c.style.display = "block";
+    }
+</script>
+
+<script>
+    $(function () {
+        $('[data-toggle="tooltip"]').tooltip()
+    })
+</script>
+
+<script src="{% static 'plugins/table/datatable/datatables.js' %}"></script>
+<script>
+    // var e;
+    c1 = $('#style-1').DataTable({
+        headerCallback: function (e, a, t, n, s) {
+            e.getElementsByTagName("th")[0].innerHTML = '<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        },
+        columnDefs: [{
+            targets: 0, width: "30px", className: "", orderable: !1, render: function (e, a, t, n) {
+                return '<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+            }
+        }],
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+            "sLengthMenu": "Results :  _MENU_",
+        },
+        "lengthMenu": [10, 20, 50, 100],
+        "pageLength": 10
+    });
+
+    multiCheck(c1);
+
+    c2 = $('#style-2').DataTable({
+        headerCallback: function (e, a, t, n, s) {
+            e.getElementsByTagName("th")[0].innerHTML = '<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        },
+        columnDefs: [{
+            targets: 0, width: "30px", className: "", orderable: !1, render: function (e, a, t, n) {
+                return '<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info" data-rptid=' + e + '>\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+            }
+        },
+
+
+        {
+            targets: "_all",
+            class: "text-center",
+            autoWidth: true,
+        },
+        {
+            targets: -2,
+            createdCell: function (td, cellData, rowData, row, col) {
+
+                if (cellData == "APPROVE") {
+                    $(td).html(`<td>
+                        <div style="display: inline-flex;">
+                            <div class="t-dot bg-success mt-1"></div>
+                            &nbsp;Approved
+                        </div>
+                    </td>`);
+
+                }
+                else {
+                    $(td).html(`
+                    <td>
+                                            <div style="display: inline-flex;">
+                                                <div class="t-dot bg-warning mt-1"></div>
+                                                &nbsp;Pending
+                                            </div>
+                                        </td>`)
+                }
+            }
+
+        },
+        {
+            targets: -1,
+            createdCell: function (td, cellData, rowData, row, col) {
+                // create the action menu
+
+
+                $(td).html(`<td class="text-center">
+                                                <div class="dropdown custom-dropdown">
+                                                    <a class="dropdown-toggle" href="#" role="button"
+                                                        id="dropdownMenuLink5" data-toggle="dropdown"
+                                                        aria-haspopup="true" aria-expanded="false">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                            stroke-width="2" stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                            class="feather feather-more-horizontal">
+                                                            <circle cx="12" cy="12" r="1"></circle>
+                                                            <circle cx="19" cy="12" r="1"></circle>
+                                                            <circle cx="5" cy="12" r="1"></circle>
+                                                        </svg>
+                                                    </a>
+                                                    <div class="dropdown-menu widget-content"
+                                                        aria-labelledby="dropdownMenuLink5"
+                                                        style="will-change: transform;">
+                                                        <a class="dropdown-item" href="javascript:void(0);"
+                                                            data-toggle="modal"
+                                                            data-target=".bd-example-modal-lg" data-rptid=`+ cellData + `>View</a>
+                                                        <a class="dropdown-item" href="javascript:void(0);"
+                                                            data-toggle="modal"
+                                                            data-target=".bd-example-modal-lg1" data-rptid=`+ cellData + `>Verify</a>
+                                                        <a class="dropdown-item" href="javascript:void(0);"
+                                                            data-toggle="modal"
+                                                            data-target=".bd-example-modal-lg2" data-rptid=`+ cellData + `>Decision</a>
+                                                        <a class="dropdown-item" href="javascript:void(0);"data-rptid=`+ cellData + ` onclick="gen_memo(` + JSON.parse(cellData).id + `)">Generate
+                                                            Memo</a>
+                                                    </div>
+                                                </div>
+                                            </td>`)
+            },
+        }
+        ],
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+            "sLengthMenu": "Results :  _MENU_",
+        },
+        "lengthMenu": [10, 20, 50, 100],
+        "pageLength": 10
+    });
+
+    multiCheck(c2);
+
+    c3 = $('#style-3').DataTable({
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+            "sLengthMenu": "Results :  _MENU_",
+        },
+        "stripeClasses": [],
+        "lengthMenu": [10, 20, 50, 100],
+        "pageLength": 10
+    });
+
+    multiCheck(c3);
+
+</script>
+<!-- END PAGE LEVEL SCRIPTS -->
+<!-- BEGIN THEME GLOBAL STYLE -->
+<script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+<script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+<!-- <script src="{%static 'plugins/blockui/jquery.blockUI.min.js' %}"></script>
+<script src="{%static 'plugins/blockui/custom-blockui.js' %}"></script> -->
+<!-- END THEME GLOBAL STYLE -->
+<script>
+    $('.widget-content .warning.confirm').on('click', function () {
+        swal({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            type: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Delete!',
+            padding: '2em'
+        }).then(function (result) {
+            if (result.value) {
+                swal(
+                    'Deleted!',
+                    'Question Paper Deleted.',
+                    'success'
+                )
+            }
+        })
+    })
+
+    $('.widget-content .warnings.confirms').on('click', function () {
+        swal({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            type: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Approve!',
+            padding: '2em'
+        }).then(function (result) {
+            if (result.value) {
+                swal(
+                    'Approved!',
+                    'Question Paper Approved.',
+                    'success'
+                )
+            }
+        })
+    });
+
+    $(document).ready(function () {
+        $("#submit").click(function () {
+            var x = document.getElementById("dbl");
+            x.style.display = "none";
+            var exam_id = $('#sel_exam option:selected').val()
+
+            if (exam_id.length < 1) {
+                const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 3000,
+                    padding: '2em'
+                });
+                toast({
+                    type: 'error',
+                    title: "Examination not selected",
+                    text: "Please select an examination",
+                    padding: '2em',
+                })
+                return;
+            }
+            var url = "{% url 'smp-examination-listing-web' %}"
+            $.ajax({
+                url: url,
+                method: "POST",
+                data: { "exam_id": exam_id },
+                headers: { 'X-CSRFToken': '{{csrf_token}}' },
+                dataType: "json",
+
+                success: function (response) {
+                    blockUI();
+                    //Use the response data to update the page
+                    course_renderlist(response);
+                },
+                error: function (xhr, status, error) {
+                    //Handle the error, such as displaying an error message to the user
+                },
+
+            });
+
+            function course_renderlist(res) {
+
+                blockUI();
+                if (res.data.studentDetails === "") {
+                    const toast = swal.mixin({
+                        toast: true,
+                        position: 'top',
+                        showConfirmButton: false,
+                        timer: 6000,
+                        padding: '2em'
+                    });
+                    toast({
+                        type: 'error',
+                        title: "SMP Details Empty",
+                        text: "Details not found for this examination",
+                        padding: '2em',
+                    }
+                    )
+
+                }
+                else {
+                    var stud_details = res.data.studentDetails
+                    $("#style-2").dataTable().fnClearTable();
+                    var x = document.getElementById("dbl");
+                    x.style.display = "flex";
+                    $.each(stud_details, function (index, item) {
+                        console.log(item);
+                        $("#style-2").DataTable().row.add([
+                            item.id,
+                            index + 1,
+                            item.candidateName,
+                            item.candidateCode,
+                            item.examcenter,
+                            item.createdOn,
+                            item.smpReason,
+                            item.status,
+                            JSON.stringify({
+                                id: item.id,
+                                decision: item.finalDecision,
+                                from: item.debarredFrom,
+                                to: item.debarredTo
+                            })
+
+
+                        ]).draw();
+                    });
+                    $("#style-2").DataTable().columns.adjust().draw();
+
+
+
+
+                }
+            }
+
+        });
+
+        $(".bd-example-modal-lg").on('show.bs.modal', function (e) {
+            // let relatedElement = e.relatedTarget;
+            // let rprt_id = relatedElement.dataset.rptid;
+            // alert(rprt_id)
+            // blockUI();
+            let relatedElement = e.relatedTarget;
+            item = relatedElement.dataset.rptid
+            item = JSON.parse(item)
+            rprt_id = item.id;
+            fetch("{% url 'smp-single-candidate-fetch' %}", {
+                method: 'post',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json', "X-CSRFToken": '{{csrf_token}}'
+                },
+                body: JSON.stringify({
+                    "rprt_id": rprt_id,
+                })
+            }).then(function (res) { return res.json(); })
+                .then(function (data) {
+                    unblockUI();
+
+                    if (data.success == true) {
+                        candidateData = data.data.candidateData;
+                        console.log(candidateData)
+                        $("#view-pgm").html(candidateData.programme)
+
+                        $("#view-cors").html(candidateData.course);
+                        $("#view-rpt-by").html(candidateData.createdBy);
+                        images = candidateData.smpImages;
+                        console.log("UU")
+                        console.log(images)
+                        $("#images").empty();
+
+                        $.each(images, function (index, image) {
+                            console.log(image);
+                            img_col = `<div class="col-4 mb-3">
+                                                        <img src="`+ image + `" alt=""
+                                                            style="width: inherit;">
+                                                    </div>
+                
+                `
+                            $("#images").append(img_col);
+                        })
+
+
+                    }
+
+
+
+                    else {
+
+                        const toast = swal.mixin({
+                            toast: true,
+                            position: 'top',
+                            showConfirmButton: false,
+                            timer: 3000,
+                            padding: '2em'
+                        });
+                        toast({
+                            type: 'error',
+                            title: "Oops",
+                            text: data.message,
+                            padding: '2em',
+                        }).then(() => {
+                        });
+                    }
+                });
+            //
+
+
+        });
+        var rprt_id;
+        $(".bd-example-modal-lg2").on('show.bs.modal', function (e) {
+            // let relatedElement = e.relatedTarget;
+            // rprt_id = relatedElement.dataset.rptid;
+            // $("#txt-decision").val('');
+            // $("#dec-start-date").val('');
+            // $("#dec-end-date").val('');
+            let relatedElement = e.relatedTarget;
+            item = relatedElement.dataset.rptid
+            item = JSON.parse(item)
+            rprt_id = item.id;
+            // alert(rprt_id)
+            // decision
+
+            // console.log(item.candidateName)
+            $("#txt-decision").val(item.decision);
+            $("#dec-start-date").val(item.from);
+            $("#dec-end-date").val(item.to);
+
+
+
+        });
+        $("#dec-submit").click(function () {
+            // var rprt_id = $("#dec-sumbit").data("rprt_id")
+
+            var decision = $("#txt-decision").val();
+            var dec_start_date = $("#dec-start-date").val();
+            var dec_end_date = $("#dec-end-date").val();
+            // alert(decision == "")
+            // alert(dec_start_date)
+            if (decision == "") {
+                const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 3000,
+                    padding: '2em'
+                });
+                toast({
+                    type: 'error',
+                    title: "Error!",
+                    text: "Please enter a decision!",
+                    padding: '2em',
+                });
+            }
+            else if (dec_start_date == "") {
+                const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 3000,
+                    padding: '2em'
+                });
+                toast({
+                    type: 'error',
+                    title: "Error!",
+                    text: "Please enter from date!",
+                    padding: '2em',
+                });
+            }
+            else if (dec_end_date == "") {
+                const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 3000,
+                    padding: '2em'
+                });
+                toast({
+                    type: 'error',
+                    title: "Error!",
+                    text: "Please enter to date!",
+                    padding: '2em',
+                });
+            }
+            else {
+                var url = "{% url 'smp-debar' %}"
+                $.ajax({
+                    url: url,
+                    method: "POST",
+                    data: {
+                        "report_id": rprt_id,
+                        "debar_status": true,
+                        "hearing_comment": decision,
+                        "debarfrm_date": dec_start_date,
+                        "debarto_date": dec_end_date
+
+
+
+
+                    },
+                    headers: {
+
+                        "X-CSRFToken": '{{csrf_token}}'
+                    },
+                    dataType: "json",
+
+                    success: function (response) {
+                        blockUI();
+                        //Use the response data to update the page
+                        const toast = swal.mixin({
+                            toast: true,
+                            position: 'top',
+                            showConfirmButton: false,
+                            timer: 3000,
+                            padding: '2em'
+                        });
+                        toast({
+                            type: 'success',
+                            title: "Success!",
+                            text: response.message,
+                            padding: '2em',
+                        });
+                        $(".bd-example-modal-lg2").modal('hide');
+
+                    },
+                    error: function (xhr, status, error) {
+                        //Handle the error, such as displaying an error message to the user
+                    },
+
+                });
+            }
+        });
+        $("#sub-hearing").click(function () {
+            var stud_table = $("#style-2").DataTable();
+
+            var decision = $("#txt-hearing").val();
+            var hearing_date = $("#date-hearing").val();
+
+            // stud_table.rows().eq(0).each(function (index) {
+            //     console.log("index")
+            //     console.log(index)
+            //     var row = stud_table.row(index);
+
+            //     var data = row.data();
+            //     // ... do something with data(), or row.node(), etc
+            // });
+
+            // create an empty array to store the checked values
+            var checkedValues = [];
+
+            // loop through each row of the table
+            $('#style-2 tr').each(function () {
+                console.log("JJJ")
+                // check if the checkbox in column zero is checked
+                if ($(this).find('td:eq(0) input[type="checkbox"]').is(':checked')) {
+
+                    // get the value in column one and push it to the array
+                    var value = $(this).find('td:eq(0)  input[type="checkbox"]').data('rptid');
+                    checkedValues.push(value);
+                }
+            });
+
+            // print the array of checked values to the console
+            console.log(checkedValues);
+
+            // var dec_end_date = $("#dec-end-date").val();
+            // alert(decision)
+            // alert(decision == "")
+            // alert(dec_start_date)
+            if (decision == "") {
+                const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 3000,
+                    padding: '2em'
+                });
+                toast({
+                    type: 'error',
+                    title: "Error!",
+                    text: "Please enter a decision!",
+                    padding: '2em',
+                });
+            }
+            else if (hearing_date == "") {
+                const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 3000,
+                    padding: '2em'
+                });
+                toast({
+                    type: 'error',
+                    title: "Error!",
+                    text: "Please enter from date!",
+                    padding: '2em',
+                });
+            }
+            // else if (dec_end_date == "") {
+            //     const toast = swal.mixin({
+            //         toast: true,
+            //         position: 'top',
+            //         showConfirmButton: false,
+            //         timer: 3000,
+            //         padding: '2em'
+            //     });
+            //     toast({
+            //         type: 'error',
+            //         title: "Error!",
+            //         text: "Please enter to date!",
+            //         padding: '2em',
+            //     });
+            // }
+            else {
+                var url = "{% url 'smp-listing-web' %}"
+                $.ajax({
+                    url: url,
+                    method: "POST",
+                    data: {
+                        // "report_id": rprt_id,
+                        // "debar_status": true,
+                        "hearing_comment": decision,
+                        "hearing_date": hearing_date,
+                        "first_shedule": checkedValues
+
+
+
+
+                    },
+                    headers: {
+
+                        "X-CSRFToken": '{{csrf_token}}'
+                    },
+                    dataType: "json",
+
+                    success: function (response) {
+                        if (response.success == true) {
+                            const toast = swal.mixin({
+                                toast: true,
+                                position: 'top',
+                                showConfirmButton: false,
+                                timer: 3000,
+                                padding: '2em'
+                            });
+                            toast({
+                                type: 'success',
+                                title: "Success!",
+                                text: response.message,
+                                padding: '2em',
+                            });
+                        }
+                        $(".bd-example-modal-lg4").modal('hide');
+                    }
+                });
+
+            }
+
+
+        });
+        $("#btn-status").click(function () {
+            var comment = $("#txt-status").val()
+            var checkedValues = [];
+            if ($("#rdb-approved").is(':checked')) {
+                status = "APPROVED"
+            }
+            else if ($("#rdb-rejected").is(':checked')) {
+                status = "REJECTED"
+            }
+            else {
+                status = "PENDING"
+            }
+            console.log("JJJss")
+            console.log(status)
+
+            // loop through each row of the table
+            $('#style-2 tr').each(function () {
+                // console.log("JJJ")
+                // check if the checkbox in column zero is checked
+                if ($(this).find('td:eq(0) input[type="checkbox"]').is(':checked')) {
+
+                    // get the value in column one and push it to the array
+                    var value = $(this).find('td:eq(0)  input[type="checkbox"]').data('rptid');
+                    checkedValues.push(value);
+                }
+            });
+
+            // print the array of checked values to the console
+            console.log(checkedValues);
+
+            var url = "{% url 'smp-update' %}"
+            $.ajax({
+                url: url,
+                method: "POST",
+                data: {
+                    // "report_id": rprt_id,
+                    // "debar_status": true,
+                    "report_id": checkedValues,
+                    "comment": comment,
+                    "status": status,
+
+
+
+
+
+                },
+                headers: {
+
+                    "X-CSRFToken": '{{csrf_token}}'
+                },
+                dataType: "json",
+
+                success: function (response) {
+                    if (response.success == true) {
+                        const toast = swal.mixin({
+                            toast: true,
+                            position: 'top',
+                            showConfirmButton: false,
+                            timer: 3000,
+                            padding: '2em'
+                        });
+                        toast({
+                            type: 'success',
+                            title: "Success!",
+                            text: response.message,
+                            padding: '2em',
+                        });
+                    }
+                    $(".bd-example-modal-lg").modal('hide');
+                }
+            });
+
+        });
+
+    });
+    function gen_memo(rpt_id) {
+        // let relatedElement = e.relatedTarget;
+        // item = relatedElement.dataset.rptid
+        // alert("UU")
+        // item = JSON.parse(item)
+        // rprt_id = item.id;
+        // alert(rpt_id)
+        var url = "{% url 'gen-memo' %}"
+        $.ajax({
+            url: url,
+            method: "POST",
+            data: {
+                // "report_id": rprt_id,
+                // "debar_status": true,
+                "report": rpt_id,
+                // "comment": comment,
+                // "status": status,
+
+
+
+
+
+            },
+            headers: {
+
+                "X-CSRFToken": '{{csrf_token}}'
+            },
+            dataType: "json",
+
+            success: function (response) {
+                if (response.success == true) {
+                    const toast = swal.mixin({
+                        toast: true,
+                        position: 'top',
+                        showConfirmButton: false,
+                        timer: 3000,
+                        padding: '2em'
+                    });
+                    toast({
+                        type: 'success',
+                        title: "Success!",
+                        text: response.message,
+                        padding: '2em',
+                    });
+                }
+                else {
+                    const toast = swal.mixin({
+                        toast: true,
+                        position: 'top',
+                        showConfirmButton: false,
+                        timer: 3000,
+                        padding: '2em'
+                    });
+                    toast({
+                        type: 'success',
+                        title: "Success!",
+                        text: response.message,
+                        padding: '2em',
+                    });
+                }
+                $(".bd-example-modal-lg").modal('hide');
+            },
+
+            error: function (response) {
+                const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 3000,
+                    padding: '2em'
+                });
+                toast({
+                    type: 'error',
+                    title: "Error!",
+                    text: response.message,
+                    padding: '2em',
+                });
+            }
+        });
+
+
+    }
+
+</script>
+{% endblock head %}

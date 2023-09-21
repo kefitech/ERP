@@ -1,0 +1,580 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block additional_styles %}
+<!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM STYLES -->
+
+<!-- END PAGE LEVEL PLUGINS/CUSTOM STYLES -->
+<style>
+    #formValidate .wizard>.content {
+        min-height: 25em;
+    }
+
+    #example-vertical.wizard>.content {
+        min-height: 24.5em;
+    }
+
+    #dbl {
+        display: flex;
+    }
+
+    .clipboard {
+        background-color: #f1f2f3;
+        padding: 20px;
+        border-radius: 6px;
+    }
+
+    .history {
+        color: crimson;
+        font-weight: 800;
+        font-size: 14px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        text-align: center;
+    }
+</style>
+<style>
+    .pointer {
+        cursor: pointer;
+    }
+</style>
+<!--  END CUSTOM STYLE FILE  -->
+<!--  END CUSTOM STYLE FILE  -->
+<style>
+    input[type=date]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=date]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+
+    input[type=month]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=month]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+
+    @page { margin: 0; }
+</style>
+<!-- BEGIN PAGE LEVEL STYLES -->
+<!-- BEGIN PAGE LEVEL STYLES -->
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+<!-- END PAGE LEVEL STYLES -->
+<!-- BEGIN THEME GLOBAL STYLES -->
+<link href="{% static 'plugins/animate/animate.css' %}" rel="stylesheet" type="text/css" />
+<script src="{% static 'plugins/sweetalerts/promise-polyfill.js' %}"></script>
+<link href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}" rel="stylesheet" type="text/css" />
+<link href="{% static 'plugins/sweetalerts/sweetalert.css' %}" rel="stylesheet" type="text/css" />
+<link href="{% static 'assets/css/components/custom-sweetalert.css' %}" rel="stylesheet" type="text/css" />
+<!-- END THEME GLOBAL STYLES -->
+{% endblock additional_styles %}
+
+{% block content %}
+
+
+<!--  BEGIN CONTENT AREA  -->
+    <div class="row layout-top-spacing" id="cancel-row">
+        <div class="d-flex justify-content-between w-100">
+            <div id="date_time_picker" class=" layout-top-spacing">
+                <div class="seperator-header mx-3">
+                    <h4 class="">Teacher Course List</h4>
+                </div>
+            </div>
+            <div>
+                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                    <ol class="breadcrumb bg-white mt-3">
+                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                        <li class="breadcrumb-item active" aria-current="page"><span>Teacher Course List</span>
+                        </li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+        <div class="container">
+            <div class="pl-4">
+                <div class="col mb-4" style="margin: auto;">
+                    <div class="filterz">
+                        <form>
+                            <div class="row form-sec">
+                                <div class="col-3 mb-4 mt-1">
+                                    <div class="select">
+                                        <select class="select-text" id="pgm_type" name="pgm_type" required>
+                                            <!--                                             
+                                            {% if data.select_data %}
+                                                {% for ty in data.pgm_type %}
+                                                    {% if ty.id == data.select_data.pgm_type.0 %}
+                                                    <option value="{{ty.id.}}" disabled selected>{{ty.title}}</option>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            {% else %}
+                                                <option value="" disabled selected></option>
+                                            {% endif %} -->
+                                            <option value="" disabled selected></option>
+                                            {% for ty in data.pgm_type %}
+                                                <option value="{{ty.id}}">{{ty.title}}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <span class="select-highlight"></span>
+                                        <span class="select-bar"></span>
+                                        <label class="select-label">Programme Type</label>
+                                    </div>
+                                </div>
+                                <div class="col-3 mb-4 mt-1">
+                                    <div class="select">
+                                        <select class="select-text" id="pgm_group" name="pgm_group" required>
+                                            <option value="" disabled selected></option>
+                                            <!-- Will add from jquery -->
+                                        </select>
+                                        <span class="select-highlight"></span>
+                                        <span class="select-bar"></span>
+                                        <label class="select-label">Programme Group</label>
+                                    </div>
+                                </div>
+                                <div class="col-3 mb-4 mt-1">
+                                    <div class="select">
+                                        <select class="select-text" id="pgm_class" name="pgm_class" required>
+                                            <option value="" disabled selected></option>
+                                            <!-- Will add from jquery -->
+                                        </select>
+                                        <span class="select-highlight"></span>
+                                        <span class="select-bar"></span>
+                                        <label class="select-label">Programme Class</label>
+                                    </div>
+                                </div>
+                                <div class="col-3 mb-4 mt-1">
+                                    <div class="select">
+                                        <select class="select-text" id="pgm" name="pgm" required>
+                                            <option value="" disabled selected></option>
+                                            <!-- Will add from jquery -->
+                                        </select>
+                                        <span class="select-highlight"></span>
+                                        <span class="select-bar"></span>
+                                        <label class="select-label">Programme</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row form-sec">
+                                <div class="col-3 mb-4 mt-1">
+                                    <div class="select">
+                                        <select class="select-text" name="pgm_scheme" id="pgm_scheme" required>
+                                            <option value="" disabled selected></option>
+                                            <!-- Will add from jquery -->
+                                        </select>
+                                        <span class="select-highlight"></span>
+                                        <span class="select-bar"></span>
+                                        <label class="select-label">Scheme</label>
+                                    </div>
+                                </div>
+                                <div class="col-3 mb-4 mt-1">
+                                    <div class="select">
+                                        <select class="select-text" id="semester" name="semester" required>
+                                            <option value="" disabled selected></option>
+                                            <!-- Will add from jquery -->
+                                        </select>
+                                        <span class="select-highlight"></span>
+                                        <span class="select-bar"></span>
+                                        <label class="select-label">Semester</label>
+                                    </div>
+                                </div>
+                                <div class="col-6 mb-4 mt-1">
+                                    <div class="select">
+                                        <select class="select-text" name="exam" id="exam" required>
+                                            <option value="" disabled selected></option>
+                                            <!-- Will add from jquery -->
+                                        </select>
+                                        <span class="select-highlight"></span>
+                                        <span class="select-bar"></span>
+                                        <label class="select-label">Examination</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12" style="text-align: right; padding: 0px;">
+                                <button class="mt-1 btn btn-danger mb-1" type="button" onclick="resetBtn">Reset</button>
+                                <button class="mt-1 btn btn-primary mb-1" type="button" id="submit_btn">Submit</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="row layout-top-spacing">
+                        <div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0">
+                            <div class="widget-content br-6">
+                                <div class="table-responsive mb-4 mt-3" style="overflow-x: visible;">
+                                    <table id="zero-config" class="table style-3 mt-3">
+                                        <thead id="teacher_list_head">
+                                            
+                                        </thead>
+                                        <tbody id="teacher-list-body">
+                                            
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="col-12" style="text-align: center;" id="print_btn">
+                                    
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}
+
+{% block head %}
+<!-- END GLOBAL MANDATORY SCRIPTS -->
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+<script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+<script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+
+<script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+<script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+
+<script>
+    function check() {
+        var x = document.getElementById("dbl");
+        x.style.display = "flex";
+    }
+</script>
+
+<script>
+    $(function () {
+        $('[data-toggle="tooltip"]').tooltip()
+    })
+</script>
+
+<script src="{% static 'plugins/table/datatable/datatables.js' %}"></script>
+<script>
+    $('#zero-config').DataTable({
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+            "sLengthMenu": "Results :  _MENU_",
+        },
+        "stripeClasses": [],
+        "lengthMenu": [7, 10, 20, 50],
+        "pageLength": 50
+    });
+</script>
+<!-- END PAGE LEVEL SCRIPTS -->
+<!-- BEGIN THEME GLOBAL STYLE -->
+<script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+<script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+<script type="text/javascript" src="{% static 'assets/js/xlsx.js'%}"></script> 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.3.3/jspdf.min.js"></script>
+<!-- END THEME GLOBAL STYLE -->
+<script>
+
+    function resetBtn(){
+        window.location.reload();
+    }
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                // Does this cookie string begin with the name we want?
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    const csrftoken = getCookie('csrftoken');
+
+    $('#pgm_type').on('change', function (e) {
+        prg_typ_id = $('#pgm_type').val();
+        var res = jQuery.ajax({
+            type: "POST",
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json', "X-CSRFToken": csrftoken
+            },
+            url: "{% url 'prg_group_list' %}",
+            data: JSON.stringify({
+                "prg_typ_id": prg_typ_id
+            }),
+            dataType: "json",
+            success: renderlist
+
+        });
+        function renderlist(res) { 
+            $('#pgm_group').empty();
+            if(res.data.prggrp.length != 0){
+                $('#pgm_group').append('<option value=""></option>');
+                for(i=0; i<res.data.prggrp.length; i++){ 
+                    $('#pgm_group').append(
+                        '<option value="' +  res.data.prggrp[i].id + '">' + res.data.prggrp[i].title + '</option>'
+                    )
+                }
+            }
+        }
+    });
+
+    $('#pgm_group').on('change', function (e) {
+        prg_typ_id = $('#pgm_type').val();
+        prggrp = $('#pgm_group').val();
+        var res3 = jQuery.ajax({
+            type: "POST",
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json', "X-CSRFToken": csrftoken
+            },
+            url: "{% url 'prg_class_list' %}",
+            data: JSON.stringify({
+                "prg_typ_id": prg_typ_id,
+                "prggrp": prggrp
+            }),
+            dataType: "json",
+            success: renderlist
+
+        });
+        function renderlist(res3) { 
+            $('#pgm_class').empty();
+            if(res3.data.prgclass.length != 0){
+                $('#pgm_class').append('<option value=""></option>');
+                for(i=0; i<res3.data.prgclass.length; i++){ 
+                    $('#pgm_class').append(
+                        '<option value="' +  res3.data.prgclass[i].id + '">' + res3.data.prgclass[i].title + '</option>'
+                    )
+                }
+            }
+        }
+    });
+
+    $('#pgm_class').on('change', function (e) {
+        prg_typ_id = $('#pgm_type').val();
+        prggrp = $('#pgm_group').val();
+        prgclass = $('#pgm_class').val();
+        var res4 = jQuery.ajax({
+            type: "POST",
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json', "X-CSRFToken": csrftoken
+            },
+            url: "{% url 'programme-by-class-group-type' %}",
+            data: JSON.stringify({
+                "prg_typ_id": prg_typ_id,
+                "prggrp": prggrp,
+                "prgclass": prgclass
+            }),
+            dataType: "json",
+            success: renderlist
+
+        });
+        function renderlist(res4) { 
+            $('#pgm').empty();
+            if(res4.data.prg.length != 0){
+                $('#pgm').append('<option value=""></option>');
+                for(i=0; i<res4.data.prg.length; i++){ 
+                    $('#pgm').append(
+                        '<option value="' +  res4.data.prg[i].id + '">' + res4.data.prg[i].title + '(' + res4.data.prg[i].code + ') </option>'
+                    )
+                }
+            }
+        }
+    });
+
+    $('#pgm').on('change', function (e) {
+        pgm_id = $('#pgm').val();
+        var res5 = jQuery.ajax({
+            type: "POST",
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json', "X-CSRFToken": csrftoken
+            },
+            url: "{% url 'prgmwise-scheme-syllabus-list' %}",
+            data: JSON.stringify({
+                "programme_id": pgm_id,
+            }),
+            dataType: "json",
+            success: renderlist
+
+        });
+        function renderlist(res5) { 
+            $('#pgm_scheme').empty();
+            if(res5.data.schemeList.length != 0){
+                $('#pgm_scheme').append('<option value=""></option>');
+                for(i=0; i<res5.data.schemeList.length; i++){ 
+                    $('#pgm_scheme').append(
+                        '<option value="' +  res5.data.schemeList[i].id + '">' + res5.data.schemeList[i].name + '</option>'
+                    )
+                }
+            }
+        }
+    });
+
+    $('#pgm_scheme').on('change', function (e) {
+        var res6 = jQuery.ajax({
+            type: "POST",
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json', "X-CSRFToken": csrftoken
+            },
+            url: "{% url 'sem-by-scheme' %}",
+            data: JSON.stringify({
+                "scheme_id": $('#pgm_scheme').val(),
+                "pgm_id": $('#pgm').val()
+            }),
+            dataType: "json",
+            success: renderlist
+
+        });
+        function renderlist(res6) { 
+            $('#semester').empty();
+            if(res6.data.semester.length != 0){
+                $('#semester').append('<option value=""></option>');
+                for(i=0; i<res6.data.semester.length; i++){ 
+                    $('#semester').append(
+                        '<option value="' +  res6.data.semester[i].id + '">' + res6.data.semester[i].title + '</option>'
+                    )
+                }
+            }
+        }
+    });
+
+    $('#semester').on('change', function (e) {
+        var res7 = jQuery.ajax({
+            type: "POST",
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json', "X-CSRFToken": csrftoken
+            },
+            url: "{% url 'exam-by-pgm-sem' %}",
+            data: JSON.stringify({
+                "scheme_id": $('#pgm_scheme').val(),
+                "pgm_id": $('#pgm').val(),
+                "sem_id": $('#semester').val(),
+            }),
+            dataType: "json",
+            success: renderlist
+
+        });
+        function renderlist(res7) { 
+            $('#exam').empty();
+            if(res7.data.exam.length != 0){
+                $('#exam').append('<option value=""></option>');
+                for(i=0; i<res7.data.exam.length; i++){ 
+                    $('#exam').append(
+                        '<option value="' +  res7.data.exam[i].id + '">' + res7.data.exam[i].title + '(' + res7.data.exam[i].code + ')</option>'
+                    )
+                }
+            }
+        }
+    });
+
+    $('#submit_btn').on('click', function (e) {
+        $('#teacher_list_head').empty();
+        $('#teacher-list-body').empty();
+        $('#print_btn').empty();
+        exam = $('#exam').val();
+        var res7 = jQuery.ajax({
+            type: "POST",
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json', "X-CSRFToken": csrftoken
+            },
+            url: "{% url 'exam-teachers-courses' %}",
+            data: JSON.stringify({
+                "exam": exam
+            }),
+            dataType: "json",
+            success: renderlist
+
+        });
+        function renderlist(res7) { 
+            if(res7.data.tableData.length > 0){
+                $('#teacher_list_head').append(
+                    '<tr>' +
+                        '<th rowspan="2" class="text-center">Sl.No.</th>' +
+                        '<th rowspan="2" class="text-center">College</th>' +
+                        '<th rowspan="2" class="text-center">Course</th>' +
+                        '<th rowspan="2" class="text-center">Teacher</th>' +
+                        '<th rowspan="2" class="text-center">No.of Candi. Registered</th>' +
+                        '<th rowspan="2" class="text-center">Preferd Camp</th>' +
+                        '<th colspan="2" class="text-center" style="border-bottom: 1px solid #FFFFFF; border-left: 1px solid #FFFFFF;">Service&nbsp;History</th>' +
+                    '</tr>' +
+                    '<tr>' +
+                        '<th class="text-center" style=" border-left: 1px solid #FFFFFF;">UG</th>' +
+                        '<th class="text-center" style=" border-left: 1px solid #FFFFFF;">PG</th>' +
+                    '</tr>'
+                );
+                for(i=0; i<res7.data.tableData.length; i++){ 
+                    var j=i+1;
+                    $('#teacher-list-body').append(
+                        '<tr>' +
+                            '<td class="text-center">' + j + '</td>' +
+                            '<td>' + res7.data.tableData[i].teacher.college.name + '(' + res7.data.tableData[i].teacher.college.code +  ')</td>' +
+                            '<td>' + res7.data.tableData[i].course + '</td>' +
+                            '<td>' + res7.data.tableData[i].teacher.teacher.teacherName[0].name + '</td>' +
+                            '<td class="text-center">' + res7.data.tableData[i].teacher.regCount + '</td>' +
+                            '<td class="text-center">' + ((res7.data.tableData[i].teacher.teacher.camp) ? (res7.data.tableData[i].teacher.teacher.camp.campName) : ('N.A')) + '</td>' +
+                            '<td class="text-center">' + ((res7.data.tableData[i].teacher.teacher.ug) ? (res7.data.tableData[i].teacher.teacher.ug.serviceHistory) : ('N.A')) + '</td>' +
+                            '<td class="text-center">' + ((res7.data.tableData[i].teacher.teacher.pg) ? (res7.data.tableData[i].teacher.teacher.pg.serviceHistory) : ('N.A')) + '</td>' +
+                        '</tr>'
+                    )
+                }
+                $('#print_btn').append(
+                    '<button class="mt-1 btn btn-primary mb-1" type="button" onclick="printBtn()">Print</button><button class="btn btn-primary mt-3 mb-2" type="button" onclick="ExportData()">Export to Excel</button>'
+                );
+            }
+            else{
+                $('#teacher-list-body').append('<td valign="top" colspan="8" class="dataTables_empty">No data available</td>');
+            }
+        }
+    });
+
+    function printBtn(){
+        exam = $('#exam').val();
+        url= "exam-teachers-courses-print/" + exam;
+        window.open(url, '_blank').focus();
+    };
+
+
+    function ExportData()
+    {
+        exam = $('#exam').val();
+        var res7 = jQuery.ajax({
+            type: "POST",
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json', "X-CSRFToken": csrftoken
+            },
+            url: "{% url 'exam-teachers-courses' %}",
+            data: JSON.stringify({
+                "exam": exam
+            }),
+            dataType: "json",
+            success: renderlist
+
+        });
+        function renderlist(res7) { 
+            console.log(res7)
+            var csvFileData = [];  
+            res7.data.tableData.forEach(function(i){
+                csvFileData.push({'Exam Code':i.exam, 'College Code':i.teacher.college.code,'College':i.teacher.college.name,'Subject':i.course,'Subject Code':i.courseCode,'Programme':i.programme,'Programme Code':i.pgmCode,'Name of Examiner':i.teacher.teacher.teacherName[0].name, 'Mobile No': i.teacher.teacher.teacherName[0].mobile, 'Email': i.teacher.teacher.teacherName[0].email, 'History UG': i.teacher.teacher.ug.serviceHistory,'History PG': i.teacher.teacher.pg.serviceHistory,  'Camp Opted': i.teacher.teacher.camp.campName, 'Additional/Chief Examiner': '', 'Remarks': ''})
+            })
+            filename='reports.xlsx';
+            var ws = XLSX.utils.json_to_sheet(csvFileData);
+            var wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "");
+            XLSX.writeFile(wb,filename);
+        }
+    }
+</script>
+
+{% endblock head %}

@@ -1,0 +1,596 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block additional_styles %}
+
+   
+    <style>
+        #formValidate .wizard>.content {
+            min-height: 25em;
+        }
+
+        #example-vertical.wizard>.content {
+            min-height: 24.5em;
+        }
+
+        #dbl {
+            display: none;
+        }
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+    </style>
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/datatables.css'%}">
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/dt-global_style.css'%}">
+    <!-- END PAGE LEVEL STYLES -->
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link href="{%static 'assets/css/scrollspyNav.css'%}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/select2/select2.min.css'%}">
+    <!--  END CUSTOM STYLE FILE  -->
+
+{% endblock additional_styles %}
+{% block content %}
+    
+
+                    <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100" id="anchor_nav">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">Assign Examiners</h4>
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>Assign Examiners</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+                        <div class="container">
+                            <div class="pl-4">
+                                <div id="fetchexaminerdatas">
+                                
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="container">
+                            <div class="pl-4">
+                                <form name="dform" method="POST" action="{% url 'examiner-allocation-mgmt'%}" >
+                                
+                                {% csrf_token %}
+                                <div class="col mb-4" style="margin: auto;">
+                                    <div class="" id="dbl">
+                                            <div class="row">
+                                                <div class="col">
+                                                    <b>Select Examiners</b>
+                                                    <hr>
+                                                </div>
+                                            </div>
+                                            <br>
+                                            <div class="row form-sec">
+                                                <div class="col-6 mb-4">
+                                                    <div class="select">
+                                                        <select class="select-text" id="camp_name" name="camp_id" required>
+                                                            <option value="" disabled selected></option>
+                                                            {% for i in data.camp_list %}
+                                                            <option value="{{i.camp_id}}">{{i.camp_name}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Camp</label>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="col-6 mb-4">
+                                                    <div class="select">
+                                                        <select class="select-text" id="course_name" name="course_id" required>
+                                                            <option value="" disabled selected></option>
+                                                            {% for i in data.course_list %}
+                                                            <option value="{{i.course_id}}">{{i.course_name}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Course</label>
+                                                    </div>
+                                                </div>
+                                                <!-- {{data.course_list}} -->
+                                            </div>
+                                            <div class="card-body" style="padding: 2% 5% 0% 5%;">
+                                                <div id="inputFormRow" class="chiefadditionallist">
+                                                    <div class=" mb-3" style="border: 1px #e0e6ed solid; padding: 5px; border-radius: 5px;">
+                                                        <div class="">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" id="removeRow" style="float: right;" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="red" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x-circle"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                                                        </div><br>
+                                                        <div class="row" style="padding: 0px 20px 5px 20px;">
+                                                            <div class="col-5" style="min-width: 250px;">
+                                                                <p>Select Chief Examiner</p>
+                                                                <select class="form-control mb-1" id="chief_examiner" name="chief_examiner[]" style="background-color: #FFFFFF;">
+                                                                    <option value="" disabled selected>Select</option>
+                                                                    
+                                                                        {% for i in data.chiefexaminer_list %}
+                                                                        <option value="{{i.id}}">{{i.first_name}}</option>
+                                                                        {% endfor %}
+                                                                   
+                                                                    
+                                                                </select>
+                                                            </div>
+                                                            <div class="col-7" style="min-width: 250px;">
+                                                                <p>Select Additional Examiners</p>
+                                                                <select class="form-control tagging additional_examiner"  multiple="multiple">
+                                                                    {% for i in data.additionalexaminer_list %}
+                                                                    <option value="{{i.id}}">{{i.first_name}}</option>
+                                                                    {% endfor %}
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div id="newRow"></div>
+
+                                                <div class="col-12 text-center"><button id="addRow" type="button"  class="btn btn-outline-success" style="width: 50px; height: 50px; border-radius: 50px; box-shadow: 0px 0px 15px 1px rgb(113 106 202 / 20%);"><b>+</b></button></div><hr>
+                                            </div>
+                                        <div class="col-12" style="text-align: center;">
+                                            <button class="btn mb-3"
+                                                style="background-color: #770f8a; color: #FFFFFF;" type="reset" id="clrBtn">Reset</button>
+                                            <button class="btn mb-3"
+                                                style="background-color: #770f8a; color: #FFFFFF;" type="button" onclick="examinerdata()">Submit</button>
+                                        </div><hr>
+                                    </div>
+                                    <div class="row">
+<div class="col">
+<b>Assigned List</b>
+                                            <span style="float: right;"><a href="#anchor_nav" style="margin: 0px 20px 1px 0px;"><button class=" btn mb-3"
+                                                style="background-color: #770f8a; color: #FFFFFF;" type="button" onclick="check()">Assign</button></a></span>
+<hr>
+</div>
+</div> 
+                                    <div class="table-responsive mb-4">
+
+                                        <table id="default-ordering" class="table table-hover" style="width:100%">
+                                            <thead>
+                                                <tr>
+                                                    <th class="text-center">Sl.No.</th>
+                                                    <th>Camp</th>
+                                                    <th>Course</th>
+                                                    <th>Chief Examiner</th>
+                                                    <th>Additional Examiners</th>
+                                                    <th class="text-center">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for i in data.examiner_list %}
+                                                <tr>
+
+                                                    <td class="text-center">{{forloop.counter}}</td>
+                                                    <td>{{i.camp_name}}</td>
+                                                    <td>{{i.course_name}}</td>
+                                                    <td>{{i.chief_examiner}}</td>
+                                                    <!-- <td>{{i.additional_list}}</td> -->
+                                                    
+                                                    <td>
+
+                                                        {% for j in i.additional_list %}
+                                                        
+                                                        {% if forloop.first %}
+                                                        
+                                                        {{ j }}
+                                                        
+                                                        {% else %}
+                                                        
+                                                        &#124 {{ j }}
+                                                        
+                                                        {% endif %}
+                                                        
+                                                        {% endfor %}</td>
+
+                                                   
+                                                    <td class="text-center">
+                                                        <button style="border: none; background-color: transparent;" id="fetchexaminer" class="fetchexaminer"   data-camp-url="{% url 'examiner-allocation-update' i.camp_rollallocation_id %}"
+                                                        onclick="checkedit()" value="{{i.camp_rollallocation_id}}" >
+
+                                                        <span class="widget-content">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-activity table-edit bs-tooltip" title="Edit"><polygon points="14 2 18 6 7 17 3 17 3 13 14 2"></polygon><line x1="3" y1="22" x2="21" y2="22"></line></svg>
+                                                        </span>
+                                                        </button>
+                                                       
+
+                                                        <button style="border: none; background-color: transparent;" id="deleteexaminer" class="deleteexaminer"   data-camp-url="{% url 'examiner-allocation-update' i.camp_rollallocation_id %}"
+                                                        onclick="checkedit()" value="{{i.camp_rollallocation_id}}" >
+
+                                                        <span class="widget-content">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x-circle table-cancel warning confirm bs-tooltip" title="Delete"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                                                        </span>
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+
+                                                
+                                               
+                                                
+                                               
+                                            </tbody>
+                                        </table>
+                                    </div>
+</div>
+</form>
+</div>
+</div>
+
+
+
+                    </div>
+
+{% endblock content %}
+{% block head %}
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+    <script src="{%static 'assets/js/libs/jquery-3.1.1.min.js'%}"></script>
+    <script src="{%static 'bootstrap/js/popper.min.js'%}"></script>
+    <script src="{%static 'bootstrap/js/bootstrap.min.js'%}"></script>
+    <script src="{%static 'plugins/perfect-scrollbar/perfect-scrollbar.min.js'%}"></script>
+    <script src="{%static 'assets/js/app.js'%}"></script>
+
+    <script>
+        $(document).ready(function () {
+            App.init();
+        });
+    </script>
+
+    <script src="{%static 'plugins/highlight/highlight.pack.js'%}"></script>
+    <script src="{%static 'assets/js/custom.js'%}"></script>
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{%static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{%static 'plugins/noUiSlider/nouislider.min.js'%}"></script>
+
+    <script src="{%static 'plugins/noUiSlider/custom-nouiSlider.js'%}"></script>
+    <script src="{%static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js'%}"></script>
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{%static 'assets/js/scrollspyNav.js'%}""></script>
+    <script src="{%static 'plugins/jquery-step/jquery.steps.min.js'%}"></script>
+    <script src="{%static 'plugins/jquery-step/custom-jquery.steps.js"></script>
+    <script src="{%static 'assets/js/date.time.picker.js'%}"></script>
+    <script src="{%static 'assets/js/jquery.dateFormat.js'%}"></script>
+    <!-- <script>
+        var dateSelect = $('#flight-datepicker');
+        var dateDepart = $('#start-date');
+        var dateReturn = $('#end-date');
+        var spanDepart = $('.date-depart');
+        var spanReturn = $('.date-return');
+        var spanDateFormat = 'ddd, MMMM D yyyy';
+
+        dateSelect.datepicker({
+            autoclose: true,
+            format: "mm/dd",
+            maxViewMode: 0,
+            startDate: "now"
+        }).on('change', function () {
+            var start = $.format.date(dateDepart.datepicker('getDate'), spanDateFormat);
+            var end = $.format.date(dateReturn.datepicker('getDate'), spanDateFormat);
+            spanDepart.text(start);
+            spanReturn.text(end);
+        });
+    </script> -->
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{%static 'plugins/table/datatable/datatables.js'%}"></script>
+    <script>        
+        $('#default-ordering').DataTable( {
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            "order": [[ 0, "asc" ]],
+            "stripeClasses": [],
+            "lengthMenu": [7, 10, 20, 50],
+            "pageLength": 7,
+            drawCallback: function () { $('.dataTables_paginate > .pagination').addClass(' pagination-style-13 pagination-bordered mb-5'); }
+   } );
+    </script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <script>
+        function check() {
+            event.preventDefault();
+            var x = document.getElementById("dbl");
+            var y = document.getElementById("fetchexaminerdatas");
+            x.style.display = "block";
+            y.style.display = "none";
+
+        }
+    </script>
+     <script>
+        function checkedit() {
+            event.preventDefault();
+            var x = document.getElementById("dbl");
+            var y = document.getElementById("fetchexaminerdatas");
+            x.style.display = "none";
+            y.style.display = "block";
+
+        }
+    </script>
+
+   
+    
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script type="text/javascript">
+        // add row
+        $("#addRow").click(function () {
+            var html = '';
+            html += '<div id="inputFormRow" class="chiefadditionallist">';
+            html += '<div class=" mb-3" style="border: 1px #e0e6ed solid; padding: 5px; border-radius: 5px;">';
+            html += '<div class="">';
+            html += '<svg xmlns="http://www.w3.org/2000/svg" id="removeRow" style="float: right;" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="red" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x-circle"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+            html += '</div><br>';
+            html += '<div class="row" style="padding: 0px 20px 5px 20px;">';
+            html += '<div class="col-5" style="min-width: 250px;">';
+            html += '<p>Select Chief Examiner</p>';
+            html += '<select class="form-control mb-1" id="chief_examiner" name="chief_examiner[]" style="background-color: #FFFFFF;">';
+            html += '<option value="" disabled selected>Select</option>';
+                    {% for i in data.chiefexaminer_list %}
+            html += '<option value="{{i.id}}">{{i.first_name}}</option>';
+                    {% endfor %}
+            html += '</select>';
+            html += '</div>';
+            html += '<div class="col-7" style="min-width: 250px;">';
+            html += '<p>Select Additional Examiners</p>';
+            html += '<select class="form-control tagging additional_examiner" multiple="multiple">';
+                    {% for i in data.additionalexaminer_list %}
+            html +=  '<option value="{{i.id}}">{{i.first_name}}</option>';
+                    {% endfor %}
+            html += '</select>';
+            html += '</div>';
+            html += '</div>';
+            html += '</div>';
+            html += '</div>';
+           
+            $('#newRow').append(html);
+           
+            $(".tagging").select2({
+                tags: true
+            });
+        });
+
+        // remove row
+        $(document).on('click', '#removeRow', function () {
+            $(this).closest('#inputFormRow').remove();
+        });
+    </script>
+
+    <script>
+        function examinerdata() 
+            {
+                var data={
+                    "course_id":Number(document.getElementById('course_name').value),
+                
+                    "subcamp_id":Number(document.getElementById('camp_name').value),
+                    "examiner_list":[],
+                
+                }
+                var rows=document.getElementsByClassName('chiefadditionallist');
+                var examiner_list=[];
+                $.each(rows, function (index, row) {
+    
+                    console.log(row)
+                    chiefexaminer=Number($(row).children('div').children('div').children('div').children('select#chief_examiner').val());
+                    console.log(chiefexaminer)
+                    additionalexaminer=$(row).children('div').children('div').children('div').children('select.additional_examiner').val();
+                    console.log(additionalexaminer)
+                    examiner_list.push({'chief_examiner':chiefexaminer,'additional_examiner':additionalexaminer})
+                    
+                });
+                data['examiner_list']=examiner_list
+                console.log(JSON.stringify(data))
+                console.log(document.getElementById('course_name').value)
+
+
+                fetch("{% url 'examiner-allocation-mgmt' %}" + "?format=json",   {
+        
+                    method: 'POST',
+                    body:JSON.stringify(data),
+                    headers: {
+                    
+                    "Authorization": "Token cbaa3a285a5ad54094e87889268258dba055c714",
+                    "content-type": "application/json"
+                    }
+                    })
+                    .then(response => response.json())
+                    .then(json => {
+                        
+                        window.location.href = "{% url 'examiner-allocation-mgmt' %}";
+                
+                    })
+                    .catch(error => {
+                        window.location.href = "{% url 'examiner-allocation-mgmt' %}";
+                    });
+                }
+            
+
+    </script>
+
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!---fetch script-->
+<script>
+    $(".fetchexaminer").click(function () {
+     // var camppk = $(this).val(); 
+      var url =$(this).attr("data-camp-url") ; 
+      $.ajax({                       
+        url: url,                    
+        success: function (data) {  
+        $("#fetchexaminerdatas").html(data); 
+        }
+      });
+    });
+  </script>
+<!--end fetch script-->
+<script>
+    function examinerdelete(examinerid,url){
+            
+            fetch(url+"?format=json", {
+            method: 'DELETE',
+            headers: {
+            "Authorization": "Token cbaa3a285a5ad54094e87889268258dba055c714",
+            "content-type": "application/json"
+            }
+            })
+            .then(response => response.json())
+            .then(json => {
+            
+              window.location.href = "{% url 'examiner-allocation-mgmt' %}";
+
+            })
+            .catch(error => {
+               window.location.href = "{% url 'examiner-allocation-mgmt' %}";
+            });
+
+    }  
+    
+</script>
+
+ <!--  BEGIN CUSTOM SCRIPTS FILE  -->
+ <script src="{%static 'assets/js/scrollspyNav.js'%}"></script>
+ <script src="{%static 'plugins/select2/select2.min.js'%}"></script>
+ <script src="{%static 'plugins/select2/custom-select2.js'%}"></script>
+ <!--  BEGIN CUSTOM SCRIPTS FILE  -->
+ <script>
+    $(".tagging").select2({
+        tags: true
+    });
+</script>
+<script src="{%static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+<script src="{%static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+<!-- BEGIN SWEET ALERT MESSAGE FOR SAVE AND UPDATE -->   
+{% if messages%}
+       {% for message in messages %} 
+        {% if message.tags == 'error' %}
+        <script>
+            console.log("{{message.tags}}")
+            const toast = swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                padding: '2em'
+            });
+            toast({
+                type: 'error',
+                title: '{{message}}',
+                padding: '2em',
+            })
+        </script>
+        {% else %}
+        <script>
+            console.log("{{message.tags}}")
+            const toast = swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                padding: '2em'
+            });
+            toast({
+                type: 'success',
+                title: '{{message}}',
+                padding: '2em',
+            })
+        </script>
+        {% endif %}
+
+
+        {% endfor %}
+{% endif %}
+<!-- END SWEET ALERT MESSAGE FOR SAVE AND UPDATE -->
+<script>
+    $('.deleteexaminer').click(
+    function (){
+    var examinerid=$(this).val()
+    
+    var url=$(this).attr('data-camp-url')
+    console.log(url,examinerid,"hai")
+    const swalWithBootstrapButtons = swal.mixin({
+    confirmButtonClass: 'btn btn-success btn-rounded',
+    cancelButtonClass: 'btn btn-danger btn-rounded mr-3',
+    buttonsStyling: false,
+    })
+    
+    swalWithBootstrapButtons({
+      
+      title: 'Are you sure want to delete?',
+      //text: "You won't be able to revert this!",
+      type: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes, delete it!',
+      cancelButtonText: 'No, cancel!',
+      reverseButtons: true,
+      padding: '2em'
+    }).then(function(result) {
+      if (result.value) {
+          if(result.value==true){
+            examinerdelete(examinerid,url); //Calling delete API function
+        //    swalWithBootstrapButtons(
+        //         'Deleted successfully!',
+        //         'success'
+        // )}
+        setTimeout(function () {
+            const toast = swal.mixin({
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            padding: '2em'
+        });
+        toast({
+            type: 'success',
+            title: 'Deleted Successfully',
+            padding: '2em',
+        })
+                        }, 8000);
+        
+          }
+        else{
+        swalWithBootstrapButtons(
+                'Error!',
+                'Something went wrong!',
+                'success'
+        )
+    
+        }
+      } else if (
+        result.dismiss === swal.DismissReason.cancel
+      ) {
+        swalWithBootstrapButtons(
+          'Cancelled',
+          
+        )
+      }
+    })
+    
+    }
+    )
+    </script>
+{% endblock head %}

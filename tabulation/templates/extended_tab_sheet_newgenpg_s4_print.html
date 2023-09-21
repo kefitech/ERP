@@ -1,0 +1,512 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <style>
+            table {
+                margin: auto;
+                width: 100%;
+                border-collapse: collapse;
+            }
+            .border {
+                border: 1px solid gray;
+                text-align: center;
+            }
+            .borderz {
+                border: 1px solid gray;
+            }
+            .borderb {
+                border-bottom: 1px solid gray;
+            }
+            .cent {
+                text-align: center;
+            }
+            .text-left {
+                text-align: left !important;
+            }
+            .border-l {
+                /* border-left: 1px solid gray; */
+                border: 1px solid gray;
+                padding: 2px;
+                text-align: center;
+            }
+            .border-qr {
+                border: 1px solid gray;
+                padding: 12px 5px 7px;
+                text-align: center;
+            }
+            .pth {
+                padding: 5px;
+            }
+            .inst {
+                border: none;
+                font-size: 15px;
+                text-align: left;
+                margin-top: 20px;
+                margin-bottom: 40px;
+            }
+            .inst-t {
+                padding: 7px 0px;
+            }
+            .inst-th {
+                padding: 5px 0px;
+            }
+            .space {
+                padding: 3px 0px;
+            }
+            .space1 {
+                padding: 2px 5px;
+                /* border: 1px solid gray; */
+            }
+            /* Hide scrollbar for Chrome, Safari and Opera */
+            body::-webkit-scrollbar {
+            display: none;
+            width: 0;
+            height: 0;
+            background: transparent;
+            }
+
+            /* Hide scrollbar for IE, Edge and Firefox */
+            html, body {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+            }
+
+            @media print {
+                @page {
+                    size: A4 landscape; /* auto is default landscape; */
+                    margin: 0.4in !important;
+                }
+            }
+
+            .circleFail {
+                border: 1px solid red;
+                border-radius: 50%;
+                padding: 1px;
+            }
+        </style>
+    </head>
+    <body>
+        
+        <!-- BEGIN -->
+        {% for j in data.student_list %}
+        {% if j.0.is_last %}
+        <section class="main">
+            <table>
+                <tr>
+                    <td style="text-align: right; font-size: 12px;"><code>{{data.startdate}}</code></td>
+                </tr>
+                <tr>
+                    <th style="text-align: center;"><img src="{% static 'assets/img/uok_logo.png' %}" width="75px;" height="75px;"></th>
+                </tr>
+                <tr>
+                    <th style="text-align: center; font-size: 19px; padding: 5px 0px;">UNIVERSITY OF KERALA</th>
+                </tr>
+                <tr style="text-align: center; font-size: 11px;">
+                    <td style="width: auto; padding: 0px 0px 5px 0px;">Re-accredited&nbsp;by&nbsp;NAAC&nbsp;with&nbsp;A++&nbsp;GRADE</td>
+                </tr>
+                <tr>
+                    <th colspan="4" style="text-align: center; font-size: 16px; padding: 10px 0px 5px;">FINAL TABULATION SHEET</th>
+                </tr>
+            </table>
+            
+            <table style="margin-bottom: 5px;">
+                {% with std_data=j|first %}
+                <tr style="text-align: left; font-size: 13px;">
+                    <td class="space">College</td>
+                    <td class="space">&nbsp;:&nbsp;</td>
+                    <td class="space">{{ std_data.collegename }}</td>
+                    <td class="space">Exam Code</td>
+                    <td class="space">&nbsp;:&nbsp;</td>
+                    <td class="space">{{std_data.examcode}}</td>
+                </tr>
+
+                <tr style="text-align: left; font-size: 13px;">
+                    <td class="space">Programme</td>
+                    <td class="space">&nbsp;:&nbsp;</td>
+                    <td class="space">{{std_data.prgm_class}}&nbsp;{{std_data.prgmname}}&nbsp;({{std_data.prgmcode}})</td>
+                    <td class="space">Scheme</td>
+                    <td class="space">&nbsp;:&nbsp;</td>
+                    <td class="space">{{std_data.schemename}}</td>
+                </tr>
+                <tr style="text-align: left; font-size: 13px;">
+                    <td class="space">Month & Year</td>
+                    <td class="space">&nbsp;:&nbsp;</td>
+                    <td class="space">{{std_data.exammonth}}&nbsp;{{std_data.examyear}}</td>
+                    <td class="space">Semester</td>
+                    <td class="space">&nbsp;:&nbsp;</td>
+                    <td class="space">{{std_data.semester}}</td>
+                </tr>
+
+                {% endwith %}
+        
+            </table>
+
+            <table class="border" style="text-align: center; font-size: 13px; margin-bottom: 10px;">
+                <tr>
+                    <th class="border pth" rowspan="2">Candi. Code</th>
+                    <!-- <th class="border pth" rowspan="2">Candidate</th> -->
+                    <th class="border pth" rowspan="2">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Candidate&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                    {% for k in j.0.coursedetails %}
+                    <th class="border pth" colspan="8">{{k.coursecode}}</th>
+                    {% endfor %}
+
+                    <th class="border pth" rowspan="2">Grp.Tot</th>
+                    <th class="border pth" rowspan="2">Gnd.Tot</th>
+                    <th class="border pth" rowspan="2">Pass</th>
+                    <th class="border pth" rowspan="2">Sem 1</th>
+                    <th class="border pth" rowspan="2">Sem 2</th>
+                    <th class="border pth" rowspan="2">Sem 3</th>
+                    <th class="border pth" rowspan="2">Sem 4</th>
+                    <th class="border pth" rowspan="2">Agr.Tot</th>
+                    <th class="border pth" rowspan="2">Class</th>
+                    <th class="border pth" rowspan="2">Status</th>
+
+
+                </tr>
+
+                <tr>
+                    {% for k in j.0.coursedetails %}
+                    <th class="border pth">CE</th>
+                    <th class="border pth">ESE</th>
+                    <th class="border pth">Imp</th>
+                    <th class="border pth">Part</th>
+                    <th class="border pth">Mod</th>
+                    <th class="border pth">GM</th>
+                    <th class="border pth">Total</th>
+                    <th class="border pth">Pass</th>
+                    {% endfor %}
+                </tr>
+
+                {% for i in j %}
+                <tr>
+                    <!-- candidate code -->
+                    <td class="border-l">{{ i.candidate_code }}</td> 
+                    <td class="border-l text-left">{{i.candidate|upper}}</td>
+
+                    {% for m in i.coursedetails %}
+                        <!-- CA mark -->
+                        <td class="border-l">{{m.ca_mark}}</td>
+                        <!-- ESE mark -->
+                        {% if m.is_passed == "F"%}
+
+                            {% if m.exam_status == "A" %}
+                            <td class="border-l">Ab</td>
+                            {% elif m.exam_status == "SMP" %}
+                            <td class="border-l">-</td>
+                            {% else %}
+                            <td class="border-l"><span class="circleFail">{{m.esa_mark}}</span></td>
+                            {% endif %}
+                            
+                        {% else %}
+
+                        {% if m.exam_status == "A"%}
+                        <td class="border-l">Ab</td>
+                        {% else %}
+                        <td class="border-l">{{m.esa_mark}}</td>
+                        {% endif %}
+
+                        {% endif %}
+                        
+                        <!-- imp -->
+                        <td class="border-l">-</td>
+                        <!-- Part -->
+                        <td class="border-l">-</td>
+
+                        <!-- Mod -->
+                        {% if m.moderation == 0%}
+                        <td class="border-l">-</td>
+                        {% else %}
+                        <td class="border-l">{{m.moderation}}</td>
+                        {% endif %}
+
+                        <!-- GM -->
+                        <td class="border-l">-</td>
+
+                        <!-- Total mark -->
+                        {% if m.is_passed == "F"%}
+                        <td class="border-l"> <span class="circleFail">{{m.total_mark}}</span> </td>
+                        {% else %}
+                        <td class="border-l">{{m.total_mark}}</td>
+                        {% endif %}
+
+
+                        <td class="border-l">{{m.is_passed}}</td>
+                        
+
+                    {% endfor %}
+                    {% if i.practical_total == 0%}
+                    <td class="border-l">-</td>
+                    {% else %}
+                    <td class="border-l">{{i.practical_total}}</td>
+                    {% endif %}
+                    <td class="border-l">{{i.total_mark}}</td>
+                    <td class="border-l">{{i.is_passed_count}}</td>
+                    <td class="border-l">{{i.sem_1}}</td>
+                    <td class="border-l">{{i.sem_2}}</td>
+                    <td class="border-l">{{i.sem_3}}</td>
+                    <td class="border-l">{{i.total_mark}}</td>
+
+                    {% if i.final_status == "FAILED"%}
+                    <td class="border-l">{{i.agr_total}}</td>
+                    {% else %}
+                    <td class="border-l">{{ i.agr_total|floatformat:"0" }}</td>
+                    {% endif %}
+                    
+                    <td class="border-l">{{i.final_class}}</td>
+                    <td class="border-l">{{i.final_status}}</td>
+            </tr>
+            {% endfor %}
+            </table>
+            <table class="borderz" style="margin-bottom: 50px; margin-top: 5px; width: max-content; float: left;">
+                <tr class="borderz" style="text-align: left; font-size: 13px;">
+                    <th class="space1" colspan="3">Course</th>
+                    <th class="space1 borderz cent">CA Max.</th>
+                    <th class="space1 borderz cent">ESA Max.</th>
+                </tr>
+
+                {% for k in j.0.coursedetails %}
+                <tr style="text-align: left; font-size: 13px;">
+                    <td class="space1 borderb">{{k.coursecode}}</td>
+                    <td class="space1 borderb">&nbsp;-&nbsp;</td>
+                    <td class="space1 borderb">{{k.coursename}}</td>
+                    <td class="space1 borderz cent">{{k.max_ca}}</td>
+                    <td class="space1 borderz cent">{{k.max_ese}}</td>
+
+                </tr>
+                {% endfor %}
+            </table>
+
+            <table style="page-break-after: always;">
+                <tr>
+                    {% with std_data=j|first %}
+                    <td style="text-align: left; padding: 0px 0px 0px 0px;">
+                        <!-- XX gen_mod XX -->
+                        <code>
+                            *Moderation Details = <code>{{std_data.sem_mod}}</code>
+                        </code>
+                    </td>
+                    {% endwith %}
+
+                    <td style="text-align: right; padding: 10px 0px 0px 0px; font-size: 15px;">Controller of Examinations</td>
+                </tr>
+
+            </table>
+
+        </section>
+
+        {% else %}
+
+        <!-- sec2 -->
+        <section class="main">
+            <table>
+                <tr>
+                    <td style="text-align: right; font-size: 12px;"><code>{{data.startdate}}</code></td>
+                </tr>
+
+                <tr>
+                    <th style="text-align: center;"><img src="{% static 'assets/img/uok_logo.png' %}" width="75px;" height="75px;"></th>
+                </tr>
+                <tr>
+                    <th style="text-align: center; font-size: 19px; padding: 5px 0px;">UNIVERSITY OF KERALA</th>
+                </tr>
+                <tr style="text-align: center; font-size: 11px;">
+                    <td style="width: auto; padding: 0px 0px 5px 0px;">Re-accredited&nbsp;by&nbsp;NAAC&nbsp;with&nbsp;A++&nbsp;GRADE</td>
+                </tr>
+                <tr>
+                    <th colspan="4" style="text-align: center; font-size: 16px; padding: 10px 0px 5px;">FINAL TABULATION SHEET</th>
+                </tr>
+            </table>
+            
+            <table style="margin-bottom: 5px;">
+                {% with std_data=j|first %}
+                <tr style="text-align: left; font-size: 13px;">
+                    <td class="space">College</td>
+                    <td class="space">&nbsp;:&nbsp;</td>
+                    <td class="space">{{ std_data.collegename }}</td>
+                    <td class="space">Exam Code</td>
+                    <td class="space">&nbsp;:&nbsp;</td>
+                    <td class="space">{{std_data.examcode}}</td>
+                </tr>
+
+                <tr style="text-align: left; font-size: 13px;">
+                    <td class="space">Programme</td>
+                    <td class="space">&nbsp;:&nbsp;</td>
+                    <td class="space">{{std_data.prgm_class}}&nbsp;{{std_data.prgmname}}&nbsp;({{std_data.prgmcode}})</td>
+                    <td class="space">Scheme</td>
+                    <td class="space">&nbsp;:&nbsp;</td>
+                    <td class="space">{{std_data.schemename}}</td>
+                </tr>
+                <tr style="text-align: left; font-size: 13px;">
+                    <td class="space">Month & Year</td>
+                    <td class="space">&nbsp;:&nbsp;</td>
+                    <td class="space">{{std_data.exammonth}}&nbsp;{{std_data.examyear}}</td>
+                    <td class="space">Semester</td>
+                    <td class="space">&nbsp;:&nbsp;</td>
+                    <td class="space">{{std_data.semester}}</td>
+                </tr>
+
+                {% endwith %}
+        
+            </table>
+
+            <table class="border" style="text-align: center; font-size: 13px; margin-bottom: 10px;">
+                <tr>
+                    <th class="border pth" rowspan="2">Candi. Code</th>
+                    <!-- <th class="border pth" rowspan="2">Candidate</th> -->
+                    <th class="border pth" rowspan="2">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Candidate&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                    {% for k in j.0.coursedetails %}
+                    <th class="border pth" colspan="8">{{k.coursecode}}</th>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    {% for k in j.0.coursedetails %}
+                    <th class="border pth">CE</th>
+                    <th class="border pth">ESE</th>
+                    <th class="border pth">Imp</th>
+                    <th class="border pth">Part</th>
+                    <th class="border pth">Mod</th>
+                    <th class="border pth">GM</th>
+                    <th class="border pth">Total</th>
+                    <th class="border pth">Pass</th>
+                    {% endfor %}
+                </tr>
+
+                {% for i in j %}
+                <tr>
+                    <!-- candidate code -->
+                    <td class="border-l">{{ i.candidate_code }}</td> 
+                    <td class="border-l text-left">{{i.candidate|upper}}</td>
+
+                    {% for m in i.coursedetails %}
+                        <!-- CA mark -->
+                        <td class="border-l">{{m.ca_mark}}</td>
+                        <!-- ESE mark -->
+                        {% if m.is_passed == "F"%}
+
+                            {% if m.exam_status == "A" %}
+                            <td class="border-l">Ab</td>
+                            {% elif m.exam_status == "SMP" %}
+                            <td class="border-l">-</td>
+                            {% else %}
+                            <td class="border-l"><span class="circleFail">{{m.esa_mark}}</span></td>
+                            {% endif %}
+                            
+                        {% else %}
+                        {% if m.exam_status == "A"%}
+                        <td class="border-l">Ab</td>
+                        {% else %}
+                        <td class="border-l">{{m.esa_mark}}</td>
+                        {% endif %}
+
+                        {% endif %}
+
+                        <!-- Imp -->
+                        <td class="border-l">-</td>
+                        <!-- Part -->
+                        <td class="border-l">-</td>
+                        
+
+                        <!-- Mod -->
+                        {% if m.moderation == 0%}
+                        <td class="border-l">-</td>
+                        {% else %}
+                        <td class="border-l">{{m.moderation}}</td>
+                        {% endif %}
+
+                        <!-- GM -->
+                        <td class="border-l">-</td>
+
+                        <!-- Total mark -->
+                        {% if m.is_passed == "F"%}
+                        <td class="border-l"> <span class="circleFail">{{m.total_mark}}</span> </td>
+                        {% else %}
+                        <td class="border-l">{{m.total_mark}}</td>
+                        {% endif %}
+
+                        <td class="border-l">{{m.is_passed}}</td>
+                        
+
+                    {% endfor %}
+
+
+            </tr>
+            {% endfor %}
+            </table>
+
+            <table class="borderz" style="margin-bottom: 50px; margin-top: 5px; width: max-content; float: left;">
+                <tr class="borderz" style="text-align: left; font-size: 13px;">
+                    <th class="space1" colspan="3">Course</th>
+                    <th class="space1 borderz cent">CA Max.</th>
+                    <th class="space1 borderz cent">ESA Max.</th>
+                </tr>
+
+                {% for k in j.0.coursedetails %}
+                <tr style="text-align: left; font-size: 13px;">
+                    <td class="space1 borderb">{{k.coursecode}}</td>
+                    <td class="space1 borderb">&nbsp;-&nbsp;</td>
+                    <td class="space1 borderb">{{k.coursename}}</td>
+                    <td class="space1 borderz cent">{{k.max_ca}}</td>
+                    <td class="space1 borderz cent">{{k.max_ese}}</td>
+
+                </tr>
+                {% endfor %}
+            </table>
+
+
+            <table style="page-break-after: always;">
+                <tr>
+                    <td style="text-align: right; padding: 10px 0px 0px 0px; font-size: 15px;">Controller of Examinations</td>
+                </tr>
+            </table>
+        </section>
+        {% endif %}
+
+        {% endfor %}
+        
+    <table class="borderz" style="margin-top: 5px; width: max-content; float: left;"> 
+        <tr class="borderz" style="text-align: left; font-size: 13px;"> 
+            <th class="space1">Course&nbsp;Code&nbsp;&nbsp;&nbsp;</th> 
+            <th class="space1">Course</th> 
+        </tr> 
+        {% with data.student_list|first as first_doc%}
+            <tr style="text-align: center; font-size: 13px;">
+                 <th class="space1" colspan="2">Exam Code :{{first_doc.0.examcode}}({{first_doc.0.schemename}} Scheme)</th> 
+                </tr> 
+        {% endwith %}
+
+        {% for j in data.courses %}
+                <tr style="text-align: left; font-size: 13px;"> 
+                    <td class="space1">{{j.coursecode}}</td> 
+                    <td class="space1">{{j.coursename}}</td> 
+                </tr> 
+        {% endfor %}
+    </table> 
+    
+    <!-- <table> 
+        <tr> 
+            <td style="text-align: left; padding: 10px 0px 0px 0px; font-size: 12px;"><code>Moderation Details : No Moderation</code>
+            </td> 
+        </tr> 
+        
+    </table> -->
+        <!-- END -->
+    </body>
+</html>
+
+<script src="{% static 'assets/js/libs/jquery-3.1.1.min.js' %}"></script>
+<script src="{% static 'assets/js/qr.js' %}"></script>
+<script type="text/javascript" src="{% static 'assets/js/jquery.qrcode.min.js' %}"></script>
+
+  <script>
+    $(document).ready(function () {
+        
+            
+            window.print(); 
+        
+
+    });
+    </script>

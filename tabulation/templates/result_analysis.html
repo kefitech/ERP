@@ -1,0 +1,1489 @@
+
+    {% extends 'base.html'%}
+    {% load static %}
+    {% block additional_styles %}
+        
+    
+    <style>
+        #dbl {
+            display: none;
+        }
+        #dblz {
+            display: none;
+        }
+        #db2{
+            display: none;
+        }
+        #add {
+            display: none;
+        }
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+    </style>
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+    <!-- END PAGE LEVEL STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{% static 'plugins/animate/animate.css' %}" rel="stylesheet" type="text/css" />
+    <script src="{% static 'plugins/sweetalerts/promise-polyfill.js' %}"></script>
+    <link href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'plugins/sweetalerts/sweetalert.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/components/custom-sweetalert.css' %}" rel="stylesheet" type="text/css" />
+    <!-- END THEME GLOBAL STYLES -->
+        <!--  BEGIN CONTENT AREA  -->
+        <!-- <div id="content" class="main-content">
+            <div class="container">
+                <div class="container"> -->
+        {% endblock additional_styles %}
+
+        {% block content %}
+    
+            
+                    <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">Result Analysis</h4>
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>Result Analysis</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+                        <div class="container">
+                            <div class="pl-4">
+                                <div class="col mb-4" style="margin: auto;">
+                                    <div class="filterz">
+                                        <form>
+                                            <div class="row form-sec">
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" id="prgtype" required>
+                                                            <option value="" disabled selected></option>
+                                                            <!-- <option value="1">Option 1</option>
+                                                            <option value="2">Option 2</option>
+                                                            <option value="3">Option 3</option> -->
+                                                            {% for i in data.prg_type_ser %}
+    
+                                                            <option value="{{i.id}}">{{i.title}}</option>
+                                                            {% endfor %}
+
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Programme Type</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" id="programmegroup" required>
+                                                            <!-- <option value="" disabled selected></option>
+                                                            <option value="1">Option 1</option>
+                                                            <option value="2">Option 2</option>
+                                                            <option value="3">Option 3</option> -->
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Programme Group</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" id="programmeclass" required>
+                                                            <!-- <option value="" disabled selected></option>
+                                                            <option value="1">Option 1</option>
+                                                            <option value="2">Option 2</option>
+                                                            <option value="3">Option 3</option> -->
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Programme Class</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row form-sec">
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" id="programme" required>
+                                                            <!-- <option value="" disabled selected></option>
+                                                            <option value="1">Option 1</option>
+                                                            <option value="2">Option 2</option>
+                                                            <option value="3">Option 3</option> -->
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Programme</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" id="scheme" required>
+                                                            <!-- <option value="" disabled selected></option>
+                                                            <option value="1">Option 1</option>
+                                                            <option value="2">Option 2</option>
+                                                            <option value="3">Option 3</option> -->
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Scheme</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" id="semester" required id="city">
+                                                            <!-- <option value="" disabled selected></option>
+                                                            <option value="1">Option 1</option>
+                                                            <option value="2">Option 2</option>
+                                                            <option value="3">Option 3</option> -->
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Semester</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row form-sec">
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" id="year" required>
+                                                            <!-- <option value="" disabled selected></option>
+                                                            <option value="1">Option 1</option>
+                                                            <option value="2">Option 2</option>
+                                                            <option value="3">Option 3</option> -->
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Year</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" id="month" required>
+                                                            <!-- <option value="" disabled selected></option>
+                                                            <option value="1">Option 1</option>
+                                                            <option value="2">Option 2</option>
+                                                            <option value="3">Option 3</option> -->
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Month</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" id="exam" required>
+                                                            <!-- <option value="" disabled selected></option>
+                                                            <option value="1">Option 1</option>
+                                                            <option value="2">Option 2</option>
+                                                            <option value="3">Option 3</option> -->
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Exam Code</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row form-sec">
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select" id="coursetype_id">
+                                                        <select class="select-text" id="coursetype" required>
+                                                            <option value="" disabled selected></option>
+                                                            <!-- <option value="0">All</option>
+                                                            <option value="1">Option 1</option>
+                                                            <option value="2">Option 2</option>
+                                                            <option value="3">Option 3</option> -->
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Course Type</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select" id="courses_id">
+                                                        <select class="select-text" id="courses" required>
+                                                            <option value="" disabled selected></option>
+                                                            <option value="All">All</option>
+
+                                                            <!-- <option value="" disabled selected></option>
+                                                            <option value="0">All</option>
+
+                                                            <option value="1">Option 1</option>
+                                                            <option value="2">Option 2</option>
+                                                            <option value="3">Option 3</option> -->
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Course</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-12" style="text-align: right; padding: 0px;">
+                                                <button class="mt-1 btn btn-danger mb-1" type="button" onclick="resetbutton()">Reset</button>
+                                                <button class="mt-1 btn btn-primary mb-1" type="button" id="submitbutton">Submit</button>
+                                            </div>
+                                        </form>
+                                    </div>
+
+                                    <div class="row layout-top-spacing">
+                                        <div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0">
+                                            <div class="widget-content br-6">
+                                                <div class="table-responsive mb-4 mt-3" style="overflow-x: visible;" id ="db2">
+                                                    <table id="style-3" class="table style-3 mt-3">
+                                                        <thead>
+                                                            <tr id="not_for_bed_1">
+                                                                <th rowspan="2" class="text-center">Sl.No.</th>
+                                                                <th rowspan="2" class="text-center">Course</th>
+                                                                <th colspan="2" class="text-center" style="border-bottom: 1px solid #FFFFFF; border-left: 1px solid #FFFFFF;">Students Passed Without Moderation</th>
+                                                                <th colspan="2" class="text-center" style="border-bottom: 1px solid #FFFFFF; border-left: 1px solid #FFFFFF;">1 Mark</th>
+                                                                <th colspan="2" class="text-center" style="border-bottom: 1px solid #FFFFFF; border-left: 1px solid #FFFFFF;">2 Mark</th>
+                                                                <th colspan="2" class="text-center" style="border-bottom: 1px solid #FFFFFF; border-left: 1px solid #FFFFFF;">3 Mark</th>
+                                                                <th colspan="2" class="text-center" style="border-bottom: 1px solid #FFFFFF; border-left: 1px solid #FFFFFF;">4 Mark</th>
+                                                            </tr>
+                                                            <tr id="not_for_bed_2">
+                                                                <th class="text-center" style=" border-left: 1px solid #FFFFFF;">No.</th>
+                                                                <th class="text-center">%</th>
+                                                                <th class="text-center" style=" border-left: 1px solid #FFFFFF;">No.</th>
+                                                                <th class="text-center">%</th>
+                                                                <th class="text-center" style=" border-left: 1px solid #FFFFFF;">No.</th>
+                                                                <th class="text-center">%</th>
+                                                                <th class="text-center" style=" border-left: 1px solid #FFFFFF;">No.</th>
+                                                                <th class="text-center">%</th>
+                                                                <th class="text-center" style=" border-left: 1px solid #FFFFFF;">No.</th>
+                                                                <th class="text-center">%</th>
+                                                            </tr>
+                                                            <tr id="for_bed_1">
+                                                                <th rowspan="2" class="text-center">Sl.No.</th>
+                                                                <th rowspan="2" class="text-center">Course</th>
+                                                                <th rowspan="2" class="text-center">
+                                                                Result Without Moderation</th>
+                                                                <th rowspan="2" class="text-center">
+                                                                    Overall Pass (%)</th>
+                                                                <th colspan="2" class="text-center" style="border-bottom: 1px solid #FFFFFF; border-left: 1px solid #FFFFFF;">1 Mark</th>
+                                                                <th colspan="2" class="text-center" style="border-bottom: 1px solid #FFFFFF; border-left: 1px solid #FFFFFF;">2 Mark</th>
+                                                                <th colspan="2" class="text-center" style="border-bottom: 1px solid #FFFFFF; border-left: 1px solid #FFFFFF;">3 Mark</th>
+                                                                <th colspan="2" class="text-center" style="border-bottom: 1px solid #FFFFFF; border-left: 1px solid #FFFFFF;">4 Mark</th>
+                                                                
+                                                            </tr>
+                                                            <tr id="for_bed_2">
+                                                                <th class="text-center" style=" border-left: 1px solid #FFFFFF;">Pass</th>
+                                                                <th class="text-center">Change</th>
+                                                                <th class="text-center" style=" border-left: 1px solid #FFFFFF;">Pass</th>
+                                                                <th class="text-center">Change</th>
+                                                                <th class="text-center" style=" border-left: 1px solid #FFFFFF;">Pass</th>
+                                                                <th class="text-center">Change</th>
+                                                                <th class="text-center" style=" border-left: 1px solid #FFFFFF;">Pass</th>
+                                                                <th class="text-center">Change</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <!-- <tr>
+                                                                <td class="text-center">1</td>
+                                                                <td class="text-center">MGT 301</td>
+                                                                <td class="text-center">000</td>
+                                                                <td class="text-center">00.00</td>
+                                                                <td class="text-center">000</td>
+                                                                <td class="text-center">00.00</td>
+                                                                <td class="text-center">000</td>
+                                                                <td class="text-center">00.00</td>
+                                                                <td class="text-center">000</td>
+                                                                <td class="text-center">00.00</td>
+                                                                <td class="text-center">000</td>
+                                                                <td class="text-center">00.00</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="text-center">2</td>
+                                                                <td class="text-center">MGT 302</td>
+                                                                <td class="text-center">000</td>
+                                                                <td class="text-center">00.00</td>
+                                                                <td class="text-center">000</td>
+                                                                <td class="text-center">00.00</td>
+                                                                <td class="text-center">000</td>
+                                                                <td class="text-center">00.00</td>
+                                                                <td class="text-center">000</td>
+                                                                <td class="text-center">00.00</td>
+                                                                <td class="text-center">000</td>
+                                                                <td class="text-center">00.00</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="text-center">3</td>
+                                                                <td class="text-center">MGT 303</td>
+                                                                <td class="text-center">000</td>
+                                                                <td class="text-center">00.00</td>
+                                                                <td class="text-center">000</td>
+                                                                <td class="text-center">00.00</td>
+                                                                <td class="text-center">000</td>
+                                                                <td class="text-center">00.00</td>
+                                                                <td class="text-center">000</td>
+                                                                <td class="text-center">00.00</td>
+                                                                <td class="text-center">000</td>
+                                                                <td class="text-center">00.00</td>
+                                                            </tr> -->
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                                <!-- Begin modal -->
+                                                <div class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+                                                    <div class="modal-dialog modal-lg" role="document">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header bg-primary">
+                                                                <div class="col row" style="text-align: center;">
+                                                                    <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                                        <span style="margin: auto; font-size: 18px;">Answer Sheet Distribution</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                                <h6 style="padding: 10px 20px 0px 20px;">Details</h6>
+                                                                <div class="table-responsive" style="padding: 0px 20px 0px 20px;">
+                                                                    <table class="table">
+                                                                        <tbody>
+                                                                            <tr>
+                                                                                <td class="text-primary">Examination</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td>Lorem ipsum</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Exam Code</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td>Lorem ipsum</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Course</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td>Lorem ipsum</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Course Code</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td>Lorem ipsum</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Date of Examination</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td>Lorem ipsum</td>
+                                                                            </tr>
+                                                                        </tbody>
+                                                                    </table>
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>  
+                                                <!-- End modal -->
+                                                <!-- Begin modal -->
+                                                <div class="modal fade bd-example-modal-lg1" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+                                                    <div class="modal-dialog modal-lg" role="document">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header bg-primary">
+                                                                <div class="col row" style="text-align: center;">
+                                                                    <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                                        <span style="margin: auto; font-size: 18px;">Answer Sheet Distribution</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                                <h6 style="padding: 10px 20px 0px 20px;">Examiner</h6>
+                                                                <div class="col-12" style="padding: 0px 20px 0px 20px;">
+                                                                    <table>
+                                                                        <tbody>
+                                                                            <tr>
+                                                                                <td class="text-primary">Name</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td>Lorem ipsum Lorem ipsum Lorem ipsum</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Distribution Type</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td>Chief Examiner</td>
+                                                                            </tr>
+                                                                        </tbody>
+                                                                    </table><hr>
+                                                                </div>
+                                                                <h6 style="padding: 10px 20px 0px 20px;">New Examiner</h6>
+                                                                <div class="col-12" style="padding: 0px 20px 0px 20px;">
+                                                                    <div class="row form-sec mt-3">
+                                                                        <div class="col-6 mb-4 mt-3">
+                                                                            <div class="select">
+                                                                                <select class="select-text" required>
+                                                                                    <option value="" disabled selected></option>
+                                                                                    <option value="1">Cheif Examiner</option>
+                                                                                    <option value="2">Additional Examiner</option>
+                                                                                </select>
+                                                                                <span class="select-highlight"></span>
+                                                                                <span class="select-bar"></span>
+                                                                                <label class="select-label">Distribution Type</label>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-6 mb-4 mt-3">
+                                                                            <div class="select">
+                                                                                <select class="select-text" required>
+                                                                                    <option value="" disabled selected></option>
+                                                                                    <option value="1">Option 1</option>
+                                                                                    <option value="2">Option 2</option>
+                                                                                    <option value="3">Option 3</option>
+                                                                                </select>
+                                                                                <span class="select-highlight"></span>
+                                                                                <span class="select-bar"></span>
+                                                                                <label class="select-label">Select Examiner</label>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn" data-dismiss="modal">Close</button>
+                                                                <button type="button" class="btn btn-primary">Update</button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>  
+                                                <!-- End modal -->
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+                                </div>
+                                <div id="dblz" class="col-12" style="text-align: center;">
+                                    <button  class="btn btn-primary mt-3 mb-2"
+                                    
+
+                                         type="button" onclick="printbutton()">Print</button>
+
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+        {% endblock content %}
+
+        {% block head %}
+                    
+                             
+        <!--  END CONTENT AREA  -->
+
+    <!-- END MAIN CONTAINER -->
+
+
+
+
+    <script src="{% static 'plugins/highlight/highlight.pack.js' %}"></script>
+    <script src="{% static 'assets/js/custom.js' %}"></script>
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+    <script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+
+    <script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+    <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+
+    <script>
+        function check() {
+            var x = document.getElementById("dbl");
+            x.style.display = "flex";
+        }
+    </script>
+
+    <script>
+        $(function () {
+            $('[data-toggle="tooltip"]').tooltip()
+        })
+    </script>
+
+<script src="{% static 'plugins/table/datatable/datatables.js' %}"></script>
+<script>
+    // var e;
+    c1 = $('#style-1').DataTable({
+        headerCallback:function(e, a, t, n, s) {
+            e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        },
+        columnDefs:[ {
+            targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
+                return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+            }
+        }],
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "lengthMenu": [5, 10, 20, 50],
+        "pageLength": 5
+    });
+
+    multiCheck(c1);
+
+    c2 = $('#style-2').DataTable({
+        headerCallback:function(e, a, t, n, s) {
+            e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        },
+        columnDefs:[ {
+            targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
+                return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+            }
+        }],
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "lengthMenu": [5, 10, 20, 50],
+        "pageLength": 5 
+    });
+
+    multiCheck(c2);
+
+    c3 = $('#style-3').DataTable({
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "stripeClasses": [],
+        "lengthMenu": [10, 20, 50],
+        "pageLength": 20
+    });
+
+    multiCheck(c3);
+
+</script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME GLOBAL STYLE -->
+    <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+    <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+    <!-- END THEME GLOBAL STYLE -->
+    <script>
+        $('.widget-content .warning.confirm').on('click', function () {
+            swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Delete!',
+                padding: '2em'
+            }).then(function (result) {
+                if (result.value) {
+                    swal(
+                        'Deleted!',
+                        'Question Paper Deleted.',
+                        'success'
+                    )
+                }
+            })
+        })
+
+        $('.widget-content .warnings.confirms').on('click', function () {
+            swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Approve!',
+                padding: '2em'
+            }).then(function (result) {
+                if (result.value) {
+                    swal(
+                        'Approved!',
+                        'Question Paper Approved.',
+                        'success'
+                    )
+                }
+            })
+        })
+    </script>
+    <script>
+            $("#prgtype").change(function () {
+            $('#style-3').dataTable().fnClearTable();
+
+            $("#programmeclass").empty()
+            $("#programmegroup").empty()
+            $("#programme").empty()
+            $("#scheme").empty()
+            $("#semester").empty()
+            $("#year").val('')
+            $("#month").val('')
+            $("#coursetype").empty()
+            $("#exam").empty()
+            $("#subcamp").empty()
+
+            $("#courses").empty()
+            $("#level").empty()
+            var prgtype = $("#prgtype option:selected").val()
+            var token='{{csrf_token}}'
+            var res=jQuery.ajax
+            ({  headers: { "X-CSRFToken": token },
+                type:"POST",
+                url:"{% url 'prg-mgmt-list' %}?format=json",
+                dataType:"json",
+                data:{
+                    "prg_typ_id":prgtype,
+                    
+                },
+                success:renderlist
+            
+            });
+            function renderlist(res)
+            {
+                $("#programmegroup").empty()
+                $("#programmegroup").append('<option value=""></option>')
+            $.each(res.data.prggrp, function (j, value) {
+                    $("#programmegroup").append('<option value="' + value.id + '">' + value.title + '</option>');
+            });
+            }
+})
+$("#programmegroup").change(function () {
+    $('#style-3').dataTable().fnClearTable();
+
+    $("#programmeclass").empty()
+    $("#programme").empty()
+    $("#scheme").empty()
+    $("#semester").empty()
+    $("#exam").empty()
+    $("#subcamp").empty()
+    $("#coursetype").empty()
+    $("#courses").empty()
+    $("#level").empty()
+    $("#year").val('')
+    $("#month").val('')
+
+    var prggrp = $("#programmegroup option:selected").val()
+    var prgtype = $("#prgtype option:selected").val()
+
+    var token='{{csrf_token}}'
+    var res=jQuery.ajax  
+        ({  headers: { "X-CSRFToken": token },
+            type:"POST",
+            url:"{% url 'prg-class-list' %}?format=json",
+            dataType:"json",
+            data:{
+                "prggrp":prggrp,
+                "prgtype":prgtype
+                
+            },
+            success:renderlist
+    
+        });
+        function renderlist(res)
+        {
+        $("#programmeclass").empty()
+            $("#programmeclass").append('<option value=""></option>')
+            $.each(res.data.prgclass, function (j, value) {
+                $("#programmeclass").append('<option value="' + value.id + '">' + value.title + '</option>');
+            });
+}
+                    })
+    $("#programmeclass").change(function () {
+        $('#style-3').dataTable().fnClearTable();
+
+        $("#programme").empty()
+        $("#scheme").empty()
+        $("#semester").empty()
+        $("#exam").empty()
+        $("#subcamp").empty()
+        $("#coursetype").empty()
+        $("#courses").empty()
+        $("#level").empty()
+        $("#year").val('')
+        $("#month").val('')
+
+
+        var prggrp = $("#programmegroup option:selected").val()
+        var prgtype = $("#prgtype option:selected").val()
+        var prgclassid = $("#programmeclass option:selected").val()
+        if(prgclassid==15){
+            $("#coursetype_id").hide()
+            $("#courses_id").hide()
+
+        }
+        else{
+            $("#coursetype_id").show()
+            $("#courses_id").show()
+        }
+        var token='{{csrf_token}}'
+        var res=jQuery.ajax
+          
+          ({  headers: { "X-CSRFToken": token },
+              type:"POST",
+              url:"{% url 'programme-list' %}?format=json",
+              dataType:"json",
+              data:{
+                  "prggrp":prggrp,
+                  "prg_typ_id":prgtype,
+                  "prg_class_id":prgclassid
+                  
+              },
+              success:renderlist
+        
+          });
+
+          function renderlist(res)
+          {
+        $("#programme").empty()
+        // console.log(res)
+        if (prgclassid == 15)
+        {
+            $("#for_bed_1").show()
+            $("#for_bed_2").show()
+
+            $("#not_for_bed_1").hide()
+            $("#not_for_bed_2").hide()
+
+            $("#programme").append('<option value=""></option>')
+            $("#programme").append('<option value="All">All</option>')
+            $.each(res.data.prg, function (j, value) {
+            var prgtitle=value.title+" ("+value.code+")"
+
+            $("#programme").append('<option value="' + value.id + '">' + prgtitle + '</option>');
+        });
+
+        }
+        else{
+            $("#for_bed_1").hide()
+            $("#for_bed_2").hide()
+            $("#not_for_bed_1").show()
+            $("#not_for_bed_2").show()
+
+        $("#programme").append('<option value=""></option>')
+        
+        $.each(res.data.prg, function (j, value) {
+            var prgtitle=value.title+" ("+value.code+")"
+
+            $("#programme").append('<option value="' + value.id + '">' + prgtitle + '</option>');
+        });
+    }
+
+}
+                    })
+$("#programme").change(function () {
+    $('#style-3').dataTable().fnClearTable();
+    schemelist = []
+    $("#scheme").empty()
+    $("#semester").empty()
+    $("#exam").empty()
+    $("#subcamp").empty()
+    $("#coursetype").empty()
+    $("#courses").empty()
+    $("#level").empty()
+    $("#year").val('')
+    $("#month").val('')
+    var prggrp = $("#programmegroup option:selected").val()
+    var prgtype = $("#prgtype option:selected").val()
+    var prgclassid = $("#programmeclass option:selected").val()
+    var prg = $("#programme option:selected").val()
+    // console.log(prg,'prgg')
+    var token='{{csrf_token}}'
+    var res=jQuery.ajax
+  
+  ({  headers: { "X-CSRFToken": token },
+      type:"POST",
+      url:"{% url 'scheme-list' %}?format=json",
+      dataType:"json",
+      data:{
+          "prg_id":prg,
+          "prggrp":prggrp,
+          "prgtype":prgtype,
+          "prgclassid":prgclassid
+          
+      },
+      success:renderlist
+
+  });
+  function renderlist(res)
+  {
+    $("#scheme").empty()
+        $("#scheme").append('<option value=""></option>')
+    $.each(res.data.prg, function (j, value) {
+        $("#scheme").append('<option value="' + value.schemeId + '">' + value.schemeName + '</option>');
+    });
+//     if(res.data.scheme.length!=0){
+//         console.log('scheme1')
+//         $("#scheme").append('<option value=""></option>')
+//     // $("#scheme").append('<option value="All">All</option>')
+//     }
+
+//     $.each(res.data.scheme, function (j, value) {
+//         console.log('scheme2')
+//         if(jQuery.inArray(value.scheme, schemelist) === -1)
+//         {
+//             console.log('scheme3')
+//         $("#scheme").append('<option value="' + value.schemeId + '">' + value.schemeName + '</option>');
+//         }
+//         schemelist.push(value.scheme)
+// });
+  
+
+    }
+})
+
+$("#scheme").change(function () {
+    $('#style-3').dataTable().fnClearTable();
+
+    $("#semester").empty()
+    $("#exam").empty()
+    $("#subcamp").empty()
+    $("#coursetype").empty()
+    $("#courses").empty()
+    $("#level").empty()
+    $("#year").val('')
+    $("#month").val('')
+
+var prggrp = $("#programmegroup option:selected").val()
+var prgtype = $("#prgtype option:selected").val()
+var prgclassid = $("#programmeclass option:selected").val()
+var prg = $("#programme option:selected").val()
+var token='{{csrf_token}}'
+var res=jQuery.ajax
+  
+  ({  headers: { "X-CSRFToken": token },
+      type:"POST",
+      url:"{% url 'semester-list' %}?format=json",
+      dataType:"json",
+      data:{
+          "prg_id":prg,
+          "prggrp":prggrp,
+          "prgtype":prgtype,
+          "prgclassid":prgclassid
+          
+      },
+      success:renderlist
+
+  });
+  function renderlist(res)
+  {
+
+
+    $("#semester").empty()
+    $("#semester").append('<option value=""></option>')
+    $.each(res.data.semesters, function (j, value) {
+        $("#semester").append('<option value="' + value.id + '">' + value.title + '</option>');
+    });
+
+    }
+})
+$("#semester").change(function () {
+    $('#style-3').dataTable().fnClearTable();
+
+    $("#exam").empty()
+    $("#subcamp").empty()
+    $("#coursetype").empty()
+    $("#courses").empty()
+    $("#level").empty()
+
+
+
+var prg = $("#programme option:selected").val()
+var sem = $("#semester option:selected").val()
+
+var year_list =[]
+var year_unique=[]
+var month_list =[]
+var month_unique=[]
+var token='{{csrf_token}}'
+var res=jQuery.ajax
+  
+  ({  headers: { "X-CSRFToken": token },
+      type:"GET",
+      url:"{% url 'exam-list-month-evaluation' %}?format=json",
+      dataType:"json",
+      data:{
+          "prg":prg,
+          "sem":sem          
+      },
+      success:renderlist
+
+  });
+  function renderlist(res)
+  {
+    $("#exam").empty()
+    $("#year").empty()
+    $("#month").empty()
+    $("#year").append('<option value=""></option>')
+    $.each(res.data.exams, function (j, value) {
+        // console.log(value.year,'hh')
+        year_list.push(value.year)
+        month_list.push(value.month)
+        // console.log(year_list)
+        year_unique = year_list.filter((value, index, self) => {
+          return self.indexOf(value) === index;
+        });
+        month_unique = month_list.filter((value, index, self) => {
+          return self.indexOf(value) === index;
+        });
+        
+        });
+    // $("#year").append('<option value=""></option>')
+    for (i=0;i<year_unique.length;i++){
+        $("#year").append('<option value="' + year_unique[i] + '">' + year_unique[i] + '</option>');
+    }
+    $("#month").append('<option value=""></option>')
+    for (i=0;i<month_unique.length;i++){
+        $("#month").append('<option value="' + month_unique[i] + '">' + month_unique[i] + '</option>');
+    }
+
+    // console.log(value,'year')
+        
+    }
+})
+
+
+
+$("#year").change(function () {
+    $('#style-3').dataTable().fnClearTable();
+
+    $("#month").val('')
+    $("#exam").empty()
+    $("#subcamp").empty()
+    $("#coursetype").empty()
+    $("#courses").empty()
+    $("#level").empty()
+
+})
+
+$("#month").change(function () {
+    $('#style-3').dataTable().fnClearTable();
+
+    $("#exam").empty()
+    $("#subcamp").empty()
+    $("#coursetype").empty()
+    $("#courses").empty()
+    $("#level").empty()
+
+
+
+var month = $("#month option:selected").val()
+var year = $("#year option:selected").val()
+var prg = $("#programme option:selected").val()
+var sem = $("#semester option:selected").val()
+var prgclassid = $("#programmeclass option:selected").val()
+
+
+var token='{{csrf_token}}'
+var res=jQuery.ajax
+  
+  ({  headers: { "X-CSRFToken": token },
+      type:"GET",
+      url:"{% url 'exam-list-evaluation' %}?format=json",
+      dataType:"json",
+      data:{
+          "month_id":month,
+          "year_id":year,
+          "prg":prg,
+          "sem":sem          
+      },
+      success:renderlist
+
+  });
+  function renderlist(res)
+  {
+    $("#exam").empty()
+    $("#exam").append('<option value=""></option>')
+    if(prgclassid==15)
+    {
+    $("#exam").append('<option value="All">All</option>')
+
+    }
+    $.each(res.data.exams, function (j, value) {
+    $("#exam").append('<option value="' + value.id + '">' + value.code + '</option>');
+    });
+
+    }
+})
+$("#exam").change(function () {
+    $("#coursetype").empty()
+    $("#courses").empty()
+$('#style-3').dataTable().fnClearTable();
+var exam = $("#exam option:selected").val()
+var prgclassid = $("#programmeclass option:selected").val()
+
+if(prgclassid == 15)
+{
+
+}
+else{
+
+
+var token='{{csrf_token}}'
+var res=jQuery.ajax
+  
+  ({  headers: { "X-CSRFToken": token },
+      type:"GET",
+      url:"{% url 'coursetype-list-evaluation' %}?format=json",
+      dataType:"json",
+      data:{
+        "exam_id":exam,
+    },
+
+      success:renderlist
+
+  });
+  function renderlist(res)
+  {
+    $("#coursetype").empty()
+    $("#coursetype").append('<option value=""></option>')
+    $("#coursetype").append('<option value="All">All</option>')
+    // console.log($("#coursetype"),'')
+    $.each(res.data.courseTypeSer, function (j, value) {
+    $("#coursetype").append('<option value="' + value.id + '">' + value.title + '</option>');
+    });
+
+    }
+}
+})
+$("#coursetype").change(function () {
+    $("#courses").empty()
+$('#style-3').dataTable().fnClearTable();
+coursenamelist = []
+var exam=$("#exam option:selected").val()
+var coursetype=$("#coursetype option:selected").val()
+// console.log(coursetype,'Cty')
+var token='{{csrf_token}}'
+$("#courses").empty()
+var res=jQuery.ajax
+  
+  ({  headers: { "X-CSRFToken": token },
+      type:"GET",
+      url:"{% url 'course-list-evaluation' %}?format=json",
+      dataType:"json",
+      data:{
+          "exam":exam,
+          "coursetype":coursetype,
+      },
+
+      success:renderlist
+
+  });
+  function renderlist(res)
+  {
+    // $("#courses").empty()
+    // $("#courses").append('<option value=""></option>')
+    if(res.data.courses.length!=0){
+    $("#courses").append('<option value=""></option>')
+    $("#courses").append('<option value="All">All</option>')
+    }
+
+    $.each(res.data.courses, function (j, value) {
+        if(jQuery.inArray(value.course, coursenamelist) === -1)
+        {
+    $("#courses").append('<option value="' + value.courseId + '">' + value.course + '</option>');
+        }
+        coursenamelist.push(value.course)
+});
+
+    }
+})
+
+$("#submitbutton").click(function(){
+
+    blockUI();
+    var prg = $("#programme option:selected").val()
+    var prg_class = $("#programmeclass option:selected").val()
+    var sem = $("#semester option:selected").val()
+    var Progm_type = $("#prgtype option:selected").val()
+    var Prgm_grp = $("#programmegroup option:selected").val()
+    var scheme = $("#scheme option:selected").val()
+    var year = $("#year option:selected").val()
+    var month = $("#month option:selected").val()
+    Progm_type_list=[]
+    Prgm_grp_list=[]
+    prg_class_list=[]
+    prg_list=[]
+    sem_list=[]
+    schemelist=[]
+    sem_list=[]
+    semesterlist=[]
+    yearlist=[]
+    month_list=[]
+    exam_list=[]
+    coursetype_list=[]
+    courselist=[]
+    data_col_list=[]
+
+    sem_list.push(sem)
+    Progm_type_list.push(Progm_type)
+    Prgm_grp_list.push(Prgm_grp)
+    prg_class_list.push(prg_class)
+    schemelist.push(scheme)
+    yearlist.push(year)
+    month_list.push(month)
+    // console.log(prg)
+
+    if(prg_class==15)
+    {
+        var exam = $("#exam option:selected").val()
+        if(prg=="All"){
+                // console.log('bed all')
+                $("#programme option").each(function(){
+                    if(($(this).text())!="All"  && ($(this).val()))
+                    {
+                        prg_list.push($(this).val())
+                    }
+                })
+            }
+        else
+        {
+            prg_list.push(prg)
+        }
+        if(exam=="All"){
+                // console.log('bed all')
+                $("#exam option").each(function(){
+                    if(($(this).text())!="All"  && ($(this).val()))
+                    {
+                        exam_list.push($(this).val())
+                    }
+                })
+            }
+        else
+        {
+            exam_list.push(exam)
+
+        }
+        // console.log(prg_list,'Prograammee')
+        // console.log(Progm_type_list,Prgm_grp_list,prg_class_list,prg_list,sem_list)
+        // data_col_list = {"progm_type":Progm_type_list,"prgm_grp":Prgm_grp_list,"prgm_class":prg_class_list,"prgm":prg_list,"scheme":schemelist,"semester":sem_list,"year":yearlist,"month":month_list,"exam_code":exam_list,"camp":camplist,"course":courselist,"level":levellist}
+        // data_col_list={"progm_type":1,"prgm_grp":[4],"prgm_class":[5],"prgm":[8],"scheme":[1],"semester":[1],"year":["2021"],"onth":["November"],"exam_Code":["63420101"],"camp":[1,2],"course":[39,40],"level":[1]}
+        data_col_list = {"programme_type":Progm_type_list,"programme_group":Prgm_grp_list,"programme_class":prg_class_list,"programme":prg_list,"scheme":schemelist,"semester":sem_list,"exam_year":yearlist,"exam_month":month_list,"exam_code":exam_list}
+        // console.log(data_col_list)
+
+    }
+    else
+    {
+        var exam = $("#exam option:selected").text()
+        var coursetype = $("#coursetype option:selected").val()
+        var course= $("#courses option:selected").val()
+        exam_list.push(exam)
+        prg_list.push(prg)
+    //coursetype_list.push(coursetype)
+    // coursetype_list.push(2)
+
+    // courselist.push(course)
+        if(course=="All"){
+                    $("#courses option").each(function(){
+                        if(($(this).text())!="All"  && ($(this).val()))
+                        {
+                            courselist.push($(this).val())
+                        }
+                    })
+                }
+                else{
+                    courselist.push($("#courses option:selected").val())
+
+                }
+
+        if(coursetype=="All"){
+            $("#coursetype option").each(function(){
+                if(($(this).text())!="All"  && ($(this).val()))
+                {
+                    coursetype_list.push($(this).val())
+                }
+            })
+        }
+        else
+        {
+            coursetype_list.push($("#coursetype option:selected").val())
+
+        }
+
+        // console.log(Progm_type_list,Prgm_grp_list,prg_class_list,prg_list,sem_list)
+        // data_col_list = {"progm_type":Progm_type_list,"prgm_grp":Prgm_grp_list,"prgm_class":prg_class_list,"prgm":prg_list,"scheme":schemelist,"semester":sem_list,"year":yearlist,"month":month_list,"exam_code":exam_list,"camp":camplist,"course":courselist,"level":levellist}
+        // data_col_list={"progm_type":1,"prgm_grp":[4],"prgm_class":[5],"prgm":[8],"scheme":[1],"semester":[1],"year":["2021"],"onth":["November"],"exam_Code":["63420101"],"camp":[1,2],"course":[39,40],"level":[1]}
+        data_col_list = {"programme_type":Progm_type_list,"programme_group":Prgm_grp_list,"programme_class":prg_class_list,"programme":prg_list,"scheme":schemelist,"semester":sem_list,"exam_year":yearlist,"exam_month":month_list,"exam_code":exam_list,"course_type":coursetype_list,"course":courselist}
+    }
+// console.log(data_col)
+
+var token='{{csrf_token}}'
+fetch("{% url 'result-analysis' %}", {
+method: 'post',
+headers: {
+    'Accept': 'application/json',
+    'Content-Type': 'application/json', "X-CSRFToken": token
+},
+body: JSON.stringify({
+    "data_col": data_col_list
+})
+}).then(function (res) { return res.json(); })
+    .then(function (data) {
+        unblockUI();
+        // document.getElementById('style-3').style.display="block"
+
+            values=data.data.result
+            if(values.length>=1)
+            {
+                document.getElementById('db2').style.display="block"
+                document.getElementById('dblz').style.display="block"
+
+            }
+            var  table =$('#style-3').DataTable();
+            $('#style-3').dataTable().fnClearTable();
+
+            // console.log(values)
+            // completed_list=[]
+            var slno=1;
+            if(prg_class==15){
+            values.forEach(function(i){
+                // console.log(i)
+                tr =$('<tr><td class="text-center">'+ slno++ +'</td><td class="text-center">'+i.prgmname+' ('+i.prgmcode+')</td><td class="text-center">'+i.actualPass+'</td><td class="text-center">'+ i.actualMarkPerc +'</td><td class="text-center">'+ i.oneMark +'</td><td class="text-center">'+i.oneMarkNo+'</td><td class="text-center">'+i.twoMark+'</td><td class="text-center">'+i.twoMarkNo+'</td><td class="text-center">'+i.threeMark+'</td><td class="text-center">'+i.threeMarkNo+'</td><td class="text-center">'+i.fourMark+'</td><td class="text-center">'+i.fourMarkNo+'</td></tr>');
+                // trov = $('<tr><td class="text-center"></td><td class="text-center">overall</td><td class="text-center">'+i.overall["actualPass"]+'</td><td class="text-center">'+i.overall["actualPassPer"]+'</td><td class="text-center"></td><td class="text-center"></td><td class="text-center"></td><td class="text-center"></td><td class="text-center"></td><td class="text-center"></td><td class="text-center"></td><td class="text-center"></td></tr>');
+                // table.row.add(trov[0]).draw();
+                table.row.add(tr[0]).draw();
+
+                
+                
+
+            })
+        }
+        else{
+            values.forEach(function(i){
+                // console.log(i)
+                tr =$('<tr><td class="text-center">'+ slno++ +'</td><td class="text-center">'+i.coursename+'</td><td class="text-center">'+i.actualMark+'</td><td class="text-center">'+ i.actualMarkPerc +'</td><td class="text-center">'+i.oneMark+'</td><td class="text-center">'+i.oneMarkPerc+'</td><td class="text-center">'+i.twoMark+'</td><td class="text-center">'+i.twoMarkPerc+'</td><td class="text-center">'+i.threeMark+'</td><td class="text-center">'+i.threeMarkPerc+'</td><td class="text-center">'+i.fourMark+'</td><td class="text-center">'+i.fourMarkPerc+'</td></tr>');
+                // trov = $('<tr><td class="text-center"></td><td class="text-center">overall</td><td class="text-center">'+i.overall["actualPass"]+'</td><td class="text-center">'+i.overall["actualPassPer"]+'</td><td class="text-center"></td><td class="text-center"></td><td class="text-center"></td><td class="text-center"></td><td class="text-center"></td><td class="text-center"></td><td class="text-center"></td><td class="text-center"></td></tr>');
+                // table.row.add(trov[0]).draw();actualMarkPerc
+                table.row.add(tr[0]).draw();
+                $('#style-3 tr:last').after('<tr><td class="text-center"></td><td class="text-center">Overall Pass</td><td class="text-center">'+i.overall["actualPass"]+'</td><td class="text-center">'+i.overall["actualPassPer"]+'</td><td class="text-center">'+i.overall["oneMarkPass"]+'</td><td class="text-center">'+i.overall["oneMarkPassPer"]+'</td><td class="text-center">'+i.overall["twoMarkPass"]+'</td><td class="text-center">'+i.overall["twoMarkPassPer"]+'</td><td class="text-center">'+i.overall["threeMarkPass"]+'</td><td class="text-center">'+i.overall["threeMarkPassPer"]+'</td><td class="text-center">'+i.overall["fourMarkPass"]+'</td><td class="text-center">'+i.overall["fourMarkPassPer"]+'</td></tr>');
+                
+
+            })
+        }
+
+        });
+
+
+
+
+
+})
+function printbutton(){
+    blockUI();
+
+    var prg = $("#programme option:selected").val()
+    var prg_class = $("#programmeclass option:selected").val()
+    var sem = $("#semester option:selected").val()
+    var Progm_type = $("#prgtype option:selected").val()
+    var Prgm_grp = $("#programmegroup option:selected").val()
+    var scheme = $("#scheme option:selected").val()
+    var year = $("#year option:selected").val()
+    var month = $("#month option:selected").val()
+    Progm_type_list=[]
+    Prgm_grp_list=[]
+    prg_class_list=[]
+    prg_list=[]
+    sem_list=[]
+    schemelist=[]
+    sem_list=[]
+    semesterlist=[]
+    yearlist=[]
+    month_list=[]
+    exam_list=[]
+    coursetype_list=[]
+    courselist=[]
+    data_col_list=[]
+
+    sem_list.push(sem)
+    Progm_type_list.push(Progm_type)
+    Prgm_grp_list.push(Prgm_grp)
+    prg_class_list.push(prg_class)
+    schemelist.push(scheme)
+    yearlist.push(year)
+    month_list.push(month)
+    // console.log(prg)
+
+    if(prg_class==15)
+    {
+        var exam = $("#exam option:selected").val()
+        if(prg=="All"){
+                // console.log('bed all')
+                $("#programme option").each(function(){
+                    if(($(this).text())!="All"  && ($(this).val()))
+                    {
+                        prg_list.push($(this).val())
+                    }
+                })
+            }
+        else
+        {
+            prg_list.push(prg)
+        }
+        if(exam=="All"){
+                // console.log('bed all')
+                $("#exam option").each(function(){
+                    if(($(this).text())!="All"  && ($(this).val()))
+                    {
+                        exam_list.push($(this).val())
+                    }
+                })
+            }
+        else
+        {
+            exam_list.push(exam)
+        }
+        // console.log(Progm_type_list,Prgm_grp_list,prg_class_list,prg_list,sem_list)
+        // data_col_list = {"progm_type":Progm_type_list,"prgm_grp":Prgm_grp_list,"prgm_class":prg_class_list,"prgm":prg_list,"scheme":schemelist,"semester":sem_list,"year":yearlist,"month":month_list,"exam_code":exam_list,"camp":camplist,"course":courselist,"level":levellist}
+        // data_col_list={"progm_type":1,"prgm_grp":[4],"prgm_class":[5],"prgm":[8],"scheme":[1],"semester":[1],"year":["2021"],"onth":["November"],"exam_Code":["63420101"],"camp":[1,2],"course":[39,40],"level":[1]}
+        data_col_list = {"programme_type":Progm_type_list,"programme_group":Prgm_grp_list,"programme_class":prg_class_list,"programme":prg_list,"scheme":schemelist,"semester":sem_list,"exam_year":yearlist,"exam_month":month_list,"exam_code":exam_list}
+        // console.log(data_col_list)
+
+    }
+    else
+    {
+        var exam = $("#exam option:selected").text()
+        var coursetype = $("#coursetype option:selected").val()
+        var course= $("#courses option:selected").val()
+        exam_list.push(exam)
+        prg_list.push(prg)
+    //coursetype_list.push(coursetype)
+    // coursetype_list.push(2)
+
+    // courselist.push(course)
+        if(course=="All"){
+                    $("#courses option").each(function(){
+                        if(($(this).text())!="All"  && ($(this).val()))
+                        {
+                            courselist.push($(this).val())
+                        }
+                    })
+                }
+                else{
+                    courselist.push($("#courses option:selected").val())
+
+                }
+
+        if(coursetype=="All"){
+            $("#coursetype option").each(function(){
+                if(($(this).text())!="All"  && ($(this).val()))
+                {
+                    coursetype_list.push($(this).val())
+                }
+            })
+        }
+        else
+        {
+            coursetype_list.push($("#coursetype option:selected").val())
+
+        }
+
+        // console.log(Progm_type_list,Prgm_grp_list,prg_class_list,prg_list,sem_list)
+        // data_col_list = {"progm_type":Progm_type_list,"prgm_grp":Prgm_grp_list,"prgm_class":prg_class_list,"prgm":prg_list,"scheme":schemelist,"semester":sem_list,"year":yearlist,"month":month_list,"exam_code":exam_list,"camp":camplist,"course":courselist,"level":levellist}
+        // data_col_list={"progm_type":1,"prgm_grp":[4],"prgm_class":[5],"prgm":[8],"scheme":[1],"semester":[1],"year":["2021"],"onth":["November"],"exam_Code":["63420101"],"camp":[1,2],"course":[39,40],"level":[1]}
+        data_col_list = {"programme_type":Progm_type_list,"programme_group":Prgm_grp_list,"programme_class":prg_class_list,"programme":prg_list,"scheme":schemelist,"semester":sem_list,"exam_year":yearlist,"exam_month":month_list,"exam_code":exam_list,"course_type":coursetype_list,"course":courselist}
+    }
+
+var token='{{csrf_token}}'
+// fetch("{% url 'result-analysis' %}", {
+// method: 'post',
+// headers: {
+// 'Accept': 'application/json',
+// 'Content-Type': 'application/json', "X-CSRFToken": token
+// },
+// body: JSON.stringify({
+// "data_col": data_col_list
+// })
+// }).then(function (res) { return res.json(); })
+// .then(function (data) {
+//     unblockUI();
+//     // document.getElementById('style-3').style.display="block"
+
+//         values=data.data.result
+//         if(values.length>=1)
+//         {
+//             document.getElementById('db2').style.display="block"
+
+//         }
+//         var  table =$('#style-3').DataTable();
+//         $('#style-3').dataTable().fnClearTable();
+
+//         console.log(values)
+//         // completed_list=[]
+//         var slno=1;
+//         values.forEach(function(i){
+//             console.log(i)
+//             tr =$('<tr><td class="text-center">'+ slno++ +'</td><td class="text-center">'+i.coursename+'</td><td class="text-center">'+i.actualMark+'</td><td class="text-center">'+ i.actualMarkPerc +'</td><td class="text-center">'+i.oneMark+'</td><td class="text-center">'+i.oneMarkPerc+'</td><td class="text-center">'+i.twoMark+'</td><td class="text-center">'+i.twoMarkPerc+'</td><td class="text-center">'+i.threeMark+'</td><td class="text-center">'+i.threeMarkPerc+'</td><td class="text-center">'+i.fourMark+'</td><td class="text-center">'+i.fourMarkPerc+'</td></tr>');
+//             table.row.add(tr[0]).draw();
+
+//         })
+
+//     });
+
+var urls = "{% url 'result-analysis-print' %}"   
+            $.ajax({
+                headers: { "X-CSRFToken": token },
+                type: "POST",
+                url: urls,
+                data: {
+                    'data_col':JSON.stringify(data_col_list),
+
+                },
+                success: function (res) {
+                    // console.log("rwse",res);
+                    unblockUI();
+                    var w = window.open('', '_blank');
+                    w.document.open();
+                    w.document.write(res);
+                    w.document.close()
+                    
+
+                    },
+                    error: function (xhr, ajaxOptions, thrownError) {
+                        swal("Error!", "Please try again", "error");
+                    }
+            })
+
+
+
+
+}
+
+
+function resetbutton(){
+$("#programme").empty()
+$("#semester").empty()
+$("#prgtype").val('')
+$("#programmegroup").empty()
+$("#programmeclass").empty()
+$("#scheme").empty()
+$("#year").empty()
+ $("#month").empty()
+$("#coursetype").empty()
+$("#courses").empty()
+$("#exam").empty()
+$('#style-3').dataTable().fnClearTable();
+$("#coursetype_id").show()
+$("#courses_id").show()
+}
+    </script>
+
+{% endblock head %} 

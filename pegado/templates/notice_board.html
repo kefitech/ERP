@@ -1,0 +1,247 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block additional_styles %}
+<!-- BEGIN THEME GLOBAL STYLES -->
+<link href="{%static 'plugins/flatpickr/flatpickr.css'%}" rel="stylesheet" type="text/css">
+<link href="{%static 'plugins/noUiSlider/nouislider.min.css'%}" rel="stylesheet" type="text/css">
+<!-- END THEME GLOBAL STYLES -->
+<!--  BEGIN CUSTOM STYLE FILE  -->
+<link href="{%static 'assets/css/scrollspyNav.css'%}" rel="stylesheet" type="text/css" />
+<link rel="stylesheet" type="text/css" href="{%static 'plugins/jquery-step/jquery.steps.css'%}">
+<link rel="stylesheet" type="text/css" href="{%static 'assets/css/forms/theme-checkbox-radio.css'%}">
+<link href="{%static 'plugins/flatpickr/custom-flatpickr.css'%}" rel="stylesheet" type="text/css">
+<link href="{%static 'plugins/noUiSlider/custom-nouiSlider.css'%}" rel="stylesheet" type="text/css">
+<link href="{%static 'plugins/bootstrap-range-Slider/bootstrap-slider.css'%}" rel="stylesheet" type="text/css">
+
+
+<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.6.3/css/all.css"
+    integrity="sha384-UHRtZLI+pbxtHCWp1t77Bi1L4ZtiqrqD80Kn4Z8NTSRyMA2Fd33n5dQ8lWUE00s/" crossorigin="anonymous">
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-table@1.18.2/dist/bootstrap-table.min.css">
+
+<style>
+    #formValidate .wizard>.content {
+        min-height: 25em;
+    }
+
+    #example-vertical.wizard>.content {
+        min-height: 24.5em;
+    }
+
+    #dbl {
+        display: flex;
+    }
+</style>
+<!--  END CUSTOM STYLE FILE  -->
+<!-- BEGIN PAGE LEVEL STYLES -->
+<link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/datatables.css'%}">
+<link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/dt-global_style.css'%}">
+<!-- END PAGE LEVEL STYLES -->
+
+{% endblock additional_styles %}
+
+{% block content %}
+
+
+<div class="row layout-top-spacing" id="cancel-row">
+    <div class="d-flex justify-content-between w-100">
+        <div id="date_time_picker" class=" layout-top-spacing">
+            <div class="seperator-header mx-3">
+                <h4 class="">Exam Notification</h4>
+            </div>
+        </div>
+        <div>
+            <nav class="breadcrumb-one" aria-label="breadcrumb">
+                <ol class="breadcrumb bg-white mt-3">
+                    <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page"><span>Exam Notification</span>
+                    </li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+
+    <div class="container">
+        <div class="pl-5">
+            <form name="dform">
+                <div class="col- mb-4" style="margin: auto;">
+                    <!--div class="row">
+                                            <div class="col">
+                                                <b>Instructions..</b>
+                                                <hr>
+                                                   
+                                            </div>
+                                        </div-->
+                    <div class="row">
+                        <div class="col">
+
+                            <div class="widget-content br-6">
+                                <div class="table-responsive mt-3 mb-4" style="padding: 0px 5px 0px 0px;">
+                                    <table id="example" class="table table-hove" style="width:100%;">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center">Sl.No.</th>
+                                                <th class="text-center" style="width: 150px;">Exam
+                                                    Name</th>
+                                                <th class="text-center">Scheme</th>
+                                                <th class="text-center">Semester</th>
+                                                <th class="text-center">Last&nbsp;Date
+                                                    (without&nbsp;Fine)</th>
+                                                <th class="text-center">Last&nbsp;Date
+                                                    (With&nbsp;Fine)</th>
+                                                <th class="text-center">Last&nbsp;Date
+                                                    (with&nbsp;Super&nbsp;Fine)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for exam in data %}
+                                            <tr>
+                                                <td class="text-center">{{ forloop.counter }}</td>
+                                                <td class="text-center">{{ exam.programme }}</td>
+                                                <td class="text-center">{{ exam.scheme }}</td>
+                                                <td class="text-center">{{ exam.semester }}</td>
+                                                {% for exam_date in exam.exam_dates %}
+                                                {% if exam_date.purpose == "Exam Registration" %}
+                                                <td class="text-center date-color">
+                                                    {{ exam_date.end_date }}</td>
+                                                {% elif exam_date.purpose == "Exam Registration-with fine" %}
+                                                <td class="text-center date-color">
+                                                    {{ exam_date.end_date }}</td>
+                                                {% elif exam_date.purpose == "Exam Registration-with super fine" %}
+                                                <td class="text-center date-color">
+                                                    {{ exam_date.end_date }}</td>
+                                                {% endif %}
+                                                {% endfor %}
+                                            </tr>
+                                            {% endfor %}
+
+                                            <!-- <tr>
+                                                                    <td class="text-center">1</td>
+                                                                    <td class="text-center">B Sc (230)</td>
+                                                                    <td class="text-center">2013</td>
+                                                                    <td class="text-center">03</td>
+                                                                    <td class="text-center date-color">22/06/2021</td>
+                                                                    <td class="text-center date-color">23/06/2021</td>
+                                                                    <td class="text-center date-color">24/06/2021</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="text-center">2</td>
+                                                                    <td class="text-center">B Sc (230)</td>
+                                                                    <td class="text-center">2014</td>
+                                                                    <td class="text-center">03</td>
+                                                                    <td class="text-center date-color">16/01/2021</td>
+                                                                    <td class="text-center date-color">20/01/2021</td>
+                                                                    <td class="text-center date-color">22/01/2021</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="text-center">3</td>
+                                                                    <td class="text-center">B Sc (230)</td>
+                                                                    <td class="text-center">2015</td>
+                                                                    <td class="text-center">03</td>
+                                                                    <td class="text-center date-color">17/01/2021</td>
+                                                                    <td class="text-center date-color">20/01/2021</td>
+                                                                    <td class="text-center date-color">22/01/2021</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="text-center">4</td>
+                                                                    <td class="text-center">B Sc (230)</td>
+                                                                    <td class="text-center">2016</td>
+                                                                    <td class="text-center">03</td>
+                                                                    <td class="text-center date-color">18/01/2021</td>
+                                                                    <td class="text-center date-color">20/01/2021</td>
+                                                                    <td class="text-center date-color">22/01/2021</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="text-center">5</td>
+                                                                    <td class="text-center">B Sc (230)</td>
+                                                                    <td class="text-center">2017</td>
+                                                                    <td class="text-center">03</td>
+                                                                    <td class="text-center date-color">18/01/2021</td>
+                                                                    <td class="text-center date-color">20/01/2021</td>
+                                                                    <td class="text-center date-color">22/01/2021</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="text-center">6</td>
+                                                                    <td class="text-center">B Sc (230)</td>
+                                                                    <td class="text-center">2018</td>
+                                                                    <td class="text-center">03</td>
+                                                                    <td class="text-center date-color">20/06/2021</td>
+                                                                    <td class="text-center date-color">20/01/2021</td>
+                                                                    <td class="text-center date-color">23/07/2021</td>
+                                                                </tr> -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+
+</div>
+</div>
+</div>
+</div>
+<!--  END CONTENT AREA  -->
+
+</div>
+{% endblock content %}
+
+{% block head %}
+<!-- END MAIN CONTAINER -->
+
+<!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+
+<script src="{% static 'plugins/moment.js/moment.min.js' %}"></script>
+
+
+
+<script src="{% static 'plugins/highlight/highlight.pack.js' %}"></script>
+<script src="{% static 'assets/js/custom.js' %}"></script>
+<!-- END GLOBAL MANDATORY SCRIPTS -->
+<script>
+    function checkt() {
+        var a = document.getElementById("teach");
+        var b = document.getElementById("nteach");
+
+        a.style.display = "flex";
+        b.style.display = "none";
+    }
+    function checkn() {
+        var a = document.getElementById("teach");
+        var b = document.getElementById("nteach");
+
+        a.style.display = "none";
+        b.style.display = "flex";
+    }
+</script>
+
+<script>
+    dates = $('.date-color');
+    var now = moment();
+    $.each(dates, function (index, dateField) {
+        selected_date = moment(dateField.innerText, "DD/MM/YYYY");
+        day_before_selected_date = moment(dateField.innerText, "DD/MM/YYYY").subtract(1, 'd');
+        if (now.isBefore(day_before_selected_date, 'day')) { // if open
+            $(this).css("background-color", "#99ff99");
+        }
+        if (now.isSame(day_before_selected_date, 'day')) { // if 1 day before last date
+            $(this).css("background-color", "#ffff99");
+        }
+        if (now.isSame(selected_date, 'day')) { // if last date
+            $(this).css("background-color", "#ffdb99");
+        }
+        if (now.isAfter(selected_date, 'day')) { // if closed
+            $(this).css("background-color", "#ff9999");
+        }
+
+
+    });
+</script>
+{% endblock head %}

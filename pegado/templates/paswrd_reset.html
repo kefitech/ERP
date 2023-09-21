@@ -1,0 +1,378 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no">
+    <title>University of Kerala</title>
+    <link rel="icon" type="image/x-icon" href="{%static 'assets/img/favicon.ico'%}"/>
+    <!-- BEGIN GLOBAL MANDATORY STYLES -->
+    <link href="https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+    <link href="{%static 'bootstrap/css/bootstrap.min.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{%static 'assets/css/plugins.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{%static 'assets/css/authentication/form-1.css'%}" rel="stylesheet" type="text/css" />
+    <!-- END GLOBAL MANDATORY STYLES -->
+    <link rel="stylesheet" type="text/css" href="{%static 'assets/css/forms/theme-checkbox-radio.css'%}">
+    <link rel="stylesheet" type="text/css" href="{%static 'assets/css/forms/switches.css'%}">
+    <style>
+        #eye {
+            display: block;
+        }
+        #eye-off {
+            display: none;
+        }
+        #eye-n {
+            display: block;
+        }
+        #eye-off-n {
+            display: none;
+        }
+        #eye-cn {
+            display: block;
+        }
+        #eye-off-cn {
+            display: none;
+        }
+    </style>
+</head>
+<body class="form">
+    
+
+    <div class="form-container">
+        <div class="form-form">
+            <div class="form-form-wrap">
+                <div class="form-container">
+                    <div class="form-content">
+
+                        <h1 class="">University of Kerala</h1>
+                        <p class="signup-link">Password Reset!</p>
+                        <form class="text-left" method="POST" action="{% url 'password-reset-complete' %}">
+                            {% csrf_token %}
+                            <div class="form">
+
+                               
+                                <div id="password-field" class="field-wrapper input mb-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-lock"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                                    <input id="password" name="password" type="password" class="form-control" placeholder="New Password" required onChange="validation3()">
+                                    <span id="toggle-password-n">
+                                        <span id="err1" style="color:red"></span>
+       
+                                        <span id="err2" style="color:red"></span>
+                                            
+                                        <span id="err3" style="color:red"></span>
+
+                                        <span id="err4" style="color:red"></span>
+                                    <svg xmlns="http://www.w3.org/2000/svg" style="right: 3px;"  width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="eye-n" class="feather feather-eye"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                    <svg xmlns="http://www.w3.org/2000/svg" style="right: 3px;" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="eye-off-n" class="feather feather-eye"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle><line x1="2" y1="2" x2="22" y2="22"/></svg>
+                                    </span>
+                                </div>
+                                <div id="password-field" class="field-wrapper input mb-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-lock"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                                    <input id="new_password" name="new_password" type="password" class="form-control" placeholder="Confirm Password" required onkeyup="return validatePassword()" onChange="validation3()">
+                                    <span id="toggle-password-cn">
+                                        <span id="er1" style="color:red"></span>
+       
+                                        <span id="er2" style="color:red"></span>
+
+                                        <span id="er3" style="color:red"></span>
+                                            
+                                        <span id="er4" style="color:red"></span>
+
+                                        <span id="er5" style="color:red"></span>
+
+                                        <span id="er6" style="color:red"></span>   
+                                    <svg xmlns="http://www.w3.org/2000/svg" style="right: 3px;" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="eye-cn" class="feather feather-eye"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                    <svg xmlns="http://www.w3.org/2000/svg" style="right: 3px;" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="eye-off-cn" class="feather feather-eye"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle><line x1="2" y1="2" x2="22" y2="22"/></svg>
+                
+                                    </span>
+                                </div>
+                                <div style="display:none;">
+                                    <input id="uidb64" name="uidb64" class="form-control"  type="text" onChange="onChange()" value={{ data.uidb64 }}>
+                                    <input id="token" name="token" class="form-control" type="text" onChange="onChange()" value={{ data.token }}>
+                                    
+                                </div>
+                                <div class="d-sm-flex justify-content-between">
+                                    <div class="field-wrapper">
+                                        <button disabled id="save_btn" type="submit" class="btn btn-primary" value="" onclick="return Validate2()">Reset</button>
+                                    </div>                                    
+                                </div>
+                                
+
+                            </div>
+                        </form>                        
+                        <p class="terms-conditions">© 2021 All Rights Reserved. <a href="index.html">Pegado Live</a>. <a href="javascript:void(0);">Cookie Preferences</a>, <a href="javascript:void(0);">Privacy</a>, and <a href="javascript:void(0);">Terms</a>.</p>
+
+                    </div>                    
+                </div>
+            </div>
+        </div>
+        <div class="form-image">
+            <div class="l-image">
+            </div>
+        </div>
+    </div>
+    
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+    <script src="{%static 'assets/js/libs/jquery-3.1.1.min.js'%}"></script>
+    <script src="{%static 'bootstrap/js/popper.min.js'%}"></script>
+    <script src="{%static 'bootstrap/js/bootstrap.min.js'%}"></script>
+    
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+    <script src="{%static 'assets/js/authentication/form-1.js'%}"></script>
+    <script>
+    
+        function validatePassword() {
+            var p = document.getElementById('new_password').value,
+                errors = [];
+            var q = document.getElementById('password').value,
+                errors = [];
+            
+                document.getElementById("er1").innerText=""
+                document.getElementById("er2").innerText=""
+                document.getElementById("er3").innerText=""
+                document.getElementById("er4").innerText=""
+                document.getElementById("er5").innerText=""
+                document.getElementById("er6").innerText=""
+            if (p.length < 8) {
+                // errors.push("Your password must be at least 8 characters"); 
+                document.getElementById("er1").innerText="\n Your password must be at least 8 characters \n"
+                
+            }
+            if (p.search(/[a-z]/i) < 0) {
+                // errors.push("Your password must contain at least one letter.");
+                document.getElementById("er2").innerText="\n Your password must contain at least one lowercase letter \n"
+            }
+            if (p.search(/[A-Z]/g) < 0) {
+                // errors.push("Your password must contain at least one letter.");
+                document.getElementById("er3").innerText="\n Your password must contain at least one uppercase letter \n"
+            }
+           
+            if (p.search(/[0-9]/) < 0) {
+                // errors.push("Your password must contain at least one digit."); 
+                document.getElementById("er4").innerText="\n Your password must contain at least one digit \n"
+                
+            }
+            if (p.search(/[@,#,$,%,^,&,*,+,~,`,?,/,<,>,=,*,-,!]/) < 0) {
+                // errors.push("Your password must contain at least one symbol."); 
+                document.getElementById("er5").innerText="\n Your password must contain at least one symbol \n"
+            }
+            if (p !== q) {
+                // errors.push("Password fields does not match.");
+                document.getElementById("er6").innerText="\n Password fields does not match \n"
+            }
+            if (errors.length > 0) {
+                alert(errors.join("\n"));
+                return false;
+            }
+            return true;
+            
+        }
+    
+    </script>
+     <script>
+    
+        function validatefirstpassword() {
+            var p = document.getElementById('new_password').value,
+                errors = [];
+            var q = document.getElementById('password').value,
+                errors = [];
+                document.getElementById("err1").innerText=""
+                document.getElementById("err2").innerText=""
+                document.getElementById("err3").innerText=""
+                document.getElementById("err4").innerText=""
+                
+            if (p.length < 8) {
+                // errors.push("Your password must be at least 8 characters"); 
+                document.getElementById("err1").innerText="Your password must be at least 8 characters"
+                
+            }
+            if (p.search(/[a-z]/i) < 0) {
+                // errors.push("Your password must contain at least one letter.");
+                document.getElementById("err2").innerText="Your password must contain at least one letter."
+            }
+            if (p.search(/[0-9]/) < 0) {
+                // errors.push("Your password must contain at least one digit."); 
+                document.getElementById("err3").innerText="Your password must contain at least one digit."
+                
+            }
+            if (p.search(/[@,#,$,%,^,&,*,+,~,`,?,/,<,>,=,*,-,!]/) < 0) {
+                // errors.push("Your password must contain at least one symbol."); 
+                document.getElementById("err4").innerText="Your password must contain at least one symbol."
+                
+            }
+            // if (p !== q) {
+            //     // errors.push("Password fields does not match.");
+                
+            // }
+            if (errors.length > 0) {
+                alert(errors.join("\n"));
+                return false;
+            }
+            return true;
+            
+        }
+    
+    </script>
+    <script type="text/javascript">
+   
+        function Validate2() {
+            
+          var password = document.getElementById("new_password").value;
+           
+           var confirmPassword = document.getElementById("password").value;
+               if (password != confirmPassword) {
+               
+           alert("Passwords do not match.");
+          
+           
+           return false;
+              
+        }
+          
+             
+         return true;
+          
+           }
+    </script>
+   <script>
+    function validation3() {
+       var password = document.getElementById("new_password").value;
+       
+       var confirmPassword = document.getElementById("password").value;
+           if (password != confirmPassword)
+       
+        {
+            document.getElementById("er6").innerText=""
+           
+        } 
+        
+        if ((password != confirmPassword)|| (password.length < 8) || (password.search(/[a-z]/i) < 0) || (password.search(/[A-Z]/g) < 0) || (password.search(/[0-9]/) < 0) || (password.search(/[@,#,$,%,^,&,*,+,~,`,?,/,<,>,=,*,-,!]/) < 0) ) {
+            
+            $("#save_btn").attr('disabled', true);
+           }
+           else{
+               
+                $("#save_btn").attr('disabled', false);
+
+            }
+        
+    }
+</script>
+<script>
+    $(document).ready(function(){
+        $('save_btn').attr('disabled',false);
+    });
+</script>
+    <!-- <script>
+        function onChange() {
+            const password1 = document.querySelector('input[name=password1]');
+            const new_password = document.querySelector('input[name=new_password]');
+            if (new_password.value === password1.value) {
+                new_password.setCustomValidity('');
+            } else {
+                new_password.setCustomValidity('Passwords do not match');
+            }
+        }
+    </script> -->
+    
+    {% comment %} sweetalert  message {% endcomment %}
+    <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    {% if messages%}
+           {% for message in messages %}
+       
+         <script>
+            Swal.fire({
+              
+              "text":"{{message}}",
+              "icon":"{{message.extra_tags}}"
+            })
+         </script>
+         
+     
+      {% endfor %}
+    {% endif %}
+ 
+    {% comment %} end sweetalert {% endcomment %}
+    <script>
+        var togglePasswordn = document.getElementById("toggle-password-n");
+    
+        if (togglePasswordn) {
+            togglePasswordn.addEventListener('click', function() {
+            var xx = document.getElementById("password");
+            var ee = document.getElementById("eye-n");
+            var ff = document.getElementById("eye-off-n");
+            if (xx.type === "password") {
+                xx.type = "text";
+                ee.style.display = "none";
+                ff.style.display = "block";
+            } else {
+                xx.type = "password";
+                ee.style.display = "block";
+                ff.style.display = "none";
+            }
+            });
+        }
+        // ---------------------------------------------------------------
+    
+        // var togglePasswordn = document.getElementById("toggle-password-n");
+        // var formContent = document.getElementsByClassName('form-content')[0]; 
+        // var getFormContentHeight = formContent.clientHeight;
+    
+        // var formImage = document.getElementsByClassName('form-image')[0];
+        // if (formImage) {
+        //     var setFormImageHeight = formImage.style.height = getFormContentHeight + 'px';
+        // }
+        // if (togglePasswordn) {
+        //     togglePasswordn.addEventListener('click', function() {
+        //     var xx = document.getElementById("password-n");
+        //     if (xx.type === "password") {
+        //         xx.type = "text";
+        //     } else {
+        //         xx.type = "password";
+        //     }
+        //     });
+        // }
+    </script>
+    <script>
+        var togglePasswordcn = document.getElementById("toggle-password-cn");
+    
+        if (togglePasswordcn) {
+            togglePasswordcn.addEventListener('click', function() {
+            var xcn = document.getElementById("new_password");
+            var eee = document.getElementById("eye-cn");
+            var fff = document.getElementById("eye-off-cn");
+            if (xcn.type === "password") {
+                xcn.type = "text";
+                eee.style.display = "none";
+                fff.style.display = "block";
+            } else {
+                xcn.type = "password";
+                eee.style.display = "block";
+                fff.style.display = "none";
+            }
+            });
+        }
+        // ---------------------------------------------------------------
+    
+        // var togglePasswordcn = document.getElementById("toggle-password-cn");
+        // var formContent = document.getElementsByClassName('form-content')[0]; 
+        // var getFormContentHeight = formContent.clientHeight;
+    
+        // var formImage = document.getElementsByClassName('form-image')[0];
+        // if (formImage) {
+        //     var setFormImageHeight = formImage.style.height = getFormContentHeight + 'px';
+        // }
+        // if (togglePasswordcn) {
+        //     togglePasswordcn.addEventListener('click', function() {
+        //     var xcn = document.getElementById("password-cn");
+        //     if (xcn.type === "password") {
+        //         xcn.type = "text";
+        //     } else {
+        //         xcn.type = "password";
+        //     }
+        //     });
+        // }
+    </script>
+</body>
+</html>

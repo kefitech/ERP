@@ -1,0 +1,130 @@
+from django.urls import path
+
+from certificates import certificates
+from . import bridge_course
+
+urlpatterns = [
+    path(
+        "generate-consolidated",
+        certificates.ConsolidatedMarkListGenerate.as_view(),
+        name="generate-consolidated-mark-list",
+    ),
+    path(
+        "publish-consolidated",
+        certificates.ConsolidatedMarkListPublish.as_view(),
+        name="publish-consolidated-mark-list",
+    ),
+    path(
+        "consolidated-programme-group",
+        certificates.ConsolidatedMarkListProgrammeGroup.as_view(),
+        name="consolidated-programme-group",
+    ),
+    path(
+        "consolidated-programmes",
+        certificates.ConsolidatedProgrammes.as_view(),
+        name="consolidated-programmes",
+    ),
+    path(
+        "consolidated-colleges",
+        certificates.ConsolidatedColleges.as_view(),
+        name="consolidated-colleges",
+    ),
+    path(
+        "consolidated-schemes",
+        certificates.FetchScheme.as_view(),
+        name="consolidated-schemes",
+    ),
+    path(
+        "consolidated-semesters",
+        certificates.FetchSemester.as_view(),
+        name="consolidated-semesters",
+    ),
+    path(
+        "consolidated-examinations",
+        certificates.FetchExams.as_view(),
+        name="consolidated-examinations",
+    ),
+    path(
+        "generate-consolidated-marks",
+        certificates.ConsolidatedMarkList.as_view(),
+        name="generate-consolidated-marks",
+    ),
+    path(
+        "generate-provisional",
+        certificates.ProvisionalGenerate.as_view(),
+        name="generate-provisional",
+    ),
+    path(
+        "publish-provisional",
+        certificates.ProvisionalPublish.as_view(),
+        name="publish-provisional",
+    ),
+    path(
+        "publish-provisional-candidates",
+        certificates.ProvisionalCandidates.as_view(),
+        name="publish-provisional-candidates",
+    ),
+
+
+    ################# UG Marklist Section#####################################
+    path(
+        "generate-ug-consolidated",
+        certificates.UGMarkListGenerate.as_view(),
+        name="generate-ug-consolidated",
+    ),
+
+    path(
+        "publish-ug-consolidated",
+        certificates.UGMarkListPublish.as_view(),
+        name="publish-ug-consolidated",
+    ),
+
+    path(
+        "generate-ug-provisional",
+        certificates.UGProvisionalGenerate.as_view(),
+        name="generate-ug-provisional",
+    ),
+
+    path(
+        "ug-provisional-candidates",
+        certificates.UG_ProvisionalCandidates.as_view(),
+        name="ug-provisional-candidates",
+    ),
+    path(
+        "publish-ug-provisional",
+        certificates.UGProvisionalPublish.as_view(),
+        name="publish-ug-provisional",
+    ),
+
+
+    path(
+        "ug-consolidated",
+        certificates.GenerateUGConsolidate.as_view(),
+        name="ug-consolidated",
+    ),
+    path(
+        "ug-consolidated-candidates",
+        certificates.UGConsolidate.as_view(),
+        name="ug-consolidated-candidates",
+
+    ),
+    path(
+        "ug-consolidated-publish",
+        certificates.UGConsolidate_Publish.as_view(),
+        name="ug-consolidated-publish",
+
+    ),
+
+
+   ## Bridge Course Marklist
+
+    path("bridgecourse-consolidated-generate",bridge_course.BridgeCourseMarkListGenerate.as_view(),name='bridgecourse-consolidated-generate'),
+    path("bridgecourse-generate-marklist",bridge_course.BridgeCourseMarkList.as_view(),name='bridgecourse-generate-marklist'),
+
+    path(
+        "bridgecourse-consolidated-publish",
+        bridge_course.BridgeCourseConsolidatedPublish.as_view(),
+        name="bridgecourse-consolidated-publish",
+    ),
+]
+

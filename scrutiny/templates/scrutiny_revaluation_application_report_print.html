@@ -1,0 +1,280 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <style>
+
+        .text-edit{
+            padding-left: 5px;
+            text-align: left;
+        }
+        table {
+            margin: auto;
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .border {
+            border: 1px solid gray;
+            text-align: center;
+        }
+
+        .borderz {
+            border: 1px solid gray;
+        }
+
+        .borderb {
+            border-bottom: 1px solid gray;
+        }
+
+        .cent {
+            text-align: center;
+        }
+
+        .text-left {
+            text-align: left !important;
+        }
+
+        .border-l {
+            /* border-left: 1px solid gray; */
+            border: 1px solid gray;
+            padding: 3px;
+            text-align: center;
+        }
+
+        .border-qr {
+            border: 1px solid gray;
+            padding: 12px 5px 7px;
+            text-align: center;
+        }
+
+        .pth {
+            padding: 3px;
+        }
+
+        .inst {
+            border: none;
+            font-size: 15px;
+            text-align: left;
+            margin-top: 20px;
+            margin-bottom: 40px;
+        }
+
+        .inst-t {
+            padding: 7px 0px;
+        }
+
+        .inst-th {
+            padding: 5px 0px;
+        }
+
+        .space {
+            padding: 3px 0px;
+        }
+
+        .space1 {
+            padding: 2px 5px;
+            /* border: 1px solid gray; */
+        }
+
+        /* Hide scrollbar for Chrome, Safari and Opera */
+        body::-webkit-scrollbar {
+            display: none;
+            width: 0;
+            height: 0;
+            background: transparent;
+        }
+
+        /* Hide scrollbar for IE, Edge and Firefox */
+        html,
+        body {
+            -ms-overflow-style: none;
+            /* IE and Edge */
+            scrollbar-width: none;
+            /* Firefox */
+        }
+
+        @media print {
+            @page {
+                size: A4 landscape;
+                /* auto is default landscape; */
+                margin: 0.3in !important;
+            }
+        }
+
+        .circleFail {
+            border: 1px solid red;
+            border-radius: 50%;
+            padding: 1px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- BEGIN -->
+    <section class="main">
+        <table>
+            <tr>
+                <th style="text-align: center;"><img src="{% static 'assets/img/uok_logo.png' %}"  width="75px;" height="75px;"></th>
+            </tr>
+            <tr>
+                <th style="text-align: center; font-size: 19px; padding: 5px 0px;">UNIVERSITY OF KERALA</th>
+            </tr>
+            <tr style="text-align: center; font-size: 11px;">
+                <td style="width: auto; padding: 0px 0px 5px 0px;">
+                    Re-accredited&nbsp;by&nbsp;NAAC&nbsp;with&nbsp;A++&nbsp;GRADE</td>
+            </tr>
+            <tr>
+                <th colspan="4" style="text-align: center; font-size: 14px; padding: 10px 0px 5px;">SCRUTINY /
+                    REVALUATION APPLICATION REPORT</th>
+            </tr>
+        </table>
+        <table style="margin-bottom: 10px;">
+            <tr style="text-align: left; font-size: 13px;">
+                <td class="space">Camp</td>
+                <td class="space">&nbsp;:&nbsp;</td>
+                <td class="space">{{data.camp}}</td>
+                <td class="space" style="text-align: right;">AO</td>
+                <td class="space" style="text-align: right;">&nbsp;:&nbsp;</td>
+                <td class="space" style="text-align: right;">{{data.ao.0.first_name}} {{data.ao.0.last_name}}</td>
+            </tr>
+            <tr style="text-align: left; font-size: 13px;">
+                <td class="space">Examination</td>
+                <td class="space">&nbsp;:&nbsp;</td>
+                <td class="space">{{data.examination}}</td>
+                <td class="space" style="text-align: right;">Contact number</td>
+                <td class="space" style="text-align: right;">&nbsp;:&nbsp;</td>
+                <td class="space" style="text-align: right;">{{data.ao.0.contact}}</td>
+            </tr>
+        </table>
+        <table class="border" style="text-align: center; font-size: 12px; margin-bottom: 10px;">
+            <tr>
+                <!-- <th class="border pth" rowspan="2">Sl.No.</th> -->
+                <th class="border pth" rowspan="2">Candidate Code</th>
+                <th class="border pth" rowspan="2">Course Code</th>
+                <th class="border pth" colspan="5">Evaluation I / Additional Evaluation</th>
+                <th class="border pth" colspan="3">Evaluation II / Chief evaluation</th>
+                <th class="border pth" colspan="5">Evaluation III</th>
+                <th class="border pth" rowspan="2">Mark Secured</th>
+                <th class="border pth" rowspan="2">Remarks</th>
+            </tr>
+
+            <tr>
+                <!-- Revaluation 1 -->
+                <th class="border pth" style="padding: 0 20px 0">Bundle Code</th>
+                <th class="border pth">Seq No</th>
+                <th class="border pth">Examiner Name</th>
+                <th class="border pth">Contact</th>
+                <th class="border pth">Marks</th>
+                <!-- Revaluation 2 -->
+                <!-- <th class="border pth" style="padding: 0 20px 0">Bundle Code</th> -->
+                <!-- <th class="border pth">Seq No</th> -->
+                <th class="border pth">Examiner Name</th>
+                <th class="border pth">Contact</th>
+                <th class="border pth">Marks</th>
+                <!-- Revaluation 3 -->
+                <th class="border pth" style="padding: 0 20px 0">Bundle Code</th>
+                <th class="border pth">Seq No</th>
+                <th class="border pth">Examiner Name</th>
+                <th class="border pth">Contact</th>
+                <th class="border pth">Marks</th>
+            </tr>
+            
+                
+            {% for scrt_data in data.scrutiny_applications %}
+                    
+                {% for crs_data in scrt_data.course_data %}
+                    </tr>
+                        <!-- Slno: -->
+                        <!-- <td class="border-l">{{forloop.counter}}</td> -->
+                        <!-- Candidate code -->
+                        <td class="border-l text-left " style="padding-left: 5px;">{{scrt_data.candidate_code}}</td>
+                        <!-- Course Code -->
+                        <td class="border-l">{{crs_data.course_code}}</td>
+                        <!-- Revaluation 1 -->
+                        <td class="border-l text-left " style="padding-left: 5px;">{{crs_data.bundle_code_list.eval1}}</td><!--  Bundle code -->
+                        <td class="border-l ">{{crs_data.sequece_number_list.eval1}}</td><!--  Sequence number -->
+                        <td class="border-l text-left" style="padding-left: 5px;">{{crs_data.examiner_details_list.eval1.name}}</td><!--  Examiner name -->
+                        <td class="border-l">{{crs_data.examiner_details_list.eval1.contact}}</td><!--  Examiner contact -->
+                        <td class="border-l">{{crs_data.marks_list.eval1}}</td><!--  Marks awarded -->
+                        <!-- Revaluation 2 -->
+                        
+                        {% if crs_data.marks_list.eval2 == "No mark"%}
+                            <!-- Bundle code -->
+                            <!-- <td class="border-l">-</td>  -->
+                            <!-- Sequence number -->
+                            <!-- <td class="border-l">-</td> -->
+
+                            <td class="border-l">-</td> <!--  Examiner name -->
+                            <td class="border-l">-</td> <!--  Examiner contact -->
+                            <td class="border-l">-</td> <!--  Marks awarded -->
+                        {% else %}
+                            <!-- Bundle code -->
+                            <!-- <td class="border-l text-left " style="padding-left: 5px;">{{crs_data.bundle_code_list.eval2}}</td>  Bundle code -->
+                            <!-- Sequence number -->
+                            <!-- <td class="border-l">{{crs_data.sequece_number_list.eval2}}</td>  Sequence number -->
+
+                            <td class="border-l text-left " style="padding-left: 5px;">{{crs_data.examiner_details_list.eval2.name}}</td> <!--  Examiner name -->
+                            <td class="border-l">{{crs_data.examiner_details_list.eval2.contact}}</td> <!--  Examiner contact -->
+                            <td class="border-l">{{crs_data.marks_list.eval2}}</td> <!--  Marks awarded -->
+                        {% endif %}
+
+
+                        {% if crs_data.marks_list.eval3 == "No mark"%}
+                            <td class="border-l">-</td> <!--  Bundle code -->
+                            <td class="border-l">-</td> <!--  Sequence number -->
+                            <td class="border-l">-</td> <!--  Examiner name -->
+                            <td class="border-l">-</td> <!--  Examiner contact -->
+                            <td class="border-l">-</td> <!--  Marks awarded -->
+                        {% else %}
+                            <td class="border-l text-left " style="padding-left: 5px;">{{crs_data.bundle_code_list.eval3}}</td> <!--  Bundle code -->
+                            <td class="border-l">{{crs_data.sequece_number_list.eval3}}</td> <!--  Sequence number -->
+                            <td class="border-l text-left " style="padding-left: 5px;">{{crs_data.examiner_details_list.eval3.name}}</td> <!--  Examiner name -->
+                            <td class="border-l">{{crs_data.examiner_details_list.eval3.contact}}</td> <!--  Examiner contact -->
+                            <td class="border-l">{{crs_data.marks_list.eval3}}</td> <!--  Marks awarded -->
+                        <!-- Marks Secured -->
+                        {% endif %}
+                        <!-- Revaluation 3 -->
+                        
+                        <td class="border-l">{{crs_data.final_mark}}</td>
+                        <!-- Remark  -->
+                        <td class="border-l"></td>
+                    </tr>
+                {% endfor %}
+                        
+            {% endfor %}
+                    
+                
+            
+            
+        </table>
+
+        <!-- Course Details table -->
+
+        <table class="borderz" style="margin-bottom: 0px; margin-top: 5px; width: max-content; float: left;">
+            <tr class="borderz" style="text-align: left; font-size: 13px;">
+                <th class="space1">Course Code</th>
+                <th class="space1 borderz">Course</th>
+            </tr>
+            
+            {% for course in data.course_index %}
+            <tr style="text-align: left; font-size: 13px;">
+                <td class="space1 borderb">{{course.course_code}}</td>
+                <td class="space1 borderz">{{course.course_name}}</td>
+            </tr>
+            {% endfor %}
+                
+            
+            <tr style="text-align: left; font-size: 13px;">
+                <td class="space1 borderb">CC0002</td>
+                <td class="space1 borderz">Microprocessor and Microcontroller</td>
+            </tr>
+
+        </table>
+    </section>
+    <!-- END -->
+</body>
+
+</html>

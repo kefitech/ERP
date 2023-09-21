@@ -1,0 +1,48 @@
+<ul class="list-unstyled menu-categories mt-1" id="accordionExample" style="padding-bottom: 300px;">
+    {% for menu in menu_details %}
+    <li class="menu {% if menu.active_menu %}active{% endif %}">
+
+        <a href="{% if menu.redirect_url == '-1' %}#menu{{forloop.counter}}{% else %}{% url menu.redirect_url %}{% endif %}"
+            {% if menu.redirect_url == '-1' %}data-toggle="collapse" {% endif %}
+            {% if menu.active_menu %}aria-expanded="true" {% else %}aria-expanded="false" {% endif %}
+            class="dropdown-toggle">
+            <div class="">
+                {{ menu.icon | safe }}
+                <span>{{ menu.title }}</span>
+            </div>
+            {% if menu.redirect_url == '-1' %}
+            <div>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="feather feather-chevron-right">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </div>
+            {% endif %}
+        </a>
+        {% if menu.redirect_url == '-1' %}
+        <ul class="submenu list-unstyled collapse {% if menu.active_menu %}show{% endif %}" id="menu{{forloop.counter}}" data-parent="#accordionExample"
+            style="">
+            {% for submenu in menu.sub_menu %}
+            <li class="{% if submenu.active_menu %}active{% endif %}">
+
+                <a class="sub_menu" href="{% url submenu.redirect_url %}">
+                    
+                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="feather feather-chevron-right">
+                        <polyline points="9 18 15 12 9 6" /></svg>
+                    {{ submenu.title }}
+                </a>
+
+            </li>
+            {% endfor %}
+            
+        </ul>
+        {% endif %}
+    </li>
+    {% endfor %}
+    
+
+</ul>
+

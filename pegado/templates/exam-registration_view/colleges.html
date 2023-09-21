@@ -1,0 +1,5 @@
+<option value="" disabled selected></option>
+{% for college in data.colleges %}
+<option class="college-options" programme-id="{{ data.programmeid }}" college-id="{{ college.id }}" value="{{ college.id }}">{{college.code}}&nbsp;-&nbsp;{{ college.name }}
+</option>
+{% endfor %}

@@ -1,0 +1,5 @@
+<option value="" disabled selected></option>
+{% for i in data.sem_list %}
+<option value="{{i.semester.id}}">{{i.semester.sem_title}}</option>
+{% endfor %}
+

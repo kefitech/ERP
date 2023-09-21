@@ -1,0 +1,703 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block additional_styles %}
+
+<!-- BEGIN THEME GLOBAL STYLES -->
+<link href="{% static 'plugins/flatpickr/flatpickr.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/noUiSlider/nouislider.min.css' %}" rel="stylesheet" type="text/css">
+<!-- END THEME GLOBAL STYLES -->
+<!--  BEGIN CUSTOM STYLE FILE  -->
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css' %}">
+<link href="{% static 'plugins/flatpickr/custom-flatpickr.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css' %}" rel="stylesheet" type="text/css">
+
+<style>
+    #dbl {
+        display: none;
+    }
+
+    #dblz {
+        display: none;
+    }
+
+    #add {
+        display: none;
+    }
+
+    .clipboard {
+        background-color: #f1f2f3;
+        padding: 20px;
+        border-radius: 6px;
+    }
+</style>
+<!--  END CUSTOM STYLE FILE  -->
+<style>
+    input[type=date]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=date]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+
+    input[type=month]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=month]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+</style>
+<!-- BEGIN PAGE LEVEL STYLES -->
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+<!-- END PAGE LEVEL STYLES -->
+<!-- BEGIN THEME GLOBAL STYLES -->
+<script src="{% static 'plugins/sweetalerts/promise-polyfill.js' %}"></script>
+<link href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}" rel="stylesheet" type="text/css" />
+<link href="{% static 'plugins/sweetalerts/sweetalert.css' %}" rel="stylesheet" type="text/css" />
+<link href="{% static 'assets/css/components/custom-sweetalert.css' %}" rel="stylesheet" type="text/css" />
+<!-- END THEME GLOBAL STYLES -->
+<link href="{% static 'assets/css/components/tabs-accordian/custom-tabs.css' %}" rel="stylesheet" type="text/css" />
+<link href="{% static 'assets/css/components/custom-media_object.css' %}" rel="stylesheet" type="text/css" />
+{% endblock additional_styles %}
+{% block content %}
+
+
+
+<!--  BEGIN CONTENT AREA  -->
+
+<div class="row layout-top-spacing" id="cancel-row">
+    <div class="d-flex justify-content-between w-100">
+        <div id="date_time_picker" class=" layout-top-spacing">
+            <div class="seperator-header mx-3">
+                <h4 class="">Grievance List</h4>
+            </div>
+        </div>
+        <div>
+            <nav class="breadcrumb-one" aria-label="breadcrumb">
+                <ol class="breadcrumb bg-white mt-3">
+                    <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page"><span>Grievance List</span>
+                    </li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    <div class="container">
+        <div class="pl-4">
+            <div class="col mb-4" style="margin: auto;">
+                <!-- <div class="filterz" id="filterz">
+                                        <div class="row form-sec">
+                                            <div class="col-3 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" required>
+                                                        <option value="" disabled selected></option>
+                                                        <option value="1">Option 1</option>
+                                                        <option value="2">Option 2</option>
+                                                        <option value="3">Option 3</option>
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Programme Type</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-3 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" required>
+                                                        <option value="" disabled selected></option>
+                                                        <option value="1">Option 1</option>
+                                                        <option value="2">Option 2</option>
+                                                        <option value="3">Option 3</option>
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Programme Group</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-3 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" required>
+                                                        <option value="" disabled selected></option>
+                                                        <option value="1">Option 1</option>
+                                                        <option value="2">Option 2</option>
+                                                        <option value="3">Option 3</option>
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Programme Class</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-3 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" required>
+                                                        <option value="" disabled selected></option>
+                                                        <option value="1">Option 1</option>
+                                                        <option value="2">Option 2</option>
+                                                        <option value="3">Option 3</option>
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Programme</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-12" style="text-align: right; padding: 0px;">
+                                            <button class="mt-1 btn btn-danger mb-1" type="reset">Reset</button>
+                                            <button class="mt-1 btn btn-primary mb-1" type="button">Submit</button>
+                                        </div>
+                                    </div> -->
+                <div class="row">
+
+                    <div class="col-12">
+                        <ul class="nav nav-tabs  mb-3 mt-3" id="simpletab" role="tablist">
+                            <li class="nav-item">
+                                <a class="nav-link active" id="home-tab" data-toggle="tab" href="#Hall_1" role="tab"
+                                    aria-controls="Hall_1" aria-selected="true">Active</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" id="home-tab" data-toggle="tab" href="#Hall_2" role="tab"
+                                    aria-controls="Hall_2" aria-selected="true">Closed</a>
+                            </li>
+                            <!-- <li class="nav-item">
+                                                    <a class="nav-link" id="contact-tab" data-toggle="tab" href="#Hall_3" role="tab" aria-controls="Hall_3" aria-selected="false">Ready to Effect</a>
+                                                </li> -->
+                        </ul>
+                        <div class="tab-content" id="simpletabContent">
+                            <div class="tab-pane fade show active" id="Hall_1" role="tabpanel"
+                                aria-labelledby="home-tab">
+                                <div class="row">
+                                    <div class="table-responsive mb-4 mt-2">
+                                        <table id="zero-config-1" class="table">
+                                            <thead>
+                                                <tr>
+                                                    <th class="text-center">Sl.No.</th>
+                                                    <th>Name</th>
+                                                    <th>Date & Time</th>
+                                                    <th>Category</th>
+                                                    <th>Title</th>
+                                                    <th>Status</th>
+                                                    <th class="text-center">Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td class="text-center">1</td>
+                                                    <td>Lorem ipsum</td>
+                                                    <td>12/03/2023 10:30AM</td>
+                                                    <td>Examinaton</td>
+                                                    <td>Lorem ipsum Lorem ipsum</td>
+                                                    <td>
+                                                        <div style="display: inline-flex;">
+                                                            <div class="t-dot bg-primary mt-1"></div>&nbsp;Active
+                                                        </div>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <div class="dropdown custom-dropdown">
+                                                            <a class="dropdown-toggle" href="#" role="button"
+                                                                id="dropdownMenuLink5" data-toggle="dropdown"
+                                                                aria-haspopup="true" aria-expanded="false">
+                                                                <svg xmlns="http://www.w3.org/2000/svg" width="24"
+                                                                    height="24" viewBox="0 0 24 24" fill="none"
+                                                                    stroke="currentColor" stroke-width="2"
+                                                                    stroke-linecap="round" stroke-linejoin="round"
+                                                                    class="feather feather-more-horizontal">
+                                                                    <circle cx="12" cy="12" r="1"></circle>
+                                                                    <circle cx="19" cy="12" r="1"></circle>
+                                                                    <circle cx="5" cy="12" r="1"></circle>
+                                                                </svg>
+                                                            </a>
+                                                            <div class="dropdown-menu widget-content"
+                                                                aria-labelledby="dropdownMenuLink5"
+                                                                style="will-change: transform;">
+                                                                <a class="dropdown-item" href="javascript:void(0);"
+                                                                    data-toggle="modal"
+                                                                    data-target=".bd-example-modal-lg">View</a>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="text-center">2</td>
+                                                    <td>Lorem ipsum</td>
+                                                    <td>12/03/2023 10:30AM</td>
+                                                    <td>Examinaton</td>
+                                                    <td>Lorem ipsum Lorem ipsum</td>
+                                                    <td>
+                                                        <div style="display: inline-flex;">
+                                                            <div class="t-dot bg-primary mt-1"></div>&nbsp;Active
+                                                        </div>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <div class="dropdown custom-dropdown">
+                                                            <a class="dropdown-toggle" href="#" role="button"
+                                                                id="dropdownMenuLink5" data-toggle="dropdown"
+                                                                aria-haspopup="true" aria-expanded="false">
+                                                                <svg xmlns="http://www.w3.org/2000/svg" width="24"
+                                                                    height="24" viewBox="0 0 24 24" fill="none"
+                                                                    stroke="currentColor" stroke-width="2"
+                                                                    stroke-linecap="round" stroke-linejoin="round"
+                                                                    class="feather feather-more-horizontal">
+                                                                    <circle cx="12" cy="12" r="1"></circle>
+                                                                    <circle cx="19" cy="12" r="1"></circle>
+                                                                    <circle cx="5" cy="12" r="1"></circle>
+                                                                </svg>
+                                                            </a>
+                                                            <div class="dropdown-menu widget-content"
+                                                                aria-labelledby="dropdownMenuLink5"
+                                                                style="will-change: transform;">
+                                                                <a class="dropdown-item" href="javascript:void(0);"
+                                                                    data-toggle="modal"
+                                                                    data-target=".bd-example-modal-lg">View</a>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="text-center">3</td>
+                                                    <td>Lorem ipsum</td>
+                                                    <td>12/03/2023 10:30AM</td>
+                                                    <td>Examinaton</td>
+                                                    <td>Lorem ipsum Lorem ipsum</td>
+                                                    <td>
+                                                        <div style="display: inline-flex;">
+                                                            <div class="t-dot bg-primary mt-1"></div>&nbsp;Active
+                                                        </div>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <div class="dropdown custom-dropdown">
+                                                            <a class="dropdown-toggle" href="#" role="button"
+                                                                id="dropdownMenuLink5" data-toggle="dropdown"
+                                                                aria-haspopup="true" aria-expanded="false">
+                                                                <svg xmlns="http://www.w3.org/2000/svg" width="24"
+                                                                    height="24" viewBox="0 0 24 24" fill="none"
+                                                                    stroke="currentColor" stroke-width="2"
+                                                                    stroke-linecap="round" stroke-linejoin="round"
+                                                                    class="feather feather-more-horizontal">
+                                                                    <circle cx="12" cy="12" r="1"></circle>
+                                                                    <circle cx="19" cy="12" r="1"></circle>
+                                                                    <circle cx="5" cy="12" r="1"></circle>
+                                                                </svg>
+                                                            </a>
+                                                            <div class="dropdown-menu widget-content"
+                                                                aria-labelledby="dropdownMenuLink5"
+                                                                style="will-change: transform;">
+                                                                <a class="dropdown-item" href="javascript:void(0);"
+                                                                    data-toggle="modal"
+                                                                    data-target=".bd-example-modal-lg">View</a>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="Hall_2" role="tabpanel" aria-labelledby="profile-tab">
+                                <div class="row">
+                                    <div class="table-responsive mb-4 mt-2">
+                                        <table id="zero-config-2" class="table">
+                                            <thead>
+                                                <tr>
+                                                    <th class="text-center">Sl.No.</th>
+                                                    <th>Name</th>
+                                                    <th>Date & Time</th>
+                                                    <th>Category</th>
+                                                    <th>Title</th>
+                                                    <th>Status</th>
+                                                    <th class="text-center">Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td class="text-center">1</td>
+                                                    <td>Lorem ipsum</td>
+                                                    <td>12/03/2023 10:30AM</td>
+                                                    <td>Examinaton</td>
+                                                    <td>Lorem ipsum Lorem ipsum</td>
+                                                    <td>
+                                                        <div style="display: inline-flex;">
+                                                            <div class="t-dot bg-success mt-1"></div>&nbsp;Closed
+                                                        </div>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <div class="dropdown custom-dropdown">
+                                                            <a class="dropdown-toggle" href="#" role="button"
+                                                                id="dropdownMenuLink5" data-toggle="dropdown"
+                                                                aria-haspopup="true" aria-expanded="false">
+                                                                <svg xmlns="http://www.w3.org/2000/svg" width="24"
+                                                                    height="24" viewBox="0 0 24 24" fill="none"
+                                                                    stroke="currentColor" stroke-width="2"
+                                                                    stroke-linecap="round" stroke-linejoin="round"
+                                                                    class="feather feather-more-horizontal">
+                                                                    <circle cx="12" cy="12" r="1"></circle>
+                                                                    <circle cx="19" cy="12" r="1"></circle>
+                                                                    <circle cx="5" cy="12" r="1"></circle>
+                                                                </svg>
+                                                            </a>
+                                                            <div class="dropdown-menu widget-content"
+                                                                aria-labelledby="dropdownMenuLink5"
+                                                                style="will-change: transform;">
+                                                                <a class="dropdown-item" href="javascript:void(0);"
+                                                                    data-toggle="modal"
+                                                                    data-target=".bd-example-modal-lg">View</a>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="text-center">2</td>
+                                                    <td>Lorem ipsum</td>
+                                                    <td>12/03/2023 10:30AM</td>
+                                                    <td>Examinaton</td>
+                                                    <td>Lorem ipsum Lorem ipsum</td>
+                                                    <td>
+                                                        <div style="display: inline-flex;">
+                                                            <div class="t-dot bg-success mt-1"></div>&nbsp;Closed
+                                                        </div>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <div class="dropdown custom-dropdown">
+                                                            <a class="dropdown-toggle" href="#" role="button"
+                                                                id="dropdownMenuLink5" data-toggle="dropdown"
+                                                                aria-haspopup="true" aria-expanded="false">
+                                                                <svg xmlns="http://www.w3.org/2000/svg" width="24"
+                                                                    height="24" viewBox="0 0 24 24" fill="none"
+                                                                    stroke="currentColor" stroke-width="2"
+                                                                    stroke-linecap="round" stroke-linejoin="round"
+                                                                    class="feather feather-more-horizontal">
+                                                                    <circle cx="12" cy="12" r="1"></circle>
+                                                                    <circle cx="19" cy="12" r="1"></circle>
+                                                                    <circle cx="5" cy="12" r="1"></circle>
+                                                                </svg>
+                                                            </a>
+                                                            <div class="dropdown-menu widget-content"
+                                                                aria-labelledby="dropdownMenuLink5"
+                                                                style="will-change: transform;">
+                                                                <a class="dropdown-item" href="javascript:void(0);"
+                                                                    data-toggle="modal"
+                                                                    data-target=".bd-example-modal-lg">View</a>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="text-center">3</td>
+                                                    <td>Lorem ipsum</td>
+                                                    <td>12/03/2023 10:30AM</td>
+                                                    <td>Examinaton</td>
+                                                    <td>Lorem ipsum Lorem ipsum</td>
+                                                    <td>
+                                                        <div style="display: inline-flex;">
+                                                            <div class="t-dot bg-success mt-1"></div>&nbsp;Closed
+                                                        </div>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <div class="dropdown custom-dropdown">
+                                                            <a class="dropdown-toggle" href="#" role="button"
+                                                                id="dropdownMenuLink5" data-toggle="dropdown"
+                                                                aria-haspopup="true" aria-expanded="false">
+                                                                <svg xmlns="http://www.w3.org/2000/svg" width="24"
+                                                                    height="24" viewBox="0 0 24 24" fill="none"
+                                                                    stroke="currentColor" stroke-width="2"
+                                                                    stroke-linecap="round" stroke-linejoin="round"
+                                                                    class="feather feather-more-horizontal">
+                                                                    <circle cx="12" cy="12" r="1"></circle>
+                                                                    <circle cx="19" cy="12" r="1"></circle>
+                                                                    <circle cx="5" cy="12" r="1"></circle>
+                                                                </svg>
+                                                            </a>
+                                                            <div class="dropdown-menu widget-content"
+                                                                aria-labelledby="dropdownMenuLink5"
+                                                                style="will-change: transform;">
+                                                                <a class="dropdown-item" href="javascript:void(0);"
+                                                                    data-toggle="modal"
+                                                                    data-target=".bd-example-modal-lg">View</a>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- <div class="tab-pane fade" id="Hall_3" role="tabpanel" aria-labelledby="contact-tab">
+                                                    <div class="row">
+                                                        <div class="table-responsive mb-4 mt-2">
+                                                            <table id="zero-config-3" class="table">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th class="text-center">Sl.No.</th>
+                                                                        <th>Exam&nbsp;Code</th>
+                                                                        <th>Programme</th>
+                                                                        <th>Scheme</th>
+                                                                        <th>Semester</th>
+                                                                        <th>Type</th>
+                                                                        <th class="text-center">Actions</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td class="text-center">1</td>
+                                                                        <td>Lorem ipsum</td>
+                                                                        <td>Lorem ipsum Lorem ipsum</td>
+                                                                        <td>Lorem ipsum</td>
+                                                                        <td>Lorem ipsum</td>
+                                                                        <td>Lorem ipsum</td>
+                                                                        <td class="text-center">                                                    
+                                                                            <div class="dropdown custom-dropdown">
+                                                                                <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                                                                                </a>
+                                                                                <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">
+                                                                                    <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg">View</a>
+                                                                                </div>
+                                                                            </div>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td class="text-center">2</td>
+                                                                        <td>Lorem ipsum</td>
+                                                                        <td>Lorem ipsum Lorem ipsum</td>
+                                                                        <td>Lorem ipsum</td>
+                                                                        <td>Lorem ipsum</td>
+                                                                        <td>Lorem ipsum</td>
+                                                                        <td class="text-center">                                                    
+                                                                            <div class="dropdown custom-dropdown">
+                                                                                <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                                                                                </a>
+                                                                                <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">
+                                                                                    <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg">View</a>
+                                                                                </div>
+                                                                            </div>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td class="text-center">3</td>
+                                                                        <td>Lorem ipsum</td>
+                                                                        <td>Lorem ipsum Lorem ipsum</td>
+                                                                        <td>Lorem ipsum</td>
+                                                                        <td>Lorem ipsum</td>
+                                                                        <td>Lorem ipsum</td>
+                                                                        <td class="text-center">                                                    
+                                                                            <div class="dropdown custom-dropdown">
+                                                                                <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                                                                                </a>
+                                                                                <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">
+                                                                                    <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg">View</a>
+                                                                                </div>
+                                                                            </div>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td class="text-center">4</td>
+                                                                        <td>Lorem ipsum</td>
+                                                                        <td>Lorem ipsum Lorem ipsum</td>
+                                                                        <td>Lorem ipsum</td>
+                                                                        <td>Lorem ipsum</td>
+                                                                        <td>Lorem ipsum</td>
+                                                                        <td class="text-center">                                                    
+                                                                            <div class="dropdown custom-dropdown">
+                                                                                <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                                                                                </a>
+                                                                                <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">
+                                                                                    <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg">View</a>
+                                                                                </div>
+                                                                            </div>
+                                                                        </td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        </div> 
+                                                    </div>
+                                                </div> -->
+                            <!-- Begin modal -->
+                            <div class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog"
+                                aria-labelledby="myLargeModalLabel" aria-hidden="true">
+                                <div class="modal-dialog modal-lg" role="document">
+                                    <div class="modal-content">
+                                        <div class="modal-header bg-primary">
+                                            <div class="col row" style="text-align: center;">
+                                                <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                    <span style="margin: auto; font-size: 18px;">Grievance</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="media">
+                                                <div class="media-body row">
+                                                    <h4 class="media-heading col-12">Vincent</h4>
+                                                    <p class="media-text col-12"><b>Candidate Code</b> : 54565500124</p>
+                                                    <p class="media-text col-12"><b>College</b> : St. Xavier's College,
+                                                        Thumba (000)</p>
+                                                    <p class="media-text col-12"><b>Programme</b> : Lorem ipsum dolor
+                                                        sit amet consectetur adipisicing elit(000)</p>
+                                                    <p class="media-text col-12"><b>Year of Admission</b> : 2023</p>
+                                                    <p class="media-text col-12"><b>Mobile Number</b> : 25498451656</p>
+                                                </div>
+                                            </div>
+                                            <hr>
+                                            <h6>Grievance Category : <i>Examinaton</i></h6>
+                                            <br>
+                                            <h6>Grievance Title</h6>
+                                            <p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
+                                            <br>
+                                            <h6>Content</h6>
+                                            <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Dolorem rerum
+                                                officia nihil maxime? Inventore non autem ipsam exercitationem rerum
+                                                incidunt excepturi facilis aliquid obcaecati nesciunt sunt dolorum,
+                                                repellat praesentium officiis.</p>
+                                            <br>
+                                            <h6>Attachements</h6>
+                                            <a href="#">marklist.pdf</a>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn" data-dismiss="modal">Close</button>
+                                            <button type="button" class="btn btn-primary">Grievance Resolved</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- End modal -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--  END CONTENT AREA  -->
+
+<!-- END MAIN CONTAINER -->
+
+{% endblock content %}
+
+{% block head %}
+
+<!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+
+
+
+
+
+<script src="{% static 'plugins/highlight/highlight.pack.js' %}"></script>
+
+<!-- END GLOBAL MANDATORY SCRIPTS -->
+
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+<script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+
+<script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+<script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+
+<script>
+    function check() {
+        var x = document.getElementById("dbl");
+        x.style.display = "flex";
+    }
+</script>
+
+<script>
+    $(function () {
+        $('[data-toggle="tooltip"]').tooltip()
+    })
+</script>
+
+<script src="{% static 'plugins/table/datatable/datatables.js' %}"></script>
+<script>
+    $('#zero-config-1').DataTable({
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+            "sLengthMenu": "Results :  _MENU_",
+        },
+        "stripeClasses": [],
+        "lengthMenu": [10, 20, 50, 100],
+        "pageLength": 10
+    });
+    $('#zero-config-2').DataTable({
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+            "sLengthMenu": "Results :  _MENU_",
+        },
+        "stripeClasses": [],
+        "lengthMenu": [10, 20, 50, 100],
+        "pageLength": 10
+    });
+    $('#zero-config-3').DataTable({
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+            "sLengthMenu": "Results :  _MENU_",
+        },
+        "stripeClasses": [],
+        "lengthMenu": [10, 20, 50, 100],
+        "pageLength": 10
+    });
+</script>
+<!-- END PAGE LEVEL SCRIPTS -->
+<!-- BEGIN THEME GLOBAL STYLE -->
+<script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+<script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+<!-- END THEME GLOBAL STYLE -->
+<script>
+    $('.widget-content .warning.confirm').on('click', function () {
+        swal({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            type: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Delete!',
+            padding: '2em'
+        }).then(function (result) {
+            if (result.value) {
+                swal(
+                    'Deleted!',
+                    'Question Paper Deleted.',
+                    'success'
+                )
+            }
+        })
+    })
+
+    $('.widget-content .warnings.confirms').on('click', function () {
+        swal({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            type: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Approve!',
+            padding: '2em'
+        }).then(function (result) {
+            if (result.value) {
+                swal(
+                    'Approved!',
+                    'Question Paper Approved.',
+                    'success'
+                )
+            }
+        })
+    })
+</script>
+
+
+{% endblock head %}

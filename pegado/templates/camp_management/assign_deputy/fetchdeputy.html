@@ -1,0 +1,368 @@
+<div name="d1form" id="d1form">
+    {% csrf_token %}
+<div class="row mb-4" style="margin: auto;">
+    <div class="col-12" id="db2">
+            <div class="row">
+                <div class="col">
+                    <b>Edit Deputy Chairman</b>
+                    <input class="input-text" id="campdate" type="tel" hidden name="campdate" value="{{data.deputydata.camp_assigned_date}}">
+                    <input class="input-text" id="campuser" type="tel" hidden name="campuser" value="{{data.deputydata.camp_user}}">
+                    <hr>
+                </div>
+            </div>
+            <br>
+            <div class="row form-sec">
+                <div class="col-6 mb-2 mt-2">
+                    <input class="input-text" id="camp_name" type="tel" required="required" name="camp_name" value="{{data.camp_name}}">
+                    <label>Camp Name</label>
+                    <div class="cover"></div>
+                </div>
+                <!-- <div class="col-6 mb-4">
+                    <div class="select">
+                        <select class="select-text subcamps_id" name="subcamps_id" id="subcamps_id" required>
+                            
+                        </select>
+                        <span class="select-highlight"></span>
+                        <span class="select-bar"></span>
+                        <label class="select-label">Subcamp</label>
+                    </div>
+                </div> -->
+                <div class="col-6 mb-2 mt-2">
+                    <input class="input-text" id="name" type="tel" required="required" name="name" value="{{data.sub_camp_name}}">
+                    <label>Sub Camp Name</label>
+                    <div class="cover"></div>
+                </div>
+                <div class="col-6 mb-2 mt-2">
+                    
+                        <input class="input-text" required id="schedule_id" name="schedule_id" value="{{data.campschedule}}">
+                            <!-- <option value="" disabled selected></option>
+                            {% for i in data.subcampdata %}
+                            <option value="{{i.id}}">{{i.name}}</option>
+                            {% endfor %} -->
+                        
+                        
+                        <label>Camp Schedule</label>
+                        <div class="cover"></div>
+                    
+                </div>
+                <!-- <div class="col-6 mb-2 mt-2">
+                    <input class="input-text campmaster" type="tel" required="required" id="experience" name="experience">
+                    <label>Minimum Year of Experience</label>
+                    <div class="cover"></div>
+                    
+                </div> -->
+                <!-- <div class="col-6 mb-4">
+                    <div class="select">
+                        <select class="select-text" name="pgm_id" id="pgm_id" required>
+                    
+                    {% for i in data.pgmdatas %}
+                    {% if i.id == data.deputydata.camp_program %}
+                    <option value="{{i.program_id}}" selected>{{i.program_name}}</option>
+                    {% else %}
+                    <option value="{{i.program_id}}"  >{{i.program_name}}</option>
+                    {% endif %}
+                    {% endfor %}
+                        </select>
+                        <span class="select-highlight"></span>
+                        <span class="select-bar"></span>
+                        <label class="select-label">Program</label>
+                    </div>
+                </div> -->
+                <!-- <div class="col-6 mb-4">
+                    <div class="select">
+                        <select class="select-text" name="course_id" id="course_id" required>
+                            
+                            {% for i in data.coursedatas %}
+                            {% if i.course_id == data.course_name %}
+                            <option value="{{i.course_id}}" selected>{{i.course_name}}</option>
+                            {% else %}
+                            <option value="{{i.course_id}}" >{{i.course_name}}</option>
+                            {% endif %}
+                            {% endfor %}
+                        </select>
+                        <span class="select-highlight"></span>
+                        <span class="select-bar"></span>
+                        <label class="select-label">Course</label>
+                    </div>
+                </div> -->
+            </div>
+
+            <!-- <div class="card-body" style="padding: 2% 5% 0% 5%;">
+                <div class="row" style="border-bottom: 1px solid #e0e6ed; border-top: 1px solid #e0e6ed; color: #87119c; font-weight: 700; margin: 10px 3px 20px 3px; padding: 5px 40px 5px 0px;">
+                    <div class="col-sm-6 text-center">SubCamp Name</div>
+                    <div class="col-sm-6 text-center">Deputy Chairman</div>
+                </div>
+            
+                <div id="inputFormRow">
+                    <div class="input-group mb-3" style="box-shadow: 0px 0px 15px 1px rgb(113 106 202 / 20%);">
+                        <select class="form-control" id="camp_id" name="camp_id" required disabled style="background-color: #FFFFFF;">
+                           
+                            {% for i in data.campdatas %}
+                            {% if i.camp_name == data.sub_camp_name%}
+                            <option value="{{i.camp_id}}" selected>{{i.camp_name}}</option>
+                            {% else %}
+                            <option value="{{i.camp_id}}" >{{i.camp_name}}</option>
+                            {% endif %}
+                            {% endfor %}
+                        </select>
+                        <select class="form-control" id="user_id" name="user_id" required style="background-color: #FFFFFF;">
+                            
+                            {% for i in data.deputyChairmanList %}
+                            {% if i.first_name == data.chief_examiner %}
+                            <option value="{{i.id}}" selected>{{i.first_name}}</option>
+                            {% else %}
+                            <option value="{{i.id}}" >{{i.first_name}}</option>
+                            {% endif %}
+                            {% endfor %}
+                        </select>
+                        <div class="input-group-append">   
+                            <button id="removeRow" type="button" class="btn btn-outline-danger"><b>X</b></button>
+                        </div>
+                    </div>
+                </div>
+                
+
+               
+
+            </div> -->
+            <!-- <div class="table-responsive">
+                <table class="table mb-4 ">
+                    <thead>
+                        <tr>
+                            <th class="text-center">Sl.No.</th>
+                            <th class="text-center">SubCamp Name</th>
+                            <th class="text-center">Deputy Chairman</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="newRow">
+                        <tr id="inputFormRow">
+                            <td class="text-center">1</td>
+                            <td style=" width: 40%;"><select style="background-color: white;" class="form-control courseselect" id="camp_id" name="camp_id">
+                                
+                                {% for i in data.campdatas %}
+                                {% if i.camp_name == data.sub_camp_name%}
+                                <option value="{{i.camp_id}}" selected>{{i.camp_name}}</option>
+                                {% else %}
+                                <option value="{{i.camp_id}}" >{{i.camp_name}}</option>
+                                {% endif %}
+                                {% endfor %}
+                            </select></td>
+                            <td style=" width: 40%;"><select style="background-color: white;" class="form-control chairmanselect" id="user_id" name="user_id">
+                                
+                                {% for i in data.deputyChairmanList %}
+                                {% if i.first_name == data.chief_examiner %}
+                                <option value="{{i.id}}" selected>{{i.first_name}}</option>
+                                {% else %}
+                                <option value="{{i.id}}" >{{i.first_name}}</option>
+                                {% endif %}
+                                {% endfor %}
+
+                            </select></td>
+                            <td class="text-center">
+                                <div class="dropdown custom-dropdown">
+                                    <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5"
+                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                            stroke-linecap="round" stroke-linejoin="round"
+                                            class="feather feather-more-horizontal">
+                                            <circle cx="12" cy="12" r="1"></circle>
+                                            <circle cx="19" cy="12" r="1"></circle>
+                                            <circle cx="5" cy="12" r="1"></circle>
+                                        </svg>
+                                    </a>
+                                    <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5"
+                                        style="will-change: transform;">
+                                        <a class="dropdown-item" href="javascript:void(0);" id="removeRow">Delete</a>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+            </div> -->
+            <div class="card-body" id="dptycors" style="padding: 2% 5% 0% 5%;">
+                <div class="row" style="border-bottom: 1px solid #e0e6ed; border-top: 1px solid #e0e6ed; color: #87119c; font-weight: 700; margin: 10px 3px 20px 3px; padding: 5px 40px 5px 0px;">
+                    <div class="col-sm-6 text-center">COURSE</div>
+                    <div class="col-sm-6 text-center">DEPUTY CHAIRMAN</div>
+                </div>
+                <div id="inputFormRow" class="deputyadditionallist">
+                    <div class="input-group mb-3" style="box-shadow: 0px 0px 15px 1px rgb(113 106 202 / 20%);">
+                        <select class="form-control courseselect" id="course_id" name="course_id" required  style="background-color: #FFFFFF;">
+                            <option value="" >Select Course</option>
+                            
+                            
+                                {% for i in data.coursedatas %}
+                                {% if i.course_id == data.course_name %}
+                                <option value="{{i.course_id}}" selected>{{i.course_name}}</option>
+                                {% else %}
+                                <option value="{{i.course_id}}" >{{i.course_name}}</option>
+                                {% endif %}
+                                {% endfor %}
+                            
+                            
+                        </select>
+                        <select class="form-control deputychairmanselect" id="user_id0" name="user_id" required style="background-color: #FFFFFF;">
+                            <option value="" disabled selected>Select Deputy Chairman</option>
+                             
+                            {% for i in data.deputyChairmanList %}
+                            {% if i.first_name == data.chief_examiner %}
+                            <option value="{{i.id}}" selected style=" text-transform:capitalize;">{{i.first_name}}</option>
+                            {% else %}
+                            <option value="{{i.id}}" style=" text-transform:capitalize;">{{i.first_name}}</option>
+                            {% endif %}
+                            {% endfor %}
+                            
+                        </select>
+                        <div class="input-group-append">   
+                            <button id="removeRow" type="button" class="btn btn-outline-danger"><b>X</b></button>
+                            
+                        </div>
+                    </div>
+                </div>
+                <div id="newRow"></div>
+                <!-- <div class="col-12 text-center">
+                   
+                    <button id="addRow" class="btn mb-3 btn-primary" type="button" >Add deputy</button>
+                </div> -->
+            </div>
+            <div class="col-12" style="text-align: center;">
+            <!-- <button class="mt-3 btn mb-3 btn-primary" id="addRow" type="button">Next</button> -->
+            <button class="btn mt-3 mb-3 btn-primary"
+                 type="submit" id="updatedeputy" onclick="deputychairmanupdate()">Update</button>
+        </div>
+    </div>       
+</div>
+<script>
+     function deputychairmanupdate(){
+    
+
+
+        formData={   
+                    
+                    "campName": document.getElementById('camp_name').value,
+                    "name": document.getElementById('name').value,
+                    "schedule_id":document.getElementById('schedule_id').value, 
+                               
+                    "camp_course": parseInt(document.getElementById('course_id').value),
+                    // "subcamp_id":parseInt(document.getElementById('camp_id').value),
+                    "camp_user": parseInt($("select[name='user_id']").val()),
+                    
+                    // "camp_assigned_date":document.getElementById('campdate').value,
+                }
+
+                       
+    fetch("{% url 'deputy-chairman-update' data.camp_rollallocation_id %}" + "?format=json"  , {
+    method: 'PUT',
+    body:JSON.stringify(formData),
+    headers: {
+    'Accept': 'application/json',
+        'Content-Type': 'application/json',"X-CSRFToken":'{{csrf_token}}'
+    }
+    })
+    .then(response => response.json())
+    .then(json => {
+        window.location.href = "{% url 'deputy-chairman-allocation-mgmt' %}";
+    })
+    .catch(error => {
+        window.location.href = "{% url 'deputy-chairman-allocation-mgmt' %}";
+    });
+    }
+</script>
+<script type="text/javascript">
+    // add row
+    var count=1
+    $("#addRow").click(function () {
+        deputy_counter++
+    var userId="user_id"+count //concatination of counter to id
+
+    
+    
+    
+    var usersubcamp=$('#subcamps_id').val();
+    
+    
+
+    var coursetypeprogramlisturl="{% url 'sub-camp-course-listdpty' %}" + "?format=json";
+    
+    const data = {"subcampdata":usersubcamp};
+    
+    fetch(coursetypeprogramlisturl, {
+        method: 'GET',
+        headers: {
+            //'Authorization': 'Token ' + token,
+            'X-CSRFToken': '{{ csrf_token }}',
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+        })    
+        .then(response =>response.json())
+        .then(data => {
+            
+            coursenames=data.data.couse;
+            // chairmanames = data.data.teacherList;
+           
+        })
+    
+       
+
+
+
+        var html = '';            
+        html += '<div id="inputFormRow" class="deputyadditionallist">';
+        html += '<div class="input-group mb-3" style="box-shadow: 0px 0px 15px 1px rgb(113 106 202 / 20%);">';
+        html += ' <select class="form-control courseselect" id="course_id" name="course_id" required style="background-color: #FFFFFF;" onchange="duplicatecoursename(this)">';
+        html +=   ' <option value="" disabled selected>Select Course</option>';
+        for(let i in coursenames){
+        html += ` <option value="${coursenames[i].courseId}" >${coursenames[i].courseName}</option>`;
+              }
+        html +=      '</select>';
+        html += '<select class="form-control deputychairmanselect" id='+userId+' name="user_id" required style="background-color: #FFFFFF; " text-transform:capitalize;">';
+        html += '<option value="" disabled selected>Select Deputy Chairman</option>';
+                
+        // html +=  ' <option value="{{i.id}}" >{{i.first_name}}</option>';
+                 
+        html += '</select>';
+        html +='<div class="input-group-append">';   
+        html +='<button id="removeRow" type="button" class="btn btn-outline-danger"><b>X</b></button>';
+        html += '</div>';
+        html += '</div>';
+        count++;  //counter increment
+        $('#newRow').append(html);
+    }
+);
+    // remove row
+    $(document).on('click', '#removeRow', function () {
+        $(this).closest('#inputFormRow').remove();
+    });
+</script>
+
+<!-- <script type="text/javascript">
+    // add row
+    $("#addRow").click(function () {
+        var html = '';
+        html += '<tr id="inputFormRow">';
+        html += '<td class="text-center">1</td>';
+        html += '<td style=" width: 40%;"><select style="background-color: white;" class="form-control courseselect" id="camp_id" name="camp_id">{% for i in data.campdatas %}{% if i.camp_name == data.sub_camp_name%}<option value="{{i.camp_id}}" selected>{{i.camp_name}}</option>{% else %}<option value="{{i.camp_id}}" >{{i.camp_name}}</option>{% endif %}{% endfor %}</select></td>';
+        html += '<td style=" width: 40%;"><select style="background-color: white;" class="form-control chairmanselect" id="user_id" name="user_id">{% for i in data.deputyChairmanList %}{% if i.first_name == data.chief_examiner %}<option value="{{i.id}}" selected>{{i.first_name}}</option>{% else %}<option value="{{i.id}}" >{{i.first_name}}</option>{% endif %}{% endfor %}</select></td>';
+        html += '<td class="text-center">';
+        html += '<div class="dropdown custom-dropdown">';
+        html += '<a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">';
+        html += '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>';
+        html += '</a>';
+        html += '<div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">';
+        html += '<a class="dropdown-item" href="javascript:void(0);" id="removeRow">Delete</a>';
+        html += '</div>';
+        html += '</div>';
+        html += '</td>';
+        html += '</tr>';
+        $('#newRow').append(html);
+    });
+    // remove row
+    $(document).on('click', '#removeRow', function () {
+        $(this).closest('#inputFormRow').remove();
+    });
+</script>
+  -->

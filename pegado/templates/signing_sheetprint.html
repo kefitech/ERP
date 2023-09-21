@@ -1,0 +1,289 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>Signing sheet</title>
+        <style>
+            .main {
+                padding: 30px 0px;
+                page-break-after: always; 
+            }
+                table {
+                margin: auto;
+                width: 780px;
+                border-collapse: collapse;
+            }
+            .border {
+                border: 1px solid black;
+                text-align: center;
+            }
+            .border-l {
+                /* border-left: 1px solid black; */
+                border: 1px solid black;
+                padding: 15px 10px 10px;
+                text-align: center;
+            }
+            .border-qr {
+                border: 1px solid black;
+                padding: inherit;
+                text-align: center;
+                height: 85.590551181px !important;
+            }
+            .border-qrz {
+                border: 1px solid black;
+                padding: inherit;
+                text-align: center;
+                height: 85.590551181px !important;
+            }
+            .pth {
+                padding: 8px;
+            }
+            .inst {
+                border: none;
+                font-size: 15px;
+                text-align: left;
+                margin-top: 20px;
+                margin-bottom: 40px;
+            }
+            .inst-t {
+                padding: 7px 0px;
+            }
+            .inst-th {
+                padding: 5px 0px;
+            }
+            .space {
+                padding: 3px 0px;
+            }
+            /* Hide scrollbar for Chrome, Safari and Opera */
+            body::-webkit-scrollbar {
+            display: none;
+            width: 0;
+            height: 0;
+            background: transparent;
+            }
+
+            /* Hide scrollbar for IE, Edge and Firefox */
+            html, body {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+            }
+        </style>
+    </head>
+    <body>
+        <!-- BEGIN ADMIT CARD-->
+        {% for i in data.halllist %}
+
+
+        <section class="main">
+            <table>
+                <tr>
+                    <th style="text-align: center;"><img src="{% static 'assets/img/uok_logo.png' %}" width="75px;" height="75px;"></th>
+                </tr>
+                <tr>
+                    <th style="text-align: center; font-size: 19px; padding: 5px 0px;">UNIVERSITY OF KERALA</th>
+                </tr>
+                <tr style="text-align: center; font-size: 11px;">
+                    <td style="width: auto; padding: 5px 0px;">(Established&nbsp;by&nbsp;Kerala&nbsp;State&nbsp;Legislature&nbsp;by&nbsp;Notification&nbsp;No.&nbsp;3431/LEG.C1/85/Law&nbsp;dt.&nbsp;17.4.1985)</td>
+                </tr>
+            </table>
+
+
+            <table class=tableprint style="margin-bottom: 10px; margin-top: 10px; page-break-inside: avoid;">
+                <!-- <tr>
+                    <th colspan="4" style="text-align: center; font-size: 19px; padding: 20px 0px;">ADMIT CARD</th>
+                </tr> -->
+                <tr style="text-align: left; font-size: 15px;">
+                    <th class="space" style="width: 15%;">College</th>
+                    <th class="space" style="width: 3%;">:</th>
+                    <th class="space" >{{i.collegename}}</th>
+                    <th class="space" style="float: right;">College&nbsp;Code&nbsp;:&nbsp;{{i.collegecode}}</th>
+                </tr>
+                <!-- <tr style="text-align: left; font-size: 15px;">
+                    <td class="space">College&nbsp;Code&nbsp;:&nbsp;</td>
+                    <td class="space">:</td>
+                    <td class="space" colspan="2">{{i.collegecode}}</td>
+                </tr> -->
+
+                <tr style="text-align: left; font-size: 15px;">
+                    <td class="space">Examination</td>
+                    <td class="space">:</td>
+                    <td class="space" colspan="2">{{i.schedule.exam_name}}</td>
+                </tr>
+                <tr style="text-align: left; font-size: 15px;">
+                    <td class="space">Exam Code</td>
+                    <td class="space">:</td>
+                    <td class="space" colspan="2">{{i.schedule.exam_code}}</td>
+                </tr>
+
+                <tr style="text-align: left; font-size: 15px;">
+                    <td class="space">Course</td>
+                    <td class="space">:</td>
+                    <td class="space" colspan="2">{{i.schedule.course}}</td>
+                </tr>
+
+                <tr style="text-align: left; font-size: 15px;">
+                    <td class="space">Date&nbsp;&&nbsp;Time&nbsp;</td>
+                    <td class="space">:</td>
+                    <td class="space" colspan="2">{{i.schedule.start_date}}&nbsp;|&nbsp;{{i.schedule.time_display}}</td>
+
+                </tr>
+                <!-- <tr style="text-align: left; font-size: 15px;">
+                    <td class="space">Exam Time</td>
+                    <td class="space">:</td>
+                    <td class="space" colspan="2"></td>
+                </tr> -->
+
+                <tr style="text-align: left; font-size: 15px;">
+                    <td class="space">Hall Name</td>
+                    <td class="space">:</td>
+                    <td class="space" colspan="2">{{i.hallname}}</td>
+                </tr>
+                <tr style="text-align: left; font-size: 15px;">
+                    <td class="space">Invigilator (s)</td>
+                    <td class="space">:</td>
+                    <td class="space" colspan="2">
+                        {% for j in i.teacher %}
+                        {{j.invigilator}}
+                         {% endfor %}
+
+                    </td>
+                </tr>
+            </table>
+            <table class="border" style="text-align: center; font-size: 13px;">
+                <tr>
+                    <th class="border pth" >Sl.No</th>
+                    <th class="border pth" style="width: 100px !important;">Candidate&nbsp;Code</th>
+                    <th class="border pth" style="width: 100px !important;">QR</th>
+                    <th class="border pth" >Facing&nbsp;sheet&nbsp;sl.no</th>
+                    <th class="border pth" >Additional&nbsp;sheet&nbsp;sl.no<A/th>
+                    <th class="border pth" style="width: 150px !important;" >Signature</th>
+                </tr>
+                {% for stud in i.students %}
+                <tr class="tr{{forloop.parentloop.counter}}" style="page-break-inside: avoid;">
+                    <td class="border-l">{{stud.count}}</td>
+                    <td class="border-l">{{stud.candidate_code}}</td>
+                    <td id="fno{{forloop.parentloop.counter}}{{forloop.counter}}" style="display:none;">{{stud.digitalfalseno}}</td>
+                    <td  class="border-qr"><canvas id="qrcode1{{forloop.parentloop.counter}}{{forloop.counter}}" style="max-width: 95px; margin-top: 5px;"></canvas></td>
+                    <td class="border-l"></td>
+                    <td class="border-l"></td>
+                    <td class="border-l"></td>
+
+                </tr>
+                {% endfor %}
+            </table>
+            <!-- <table class="border" style="text-align: center; font-size: 13px;page-break-after: always;">
+                <tr>
+                    <th class="border pth">Sl.No</th>
+                    <th class="border pth">Candidate Code</th>
+                    <th class="border pth" colspan="3">QR Code</th>
+                    <th class="border pth">&nbsp;&nbsp;&nbsp;Signature&nbsp;&nbsp;&nbsp;</th>
+                </tr>
+                {% for stud in i.students %}
+
+                <tr class="tr{{forloop.parentloop.counter}}">
+                    <td class="border-l">{{forloop.counter}}</td>
+                    <td class="border-l">{{stud.candidate_code}}</td>
+                    <td id="fno{{forloop.parentloop.counter}}{{forloop.counter}}" style="display:none;">{{stud.digitalfalseno}}</td>
+
+                    <td class="border-l"><p id=""><canvas id="qrcode1{{forloop.parentloop.counter}}{{forloop.counter}}"></canvas></p></td>
+                    <td class="border-l"><p id=""><canvas id="qrcode2{{forloop.parentloop.counter}}{{forloop.counter}}"></canvas></p></td>
+                    <td class="border-l"><div><canvas id="qrcode3{{forloop.parentloop.counter}}{{forloop.counter}}"></canvas></div></td>
+                    <td class="border-l"></td>
+                </tr>
+                {% endfor %}
+
+            </table> -->
+
+
+
+
+        </section>          
+          {% endfor %}
+
+
+
+
+
+
+
+        <!-- END ADMIT CARD-->
+    </body>
+</html>
+<script src="{% static 'assets/js/libs/jquery-3.1.1.min.js' %}"></script>
+<script src="{% static 'assets/js/qr.js' %}"></script>
+<!-- <script type="text/javascript" src="{% static 'assets/js/jquery.qrcode.min.js' %}"></script> -->
+
+<script>
+    $(document).ready(function () {
+        var tid=1
+
+        $('#qrcode11').append('jgg')
+        var trcount =  "tr" +tid
+
+        var full_check = document.getElementsByClassName(trcount)
+        main_length=document.querySelectorAll(".main")
+        // console.log(main_length[0],main_length[1],main_length[2])
+        for(i=0;i<main_length.length;i++)
+        {
+            // console.log(main_length[i],main_length.length)
+            var k=i+1
+            var tableid="tr"+k
+            // console.log(tableid)
+            var rowCount = document.getElementsByClassName(tableid)
+            // console.log(rowCount)
+            // tr_length=document.querySelectorAll('.'+tableid+'')
+
+            // console.log(rowCount.length)
+
+            for(j=0;j<rowCount.length;j++)
+            {
+
+                var m=j+1
+                var qrcode1_id =  "qrcode1" +k + m
+                var qrcode2_id =  "qrcode2" +k + m
+                var qrcode3_id =  "qrcode3" +k + m
+                // console.log(qrcode1_id,qrcode2_id,qrcode3_id)
+
+                datacontent="fno"+k + m
+                // console.log(datacontent)
+            
+            var centre_status = $('#'+datacontent+'').html()
+            console.log(centre_status);
+
+                (function() {
+                            qr = new QRious({
+                            element: document.getElementById(qrcode1_id),
+                            size: 94,
+                            value: centre_status
+                        });
+                        
+                    })();
+
+                    (function() {
+                            qr = new QRious({
+                            element: document.getElementById(qrcode2_id),
+                            size: 94,
+                            value: centre_status
+                        });
+                    })();
+
+                    (function() {
+                            qr = new QRious({
+                            element: document.getElementById(qrcode3_id),
+                            size: 94,
+                            value: centre_status
+                        });
+                    })();
+
+            }
+        }
+
+
+
+            
+            window.print()        
+
+    });
+</script>

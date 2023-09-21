@@ -1,0 +1,414 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block additional_styles %}
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no">
+    <title>University of Kerala</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'assets/img/favicon.ico'%}" /> -->
+<!-- BEGIN GLOBAL MANDATORY STYLES -->
+<link
+    href="https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+    rel="stylesheet">
+<link href="{% static 'bootstrap/css/bootstrap.min.css'%}" rel="stylesheet" type="text/css" />
+<link href="{% static 'assets/css/plugins.css'%}" rel="stylesheet" type="text/css" />
+<!-- END GLOBAL MANDATORY STYLES -->
+<!-- BEGIN THEME GLOBAL STYLES -->
+<link href="{% static 'plugins/flatpickr/flatpickr.css'%}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/noUiSlider/nouislider.min.css'%}" rel="stylesheet" type="text/css">
+<!-- END THEME GLOBAL STYLES -->
+<!--  BEGIN CUSTOM STYLE FILE  -->
+<link href="{% static 'assets/css/scrollspyNav.css'%}" rel="stylesheet" type="text/css" />
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css'%}">
+<link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css'%}">
+<link href="{% static 'plugins/flatpickr/custom-flatpickr.css'%}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css'%}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css'%}" rel="stylesheet" type="text/css">
+<style>
+    #formValidate .wizard>.content {
+        min-height: 25em;
+    }
+
+    #example-vertical.wizard>.content {
+        min-height: 24.5em;
+    }
+
+    #dbl {
+        display: none;
+    }
+</style>
+<!--  END CUSTOM STYLE FILE  -->
+<!--  BEGIN CUSTOM STYLE FILE  -->
+<link href="{% static 'assets/css/scrollspyNav.css'%}" rel="stylesheet" type="text/css" />
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/select2/select2.min.css'%}">
+<!--  END CUSTOM STYLE FILE  -->
+<!--  BEGIN CUSTOM STYLE FILE  -->
+<link href="{% static 'assets/css/scrollspyNav.css'%}" rel="stylesheet" type="text/css" />
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/bootstrap-select/bootstrap-select.min.css'%}">
+<!--  END CUSTOM STYLE FILE  -->
+<!-- BEGIN PAGE LEVEL CUSTOM STYLES -->
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css'%}">
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css'%}">
+<!-- END PAGE LEVEL CUSTOM STYLES -->
+<style>
+    input[type=date]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=date]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+
+    input[type=month]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=month]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+
+    .select-text2 {
+        position: relative;
+        font-family: inherit;
+        background-color: transparent;
+        width: 100%;
+        padding: 10px 10px 10px 0;
+        font-size: 14px;
+        border-radius: 0;
+        border: none;
+        border-bottom: 2px solid red;
+    }
+
+    .select-text2:focus {
+        outline: none;
+        border-bottom: 2px solid #8c12a2 !important;
+    }
+
+    /* Use custom arrow */
+    .select .select-text2 {
+        appearance: none;
+        -webkit-appearance: none
+    }
+</style>
+<!-- BEGIN THEME GLOBAL STYLES -->
+<link href="{% static 'plugins/animate/animate.css'%}" rel="stylesheet" type="text/css" />
+<script src="{% static 'plugins/sweetalerts/promise-polyfill.js'%}"></script>
+<link href="{% static 'plugins/sweetalerts/sweetalert2.min.css'%}" rel="stylesheet" type="text/css" />
+<link href="{% static 'plugins/sweetalerts/sweetalert.css'%}" rel="stylesheet" type="text/css" />
+<link href="{% static 'assets/css/components/custom-sweetalert.css'%}" rel="stylesheet" type="text/css" />
+<!-- END THEME GLOBAL STYLES -->
+{% endblock additional_styles %}
+{% block content %}
+
+
+<!--  END SIDEBAR  -->
+
+<!--  BEGIN CONTENT AREA  -->
+<!-- <div id="content" class="main-content">
+            <div class="container">
+                <div class="container"> -->
+
+
+<div class="row layout-top-spacing" id="cancel-row">
+    <div class="d-flex justify-content-between w-100" id="anchor_nav">
+        <div id="date_time_picker" class=" layout-top-spacing">
+            <div class="seperator-header mx-3">
+                <h4 class="">Chief Superintendent Allocation List</h4>
+            </div>
+        </div>
+        <div>
+            <nav class="breadcrumb-one" aria-label="breadcrumb">
+                <ol class="breadcrumb bg-white mt-3">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page"><span>Chief Superintendent Allocation
+                            List</span>
+                    </li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="pl-4">
+            <form name="dform">
+                <div class="col mb-4" style="margin: auto;">
+                    <div class="mb-4" id="">
+
+                        <div class="filterz">
+                            <div class="row form-sec">
+                                <div class="col-6 mb-4 mt-1">
+                                    <div class="select">
+                                        <select class="select-text pg_group" name="search" id="district_id" required>
+                                            <option value="" disabled selected></option>
+                                            <option value="all">All Districts</option>
+
+                                            {% for programmegroup in data.district %}
+                                            <option value="{{ programmegroup.id }}">{{ programmegroup.title }}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                        <span class="select-highlight"></span>
+                                        <span class="select-bar"></span>
+                                        <label class="select-label">District</label>
+                                    </div>
+                                </div>
+                                <div class="col-6" style="text-align: right; padding: 0px;">
+                                    <button class="mt-3 btn btn-danger mb-1" id="clrBtn" type="reset" onclick="resetbutton()">Reset</button>
+                                    <button class="mt-3 btn btn-primary mb-1" type="button"
+                                        id="submitbutton">Submit</button>
+                                </div>
+                            </div>
+                        </div>
+
+
+                    </div>
+                    <div id="tableid">
+                        <!-- <h6>Thiruvanthapuram</h6>
+                        <div class="col-12 pl-0 pr-0">
+                            <div class="table-responsive mb-4">
+                                <table  class="table" style="width:100%">
+
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center">Sl.No.</th>
+                                            <th class="">Exam Center</th>
+                                            <th class="">NAME of CHIEF SUPDT</th>
+                                            <th class="text-center">Contact&nbsp;No</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                                            {% for allo in data.csallocation %}
+                                                            <tr>
+                                                                <td class="text-center">{{forloop.counter}}</td>
+                                                                <td class="" >{{allo.exam_center}}</td>
+                                                                <td class="">{{allo.name}}</td>
+                                                                <td class="text-center">{{allo.contact}}
+                                                                </td>
+        
+                
+                                                            </tr>
+                                                            {% endfor %}
+        
+                                                        </tbody>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div> -->
+                    </div>
+                    <div style="text-align: center;" id="buttondiv">
+
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+
+
+</div>
+
+</div>
+</div>
+</div>
+<!--  END CONTENT AREA  -->
+
+{% endblock content %}
+{% block head %}
+
+
+</div>
+<!-- END MAIN CONTAINER -->
+<!-- BEGIN GLOBAL MANDATORY SCRIPTS-->
+<!-- <script src="{% static 'assets/js/libs/jquery-3.1.1.min.js'%}"></script> -->
+<script src="{% static 'bootstrap/js/popper.min.js'%}"></script>
+<!-- <script src="{% static 'bootstrap/js/bootstrap.min.js'%}"></script> -->
+<!-- <script src="{% static 'plugins/perfect-scrollbar/perfect-scrollbar.min.js'%}"></script> -->
+<!-- <script src="{% static 'assets/js/app.js'%}"></script> -->
+
+<!-- <script>
+        $(document).ready(function () {
+            App.init();
+        });
+    </script> -->
+
+<script src="{% static 'plugins/highlight/highlight.pack.js'%}"></script>
+<script src="{% static 'assets/js/custom.js'%}"></script>
+<!-- END GLOBAL MANDATORY SCRIPTS -->
+
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+<script src="{% static 'assets/js/scrollspyNav.js'%}"></script>
+<script src="{% static 'plugins/noUiSlider/nouislider.min.js'%}"></script>
+
+<script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js'%}"></script>
+<script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js'%}"></script>
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+<script src="{% static 'assets/js/scrollspyNav.js'%}"></script>
+<script src="{% static 'plugins/jquery-step/jquery.steps.min.js'%}"></script>
+<script src="{% static 'plugins/jquery-step/custom-jquery.steps.js'%}"></script>
+<script src="{% static 'assets/js/date.time.picker.js'%}"></script>
+<script src="{% static 'assets/js/jquery.dateFormat.js'%}"></script> --> -->
+
+
+
+<!-- <script>
+        var dateSelect = $('#flight-datepicker');
+        var dateDepart = $('#start-date');
+        var dateReturn = $('#end-date');
+        var spanDepart = $('.date-depart');
+        var spanReturn = $('.date-return');
+        var spanDateFormat = 'ddd, MMMM D yyyy';
+
+        dateSelect.datepicker({
+            autoclose: true,
+            format: "mm/dd",
+            maxViewMode: 0,
+            startDate: "now"
+        }).on('change', function () {
+            var start = $.format.date(dateDepart.datepicker('getDate'), spanDateFormat);
+            var end = $.format.date(dateReturn.datepicker('getDate'), spanDateFormat);
+            spanDepart.text(start);
+            spanReturn.text(end);
+        });
+    </script> -->
+<!-- END PAGE LEVEL SCRIPTS -->
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+<script src="{% static 'plugins/table/datatable/datatables.js'%}"></script>
+<script>
+    $('#default-ordering').DataTable({
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+            "sLengthMenu": "Results :  _MENU_",
+        },
+        "order": [[0, "asc"]],
+        "stripeClasses": [],
+        "lengthMenu": [7, 10, 20, 50],
+        "pageLength": 7,
+        drawCallback: function () { $('.dataTables_paginate > .pagination').addClass(' pagination-style-13 pagination-bordered mb-5'); }
+    });
+</script>
+<!-- END PAGE LEVEL SCRIPTS -->
+<script>
+    function check() {
+        var x = document.getElementById("dbl");
+        x.style.display = "block";
+    }
+</script>
+<!--  BEGIN CUSTOM SCRIPTS FILE  -->
+<script src="{% static 'assets/js/scrollspyNav.js'%}"></script>
+<script src="{% static 'plugins/select2/select2.min.js'%}"></script>
+<script src="{% static 'plugins/select2/custom-select2.js'%}"></script>
+<script>
+    $(".tagging").select2({
+        tags: true
+    });
+</script>
+<script>
+
+
+
+    $(document).ready(function () {
+
+
+        $("#submitbutton").click(function (event) {
+            event.preventDefault()
+
+            var token = '{{csrf_token}}';
+            var urls = "{% url 'chief_supt_allocation-list' %}?format=json"
+
+            var districtval = document.getElementById('district_id').value
+
+            if (districtval.length < 1) {
+                document.getElementById("district_id").className = "select-text2";
+                document.getElementById('anchor_nav').scrollIntoView();
+            }
+
+            else {
+
+                $.ajax({
+                    headers: { "X-CSRFToken": token },
+                    type: "POST",
+                    url: urls,
+                    data: {
+                        'districtid': districtval
+
+                    },
+
+
+
+                    success: function (res) {
+
+                        $('#tableid').empty()
+                        $('#buttondiv').empty()
+                        var html = '';
+                        var districtname
+                        var html2=''
+                        tableid=1
+                        var values=res.data.csallocation
+                        if(!values)
+                        {
+                            $('#buttondiv').append("No data available")
+                        }
+                        else{
+                        res.data.csallocation.forEach(function (value) {
+                            html=''
+                            html2=''
+                            slno=1;
+
+                            value.forEach(function (allocations) {
+
+                            html2 +='<tr><td  class="text-center">' + slno++ + '</td><td >'+allocations.examCenter+'</td><td class="text-center">'+allocations.collegeCode+'</td><td class="text-center">'+allocations.name+'</td><td  class="text-center">'+allocations.contact+'</td></tr>'
+                             districtname=allocations.district
+
+                            })
+                            tableid++;
+                            html += '<h6>'+districtname+'</h6><div class="col-12 pl-0 pr-0"><div class="table-responsive mb-4"><table class="table" style="width:100%"><thead><tr><th class="text-center">Sl.No.</th><th style="width: 32%;">Exam Center</th><th class="text-center" style="width: 15%;">Code</th><th class="text-center" style="width: 30%;">Name of Chief Superintendent</th><th style="width: 15%;" class="text-center">Contact&nbsp;No</th></tr></thead><tbody>'+html2+'</tbody></table></div></div>';
+
+                            $('#tableid').append(html)
+
+
+                        })
+
+                        $('#buttondiv').append('<button class="btn btn-primary mt-3 mb-2" type="button" onclick="print()">Print</button>')
+                    }
+
+                    }
+                });
+            }
+        });
+
+    });
+
+
+    $("#district_id").change(function () {
+        document.getElementById("district_id").className = "select-text";
+
+    })
+    function print(){
+        var distid = document.getElementById('district_id').value
+        url= "chief_supt_allocation_print"+"/"+distid
+        window.open(url, '_blank').focus();
+        
+    }       
+    
+    function resetbutton(){
+        $("#tableid").empty()
+        $('#buttondiv').empty()
+    }
+
+
+
+</script>
+
+
+
+
+{% endblock head %}

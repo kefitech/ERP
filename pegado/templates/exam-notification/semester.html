@@ -1,0 +1,5 @@
+<option value="" disabled selected></option>
+{% for semester in data.semesters %}
+<option class="semester-options"  programme-id="{{ data.programmeid }}" scheme-id="{{ data.schemeid}}" value="{{ semester.id }}">{{ semester.title }}
+</option>
+{% endfor %}

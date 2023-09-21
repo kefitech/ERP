@@ -1,0 +1,199 @@
+{% extends 'base.html'%}
+{% load static %}
+{% block additional_styles %}
+    <style>
+        #dbl {
+            display: none;
+        }
+        #dblz {
+            display: none;
+        }
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+        /* Chrome, Safari, Edge, Opera */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+        }
+
+        /* Firefox */
+        input[type=number] {
+        -moz-appearance: textfield;
+        }
+    </style>
+   
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+    <!-- END PAGE LEVEL STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{% static 'plugins/animate/animate.css' %}" rel="stylesheet" type="text/css" />
+    <script src="{% static 'plugins/sweetalerts/promise-polyfill.js' %}"></script>
+    <link href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'plugins/sweetalerts/sweetalert.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/components/custom-sweetalert.css' %}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/datatables.css'%}">
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/dt-global_style.css'%}">
+{% endblock additional_styles %}
+{% block content %}
+    <div class="row layout-top-spacing" id="cancel-row">
+        <div class="d-flex justify-content-between w-100">
+            <div id="date_time_picker" class=" layout-top-spacing">
+                <div class="seperator-header mx-3">
+                    <h4 class="">Answer Sheet Printing</h4>
+                </div>
+            </div>
+            <div>
+                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                    <ol class="breadcrumb bg-white mt-3">
+                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                        <li class="breadcrumb-item active" aria-current="page"><span>Answer Sheet Printing</span>
+                        </li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+        <div class="container">
+            <div class="pl-4">
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="row form-sec">
+                                <div class="col-6 mb-4 mt-3">
+                                    <div class="select">
+                                        <select class="select-text" name="pgm_type" required>
+                                            <option value="" disabled selected></option>
+                                            {% for x in pgm_types %}
+                                                <option value="{{x.id}}">{{x.title}}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <span class="select-highlight"></span>
+                                        <span class="select-bar"></span>
+                                        <label class="select-label">Programme Type</label>
+                                    </div>
+                                </div>
+                                <div class="col-6 mb-4 mt-3">
+                                    <input class="input-text" name="order_id" type="text" required="required">
+                                    <label>Order No</label>
+                                    <div class="cover"></div>
+                                </div>
+                            </div>
+                            <div class="row form-sec">
+                                <div class="col-4 mb-4 mt-1">
+                                    <input class="input-text" name="total_count" type="number" required="required">
+                                    <label>Total Count</label>
+                                    <div class="cover"></div>
+                                </div>
+                                <div class="col-4 mb-4 mt-1">
+                                    <input class="input-text" name="seq_start" type="number" required="required">
+                                    <label>Sequence No. From</label>
+                                    <div class="cover"></div>
+                                </div>
+                                <div class="col-4 mb-4 mt-1">
+                                    <input class="input-text" name="seq_end" type="number" required="required">
+                                    <label>Sequence No. To</label>
+                                    <div class="cover"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 text-center mt-3">
+                        <button class="mt-1 btn btn-danger mb-1" type="button" onclick="window.location.reload()">Reset</button>
+                        <button class="mt-1 btn btn-primary mb-1" type="submit">Print</button>
+                    </div>
+                </form>
+            </div>
+        </div><br><br>
+        <div class="container">
+            <div class="pl-4">
+                <div class="row">
+                    <div class="col-12 pl-0 pr-0">
+                        <div class="table-responsive">
+                            <table id="style-1" class="table mb-3 mt-3" style="margin-bottom: 0px !important;">
+                                <thead id="style-1-head">
+                                    <tr>
+                                        <th class="text-center">Sl.no</th>
+                                        <th>Created By</th>
+                                        <th>Created On</th>
+                                        <th>Order ID</th>
+                                        <th>Start Count</th>
+                                        <th>End Count</th>
+                                        <th>Programme Group</th>
+                                        <th>Total Count</th>
+                                    </tr> 
+                                </thead>
+                                <tbody id="style-1-body">
+                                    {% for x in sheet_history %}
+                                        <tr>
+                                            <td class="text-center">{{forloop.counter}}</td>
+                                            <td>{{x.created_by}}</td>
+                                            <td>{{x.created_on}}</td>
+                                            <td>{{x.order_id}}</td>
+                                            <td>{{x.start}}</td>
+                                            <td>{{x.end}}</td>
+                                            <td>{{x.programme_group}}</td>
+                                            <td>{{x.total_count}}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                                <!-- Will append from jquery -->
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% endblock content %}
+
+    {% block head %}
+
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+    <script src="{% static 'plugins/highlight/highlight.pack.js'%}"></script>
+    <script src="{% static 'assets/js/custom.js'%}"></script>
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+    <script src="{% static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{% static 'plugins/noUiSlider/nouislider.min.js'%}"></script>
+
+    <script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js'%}"></script>
+    <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js'%}"></script>
+    <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+    <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+    <script src="{%static 'plugins/table/datatable/datatables.js'%}"></script>
+    <script>
+        c1 = $('#style-1').DataTable({
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            "stripeClasses": [],
+            "lengthMenu": [5, 10, 20, 50],
+            "pageLength": 20
+        });
+
+        multiCheck(c1);
+    </script>
+
+
+{% endblock head %}

@@ -1,0 +1,1194 @@
+{% extends 'base.html'%}
+{% load static %}
+{% block additional_styles %}
+
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{%static 'plugins/flatpickr/flatpickr.css' %}" rel="stylesheet" type="text/css">
+    <link href="{%static 'plugins/noUiSlider/nouislider.min.css' %}" rel="stylesheet" type="text/css">
+    <!-- END THEME GLOBAL STYLES -->
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <!-- <link href="assets/css/scrollspyNav.css" rel="stylesheet" type="text/css" /> -->
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/jquery-step/jquery.steps.css'%}">
+    <link rel="stylesheet" type="text/css" href="{%static 'assets/css/forms/theme-checkbox-radio.css' %}">
+    <link href="{%static 'plugins/flatpickr/custom-flatpickr.css' %}" rel="stylesheet" type="text/css">
+    <link href="{%static 'plugins/noUiSlider/custom-nouiSlider.css' %}" rel="stylesheet" type="text/css">
+    <link href="{%static 'plugins/bootstrap-range-Slider/bootstrap-slider.css' %}" rel="stylesheet" type="text/css">
+    <style>
+        #dbl {
+            display: none;
+        }
+        #dblz {
+            display: none;
+        }
+        #add {
+            display: none;
+        }
+        .clipboard {
+            background-color: #f1f2f3;
+            padding: 20px;
+            border-radius: 6px;
+        }
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+    </style>
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+    <!-- END PAGE LEVEL STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{% static 'plugins/animate/animate.css' %}" rel="stylesheet" type="text/css" />
+    <script src="{% static 'plugins/sweetalerts/promise-polyfill.js' %}"></script>
+    <link href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'plugins/sweetalerts/sweetalert.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/components/custom-sweetalert.css' %}" rel="stylesheet" type="text/css" />
+    <!-- END THEME GLOBAL STYLES -->
+    <link href="{% static 'assets/css/components/custom-modal.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/components/custom-media_object.css' %}" rel="stylesheet" type="text/css" />
+    {% endblock additional_styles %}
+
+    {% block content %}
+
+
+                    <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">Condonation List</h4>
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>Condonation List</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+                        <div class="container">
+                            <div class="pl-4">
+                                <div class="col mb-4" style="margin: auto;">
+                                    <div class="filterz" id="filterz">
+                                        <div class="row form-sec">
+                                            <div class="col-4 mb-4 mt-3">
+                                                <div class="select">
+                                                    <select class="select-text" required id="programmetype">
+                                                        <option value="" disabled selected></option>
+                                                            {% for programmetype in data.programmetypes %}
+                                                            <option   value="{{ programmetype.id }}">{{ programmetype.title }}
+                                                            </option>
+                                                            {% endfor %}
+                                                        
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Programme Type</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-4 mb-4 mt-3">
+                                                <div class="select">
+                                                    <select class="select-text" required id="programmegrp">
+                                                        <option value="" disabled  selected></option>
+                                                       
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Programme Group</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-4 mb-4 mt-3">
+                                                <div class="select">
+                                                    <select class="select-text" required id="programmeclass">
+                                                        <option value="" disabled  selected></option>
+                                                        
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Programme Class</label>
+                                                </div>
+                                            </div>
+                                        </div>   
+                                        <div class="row form-sec">
+                                            <div class="col-4 mb-4 mt-3">
+                                                <div class="select">
+                                                    <select class="select-text" required id="programme">
+                                                        <option value="" disabled selected ></option>
+                                                       
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Programme</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-4 mb-4 mt-3">
+                                                <div class="select">
+                                                    <select class="select-text" required id="scheme">
+                                                        <option value="" disabled selected ></option>
+                                                        
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Scheme</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-4 mb-4 mt-3">
+                                                <div class="select">
+                                                    <select class="select-text" required id="academic_year">
+                                                        <option value="" disabled selected ></option>
+                                                        
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Admission Year</label>
+                                                </div>
+                                            </div>
+                                        </div> 
+                                        <div class="row form-sec">
+                                            <div class="col-4 mb-4 mt-3">
+                                                <div class="select">
+                                                    <select class="select-text" required id="semester">
+                                                        <option value="" disabled selected ></option>
+                                                        
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Semester</label>
+                                                </div>
+                                            </div>
+                                        </div> 
+                                       
+                                        <div class="col-12" style="text-align: right; padding: 0px;">
+                                            <button class="mt-1 btn btn-danger mb-1" type="reset" onclick="resetbutton()">Reset</button>
+                                            <button class="mt-1 btn btn-primary mb-1" type="button" id="submitbutton">Submit</button>
+                                        </div>
+                                    </div>
+                                    <div class="row layout-top-spacing">
+                                        <div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0">
+                                            <div class="widget-content br-6">
+                                                <div class="table-responsive mb-4" style="overflow-x: visible;">
+                                                    <table id="style-3" class="table style-3">
+                                                        <thead>
+                                                            <tr> 
+                                                                <th class="text-center">Sl.No.</th>
+                                                                <th class="text-center">Candidate&nbsp;Code</th>
+                                                                <th>Candidate&nbsp;Name</th>
+                                                                <th class="text-center">College&nbsp;Code</th>
+                                                                <th class="text-center">Attendance&nbsp;Shortage</th>
+                                                                <th>Status</th>
+                                                                <th class="text-center">Action</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                                 <!-- Begin modal -->
+                                                <div class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel"
+                                                    aria-hidden="true">
+                                                    <div class="modal-dialog modal-xl" role="document">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header bg-primary">
+                                                                <div class="col row" style="text-align: center;">
+                                                                    <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                                        <span style="margin: auto; font-size: 18px;">Condonation List View</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                                <div class="media mb-3">
+                                                                    <img class="rounded" src="{% static 'assets/img/default-avatar-profile.jpg' %}" alt="pic1" style="width: 100px; height: 100px;">
+                                                                    <div class="media-body row pl-3">
+                                                                        <h4 class="media-heading col-12"><span id="name"></span></span></h4>
+                                                                        <p class="media-text col-6">Gender : <span id="gen"></span></p>
+                                                                        <p class="media-text col-6">Candidate Code : <span id="cancode"></span></p>
+                                                                        <p class="media-text col-6">Date of Birth : <span id="dob"></span></p>
+                                                                        <p class="media-text col-6">College : <span id="clg"></span></p>
+                                                                        <p class="media-text col-6">Mobile : <span id="mob"></span></p>
+                                                                        <p class="media-text col-6">College Code : <span id="clgcode"></span></p>
+                                                                        <p class="media-text col-6">Email : <span id="email"></span></p>
+                                                                    </div>
+                                                                </div>
+                                                                <hr>
+                                                
+                                                                <h6>Condonation Details</h6>
+                                                                <div class="table-responsive pl-2 pr-2">
+                                                                    <table class="table mb-4">
+                                                                        <tbody>
+                                                                            <tr>
+                                                                                <td class="text-primary">No.of Working Days</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td><span id="no_wrking_days"></span></td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">No.of Days Present</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td><span id="no_of_dayspresent"></span></td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Percentage</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td><span id="percentage"></span></td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Attendance Shortage</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td><span id="attendance_shortage"></span></td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Recommented By</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td><span id="rec_by"></span></td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Recommented Reason</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td><span id="rec_reasone"></span></td>
+                                                                            </tr>
+                                                                        </tbody>
+                                                                    </table>
+                                                
+                                                                </div>
+                                                                <div class="table-responsive pl-2 pr-2" id="application_info">            
+                                                                </div>
+                                                                <hr>
+                                                                <h6 class="mb-2 mt-2">Payment Details</h6>
+                                                                <div class="table-responsive pl-2 pr-2" id="payment_info">
+                                                                    <table class="table mb-4" style="background-color: #f1f2f3;">
+                                                                            <tbody>
+                                                                              
+                                                                                <tr>
+                                                                                    <td class="text-primary">Fee Paid</td>
+                                                                                    <td>&nbsp;:&nbsp;</td>
+                                                                                    <td><span id="amount"></span></td>
+                                                                                </tr>
+                                                                                <tr>
+                                                                                    <td class="text-primary">Date Of Payment</td>
+                                                                                    <td>&nbsp;:&nbsp;</td>
+                                                                                    <td><span id="txn_date"></span></td>
+                                                                                </tr>
+                                                                                <tr>
+                                                                                    <td class="text-primary">Mode Of Payment</td>
+                                                                                    <td>&nbsp;:&nbsp;</td>
+                                                                                    <td><span id="pymt_mode"></span></td>
+                                                                                </tr>
+                                                                            </tbody>
+                                                                        </table>
+                                                    
+                                                                    </div>
+                                                                    <div class="col-12 mt-2">
+                                                                        <div class="tot-am d-block text-right  text-dark font-l">
+                                                                            <h5 class="font-weight-bold">Total Paid Amount&nbsp;&nbsp;:&nbsp;
+                                                                                <td><span id="t_amount"></span></td>
+                                                                            </h5>
+                                                                        </div>
+                                                                    </div>
+                                                    
+                                                               
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <!-- End modal -->
+                                                 <!-- Begin modal -->
+                                                 <div class="modal fade bd-example-modal-lg3" id="approve_modal" data-cid="" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel"
+                                                 aria-hidden="true">
+                                                 <div class="modal-dialog modal-xl" role="document">
+                                                     <div class="modal-content">
+                                                         <div class="modal-header bg-primary">
+                                                             <div class="col row" style="text-align: center;">
+                                                                 <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                                     <span style="margin: auto; font-size: 18px;">Condonation List View</span>
+                                                                 </div>
+                                                             </div>
+                                                         </div>
+                                                         <div class="modal-body">
+                                                             <div class="media mb-3">
+                                                                 <img class="rounded" src="{% static 'assets/img/default-avatar-profile.jpg' %}" alt="pic1" style="width: 100px; height: 100px;">
+                                                                 <div class="media-body row pl-3">
+                                                                     <h4 class="media-heading col-12"><span id="namez"></span></span></h4>
+                                                                     <p class="media-text col-6">Gender : <span id="genz"></span></p>
+                                                                     <p class="media-text col-6">Candidate Code : <span id="cancodez"></span></p>
+                                                                     <p class="media-text col-6">Date of Birth : <span id="dobz"></span></p>
+                                                                     <p class="media-text col-6">College : <span id="clgz"></span></p>
+                                                                     <p class="media-text col-6">Mobile : <span id="mobz"></span></p>
+                                                                     <p class="media-text col-6">College Code : <span id="clgcodez"></span></p>
+                                                                     <p class="media-text col-6">Email : <span id="emailz"></span></p>
+                                                                 </div>
+                                                             </div>
+                                                             <hr>
+                                             
+                                                             <h6>Condonation Details</h6>
+                                                             <div class="table-responsive pl-2 pr-2">
+                                                                 <table class="table mb-4">
+                                                                     <tbody>
+                                                                         <tr>
+                                                                             <td class="text-primary">No.of Working Days</td>
+                                                                             <td>&nbsp;:&nbsp;</td>
+                                                                             <td><span id="no_wrking_daysz"></span></td>
+                                                                         </tr>
+                                                                         <tr>
+                                                                             <td class="text-primary">No.of Days Present</td>
+                                                                             <td>&nbsp;:&nbsp;</td>
+                                                                             <td><span id="no_of_dayspresentz"></span></td>
+                                                                         </tr>
+                                                                         <tr>
+                                                                             <td class="text-primary">Percentage</td>
+                                                                             <td>&nbsp;:&nbsp;</td>
+                                                                             <td><span id="percentagez"></span></td>
+                                                                         </tr>
+                                                                         <tr>
+                                                                             <td class="text-primary">Attendance Shortage</td>
+                                                                             <td>&nbsp;:&nbsp;</td>
+                                                                             <td><span id="attendance_shortagez"></span></td>
+                                                                         </tr>
+                                                                         <tr>
+                                                                             <td class="text-primary">Recommented By</td>
+                                                                             <td>&nbsp;:&nbsp;</td>
+                                                                             <td><span id="rec_byz"></span></td>
+                                                                         </tr>
+                                                                         <tr>
+                                                                             <td class="text-primary">Recommented Reason</td>
+                                                                             <td>&nbsp;:&nbsp;</td>
+                                                                             <td><span id="rec_reasonez"></span></td>
+                                                                         </tr>
+                                                                     </tbody>
+                                                                 </table>
+                                             
+                                                             </div>
+                                                             <div class="table-responsive pl-2 pr-2" id="application_info">            
+                                                             </div>
+                                                             <hr>
+                                                             <h6 class="mb-2 mt-2">Payment Details</h6>
+                                                             <div class="table-responsive pl-2 pr-2" id="payment_info">
+                                                                 <table class="table mb-4" style="background-color: #f1f2f3;">
+                                                                         <tbody>
+                                                                           
+                                                                             <tr>
+                                                                                 <td class="text-primary">Fee Paid</td>
+                                                                                 <td>&nbsp;:&nbsp;</td>
+                                                                                 <td><span id="amountz"></span></td>
+                                                                             </tr>
+                                                                             <tr>
+                                                                                 <td class="text-primary">Date Of Payment</td>
+                                                                                 <td>&nbsp;:&nbsp;</td>
+                                                                                 <td><span id="txn_datez"></span></td>
+                                                                             </tr>
+                                                                             <tr>
+                                                                                 <td class="text-primary">Mode Of Payment</td>
+                                                                                 <td>&nbsp;:&nbsp;</td>
+                                                                                 <td><span id="pymt_modez"></span></td>
+                                                                             </tr>
+                                                                         </tbody>
+                                                                     </table>
+                                                 
+                                                                 </div>
+                                                                 <div class="col-12 mt-2">
+                                                                     <div class="tot-am d-block text-right  text-dark font-l">
+                                                                         <h5 class="font-weight-bold">Total Paid Amount&nbsp;&nbsp;:&nbsp;
+                                                                             <td><span id="t_amountz"></span></td>
+                                                                         </h5>
+                                                                     </div>
+                                                                 </div>
+                                                 
+                                                                 <div class="clipboard">
+                                                                     <label><code>Comments</code></label>
+                                                                     <textarea class="form-control" id="comment" rows="4"
+                                                                         placeholder=""></textarea>
+                                                                     <div class="col-12"
+                                                                         style="text-align: center; margin-top: 10px">
+                                                                         <button type="button"
+                                                                             class="mt-2 mb-3 btn btn-danger revert_button"
+                                                                             id="revert_button">
+                                                                             Reject
+                                                                         </button>
+                                                                         <button type="button"
+                                                                             class="mt-2 mb-3 btn btn-success approve_button"
+                                                                             id="approve_button">
+                                                                             
+                                                                             Approve
+                                                                         </button>
+                                                                     </div>
+                                                                 </div>   
+                                                         </div>
+                                                         <div class="modal-footer">
+                                                             <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                                                         </div>
+                                                     </div>
+                                                 </div>
+                                             </div>
+                                             <!-- End modal -->
+                                                 <!-- Begin modal -->
+                                                 <div class="modal fade bd-example-modal-lg1" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel"
+                                                 aria-hidden="true">
+                                                 <div class="modal-dialog modal-xl" role="document">
+                                                     <div class="modal-content">
+                                                         <div class="modal-header bg-primary">
+                                                             <div class="col row" style="text-align: center;">
+                                                                 <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                                     <span style="margin: auto; font-size: 18px;">Documents View</span>
+                                                                 </div>
+                                                             </div>
+                                                         </div>
+                                                         <div class="modal-body">
+                                                             <div class="table-responsive pl-4 pr-4">
+                                                                    <table class="table mb-4" id="style-4">
+                                                                        <thead>
+                                                                            <tr>
+                                                                                <th class="text-center pl-2 pr-2">Sl.no</th>
+                                                                                <th class="pl-4 pr-4">Application</th>
+                                                                               
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody>
+
+                                                                            
+                                                                        </tbody>
+                                                                    </table>
+                                                            </div>
+                                                         </div>
+                                                         <div class="modal-footer">
+                                                             <button type="button" class="btn" data-dismiss="modal">Close</button>
+                                                         </div>
+                                                     </div>
+                                                 </div>
+                                                 </div>
+                                             <!-- End modal -->
+                                              <!-- Begin modal -->
+                                              <!-- <div class="modal fade bd-example-modal-lg2" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel"
+                                              aria-hidden="true">
+                                              <div class="modal-dialog modal-xl" role="document">
+                                                  <div class="modal-content">
+                                                      <div class="modal-header bg-primary">
+                                                          <div class="col row" style="text-align: center;">
+                                                              <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                                  <span style="margin: auto; font-size: 18px;">Memo</span>
+                                                              </div>
+                                                          </div>
+                                                      </div>
+                                                      <div class="modal-body">
+                                                        <h6>Application For Condonation Details</h6>
+                                                        <div class="table-responsive pl-2 pr-2">
+                                                            <table class="table mb-4">
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                                                                class="bi bi-record2" viewBox="0 0 18 18">
+                                                                                <path
+                                                                                    d="M8 12a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0 1A5 5 0 1 0 8 3a5 5 0 0 0 0 10z" />
+                                                                                <path d="M10 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0z" />
+                                                                            </svg>&nbsp;Candidate Code</td>
+                                                                        <td>&nbsp;:&nbsp;</td>
+                                                                        <td>ABC12345</td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                                                                class="bi bi-record2" viewBox="0 0 18 18">
+                                                                                <path
+                                                                                    d="M8 12a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0 1A5 5 0 1 0 8 3a5 5 0 0 0 0 10z" />
+                                                                                <path d="M10 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0z" />
+                                                                            </svg>&nbsp;Candidate Name</td>
+                                                                        <td>&nbsp;:&nbsp;</td>
+                                                                        <td>John Doe</td>
+                                                                    </tr>
+                                                                    <td><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                                                            class="bi bi-record2" viewBox="0 0 18 18">
+                                                                            <path d="M8 12a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0 1A5 5 0 1 0 8 3a5 5 0 0 0 0 10z" />
+                                                                            <path d="M10 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0z" />
+                                                                        </svg>&nbsp;College Code</td>
+                                                                    <td>&nbsp;:&nbsp;</td>
+                                                                    <td>BC123434</td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                                                                class="bi bi-record2" viewBox="0 0 18 18">
+                                                                                <path
+                                                                                    d="M8 12a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0 1A5 5 0 1 0 8 3a5 5 0 0 0 0 10z" />
+                                                                                <path d="M10 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0z" />
+                                                                            </svg>&nbsp;Attendance Shortage</td>
+                                                                        <td>&nbsp;:&nbsp;</td>
+                                                                        <td><strong>30%</strong></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                                                                class="bi bi-record2" viewBox="0 0 18 18">
+                                                                                <path
+                                                                                    d="M8 12a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0 1A5 5 0 1 0 8 3a5 5 0 0 0 0 10z" />
+                                                                                <path d="M10 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0z" />
+                                                                            </svg>&nbsp;Status</td>
+                                                                        <td>&nbsp;:&nbsp;</td>
+                                                                        <td>
+                                                                            <div style="display: inline-flex;">
+                                                                                <div class="t-dot bg-danger mt-1"></div>
+                                                                                &nbsp;Pending
+                                                                            </div>
+                                                                        </td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                        
+                                                        </div>
+                                                      </div>
+                                                      <div class="modal-footer">
+                                                          <button type="button" class="btn" data-dismiss="modal">Close</button>
+                                                      </div>
+                                                  </div>
+                                              </div>
+                                              </div> -->
+                                          <!-- End modal -->
+                                                   
+                                                </div>
+                                        </div>
+                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                    </div>
+        
+    {% endblock content %}
+
+    {% block head %}              
+
+
+    <script>
+
+    function resetbutton()
+    {
+       
+        $('#style-3').dataTable().fnClearTable();
+        $("#programmetype").val('');
+        $("#programmegrp").empty()
+        $("#programmeclass").empty()
+        $("#programme").empty()
+        $("#scheme").empty()
+        $("#semester").empty()
+        $("#academic_year").empty()
+        
+       
+    }
+
+
+        $("#programmetype").change(function () {
+          
+            $('#style-3').dataTable().fnClearTable();
+            $("#programmegrp").empty()
+            $("#programmeclass").empty()
+            $("#programme").empty()
+            $("#scheme").empty()
+            $("#semester").empty()
+            $("#academic_year").empty()
+
+           var prgtype = $("#programmetype option:selected").val()
+           var token='{{csrf_token}}'
+           var res=jQuery.ajax
+           ({  headers: { "X-CSRFToken": token },
+               type:"POST",
+               url:"{% url 'condonation-programme-group' %}?format=json",
+               dataType:"json",
+               data:{
+                   "prg_typ_id":prgtype,
+                   
+               },
+               success:renderlist
+           
+           });
+           function renderlist(res)
+           {
+               $("#programmegrp").empty()
+               $("#programmegrp").append('<option value=""></option>')
+   
+           $.each(res.data.prggrp, function (j, value) {
+               $("#programmegrp").append('<option value="' + value.id + '">' + value.title + '</option>');
+           });
+           }
+   })
+   $("#programmegrp").change(function () {
+   
+            $('#style-3').dataTable().fnClearTable();
+            $("#programmeclass").empty()
+            $("#programme").empty()
+            $("#scheme").empty()
+            $("#semester").empty()
+            $("#academic_year").empty()
+   
+   var prggrp = $("#programmegrp option:selected").val()
+   var prgtype = $("#programmetype option:selected").val()
+   
+   var token='{{csrf_token}}'
+   var res=jQuery.ajax  
+   ({  headers: { "X-CSRFToken": token },
+       type:"POST",
+       url:"{% url 'condonation-programme-class' %}?format=json",
+       dataType:"json",
+       data:{
+           "prggrp":prggrp,
+           "prg_typ_id":prgtype
+           
+       },
+       success:renderlist
+   });
+   function renderlist(res)
+   {
+   $("#programmeclass").empty()
+   $("#programmeclass").append('<option value=""></option>')
+   
+       $.each(res.data.prgclass, function (j, value) {
+           $("#programmeclass").append('<option value="' + value.id + '">' + value.title + '</option>');
+       });
+   }
+   })
+   
+   $("#programmeclass").change(function () {
+   
+            $('#style-3').dataTable().fnClearTable();
+            $("#programme").empty()
+            $("#scheme").empty()
+            $("#semester").empty()
+            $("#academic_year").empty()
+           
+     var programmeclassId = $("#programmeclass option:selected").val()
+     var programmegroupId = $("#programmegrp option:selected").val();
+     var programmetypeId =$("#programmetype option:selected").val()
+   
+   var token='{{csrf_token}}'
+   var res=jQuery.ajax  
+   ({  headers: { "X-CSRFToken": token },
+       type:"GET",
+       url:"{% url 'condonation-programme' %}?format=json",
+       dataType:"json",
+       data:{
+           'programmetype_id': programmetypeId,
+           'programmegroup_id': programmegroupId,
+           'programmeclass_id': programmeclassId,
+           
+       },
+       success:renderlist
+   });
+   function renderlist(res)
+   {
+   $("#programme").empty()
+   $("#programme").append('<option value=""></option>')
+   
+       $.each(res.data.programmes, function (j, value) {
+           $("#programme").append('<option value="' + value.id + '">' + value.title +" (" + value.code + ")" +'</option>');
+       });
+   }
+   })
+   
+   $("#programme").change(function () {
+   
+            $('#style-3').dataTable().fnClearTable();
+            $("#scheme").empty()
+            $("#semester").empty()
+            $("#academic_year").empty()    
+     var progId = $("#programme option:selected").val()
+   
+   var token='{{csrf_token}}'
+   var res=jQuery.ajax  
+   ({  headers: { "X-CSRFToken": token },
+       type:"GET",
+       url:"{% url 'condonation-programme-scheme' %}?format=json",
+       dataType:"json",
+       data:{
+           'programmeid': progId,
+           
+       },
+       success:renderlist
+   });
+   function renderlist(res)
+   {
+   $("#scheme").empty()
+   $("#scheme").append('<option value=""></option>')
+   
+       $.each(res.data.scheme, function (j, value) {
+           $("#scheme").append('<option value="' + value.id + '">' + value.title + '</option>');
+       });
+   }
+   })
+
+
+   $("#scheme").change(function () {
+   
+            $('#style-3').dataTable().fnClearTable();
+            $("#semester").empty()
+            $("#academic_year").empty() 
+   var progId = $("#programme option:selected").val()
+   var scheme = $("#scheme option:selected").val()
+ 
+ var token='{{csrf_token}}'
+ var res=jQuery.ajax  
+ ({  headers: { "X-CSRFToken": token },
+     type:"GET",
+     url:"{% url 'academicyear-semester' %}?format=json",
+     dataType:"json",
+     data:{
+         'prgm': progId,
+         'scheme':scheme,
+         
+     },
+     success:renderlist
+ });
+ function renderlist(res)
+ {
+            $('#style-3').dataTable().fnClearTable();
+            $("#semester").empty()
+            $("#academic_year").empty() 
+    $("#academic_year").empty()
+    $("#academic_year").append('<option value=""></option>')
+    
+        $.each(res.data.admList, function (j, value) {
+            $("#academic_year").append('<option value="' + value.id + '">' + value.admissionYear + '</option>');
+        });
+
+     $("#semester").empty()
+    $("#semester").append('<option value=""></option>')
+ 
+     $.each(res.data.semesters, function (j, value) {
+         $("#semester").append('<option value="' + value.id + '">' + value.title + '</option>');
+     });
+ }
+ })
+
+ $("#submitbutton").click(function(){
+
+   var progId = $("#programme option:selected").val()
+   var scheme = $("#scheme option:selected").val()
+   var academicyear = $("#academic_year option:selected").val()
+   var semester = $("#semester option:selected").val()
+
+
+var token='{{csrf_token}}'
+var res=jQuery.ajax
+  
+  ({  headers: { "X-CSRFToken": token },
+      type:"GET",
+      url:"{% url 'condonation-list-view' %}?format=json",
+      data:{
+          
+          "prg_id":progId,
+          "sem_id":semester,
+          "academic_year_id":academicyear,
+          "scheme_id":scheme,
+      },
+      success:renderlist
+
+  });
+
+  function renderlist(res)
+  {
+
+    console.log(res)
+    $('#style-3').dataTable().fnClearTable();
+    var sl_no=1;
+    var  table =$('#style-3').DataTable();
+    res.data.condonationlist.forEach(i =>
+     {
+        tr =$('<tr><td class="text-center">'+sl_no++ +'</td><td class="text-center">'+i.candidatecode+'</td><td>'+i.candidatename+'</td><td class="text-center">'+i.collegecode+'</td><td class="text-center">'+i.attShortage+'</td><td><div style="display: inline-flex;"><div class="t-dot bg-success mt-1"></div>&nbsp;'+i.statusLabel+'</div></td><td class="text-center"><div class="dropdown custom-dropdown"><a class="dropdown-toggle"  role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">' + '<button class="dropdown-item"  data-toggle="modal" data-target=".bd-example-modal-lg" id="btn" ' + "onclick='GetCondonationDetails(\""+ i.studentAttendance+"\",\""+i.candidatecode+"\",\""+i.collegecode+"\")'>View</button>"
+        + '<button class="dropdown-item"  data-toggle="modal" data-target=".bd-example-modal-lg1" id="btn1" ' + "onclick='GetCondonationDoc(\""+ i.studentAttendance+"\",\""+i.candidatecode+"\",\""+i.collegecode+"\")'>Documents</button>"
+        + '<button class="dropdown-item"  data-toggle="modal" data-target=".bd-example-modal-xl" id="btn2" ' + "onclick='GetCondonationDetails(\""+ i.studentAttendance+"\",\""+i.candidatecode+"\",\""+i.collegecode+"\")'>Memo</button>"
+        +'<button class="dropdown-item"  data-toggle="modal" data-target=".bd-example-modal-lg3" id="btn3" ' + "onclick='GetCondonationApprovalDetails(\""+ i.studentAttendance+"\",\""+i.candidatecode+"\",\""+i.collegecode+"\",\""+i.id+"\")'>Approve</button></div></div></td></tr>")
+        
+
+            table.row.add(tr[0]).draw();
+
+    });
+
+  }
+
+})
+function GetCondonationDetails(studid,candidatecode,clgcode)
+{
+    
+ 
+    var token='{{csrf_token}}'
+    var res=jQuery.ajax  
+    ({  headers: { "X-CSRFToken": token },
+        type:"GET",
+        url:"{% url 'condonation-details-single-view' %}",
+        dataType:"json",
+
+        data:{
+            'studentid': studid,
+            'candidate_code':candidatecode,
+            'college_code':clgcode,
+            
+        },
+        success:renderlist
+    });
+    function renderlist(res)
+    {
+        var ccode = res.data.candidatecode
+        var clgcode = res.data.collegecode
+        var clgname = res.data.collegename
+        var shortage = res.data.attendanceshortage
+        var resone = res.data.conreason
+        var recom_by = res.data.recomendedby
+        var days = res.data.noofdays
+        var per = res.data.percentageatt
+        var totaldays = res.data.totalworkingday
+        var name = res.data.name
+        var gen = res.data.gender
+        var dob = res.data.dob
+        var mb = res.data.mobile
+        var email = res.data.email        
+        var amt = res.data.amount[0].amount
+        var txndate = res.data.amount[0].txnDate
+        var pymtmode = res.data.amount[0].paymentMethod
+        var tamount = res.data.amount[0].amount
+        
+       // var studid = res.data.studentid
+
+        $('#amount').html('&#8377;'+amt);
+        $('#txn_date').html(txndate);
+        $('#pymt_mode').html(pymtmode);     
+        $('#t_amount').html('&#8377;'+tamount);    
+        $('#rec_reasone').html(resone);
+        $('#rec_by').html(recom_by);
+        $('#attendance_shortage').html(shortage);
+        $('#percentage').html(per);
+        $('#no_of_dayspresent').html(days);
+        $('#no_wrking_days').html(totaldays);
+        $('#email').html(email);
+        $('#clgcode').html(clgcode);
+        $('#mob').html(mb);
+        $('#clg').html(clgname);
+        $('#cancode').html(ccode);
+        $('#gen').html(gen);
+        $('#dob').html(dob);
+        $('#name').html(name);
+
+
+
+    }
+}
+
+function GetCondonationApprovalDetails(studid,candidatecode,clgcode)
+{
+    
+ 
+    var token='{{csrf_token}}'
+    var res=jQuery.ajax  
+    ({  headers: { "X-CSRFToken": token },
+        type:"GET",
+        url:"{% url 'condonation-details-single-view' %}",
+        dataType:"json",
+
+        data:{
+            'studentid': studid,
+            'candidate_code':candidatecode,
+            'college_code':clgcode,
+            
+        },
+        success:renderlist
+    });
+    function renderlist(res)
+    {
+        var cond_id = res.data.id
+        var ccode = res.data.candidatecode
+        var clgcode = res.data.collegecode
+        var clgname = res.data.collegename
+        var shortage = res.data.attendanceshortage
+        var resone = res.data.conreason
+        var recom_by = res.data.recomendedby
+        var days = res.data.noofdays
+        var per = res.data.percentageatt
+        var totaldays = res.data.totalworkingday
+        var name = res.data.name
+        var gen = res.data.gender
+        var dob = res.data.dob
+        var mb = res.data.mobile
+        var email = res.data.email        
+        var amt = res.data.amount[0].amount
+        var txndate = res.data.amount[0].txnDate
+        var pymtmode = res.data.amount[0].paymentMethod
+        var tamount = res.data.amount[0].amount
+        
+        
+       // var studid = res.data.studentid
+        $('#approve_modal').data("cid",cond_id)
+        $('#amountz').html('&#8377;'+amt);
+        $('#txn_datez').html(txndate);
+        $('#pymt_modez').html(pymtmode);     
+        $('#t_amountz').html('&#8377;'+tamount);    
+        $('#rec_reasonez').html(resone);
+        $('#rec_byz').html(recom_by);
+        $('#attendance_shortagez').html(shortage);
+        $('#percentagez').html(per);
+        $('#no_of_dayspresentz').html(days);
+        $('#no_wrking_daysz').html(totaldays);
+        $('#emailz').html(email);
+        $('#clgcodez').html(clgcode);
+        $('#mobz').html(mb);
+        $('#clgz').html(clgname);
+        $('#cancodez').html(ccode);
+        $('#genz').html(gen);
+        $('#dobz').html(dob);
+        $('#namez').html(name);
+
+
+
+    }
+}
+// For Approval
+
+    $(document).ready(function () {
+        $(".approve_button").click(function () {
+
+            var token = '{{csrf_token}}'
+            var con_appl_id = $("#approve_modal").data("cid")
+            alert(con_appl_id)
+            var comment = $("#comment").val()
+            var sate = "ACTIVE"
+
+            // blockUI();
+            fetch("{% url 'condonation-approve' %}", {
+                method: 'post',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json', "X-CSRFToken": token
+                },
+                body: JSON.stringify({
+                    "con_appl_id": con_appl_id,
+                    "comments": comment,
+                    "next_status": sate
+                })
+            }).then(function (res) { return res.json(); })
+                .then(function (data) {
+                    // unblockUI();
+                    if (data.success == true) {
+
+                        swal({
+                            title: 'Done!',
+                            text: data.message,
+                            type: 'success',
+                            padding: '2em',
+
+
+                        }).then(() => {
+                            location.reload();
+                        });
+                        //   location.reload();
+                    }
+                    else {
+                        Swal({
+                            "title": "Oops!",
+                            type: 'error',
+                            "text": data.message,
+
+                            padding: '2em'
+                        }
+
+                        )
+                    }
+
+                });
+
+
+
+        });
+    })
+
+
+
+function GetCondonationDoc(studid,candidatecode,clgcode)
+{
+    var token='{{csrf_token}}'
+    var res=jQuery.ajax  
+    ({  headers: { "X-CSRFToken": token },
+        type:"GET",
+        url:"{% url 'condonation-doccuments-view' %}",
+        dataType:"json",
+
+        data:{
+            'studentid': studid,
+            'candidate_code':candidatecode,
+            'college_code':clgcode,
+            
+        },
+        success:renderlist
+    });
+    function renderlist(res)
+    {
+        $('#style-4').dataTable().fnClearTable();
+    var sl_no=1;
+    var  table =$('#style-4').DataTable();
+    res.data.doclist.forEach(i =>
+     {
+        tr =$('<tr><td class="text-center">'+sl_no++ +'</td><td> <a href="'+i.documentUrl+'" download> Condonation Doccument'+sl_no++ +'</a></td></tr>');
+
+         table.row.add(tr[0]).draw();
+    });
+    }
+}
+
+
+</script>
+
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+    <script src="{% static 'assets/js/libs/jquery-3.1.1.min.js' %}"></script>
+    <script src="{% static 'bootstrap/js/popper.min.js' %}"></script>
+    <script src="{% static 'plugins/perfect-scrollbar/perfect-scrollbar.min.js' %}"></script>
+    <script src="{% static 'assets/js/app.js' %}"></script>
+
+    <script>
+        $(document).ready(function () {
+            App.init();
+        });
+    </script>
+
+    <script src="{% static 'plugins/highlight/highlight.pack.js' %}"></script>
+    <script src="{% static 'assets/js/custom.js"></script>
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+    <script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+
+    <script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+    <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+
+    <script>
+        function check() {
+            var x = document.getElementById("dbl");
+            x.style.display = "flex";
+        }
+    </script>
+
+    <script>
+        $(function () {
+            $('[data-toggle="tooltip"]').tooltip()
+        })
+    </script>
+
+<script src="{% static 'plugins/table/datatable/datatables.js' %}"></script>
+<script>
+    // var e;
+    c1 = $('#style-1').DataTable({
+        headerCallback:function(e, a, t, n, s) {
+            e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        },
+        columnDefs:[ {
+            targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
+                return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+            }
+        }],
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "lengthMenu": [20, 50, 100],
+        "pageLength": 5
+    });
+
+    multiCheck(c1);
+
+    c2 = $('#style-2').DataTable({
+        headerCallback:function(e, a, t, n, s) {
+            e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        },
+        columnDefs:[ {
+            targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
+                return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+            }
+        }],
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "lengthMenu": [20, 50, 100],
+        "pageLength": 5 
+    });
+
+    multiCheck(c2);
+
+    c3 = $('#style-3').DataTable({
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "stripeClasses": [],
+        "lengthMenu": [30, 50, 100],
+        "pageLength": 30
+    });
+
+    multiCheck(c3);
+
+</script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME GLOBAL STYLE -->
+    <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+    <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+    <!-- END THEME GLOBAL STYLE -->
+    <script>
+        $('.widget-content .warning.confirm').on('click', function () {
+            swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Delete!',
+                padding: '2em'
+            }).then(function (result) {
+                if (result.value) {
+                    swal(
+                        'Deleted!',
+                        'Question Paper Deleted.',
+                        'success'
+                    )
+                }
+            })
+        })
+
+        $('.widget-content .warnings.confirms').on('click', function () {
+            swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Approve!',
+                padding: '2em'
+            }).then(function (result) {
+                if (result.value) {
+                    swal(
+                        'Approved!',
+                        'Question Paper Approved.',
+                        'success'
+                    )
+                }
+            })
+        })
+    </script>
+
+
+{% endblock head %}

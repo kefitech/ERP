@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+
+<html lang="en">
+    <head>
+        {% load static %}
+        <meta charset="utf-8">
+        <title>Admittt Card</title>
+        <style>
+            .main {
+                padding: 40px 0px;
+            }
+            table {
+                margin: auto;
+                width: 790px;
+                border-collapse: collapse;
+            }
+            .border {
+                border: 1px solid black;
+                text-align: center;
+            }
+            .border-l {
+                border-left: 1px solid black;
+                padding: 10px;
+                text-align: center;
+            }
+            .pth {
+                padding: 8px;
+            }
+            .inst {
+                border: none;
+                font-size: 15px;
+                text-align: left;
+                margin-top: 20px;
+                margin-bottom: 40px;
+            }
+            .inst-t {
+                padding: 7px 0px;
+            }
+            .inst-th {
+                padding: 5px 0px;
+            }
+            .space {
+                padding: 5px 0px;
+            }
+            /* Hide scrollbar for Chrome, Safari and Opera */
+            body::-webkit-scrollbar {
+            display: none;
+            width: 0;
+            height: 0;
+            background: transparent;
+            }
+
+            /* Hide scrollbar for IE, Edge and Firefox */
+            html, body {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+            }
+        </style>
+    </head>
+    <body>
+        <!-- BEGIN ADMIT CARD-->
+        <section class="main">
+            {% for i in data.student_details %}
+            <table>
+                <tr>
+                    <th style="text-align: center;"><img src="{% static 'assets/img/uok_logo.png' %}" width="75px;" height="75px;"></th>
+                </tr>
+                <tr>
+                    <th style="text-align: center; font-size: 19px; padding: 5px 0px;">UNIVERSITY OF KERALA</th>
+                </tr>
+                <tr style="text-align: center; font-size: 11px;">
+                    <td style="width: auto; padding: 5px 0px;">(Established&nbsp;by&nbsp;Kerala&nbsp;State&nbsp;Legislature&nbsp;by&nbsp;Notification&nbsp;No.&nbsp;3431/LEG.C1/85/Law&nbsp;dt.&nbsp;17.4.1985)</td>
+                </tr>
+                <!-- <tr>
+                    <th style="text-align: center; font-size: 19px; padding: 20px 0px;">DIRECTORATE&nbsp;FOR&nbsp;APPLIED&nbsp;SHORT-TERM&nbsp;PROGRAMMES</th>
+                </tr> -->
+            </table>
+            <table style="margin-bottom: 20px;">
+                <tr>
+                    <th colspan="4" style="text-align: center; font-size: 19px; padding: 20px 0px;">ADMIT CARD</th>
+                </tr>
+                <tr style="text-align: left; font-size: 15px;">
+                    <th class="space" style="width: 20%;">Candidate Code</th>
+                    <th class="space" style="width: 3%;">:</th>
+                    <th class="space cand_class" qr-data="{{i.candidate_code}}" style="">{{i.candidate_code}}</th>
+                    <!-- <td class="space" rowspan="6" style="text-align: right; vertical-align: top;"><img src="{% static 'assets/img/hallticket_qrcode.png' %}" width="100px;" height="100px;"></td> -->
+                    <td class="space" rowspan="6" style="text-align: right; vertical-align: top;"><div id="qrcode{{forloop.counter}}"></div></td>
+                </tr>
+                <tr style="text-align: left; font-size: 15px;">
+                    <td class="space" style="">Name of Candidate</td>
+                    <td class="space" style="">:</td>
+                    <td class="space" style="text-transform:uppercase !important;">{{i.student_full_name}}</td>
+                </tr>
+                <tr style="text-align: left; font-size: 15px;">
+                    <td class="space">Programme</td>
+                    <td class="space">:</td>
+                    <td class="space">{{i.programme}}</td>
+                </tr>
+                <tr style="text-align: left; font-size: 15px;">
+                    <td class="space">Semester</td>
+                    <td class="space">:</td>
+                    <td class="space">{{i.semester}}</td>
+                </tr>
+                <tr style="text-align: left; font-size: 15px;">
+                    <td class="space" style="">Exam Code</td>
+                    <td class="space" style="">:</td>
+                    {% with exam=i.exam_details|first %}
+                    <td class="space" style="">{{exam.exam_code}}</td>
+                   
+                </tr>
+                <tr style="text-align: left; font-size: 15px;">
+                    <td class="space">Exam Centre</td>
+                    <td class="space">:</td>
+                    {% with exam_center=exam.exam_center_id|first %}
+                    <td class="space">{{exam_center.center}}</td>
+                    {% endwith %}
+                </tr>
+                {% endwith %}
+            </table>
+            <table class="border" style="text-align: center; font-size: 13px;">
+                <tr>
+                    <th class="border pth">Sl.No</th>
+                    <th class="border pth">Course Code</th>
+                    <th class="border pth">Course</th>
+                    <th class="border pth">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Date&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                    <th class="border pth">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Time&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                </tr>
+                
+                {% with exam=i.exam_details|first %}
+                
+                <!-- {% with course=exam.registered_courses %} -->
+                {% for j in exam.registered_courses %}
+               
+                <tr>
+                    <td class="border-l">{{forloop.counter}}</td>
+                    <td class="border-l" style="white-space: nowrap;">{{j.code}}</td>
+                    <td class="border-l" style="text-align: left;">{{j.name}}</td>
+                    {% with schedule=j.schedule|first %}
+                        {% if j.course_type_id == '8' or j.course_type_id == '7' or j.course_type_id == '13' or j.course_type_id == '9' or j.course_type_id == '19' %}
+                            <td class="border-l">-</td>
+                            <td class="border-l">-</td>
+                        {% else %}
+                            <td class="border-l">{{schedule.start_date}}</td>
+                            <td class="border-l">{{schedule.start_time_final}} - {{schedule.end_time_final}}</td>
+                        {% endif %}
+                    {% endwith %}
+                </tr>
+                {% endfor %}
+                <!-- {% endwith %} -->
+                {% endwith %}
+                
+            </table>
+            <table>
+                <tr>
+                    <td style="padding: 20px 20px 20px 20px; font-size: 15px;"></td>
+                    <td style="text-align: center;padding: 20px 20px 20px 20px; font-size: 15px;"></td>
+                    <td style="text-align: right; padding: 20px 20px 20px 20px; font-size: 15px;">
+                        {% if i.student_image %}
+                        <img src="data:image;base64,{{i.student_image}}" style="border: 1px solid #000;" width="123px;" height="132px;">
+                        {% else %}
+                        <img src="{% static 'assets/img/default-avatar-profile.jpg' %}" style="border: 1px solid #000;" width="123px;" height="132px;" >
+                        {% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px 0px 0px 0px; font-size: 15px;">Signature of Student</td>
+                    <td style="text-align: center;padding: 10px 0px 0px 0px; font-size: 15px;">Signature of Principal</td>
+                    <td style="text-align: right; padding: 10px 0px 0px 0px; font-size: 15px;"></td>
+                    <!-- Controller of Examinations -->
+                </tr>
+                <tr style="text-align: left; font-size: 12px; letter-spacing: normal;">
+                    <td colspan="3" style="padding-top: 20px;"><sup>*</sup> This document is digitally generated and does not require the signature or the University stamp in order to be considered valid.</td>
+                </tr>
+            </table>
+            <table class="inst" style="page-break-after: always; page-break-before: always;">
+                <tr>
+                    <th class="inst-t">Important Instructions to Candidate</th>
+                </tr>
+                {% for instuct in data.general_instrns %}
+                <tr>
+                    <td class="inst-th">&#9830;{{instuct.instruction}}</td>
+                </tr>
+                {% endfor %}
+                {% if data.prgmwise_instrns %}
+                <tr>
+                    <th class="inst-t">Programme Instructions to Candidate</th>
+                </tr>
+              
+                {% for instuct in data.prgmwise_instrns %}
+                <tr>
+                    <td class="inst-th">&#9830;{{instuct.instruction}}</td>
+                </tr>
+                {% endfor %}
+                {% endif %}
+                
+            </table>
+            <br><br><br><br>
+            {% endfor %}
+        </section>
+        <!-- END ADMIT CARD-->
+       
+ <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+ <script src="{% static 'assets/js/libs/jquery-3.1.1.min.js' %}"></script>
+ <script src="{% static 'bootstrap/js/popper.min.js' %}"></script>
+ <script src="{% static 'bootstrap/js/bootstrap.min.js' %}"></script>
+ <script src="{% static 'plugins/perfect-scrollbar/perfect-scrollbar.min.js' %}"></script>
+ <script src="{% static 'assets/js/app.js' %}"></script>
+ 
+ <!-- FOR QR CODE START -->
+<script type="text/javascript" src="{% static 'assets/js/jquery.qrcode.min.js' %}"></script>
+<!-- FOR QR CODE END -->
+
+ <!-- <script>
+    $(document).ready(function () {
+        
+       
+    });
+</script> -->
+
+<script>
+    $(document).ready(function () {
+        
+        var full_check = document.querySelectorAll(".cand_class")
+        var a_len = full_check.length
+        attr_data_list =[]
+        var cd = 1
+        for(var i=0;i<a_len;i++){
+                 check_data = full_check[i]
+                 var qrcode_id =  "qrcode" + cd
+                 check_data_attr = check_data.attributes
+                 
+                 
+                 centre_status = check_data_attr[1].value
+                //  console.log(centre_status)
+                 
+                //  attr_data_list.push(centre_status)
+                //  console.log(qrcode_id)
+                 $('#'+qrcode_id+'').qrcode({width: 74,height: 74,text: centre_status} );
+                 cd = cd+1
+
+             }
+             window.print();
+        
+
+    });
+</script>
+
+    </body>
+
+    
+</html>

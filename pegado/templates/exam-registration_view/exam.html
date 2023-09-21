@@ -1,0 +1,5 @@
+<option value="" disabled selected></option>
+{% for exam in data.exams %}
+<option class="exam-options"  value="{{ exam.id }}">{{ exam.title }}<label>({{exam.code}})</label>
+</option>
+{% endfor %}

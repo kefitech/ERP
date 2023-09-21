@@ -1,0 +1,151 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>BUNDLE SLIP</title>
+        <style>
+            .main {
+                padding: 40px 0px;
+            }
+            table {
+                margin: auto;
+                width: 700px;
+                border-collapse: collapse;
+            }
+            .border {
+                border: 1px solid black;
+                text-align: center;
+            }
+            .border-l {
+                border-left: 1px solid black;
+                padding: 10px;
+                text-align: center;
+            }
+            .pth {
+                padding: 8px;
+            }
+            .inst {
+                border: none;
+                font-size: 15px;
+                text-align: left;
+                margin-top: 20px;
+                margin-bottom: 40px;
+            }
+            .inst-t {
+                padding: 7px 0px;
+            }
+            .inst-th {
+                padding: 5px 0px;
+            }
+            .space {
+                padding: 7px 10px;
+                border-bottom: 1px solid gray !important;
+                border-top: 1px solid gray !important;
+            }
+            /* Hide scrollbar for Chrome, Safari and Opera */
+            body::-webkit-scrollbar {
+            display: none;
+            width: 0;
+            height: 0;
+            background: transparent;
+            }
+
+            /* Hide scrollbar for IE, Edge and Firefox */
+            html, body {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+            }
+        </style>
+    </head>
+    <body>
+        <!-- BEGIN SLIP-->
+        <section class="main">
+            <table>
+                <tr>
+                    <th style="text-align: center;"><img src="{%static 'assets/img/uok_logo.png'%}" width="75px;" height="75px;"></th>
+                </tr>
+                <tr>
+                    <th style="text-align: center; font-size: 19px; padding: 5px 0px;">UNIVERSITY OF KERALA</th>
+                </tr>
+                <tr style="text-align: center; font-size: 11px;">
+                    <td style="width: auto; padding: 5px 0px;">(Established&nbsp;by&nbsp;Kerala&nbsp;State&nbsp;Legislature&nbsp;by&nbsp;Notification&nbsp;No.&nbsp;3431/LEG.C1/85/Law&nbsp;dt.&nbsp;17.4.1985)</td>
+                </tr>
+                <!-- <tr>
+                    <th style="text-align: center; font-size: 19px; padding: 20px 0px;">DIRECTORATE&nbsp;FOR&nbsp;APPLIED&nbsp;SHORT-TERM&nbsp;PROGRAMMES</th>
+                </tr> -->
+            </table>
+            <table style="margin-bottom: 20px;">
+                <tr>
+                    <th colspan="4" style="text-align: center; font-size: 19px; padding: 40px 0px 30px;">BUNDLE SLIP</th>
+                </tr>
+                
+                <tr style="text-align: left; font-size: 15px;">
+                    <td class="space">Bundle Code</td>
+                    <td class="space">&nbsp;:&nbsp;</td>
+                    <td class="space">{{data.slipdata.bundle_code}}</td>
+                </tr>
+                <tr style="text-align: left; font-size: 15px;">
+                    <td class="space">Packet Code</td>
+                    <td class="space">&nbsp;:&nbsp;</td>
+                    <td class="space">{{data.slipdata.packet_code}}</td>
+                </tr>
+               
+                <tr style="text-align: left; font-size: 15px;">
+                    <td class="space">Question Paper Code</td>
+                    <td class="space">&nbsp;:&nbsp;</td>
+                    <td class="space">{{data.slipdata.question_paper_code}}</td>
+                </tr>
+                <tr style="text-align: left; font-size: 15px;">
+                    <td class="space">No. of Answer Sheet</td>
+                    <td class="space">&nbsp;:&nbsp;</td>
+                    <td class="space">{{data.slipdata.answer_sheet_number}}</td>
+                </tr>
+                <tr style="text-align: left; font-size: 15px;">
+                    <td class="space">Date of Exam</td>
+                    <td class="space">&nbsp;:&nbsp;</td>
+                    <td class="space">{{data.startdate}}</td>
+                </tr>
+                <tr style="text-align: left; font-size: 15px; display:none">
+                    <td class="space">Id</td>
+                    <td class="space">&nbsp;:&nbsp;</td>
+                    <td class="space" id ="bundleid" value ="{{data.bundle_qrdata}}">{{data.bundle_qrdata}}</td>
+                </tr>
+                
+               
+                
+            </table>
+            <table style="page-break-after: always;">
+                <tr>
+                    <td style="text-align: right; padding: 20px 0px"><div id="qrcode_id"></div></td>
+                </tr>
+            </table>
+        </section>
+        
+        <!-- END SLIP-->
+    </body>
+</html>
+
+<script src="{% static 'assets/js/libs/jquery-3.1.1.min.js' %}"></script>
+<script src="{% static 'assets/js/qr.js' %}"></script>
+<script type="text/javascript" src="{% static 'assets/js/jquery.qrcode.min.js' %}"></script>
+
+  <script>
+    $(document).ready(function () {
+        
+        var full_check = document.getElementById("bundleid")
+        var bundleqr=full_check.attributes[2].value
+        console.log(bundleqr)
+        
+                $('#qrcode_id').qrcode({width: 150,height: 150,text: bundleqr} );
+            
+            window.print(); 
+        
+
+    });
+</script>
+
+
+
+

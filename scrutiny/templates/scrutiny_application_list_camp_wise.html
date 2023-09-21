@@ -1,0 +1,2130 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block additional_styles %}
+
+
+
+
+
+    <!-- END THEME GLOBAL STYLES -->
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <!-- <link href="{% static 'assets/css/scrollspyNav.css' %}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css' %}">
+    <link href="{% static 'plugins/flatpickr/custom-flatpickr.css' %}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css' %}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css' %}" rel="stylesheet" type="text/css">
+-->
+    <style>
+        #dbl {
+            display: none;
+        }
+
+        #dblz {
+            display: none;
+        }
+
+        #add {
+            display: none;
+        }
+
+        .clipboard {
+            background-color: #f1f2f3;
+            padding: 20px;
+            border-radius: 6px;
+        }
+         /*  */
+         table {
+            margin: auto;
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .border {
+            border: 1px solid black;
+            text-align: center;
+        }
+        /*  */
+        .border-l {
+            /* border-left: 1px solid black; */
+            border: 1px solid black;
+            padding: 15px 10px 10px;
+            text-align: center;
+        }
+
+        
+        .border-qr {
+            border: 1px solid black;
+            padding: 12px 5px 7px;
+            text-align: center;
+        }
+
+        .pth {
+            padding: 8px;
+        }
+
+        /*  */
+        .inst {
+            border: none;
+            font-size: 15px;
+            text-align: left;
+            margin-top: 20px;
+            margin-bottom: 40px;
+        }
+
+        .inst-t {
+            padding: 7px 0px;
+        }
+
+        .inst-th {
+            padding: 5px 0px;
+        }
+        .space {
+            padding: 3px 0px;
+            line-height: 25px;
+            text-align: justify;
+        }
+        .dynamic-text{
+            font-weight: bold;
+            /* color: blueviolet; */
+        }
+        /* Hide scrollbar for Chrome, Safari and Opera */
+        body::-webkit-scrollbar {
+            display: none;
+            width: 0;
+            height: 0;
+            background: transparent;
+        }
+
+        /* Hide scrollbar for IE, Edge and Firefox */
+        html,
+        body {
+            -ms-overflow-style: none;
+            /* IE and Edge */
+            scrollbar-width: none;
+            /* Firefox */
+        }
+
+        @media print {
+            @page {
+                size: A4 portrait;
+                /* auto is default portrait; */
+                margin: 0.5in !important;
+            }
+        }
+    </style> 
+    <!--  END CUSTOM STYLE FILE  -->
+    <!-- <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+    </style> --> -->
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+    <!-- END PAGE LEVEL STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    
+    <!-- END THEME GLOBAL STYLES -->
+
+    <link href="{% static 'assets/css/components/custom-modal.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/components/custom-media_object.css' %}" rel="stylesheet" type="text/css" />
+
+    {% endblock %}
+    {% block content %}
+
+
+
+    <!--  BEGIN NAVBAR  -->
+    
+    <!--  END NAVBAR  -->
+
+    <!--  BEGIN MAIN CONTAINER  -->
+
+       
+
+        <!--  BEGIN SIDEBAR  -->
+        
+            
+        
+        <!--  END SIDEBAR  -->
+
+        <!--  BEGIN CONTENT AREA  -->
+       
+            
+                
+    <div class="row layout-top-spacing" id="cancel-row">
+        <div class="d-flex justify-content-between w-100">
+            <div id="date_time_picker" class=" layout-top-spacing">
+                <div class="seperator-header mx-3">
+                    <h4 class="">Camp Wise Scrutiny Application List </h4>
+                </div>
+            </div>
+
+            <div>
+                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                    <ol class="breadcrumb bg-white mt-3">
+                        <li class="breadcrumb-item"><a href="{%  url 'dashboard' %}">Dashboard</a></li>
+                        <li class="breadcrumb-item active" aria-current="page"><span>Camp Wise Scrutiny Application List </span>
+                        </li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="pl-4">
+                <div class="col mb-4" style="margin: auto;">
+                    <div class="filterz" id="filterz">
+                        <div class="row form-sec">
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" required id="programme-type">
+                                       
+                                        <option value="" disabled selected></option>
+                                        {% for pgm_type in data.pgm_types%}
+                                        <option value={{ pgm_type.id }}>{{ pgm_type.title }}</option>
+                                        <!-- <option value="2">Option 2</option>
+                                        <option value="3">Option 3</option> -->
+                                        {% endfor %}
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Programme Type</label>
+                                </div>
+                            </div>
+                            <div class="col-4 mb-4 mt-1">
+                                
+                                <div class="select">
+                                    <select class="select-text" required id="programme-group">
+                                        <option value="" disabled selected></option>
+                                        {% for pgm_grp in data.pgm_groups %}
+                                        <option value={{ pgm_grp.id }}>{{ pgm_grp.title }}</option>
+                                        <!-- <option value="2">Option 2</option>
+                                        <option value="3">Option 3</option> -->
+                                        {% endfor %}
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Programme Group</label>
+                                </div>
+                            </div>
+                            
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" required id="programme-class">
+                                        <option value="" disabled selected></option>
+                                        {% for pgm_class in data.pgm_classes%}
+                                        <option value={{ pgm_class.id }}>{{ pgm_class.title }}</option>
+                                        <!-- <option value="2">Option 2</option>
+                                        <option value="3">Option 3</option> -->
+                                        {% endfor %}
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Programme Class</label>
+                                </div>
+                            </div>
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" required id="programme">
+                                        <option value="" disabled selected></option>
+                                        <!-- <option value="1">Option 1</option>
+                                        <option value="2">Option 2</option>
+                                        <option value="3">Option 3</option> -->
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Programme</label>
+                                </div>
+                            </div>
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" required id="scheme">
+                                        <option value="" disabled selected></option>
+                                        <!-- <option value="1">Option 1</option>
+                                        <option value="2">Option 2</option>
+                                        <option value="3">Option 3</option> -->
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Scheme</label>
+                                </div>
+                            </div>
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" required id="semester">
+                                        <option value="" disabled selected></option>
+                                        <!-- <option value="1">Option 1</option>
+                                        <option value="2">Option 2</option>
+                                        <option value="3">Option 3</option> -->
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Semester</label>
+                                </div>
+                            </div>
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" required id="examinations">
+                                        <option value="" disabled selected></option>
+                                        <!-- <option value="1">Option 1</option>
+                                        <option value="2">Option 2</option>
+                                        <option value="3">Option 3</option> -->
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Examination</label>
+                                </div>
+                            </div>
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" required id="courses">
+                                        <option value="" disabled selected></option>
+                                        <!-- <option value="1">Option 1</option>
+                                        <option value="2">Option 2</option>
+                                        <option value="3">Option 3</option> -->
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Course</label>
+                                </div>
+                            </div>
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" required id="camps">
+                                        <option value="" disabled selected></option>
+                                        <!-- <option value="1">Option 1</option>
+                                        <option value="2">Option 2</option>
+                                        <option value="3">Option 3</option> -->
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Camp</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12" style="text-align: right; padding: 0px;">
+                            <button class="mt-1 btn btn-danger mb-1" type="reset" id="reset">Reset</button>
+                            <button class="mt-1 btn btn-primary mb-1" type="button"  id="submit" onclick="check()">Submit</button>
+                        </div>
+                    </div>
+                    
+                    <div class="row layout-top-spacing" id="dbl">
+                        <div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0">
+                            <div class="widget-content br-6">
+                                
+                                <div class="table-responsive mb-4 mt-3" style="overflow-x: visible;">
+                                    <table id="style-3" class="table style-3 mt-3">
+                                        <thead>
+                                            
+                                            <tr>
+                                                <th class="text-center">Sl.No.</th>
+                                                <th class="text-center">Candidate Code </th>
+                                                <th class="text-center">Candidate Name </th>
+                                                <th class="text-center">Course</th>
+                    
+                                                <th class="text-center">Status</th>
+                                                <th class="text-center">Action</th>
+                                            </tr>
+                                        </thead>
+                                        
+                                        
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="col-12" id="coursediv">
+                                <blockquote class="blockquote">
+                                    <table style="width: 100%;" id="coursedetails">
+                                        <!-- <tr>
+                                            <td>courseNum</td>
+                                            <td>Course name</td>
+                                        </tr> -->
+                                    </table>
+                                </blockquote>
+                            </div>
+                            <div class="col" style="text-align: center; margin-top: 30px">
+                                <button class="mt-1 btn btn-primary mb-1" id="minPrint", disabled
+                                    >Print</button>
+                                <button class="mt-1 btn btn-primary mb-1" id="nextBtn", disabled
+                                    >Detailed Print</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--  END CONTENT AREA  -->
+
+    
+    <!-- Begin Memo Send Modal -->
+    <div id="MemoSendModal" class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel"aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-primary">
+                    <div class="col row" style="text-align: center;">
+                        <div class="col" style="padding: 1% 0px 1% 0px;">
+                            <span style="margin: auto; font-size: 18px;">Scrutiny Application View</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <table>
+                            <tr>
+                                <th style="text-align: left;">
+                                    <!-- <img src="{% static 'assets/img/qr.png' %}" width="70px;"height="70px;"> -->
+                                    <canvas id="qrcode_id"></canvas>
+                                </th>
+                                
+                                <th style="text-align: center; width: 50% !important;">
+                                    <img src="{% static 'assets/img/uok_logo.png' %}" width="70px;" height="70px;">
+                                </th>
+
+                                <th style="text-align: right; width: 25% !important;"></th>
+                            </tr>
+                            <tr>
+                                <th colspan="3" style="text-align: center; font-size: 19px; padding: 5px 0px;">UNIVERSITY OF KERALA</th>
+                            </tr>
+                            <tr style="text-align: center; font-size: 11px;">
+                                <td colspan="3" style="width: auto; padding: 0px 0px 5px 0px;">Re-accredited by NAAC with A++ GRADE</td>
+                            </tr>
+                            <tr>
+                                <th colspan="3" style="text-align: center; font-size: 18px; padding: 15px 0px 5px;">SCRUTINY MEMO
+                                </th>
+                            </tr>
+                        </table>
+                        
+                        <table style="margin-bottom: 10px; margin-top: 10px;">
+                            <tr style="text-align: left; font-size: 14px;">
+                                <th class="space"><span id="section_id">EG XI……/ 20…</span></th>
+                                <th class="space" style="text-align: right;"><span>Thiruvananthapuram</span></th>
+                            </tr>
+                            <tr style="text-align: left; font-size: 14px;">
+                                <th class="space"></th>
+                                <th class="space" style="text-align: right;"><span id="current_date">20-xx-xxxx</span></th>
+                            </tr>
+                        </table>
+
+                        <table style="text-align: left; font-size: 14px; margin-bottom: 10px; margin-top: 10px;">
+                            <tr>
+                                <td class="space" id="email_subj">
+                                    Sub:- <span id="exam_id" class="exam_title dynamic-text">.........................</span> -Scrutiny of Answer Books.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td id="email_content" class="space" style="padding-top: 15px;">
+                                    &emsp;Shri./Smt <span class="dynamic-text" id="c_name">...............</span> Candidate with Register Number
+                                    <span id="c_code" class="dynamic-text">...............</span> at the <span class="exam_title dynamic-text">..............................</span> is informed that if he/she desires to identify his/her
+                                    answer papers, he/she is directed to report to the Controller of Examinations during Office hours on any working day before
+                                    <span id="scrt_date">....................</span>.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="space" style="padding-top: 15px;">
+                                    &emsp;Only candidates are allowed to identify the scripts. He/She can make sure that answer book is
+                                    their own and all additional sheets used at the time examination are intact.
+                                </td>
+                            </tr>
+                        </table>
+
+                        <table style="font-size: 14px; margin-bottom: 10px; margin-top: 40px;">
+                            <tr style="text-align: right !important;">
+                                <td class="space" style="text-align: right !important;">CONTROLLER OF EXAMINATIONS</td>
+                            </tr>
+                        </table>
+
+                        <!-- Date Field -->
+                        <div class="row form-sec">
+                            <div class="col-6 mt-4 mb-4" style="background-color: #FFFFFF;">
+                                <input id="ScrutDate" class="input-text" onfocus="(this.type='date')" onblur="(this.value == '' ? this.type='text' : this.type='date')" id="scrut_date" placeholder=" " required="required">
+                                <label>Student Scrutiny date </label>
+                                <p id="revCourseID"></p>
+                                <div class="cover"></div>
+                            </div>
+                        </div>
+                    
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" onclick="SendMemo()">Send Memo</button>
+                        <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- End Memo Send Modal -->
+    
+    <!-- Begin Memo View Modal -->
+    <div id="MemoViewModal" class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel"aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-primary">
+                    <div class="col row" style="text-align: center;">
+                        <div class="col" style="padding: 1% 0px 1% 0px;">
+                            <span style="margin: auto; font-size: 18px;">Scrutiny Application Memo View</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-body">
+                    <div class="m-3">
+                        <table>
+                            <tr>
+                                <th style="text-align: left;">
+                                    <!-- <img src="{% static 'assets/img/qr.png' %}" width="70px;"height="70px;"> -->
+                                    <canvas id="view_qrcode"></canvas>
+                                </th>
+                                
+                                <th style="text-align: center; width: 50% !important;">
+                                    <img src="{% static 'assets/img/uok_logo.png' %}" width="70px;" height="70px;">
+                                </th>
+
+                                <th style="text-align: right; width: 25% !important;"></th>
+                            </tr>
+                            <tr>
+                                <th colspan="3" style="text-align: center; font-size: 19px; padding: 5px 0px;">UNIVERSITY OF KERALA</th>
+                            </tr>
+                            <tr style="text-align: center; font-size: 11px;">
+                                <td colspan="3" style="width: auto; padding: 0px 0px 5px 0px;">Re-accredited by NAAC with A++ GRADE</td>
+                            </tr>
+                            <tr>
+                                <th colspan="3" style="text-align: center; font-size: 18px; padding: 15px 0px 5px;">SCRUTINY MEMO
+                                </th>
+                            </tr>
+                        </table>
+                        
+                        <table style="margin-bottom: 10px; margin-top: 10px;">
+                            <tr style="text-align: left; font-size: 14px;">
+                                <th class="space"><span id="section_id_vw">EG XI……/ 20…</span></th>
+                                <th class="space" style="text-align: right;"><span>Thiruvananthapuram</span></th>
+                            </tr>
+                            <tr style="text-align: left; font-size: 14px;">
+                                <th class="space"></th>
+                                <th class="space" style="text-align: right;"><span id="start_date">20-xx-xxxx</span></th>
+                            </tr>
+                        </table>
+
+                        <table style="text-align: left; font-size: 14px; margin-bottom: 10px; margin-top: 10px;">
+                            <tr>
+                                <td class="space" id="email_subj">
+                                    Sub:- <span id="exam_id" class="exam_title dynamic-text">.........................</span> -Scrutiny of Answer Books.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td id="email_content" class="space" style="padding-top: 15px;">
+                                    &emsp;Shri./Smt <span class="dynamic-text" id="c_name_vw">...............</span> Candidate with Register Number
+                                    <span id="c_code_vw" class="dynamic-text">...............</span> at the <span class="exam_title dynamic-text">..............................</span> is informed that if he/she desires to identify his/her
+                                    answer papers, he/she is directed to report to the Controller of Examinations during Office hours on any working day before
+                                    <span id="end_date" class="dynamic-text">....................</span>.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="space" style="padding-top: 15px;">
+                                    &emsp;Only candidates are allowed to identify the scripts. He/She can make sure that answer book is
+                                    their own and all additional sheets used at the time examination are intact.
+                                </td>
+                            </tr>
+                        </table>
+
+                        <table style="font-size: 14px; margin-bottom: 10px; margin-top: 40px;">
+                            <tr style="text-align: right !important;">
+                                <td class="space" style="text-align: right !important;">CONTROLLER OF EXAMINATIONS</td>
+                            </tr>
+                        </table>
+                        
+                    </div>
+
+                    
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                </div>
+
+            </div>
+        </div>
+</div>
+    <!-- End Memo View Modal -->
+
+    <!-- No Change Modal -->
+    <div id="NoChangeModal" class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel"aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-primary">
+                    <div class="col row" style="text-align: center;">
+                        <div class="col" style="padding: 1% 0px 1% 0px;">
+                            <span style="margin: auto; font-size: 18px;">Scrutiny Application View</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <table>
+                            <tr>
+                                <th style="text-align: left;">
+                                    <!-- <img src="{% static 'assets/img/qr.png' %}" width="70px;"height="70px;"> -->
+                                    <canvas id="qrcode_id_nm"></canvas>
+                                </th>
+                                
+                                <th style="text-align: center; width: 50% !important;">
+                                    <img src="{% static 'assets/img/uok_logo.png' %}" width="70px;" height="70px;">
+                                </th>
+
+                                <th style="text-align: right; width: 25% !important;"></th>
+                            </tr>
+                            <tr>
+                                <th colspan="3" style="text-align: center; font-size: 19px; padding: 5px 0px;">UNIVERSITY OF KERALA</th>
+                            </tr>
+                            <tr style="text-align: center; font-size: 11px;">
+                                <td colspan="3" style="width: auto; padding: 0px 0px 5px 0px;">Re-accredited by NAAC with A++ GRADE</td>
+                            </tr>
+                            <tr>
+                                <th colspan="3" style="text-align: center; font-size: 18px; padding: 15px 0px 5px;">SCRUTINY MEMO
+                                </th>
+                            </tr>
+                        </table>
+                        
+                        <table style="margin-bottom: 10px; margin-top: 10px;">
+                            <tr style="text-align: left; font-size: 14px;">
+                                <th class="space"><span class="section_id" id="section_id_nm">EG XI……/ 20…</span></th>
+                                <th class="space" style="text-align: right;"><span>Thiruvananthapuram</span></th>
+                            </tr>
+                            <tr style="text-align: left; font-size: 14px;">
+                                <th class="space"></th>
+                                <th class="space" style="text-align: right;"><span class="current_date" id="current_date_nm">20-xx-xxxx</span></th>
+                            </tr>
+                        </table>
+
+                        <table style="text-align: left; font-size: 14px; margin-bottom: 10px; margin-top: 10px;">
+                            <tr>
+                                <td class="space" id="email_subj">
+                                    Sub:- <span id="exam_id_nm" class="exam_title dynamic-text">.........................</span> -Scrutiny Mark Status.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td id="email_content" class="space" style="padding-top: 15px;">
+                                    &emsp;Shri./Smt <span class="c_name dynamic-text" id="c_name_nm">...............</span> Candidate with Register Number
+                                    <span id="c_code_nm" class="c_code dynamic-text" >...............</span> at the <span class="exam_title dynamic-text">..............................</span> is informed that his/her ESA mark has 
+                                    <span class="dynamic-text">NOT CHANGED</span>.
+                                </td>
+                            </tr>
+                        </table>
+                        <p id="revCourseNoC"></p>
+                        <table style="font-size: 14px; margin-bottom: 10px; margin-top: 40px;">
+                            <tr style="text-align: right !important;">
+                                <td class="space" style="text-align: right !important;">CONTROLLER OF EXAMINATIONS</td>
+                            </tr>
+                        </table>
+                    
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" onclick="SendNMMemo()">Send Memo</button>
+                        <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- No Change Modal End -->
+
+    <!-- Begin Result Memo View Modal -->
+<div id="ResultMemoViewModal" class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel"aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-primary">
+                <div class="col row" style="text-align: center;">
+                    <div class="col" style="padding: 1% 0px 1% 0px;">
+                        <span style="margin: auto; font-size: 18px;">Scrutiny Result View</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-body">
+                <div class="m-3">
+                    <table>
+                        <tr>
+                            <th style="text-align: left;">
+                                <!-- <img src="{% static 'assets/img/qr.png' %}" width="70px;"height="70px;"> -->
+                                <canvas id="view_qrcod_nmvw"></canvas>
+                            </th>
+                            
+                            <th style="text-align: center; width: 50% !important;">
+                                <img src="{% static 'assets/img/uok_logo.png' %}" width="70px;" height="70px;">
+                            </th>
+
+                            <th style="text-align: right; width: 25% !important;"></th>
+                        </tr>
+                        <tr>
+                            <th colspan="3" style="text-align: center; font-size: 19px; padding: 5px 0px;">UNIVERSITY OF KERALA</th>
+                        </tr>
+                        <tr style="text-align: center; font-size: 11px;">
+                            <td colspan="3" style="width: auto; padding: 0px 0px 5px 0px;">Re-accredited by NAAC with A++ GRADE</td>
+                        </tr>
+                        <tr>
+                            <th colspan="3" style="text-align: center; font-size: 18px; padding: 15px 0px 5px;">SCRUTINY MEMO
+                            </th>
+                        </tr>
+                    </table>
+                    
+                    <table style="margin-bottom: 10px; margin-top: 10px;">
+                        <tr style="text-align: left; font-size: 14px;">
+                            <th class="space"><span id="section_id_nmvw">EG XI……/ 20…</span></th>
+                            <th class="space" style="text-align: right;"><span>Thiruvananthapuram</span></th>
+                        </tr>
+                        <tr style="text-align: left; font-size: 14px;">
+                            <th class="space"></th>
+                            <th class="space" style="text-align: right;"><span id="start_date_nmvw">20-xx-xxxx</span></th>
+                        </tr>
+                    </table>
+
+                    <table style="text-align: left; font-size: 14px; margin-bottom: 10px; margin-top: 10px;">
+                        <tr>
+                            <td class="space" id="email_subj">
+                                Sub:- <span id="exam_id" class="exam_title_nmvw dynamic-text">.........................</span> -Scrutiny Mark Status.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td id="email_content" class="space" style="padding-top: 15px;">
+                                &emsp;Shri./Smt <span class="dynamic-text" id="c_name_nmvw">...............</span> Candidate with Register Number
+                                <span id="c_code_nmvw" class="dynamic-text">...............</span> at the <span class="exam_title_nmvw dynamic-text">..............</span> is informed that his/her ESA mark of <span id="course_det_vw" class="dynamic-text">..............</span> has 
+                                <span id="mark_status" class="dynamic-text">MARK STATUS HERE</span>. 
+                            </td>
+                        </tr>
+                        
+                    </table>
+
+                    <table style="font-size: 14px; margin-bottom: 10px; margin-top: 40px;">
+                        <tr style="text-align: right !important;">
+                            <td class="space" style="text-align: right !important;">CONTROLLER OF EXAMINATIONS</td>
+                        </tr>
+                    </table>
+                    
+                </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Result Memo View Modal End -->
+
+
+     
+            
+{% endblock %}
+        
+
+    
+    <!-- END MAIN CONTAINER -->
+
+
+
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+    
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    {% block head %}
+    <script src="{%static 'assets/js/custom.js'%}"></script>
+
+    <script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+    <script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+
+    <script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+    <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+    <script>
+        function check() {
+            var x = document.getElementById("dbl");
+            x.style.display = "flex";
+        }
+    </script>
+
+    <script>
+        $(function () {
+            $('[data-toggle="tooltip"]').tooltip()
+        })
+    </script>
+
+    <script src="{% static 'plugins/table/datatable/datatables.js' %}"></script>
+    <script>
+        // var e;
+        c1 = $('#style-1').DataTable({
+            headerCallback: function (e, a, t, n, s) {
+                e.getElementsByTagName("th")[0].innerHTML = '<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+            },
+            columnDefs: [{
+                targets: 0, width: "30px", className: "", orderable: !1, render: function (e, a, t, n) {
+                    return '<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+                }
+            }],
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+                "sLengthMenu": "Results :  _MENU_",
+            },
+            "lengthMenu": [5, 10, 20, 50],
+            "pageLength": 5
+        });
+
+        multiCheck(c1);
+
+        c2 = $('#style-2').DataTable({
+            headerCallback: function (e, a, t, n, s) {
+                e.getElementsByTagName("th")[0].innerHTML = '<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+            },
+            columnDefs: [{
+                targets: 0, width: "30px", className: "", orderable: !1, render: function (e, a, t, n) {
+                    return '<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+                }
+            }],
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+                "sLengthMenu": "Results :  _MENU_",
+            },
+            "lengthMenu": [5, 10, 20, 50],
+            "pageLength": 5
+        });
+
+        multiCheck(c2);
+
+        c3 = $('#style-3').DataTable({
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+                "sLengthMenu": "Results :  _MENU_",
+            },
+            "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
+                
+                $('td:eq(0)', nRow).addClass("text-center");
+                $('td:eq(1)', nRow).addClass("text-center");
+                $('td:eq(2)', nRow).addClass("text-center");
+                $('td:eq(3)', nRow).addClass("text-center");
+                $('td:eq(4)', nRow).addClass("text-left");
+                // // $('td:eq(5)', nRow).addClass("text-center");
+                // $('td:eq(6)', nRow).addClass("text-center");
+        },
+            "stripeClasses": [],
+            "lengthMenu": [100, 150, 200,250],
+            "pageLength": 100
+        });
+
+        multiCheck(c3);
+
+    </script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME GLOBAL STYLE -->
+    
+    <!-- END THEME GLOBAL STYLE -->
+    <script>
+        $('.widget-content .warning.confirm').on('click', function () {
+            swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Delete!',
+                padding: '2em'
+            }).then(function (result) {
+                if (result.value) {
+                    swal(
+                        'Deleted!',
+                        'Question Paper Deleted.',
+                        'success'
+                    )
+                }
+            })
+        })
+
+        $('.widget-content .warnings.confirms').on('click', function () {
+            swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Approve!',
+                padding: '2em'
+            }).then(function (result) {
+                if (result.value) {
+                    swal(
+                        'Approved!',
+                        'Question Paper Approved.',
+                        'success'
+                    )
+                }
+            })
+        })
+
+        $("#programme-type").on('change',function(){
+            var url= "{% url 'camp-wise-scrutiny-programmestypes' %}?format=json";
+            var token="{{csrf_token}}";
+
+           var programme_type_id=$("#programme-type").val();
+            check_validation();
+            
+            //$("#programme-group").val(''); 
+            //$("#programme-type").val('');
+            $("#programme-class").val('');  
+            $("#programme").empty();
+            $("#semester").empty();
+            $("#scheme").empty();
+            $("#examinations").empty();
+            $("#courses").empty();
+            $("#camps").empty();
+            $('#style-3').dataTable().fnClearTable();
+    var x = document.getElementById("dbl");
+    x.style.display = "none";
+            data={
+        "programme_type_id":programme_type_id,
+        
+    }
+    // 
+    
+    $.ajax({
+    url: url,
+    type: 'post',
+    data: data,
+    headers: {
+         "X-CSRFToken": token
+    },
+    dataType: 'json',
+    success: function (res) {
+        //alert(JSON.stringify(res));
+        var data=res.data;
+        // 
+        var types=data.prggrp;
+        $("#programme-group").empty();
+        $("#programme-group").append('<option value="" disabled selected></option>');
+        
+        $.map(types,function(type)
+        {
+            // 
+            $("#programme-group").append('<option value='+type.id+'>'+type.title+'</option>');
+        });
+    }
+});
+            
+            
+        });
+
+        $("#programme-group").on('change',function(){
+            var url= "{% url 'camp-wise-scrutiny-programmesclasses' %}?format=json";
+            // 
+            var token="{{csrf_token}}";
+            var programme_type_id=$("#programme-type").val();
+            var programme_group_id=$("#programme-group").val();
+            check_validation();
+            $('#programme-class').empty();
+            $("#programme").empty();
+            $("#semester").empty();
+            $("#scheme").empty();
+            $("#examinations").empty();
+            $("#courses").empty();
+            $("#camps").empty();
+            $('#style-3').dataTable().fnClearTable();
+    var x = document.getElementById("dbl");
+    x.style.display = "none";
+            data={
+            "programme_group_id":programme_group_id,
+            "programme_type_id":programme_type_id,
+        
+        }
+            $.ajax({
+    url: url,
+    type: 'post',
+    data: data,
+    headers: {
+         "X-CSRFToken": token
+    },
+    dataType: 'json',
+    success: function (res) {
+       // alert(JSON.stringify(res));
+        var data=res.data;
+        // 
+        var classes=data.prgclass;
+        
+        $("#programme-class").append('<option value="" disabled selected></option>');
+        
+        $.map(classes,function(pclass)
+        {
+            // 
+            $("#programme-class").append('<option value='+pclass.id+'>'+pclass.title+'</option>');
+        });
+    }
+});
+});
+
+    $("#programme-class").on('change',function(){
+        check_validation();
+    var url= "{% url 'camp-wise-scrutiny-programmes' %}?format=json";
+    // 
+    var token="{{csrf_token}}";
+
+    var programme_group_id=$("#programme-group").val();
+    var programme_type_id=$("#programme-type").val();
+    var programme_class_id=$("#programme-class").val();
+    $("#programme").empty();
+    $("#semester").empty();
+    $("#scheme").empty();
+    $("#examinations").empty();
+    $("#courses").empty();
+    $("#camps").empty();
+    $('#style-3').dataTable().fnClearTable();
+    var x = document.getElementById("dbl");
+    x.style.display = "none";
+    $.ajax({
+    url: url,
+    type: 'post',
+    data: {
+        "programme_group_id":programme_group_id,
+        "programme_type_id":programme_type_id,
+        "programme_class_id":programme_class_id
+    },
+    headers: {
+         "X-CSRFToken": token
+    },
+    dataType: 'json',
+    success: function (res) {
+        //alert(JSON.stringify(res));
+        var data=res.data;
+        var programmes=data.programmes;
+        $("#programme").empty();
+        $("#programme").append('<option value="" disabled selected></option>');
+        $.map(programmes,function(programme)
+        {
+            // 
+            $("#programme").append('<option value='+programme.programmeId+'>'+programme.title+" ("+programme.code+")"+'</option>');
+        });
+    }
+});
+    });
+
+
+    $("#programme").on('change',function(){
+        check_validation();
+    var url= "{% url 'camp-wise-scrutiny-schemes' %}?format=json";
+    
+    var token="{{csrf_token}}";
+
+    
+    var programme_id=$("#programme").val();
+    // 
+    $("#semester").empty();
+    $("#scheme").empty();
+    $("#examinations").empty();
+    $("#courses").empty();
+    $("#camps").empty();
+    $('#style-3').dataTable().fnClearTable();
+    var x = document.getElementById("dbl");
+    x.style.display = "none";
+    $.ajax({
+    url: url,
+    type: 'post',
+    data: {
+        "programme_id":programme_id,
+       
+    },
+    headers: {
+         "X-CSRFToken": token
+    },
+    dataType: 'json',
+    success: function (res) {
+        var data=res.data;
+        // 
+        var schemes=data.schemes;
+        var semesters=data.semesters;
+        // 
+        $("#scheme").empty();
+        $("#scheme").append('<option value="" disabled selected></option>');
+        $.map(schemes,function(scheme)
+        {
+            
+            $("#scheme").append('<option value='+scheme.id+'>'+scheme.name+'</option>');
+        });
+
+
+        $("#semester").empty();
+        $("#semester").append('<option value="" disabled selected></option>');
+        $.map(semesters,function(semester)
+        {
+            
+            $("#semester").append('<option value='+semester.semId+'>'+semester.semTitle+'</option>');
+        });
+    }
+});
+
+});
+
+$("#semester").on('change',function(){
+    check_validation();
+    var url= "{% url 'camp-wise-scrutiny-examinations' %}?format=json";
+    var token="{{csrf_token}}";
+
+    var programme_id=$("#programme").val();
+    var scheme_id=$("#scheme").val();
+    var semester_id=$("#semester").val();
+    
+    $("#examinations").empty();
+    $("#courses").empty();
+    $("#camps").empty();
+    $('#style-3').dataTable().fnClearTable();
+    var x = document.getElementById("dbl");
+    x.style.display = "none";
+    data={
+        "programme_id":programme_id,
+        "scheme_id":scheme_id,
+        "semester_id":semester_id
+
+    }
+    // 
+    
+    $.ajax({
+    url: url,
+    type: 'post',
+    data: data,
+    headers: {
+         "X-CSRFToken": token
+    },
+    dataType: 'json',
+    success: function (res) {
+        //alert(JSON.stringify(res));
+        var data=res.data;
+        // 
+        var exams=data.exams;
+        $("#examinations").empty();
+        $("#examinations").append('<option value="" disabled selected></option>');
+        
+        $.map(exams,function(exam)
+        {
+            // 
+            $("#examinations").append('<option value='+exam.examId+'>'+exam.examCode+"-"+exam.examTitle+'</option>');
+        });
+    }
+});
+    
+});
+
+
+
+$("#examinations").on('change',function(){
+    check_validation();
+    var url= "{% url 'camp-wise-scrutiny-courses' %}?format=json";
+    var token="{{csrf_token}}";
+
+    var programme_id=$("#programme").val();
+    var exam_id=$("#examinations").val();
+    var semester_id=$("#semester").val();
+    $("#courses").empty();
+    $("#camps").empty();
+    $('#style-3').dataTable().fnClearTable();
+    var x = document.getElementById("dbl");
+    x.style.display = "none";
+    data={
+        "programme_id":programme_id,
+        "exam_id":exam_id,
+        "semester_id":semester_id
+
+    }
+    // 
+    
+    $.ajax({
+        url: url,
+        type: 'post',
+        data: data,
+        headers: {
+         "X-CSRFToken": token
+        },
+    dataType: 'json',
+        success: function (res) {
+            //alert(JSON.stringify(res));
+            var data=res.data;
+            // 
+            var courses=data.courses;
+            
+        $("#courses").empty();
+            $("#courses").append('<option value="" disabled selected></option>');
+            $("#courses").append('<option value="All">All</option>');
+            $.map(courses,function(course)
+            {
+                // 
+                // $("#courses").append('<option value='+course.courseId+'>'+course.courseName+" ("+course.courseCode+")"+'</option>');
+                $("#courses").append('<option value='+course.courseNewId+'>'+course.courseName+" ("+course.courseCode+")"+'</option>');
+            });
+
+        }
+    });
+    
+});
+
+
+$("#courses").on('change',function(){
+    check_validation();
+    var url= "{% url 'camp-wise-scrutiny-camps' %}?format=json";
+    var token="{{csrf_token}}";
+
+    var courses=$("#courses").val();
+    var exam_id=$("#examinations").val();
+    var programme_id=$("#programme").val();
+    var semeseter_id=$("#semester").val();
+
+    check_validation();
+    $('#style-3').dataTable().fnClearTable();
+    var x = document.getElementById("dbl");
+    x.style.display = "none";
+    $("#camps").empty();
+    data={
+        
+        "examid": exam_id,
+        "courses":courses,
+        "programme_id":programme_id,
+        "semester_id":semeseter_id
+        
+    }
+    // 
+    
+    $.ajax({
+        url: url,
+        type: 'post',
+        data: data,
+        headers: {
+            "X-CSRFToken": token
+        },
+        dataType: 'json',
+        success: function (res) {
+            var data=res.data;
+            // 
+            var camps=data.camps;
+            //alert(camps)
+            $("#camps").empty();
+            $("#camps").append('<option value="" disabled selected></option>');
+            $.map(camps,function(camp)
+            {
+                // 
+                
+                $("#camps").append('<option value='+camp.subcampId+'>'+camp.subcampName+'</option>');
+            });
+        }
+    });
+    
+});
+$("#camps").on('change',function(){
+    check_validation();
+    $('#style-3').dataTable().fnClearTable();
+    var x = document.getElementById("dbl");
+    x.style.display = "none";
+});
+
+
+$("#submit").on('click',function(){
+
+    var url= "{% url 'camp-wise-scrutiny-list' %}?format=json";
+    var token="{{csrf_token}}";
+
+    var camp_schedule_id=$("#camps").val();
+    var course=$("#courses").val();
+    var programme_id=$("#programme").val();
+    var semeseter_id=$("#semester").val();
+    var exam_id=$("#examinations").val();
+    var programme_group_id=$("#programme-group").val();
+    
+    // TEST
+    // course = 'All'
+    // camp_schedule_id = 9
+    // programme_id = 20
+    // semeseter_id = 1
+    // exam_id = 126
+
+
+    data={
+        "course":course,
+        "camp_schedule_id":camp_schedule_id,
+        "examid":exam_id,
+        "programme_id":programme_id,
+        "semeseter_id":semeseter_id
+        
+    }
+    
+    $.ajax({
+        url: url,
+        type: 'post',
+        data: data,
+        headers: {
+            "X-CSRFToken": token
+        },
+        dataType: 'json',
+        success: function (res) {
+            var data=res.data;
+            var scrutinyapplications=data.scrutinyApplications;
+            // 
+            var course_details = data.courses
+            
+            c3.clear().draw();
+            $('#coursedetails').empty();
+            $.map(scrutinyapplications,function(scrappl,index)
+            {
+                // var exam = [scrappl.examination]
+                // 
+                memo_html=""
+                sts_clas = ""
+                if(scrappl.revApplnStatus == "PENDING"){
+                    sts_clas = 'bg-danger'
+                    memo_html = '<a id="MemoSndBtn" class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" data-target="#MemoSendModal" onclick="MemoDetails('+scrappl.revCorsId+')">Send Memo</a>'
+                }
+                else if (scrappl.revApplnStatus == "MEMO GENERATED"){
+                    sts_clas = 'bg-warning'
+                    memo_html = '<a id="MemoViewBtn" class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" data-target="#MemoViewModal" data-value='+scrappl.revCorsId+' onclick="MemoView('+scrappl.revCorsId+')" >View Memo</a>'
+                                +'<a class="dropdown-item" href='+'{% url "mark-entry" %}'+'>Mark Change</a>'
+                                +'<a class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" data-target="#NoChangeModal" onclick="NoMarkChangeDet('+scrappl.revCorsId+')" data-id = '+scrappl.id+'>No change</a>'
+                }else if(scrappl.revApplnStatus == "ACTIVE"){
+                    sts_clas = 'bg-success'
+                    memo_html = '<a id="MemoViewBtn" class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" data-target="#MemoViewModal" onclick="MemoView('+scrappl.revCorsId+')">View Memo</a>'
+                                +'<a id="ResultMemoBtn" class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" data-target="#ResultMemoViewModal" onclick="ResultMemoView('+scrappl.revCorsId+')">View Result Memo</a>'
+                }else if(scrappl.revApplnStatus == "NO CHANGE"){
+                    sts_clas = 'bg-grey'
+                    memo_html = '<a id="MemoViewBtn" class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" data-target="#MemoViewModal" onclick="MemoView('+scrappl.revCorsId+')">View Memo</a>'
+                                +'<a id="ResultMemoBtn" class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" data-target="#ResultMemoViewModal" onclick="ResultMemoView('+scrappl.revCorsId+')">View Result Memo</a>'
+                }else if(scrappl.revApplnStatus == "CHANGE"){
+                    sts_clas = 'bg-success'
+                    memo_html = '<a id="MemoViewBtn" class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" data-target="#MemoViewModal" onclick="MemoView('+scrappl.revCorsId+')">View Memo</a>'
+                                +'<a id="ResultMemoBtn" class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" data-target="#ResultMemoViewModal" onclick="ResultMemoView('+scrappl.revCorsId+')">View Result Memo</a>'
+                }else if(scrappl.revApplnStatus == "REJECTED"){
+                    // sts_clas = 'bg-success'
+                    memo_html = '<a id="MemoViewBtn" class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" data-target="#MemoViewModal" data-value='+scrappl.revCorsId+' onclick="MemoView('+scrappl.revCorsId+')" >View Memo</a>'
+                                +'<a class="dropdown-item" href='+'{% url "mark-entry" %}'+'>Mark Change</a>'
+                                // +'<a class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" data-target="#NoChangeModal" onclick="NoMarkChangeDet('+scrappl.revCorsId+')" data-id = '+scrappl.id+'>No change</a>'    
+                }
+
+                sl_no=parseInt(index)+parseInt(1)
+                c3.row.add({
+                    "0":sl_no,
+                    "1":scrappl.candidateCode, 
+                    "2":'<div class="text-left">'+(scrappl.candidateName).toUpperCase()+'</div>',
+                    "3":scrappl.courseNum,
+                    "4": '<div style="display: inline-flex;"><div class="t-dot '+sts_clas+' mt-1"></div>&nbsp;' + scrappl.revApplnStatus + '</div>', //Add color dot here according to status.
+                    "5":'<div class="dropdown custom-dropdown">'+
+                        '<a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">'
+                            +'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a>'
+                            +'<div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">'
+                                +memo_html
+                                
+                            +'</div>'
+                        +'</div>'
+                    
+                }).draw();
+               
+                
+                // c3.row.add([
+                //     sl_no,
+                //     scrappl.candidateCode, 
+                //     '<div class="text-left">'+(scrappl.candidateName).toUpperCase()+'</div>',
+                //     scrappl.courseNum,
+                //     scrappl.revApplnStatus,
+                //     '<div class="dropdown custom-dropdown">'+
+                //         '<a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">'
+                //             +'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a>'
+                //             +'<div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">'
+                //                 // If status pending
+                //                 +memo_html
+                //                 //if status memo send
+                //                 // +'<a class="dropdown-item" href="javascript:void(0);"  data-toggle="modal"data-target=".bd-example-modal-lg" onclick="myfunction('+scrappl.candidateCode+')">View Invoice</a>'
+
+                //                 +'<a class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" data-target=".bd-example-modal-lgu" onclick="updatefunction('+scrappl.candidateCode+')" data-id = '+scrappl.id+'>Mark Change</a>'
+                //                 +'<a class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" data-target=".bd-example-modal-lgu" onclick="updatefunction('+scrappl.candidateCode+')" data-id = '+scrappl.id+'>No change</a>'
+                //             +'</div>'
+                //         +'</div>'
+                    
+                //             ]).draw();
+                
+                if(course == "All"){
+                    // 
+                    
+                    $("#minPrint").prop('disabled', false);
+                    $("#nextBtn").prop('disabled', false);
+                }else{
+                    $("#minPrint").prop('disabled', true);
+                    $("#nextBtn").prop('disabled', true);
+                }
+
+            });
+            course_details.forEach(function(course){
+                // 
+                $('#coursedetails').append(
+                    '<tr>'+
+                        '<td>'+
+                            '<p class="d-inline"><strong>&nbsp;'+course.courseNum+'&nbsp;</strong>-&nbsp;'+course.courseName+'('+ course.courseCode +')'+'</p>'+
+                        '</td>'+
+                    '</tr>');
+            })
+            
+
+
+        
+        }
+    });
+    
+});
+
+$("#reset").on('click',function()
+{
+    //c3.clear().draw();
+    $("#programme-group").val(''); 
+    $("#programme-type").val('');
+    $("#programme-class").val('');  
+    $("#programme").empty();
+    $("#semester").empty();
+    $("#scheme").empty();
+    $("#examinations").empty();
+    $("#courses").empty();
+    $("#camps").empty();
+
+ 
+    $('#style-3').dataTable().fnClearTable();
+    var x = document.getElementById("dbl");
+    x.style.display = "none";
+   // check_validation();
+
+});
+
+
+
+   
+</script>
+<script>
+    $("#nextBtn").on('click',function(){
+    
+    var url= "{% url 'camp-wise-scrutiny-print' %}";
+
+    var token="{{csrf_token}}";
+    var programme_id= $("#programme").val();
+    var camp_schedule_id=$("#camps").val();
+    var exam_id=$("#examinations").val();
+    var scheme=$("#scheme").val();
+    var sem_id=$("#semester").val();
+    var cou_id=$("#courses").val();
+    var semester=$("#semester option:selected").text();
+    var course=$("#courses option:selected").text();
+    var camp=$("#camps option:selected").text();
+    var cls=$("#programme-class option:selected").text();
+    var group_id =$("#programme-group option:selected").text();
+    //alert(group_id)
+     var type_id = $("#programme-type option:selected").text();
+    var class_id = $("#programme-class option:selected").text();
+    
+    // TEST
+    // programme_id= 20
+    // camp_schedule_id= 9
+    // examid= 126
+    // semester= 1
+    // course= All
+    // camp= "S1-Integrated LLB-June 2022"
+    // scheme= 1
+    // cou_id= "All"
+    // sem_id= 1
+    // cls= "B.Com LLB"
+    // group_id= "UG"
+    // type_id= "Professional"
+    // class_id= "B.Com LLB"
+
+    data={
+        "programme_id":programme_id,
+        "camp_schedule_id":camp_schedule_id,
+        "examid":exam_id,
+        "semester":semester,
+        "course":course,
+        "camp":camp,
+        "scheme":scheme,
+        "cou_id":cou_id,
+        "sem_id":sem_id,
+        "cls":cls,
+        "group_id":group_id,
+        "type_id":type_id,
+        "class_id":class_id, 
+    }
+    // 
+    
+    $.ajax({
+    url: url,
+    type: 'post',
+    data: data,
+    headers: {
+         "X-CSRFToken": token
+    },
+    // dataType: 'json',
+    success: function (res) {
+        // 
+        // 
+        // var data=res.data;
+        var w = window.open("camp-wise-scrutiny-print");
+
+        w.document.open();
+        w.document.write(res);
+        w.document.close();
+
+    }
+});
+});
+
+$("#minPrint").on('click',function(){
+    
+    var url= "{% url 'camp-wise-scrutiny-print-min' %}";
+
+    var token="{{csrf_token}}";
+    var programme_id= $("#programme").val();
+    var camp_schedule_id=$("#camps").val();
+    var exam_id=$("#examinations").val();
+    var scheme=$("#scheme").val();
+    var sem_id=$("#semester").val();
+    var cou_id=$("#courses").val();
+    var semester=$("#semester option:selected").text();
+    var course=$("#courses option:selected").text();
+    var camp=$("#camps option:selected").text();
+    var cls=$("#programme-class option:selected").text();
+    var group_id =$("#programme-group option:selected").text();
+    //alert(group_id)
+    var type_id = $("#programme-type option:selected").text();
+    var class_id = $("#programme-class option:selected").text();
+    
+    data={
+        "programme_id":programme_id,
+        "camp_schedule_id":camp_schedule_id,
+        "examid":exam_id,
+        "semester":semester,
+        "course":course,
+        "camp":camp,
+        "scheme":scheme,
+        "cou_id":cou_id,
+        "sem_id":sem_id,
+        "cls":cls,
+        "group_id":group_id,
+        "type_id":type_id,
+        "class_id":class_id, 
+    }
+    // 
+    
+    $.ajax({
+    url: url,
+    type: 'post',
+    data: data,
+    headers: {
+         "X-CSRFToken": token
+    },
+    // dataType: 'json',
+    success: function (res) {
+        // var data=res.data;
+        var w = window.open("camp-wise-scrutiny-print-min");
+
+        w.document.open();
+        w.document.write(res);
+        w.document.close();
+
+    }
+});
+});
+
+
+function check_validation()
+{
+    var programme_id= $("#programme").val();
+    var camp_id=$("#camps").val();
+    var exam_id=$("#examinations").val();
+    var scheme=$("#scheme").val();
+    var sem_id=$("#semester").val();
+    var cou_id=$("#courses").val();
+    var grp_id=$("#programme-group").val(); 
+    var type_id=$("#programme-type").val();
+    var cls_id=$("#programme-class").val();  
+    if(programme_id!=null && camp_id!=null && exam_id!=null && scheme!=null && sem_id!=null && cou_id!=null &&grp_id!=null && type_id!=null && cls_id!=null)
+    {
+
+        $("#submit").prop('disabled', false);
+    }
+    else
+    {
+        $("#submit").prop('disabled', true);
+        // TEST
+        // $("#submit").prop('disabled', false);
+
+        
+        
+    }
+}
+$(document).ready(function(){
+
+    $("#submit").prop('disabled', true);
+    check_validation();
+    
+
+});
+    </script>
+
+    <!-- Qrious Plugin -->
+    <script src="{% static 'assets/js/qr.js' %}"></script>
+
+    <!-- SWAL -->
+    <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+    <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+    
+    <script>
+    function MemoDetails(rev_crs_id){
+        // 
+        $('#revCourseID').val(rev_crs_id);
+        // var exam_id=$("#examinations").val();
+        var programme_id=$("#programme").val();
+
+        // TEST
+        // exam_id = 126
+        // programme_id = 20
+
+        var url= "{% url 'camp-wise-scrutiny-display-memo' %}?format=json";
+        var token="{{csrf_token}}";
+        var data = {
+            "rev_crs_id":rev_crs_id,
+            "programme_id":programme_id
+        }
+        $.ajax({
+            url: url,
+            type: 'post',
+            data: data,
+            headers: {
+                 "X-CSRFToken": token
+            },
+            dataType: 'json',
+            success: function (res) {
+                    // 
+                    // 
+
+                    var candidateCode = res.data.studDetails.candidateCode
+                    var candidateName = res.data.studDetails.candidateName
+                    var exam = res.data.studDetails.examTitle + " (" +res.data.studDetails.examCode+ ")"
+                    var current_date = res.data.curntDate
+                    var section = res.data.staffSection
+                    var qr_data= res.data.qr
+                    
+                    // 
+                    // 
+                    // 
+                    // 
+                    // 
+                    // 
+                    
+                    
+                    // 
+
+                    // Encrypted memogen id
+                    // section id
+                    // current/ memo gen date
+
+                    
+                    $("#current_date").text(current_date)
+                    $("#section_id").text(section)
+                    $(".exam_title").text(exam)
+                    $("#c_code").text(candidateCode)
+                    $("#c_name").text(candidateName)
+
+
+                
+
+                    qr = new QRious({
+                        element: document.getElementById("qrcode_id"),
+                        size: 93.5,
+                        value: qr_data
+                    });
+                    // $("#scrt_date").text("222-333-444")
+            },
+            error: function (res){
+                // 
+                swal({
+                    "title": "Oops!",
+                    type: 'error',
+                    "text": res.message,
+
+                    padding: '2em'
+                })
+                // location.reload();
+            }
+        });
+        // call API
+        // give rev_crs_id and examid
+        // get cc cn examtitle 
+        // Populate data in modal
+
+    }
+
+    function SendMemo(){
+        // 
+
+        
+        // var memo_date = $('#current_date').text()
+        // var end_date = $("#ScrutDate").val()
+        // var memo_subj = $("#email_subj").text()
+        // var memo_cont = $("#email_content").text()
+
+        var rev_course_id = $('#revCourseID').val()
+        var memo_dt = $("#current_date").text()
+        var scrt_date = $("#ScrutDate").val()
+        var exam = $("#exam_id").text()
+        var c_code = $("#c_code").text()
+        var c_name = $("#c_name").text()
+        var section_id = $("#section_id").text()
+        
+        var memo_date = memo_dt.split('-').reverse().join('-');
+        // 
+        // 
+        // var end_date = scrt.split('-').reverse().join('-');
+
+        var mem = new Date(memo_date);
+        var scrt = new Date(scrt_date);
+
+
+        // 
+
+
+        // 
+        // 
+        // 
+        // 
+        // 
+        // 
+        // 
+        
+        // if (mem > scrt){
+        //     
+        // }
+        url = "{% url 'camp-wise-scrutiny-send-memo' %}?format=json";
+
+        data = {
+                "rev_course_id":rev_course_id,
+                "memo_date":memo_date,
+                "end_date":scrt_date,
+                "exam":exam,
+                "c_code":c_code,
+                "c_name":c_name,
+                "section_id":section_id,
+                }
+        token = "{{csrf_token}}";
+
+        if(scrt_date==""){
+            // 
+            swal(
+                'Error!',
+                'Date Not Selected.',
+                'warning'
+            )
+        }else if(mem > scrt){
+            swal(
+                'Error!',
+                'Date Selected Has Already Expired.',
+                'warning'
+            )
+        }
+        else{
+            // 
+            swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Send!',
+                padding: '2em'
+            }).then(function (result) {
+                // 
+                if (result.value) {
+
+                    $.ajax({
+                        url: url,
+                        type: 'post',
+                        data: data,
+                        headers: {
+                            "X-CSRFToken": token
+                            },
+                        success: function (res) {
+                            // 
+                                // 
+                                // 
+
+                                swal(
+                                    'Email Send!',
+                                    'Email Sent To Student Successfully.',
+                                    'success'
+                                    
+                                )
+                            
+                                $("#MemoSendModal").modal('toggle'); //Toggles between hide and show
+                                $("#submit").click()
+                        },
+                        error: function (res){
+                            // 
+                            swal({
+                                "title": "Oops!",
+                                type: 'error',
+                                "text": res.responseJSON.message,
+                            
+                                padding: '2em'
+                            })
+                            // location.reload();
+                        }
+                    });           
+                }
+            })
+        }
+    }
+
+
+    // Almost all same as Memodetail
+        // pass revcrs sts through button
+        // check status and use url and data based on that
+    function MemoView(rev_crs_id){
+        // 
+
+        $('#revCourseID').val(rev_crs_id);
+        var programme_id=$("#programme").val();
+
+        // TEST
+        // programme_id = 20
+
+        var url= "{% url 'camp-wise-scrutiny-view-memo' %}?format=json";
+        var token="{{csrf_token}}";
+        var data = {
+            "rev_crs_id":rev_crs_id,
+            "programme_id":programme_id
+        }
+        $.ajax({
+            url: url,
+            type: 'post',
+            data: data,
+            headers: {
+                 "X-CSRFToken": token
+            },
+            dataType: 'json',
+            success: function (res) {
+                    // 
+                    // 
+
+                    var candidateCode = res.data.studDetails.candidateCode
+                    var candidateName = res.data.studDetails.candidateName
+                    var exam = res.data.studDetails.examTitle + " (" +res.data.studDetails.examCode+ ")"
+                    var start_date = res.data.startDate
+                    var end_date = res.data.endDate
+                    var section = res.data.staffSection
+                    var qr_data= res.data.qr
+                    
+                    
+                    
+                    // 
+
+                    // Encrypted memogen id
+                    // section id
+                    // current/ memo gen date
+
+                    
+                    $("#start_date").text(start_date)
+                    $("#section_id_vw").text(section)
+                    $(".exam_title").text(exam)
+                    $("#c_code_vw").text(candidateCode)
+                    $("#c_name_vw").text(candidateName)
+                    $("#end_date").text(end_date)
+
+
+                
+
+                    qr = new QRious({
+                        element: document.getElementById("view_qrcode"),
+                        size: 93.5,
+                        value: qr_data
+                    });
+
+            },
+            error: function (res){
+                // 
+                swal({
+                    "title": "Oops!",
+                    type: 'error',
+                    "text": res.message,
+
+                    padding: '2em'
+                })
+                // location.reload();
+            }
+        });
+
+    }
+
+    function NoMarkChangeDet(rev_crs_id){
+        // Show memo before send
+        // API 1 fetch data of student with revcrsid
+        // Pass revCrs_id to API
+        // return data and populate the memo
+        $('#revCourseNoC').val(rev_crs_id);
+        // var exam_id=$("#examinations").val();
+        var programme_id=$("#programme").val();
+
+        // TEST
+        // exam_id = 126
+        // programme_id = 20
+
+        var url= "{% url 'camp-wise-scrutiny-display-memo' %}?format=json";
+        var token="{{csrf_token}}";
+        var data = {
+            "rev_crs_id":rev_crs_id,
+            "programme_id":programme_id
+        }
+        $.ajax({
+            url: url,
+            type: 'post',
+            data: data,
+            headers: {
+                 "X-CSRFToken": token
+            },
+            dataType: 'json',
+            success: function (res) {
+                    // 
+                    // 
+
+                    var candidateCode = res.data.studDetails.candidateCode
+                    var candidateName = res.data.studDetails.candidateName
+                    var exam = res.data.studDetails.examTitle + " (" +res.data.studDetails.examCode+ ")"
+                    var current_date = res.data.curntDate
+                    var section = res.data.staffSection
+                    var qr_data= res.data.qr
+                    
+                    // 
+                    // 
+                    // 
+                    // 
+                    // 
+                    // 
+                    
+                    
+                    // 
+
+                    // Encrypted memogen id
+                    // section id
+                    // current/ memo gen date
+
+                    
+                    $("#current_date_nm").text(current_date)
+                    $("#section_id_nm").text(section)
+                    $(".exam_title").text(exam)
+                    $("#c_code_nm").text(candidateCode)
+                    $("#c_name_nm").text(candidateName)
+
+
+                
+
+                    qr = new QRious({
+                        element: document.getElementById("qrcode_id_nm"),
+                        size: 93.5,
+                        value: qr_data
+                    });
+                    // $("#scrt_date").text("222-333-444")
+            },
+            error: function (res){
+                // 
+                swal({
+                    "title": "Oops!",
+                    type: 'error',
+                    "text": res.message,
+
+                    padding: '2em'
+                })
+                // location.reload();
+            }
+        });
+
+        // Send Populated data as email
+        // On pressing send open swal for confirmation to send mail.
+        // On success from Send API able to view memo
+
+
+    }
+
+    function SendNMMemo(){
+        var rev_course_id = $('#revCourseNoC').val()
+        var memo_dt = $("#current_date_nm").text()
+        var exam = $("#exam_id_nm").text()
+        var c_code = $("#c_code_nm").text()
+        var c_name = $("#c_name_nm").text()
+        var section_id = $("#section_id_nm").text()
+        
+        var memo_date = memo_dt.split('-').reverse().join('-');
+        // 
+        // 
+        // var end_date = scrt.split('-').reverse().join('-');
+
+        var mem = new Date(memo_date);
+
+        // 
+
+
+        // 
+        // 
+        // 
+        // 
+        // 
+        // 
+        // 
+        // 
+        
+        // if (mem > scrt){
+        //     
+        // }
+        url = "{% url 'camp-wise-scrutiny-send-nochange-memo' %}?format=json";
+
+        data = {
+            "rev_course_id":rev_course_id,
+                "memo_date":memo_date,
+                "exam":exam,
+                "c_code":c_code,
+                "c_name":c_name,
+                "section_id":section_id,
+                }
+
+        token = "{{csrf_token}}";
+
+            // 
+        swal({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            type: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Send!',
+            padding: '2em'
+        }).then(function (result) {
+            // 
+            if (result.value) {
+                $.ajax({
+                    url: url,
+                    type: 'post',
+                    data: data,
+                    headers: {
+                        "X-CSRFToken": token
+                        },
+                    success: function (res) {
+                        // 
+                            // 
+                            // 
+                            swal(
+                                'Email Send!',
+                                'Email Sent To Student Successfully.',
+                                'success'
+                                
+                            )
+                        
+                            $("#NoChangeModal").modal('toggle'); //Toggles between hide and show
+                            $("#submit").click()
+                    },
+                    error: function (res){
+                        // 
+                        swal({
+                            "title": "Oops!",
+                            type: 'error',
+                            "text": res.responseJSON.message,
+                        
+                            padding: '2em'
+                        })
+                        // location.reload();
+                    }
+                });           
+            }
+        })
+        
+    }
+
+    function ResultMemoView(rev_crs_id){
+        
+        $('#revCourseID').val(rev_crs_id);
+        var programme_id=$("#programme").val();
+
+        // TEST
+        // programme_id = 20
+
+        var url= "{% url 'camp-wise-scrutiny-view-result-memo' %}?format=json";
+        var token="{{csrf_token}}";
+        var data = {
+            "rev_crs_id":rev_crs_id,
+            "programme_id":programme_id
+        }
+        $.ajax({
+            url: url,
+            type: 'post',
+            data: data,
+            headers: {
+                 "X-CSRFToken": token
+            },
+            dataType: 'json',
+            success: function (res) {
+                    // 
+                    // 
+
+                    var candidateCode = res.data.studDetails.candidateCode
+                    var candidateName = res.data.studDetails.candidateName
+                    var exam = res.data.studDetails.examTitle + " (" +res.data.studDetails.examCode+ ")"
+                    var start_date = res.data.startDate
+                    var end_date = res.data.endDate
+                    var section = res.data.staffSection
+                    var mark_status = res.data.markStatus
+                    var qr_data= res.data.qr
+                    var course_det = res.data.course
+                    
+                    
+                    
+                    $("#start_date_nmvw").text(start_date)
+                    $("#section_id_nmvw").text(section)
+                    $(".exam_title_nmvw").text(exam)
+                    $("#c_code_nmvw").text(candidateCode)
+                    $("#c_name_nmvw").text(candidateName)
+                    $("#mark_status").text(mark_status)
+                    $("#course_det_vw").text(course_det)
+
+                
+
+                    qr = new QRious({
+                        element: document.getElementById("view_qrcod_nmvw"),
+                        size: 93.5,
+                        value: qr_data
+                    });
+
+            },
+            error: function (res){
+                // 
+                swal({
+                    "title": "Oops!",
+                    type: 'error',
+                    "text": res.message,
+
+                    padding: '2em'
+                })
+                // location.reload();
+            }
+        });
+    }
+
+    </script>
+
+    {% endblock %}

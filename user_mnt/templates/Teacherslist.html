@@ -1,0 +1,1113 @@
+<!-- <!DOCTYPE html>
+<html lang="en"> -->
+    {% extends 'base.html' %}
+{% load static %}
+{% block additional_styles %}
+<!--
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'assets/img/favicon.ico"/>-->
+
+     <!-- BEGIN GLOBAL MANDATORY STYLES  -->
+   <!-- <link href="{% static 'https://fonts.googleapis.com/css?family=Quicksand:400,500,600,700&display=swap' %}" rel="stylesheet"> -->
+   <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+    <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+   <script>
+
+    $('.widget-content .warning.confirm').on('click', function () {
+        swal({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            type: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Delete!',
+            padding: '2em'
+        }).then(function (result) {
+            if (result.value) {
+                swal(
+                    'Deleted!',
+                    'Question Paper Deleted.',
+                    'success'
+                )
+            }
+        })
+    })
+
+    $('.widget-content .warnings.confirms').on('click', function () {
+        swal({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            type: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Approve!',
+            padding: '2em'
+        }).then(function (result) {
+            if (result.value) {
+                swal(
+                    'Approved!',
+                    'Question Paper Approved.',
+                    'success'
+                )
+            }
+        })
+    })
+</script>
+
+   
+   <!-- END GLOBAL MANDATORY STYLES -->
+   <!-- BEGIN THEME GLOBAL STYLES -->
+   <link href="{% static 'plugins/flatpickr/flatpickr.css' %}" rel="stylesheet" type="text/css">
+   <!-- <link href="{% static 'plugins/noUiSlider/nouislider.min.css' %}" rel="stylesheet" type="text/css"> -->
+   <!-- END THEME GLOBAL STYLES -->
+    <!-- Table -->
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+    <!-- End of table -->
+   <!--  BEGIN CUSTOM STYLE FILE  -->
+   
+   <link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css' %}">
+   <link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css' %}">
+   <link href="{% static 'plugins/flatpickr/custom-flatpickr.css' %}" rel="stylesheet" type="text/css">
+   <!-- <link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css' %}" rel="stylesheet" type="text/css"> -->
+   <link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css' %}" rel="stylesheet" type="text/css">
+   <!-- Modal -->
+   <link href="{% static 'assets/css/components/custom-modal.css' %}" rel="stylesheet" type="text/css" />
+
+   <!-- <link rel="stylesheet" href="{% static 'https://use.fontawesome.com/releases/v5.6.3/css/all.css' %}" integrity="sha384-UHRtZLI+pbxtHCWp1t77Bi1L4ZtiqrqD80Kn4Z8NTSRyMA2Fd33n5dQ8lWUE00s/" crossorigin="anonymous"> -->
+   <!-- <link rel="stylesheet" href="{% static 'https://unpkg.com/bootstrap-table@1.18.2/dist/bootstrap-table.min.css' %}"> -->
+   <link href="{% static 'assets/css/scrollspyNav.css' %}" rel="stylesheet" type="text/css" />
+   <link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css' %}">
+   <link href="{% static 'assets/css/tables/table-basic.css' %}" rel="stylesheet" type="text/css" />
+
+   <link rel="stylesheet" type="text/css" href="{% static 'plugins/select2/select2.min.css' %}">
+
+   <!-- <link href="{% static 'plugins/file-upload/file-upload-with-preview.min.css' %}" rel="stylesheet" type="text/css" /> -->
+<!-- </head> -->
+{% endblock %}
+<style>
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+        display: none;
+    }
+    /* input[type=number] {
+    -moz-appearance: textfield;
+    } */
+    /* iframe{
+        height: calc(100vh - 100px);
+    } */
+</style>
+<!-- <body> -->
+
+    <!--  BEGIN NAVBAR  -->
+    <!-- <div class="header-container fixed-top">
+        <header class="header navbar navbar-expand-sm">
+            <ul class="navbar-nav theme-brand flex-row  text-center">
+                <li class="nav-item theme-logo">
+                    <a href="{% static 'index.html">
+                        <img src="{% static 'assets/img/90x90.jpg" class="navbar-logo" alt="logo">
+                    </a>
+                </li>
+                <li class="nav-item theme-text">
+                    <a href="{% static 'index.html" class="nav-link"> </a>
+                </li>
+                <li class="nav-item toggle-sidebar">
+                    <a href="{% static 'javascript:void(0);" class="sidebarCollapse" data-placement="bottom">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="feather feather-list">
+                            <line x1="8" y1="6" x2="21" y2="6"></line>
+                            <line x1="8" y1="12" x2="21" y2="12"></line>
+                            <line x1="8" y1="18" x2="21" y2="18"></line>
+                            <line x1="3" y1="6" x2="3" y2="6"></line>
+                            <line x1="3" y1="12" x2="3" y2="12"></line>
+                            <line x1="3" y1="18" x2="3" y2="18"></line>
+                        </svg>
+                    </a>
+                </li>
+            </ul>
+            <ul class="navbar-item flex-row search-ul">
+            </ul>
+            <ul class="navbar-item flex-row navbar-dropdown">
+                <li class="nav-item dropdown user-profile-dropdown  order-lg-0 order-1">
+                    <a href="{% static 'javascript:void(0);" class="nav-link dropdown-toggle user" id="userProfileDropdown"
+                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="feather feather-settings">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path
+                                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+                            </path>
+                        </svg>
+                    </a>
+                    <div class="dropdown-menu position-absolute animated fadeInUp"
+                        aria-labelledby="userProfileDropdown">
+                        <div class="user-profile-section">
+                            <div class="media mx-auto">
+                                <img src="{% static 'assets/img/90x90.jpg" class="img-fluid mr-2" alt="avatar">
+                                <div class="media-body">
+                                    <h5>User Name</h5>
+                                    <p>Designation Title</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="dropdown-item">
+                            <a href="{% static 'user_profile.html">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="feather feather-user">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg> <span>My Profile</span>
+                            </a>
+                        </div>
+                        <div class="dropdown-item">
+                            <a href="{% static 'apps_mailbox.html">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="feather feather-inbox">
+                                    <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline>
+                                    <path
+                                        d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z">
+                                    </path>
+                                </svg> <span>My Inbox</span>
+                            </a>
+                        </div>
+                        <div class="dropdown-item">
+                            <a href="{% static 'auth_login.html">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="feather feather-log-out">
+                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                    <polyline points="16 17 21 12 16 7"></polyline>
+                                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                                </svg> <span>Log Out</span>
+                            </a>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+        </header>
+    </div> -->
+    <!--  END NAVBAR  -->
+
+    <!--  BEGIN MAIN CONTAINER  -->
+    <!-- <div class="main-container" id="container">
+
+        <div class="overlay"></div>
+        <div class="cs-overlay"></div>
+        <div class="search-overlay"></div> -->
+
+        <!--  BEGIN SIDEBAR  -->
+        <!-- <div class="sidebar-wrapper sidebar-theme">
+            <nav id="sidebar">
+                <div class="profile-info">
+                    <figure class="user-cover-image"></figure>
+                    <div class="user-info">
+                        <img src="{% static 'assets/img/90x90.jpg" alt="avatar">
+                        <h6 class="">User Name</h6>
+                        <p class="">Designation Title</p>
+                    </div>
+                </div>
+                <div class="shadow-bottom"></div>
+                <ul class="list-unstyled menu-categories" id="accordionExample">
+                    <li class="menu">
+                        <a href="{% static '#dashboard" data-toggle="collapse" aria-expanded="true" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-home"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                                <span>Attendance</span>
+                            </div>
+                            <div>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                            </div>
+                        </a>
+                        <ul class="collapse submenu list-unstyled show" id="dashboard" data-parent="#accordionExample">
+                            <li>
+                                <a href="{% static 'attendance_enable.html"> Enable </a>
+                            </li>
+                            <li class="active">
+                                <a href="{% static 'attendance_upload_list.html"> List </a>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </nav>
+        </div> -->
+        <!-- Inner Contents Start -->
+        <!-- <div id="content" class="main-content mb-3">
+            <div class="container mx-3">
+                <div class="container"> -->
+                    {% block content %}
+                    <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">Teacher's List </h4>
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>Camp Schedule (New)</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+                        <!-- Start of Card -->
+                        <div class="container">
+                            <div class="br-6">
+                                <div class="mx-4" style="border: none;">
+                                    <div class="filterz">
+                                        <form>
+                                            <div class="row">
+                                                <div class="col-12">
+                                                    <!-- <h6 class="mt-1">Degree is Already Recognised and An
+                                                        Eligibility Certificate is Required</h6> -->
+                                                    <div class="row form-sec">
+
+                                                        <div class="col-6 mb-4 mt-3">
+                                                            <div class="select">
+                                                                <select class="select-text" required id="district">
+                                                                    <option value="" disabled selected></option>
+                                                                    {% for i in data.districts %}
+                                                                        <option value="{{i.id}}">{{i.title}}</option>
+                                                                    {% endfor %}
+                                                                </select>
+                                                                <span class="select-highlight"></span>
+                                                                <span class="select-bar"></span>
+                                                                <label class="select-label">District</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-6 mb-4 mt-3">
+                                                            <div class="select">
+                                                                <select class="select-text" required id="college">
+                                                                    <option value="" disabled selected></option>
+
+                                                                </select>
+                                                                <span class="select-highlight"></span>
+                                                                <span class="select-bar"></span>
+                                                                <label class="select-label">College</label>
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+                                                    <div  class="row">
+                                                        <div  class="col-12 mb-4 mt-3">
+                                                            <p>Department</p>
+                                                            <select class="form-control tagging" multiple="multiple" id="dept">
+                                                                <!-- <option value="" disabled selected></option> -->
+
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </form>
+                                        <!-- <div class="row">
+                                            <div class="col-12 form-group mb-4 mt-4" style="margin:auto;">
+                                                <label for="exampleFormControlTextarea1">Additional Details</label>
+                                                <textarea class="form-control" rows="3"></textarea>
+                                            </div>
+                                        </div> -->
+                                        <div style="text-align: right;">
+                                            <button class="mt-1 btn btn-danger mb-1" type="button" id="reset">Reset</button>
+                                            <button class="mt-1 btn btn-primary mb-1" type="button" id="submit" onclick="check()">Submit</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- End of Cards -->
+                        <!-- Start of Table -->
+                        <div class="col-xl-12 col-lg-12 col-sm-12  layout-spacing" id="dbl">
+                            <div class="">
+                                <div class="table-responsive mb-4 mt-4">
+                                    <table id="style-3" class="table" style="width:100%">
+                                        <thead>
+                                            <tr>
+                                              <th class="text-center">SI. No</th>
+                                              <th class="text-center">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Name&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                              <th class="text-center">E-mail ID</th>
+                                              <th class="text-center">Department</th>
+                                              <th class="text-center">Phone Number</th>
+                                              <th class="text-center">Last Updated On</th>
+                                              <th class="text-center">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tchr_tbody"> 
+                                            <!-- <tr>
+                                                <td class="text-center">1</td>
+                                                <td>Tiger Nixon</td>
+                                                <td>tigernixon@gmail.com</td>
+                                                <td>8762348894</td>
+                                                <td class="text-center">12-04-2015</td>
+
+                                            </tr>
+                                            <tr>
+                                                <td class="text-center">2</td>
+                                                <td>Chille Llama</td>
+                                                <td>chillygirl@gmail.com</td>
+                                                <td>7763258894</td>
+                                                <td class="text-center">16-07-2017</td>
+
+                                            </tr>
+                                            <tr>
+                                                <td class="text-center">3</td>
+                                                <td>Kim Peters</td>
+                                                <td>kimpeters23@gmail.com</td>
+                                                <td>7652838894</td>
+                                                <td class="text-center">22-07-2020</td>
+
+                                            </tr>
+                                            <tr>
+                                                <td class="text-center">4</td>
+                                                <td>Leah Legend</td>
+                                                <td>leahlegendluna@gmail.com</td>
+                                                <td>9866742311</td>
+                                                <td class="text-center">29-11-2019</td>
+
+                                            </tr>
+                                            <tr>
+                                                <td class="text-center">5</td>
+                                                <td>Soni Priya</td>
+                                                <td>soni.priya2000@gmail.com</td>
+                                                <td>7956337846</td>
+                                                <td class="text-center">12-04-2019</td>
+
+                                            </tr>
+                                            <tr>
+                                                <td class="text-center">6</td>
+                                                <td>Malinda Simpson</td>
+                                                <td>lindasimphony@gmail.com</td>
+                                                <td>7653568894</td>
+                                                <td class="text-center">25-07-2018</td>
+
+                                            </tr>
+                                            <tr>
+                                                <td class="text-center">7</td>
+                                                <td>Justin Daley</td>
+                                                <td>itsmejustin@gmail.com</td>
+                                                <td>8634682390</td>
+                                                <td class="text-center">13-12-2021</td>
+
+                                            </tr>
+                                            <tr>
+                                                <td class="text-center">8</td>
+                                                <td>James Hererra</td>
+                                                <td>hererrajames@gmail.com</td>
+                                                <td>7898666834</td>
+                                                <td class="text-center">27-10-2020</td>
+
+                                            </tr>
+                                            <tr>
+                                                <td class="text-center">9</td>
+                                                <td>Blair Willows</td>
+                                                <td>blairwillows22@gmail.com</td>
+                                                <td>8762348994</td>
+                                                <td class="text-center">22-06-2016</td>
+
+                                            </tr>
+                                            <tr>
+                                                <td class="text-center">10</td>
+                                                <td>Jelena Nourin Jamali</td>
+                                                <td>jelenejamali@gmail.com</td>
+                                                <td>2344423894</td>
+                                                <td class="text-center">17-05-2021</td>
+
+                                            </tr>
+                                            <tr>
+                                                <td class="text-center">11</td>
+                                                <td>Bretman Rock</td>
+                                                <td>baddierock@gmail.com</td>
+                                                <td>7654398986</td>
+                                                <td class="text-center">30-04-2020</td>
+
+                                            </tr>
+                                            <tr>
+                                                <td class="text-center">12</td>
+                                                <td>Adam McWilliams
+                                                </td>
+                                                <td>mcwilliamsadam@gmail.com</td>
+                                                <td>9421763893</td>
+                                                <td class="text-center">14-04-2017</td>
+
+                                            </tr> -->
+                                        </tbody> 
+                                        <!-- <tfoot>
+                                            <tr>
+                                                <th>SI. No</th>
+                                                <th>Candidate Code</th>
+                                                <th>Candidate Name</th>
+                                                <th>Date of Upload</th>
+                                                <th class="text-center">Status</th>
+                                                <th class="text-center">Action</th>
+                                            </tr>
+                                        </tfoot> -->
+                                    </table>
+                                </div>
+
+
+                        <!-- Begin modal -->
+                                                       <div class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+                                                        <div class="modal-dialog modal-xl" role="document">
+                                                            <div class="modal-content">
+                                                                <div class="modal-header bg-primary">
+                                                                    <div class="col row" style="text-align: center;">
+                                                                        <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                                            <span style="margin: auto; font-size: 18px;">Teacher Profile View</span>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="modal-body">
+                                                                    <div class="media">
+
+                                                                        <img class="rounded"  alt="pic1" style="width: 100px; height: 100px;" id="Simg" src="{% static '/static/assets/img/default-avatar-profile.jpg'%}">
+                                                                        <div class="media-body row pl-3">
+                                                                            <h4 class="media-heading col-12" id="name"></h4>
+                                                                            <p class="media-text col-6" id="Beneficiary"></p>
+                                                                            <p class="media-text col-6" id="Gender"></p>
+                                                                            <p class="media-text col-6" id="Designation"></p>
+                                                                            <p class="media-text col-6" id="dob"></p>
+                                                                            <p class="media-text col-12" id="College"></p>
+                                                                            <p class="media-text col-6" id="Mobile"></p>
+                                                                            <p class="media-text col-6" id="Phone"></p>
+                                                                            <p class="media-text col-12" id="Email"></p>
+                                                                            <p class="media-text col-12" id="Address"></p>
+                                                                        </div>
+                                                                    </div>
+                                                                    <h6>Course List</h6>
+                                                                    <div class="table-responsive">
+                                                                        <table class="table mb-4">
+                                                                            <thead>
+                                                                                <tr>
+                                                                                    <th class="text-center">Sl.No.</th>
+                                                                                    <th class="text-center">Programme</th>
+                                                                                    <th class="text-center">Semester</th>
+                                                                                    <th class="text-center">Course</th>
+                                                                                    <th class="text-center">Course code</th>
+                                                                                </tr>
+                                                                            </thead>
+                                                                            <tbody id="coursedet">
+                                                                                <!-- <tr>
+                                                                                    <td class="text-center">1</td>
+                                                                                    <td>Lorem Ipsum Lorem Ipsum(0000)</td>
+                                                                                    <td class="text-center">3</td>
+                                                                                    <td>Lorem Ipsum Lorem Ipsum</td>
+                                                                                    <td class="text-center">0000</td>
+                                                                                </tr>
+                                                                                <tr>
+                                                                                    <td class="text-center">2</td>
+                                                                                    <td>Lorem Ipsum Lorem Ipsum(0000)</td>
+                                                                                    <td class="text-center">3</td>
+                                                                                    <td>Lorem Ipsum Lorem Ipsum</td>
+                                                                                    <td class="text-center">0000</td>
+                                                                                </tr>
+                                                                                <tr>
+                                                                                    <td class="text-center">3</td>
+                                                                                    <td>Lorem Ipsum Lorem Ipsum(0000)</td>
+                                                                                    <td class="text-center">3</td>
+                                                                                    <td>Lorem Ipsum Lorem Ipsum</td>
+                                                                                    <td class="text-center">0000</td>
+                                                                                </tr> -->
+                                                                            </tbody>
+                                                                        </table>
+                                                                    </div>
+                                                                    <h6>Details</h6>
+                                                                    <div class="table-responsive">
+                                                                        <table class="table mb-4">
+                                                                            <tbody>
+                                                                                <tr>
+                                                                                    <td>Qualification</td>
+                                                                                    <td>&nbsp;:&nbsp;</td>
+                                                                                    <td id="qual"></td>
+                                                                                </tr>
+                                                                                <tr>
+                                                                                    <td>Service History (UG)</td>
+                                                                                    <td>&nbsp;:&nbsp;</td>
+                                                                                    <td id="ughis"></td>
+                                                                                </tr>
+                                                                                <tr>
+                                                                                    <td>Service History (PG)</td>
+                                                                                    <td>&nbsp;:&nbsp;</td>
+                                                                                    <td id="pghis"></td>
+                                                                                </tr>
+                                                                                <tr>
+                                                                                    <td>preferred Camp</td>
+                                                                                    <td>&nbsp;:&nbsp;</td>
+                                                                                    <td id="camp"></td>
+                                                                                </tr>
+                                                                                <tr>
+                                                                                    <td>Approved leaves</td>
+                                                                                    <td>&nbsp;:&nbsp;</td>
+                                                                                    <td id="leave"></td>
+                                                                                </tr>
+                                                                                <tr>
+                                                                                    <td>Member of the suspected malpractice squad</td>
+                                                                                    <td>&nbsp;:&nbsp;</td>
+                                                                                    <td id="Member"></td>
+                                                                                </tr>
+                                                                                <tr>
+                                                                                    <td>Relatives studying under University of Kerala</td>
+                                                                                    <td>&nbsp;:&nbsp;</td>
+                                                                                    <td id="relative"></td>
+                                                                                </tr>
+                                                                                <tr>
+                                                                                    <td>Bank Account</td>
+                                                                                    <td>&nbsp;:&nbsp;</td>
+                                                                                    <td id="bank"></td>
+                                                                                </tr>
+                                                                            </tbody>
+                                                                        </table>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="modal-footer">
+                                                                    <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <!-- End modal -->
+                                                </div>
+                                            </div>
+                    </div>
+                    {% endblock content %}
+                    {% block head %}
+                <!-- </div>
+            </div>
+        </div>
+    </div> -->
+    <!-- <script src="{% static 'assets/js/libs/jquery-3.1.1.min.js"></script>
+    <script src="{% static 'bootstrap/js/popper.min.js"></script>
+    <script src="{% static 'bootstrap/js/bootstrap.min.js"></script>
+    <script src="{% static 'plugins/perfect-scrollbar/perfect-scrollbar.min.js"></script>
+    <script src="{% static 'assets/js/app.js"></script> -->
+
+    <!-- <script>
+        $(document).ready(function () {
+            App.init();
+        });
+    </script> -->
+<script>
+    function check() {
+        var x = document.getElementById("dbl");
+        x.style.display = "flex";
+    }
+    $(document).ready(function () {
+      var x = document.getElementById("dbl");
+      x.style.display = "none";
+    });
+</script>
+
+    <script src="{% static 'plugins/highlight/highlight.pack.js' %}"></script>
+    <script src="{% static 'assets/js/custom.js' %}"></script>
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    
+    <!-- <script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+
+    <script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script> -->
+    <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+
+    
+    <!-- Scripts for the Table -->
+    <script src="{% static 'plugins/table/datatable/datatables.js' %}"></script>
+    <script>
+        //  $('#zero-config').DataTable({
+        //     "oLanguage": {
+        //         "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+        //         "sInfo": "Showing page _PAGE_ of _PAGES_",
+        //         "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+        //         "sSearchPlaceholder": "Search...",
+        //         "sLengthMenu": "Results :  _MENU_",
+        //     },
+        // }); 
+
+        c3 = $('#style-3').DataTable({
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+                "sLengthMenu": "Results :  _MENU_",
+            },
+            "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
+                
+                    $('td:eq(0)', nRow).addClass("text-center");
+                    $('td:eq(1)', nRow).addClass("text-center");
+                    $('td:eq(2)', nRow).addClass("text-center");
+                    $('td:eq(3)', nRow).addClass("text-center");
+                    $('td:eq(4)', nRow).addClass("text-center");
+                    $('td:eq(5)', nRow).addClass("text-center");
+                    $('td:eq(6)', nRow).addClass("text-center");
+                    
+            },
+               
+            "stripeClasses": [],
+            "lengthMenu": [5, 10, 20, 50],
+            "pageLength": 5
+        });
+
+        multiCheck(c3);
+    </script>
+    <!-- <script src="{% static 'plugins/apex/apexcharts.min.js"></script> -->
+
+    <script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+    <!-- <script src="{% static 'plugins/file-upload/file-upload-with-preview.min.js' %}"></script> -->
+    <script>
+        // //First upload
+        // var firstUpload = new FileUploadWithPreview('myFirstImage')
+        //Second upload
+       // var secondUpload = new FileUploadWithPreview('mySecondImage')
+    </script>
+
+    <!-- <script>
+        checkall('todoAll', 'todochkbox');
+        $('[data-toggle="tooltip"]').tooltip()
+    </script>
+    <script type="text/javascript">
+        feather.replace(); -->
+    
+    <script src="{% static 'plugins/select2/select2.min.js' %}"></script>
+    <!-- <script src="{% static 'plugins/select2/custom-select2.js' %}"></script> -->
+    <script>
+        $(".tagging").select2({
+            tags: true
+        });
+    </script>
+
+<script>
+    $("#district").change(function () {
+        $("#college").empty()
+        $('#dept').empty()
+
+        var district =$("#district option:selected").val()
+        var token='{{csrf_token}}'
+        var res=jQuery.ajax
+      ({  headers: { "X-CSRFToken": token },
+          type:"GET",
+          url:"{% url 'get-district-college' %}?format=json",
+          dataType:"json",
+          data:{
+              "district_id":district,
+          },
+          success:renderlist
+
+      });
+      function renderlist(res)
+      {
+        $('#college').append('<option value=""></option>');
+                $.each(res.data.clglist, function (i, value) {
+                    var collegename=value.name+" ("+value.code+")"
+                    $("#college").append('<option value="' + value.id + '">' +collegename+ '</option>');
+                    //$('#college').append('<option value="' + value.id + '">' + value.name + '</option>');
+                });
+
+        }
+    });
+    $("#college").change(function(){
+       var dist= $("#district").val();
+       var colg= $("#college").val();
+       $('#dept').empty()
+       $('#tchr_tbody').empty()
+       var x = document.getElementById("dbl");
+        x.style.display = "none";
+       var token = '{{csrf_token}}'
+       var url = "{% url 'get-college-dept' %}";
+       var res = jQuery.ajax({
+           headers: { "X-CSRFToken": token },
+           type: "GET",
+           url: url,
+           data: {
+            "district": dist,
+            "college": colg,
+        },
+           dataType: "json",
+           success: renderlist
+
+       });
+
+       function renderlist(res) {
+             console.log(res)
+           $('#dept').empty()
+        
+           deptlist = []
+           $.each(res.data.dept, function (i, value) {
+            if(deptlist.indexOf(value.department) == -1)
+            {
+                    $("#dept").append('<option value="' + value.department + '">' +value.departmentName+ '</option>');
+                    deptlist.push(value.department)
+            }
+                });
+            
+
+
+       }
+   });
+
+$("#submit").on('click',function(){
+$('#style-3').dataTable().fnClearTable();  
+
+var url= "{% url 'get-all-teachers' %}?format=json";
+var token="{{csrf_token}}";
+var dist= $("#district").val();
+var colg= $("#college").val();
+var dept=$("#dept").val();
+$('#tchr_tbody').empty()
+
+if(dist=="" || colg=="" || dept=="")
+{
+    swal({
+                    title: 'Warning!',
+                    text: 'Please fill all the data',
+                    type: 'error',
+                    padding: '2em',
+                })
+    return false
+}
+data={
+    "dist":dist,
+    "colg":colg,
+    "dept":dept.toString(),
+}
+
+console.log(data);
+$.ajax({
+url: url,
+type: 'post',
+data: data,
+headers: {
+     "X-CSRFToken": token
+},
+dataType: 'json',
+success: function (res) {
+    str="";
+    sl=1;
+
+    res.data.tchrdata.forEach(function(values)
+    {
+        // $('#tchr_tbody').append
+        // (
+        //   '<tr><td class="text-center">'+sl+
+        //   '</td><td>'+values.name+'</td><td>'+values.email+
+        //   '</td><td class="text-center">'+values.department+
+        //   '</td><td class="text-center">'+values.mobile+
+        //   '</td><td class="text-center">'+values.lastUpdate+
+        //   '</td><td class="text-center"><div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24"height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"stroke-linecap="round" stroke-linejoin="round"class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item stud_call" href="javascript:void(0);" id="stud_call" value="'+values.user+'" onclick="resetpwd('+values.user+')">Reset Password</a><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" value="'+values.user+'" onclick="teacherview('+values.user+')">View</a></div></td></tr>'
+
+        // )
+        // sl++;
+
+        c3.row.add({
+            "0":sl,
+            "1":values.name,
+            "2":values.email,
+            "3":values.department,
+            "4":values.mobile,
+            "5":values.lastUpdate,
+            "6":'</td><td class="text-center"><div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24"height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"stroke-linecap="round" stroke-linejoin="round"class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item stud_call" href="javascript:void(0);" id="stud_call" value="'+values.user+'" onclick="resetpwd('+values.user+')">Reset Password</a><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" value="'+values.user+'" onclick="teacherview('+values.user+')">View</a></div></td></tr>'
+        }).draw();
+        sl++;
+        
+    })
+
+
+
+   }
+});
+
+});
+
+//$(".stud_call").click(function () {
+function resetpwd(usr)
+{
+
+var token = '{{csrf_token}}'
+var teacher_id =usr
+swal({
+    title: 'Are you sure?',
+    text: "You won't be able to revert password!",
+    type: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Reset',
+    padding: '2em'
+}).then(function (result) {
+
+    if (result.value) {
+
+        fetch("{% url 'set-teacher-password' %}", {
+            method: 'post',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json', "X-CSRFToken": token
+            },
+            body: JSON.stringify({
+                "teacher_id": teacher_id,
+
+            })
+        }).then(function (res) { return res.json(); })
+            .then(function (data) {
+
+                if (data.success == true) {
+
+                    swal({
+                        title: 'Done!',
+                        text: 'Password reset successful',
+                        type: 'success',
+                        padding: '2em',
+
+
+                    }).then(() => {
+                        location.reload();
+                    });
+
+                }
+                else {
+                    Swal({
+                        title: "Oops!",
+                        type: 'error',
+                        text: 'Password reset failed',
+
+                        padding: '2em'
+                    }
+
+                    )
+                }
+
+            });
+    }
+})
+//});
+    }
+
+        $("#reset").on('click',function(){
+
+    document.getElementById('college').innerHTML="";
+    document.getElementById('district').value="";
+    document.getElementById('dept').innerHTML="";
+    var x = document.getElementById("dbl");
+    x.style.display = "none";
+    });
+    function teacherview(usr)
+    {
+    var url= "{% url 'get-teacherlist-view' %}?format=json";
+    var token = '{{csrf_token}}'
+    var teacher_id =usr
+    data={
+        "uid":teacher_id,
+    }
+
+    console.log(data);
+    $.ajax({
+    url: url,
+    type: 'get',
+    data: data,
+    headers: {
+         "X-CSRFToken": token
+    },
+    dataType: 'json',
+    success: function (res) {
+        
+
+        temp=res.data.teach
+        console.log(temp)
+        if(temp.address==undefined || temp.address==null)
+        {
+            document.getElementById('Address').innerHTML="NA"
+        }
+        else{
+            document.getElementById('Address').innerHTML=temp.address
+        }
+        if(temp.profile.fullName==undefined || temp.profile.fullName==null)
+        {
+            document.getElementById('name').innerHTML="NA"
+        }
+        else{
+            document.getElementById('name').innerHTML=temp.profile.fullName
+        }
+
+        if(temp.beneficiaryId==undefined || temp.beneficiaryId==null)
+        {
+            document.getElementById('Beneficiary').innerHTML="Beneficiary Id : NA"
+        }
+        else{
+            document.getElementById('Beneficiary').innerHTML="Beneficiary Id : "+temp.beneficiaryId
+        }
+
+        if(temp.profile.gender==undefined || temp.profile.gender==null)
+        {
+            document.getElementById('Gender').innerHTML="Gender : NA"
+        }
+        else{
+            document.getElementById('Gender').innerHTML="Gender :"+temp.profile.gender
+        }
+
+        if(temp.userGroup==undefined || temp.userGroup==null)
+        {
+            document.getElementById('Designation').innerHTML="Designation : NA"
+        }
+        else{
+            document.getElementById('Designation').innerHTML="Designation :"+temp.userGroup
+        }
+        if(temp.profile.dateOfBirth==undefined || temp.profile.dateOfBirth==null)
+        {
+            document.getElementById('dob').innerHTML="Date of Birth : NA"
+        }
+        else{
+            document.getElementById('dob').innerHTML="Date of Birth :"+temp.profile.dateOfBirth
+        }
+        if(temp.college==undefined || temp.college==null)
+        {
+            document.getElementById('College').innerHTML="College : NA"
+        }
+        else{
+            document.getElementById('College').innerHTML="College :"+temp.college
+        }
+        if(temp.profile.mobileNumber==undefined || temp.profile.mobileNumber==null)
+        {
+            document.getElementById('Mobile').innerHTML="Mobile Number : NA"
+        }
+        else{
+            document.getElementById('Mobile').innerHTML="Mobile Number : "+temp.profile.mobileNumber
+        }
+        if(temp.profile.landNumber==undefined || temp.profile.landNumber==null)
+        {
+            document.getElementById('Phone').innerHTML="Phone Number : NA"
+        }
+        else{
+            document.getElementById('Phone').innerHTML="Phone Number : "+temp.profile.landNumber
+        }
+        if(temp.profile.email==undefined || temp.profile.email==null)
+        {
+            document.getElementById('Email').innerHTML="Email Id : NA"
+        }
+        else{
+            document.getElementById('Email').innerHTML="Email Id : "+temp.profile.email
+        }
+
+        if (temp.profile.photoUrl) {
+            document.getElementById('Simg').src ="data:image;base64,"+ temp.profile.photoUrl;
+        } else {
+            document.getElementById('Simg').src ="{% static 'assets/img/default-avatar-profile.jpg' %}"
+        } 
+        if(res.data.teacherQuestionAnswers[0]!=undefined)
+        {
+            str="";
+            if(res.data.teacherQuestionAnswers[0])
+            {
+                if(res.data.teacherQuestionAnswers[0].answer==true)
+                    str="Yes"
+                else
+                    str="No"
+                document.getElementById('leave').innerHTML=str;
+            }
+        }
+        else
+        {
+            document.getElementById('leave').innerHTML="--";
+        }
+
+        if(res.data.teacherQuestionAnswers[1]!=undefined)
+        {
+            str="";
+            if(res.data.teacherQuestionAnswers[1])
+            {
+                if(res.data.teacherQuestionAnswers[1].answer==true)
+                    str="Yes"
+                else
+                    str="No"
+                document.getElementById('Member').innerHTML=str;
+            }
+        }
+        else
+        {
+            document.getElementById('Member').innerHTML="--";
+        }
+
+
+        if(res.data.teacherQuestionAnswers[2]!=undefined)
+        {
+            str="";
+            if(res.data.teacherQuestionAnswers[2])
+            {
+                if(res.data.teacherQuestionAnswers[2].answer==true)
+                    str=res.data.teacherQuestionAnswers[2].studDetails.name+ '(' +  res.data.teacherQuestionAnswers[2].studDetails.code + ')';
+                else
+                    str="No"
+                document.getElementById('relative').innerHTML=str;
+            }
+        }
+        else
+        {
+            document.getElementById('relative').innerHTML="--";
+        }
+
+         str="";
+         if(temp.assignedCourses)
+         {
+            len=(temp.assignedCourses.length)
+            sl_no=1
+            for(i=0;i<len;i++)
+            {
+                str+='<tr><td class="text-center">'+ sl_no +'</td>'
+                str+='<td>'+temp.assignedCourses[i].programme+'</td>'
+                str+='<td class="text-center">'+temp.assignedCourses[i].semester+'</td>'
+                str+='<td>'+temp.assignedCourses[i].courseName+'</td>'
+                str+='<td class="text-center">'+temp.assignedCourses[i].course.code+'</td>'
+                str+='</tr>'
+                sl_no++;
+            }
+        document.getElementById('coursedet').innerHTML=str
+         }
+
+
+        // document.getElementById('qual').innerHTML=
+        if(res.data.serviceHistoryUg==undefined || res.data.serviceHistoryUg==null)
+        {
+            document.getElementById('ughis').innerHTML="NA"
+        }
+        else{
+            document.getElementById('ughis').innerHTML=res.data.serviceHistoryUg
+        }
+        if(res.data.serviceHistoryPg==undefined || res.data.serviceHistoryPg==null)
+        {
+            document.getElementById('pghis').innerHTML="NA"
+        }
+        else{
+            document.getElementById('pghis').innerHTML=res.data.serviceHistoryPg
+        }
+        if(res.data.camp.campName==undefined || res.data.camp.campName==null)
+        {
+            document.getElementById('camp').innerHTML="NA"
+        }
+        else{
+            document.getElementById('camp').innerHTML=res.data.camp.campName
+        }
+        if(res.data.qual==undefined || res.data.qual==null || res.data.qual=="")
+        {
+            document.getElementById('qual').innerHTML="NA"
+        }
+        else{
+            document.getElementById('qual').innerHTML=res.data.qual
+        }
+        str1=res.data.bank.accountNumber+"<br>"+res.data.bank.bankName+"<br>"+res.data.bank.bankCode+"<br>"+res.data.bank.bankBranch+"<br>"+res.data.bank.ifscCode
+        document.getElementById('bank').innerHTML=str1
+
+        
+
+
+       }
+    });
+
+
+    }
+</script>
+
+<!-- </body>
+</html> -->
+{% endblock head %}

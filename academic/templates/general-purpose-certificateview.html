@@ -1,0 +1,1289 @@
+{% extends 'base.html'%}
+{% load static %}
+{% block additional_styles %}
+
+    <style>
+        #dbl {
+            display: none;
+        }
+        #dblz {
+            display: none;
+        }
+        #add {
+            display: none;
+        }
+        .clipboard {
+            background-color: #f1f2f3;
+            padding: 20px;
+            border-radius: 6px;
+        }
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+    </style>
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css'%}">
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css'%}">
+    <!-- END PAGE LEVEL STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{% static 'plugins/animate/animate.css'%}" rel="stylesheet" type="text/css" />
+    <script src="{% static 'plugins/sweetalerts/promise-polyfill.js'%}"></script>
+    <link href="{% static 'plugins/sweetalerts/sweetalert2.min.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'plugins/sweetalerts/sweetalert.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/components/custom-sweetalert.css'%}" rel="stylesheet" type="text/css" />
+    <!-- END THEME GLOBAL STYLES -->
+    <link href="{% static 'assets/css/components/custom-modal.css'%}" rel="stylesheet" type="text/css" />
+    {% endblock additional_styles %}
+
+    {% block content %}
+
+
+                    <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">General Purpose Certificate Application List</h4>
+                                    
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="/user/dashboard">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>General Purpose Application Student List</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+                        <div class="container">
+                            <div class="pl-4">
+                                <div class="col mb-4" style="margin: auto;">
+                                   <div class="filterz" id="filterz">
+                                    <form id="certificate-form">
+                                        <div class="row form-sec">
+                                            <div class="col-3 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" required id="admissionyear">
+                                                        <option value="" disabled selected ></option>
+                                                        {% for adyr in data.admissionyearmaster%}
+                                                        <option value="{{adyr.id}}">{{adyr.admission_year}}</option>                                        
+                                                        {% endfor %}
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Admission Year</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-3 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" required id="applicationtype">
+                                                        <option value="" disabled selected></option>
+                                                        {% for std in data.stdservice %}
+                                                        <option value="{{std.code}}">{{std.name}}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Application Type</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-12" style="text-align: right; padding: 0px;">
+                                            <button class="mt-1 btn btn-danger mb-1" type="reset" id="resetbtn">Reset</button>
+                                            <button class="mt-1 btn btn-primary mb-1" type="submit">Submit</button>
+                                        </div>
+                                    </form>
+                                    </div>
+                                    <div class="row layout-top-spacing">
+                                        <div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0">
+                                            <div class="widget-content br-6">
+                                                <div class="table-responsive mb-4" style="overflow-x: visible;">
+                                                    <table id="style-3" class="table style-3">
+                                                        <thead>
+                                                            <tr> 
+                                                                <th class="text-center">Sl.No.</th>
+                                                                <th>Application </th>
+                                                                <th>Student Name</th>
+                                                                <th class="text-center">Candidate Code</th>
+                                                                <th class="text-center">Date Of Application</th>
+                                                                <th>College Code</th>
+                                                                <th>Programme Code</th>
+                                                                <th>Status</th>
+                                                                <th class="text-center">Action</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="tblbody">
+
+                                                            {% comment %} {% for x in data.userservice_details %}
+                                                            <tr>
+                                                                <td class="text-center">{{ forloop.counter }}</td>
+                                                                <td>{{x.application_name}}</td>
+                                                                <td>{{x.student_personal.candidate_firstname}} {{x.student_personal.candidate_lastname}}</td>
+                                                                <td  class="text-center">{{x.student_personal.candidate_code}}</td>
+                                                                <td  class="text-center">{{x.created_on }}</td>
+                                                                <td  class="text-center">{{x.student_personal.college_code}}</td>
+                                                                <td  class="text-center">{{x.student_personal.programme_code}}</td>
+                                                                <!-- <td>
+                                                                    <div style="display: inline-flex;">
+                                                                        <div class="t-dot bg-danger mt-1"></div>
+                                                                        &nbsp;Pending
+                                                                    </div>
+                                                                </td> -->
+                                                                <td>
+                                                                    {% if x.recognition_status == 'PAYMENT PENDING' %}
+            
+                                                                    <div style="display: inline-flex;">
+                                                                        <div class="t-dot bg-warning mt-1"></div>&nbsp;
+                                                                        {{x.recognition_status}}
+                                                                    </div>
+                                                                    {% else %}
+                                                                    <div style="display: inline-flex;">
+                                                                        <div class="t-dot bg-success mt-1"></div>&nbsp;
+                                                                        {{x.recognition_status}}
+                                                                    </div>
+            
+                                                                    {% endif %}
+                                                                </td>
+                                                                <td class="text-center">                                                    
+                                                                    <div class="dropdown custom-dropdown">
+                                                                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                                                                        </a>
+                                                                        <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">
+                                                                    {% if x.recognition_status == 'PAYMENT PENDING'%}
+                                                                        
+                                                                      <a class="dropdown-item"  href="#">Pay Now</a>
+                                                                      <a class="general-purpose" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg"
+                                                                      id="recognition_id" name="recognition_id"  data-recognition="{{x.id}}">View</a>
+                                                                      {% elif x.recognition_status == 'REGISTERED' %}
+                                                                            
+                                                                            <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg"
+                                                                            id="recognition_id" name="recognition_id" data-recognition="{{x.id}}" data-recognitioncode="{{x.application_code}}">View</a>
+                                                                          
+                                                                        </div>
+                                                                        {% endif %}
+                                                                    </div>
+                                                                </td>
+                                                            </tr>
+                                                            {% endfor %} 
+
+                                                             {% endcomment %}
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                                 <!-- Begin modal --> 
+                                                <div class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel"
+                                                    aria-hidden="true">
+                                                    <div class="modal-dialog modal-lg" role="document">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header bg-primary">
+                                                                <div class="col row" style="text-align: center;">
+                                                                    <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                                        <span style="margin: auto; font-size: 18px;">General Purpose Certificate Application List  </span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-body" style="padding: 35px ;">
+                                                                <div class="media mb-3">  
+                                                                    
+                                                                    <img class="rounded" src="" style="width: 100px; height: 100px;" alt="pic1" id="Simg">
+                                                                                                                                   
+                                                                    <!-- <img class="rounded" src="{% static 'assets/img/90x90.jpg'%}" alt="pic1" style="width: 100px; height: 100px;">     -->
+                                                                    <div class="media-body row pl-3" id="basic_info">
+                                                                    </div>
+                                                                    <div>
+                                                                        <img alt="avatar" class="img-fluid" src="{% static 'assets/img/qr.png'%}" style="max-width: 80px; ">
+                                                                    </div>
+                                                                   
+                                                                  
+                                                                </div>
+                                                                <hr>
+                                                                <div>
+                                                
+                                                                </div>
+                                                                <hr>
+                                                                <h6 class="mb-2 mt-2">Application Details</h6>
+                                                              
+                                                                <div class="table-responsive pl-2 pr-2" id="application_info">            
+                                                                </div>
+                                                                <hr>
+                                                                <h6 class="mb-2 mt-2">Payment Details</h6>
+                                                               <div class="table-responsive pl-2 pr-2" id="payment_info">
+                                                                <table class="table mb-4" style="background-color: #f1f2f3;">
+                                                                        <tbody>
+                                                                          
+                                                                            <tr>
+                                                                                <td class="text-primary">Fee Paid</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td>200</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Date Of Payment</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td id="dateofpayment"></td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Mode OF Payement</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td>{{data.userservice_details.0.payment_details.payment_type_name}}</td>
+                                                                            </tr>
+                                                                        </tbody>
+                                                                    </table>
+                                                
+                                                                </div>
+                                                                <div class="col-12 mt-2">
+                                                                    <div class="tot-am d-block text-right  text-dark font-l">
+                                                                        <h5 class="font-weight-bold">Total Paid Amount&nbsp;&nbsp;:&nbsp;
+                                                                            <span>200</span>
+                                                                        </h5>
+                                                                    </div>
+                                                                </div>
+                                                
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn" data-dismiss="modal">Close</button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <!-- End modal -->
+                                               
+                                                   
+                                                </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+          
+        <!--  END CONTENT AREA  -->
+
+
+    <!-- END MAIN CONTAINER -->
+
+
+    {% endblock content %}
+
+    {% block head %}
+
+
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+    <script src="{% static 'assets/js/libs/jquery-3.1.1.min.js'%}"></script>
+    <script src="{% static 'bootstrap/js/popper.min.js'%}"></script>
+    <!-- <script src="bootstrap/js/bootstrap.min.js"></script> -->
+    <script src="{% static 'plugins/perfect-scrollbar/perfect-scrollbar.min.js'%}"></script>
+    <script src="{% static 'assets/js/app.js'%}"></script>
+
+    <script>
+        $(document).ready(function () {
+            App.init();
+        });
+    </script>
+
+    <script src="{% static 'plugins/highlight/highlight.pack.js'%}"></script>
+
+    <!-- <script src="{% static 'assets/js/custom.js'%}"></script> -->
+
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{% static 'plugins/noUiSlider/nouislider.min.js'%}"></script>
+
+    <script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js'%}"></script>
+    <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js'%}"></script>
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+
+    <script>
+        function check() {
+            var x = document.getElementById("dbl");
+            x.style.display = "flex";
+        }
+    </script>
+
+    <!-- <script>
+        $(function () {
+            $('[data-toggle="tooltip"]').tooltip()
+        })
+    </script> -->
+
+<script src="{% static 'plugins/table/datatable/datatables.js'%}"></script>
+<script>
+    // var e;
+    c1 = $('#style-1').DataTable({
+        headerCallback:function(e, a, t, n, s) {
+            e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        },
+        columnDefs:[ {
+            targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
+                return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+            }
+        }],
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "lengthMenu": [10, 20, 50, 100],
+        "pageLength": 10
+    });
+
+    multiCheck(c1);
+
+    c2 = $('#style-2').DataTable({
+        headerCallback:function(e, a, t, n, s) {
+            e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        },
+        columnDefs:[ {
+            targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
+                return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+            }
+        }],
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "lengthMenu": [10, 20, 50, 100],
+        "pageLength": 10 
+    });
+
+    multiCheck(c2);
+
+    c3 = $('#style-3').DataTable({
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "stripeClasses": [],
+        "lengthMenu": [10, 20, 50, 100],
+        "pageLength": 10
+    });
+
+    multiCheck(c3);
+
+</script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME GLOBAL STYLE -->
+    <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js'%}"></script>
+    <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js'%}"></script>
+    <!-- END THEME GLOBAL STYLE -->
+    <script>
+        $('.widget-content .warning.confirm').on('click', function () {
+            swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Delete!',
+                padding: '2em'
+            }).then(function (result) {
+                if (result.value) {
+                    swal(
+                        'Deleted!',
+                        'Question Paper Deleted.',
+                        'success'
+                    )
+                }
+            })
+        })
+
+        $('.widget-content .warnings.confirms').on('click', function () {
+            swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Approve!',
+                padding: '2em'
+            }).then(function (result) {
+                if (result.value) {
+                    swal(
+                        'Approved!',
+                        'Question Paper Approved.',
+                        'success'
+                    )
+                }
+            })
+        })
+    </script>
+<script>
+
+    $("#certificate-form").on('submit',function(e){
+        e.preventDefault();
+
+            var url = "{% url 'student-service-details' %}";
+            var token = "{{csrf_token}}";
+
+            var admissionyear = $("#admissionyear").val();
+            var applicationtype = $("#applicationtype").val();
+
+            
+            data = {
+                "admissionyear": admissionyear,
+                "applicationtype": applicationtype,    
+            }
+            
+
+
+            $.ajax({
+
+                url: url,
+                type: 'post',
+                data: data,
+                headers: {
+                    "X-CSRFToken": token
+                },
+                dataType: 'json',
+                success: function (res) {
+                    
+                    
+                    $("#tblbody").empty()
+                    res.data.userserviceDetails.forEach(function (value) {
+                    $("#tblbody").append('<tr> <td class="text-center">'+ value.studentDetails+'</td> <td>Application For '+value.applicationName+'</td> <td class="text-center">'+value.studentPersonal.candidateFirstname+'</td> <td class="text-center">'+value.studentPersonal.candidateCode+'</td> <td class="text-center">'+value.createdOn+'</td> <td class="text-center">'+value.studentPersonal.collegeCode+'</td> <td class="text-center">'+value.studentPersonal.programmeCode+'</td><td><div style="display: inline-flex;"<div class="t-dot bg-success mt-1"></div>&nbsp;'+value.recognitionStatus+'</div></td><td><div class="dropdown custom-dropdown"> <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg> </a> <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item general-purpose" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg"id="recognition_id" name="recognition_id" studentservice="'+value.id+'" studid ="'+value.createdById+'">View</a><a class="dropdown-item aprv-btn" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" id="recognition_ids" name="recognition_ids" studentservice="'+value.id+'" studid ="'+value.createdById+'">Approve</a><a class="dropdown-item reject-btn" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" id="recognition_ids" name="recognition_ids" studentservice="'+value.id+'" studid ="'+value.createdById+'">Reject</a></div></td></tr>')
+                    $('#dateofpayment').html(value.createdOn);
+                })
+                },
+                error: function (res)
+                {
+                swal({
+                    "title": "Oops!",
+                    type: 'error',
+                    "text": res.message,
+
+                    padding: '2em'
+                })
+                
+            }
+
+            });
+    })
+
+    $("#resetbtn").on('click',function(){
+        $("#admissionyear").ClearSelection(); 
+        $("#applicationtype").ClearSelection();
+        
+    });
+</script>
+<script>
+
+    $(document).on('click', "a.general-purpose", function(){
+        $('.modal-footer').empty()
+        
+        {% comment %} $("#recognition_id").click(function () { {% endcomment %}
+        
+            studentserviceid = $(this).attr('studentservice')
+            studid = $(this).attr('studid')
+            
+            //var recognition = $(this).data('recognition');
+            //var recognitioncode = $(this).data('recognitioncode');
+            var token = '{{csrf_token}}';
+            var res = jQuery.ajax
+            ({
+                headers: { "X-CSRFToken": token },
+                type: "post",
+                url: "{% url 'recognition-submission-details' %}",
+                dataType: "json",
+                data: {
+                    'recognition': studentserviceid,
+                    'studid' : studid ,
+                    {% comment %} 'recognitioncode': recognitioncode, {% endcomment %}
+                    
+                },
+
+                success: function (res) {
+                
+                
+                //console.log(dictser.replace(/\"/g, ""))
+                //var dictserl = dictser.replace(/\"/g, "")
+                if (res.data.userprofileDetails.photoUrl) {
+                    document.getElementById('Simg').src ="data:image;base64,"+ res.data.userprofileDetails.photoUrl;
+                } else {
+                    document.getElementById('Simg').src ="{% static 'assets/img/default-avatar-profile.jpg' %}"
+                }
+                    $('#basic_info').empty();
+                    $('#application_info').empty();
+                    
+                    // $('#attendance_info').empty();
+                    // $('#payment_info').empty();
+
+                    $('#basic_info').append('<h4 class="media-heading col-12">'+res.data.userprofileDetails.fullName+'</h4>'+'<p class="media-text col-12">Candidate Code :'+res.data.useracdemicDetails.candidateCode+'</p>'+'<p class="media-text col-12">College : '+res.data.useracdemicDetails.collegeName+'</p>'+'<p class="media-text col-12">Address :'+res.data.userprofileDetails.userAddress.addressLine1+'</p>'+'<p class="media-text col-12">Mobile :'+res.data.userprofileDetails.mobileNumber+'</p>'+'<p class="media-text col-12">Email :'+res.data.userprofileDetails.email+'</p>'
+                    )
+                    
+
+                    if (res.data.userserviceDetails[0].applicationCode === "01")
+                    {
+                    $('#application_info').append('<table class="table mb-4">'+
+                                                                        '<tbody>'+
+                                                                            '<tr>'+
+                                                                             '<td class="text-primary">Programme</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].prgrm+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">Duration</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].duration+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                                '<td class="text-primary">Year Of Pass</td>'+
+                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                    '<td>'+res.data.generalist[0].yop+'</td>'+
+                                                                                '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">College</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].college+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">Board</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].board+'</td>'+
+                                                                            '</tr>'+
+                                                                        '</tbody>'+
+                                                                    '</table>'
+                                                                     )
+                                                                    }
+
+                                                                    if (res.data.userserviceDetails[0].applicationCode === "02")
+                    {
+                    $('#application_info').append('<table class="table mb-4">'+
+                                                                        '<tbody>'+
+                                                                            '<tr>'+
+                                                                             '<td class="text-primary">College</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].college+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">Course</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].course+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                                '<td class="text-primary">Admission Year</td>'+
+                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                    '<td>'+res.data.generalist[0].admissionyear+'</td>'+
+                                                                                '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">Date Of Leaving</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].dateofleaving+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">Center Of Examination</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].centerofexam+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">School Type</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].schooltype+'</td>'+
+                                                                            '</tr>'+
+
+                                                                            '<tr>'+
+                                                                                '<td class="text-primary">Month And Year OF Passing</td>'+
+                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                    '<td>'+res.data.generalist[0].schoolmonthandyearofpass+'</td>'+
+                                                                                '</tr>'+
+
+                                                                                '<tr>'+
+                                                                                    '<td class="text-primary">Register Number</td>'+
+                                                                                        '<td>&nbsp;:&nbsp;</td>'+
+                                                                                        '<td>'+res.data.generalist[0].schoolregisterno+'</td>'+
+                                                                                    '</tr>'+
+
+                                                                                    '<tr>'+
+                                                                                        '<td class="text-primary">Part</td>'+
+                                                                                            '<td>&nbsp;:&nbsp;</td>'+
+                                                                                            '<td>'+res.data.generalist[0].lastexampart+'</td>'+
+                                                                                        '</tr>'+
+
+                                                                                        '<tr>'+
+                                                                                            '<td class="text-primary">Register Number</td>'+
+                                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                                '<td>'+res.data.generalist[0].lastexamregisterno+'</td>'+
+                                                                                            '</tr>'+
+
+                                                                                            '<tr>'+
+                                                                                                '<td class="text-primary">Month And Year Of Pass</td>'+
+                                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                                    '<td>'+res.data.generalist[0].lastexam+'</td>'+
+                                                                                            '</tr>'+
+
+                                                                                            '<tr>'+
+                                                                                                '<td class="text-primary">Exam</td>'+
+                                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                                    '<td>'+res.data.generalist[0].lastexamt+'</td>'+
+                                                                                            '</tr>'+
+                                                                                            '<tr>'+
+                                                                                                '<td class="text-primary">Subject</td>'+
+                                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                                    '<td>'+res.data.generalist[0].lastexamsubject+'</td>'+
+                                                                                            '</tr>'+
+
+                                                                                                '</tr>'+
+                                                                                            '<tr>'+
+                                                                                                '<td class="text-primary">Status</td>'+
+                                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                                    '<td>'+res.data.generalist[0].laststatus+'</td>'+
+                                                                                            '</tr>'+
+
+                                                                                            '<tr>'+
+                                                                                                '<td class="text-primary">Proposed College To Join</td>'+
+                                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                                    '<td>'+res.data.generalist[0].joincollege+'</td>'+
+                                                                                            '</tr>'+
+
+                                                                                            '<tr>'+
+                                                                                                '<td class="text-primary">Additional Details</td>'+
+                                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                                    '<td>'+res.data.generalist[0].additionaldetail+'</td>'+
+                                                                                            '</tr>'+
+
+                                                                        '</tbody>'+
+                                                                    '</table>'
+                                                                     )
+                                                                    }
+
+                                                                    if (res.data.userserviceDetails[0].applicationCode === "03")
+                    {
+                    $('#application_info').append('<table class="table mb-4">'+
+                                                                        '<tbody>'+
+                                                                            '<tr>'+
+                                                                             '<td class="text-primary">Register Number</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].registerno+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">Name As In Certificate</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].nameincertificate+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                                '<td class="text-primary">Initials</td>'+
+                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                    '<td>'+res.data.generalist[0].initials+'</td>'+
+                                                                                '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">Expansion Of Initials</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].expansioninitials+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">Date Of Birth</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].dateofbirth+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">Programme</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].programme+'</td>'+
+                                                                            '</tr>'+
+
+                                                                            '<tr>'+
+                                                                                '<td class="text-primary">Admission Year</td>'+
+                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                    '<td>'+res.data.generalist[0].admissionyear+'</td>'+
+                                                                                '</tr>'+
+
+                                                                                '<tr>'+
+                                                                                    '<td class="text-primary">Additional Details</td>'+
+                                                                                        '<td>&nbsp;:&nbsp;</td>'+
+                                                                                        '<td>'+res.data.generalist[0].additionaldetails+'</td>'+
+                                                                                    '</tr>'+
+                                                                        '</tbody>'+
+                                                                    '</table>'
+                                                                     )
+                                                                    }
+                                                                    $('.modal-footer').append('<button type="button" class="btn" data-dismiss="modal">Close</button>')                                                
+
+                    
+               
+                }
+            });
+
+        {% comment %} }); {% endcomment %}
+    })   
+
+
+    ///// Approve button click
+
+    $(document).on('click', "a.aprv-btn", function(){
+        $('.modal-footer').empty()
+        
+        {% comment %} $("#recognition_id").click(function () { {% endcomment %}
+        
+            studentserviceid = $(this).attr('studentservice')
+            studid = $(this).attr('studid')
+            
+            console.log(studentserviceid)
+            //var recognition = $(this).data('recognition');
+            //var recognitioncode = $(this).data('recognitioncode');
+            var token = '{{csrf_token}}';
+            var res = jQuery.ajax
+            ({
+                headers: { "X-CSRFToken": token },
+                type: "post",
+                url: "{% url 'recognition-submission-details' %}",
+                dataType: "json",
+                data: {
+                    'recognition': studentserviceid,
+                    'studid' : studid ,
+                    {% comment %} 'recognitioncode': recognitioncode, {% endcomment %}
+                    
+                },
+
+                success: function (res) {
+                
+                
+                //console.log(dictser.replace(/\"/g, ""))
+                //var dictserl = dictser.replace(/\"/g, "")
+                if (res.data.userprofileDetails.photoUrl) {
+                    document.getElementById('Simg').src ="data:image;base64,"+ res.data.userprofileDetails.photoUrl;
+                } else {
+                    document.getElementById('Simg').src ="{% static 'assets/img/default-avatar-profile.jpg' %}"
+                }
+                    $('#basic_info').empty();
+                    $('#application_info').empty();
+                    
+                    // $('#attendance_info').empty();
+                    // $('#payment_info').empty();
+
+                    $('#basic_info').append('<h4 class="media-heading col-12">'+res.data.userprofileDetails.fullName+'</h4>'+'<p class="media-text col-12">Candidate Code :'+res.data.useracdemicDetails.candidateCode+'</p>'+'<p class="media-text col-12">College : '+res.data.useracdemicDetails.collegeName+'</p>'+'<p class="media-text col-12">Address :'+res.data.userprofileDetails.userAddress.addressLine1+'</p>'+'<p class="media-text col-12">Mobile :'+res.data.userprofileDetails.mobileNumber+'</p>'+'<p class="media-text col-12">Email :'+res.data.userprofileDetails.email+'</p>'
+                    )
+                    
+
+                    if (res.data.userserviceDetails[0].applicationCode === "01")
+                    {
+                    $('#application_info').append('<table class="table mb-4">'+
+                                                                        '<tbody>'+
+                                                                            '<tr>'+
+                                                                             '<td class="text-primary">Programme</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].prgrm+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">Duration</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].duration+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                                '<td class="text-primary">Year Of Pass</td>'+
+                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                    '<td>'+res.data.generalist[0].yop+'</td>'+
+                                                                                '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">College</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].college+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">Board</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].board+'</td>'+
+                                                                            '</tr>'+
+                                                                        '</tbody>'+
+                                                                    '</table>'
+                                                                     )
+                                                                    }
+
+                                                                    if (res.data.userserviceDetails[0].applicationCode === "02")
+                    {
+                    $('#application_info').append('<table class="table mb-4">'+
+                                                                        '<tbody>'+
+                                                                            '<tr>'+
+                                                                             '<td class="text-primary">College</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].college+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">Course</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].course+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                                '<td class="text-primary">Admission Year</td>'+
+                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                    '<td>'+res.data.generalist[0].admissionyear+'</td>'+
+                                                                                '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">Date Of Leaving</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].dateofleaving+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">Center Of Examination</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].centerofexam+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">School Type</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].schooltype+'</td>'+
+                                                                            '</tr>'+
+
+                                                                            '<tr>'+
+                                                                                '<td class="text-primary">Month And Year OF Passing</td>'+
+                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                    '<td>'+res.data.generalist[0].schoolmonthandyearofpass+'</td>'+
+                                                                                '</tr>'+
+
+                                                                                '<tr>'+
+                                                                                    '<td class="text-primary">Register Number</td>'+
+                                                                                        '<td>&nbsp;:&nbsp;</td>'+
+                                                                                        '<td>'+res.data.generalist[0].schoolregisterno+'</td>'+
+                                                                                    '</tr>'+
+
+                                                                                    '<tr>'+
+                                                                                        '<td class="text-primary">Part</td>'+
+                                                                                            '<td>&nbsp;:&nbsp;</td>'+
+                                                                                            '<td>'+res.data.generalist[0].lastexampart+'</td>'+
+                                                                                        '</tr>'+
+
+                                                                                        '<tr>'+
+                                                                                            '<td class="text-primary">Register Number</td>'+
+                                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                                '<td>'+res.data.generalist[0].lastexamregisterno+'</td>'+
+                                                                                            '</tr>'+
+
+                                                                                            '<tr>'+
+                                                                                                '<td class="text-primary">Month And Year Of Pass</td>'+
+                                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                                    '<td>'+res.data.generalist[0].lastexam+'</td>'+
+                                                                                            '</tr>'+
+
+                                                                                            '<tr>'+
+                                                                                                '<td class="text-primary">Exam</td>'+
+                                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                                    '<td>'+res.data.generalist[0].lastexamt+'</td>'+
+                                                                                            '</tr>'+
+                                                                                            '<tr>'+
+                                                                                                '<td class="text-primary">Subject</td>'+
+                                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                                    '<td>'+res.data.generalist[0].lastexamsubject+'</td>'+
+                                                                                            '</tr>'+
+
+                                                                                                '</tr>'+
+                                                                                            '<tr>'+
+                                                                                                '<td class="text-primary">Status</td>'+
+                                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                                    '<td>'+res.data.generalist[0].laststatus+'</td>'+
+                                                                                            '</tr>'+
+
+                                                                                            '<tr>'+
+                                                                                                '<td class="text-primary">Proposed College To Join</td>'+
+                                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                                    '<td>'+res.data.generalist[0].joincollege+'</td>'+
+                                                                                            '</tr>'+
+
+                                                                                            '<tr>'+
+                                                                                                '<td class="text-primary">Additional Details</td>'+
+                                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                                    '<td>'+res.data.generalist[0].additionaldetail+'</td>'+
+                                                                                            '</tr>'+
+
+                                                                        '</tbody>'+
+                                                                    '</table>'
+                                                                     )
+                                                                    }
+
+                                                                    if (res.data.userserviceDetails[0].applicationCode === "03")
+                    {
+                    $('#application_info').append('<table class="table mb-4">'+
+                                                                        '<tbody>'+
+                                                                            '<tr>'+
+                                                                             '<td class="text-primary">Register Number</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].registerno+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">Name As In Certificate</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].nameincertificate+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                                '<td class="text-primary">Initials</td>'+
+                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                    '<td>'+res.data.generalist[0].initials+'</td>'+
+                                                                                '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">Expansion Of Initials</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].expansioninitials+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">Date Of Birth</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].dateofbirth+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">Programme</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].programme+'</td>'+
+                                                                            '</tr>'+
+
+                                                                            '<tr>'+
+                                                                                '<td class="text-primary">Admission Year</td>'+
+                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                    '<td>'+res.data.generalist[0].admissionyear+'</td>'+
+                                                                                '</tr>'+
+
+                                                                                '<tr>'+
+                                                                                    '<td class="text-primary">Additional Details</td>'+
+                                                                                        '<td>&nbsp;:&nbsp;</td>'+
+                                                                                        '<td>'+res.data.generalist[0].additionaldetails+'</td>'+
+                                                                                    '</tr>'+
+                                                                        '</tbody>'+
+                                                                    '</table>'
+                                                                     )
+                                                                    }
+                    $('.modal-footer').append('<button type="button" class="btn" data-dismiss="modal">Close</button><button type="button" class="btn" data-dismiss="modal" onclick="Approvebtn('+studentserviceid+')">Approve</button>')                                                
+
+                    
+               
+                }
+            });
+
+        {% comment %} }); {% endcomment %}
+    }) 
+
+    ////reject click
+
+    $(document).on('click', "a.reject-btn", function(){
+        $('.modal-footer').empty()
+        
+        {% comment %} $("#recognition_id").click(function () { {% endcomment %}
+        
+            studentserviceid = $(this).attr('studentservice')
+            studid = $(this).attr('studid')
+            
+            console.log(studentserviceid)
+            //var recognition = $(this).data('recognition');
+            //var recognitioncode = $(this).data('recognitioncode');
+            var token = '{{csrf_token}}';
+            var res = jQuery.ajax
+            ({
+                headers: { "X-CSRFToken": token },
+                type: "post",
+                url: "{% url 'recognition-submission-details' %}",
+                dataType: "json",
+                data: {
+                    'recognition': studentserviceid,
+                    'studid' : studid ,
+                    {% comment %} 'recognitioncode': recognitioncode, {% endcomment %}
+                    
+                },
+
+                success: function (res) {
+                
+                
+                //console.log(dictser.replace(/\"/g, ""))
+                //var dictserl = dictser.replace(/\"/g, "")
+                if (res.data.userprofileDetails.photoUrl) {
+                    document.getElementById('Simg').src ="data:image;base64,"+ res.data.userprofileDetails.photoUrl;
+                } else {
+                    document.getElementById('Simg').src ="{% static 'assets/img/default-avatar-profile.jpg' %}"
+                }
+                    $('#basic_info').empty();
+                    $('#application_info').empty();
+                    
+                    // $('#attendance_info').empty();
+                    // $('#payment_info').empty();
+
+                    $('#basic_info').append('<h4 class="media-heading col-12">'+res.data.userprofileDetails.fullName+'</h4>'+'<p class="media-text col-12">Candidate Code :'+res.data.useracdemicDetails.candidateCode+'</p>'+'<p class="media-text col-12">College : '+res.data.useracdemicDetails.collegeName+'</p>'+'<p class="media-text col-12">Address :'+res.data.userprofileDetails.userAddress.addressLine1+'</p>'+'<p class="media-text col-12">Mobile :'+res.data.userprofileDetails.mobileNumber+'</p>'+'<p class="media-text col-12">Email :'+res.data.userprofileDetails.email+'</p>'
+                    )
+                    
+
+                    if (res.data.userserviceDetails[0].applicationCode === "01")
+                    {
+                    $('#application_info').append('<table class="table mb-4">'+
+                                                                        '<tbody>'+
+                                                                            '<tr>'+
+                                                                             '<td class="text-primary">Programme</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].prgrm+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">Duration</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].duration+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                                '<td class="text-primary">Year Of Pass</td>'+
+                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                    '<td>'+res.data.generalist[0].yop+'</td>'+
+                                                                                '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">College</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].college+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">Board</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].board+'</td>'+
+                                                                            '</tr>'+
+                                                                        '</tbody>'+
+                                                                    '</table>'
+                                                                     )
+                                                                    }
+
+                                                                    if (res.data.userserviceDetails[0].applicationCode === "02")
+                    {
+                    $('#application_info').append('<table class="table mb-4">'+
+                                                                        '<tbody>'+
+                                                                            '<tr>'+
+                                                                             '<td class="text-primary">College</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].college+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">Course</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].course+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                                '<td class="text-primary">Admission Year</td>'+
+                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                    '<td>'+res.data.generalist[0].admissionyear+'</td>'+
+                                                                                '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">Date Of Leaving</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].dateofleaving+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">Center Of Examination</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].centerofexam+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">School Type</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].schooltype+'</td>'+
+                                                                            '</tr>'+
+
+                                                                            '<tr>'+
+                                                                                '<td class="text-primary">Month And Year OF Passing</td>'+
+                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                    '<td>'+res.data.generalist[0].schoolmonthandyearofpass+'</td>'+
+                                                                                '</tr>'+
+
+                                                                                '<tr>'+
+                                                                                    '<td class="text-primary">Register Number</td>'+
+                                                                                        '<td>&nbsp;:&nbsp;</td>'+
+                                                                                        '<td>'+res.data.generalist[0].schoolregisterno+'</td>'+
+                                                                                    '</tr>'+
+
+                                                                                    '<tr>'+
+                                                                                        '<td class="text-primary">Part</td>'+
+                                                                                            '<td>&nbsp;:&nbsp;</td>'+
+                                                                                            '<td>'+res.data.generalist[0].lastexampart+'</td>'+
+                                                                                        '</tr>'+
+
+                                                                                        '<tr>'+
+                                                                                            '<td class="text-primary">Register Number</td>'+
+                                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                                '<td>'+res.data.generalist[0].lastexamregisterno+'</td>'+
+                                                                                            '</tr>'+
+
+                                                                                            '<tr>'+
+                                                                                                '<td class="text-primary">Month And Year Of Pass</td>'+
+                                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                                    '<td>'+res.data.generalist[0].lastexam+'</td>'+
+                                                                                            '</tr>'+
+
+                                                                                            '<tr>'+
+                                                                                                '<td class="text-primary">Exam</td>'+
+                                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                                    '<td>'+res.data.generalist[0].lastexamt+'</td>'+
+                                                                                            '</tr>'+
+                                                                                            '<tr>'+
+                                                                                                '<td class="text-primary">Subject</td>'+
+                                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                                    '<td>'+res.data.generalist[0].lastexamsubject+'</td>'+
+                                                                                            '</tr>'+
+
+                                                                                                '</tr>'+
+                                                                                            '<tr>'+
+                                                                                                '<td class="text-primary">Status</td>'+
+                                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                                    '<td>'+res.data.generalist[0].laststatus+'</td>'+
+                                                                                            '</tr>'+
+
+                                                                                            '<tr>'+
+                                                                                                '<td class="text-primary">Proposed College To Join</td>'+
+                                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                                    '<td>'+res.data.generalist[0].joincollege+'</td>'+
+                                                                                            '</tr>'+
+
+                                                                                            '<tr>'+
+                                                                                                '<td class="text-primary">Additional Details</td>'+
+                                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                                    '<td>'+res.data.generalist[0].additionaldetail+'</td>'+
+                                                                                            '</tr>'+
+
+                                                                        '</tbody>'+
+                                                                    '</table>'
+                                                                     )
+                                                                    }
+
+                                                                    if (res.data.userserviceDetails[0].applicationCode === "03")
+                    {
+                    $('#application_info').append('<table class="table mb-4">'+
+                                                                        '<tbody>'+
+                                                                            '<tr>'+
+                                                                             '<td class="text-primary">Register Number</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].registerno+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">Name As In Certificate</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].nameincertificate+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                                '<td class="text-primary">Initials</td>'+
+                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                    '<td>'+res.data.generalist[0].initials+'</td>'+
+                                                                                '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">Expansion Of Initials</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].expansioninitials+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">Date Of Birth</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].dateofbirth+'</td>'+
+                                                                            '</tr>'+
+                                                                            '<tr>'+
+                                                                            '<td class="text-primary">Programme</td>'+
+                                                                                '<td>&nbsp;:&nbsp;</td>'+
+                                                                                '<td>'+res.data.generalist[0].programme+'</td>'+
+                                                                            '</tr>'+
+
+                                                                            '<tr>'+
+                                                                                '<td class="text-primary">Admission Year</td>'+
+                                                                                    '<td>&nbsp;:&nbsp;</td>'+
+                                                                                    '<td>'+res.data.generalist[0].admissionyear+'</td>'+
+                                                                                '</tr>'+
+
+                                                                                '<tr>'+
+                                                                                    '<td class="text-primary">Additional Details</td>'+
+                                                                                        '<td>&nbsp;:&nbsp;</td>'+
+                                                                                        '<td>'+res.data.generalist[0].additionaldetails+'</td>'+
+                                                                                    '</tr>'+
+                                                                        '</tbody>'+
+                                                                    '</table>'
+                                                                     )
+                                                                    }
+                    $('.modal-footer').append('<button type="button" class="btn" data-dismiss="modal">Close</button><button type="button" class="btn" data-dismiss="modal" onclick="Revertbtn('+studentserviceid+')">Revert</button>')                                                
+
+                    
+               
+                }
+            });
+
+        {% comment %} }); {% endcomment %}
+    }) 
+</script>
+<script>
+    function Revertbtn(studentserviceid) {
+        console.log('revert btn clicked')
+        
+        var stdservid = studentserviceid
+        var token = '{{csrf_token}}';
+
+        var res = jQuery.ajax
+        ({
+            headers: { "X-CSRFToken": token },
+            type: "post",
+            url: "{% url 'general-purpose-certificate-revert' %}",
+            dataType: "json",
+            data: {
+                'stdservid': stdservid,
+            },
+
+            success: function (res) {
+                swal(
+                    'Reverted!',
+                    'Certificate  Reverted.',
+                    'success'
+                )
+                location.reload();
+            },
+
+            error: function (res) {
+                swal(
+                    'Oops!',
+                    'Something Went Wrong.',
+                    'error'
+                )
+            }
+        });
+    }
+
+    function Approvebtn(studentserviceid) {
+        
+        
+        var stdservid = studentserviceid
+        var token = '{{csrf_token}}';
+
+        var res = jQuery.ajax
+        ({
+            headers: { "X-CSRFToken": token },
+            type: "post",
+            url: "{% url 'general-purpose-certificate-approve' %}",
+            dataType: "json",
+            data: {
+                'stdservid': stdservid,
+            },
+
+            success: function (res) {
+                swal(
+                    'Approved!',
+                    'Certificate  Approved.',
+                    'success'
+                )
+                location.reload();
+            },
+
+            error: function (res) {
+                swal(
+                    'Oops!',
+                    'Something Went Wrong.',
+                    'error'
+                )
+            }
+        });
+    }
+    </script>
+
+{% endblock head %}
+

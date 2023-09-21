@@ -1,0 +1,625 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block additional_styles %}
+
+   
+    <style>
+        #formValidate .wizard>.content {
+            min-height: 25em;
+        }
+
+        #example-vertical.wizard>.content {
+            min-height: 24.5em;
+        }
+
+      
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+    </style>
+    <link href="{% static 'plugins/animate/animate.css' %}" rel="stylesheet" type="text/css" />
+    <script src="{% static 'plugins/sweetalerts/promise-polyfill.js' %}"></script>
+    <link href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'plugins/sweetalerts/sweetalert.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/components/custom-sweetalert.css' %}" rel="stylesheet" type="text/css" />
+   
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/datatables.css'%}">
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/dt-global_style.css'%}">
+    <!-- END PAGE LEVEL STYLES -->
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link href="{%static 'assets/css/scrollspyNav.css'%}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/select2/select2.min.css'%}">
+    <!--  END CUSTOM STYLE FILE  -->
+
+{% endblock additional_styles %}
+{% block content %}
+                    <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100" id="anchor_nav">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">Camp officials Allocation</h4>
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>Camp Officials Allocation</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+                        <div class="container">
+                            <div class="pl-4">
+                                
+                                    <div id="campofficialsfetchdatas">
+                                 
+                                    </div> 
+                            </div>
+                        </div>
+
+                        <div class="container">
+							<div class="pl-4">
+							<form name="dform" method="POST" action="{% url 'camp-official-allocation-add' %}" onsubmit="blockUI()">
+                                {% csrf_token %}
+								<div class="col mb-4" style="margin: auto;">
+                                    <div class="" id="dbl">
+                                            
+                                            <br>
+                                            <div class="row form-sec">
+                                                <div class="col-4 mb-4">
+                                                    <div class="select">
+                                                        <select class="select-text" required id="camp_id" name="camp_id">
+                                                            <option value="" disabled selected></option>
+                                                            {% for i in data.campname %}
+                                                            <option value="{{i.id}}">{{i.camp_name}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Camp</label>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="col-4 mb-4">
+                                                    <div class="select">
+                                                        <select class="select-text" required id="subcamp_id" name="subcamp_id">
+                                                            <option value="" disabled selected></option>
+                                                            {% for i in data.subcampdatas %}
+                                                            <option value="{{i.id}}">{{i.name}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Subcamp</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4 mb-4">
+                                                    <div class="select">
+                                                        <select class="select-text" required id="schedule_id" name="schedule_id">
+                                                            <!-- <option value="" disabled selected></option>
+                                                            {% for i in data.subcampdata %}
+                                                            <option value="{{i.id}}">{{i.name}}</option>
+                                                            {% endfor %} -->
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Camp Schedule</label>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-4 mb-4">
+                                                    <div class="select">
+                                                        <select class="select-text" required id="group_id" name="group_id">
+                                                            <option value="" disabled selected></option>
+                                                            {% for i in data.desig %}
+                                                            <option value="{{i.id}}">{{i.name}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Designation</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4 mb-4">
+                                                    <div class="select">
+                                                        <select class="select-text" required id="section_id" name="section_id">
+                                                            <option value="" disabled selected></option>
+                                                            {% for i in data.sectiondata %}
+                                                            <option value="{{i.id}}">{{i.name}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Section</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4 mb-4">
+                                                    <div class="select">
+                                                        <select class="select-text" required id="camp_user_id" name="camp_user_id" >
+                                                            <!-- <option value="" disabled selected></option>
+                                                            {% for i in data.officials %}
+                                                            <option value={{i.id}}>{{i.first_name}}</option>
+                                                            {% endfor %} -->
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Official</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        <div class="col-12 mt-4" style="text-align: center;">
+                                            <button class="mt-3 btn mb-3"
+                                                style="background-color: #e7515a;; color: #FFFFFF;" type="reset" id="clearall">Reset</button>
+                                            <button class="mt-3 btn mb-3"
+                                                style="background-color: #770f8a; color: #FFFFFF;" type="submit">Submit</button>
+                                        </div><hr>
+                                    </div>
+                                    <!-- <div class="row">
+										<div class="col">
+											<b>List of Assigned Camps</b>
+                                            <span style="float: right;"><a href="#anchor_nav" style="margin: 0px 20px 1px 0px;"><button class=" btn mb-3"
+                                                style="background-color: #770f8a; color: #FFFFFF;" type="button" onclick="check()">Assign</button></a></span>
+											<hr>
+										</div>
+									</div> -->
+                                   
+								</div>
+							</form>
+							</div>
+						</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--  END CONTENT AREA  -->
+
+    </div>
+    <!-- END MAIN CONTAINER -->
+    {% endblock content %}
+    {% block head %}
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+    <script src="{%static 'plugins/highlight/highlight.pack.js'%}"></script>
+    <script src="{%static 'assets/js/custom.js'%}"></script>
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{%static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{%static 'plugins/noUiSlider/nouislider.min.js'%}"></script>
+
+    <script src="{%static 'plugins/noUiSlider/custom-nouiSlider.js'%}"></script>
+    <script src="{%static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js'%}"></script>
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{%static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{%static 'plugins/jquery-step/jquery.steps.min.js'%}"></script>
+    <script src="{%static 'plugins/jquery-step/custom-jquery.steps.js'%}"></script>
+    <script src="{%static 'assets/js/date.time.picker.js'%}"></script>
+    <script src="{%static 'assets/js/jquery.dateFormat.js'%}"></script>
+    <!-- <script>
+        var dateSelect = $('#flight-datepicker');
+        var dateDepart = $('#start-date');
+        var dateReturn = $('#end-date');
+        var spanDepart = $('.date-depart');
+        var spanReturn = $('.date-return');
+        var spanDateFormat = 'ddd, MMMM D yyyy';
+
+        dateSelect.datepicker({
+            autoclose: true,
+            format: "mm/dd",
+            maxViewMode: 0,
+            startDate: "now"
+        }).on('change', function () {
+            var start = $.format.date(dateDepart.datepicker('getDate'), spanDateFormat);
+            var end = $.format.date(dateReturn.datepicker('getDate'), spanDateFormat);
+            spanDepart.text(start);
+            spanReturn.text(end);
+        });
+    </script> -->
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{%static 'plugins/table/datatable/datatables.js'%}"></script>
+    <script>        
+        $('#default-ordering').DataTable( {
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            "order": [[ 0, "asc" ]],
+            "stripeClasses": [],
+            "lengthMenu": [7, 10, 20, 50],
+            "pageLength": 7,
+            drawCallback: function () { $('.dataTables_paginate > .pagination').addClass(' pagination-style-13 pagination-bordered mb-5'); }
+	    } );
+    </script>
+
+<script>
+    $("#group_id").change(function () {
+        var usrcamp_id = $("#camp_id").val();
+        var usrsubcamp_id = $("#subcamp_id").val();
+        var schedule_id = $("#schedule_id").val();
+        var desig = $( "#group_id option:selected" ).text();
+        const data = {"schedule_id":schedule_id,"usrcamp_id":usrcamp_id,"desig":desig};
+        if (desig=='Administrative Officer')
+        {
+            console.log("designation")
+        
+        var desigcheck="{% url 'design' %}" + "?format=json";
+        // var urls = "{% url 'design' %}"
+        blockUI();
+        fetch(desigcheck, {
+            method: 'POST',
+            headers: {
+                //'Authorization': 'Token ' + token,
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json',
+            },
+            data:{
+                
+                "usrsubcamp_id":usrsubcamp_id
+            },
+            body: JSON.stringify(data),
+        })   
+            .then(response =>response.json())
+            .then(data => {
+                unblockUI(); 
+                
+                desigchck=data.data.desigchck;
+                if(desigchck==true){
+            const toast = swal.mixin({
+                        toast: true,
+                        position: 'top',
+                        showConfirmButton: false,
+                        timer: 3000,
+                        padding: '2em'
+        })
+        toast({
+                        type: 'error',
+                        title: "Alert",
+                        text:"Administrative Officer already assigned for this camp schedule",
+                        padding: '2em',
+                    }); $("#group_id")[0].selectedIndex = 0
+    }
+       
+              // sessionStorage.clear();
+                // sessionStorage.setItem("desigchck",JSON.stringify(desigchck))
+    //             coursenames=data.data.courses;
+    //             $(".courseselect").empty()
+    //             $(".courseselect").append(`<option value="" disabled selected>Select Course</option>`)
+    //             for(let i in coursenames){
+    //             $(".courseselect").append(` <option value="${coursenames[i].id}" >${coursenames[i].name}</option> `)
+    // }
+            })
+            
+            .catch((error) => {
+                console.error(error.message);
+            });
+            
+        }}
+        
+);
+</script>
+<!-- <script>
+    $("#group_id").change(function () {
+        var usrcamp_id = $("#camp_id").val();
+        var usrsubcamp_id = $("#subcamp_id").val();
+        var stud = sessionStorage.getItem("desigchck")
+        if(desigchck==true){
+            const toast = swal.mixin({
+                        toast: true,
+                        position: 'top',
+                        showConfirmButton: false,
+                        timer: 3000,
+                        padding: '2em'
+        })
+        toast({
+                        type: 'error',
+                        title: "Alert",
+                        text:"Administrative Officer already assigned for this subcamp",
+                        padding: '2em',
+                    }); $("#group_id")[0].selectedIndex = 0
+    }
+    });
+</script> -->
+
+
+
+<!-- <script>  
+    $("#section_id").change(function () {
+        // $("#scheme_select")[0].selectedIndex = 0;
+    
+        var section_id = $("#section_id").val()
+        alert(section_id)
+        var res=jQuery.ajax            
+        ({
+            type:"GET",
+            url:"{% url 'camp-officl-alocation depended' %}",
+            dataType:"json",
+            data:{
+                "section_id":section_id
+            },
+            success:renderlist       
+        });
+        function renderlist(res)
+        { 
+        $("#camp_user_id").empty()
+        console.log(res.data.a)
+        var scheme_len = res.data.a.length
+        $("#camp_user_id").append('<option value="" disabled selected></option>')
+        for(var i=0;i<scheme_len;++i){
+        $("#camp_user_id").append('<option  value="'+res.data.a[i].id+'">'+ res.data.a[i].name+'</option>')
+        }
+        }
+    });   
+</script> -->
+<script>
+    $("#camp_id").change(function () {
+        
+        var usrcamp_id = $("#camp_id").val();
+        
+        var urls = "{% url 'sub-camp-listss' %}"
+        var res = jQuery.ajax
+            ({
+                type: "GET",
+                url: urls,
+                dataType: "json",
+                data: {
+                    'campdata': usrcamp_id,
+                },
+                success: renderlist
+            });
+        function renderlist(res) {
+            
+            $("#subcamp_id").empty()
+            
+            var usrqulfi_len = res.data.subcampdatas.length
+            console.log(res.data,"data")
+            $("#subcamp_id").append('<option value="" disabled selected></option>')
+            for (var i = 0; i < usrqulfi_len; ++i) {
+                $("#subcamp_id").append('<option value="'+res.data.subcampdatas[i].id+'">'+ res.data.subcampdatas[i].name +'('+ res.data.subcampdatas[i].displayName+')'+'</option>')
+            }
+        }
+    });
+</script>
+
+<script>
+    $("#subcamp_id").change(function () {
+        
+        var usrsubcamp_id = $("#subcamp_id").val();
+        // var usrcamp_id = $("#camp_id").val();
+        
+        var urls = "{% url 'sub-camp-schedule-list' %}"
+        var res = jQuery.ajax
+            ({
+                type: "GET",
+                url: urls,
+                dataType: "json",
+                data: {
+                    'subcampdata': usrsubcamp_id,
+                    // 'campdata': usrcamp_id,
+                },
+                success: renderlist
+            });
+        function renderlist(res) {
+            console.log(res)
+            
+            $("#schedule_id").empty()
+            
+            var usrqulfi_len = res.data.subcampdatas.length
+            console.log(res.data,"dataaa")
+            $("#schedule_id").append('<option value="" disabled selected></option>')
+            for (var i = 0; i < usrqulfi_len; ++i) {
+                $("#schedule_id").append('<option value="' + res.data.subcampdatas[i].id + '">' + res.data.subcampdatas[i].campDisplayName + '</option>')
+            }
+        }
+    });
+</script>
+
+<script>
+    $(document).ready(function() {
+        $("#section_id").change(function() { 
+            var token = '{{csrf_token}}'
+            var section_id = $("#section_id").val()
+        blockUI();
+                fetch("{% url 'camp-officl-alocation depended' %}", {
+        method: 'POST',
+        headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',"X-CSRFToken":token
+        },
+        body: JSON.stringify({
+            "section_id":section_id,
+                        })
+        }).then(function(res){ return res.json(); })
+        .then(function(data){  
+            unblockUI(); 
+            if(data.success==true){
+                { 
+                $("#camp_user_id").empty()
+                
+                var scheme_len = data.data.staffbase.length
+                $("#camp_user_id").append('<option value="" disabled selected></option>')
+                for(var i=0;i<scheme_len;++i){
+                    $("#camp_user_id").append('<option style=" text-transform:capitalize;" value="'+ data.data.staffbase[i].userId+'">'+ data.data.staffbase[i].name+'</option>')
+                }
+                }
+                //do logic
+            }
+            else{
+                // unblockUI();
+                const toast = swal.mixin({
+            toast: true,
+            position: 'top',
+            showConfirmButton: false,
+            timer: 1000,
+            padding: '2em'
+        });                   
+              toast({
+            type: 'error',
+            title: "Oops",
+            text:data.message,
+            padding: '2em',
+        }).then(() => {
+        // location.reload();
+        });
+            }
+        });
+        });
+        });
+    </script>
+
+<script>
+    $("#clearall").click(function () {
+        $("#subcamp_id").empty();
+        // $("#camp_id").empty();
+        $("#camp_user_id").empty();
+    })
+</script>
+
+<!-- <script>
+
+    function formReset() {
+        document.getElementById("clearform").reset();
+    }
+
+</script> -->
+ 
+  
+
+
+
+
+
+
+
+
+
+
+    <!-- END PAGE LEVEL SCRIPTS -->
+    
+
+<!-- BEGIN SWEET ALERT FOR DELETE CONFIRMATION -->
+
+
+
+<!-- END SWEET ALERT FOR DELETE CONFIRMATION -->
+
+<!-- BEGIN SWEET ALERT MESSAGE FOR SAVE AND UPDATE -->
+
+<!-- <script src="{%static '//cdn.jsdelivr.net/npm/sweetalert2@11' %}"></script>
+ {% if messages%}
+           {% for message in messages %} 
+
+<script>
+      swal.fire({
+        title: "{{message}}",
+        padding: '2em'
+    })
+</script>
+            {% endfor %}
+{% endif %} -->
+
+<!-- END SWEET ALERT MESSAGE FOR SAVE AND UPDATE -->
+
+
+
+<!-- BEGIN THEME GLOBAL STYLE -->
+<!-- <script src="{%static 'assets/js/scrollspyNav.js' %}"></script>
+<script src="{%static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+<script src="{%static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script> -->
+<!-- END THEME GLOBAL STYLE --> 
+
+<!-- <script src="{%static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script> -->
+<!-- <script src="{%static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script> -->
+<!-- BEGIN SWEET ALERT MESSAGE FOR SAVE AND UPDATE -->   
+<!-- {% if messages%}
+       {% for message in messages %} 
+        {% if message.tags == 'error' %}
+        <script>
+            console.log("{{message.tags}}")
+            const toast = swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                padding: '2em'
+            });
+            toast({
+                type: 'error',
+                title: '{{message}}',
+                padding: '2em',
+            })
+        </script>
+        {% else %}
+        <script>
+            console.log("{{message.tags}}")
+            const toast = swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                padding: '2em'
+            });
+            toast({
+                type: 'success',
+                title: '{{message}}',
+                padding: '2em',
+            })
+        </script>
+        {% endif %}
+        {% endfor %}
+{% endif %} -->
+<!-- END SWEET ALERT MESSAGE FOR SAVE AND UPDATE -->
+
+<script src="{% static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js'%}"></script>
+    <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js'%}"></script>
+    <!-- END THEME GLOBAL STYLE -->
+    <script>
+    </script>     
+     <!-- <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>  -->
+     {% for message in messages%}
+     {% if message.tags == 'success' %}
+     <script>
+        swal({
+                title: 'Done!',
+                text: "{{message}}",
+                type: 'success',
+                padding: '2em',
+    
+            })
+            </script> 
+    {% else %}
+    <script>
+        swal({
+                title: 'try again',
+                text: "{{message}}",
+                type: 'error',
+                padding: '2em',
+    
+            })
+    </script>
+    
+    {% endif %}
+    {% endfor %} 
+
+
+{% endblock head %}

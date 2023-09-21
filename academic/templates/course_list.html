@@ -1,0 +1,764 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block additional_styles %}
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link href="{% static 'assets/css/scrollspyNav.css' %}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css' %}">
+    <link href="{% static 'plugins/flatpickr/custom-flatpickr.css' %}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css' %}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css' %}" rel="stylesheet" type="text/css">
+
+    <style>
+        #dbl {
+            display: none;
+        }
+        #dblz {
+            display: none;
+        }
+        #add {
+            display: none;
+        }
+        .clipboard {
+            background-color: #f1f2f3;
+            padding: 20px;
+            border-radius: 6px;
+        }
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+    </style>
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+    <!-- END PAGE LEVEL STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{% static 'plugins/animate/animate.css' %}" rel="stylesheet" type="text/css" />
+    <script src="{% static 'plugins/sweetalerts/promise-polyfill.js' %}"></script>
+    <link href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'plugins/sweetalerts/sweetalert.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/components/custom-sweetalert.css' %}" rel="stylesheet" type="text/css" />
+    <!-- END THEME GLOBAL STYLES -->
+    <link href="{% static 'assets/css/components/custom-modal.css' %}" rel="stylesheet" type="text/css" />
+{% endblock additional_styles %}
+
+{% block content %}
+
+<!--  BEGIN CONTENT AREA  -->
+    <div class="row layout-top-spacing" id="cancel-row">
+        <div class="d-flex justify-content-between w-100">
+            <div id="date_time_picker" class=" layout-top-spacing">
+                <div class="seperator-header mx-3">
+                    <h4 class="">Course List</h4>
+                </div>
+            </div>
+            <div>
+                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                    <ol class="breadcrumb bg-white mt-3">
+                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                        <li class="breadcrumb-item active" aria-current="page"><span>Course List</span>
+                        </li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+        <div class="container">
+            <div class="pl-4">
+                <div class="col mb-4" style="margin: auto;">
+                    <form method="GET">
+                        <div class="filterz" id="filterz">
+                            <div class="row form-sec">
+                                <div class="col-6 mb-4 mt-1">
+                                    <div class="select">
+                                        <select class="select-text" name="prgrm_class" required>
+                                            <option value="" disabled selected></option>
+                                            {% for class in data.programme_class %}
+                                                <option value="{{ class.id }}">{{ class.title }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <span class="select-highlight"></span>
+                                        <span class="select-bar"></span>
+                                        <label class="select-label">Programme Group</label>
+                                    </div>
+                                </div>
+                                <div class="col-6 mb-4 mt-1">
+                                    <div class="select">
+                                        <select class="select-text" name="prgrm_group"  required>
+                                            <option value="" disabled selected></option>
+                                            {% for group in data.programme_group %}
+                                                <option value="{{ group.id }}">{{ group.title }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <span class="select-highlight"></span>
+                                        <span class="select-bar"></span>
+                                        <label class="select-label">Programme Class</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12" style="text-align: right; padding: 0px;">
+                                <button class="mt-1 btn btn-danger mb-1" type="reset">Reset</button>
+                                <button class="mt-1 btn btn-primary mb-1" type="submit">Submit</button>
+                            </div>
+                        </div>
+                    </form>
+                    <div class="row layout-top-spacing">
+                        <div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0">
+                            <div class="widget-content br-6">
+                                <div class="table-responsive mb-4 mt-3" style="overflow-x: visible;">
+                                    <table id="course-table" class="table style-3 mt-3">
+                                        <thead>
+                                            <tr>
+                                                <th hidden></th>
+                                                <th>Sl.No.</th>
+                                                <th class="text-center">Course&nbsp;Code</th>
+                                                <th>Course</th>
+                                                <th class="text-center">Course&nbsp;Type</th>
+                                                <th>Status</th>
+                                                <th class="text-center">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for course in data.courses %}
+                                            <tr>
+                                                <td hidden></td>
+                                                <td>{{ forloop.counter }}</td>
+                                                <td class="text-center pointer">{{ course.code }}</td>
+                                                <td class="pointer">{{ course.title }}</td>
+                                                <td class="pointer">{{ course.course_type }}</td>
+                                                {% if course.status == "ACTIVE" or course.status == "APPROVE" %}
+                                                <td>
+                                                    <div style="display: inline-flex;">
+                                                        <div class="t-dot bg-success mt-1"></div>&nbsp;&nbsp;{{course.status}}
+                                                    </div>
+                                                </td>
+                                                {% endif %}
+                                                {% if course.status == "PENDING" or course.status == "REVERT" %}
+                                                <td>
+                                                    <div style="display: inline-flex;">
+                                                        <div class="t-dot bg-warning mt-1"></div>&nbsp;{{course.status}}
+                                                    </div>
+                                                </td>
+                                                {% endif %}
+                                                {% if course.status == "DELETE" %}
+                                                <td>
+                                                    <div style="display: inline-flex;">
+                                                        <div class="t-dot bg-danger mt-1"></div>&nbsp;{{course.status}}
+                                                    </div>
+                                                </td>
+                                                {% endif %}
+                                                {% if course.status is None %}
+                                                <td>
+                                                    <div style="display: inline-flex;">
+                                                        <div class="t-dot bg-danger mt-1"></div>&nbsp;
+                                                        N A
+                                                    </div>
+                                                </td>
+                                                {% endif %}
+                                                <td class="text-center">                             
+                                                    <div class="dropdown custom-dropdown">
+                                                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                                                        </a>
+                                                        <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">
+                                                            <a class="dropdown-item" href="javascript:void(0);"
+                                                            data-toggle="modal" data-target="#course_details_modal"
+                                                            data-url="{% url 'CourseMasterUpdate' pk=course.id %}">View</a>
+                                                            <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target="#course_approve_modal"
+                                                            data-url="{% url 'CourseMasterUpdate' pk=course.id %}">Approve</a>
+                                                            <a class="dropdown-item warning confirm" href="{% url 'course-edit' pk=course.id %}">Edit</a>
+                                                            <a class="dropdown-item warning confirm" href="javascript:void(0);" id="course-delete" data-url="{% url 'CourseMasterUpdate' pk=course.id %}">Delete</a>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <!-- Begin modal -->
+                                <div class="modal fade" tabindex="-1" role="dialog" aria-labelledby="Course Details" aria-hidden="true" id="course_details_modal">
+                                    <div class="modal-dialog modal-lg" role="document">
+                                        <div class="modal-content">
+                                            <div class="modal-header bg-primary">
+                                                <div class="col row" style="text-align: center;">
+                                                    <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                        <span style="margin: auto; font-size: 18px;">Course View</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="modal-body">
+                                                {% include 'includes/course-details.html' %}
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>  
+                                <!-- End modal -->
+                                <!-- Begin modal -->
+                                <div class="modal fade bd-example-modal-lg1" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true" id="course_approve_modal">
+                                    <div class="modal-dialog modal-lg" role="document">
+                                        <div class="modal-content">
+                                            <div class="modal-header bg-primary">
+                                                <div class="col row" style="text-align: center;">
+                                                    <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                        <span style="margin: auto; font-size: 18px;">Course Approval</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="modal-body">
+                                                {% include 'includes/course-details.html' %}
+                                                <div class="clipboard">
+                                                    <label><code>Comments</code></label>
+                                                    <textarea class="form-control" rows="4" placeholder="" id="course-status-comments"></textarea>
+                                                    <div class="col-12" style="text-align: center; margin-top: 10px">
+                                                        <button class="mt-2 mb-3 btn btn-danger course-verify" id="course-revert" data-url="{% url 'CourseMasterStatus' 'COURSE_ID' 'REVERT' %}">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-alert-triangle"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                                            &nbsp;Revert to Assistant
+                                                        </button>
+                                                        <button class="mt-2 mb-3 btn btn-success course-verify" id="course-approve" data-url="{% url 'CourseMasterStatus' 'COURSE_ID' 'ACTIVE' %}">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-check-circle"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                                            &nbsp;Verify and Approve
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>  
+                                <!-- End modal -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--  END CONTENT AREA  -->
+
+    {% endblock content %}
+
+    {% block head %}
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'plugins/highlight/highlight.pack.js' %}"></script>
+    <script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+    <script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+
+    <script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+    <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+
+    <script>
+        function check() {
+            var x = document.getElementById("dbl");
+            x.style.display = "flex";
+        }
+    </script>
+
+    <script>
+        $(function () {
+            $('[data-toggle="tooltip"]').tooltip()
+        })
+    </script>
+
+    <script src="{% static 'plugins/table/datatable/datatables.js' %}"></script>
+    <script>
+    // var e;
+    c1 = $('#course-table').DataTable({
+        headerCallback:function(e, a, t, n, s) {
+            e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        },
+        columnDefs:[ {
+            targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
+                return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+            }
+        }],
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "lengthMenu": [5, 10, 20, 50],
+        "pageLength": 5
+    });
+
+    multiCheck(c1);
+
+    c2 = $('#style-3').DataTable({
+        headerCallback:function(e, a, t, n, s) {
+            e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        },
+        columnDefs:[ {
+            targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
+                return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+            }
+        }],
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "lengthMenu": [5, 10, 20, 50],
+        "pageLength": 5 
+    });
+
+    multiCheck(c2);
+
+    c3 = $('#style-1').DataTable({
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "stripeClasses": [],
+        "lengthMenu": [10, 20, 50, 100],
+        "pageLength": 10
+    });
+
+    multiCheck(c3);
+
+    </script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME GLOBAL STYLE -->
+    <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+    <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+    <!-- END THEME GLOBAL STYLE -->
+
+    <!-- START Course Details SCRIPTS -->
+    <script>
+        $('#course_details_modal').on('shown.bs.modal', function (event) {
+            var url = $(event.relatedTarget).data("url");
+            // alert(url);
+            var res = jQuery.ajax({
+                type: "GET",
+                url: url,
+                dataType: "json",
+                success: renderlist
+            });
+
+            function renderlist(res) {
+                $(".course_name").html(res.data.course.title);
+                $(".course_code").html(res.data.course.code);
+                $(".course_type").html(res.data.course.courseType);
+                $(".course_prgrm_class").html(res.data.course.courseClass);
+                $(".course_prgrm_group").html(res.data.course.courseGroup);
+                $(".course_prgrm_type").html(res.data.course.courseProgrammeType);
+                $(".course_description").html(res.data.course.description);
+
+                $(".course_params_table").empty();
+
+                for (let i = 0; i < res.data.course.courseParamValues.length; i++) {
+                    let sl_no = parseInt(i)+1;
+                    $.each(res.data.course.courseParamValues[i], function(k, v) {
+                        $('.course_params_table').append('<tr>' +
+                        '<td class="text-center">' + sl_no + '</td>' +
+                        '<td class="text-center">' + k + '</td>' +
+                        '<td class="text-center" >' + v + '</td>' +
+                        '</tr>');
+                    });
+                }
+
+                for (let i = 0; i < res.data.course.subCourse.length; i++) {
+                    let sl_no = parseInt(i)+1;
+                    let sub_param_heads = '';
+                    let sub_param_values = '';
+
+                    if(res.data.course.subCourse[i].courseParamValues.length != 0){
+
+                        for (let j = 0; j < res.data.course.subCourse[i].courseParamValues.length; j++) {
+                            $.each(res.data.course.subCourse[i].courseParamValues[j], function(k, v) {
+                                sub_param_values = '<tr>' +
+                                '<td class="text-center">' + sl_no + '</td>' +
+                                '<td class="text-center">' + k + '</td>' +
+                                '<td class="text-center" >' + v + '</td>' +
+                                '</tr>';
+                            });
+                        }
+
+                        sub_param_heads = '<div class="table-responsive">' +
+                            '<table class="table mb-4">' +
+                                '<thead>' +
+                                    '<tr>' +
+                                        '<th class="text-center">Sl.no</th>' +
+                                        '<th class="text-center">Parameter</th>' +
+                                        '<th class="text-center">Value</th>' +
+                                    '</tr>' +
+                                '</thead>' +
+                                '<tbody>' +
+                                    sub_param_values +
+                                '</tbody>' +
+                            '</table>' +
+                        '</div>';
+                    }
+                    else{
+                        sub_param_heads = '';
+                    }
+
+                    $(".sub_course").empty();
+
+                    if(res.data.course.subCourse.length != 0){
+                        $('.sub_course').append('<h6> Sub Course ' + sl_no + '</h6>' +
+                            '<div class="table-responsive">' +
+                                '<table class="table mb-4">' +
+                                    '<tbody>' +
+                                        '<tr>' +
+                                            '<td class="text-primary">Course</td>' + 
+                                            '<td>&nbsp;:&nbsp;</td>' +
+                                            '<td>' + res.data.course.subCourse[i].title + '</td>' +
+                                        '</tr>' + 
+                                        '<tr>' +
+                                            '<td class="text-primary">Course Code</td>' +
+                                            '<td>&nbsp;:&nbsp;</td>' +
+                                            '<td>' + res.data.course.subCourse[i].code + '</td>' +
+                                        '</tr>' +
+                                        '<tr>' +
+                                            '<td class="text-primary">Course Type</td>' +
+                                            '<td>&nbsp;:&nbsp;</td>' +
+                                            '<td>' + res.data.course.subCourse[i].courseType + '</td>' +
+                                        '</tr>' +
+                                        '<tr>' +
+                                            '<td class="text-primary">Programme Class</td>' +
+                                            '<td>&nbsp;:&nbsp;</td>' +
+                                            '<td>' + res.data.course.subCourse[i].courseClass + '</td>' +
+                                        '</tr>' +
+                                        '<tr>' +
+                                            '<td class="text-primary">Programme Group</td>' +
+                                            '<td>&nbsp;:&nbsp;</td>' +
+                                            '<td>' + res.data.course.subCourse[i].courseGroup + '</td>' +
+                                        '</tr>' +
+                                        '<tr>' +
+                                            '<td class="text-primary">Programme Type</td>' +
+                                            '<td>&nbsp;:&nbsp;</td>' +
+                                            '<td>' + res.data.course.subCourse[i].courseProgrammeType + '</td>' +
+                                        '</tr>' +
+                                        '<tr>' +
+                                            '<td colspan="3"><span class="text-primary">Description</span><br>' +
+                                                res.data.course.subCourse[i].description + 
+                                            '</td>' +
+                                        '</tr>' +
+                                    '</tbody>' +
+                                '</table>' +
+                            '</div>' + 
+                            sub_param_heads   
+                        );
+                    }
+
+                }
+
+                $(".hist_data").empty();
+                hist_length = res.data.hisDetails.length
+                if(hist_length != 0){
+                    for (var h = 0; h < hist_length; ++h) {
+                        var upd_on = res.data.hisDetails[h].updatedOn
+        
+                        if(upd_on == null){
+                            upd_on = 'NA'
+                        }
+
+                        $(".hist_data").append('<tr><td class="text-center">' + (h + 1) + '</td><td style="text-transform:capitalize;">' + res.data.hisDetails[h].updatedBy + '</td><td>' + res.data.hisDetails[h].designation[0].name + '</td><td>' + upd_on + '</td><td>' + res.data.hisDetails[h].comments + '</td></tr>');
+                    }
+                }
+                //history end//
+            }
+        });
+    </script>
+    <!-- END Course Details SCRIPTS -->
+
+
+    <!-- START Course Approve SCRIPTS -->
+    <script>
+        $('#course_approve_modal').on('shown.bs.modal', function (event) {
+            var url = $(event.relatedTarget).data("url");
+            // alert(url);
+            var res = jQuery.ajax({
+                type: "GET",
+                url: url,
+                dataType: "json",
+                success: renderlist
+            });
+
+            function renderlist(res) {
+                $(".course_name").html(res.data.course.title);
+                $(".course_code").html(res.data.course.code);
+                $(".course_type").html(res.data.course.courseType);
+                $(".course_prgrm_class").html(res.data.course.courseClass);
+                $(".course_prgrm_group").html(res.data.course.courseGroup);
+                $(".course_prgrm_type").html(res.data.course.courseProgrammeType);
+                $(".course_description").html(res.data.course.description);
+
+                const el_revert = document.querySelector('#course-revert');
+                el_revert.dataset.id = res.data.course.id;
+                const el_approve = document.querySelector('#course-approve');
+                el_approve.dataset.id = res.data.course.id;
+
+                $(".course_params_table").empty();
+
+                for (let i = 0; i < res.data.course.courseParamValues.length; i++) {
+                    let sl_no = parseInt(i)+1;
+                    $.each(res.data.course.courseParamValues[i], function(k, v) {
+                        $('.course_params_table').append('<tr>' +
+                        '<td class="text-center">' + sl_no + '</td>' +
+                        '<td class="text-center">' + k + '</td>' +
+                        '<td class="text-center" >' + v + '</td>' +
+                        '</tr>');
+                    });
+                }
+
+                for (let i = 0; i < res.data.course.subCourse.length; i++) {
+                    let sl_no = parseInt(i)+1;
+                    let sub_param_heads = '';
+                    let sub_param_values = '';
+
+                    if(res.data.course.subCourse[i].courseParamValues.length != 0){
+
+                        for (let j = 0; j < res.data.course.subCourse[i].courseParamValues.length; j++) {
+                            $.each(res.data.course.subCourse[i].courseParamValues[j], function(k, v) {
+                                sub_param_values = '<tr>' +
+                                '<td class="text-center">' + sl_no + '</td>' +
+                                '<td class="text-center">' + k + '</td>' +
+                                '<td class="text-center" >' + v + '</td>' +
+                                '</tr>';
+                            });
+                        }
+
+                        sub_param_heads = '<div class="table-responsive">' +
+                            '<table class="table mb-4">' +
+                                '<thead>' +
+                                    '<tr>' +
+                                        '<th class="text-center">Sl.no</th>' +
+                                        '<th class="text-center">Parameter</th>' +
+                                        '<th class="text-center">Value</th>' +
+                                    '</tr>' +
+                                '</thead>' +
+                                '<tbody>' +
+                                    sub_param_values +
+                                '</tbody>' +
+                            '</table>' +
+                        '</div>';
+                    }
+                    else{
+                        sub_param_heads = '';
+                    }
+
+                    $(".sub_course").empty();
+
+                    if(res.data.course.subCourse.length != 0){
+                        $('.sub_course').append('<h6> Sub Course ' + sl_no + '</h6>' +
+                            '<div class="table-responsive">' +
+                                '<table class="table mb-4">' +
+                                    '<tbody>' +
+                                        '<tr>' +
+                                            '<td class="text-primary">Course</td>' + 
+                                            '<td>&nbsp;:&nbsp;</td>' +
+                                            '<td>' + res.data.course.subCourse[i].title + '</td>' +
+                                        '</tr>' + 
+                                        '<tr>' +
+                                            '<td class="text-primary">Course Code</td>' +
+                                            '<td>&nbsp;:&nbsp;</td>' +
+                                            '<td>' + res.data.course.subCourse[i].code + '</td>' +
+                                        '</tr>' +
+                                        '<tr>' +
+                                            '<td class="text-primary">Course Type</td>' +
+                                            '<td>&nbsp;:&nbsp;</td>' +
+                                            '<td>' + res.data.course.subCourse[i].courseType + '</td>' +
+                                        '</tr>' +
+                                        '<tr>' +
+                                            '<td class="text-primary">Programme Class</td>' +
+                                            '<td>&nbsp;:&nbsp;</td>' +
+                                            '<td>' + res.data.course.subCourse[i].courseClass + '</td>' +
+                                        '</tr>' +
+                                        '<tr>' +
+                                            '<td class="text-primary">Programme Group</td>' +
+                                            '<td>&nbsp;:&nbsp;</td>' +
+                                            '<td>' + res.data.course.subCourse[i].courseGroup + '</td>' +
+                                        '</tr>' +
+                                        '<tr>' +
+                                            '<td class="text-primary">Programme Type</td>' +
+                                            '<td>&nbsp;:&nbsp;</td>' +
+                                            '<td>' + res.data.course.subCourse[i].courseProgrammeType + '</td>' +
+                                        '</tr>' +
+                                        '<tr>' +
+                                            '<td colspan="3"><span class="text-primary">Description</span><br>' +
+                                                res.data.course.subCourse[i].description + 
+                                            '</td>' +
+                                        '</tr>' +
+                                    '</tbody>' +
+                                '</table>' +
+                            '</div>' + 
+                            sub_param_heads   
+                        );
+                    }
+
+                }
+
+                $(".hist_data").empty();
+                hist_length = res.data.hisDetails.length
+                if(hist_length != 0){
+                    for (var h = 0; h < hist_length; ++h) {
+                        var upd_on = res.data.hisDetails[h].updatedOn
+        
+                        if(upd_on == null){
+                            upd_on = 'NA'
+                        }
+
+                        $(".hist_data").append('<tr><td class="text-center">' + (h + 1) + '</td><td style="text-transform:capitalize;">' + res.data.hisDetails[h].updatedBy + '</td><td>' + res.data.hisDetails[h].designation[0].name + '</td><td>' + upd_on + '</td><td>' + res.data.hisDetails[h].comments + '</td></tr>');
+                    }
+                }
+                //history end//
+            }
+        });
+    </script>
+    <!-- END Course Approve SCRIPTS -->
+
+
+    <script>
+        $(document).on('click', "#course-edit", function(){
+            var token = '{{csrf_token}}'
+            var url = $(this).attr('data-url')
+            console.log("url",url)
+            
+                
+                    
+                    
+            fetch(url, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json', "X-CSRFToken": token
+                },
+                
+            })
+                    
+        });
+    </script>
+
+    <script>
+    $(document).on('click', "#course-delete", function(){
+        var token = '{{csrf_token}}'
+        var url = $(this).attr('data-url')
+        swal({
+            title: 'Are you sure?',
+            text: "Enter the reason for rejection",
+            type: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Delete',
+            input: 'text',
+            padding: '2em',
+            inputValidator: (value) => {
+                    return !value && 'You need to write something!'
+            }
+        }).then(function (result) {
+            if (result.value) {
+                var comment = result.value
+                var sate = "DELETE"
+                blockUI();
+                fetch(url, {
+                    method: 'delete',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json', "X-CSRFToken": token
+                    },
+                    body: JSON.stringify({
+                        "comments": comment,
+                    })
+                }).then(function (res) { return res.json(); })
+                .then(function (data) {
+                    unblockUI();
+                    // console.log(data)
+                    if (data.success == true) {
+                        swal({
+                            title: 'Done!',
+                            text: data.message,
+                            type: 'success',
+                            padding: '2em',
+                        }).then(() => {
+                            location.reload();
+                        });
+                    }
+                    else {
+                        Swal({
+                            "title": "Oops!",
+                            type: 'error',
+                            "text": data.message,
+                            padding: '2em'
+                        }
+
+                        )
+                    }
+                });
+            }
+        })
+    });
+</script>
+
+<script>
+    $('.course-verify').on('click', function () {
+        var token = '{{csrf_token}}'
+        var action = $(this).attr('data-url').replace('COURSE_ID', $(this).attr('data-id'));
+
+        fetch(action, {
+            method: 'patch',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json', "X-CSRFToken": token
+            },
+            body: JSON.stringify({
+                "comments": $('#course-status-comments').val(),
+            })
+        }).then(function (res) { return res.json(); })
+            .then(function (data) {
+                unblockUI();
+                if (data.success == true) {
+                    swal({
+                        title: 'Done!',
+                        text: data.message,
+                        type: 'success',
+                        padding: '2em',
+                    }).then(() => {
+                        location.reload();
+                    });
+                    //   location.reload();
+                }
+                else {
+                    Swal({
+                        "title": "Oops!",
+                        type: 'error',
+                        "text": data.message,
+                        padding: '2em'
+                    })
+                }
+
+            });
+    });
+</script>
+
+
+{% endblock head %}

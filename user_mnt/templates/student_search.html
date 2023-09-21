@@ -1,0 +1,1218 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block additional_styles %}
+
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{% static 'plugins/flatpickr/flatpickr.css'%}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/noUiSlider/nouislider.min.css'%}" rel="stylesheet" type="text/css">
+    <!-- END THEME GLOBAL STYLES -->
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link href="{% static 'assets/css/scrollspyNav.css'%}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css'%}">
+    <link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css'%}">
+    <link href="{% static 'plugins/flatpickr/custom-flatpickr.css'%}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css'%}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css'%}" rel="stylesheet" type="text/css">
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/select2/select2.min.css'%}">
+    <!--  END CUSTOM STYLE FILE  -->
+    <style>
+        #dbl {
+            display: none;
+        }
+        #dblz {
+            display: none;
+        }
+        #add {
+            display: none;
+        }
+        .clipboard {
+            background-color: #f1f2f3;
+            padding: 20px;
+            border-radius: 6px;
+        }
+        .general-info .info .dropify-wrapper {
+            margin: auto;
+       }
+       .general-info .info .upload p {
+            text-align: center;
+            
+        }
+        input[readonly] + label{
+
+            top: -15px;
+
+            font-size: 14px;
+
+            transform: translateY(0);
+
+            left: 15px;
+
+            opacity: 1;
+
+            color: #8f12a5;
+        }
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+        input[readonly] + label{
+
+            top: -15px;
+
+            font-size: 14px;
+
+            transform: translateY(0);
+
+            left: 15px;
+
+            opacity: 1;
+
+            color: #8f12a5;
+        }
+    </style>
+    
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css'%}">
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css'%}">
+    
+    <!-- END PAGE LEVEL STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{% static 'plugins/animate/animate.css'%}" rel="stylesheet" type="text/css" />
+    <script src="{% static 'plugins/sweetalerts/promise-polyfill.js'%}"></script>
+    <link href="{% static 'plugins/sweetalerts/sweetalert2.min.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'plugins/sweetalerts/sweetalert.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/components/custom-sweetalert.css'%}" rel="stylesheet" type="text/css" />
+    <!-- END THEME GLOBAL STYLES -->
+    
+    <link href="{% static 'assets/css/components/custom-modal.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/components/custom-media_object.css'%}" rel="stylesheet" type="text/css" />
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+  <link rel="stylesheet" type="text/css" href="{% static 'plugins/dropify/dropify.min.css'%}">
+  <link href="{% static 'assets/css/users/account-setting.css'%}" rel="stylesheet" type="text/css" />
+  <!--  END CUSTOM STYLE FILE  -->
+
+  {% endblock additional_styles %}
+
+  {% block content %}
+  
+        <!--  END SIDEBAR  -->
+
+        <!--  BEGIN CONTENT AREA  -->
+                    {%csrf_token%}
+                    <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">Student Search</h4>
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>Student Search</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+                        <div class="container">
+                            <div class="pl-4">
+                                <div class="col mb-4" style="margin: auto;">
+                                    <div class="filterz" id="filterz">
+                                        <div class="row form-sec">
+                                                <div class="col-6 mb-3">
+                                                    <input class="input-text" type="text" id="candi" name="candi" maxlength="11"
+                                                        required="required">
+                                                    <label>Candidate Code</label>
+                                                    <div class="cover"></div>
+                                                </div>
+                                            <div class="col-6" style="text-align: right; padding: 0px;">
+                                                <button class="mt-1 btn btn-danger mb-1" onclick="resetbutton()"type="reset">Reset</button>
+                                                <button class="mt-1 btn btn-primary mb-1" onclick="display()"type="button">Submit</button>
+            
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row layout-top-spacing">
+                                        <div class="col-xl-12 col-lg-12 col-sm-12">
+                                            <div class="widget-content br-6">
+                                                <div class="table-responsive mb-4 mt-3" style="overflow-x: visible;">
+                                                    <table id="style-3" class="table mt-3" >
+                                                        <thead>
+                                                            <tr>
+                                                                <th class="text-center">Sl.No.</th>
+                                                                <th class="text-center">Candidate code</th>
+                                                                <th>Candidate</th>
+                                                                <th>Email</th>
+                                                                <th class="text-center">Phone</th>
+                                                                <th class="text-center">Actions</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <!-- <tr>
+                                                                <td class="text-center">1</td>
+                                                                <td class="text-center">UC101011</td>
+                                                                <td>John Doe</td>
+                                                                <td>JohnDoe@mail.com</td>
+                                                                <td class="text-center">9123456789</td>
+                                                                <td class="text-center">
+                                                                    <div class="dropdown custom-dropdown">
+                                                                        <a class="dropdown-toggle" href="#" role="button"
+                                                                            id="dropdownMenuLink5" data-toggle="dropdown"
+                                                                            aria-haspopup="true" aria-expanded="false">
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24"
+                                                                                height="24" viewBox="0 0 24 24" fill="none"
+                                                                                stroke="currentColor" stroke-width="2"
+                                                                                stroke-linecap="round" stroke-linejoin="round"
+                                                                                class="feather feather-more-horizontal">
+                                                                                <circle cx="12" cy="12" r="1"></circle>
+                                                                                <circle cx="19" cy="12" r="1"></circle>
+                                                                                <circle cx="5" cy="12" r="1"></circle>
+                                                                            </svg>
+                                                                        </a>
+                                                                        <div class="dropdown-menu widget-content"
+                                                                            aria-labelledby="dropdownMenuLink5"
+                                                                            style="will-change: transform;">
+                                                                            <a class="dropdown-item" href="javascript:void(0);"
+                                                                                data-toggle="modal"
+                                                                                data-target=".bd-example-modal-lg">View</a>
+                                                                            <a class="dropdown-item" href="javascript:void(0);"
+                                                                                data-toggle="modal"
+                                                                                data-target=".bd-example-modal-lg1">Edit</a>
+                                                                            <a class="dropdown-item warning confirm"
+                                                                                href="javascript:void(0);">Deactivate</a>
+                                                                            <a class="dropdown-item" href="javascript:void(0);"
+                                                                                data-toggle="modal"
+                                                                                data-target=".bd-example-modal-lg2">Result</a>
+                                                                        </div>
+                                                                    </div>
+                                                                </td>
+                                                            </tr> -->
+                                                           
+                                                           
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                                <!-- Begin modal lg-->
+                                                <div class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog"
+                                                    aria-labelledby="myLargeModalLabel" aria-hidden="true">
+                                                    <div class="modal-dialog modal-lg" role="document">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header bg-primary">
+                                                                <div class="col row" style="text-align: center;">
+                                                                    <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                                        <span style="margin: auto; font-size: 18px;">Student View</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                                <div class="mb-20">
+                                                                    <form name="dform">
+                                                                        <div class="col-12 pl-0 pr-0">
+                                                                            <div class="media mt-1 mb-2">
+                                                                                <img class="rounded" src="assets/img/90x90.jpg"
+                                                                                    style="width: 100px; height: 100px;"
+                                                                                    alt="pic1"id="Simg">
+                                                                                <div class="media-body row">
+                                                                                    <div class="col-12">
+                                                                                        <table>
+                                                                                            <tr>
+                                                                                                <th colspan="3">
+                                                                                                    <h4 class="media-heading"
+                                                                                                        id="vname"></h4>
+                                                                                                </th>
+                                                                                            </tr>
+                                                                                        </table>
+                                                                                    </div>
+                                                                                    <div class="col-12">
+                                                                                        <table>
+                                                                                            <tr>
+                                                                                                <th style="padding: 3px;">
+                                                                                                    Candidate Code</th>
+                                                                                                <td style="padding: 3px;">
+                                                                                                    &nbsp;:&nbsp;</td>
+                                                                                                <td style="padding: 3px;"
+                                                                                                    id="vcode"></td>
+                                                                                            </tr>
+                                                                                            <tr>
+                                                                                                <th style="padding: 3px;">
+                                                                                                    College</th>
+                                                                                                <td style="padding: 3px;">
+                                                                                                    &nbsp;:&nbsp;</td>
+                                                                                                <td style="padding: 3px;"
+                                                                                                    id="vcollege"></td>
+                                                                                            </tr>
+                                                                                        </table>
+                                                                                    </div>
+        
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </form>
+                                                                    <div class="col-12">
+                                                                        <div class="row">
+                                                                            <div class="col"
+                                                                                style="margin: 5px 5px 5px 0; border: 1px solid lightgray; border-radius: 7px; min-width: 280px;">
+                                                                                <label style="width: 100%; text-align: center;"
+                                                                                    class="mt-2"><strong>Personal
+                                                                                        Details</strong></label>
+                                                                                <table>
+                                                                                    <tr>
+                                                                                        <th style="padding: 3px;">Date of Birth
+                                                                                        </th>
+                                                                                        <td style="padding: 3px;">&nbsp;:&nbsp;
+                                                                                        </td>
+                                                                                        <td style="padding: 3px;"
+                                                                                            id="vdob"></td>
+                                                                                    </tr>
+                                                                                    <tr>
+                                                                                        <th style="padding: 3px;">Year of
+                                                                                            Admission</th>
+                                                                                        <td style="padding: 3px;">&nbsp;:&nbsp;
+                                                                                        </td>
+                                                                                        <td style="padding: 3px;"
+                                                                                            id="vyoa"></td>
+                                                                                    </tr>
+                                                                                    <tr>
+                                                                                        <th style="padding: 3px;">Department
+                                                                                        </th>
+                                                                                        <td style="padding: 3px;">&nbsp;:&nbsp;
+                                                                                        </td>
+                                                                                        <td style="padding: 3px;"
+                                                                                            id="vdept"></td>
+                                                                                    </tr>
+                                                                                    <tr>
+                                                                                        <th style="padding: 3px;">Programme</th>
+                                                                                        <td style="padding: 3px;">&nbsp;:&nbsp;
+                                                                                        </td>
+                                                                                        <td style="padding: 3px;"
+                                                                                            id="vpgm"></td>
+                                                                                    </tr>
+                                                                                    <tr>
+                                                                                        <th style="padding: 3px;">Current Semester</th>
+                                                                                        <td style="padding: 3px;">&nbsp;:&nbsp;
+                                                                                        </td>
+                                                                                        <td style="padding: 3px;" id="vsem"></td>
+                                                                                    </tr>
+                                                                                    <tr>
+                                                                                        <th style="padding: 3px;">Tutor
+                                                                                        </th>
+                                                                                        <td style="padding: 3px;">&nbsp;:&nbsp;
+                                                                                        </td>
+                                                                                        <td style="padding: 3px;" id="vtutor"></td>
+                                                                                    </tr>
+                                                                                </table>
+                                                                            </div>
+                                                                            <div class="col"
+                                                                                style="margin: 5px 0 5px 5px; border: 1px solid lightgray; border-radius: 7px; min-width: 280px;">
+                                                                                <label style="width: 100%; text-align: center;"
+                                                                                    class="mt-2"><strong>Fee
+                                                                                        Concession</strong></label>
+                                                                                <table>
+                                                                                    <tr>
+                                                                                        <th style="padding: 3px;">Religion</th>
+                                                                                        <td style="padding: 3px;">&nbsp;:&nbsp;
+                                                                                        </td>
+                                                                                        <td style="padding: 3px;" id="vrel"></td>
+                                                                                    </tr>
+                                                                                    <tr>
+                                                                                        <th style="padding: 3px;">Caste</th>
+                                                                                        <td style="padding: 3px;">&nbsp;:&nbsp;
+                                                                                        </td>
+                                                                                        <td style="padding: 3px;" id="vcaste"></td>
+                                                                                    </tr>
+                                                                                    <tr>
+                                                                                        <th style="padding: 3px;">Community</th>
+                                                                                        <td style="padding: 3px;">&nbsp;:&nbsp;
+                                                                                        </td>
+                                                                                        <td style="padding: 3px;"
+                                                                                            id="vcomm">
+                                                                                        </td>
+                                                                                    </tr>
+                                                                                    <tr>
+                                                                                        <th style="padding: 3px;">Eligible for
+                                                                                            fee concession</th>
+                                                                                        <td style="padding: 3px;">&nbsp;:&nbsp;
+                                                                                        </td>
+                                                                                        <td style="padding: 3px;"
+                                                                                            id="vfc"></td>
+                                                                                    </tr>
+                                                                                </table>
+                                                                            </div>
+                                                                            <div class="col"
+                                                                                style="margin: 5px 0px 5px 0px; border: 1px solid lightgray; border-radius: 7px; padding: 10px; min-width: 280px;">
+                                                                                <label style="width: 100%; text-align: center;"
+                                                                                    class="mb-2"><strong>Address</strong></label>
+                                                                                <table>
+                                                                                    <tr>
+                                                                                        <th style="padding: 3px;">Permanant
+                                                                                            Address</th>
+                                                                                        <td style="padding: 3px;">&nbsp;:&nbsp;
+                                                                                        </td>
+                                                                                        <td style="padding: 3px;" id="vpa"></td>
+                                                                                    </tr>
+
+        
+                                                                                </table>
+                                                                            </div>
+        
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn btn-primary"
+                                                                    data-dismiss="modal">Close</button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <!-- End modal lg-->
+                                                <!-- Begin modal lg1 -->
+                                                <div class="modal fade bd-example-modal-lg1" tabindex="-1" role="dialog"
+                                                    aria-labelledby="myLargeModalLabel" aria-hidden="true">
+                                                    <div class="modal-dialog modal-xl" role="document">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header bg-primary">
+                                                                <div class="col row" style="text-align: center;">
+                                                                    <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                                        <span style="margin: auto; font-size: 18px;">Profile
+                                                                            Edit</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                                <div class="row general-info">
+                                                                    <div class="col-sm-12 col-md-3 info">
+                                                                        <div class="col-sm-4 col-md-12 pl-0 pr-0">
+                                                                             <img class="rounded" src=""
+                                                                            style="width: 150px; height: 150px;"
+                                                                            alt="pic1" id="Vimg">
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-sm-12 col-md-9">
+                                                                        <div class="row form-sec">
+                                                                            <!-- <div class="col-4 mb-4 mt-3">
+                                                                        <div class="select">
+                                                                            <select class="select-text" required>
+                                                                                <option value="" disabled selected></option>
+                                                                                <option value="1">Mr.</option>
+                                                                                <option value="2">Mrs</option>
+                                                                                <option value="3">Option 3</option>
+                                                                            </select>
+                                                                            <span class="select-highlight"></span>
+                                                                            <span class="select-bar"></span>
+                                                                            <label class="select-label">Salutation</label>
+                                                                        </div>
+                                                                    </div> -->
+                                                                            <div class="col-6 mb-4 mt-3">
+                                                                                <input class="input-text" type="text" id="Sfname"
+                                                                                    required="required">
+                                                                                <label>First Name</label>
+                                                                                <div class="cover"></div>
+                                                                            </div>
+                                                                            <div class="col-6 mb-4 mt-3">
+                                                                                <input class="input-text" type="text" id="Slname"
+                                                                                    required="required">
+                                                                                <label>Last Name</label>
+                                                                                <div class="cover"></div>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="row form-sec">
+                                                                            <div class="col-6 mb-4 mt-2">
+                                                                                <input class="input-text" type="text" id="Sdob"
+                                                                                    required="required">
+                                                                                <label>Date of Birth</label>
+                                                                                <div class="cover"></div>
+                                                                            </div>
+                                                                            <div class="col-6 mb-4 mt-2">
+                                                                                <div class="select">
+                                                                                    <select class="select-text" required >
+                                                                                        <option selected id="Snation"></option>
+                                                                                    </select>
+                                                                                    
+                                                                                    <span class="select-highlight"></span>
+                                                                                    <span class="select-bar"></span>
+                                                                                    <label
+                                                                                        class="select-label">Nationality</label>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="row form-sec">
+                                                                            <div class="col-6 mb-4 mt-2">
+                                                                                <input class="input-text" type="tel" onkeypress="return isNumberKey(event)" required="required" maxlength="10" name="Smobile" id="Smobile" onchange="checkmobile()">
+                                                                                <label>Mobile</label>
+                                                                                <div class="cover"></div>
+                                                                            </div>
+                                                                            <div class="col-6 mb-4 mt-2">
+                                                                                <input class="input-text" type="email" required="required" name="Semail" id="Semail" onchange="checkmail()">
+                                                                                <label>Email</label>
+                                                                                <div class="cover"></div>
+                                                                            </div>
+
+                                                                        </div>
+                                                                        <div class="row form-sec">
+                                                                            <div class="col-2 mb-4 mt-2">
+                                                                                <small id="error-msg1"  class="form-text text-danger" style="display: none;">Please Enter a valid mobile number</small>
+                                                                                <small id="mob-exit-msg" class="form-text text-danger" style="display: none;">This mobile no already exist</small>
+                                                                                <div class="cover"></div>
+                                                                            </div>
+                                                                            <div class="col-2 mb-4 mt-2">
+                                                                                <div class="cover"></div>
+                                                                            </div>
+                                                                            <div class="col-2 mb-4 mt-2">
+                                                                                <small id="error-msg"  class="form-text text-danger" style="display: none;">Please Enter a valid email address</small>
+                                                                                <small id="email-exit-msg" class="form-text text-danger" style="display: none;">This email address already exist</small>
+                                                                                <div class="cover"></div>
+                                                                            </div>
+                                                                            
+                                                                        </div>
+                                                                        
+                                                                    </div>
+                                                                    <div class="col-sm-12">
+                                                                        <hr>
+                                                                        <div class="row form-sec">
+                                                                            <div class="col-4 mb-4 mt-2">
+                                                                                <div class="select">
+                                                                                    <select class="select-text"  required>
+                                                                                        <option selected id="Syear"></option>   
+                                                                                    </select>
+                                                                                    <span class="select-highlight"></span>
+                                                                                    <span class="select-bar"></span>
+                                                                                    <label class="select-label">Year of
+                                                                                        Admission</label>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="col-4 mb-4 mt-2">
+                                                                                <div class="select">
+                                                                                    <select class="select-text" required>
+                                                                                        <option selected id="Sdept"></option>    
+                                                                                    </select>
+                                                                                    <span class="select-highlight"></span>
+                                                                                    <span class="select-bar"></span>
+                                                                                    <label
+                                                                                        class="select-label">Department</label>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="col-4 mb-4 mt-2">
+                                                                                <div class="select">
+                                                                                    <select class="select-text"required>
+                                                                                        <option selected id="Spgm"></option>    
+                                                                                    </select>
+                                                                                    <span class="select-highlight"></span>
+                                                                                    <span class="select-bar"></span>
+                                                                                    <label
+                                                                                        class="select-label">Programme</label>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="row form-sec">
+                                                                            <div class="col-4 mb-4 mt-2">
+                                                                                <div class="select">
+                                                                                    <select class="select-text" required>
+                                                                                        <option selected id="Srel"></option>      
+                                                                                    </select>
+                                                                                    <span class="select-highlight"></span>
+                                                                                    <span class="select-bar"></span>
+                                                                                    <label class="select-label">Religion</label>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="col-4 mb-4 mt-2">
+                                                                                <div class="select">
+                                                                                    <select class="select-text" required>
+                                                                                        <option selected id="Scas"></option>      
+                                                                                       
+                                                                                    </select>
+                                                                                    <span class="select-highlight"></span>
+                                                                                    <span class="select-bar"></span>
+                                                                                    <label class="select-label">Caste</label>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="col-4 mb-4 mt-2">
+                                                                                <div class="select">
+                                                                                    <select class="select-text" required>
+                                                                                        <option selected id="Scom"></option>    
+                                                                                       
+                                                                                    </select>
+                                                                                    <span class="select-highlight"></span>
+                                                                                    <span class="select-bar"></span>
+                                                                                    <label
+                                                                                        class="select-label">Community</label>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="row">
+                                                                            <div class="col-6 mb-4 mt-2">
+                                                                                <label>Permanent Address</label>
+                                                                                <textarea class="form-control" rows="4"
+                                                                                    placeholder="" id="Saddr"></textarea>
+                                                                            </div>
+                                                                           
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn"
+                                                                    data-dismiss="modal">Close</button>
+                                                                    <button type="button" class="btn btn-primary" id="btnsave" onclick="edit()">Save</button>
+                                                                </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <!-- End modal -->
+
+                                                 <!-- Begin modal lg2 -->
+                                                 <div class="modal fade bd-example-modal-lg2" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+                                                    <div class="modal-dialog modal-xl" role="document">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header bg-primary">
+                                                                <div class="col row" style="text-align: center;">
+                                                                    <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                                        <span style="margin: auto; font-size: 18px;">Result View</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                                <!-- <div class="media">
+                                                                    <img class="rounded" src="assets/img/90x90.jpg" alt="pic1" style="width: 100px; height: 100px;">
+                                                                    <div class="media-body row pl-3">
+                                                                        <h4 class="media-heading col-12">Vincent</h4>
+                                                                        <p class="media-text col-8">Candidate Code : C00124</p>
+                                                                        <p class="media-text col-4">Student Id : 105140312303</p>
+                                                                        <p class="media-text col-8">Programme : M.Sc Physics</p>
+                                                                        <p class="media-text col-4">Gender : M</p>
+                                                                        <p class="media-text col-8">College : St. Xavier's College, Thumba</p>
+                                                                        <p class="media-text col-4">Date of Birth : 23/09/1996</p>
+                                                                        <p class="media-text col-8">Religion : Hindu</p>
+                                                                        <p class="media-text col-4">Caste : Brahmin</p>
+                                                                        <p class="media-text col-8">Community : OBC Non-Creamy Leyer</p>
+                                                                        <p class="media-text col-4">Fee Conscession : Yes</p>
+                                                                        <p class="media-text col-12">Permanent Address : CHR/A20 Nila Nager, Kazhakuttam, Trivandrum, Kerala</p>
+                                                                        <p class="media-text col-12">Communication Address : CHR/A20 Nila Nager, Kazhakuttam, Trivandrum, Kerala</p>
+                                                                    </div>
+                                                                </div> -->
+                                                                <div class="table-responsive">
+                                                                    <table class="table mb-4">
+                                                                        <thead>
+                                                                            <tr>
+                                                                                <th class="text-center">Sl.No</th>
+                                                                                <th class="text-center">Course&nbsp;Code</th>
+                                                                                <th class="text-center">Course</th>
+                                                                                <th class="text-center">CE/Viva</th>
+                                                                                <th class="text-center">ESE/Project</th>
+                                                                                <th class="text-center">Total</th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody>
+                                                                            <tr>
+                                                                                <td class="text-center">1</td>
+                                                                                <td class="text-center">EN 1121</td>
+                                                                                <td>English Language Skills</td>                                                                              
+                                                                                <td class="text-center">40.00</td>
+                                                                                <td class="text-center">35.00</td>
+                                                                                <td class="text-center">75.00</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-center">1</td>
+                                                                                <td class="text-center">SN 1211</td>
+                                                                                <td>Signals And Systems</td>  
+                                                                                <td class="text-center">35.00</td>
+                                                                                <td class="text-center">30.00</td>
+                                                                                <td class="text-center">65.00</td>
+                                                                            </tr>
+                                                                        </tbody>
+                                                                    </table>
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>  
+                                                 <!-- End modal -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+          
+    <!-- END MAIN CONTAINER -->
+    {% endblock content %}
+    {% block head %}
+
+
+    
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{% static 'plugins/noUiSlider/nouislider.min.js'%}"></script>
+
+    <script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js'%}"></script>
+    <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js'%}"></script>
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+
+    <script>
+        function check() {
+            var x = document.getElementById("dbl");
+            x.style.display = "flex";
+        }
+    </script>
+
+    <script>
+        $(function () {
+            $('[data-toggle="tooltip"]').tooltip()
+        })
+    </script>
+
+<script src="{% static 'plugins/table/datatable/datatables.js'%}"></script>
+<script>
+    // var e;
+    c1 = $('#style-1').DataTable({
+        headerCallback:function(e, a, t, n, s) {
+            e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        },
+        columnDefs:[ {
+            targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
+                return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+            }
+        }],
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "lengthMenu": [10, 20, 50, 100],
+        "pageLength": 10
+    });
+
+    multiCheck(c1);
+
+    c2 = $('#style-2').DataTable({
+        headerCallback:function(e, a, t, n, s) {
+            e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        },
+        columnDefs:[ {
+            targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
+                return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+            }
+        }],
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "lengthMenu": [10, 20, 50, 100],
+        "pageLength": 10
+    });
+
+    multiCheck(c2);
+
+    c3 = $('#style-3').DataTable({
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "stripeClasses": [],
+        "lengthMenu": [1],
+        "pageLength": 1
+    });
+
+    multiCheck(c3);
+
+</script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME GLOBAL STYLE -->
+    <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js'%}"></script>
+    <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js'%}"></script>
+    <!-- END THEME GLOBAL STYLE -->
+     <!--  BEGIN CUSTOM SCRIPTS FILE  -->
+     
+     <!--  END CUSTOM SCRIPTS FILE  -->
+    <script>
+        $('.widget-content .warning.confirm').on('click', function () {
+            swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Deactivate!',
+                padding: '2em'
+            }).then(function (result) {
+                if (result.value) {
+                    swal(
+                        'Deactivated!',
+                        'Student Deactivated.',
+                        'success'
+                    )
+                }
+            })
+        })
+
+        $('.widget-content .warnings.confirms').on('click', function () {
+            swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Approve!',
+                padding: '2em'
+            }).then(function (result) {
+                if (result.value) {
+                    swal(
+                        'Approved!',
+                        'Question Paper Approved.',
+                        'success'
+                    )
+                }
+            })
+        })
+    </script>
+
+<script>
+    $('.widget-content .warning .confirm').on('click', function () {
+    swal({
+        title: 'Are you sure?',
+        text: "You won't be able to revert this!",
+        type: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, Deactivate!',
+        padding: '2em'
+        }).then(function(result) {
+        if (result.value) {
+            swal(
+            'Deleted!',
+            'Question Deleted.',
+            'success'
+            )
+        }
+        })
+    })
+</script>
+
+<!--  BEGIN CUSTOM SCRIPTS FILE  -->
+<script src="{% static 'plugins/dropify/dropify.min.js' %}"></script>
+<script src="{% static 'assets/js/users/account-settings.js' %}"></script>
+
+<!--  END CUSTOM SCRIPTS FILE  -->
+<script>
+
+        
+    function display(){
+        code = $('#candi').val();
+        var csrftoken = '{{csrf_token}}'
+
+        var res=jQuery.ajax({
+            url:"{% url 'studsearch' %}",
+            type:'GET',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json', "X-CSRFToken": csrftoken
+            },
+            dataType:'json',
+            data:{
+                'ccode':code
+          },
+        success:renderlist,
+        });
+        function renderlist(res) {
+            var  table =$('#style-3').DataTable();
+            $('#style-3').dataTable().fnClearTable();
+            tr=$( '<tr><td class="text-center sorting_1">1</td><td class="text-center" id="td">'+res.data.code+'</td><td>'+res.data.name+'</td><td>'+res.data.email+'</td><td class="text-center">'+res.data.mob+'</td><td class="text-center"><div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button"id="dropdownMenuLink5" data-toggle="dropdown"aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24"height="24" viewBox="0 0 24 24" fill="none"stroke="currentColor" stroke-width="2"stroke-linecap="round" stroke-linejoin="round"class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content"aria-labelledby="dropdownMenuLink5"style="will-change: transform;"><a class="dropdown-item view_button" ccode='+res.data.code+' href="javascript:void(0);"data-toggle="modal"data-target=".bd-example-modal-lg">View</a><a class="dropdown-item edit_button" ccode='+res.data.code+' href="javascript:void(0);" data-toggle="modal"data-target=".bd-example-modal-lg1">Edit</a><a class="dropdown-item warning confirm del_button" ccode='+res.data.code+' href="javascript:void(0);">Deactivate</a><a class="dropdown-item result_button" ccode='+res.data.code+' href="javascript:void(0);"data-toggle="modal"data-target=".bd-example-modal-lg2">Result</a></div></div></td></tr>');
+            table.row.add(tr).draw();
+        }
+    }
+        
+</script>
+<script>
+    $(document).on('click',"a.view_button",function(){
+
+
+var code = $(this).attr("ccode")
+var token = '{{csrf_token}}'
+var f= "option()";
+
+var res=jQuery.ajax({
+    url:"{% url 'studsearch'%}",
+    type:'post',
+    dataType:'json',
+    headers:{"X-CSRFToken":token},
+
+    
+    data:{
+        'ccode':code
+
+    },
+    success:renderlist,
+    error:function(err){
+    }
+});
+function renderlist(res) {
+    var x=res.data.college
+    var y='(' +x+ ')'
+    
+    $('viewdiv').show()
+            
+            if (res.data.img) {
+                        
+                        document.getElementById('Simg').src ="data:image;base64,"+ res.data.img;
+                    } else {
+                        document.getElementById('Simg').src ="{% static 'assets/img/default-avatar-profile.jpg' %}"
+                    }
+            $('#vname').text(res.data.name)
+            $('#vtutor').text(res.data.tutor)
+            $('#vcode').text(res.data.code)
+            $('#vcollege').text(y)
+            $('#vdob').text(res.data.dob)
+            $('#vyoa').text(res.data.year)
+            $('#vdept').text(res.data.dept)
+            $('#vpgm').text(res.data.pgm)
+            if(res.data.fees)
+                {
+                    x='Yes'
+                }
+            else
+                {
+                    x='No'
+                }
+            $('#vfc').text(x)
+            $('#vsem').text(res.data.sem)
+            $('#vcaste').text(res.data.caste)
+            $('#vcomm').text(res.data.community)
+            $('#vrel').text(res.data.religion)
+            $('#vpa').text(res.data.address)
+            
+
+        }
+    });
+
+
+</script>
+<script>
+     $(document).on('click',"a.edit_button",function(){
+        var code=$(this).attr('ccode')    
+        $('#Snation').empty()
+        $('#Syear').empty()
+        $('#Sdept').empty()
+        $('#Spgm').empty()
+        $('#Srel').empty()
+        $('#Scas').empty()
+        $('#Scom').empty()
+       
+      
+        
+        var token='{{csrf_token}}'
+        
+        var res=jQuery.ajax
+            ({  
+                headers: { "X-CSRFToken": token },
+                type:"POST",
+                dataType:"json",
+                data:{
+                    'ccode':code,
+                },  
+                
+                url:"{% url 'studsearch' %}?format=json",
+                success:renderlist,
+                error:function(err){
+                }
+            });
+            
+        function renderlist(res){
+            if (res.data.img) {
+                document.getElementById('Vimg').src ="data:image;base64,"+ res.data.img;
+            } 
+            else {
+                document.getElementById('Vimg').src ="{% static 'assets/img/default-avatar-profile.jpg' %}"
+            }
+            $('#Sfname').val(res.data.fname)
+            $('#Slname').val(res.data.lname)
+            $('#Sdob').val(res.data.dob)
+            $("#Sdept").append('<option>'+res.data.dept+'</options>')
+            //$('#Sdept').val(res.data.dept)
+            $("#Spgm").append('<option>'+res.data.pgm+'</options>')
+            $("#Syear").append('<option>'+res.data.year+'</options>')
+            $("#Srel").append('<option>'+res.data.religion+'</options>')
+            $('#Smobile').val(res.data.mob)
+            $('#Semail').val(res.data.email)
+            $("#Scas").append('<option>'+res.data.caste+'</options>')
+            $('#Scom').append('<option>'+res.data.community+'</options>')
+            //$('#Srel').val(res.data.religion)
+            $('#Saddr').val(res.data.address)
+            
+            if(res.data.nation==1)
+                {
+                    x="Indian"
+                }
+            else
+                {
+                    x='Foreigner'
+                }
+            $('#Snation').append('<option value='+res.data.code+'>'+x+'</options>')
+            
+            $('#Sfname').attr('readonly',true)
+            $('#Slname').attr('readonly',true)
+            $('#Sdob').attr('readonly',true)
+            $('#Snation').attr('readonly',true)
+            $('#Sdept').attr('readonly',true)
+            $('#Syear').attr('readonly',true)
+            $('#Spgm').attr('readonly',true)
+            $('#Scas').attr('readonly',true)
+            $('#Srel').attr('readonly',true)
+            $('#Scom').attr('readonly',true)   
+            $('#Saddr').attr('readonly',true)
+        }
+    });
+</script>
+<script>
+    function edit(){
+        
+        var ccode=$('#candi').val()
+        var mail=$('#Semail').val()
+        var mobile=$('#Smobile').val()
+        var token='{{csrf_token}}'
+        
+        var res=jQuery.ajax
+            ({  
+                headers: { "X-CSRFToken": token },
+                type:"POST",
+                dataType:"json",
+                data:{
+                   
+                    'ccode':ccode,
+                    
+                    'mobile':mobile,
+                    'mail':mail
+                },  
+                
+                url:"{% url 'supdate_student' %}?format=json",
+                success:renderlist,
+                error:function(err){
+                }
+            });
+            
+        function renderlist(res)
+            {
+                swal({
+                    title: 'Done!',
+                    text: 'Student Updated successfully',
+                    type: 'success',
+                    padding: '2em',
+
+
+                })    
+            }
+    };
+</script>
+<script>
+    function checkmail() {
+        $('#Semail').on('blur', function() {
+            
+                var email = $('#Semail').val();
+                var res = jQuery.ajax
+                ({
+                    url: "{% url 'emailcheck' %}",
+                    type: 'GET',
+                    dataType: "json",
+                    data: {
+                        'email_data': email,
+                    },
+                    success: renderlist
+                });
+                function renderlist(res) {
+                    
+                    if (res.data.emaiExit == true){
+                                                
+                        $('#email-exit-msg').show()
+                        document.getElementById("Semail").value = '';
+                        //$('#Txtemail').focus()
+                    }   
+                    else{
+                        $('#email-exit-msg').hide()
+                        
+                    }
+                }
+            });
+           
+            
+                x = document.getElementById("Semail").value;
+                var mailformat = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
+                
+                if (x.match(mailformat)) {
+            
+                    //alert(x);
+                    $('#error-msg').hide()
+                    return true;
+                }
+                else {
+                    $('#error-msg').show()
+                    document.getElementById("Semail").value ='';
+                        //$('#Txtemail').focus()
+                    return false;
+                }    
+            }       
+
+            $('#Semail').on('focus', function() {
+                $('#error-msg').hide()
+                $('#email-exit-msg').hide()
+            })
+    
+</script>
+<script> 
+    function isNumberKey(evt) {
+
+        var charCode = (evt.which) ? evt.which : evt.keyCode
+        if (charCode > 31 && (charCode < 48 || charCode > 57))
+            return false;
+        return true;
+        }
+</script> 
+<script>
+     function checkmobile(){
+            $('#Smobile').on('blur', function() {
+            
+                var mobile = $('#Smobile').val();
+                var res = jQuery.ajax
+                ({
+                    url: "{% url 'mobilecheck' %}",
+                    type: 'GET',
+                    dataType: "json",
+                    data: {
+                        'mob': mobile,
+                    },
+                    success: renderlist
+                });
+                function renderlist(res) {
+                
+                    if (res.data.mobExit == true){
+                        $('#mob-exit-msg').show()
+                        document.getElementById("Smobile").value = '';
+                       
+                    }
+                    else{
+                        $('#mob-exit-msg').hide()
+                        
+                    }
+                }
+            });
+            x = document.getElementById("Smobile").value;
+            
+            if (x.length==10){
+                $('#error-msg1').hide()
+                return true;
+            }
+            else 
+            {
+                $('#error-msg1').show();
+                document.getElementById("Smobile").value = '';
+               
+                return false;
+            }
+    
+        }
+        $('#Smobile').on('focus', function() {
+            $('#error-msg1').hide()
+            $('#mob-exit-msg').hide()
+        })
+
+</script>   
+<script>
+    $(document).on('click',"a.del_button",function(){  
+    
+    ccode = $(this).attr("ccode") 
+
+
+    var token = '{{csrf_token}}'
+    swal({
+        title: 'Are you sure?',
+        text: "You won't be able to revert this!",
+        type: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Deactivate',
+        padding: '2em'
+    }).then(function (result) {
+
+        if (result.value) {
+            blockUI();
+            fetch("{% url 'deactivate_student' %}", {
+                method: 'PUT',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json', "X-CSRFToken": token
+                },
+                
+                body: JSON.stringify({
+                    'code':ccode,                        
+                })
+            }).then(function (res) { return res.json(); })
+                .then(function (data) {
+
+                    unblockUI();
+                    if (data.success == true) {
+                    
+                        swal({
+                            title: 'Done!',
+                            text: 'Student deactivation successfully',
+                            type: 'success',
+                            padding: '2em',
+                        })
+                       
+
+                    }
+                    else {
+                        Swal({
+                            title: "Oops!",
+                            type: 'error',
+                            text: 'Student deactivation failed',
+
+                            padding: '2em'
+                        }
+
+                        )
+                    }
+
+                });
+        }
+    })
+})
+</script>
+
+
+
+<script>
+
+
+    function resetbutton(){
+   document.getElementById('candi').value=''
+   $('#style-3').dataTable().fnClearTable();
+
+    };
+</script>
+{% endblock head %}

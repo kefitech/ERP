@@ -1,0 +1,426 @@
+{% load static %}
+<style>
+    .table td:nth-child(2) {
+    cursor: pointer;
+}
+</style>
+<style>
+    .focus {
+        top: -15px !important;
+        font-size: 14px !important;
+        transform: translateY(0) !important;
+        left: 15px !important;
+        opacity: 1 !important;
+        color: #8f12a5 !important;
+    }
+
+    #formValidate .wizard>.content {
+        min-height: 25em;
+    }
+
+    #example-vertical.wizard>.content {
+        min-height: 24.5em;
+    }
+
+    #dbl {
+        display: none;
+    }
+
+    /* Hide scrollbar for Chrome, Safari and Opera */
+    .example::-webkit-scrollbar {
+        display: none;
+    }
+
+    /* .frame {
+        width: 800px;
+        height: 1500px;
+        border: 1px solid #f1f2f3;
+        border-radius: 5px;
+    } */
+
+    /* Hide scrollbar for IE, Edge and Firefox */
+    .example {
+        -ms-overflow-style: none;
+        /* IE and Edge */
+        scrollbar-width: none;
+        /* Firefox */
+    }
+
+    /* Hide scrollbar for Chrome, Safari and Opera */
+    #scroll::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+        background: transparent;
+    }
+
+    #scroll {
+        -ms-overflow-style: none;
+        /* IE and Edge */
+        scrollbar-width: none;
+        /* Firefox */
+    }
+</style>
+<style>
+    .main {
+        padding: 40px 0px;
+    }
+
+    table {
+        margin: auto;
+        /* width: 100%; */
+        border-collapse: collapse;
+    }
+
+    .border {
+        border: 1px solid black;
+        text-align: center;
+    }
+
+    .border-l {
+        border-left: 1px solid black;
+        padding: 10px;
+        text-align: center;
+    }
+
+    .pth {
+        padding: 8px;
+    }
+
+    .inst {
+        border: none;
+        font-size: 15px;
+        text-align: left;
+        margin-top: 20px;
+    }
+
+    .inst-t {
+        padding: 7px 0px;
+    }
+
+    .inst-th {
+        padding: 5px 0px;
+    }
+</style>
+<!-- <div class="col-xl-12 col-lg-12 col-sm-12  layout-spacing"> -->
+<div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0 layout-spacing">
+
+    <div class="widget-content br-6">
+        <div class="table-responsive mb-4">
+            <table id="zero-config" class="table" style="width:100%">
+                <thead>
+                    <tr>
+                        <th class="text-center">Sl.No.</th>
+                        <th>Name</th>
+                        <th>Candidate Code</th>
+                        <th>Year of Admission</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>               
+                     {% for std in data.student_details %}
+                    <tr>
+                        <td class="text-center">{{forloop.counter}}</td>
+                        <td class="pointer" stud_sem="{{std.student_semester_id}}" data-toggle="modal" data-target=".bd-example-modal-lg" data-url="{% url 'exam_registration_std_detail' pk=std.id %}"  >{{std.name|upper}}</td>
+                        <td class="pointer" stud_sem="{{std.student_semester_id}}" data-toggle="modal" data-target=".bd-example-modal-lg" data-url="{% url 'exam_registration_std_detail' pk=std.id %}">{{std.candidate_code}}</td>
+                        <td >{{std.admission_year}}</td>
+
+                            {% if std.status.label == "HALLTICKET PUBLISHED" %}
+                            <td>
+                                <div style="display: inline-flex;">
+                                    <div class="t-dot bg-success mt-1"></div>&nbsp;{{std.status.label}}
+                                </div>
+                            </td>
+
+                             {% else %} 
+                             <td>
+                                <div style="display: inline-flex;">
+                                    <div class="t-dot bg-warning mt-1"></div>&nbsp;{{std.status.label}}
+                                </div>
+                            </td>
+
+                            {% endif %}
+
+                            <td stud_sem="{{std.student_semester_id}}" class="text-center">
+                                <div class="dropdown custom-dropdown">
+                                    <a class="dropdown-toggle" href="#" role="button"
+                                        id="dropdownMenuLink5" data-toggle="dropdown"
+                                        aria-haspopup="true" aria-expanded="false">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24"
+                                            height="24" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2"
+                                            stroke-linecap="round" stroke-linejoin="round"
+                                            class="feather feather-more-horizontal">
+                                            <circle cx="12" cy="12" r="1"></circle>
+                                            <circle cx="19" cy="12" r="1"></circle>
+                                            <circle cx="5" cy="12" r="1"></circle>
+                                        </svg>
+                                    </a>
+                                    <div class="dropdown-menu widget-content"
+                                        aria-labelledby="dropdownMenuLink5"
+                                        style="will-change: transform;">
+                                        <a class="dropdown-item" 
+                                            data-toggle="modal" stud_sem="{{std.student_semester_id}}" data-target="#mymodal_new" >View
+                                        </a>
+                                        
+                                     
+
+                                    </div>
+                                </div>
+                            </td>
+                           
+                    </tr>                            
+                    {% endfor %}
+
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+   
+<div class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel"
+    aria-hidden="true" id="mymodal_new">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-primary">
+                <div class="col row" style="text-align: center;">
+
+                    <div class="col" style="padding: 1% 0px 1% 0px;">
+                        <span style="margin: auto; font-size: 18px;">Hallticket</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-body">
+                
+                <div class="no_data" id="no_data"></div>
+                <div class="row" id="dbl" style="margin:auto; padding:inherit;">
+                    <div id="scroll" class="frame sectiom_class" style="overflow: scroll;">
+                        <div class="col">
+                            <section class="main sectiom_id" id="sectiom_id">
+                                
+                            </section>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                    <form name="dform" method="POST" action="{% url 'print-hallticket' %}" target="_blank" novalidate>
+                        {% csrf_token %}
+                        <input class="input-text" id="stud_list" type="text"  name="stud_list"
+                            value="{{stud_list}}" hidden>
+                        <button class="btn btn-primary print_button" id="print_button" type="submit"
+                            >Print</button>
+                        
+                    </form>
+                </div>
+        </div>
+    </div>
+</div>
+</div>
+<!-- End modal -->
+
+<!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+<!-- <script src="{% static 'assets/js/libs/jquery-3.1.1.min.js' %}"></script> -->
+<script src="{% static 'bootstrap/js/popper.min.js' %}"></script>
+<script src="{% static 'bootstrap/js/bootstrap.min.js' %}"></script>
+<script src="{% static 'plugins/perfect-scrollbar/perfect-scrollbar.min.js' %}"></script>
+<script src="{% static 'assets/js/app.js' %}"></script>
+
+<!-- <script>
+    $(document).ready(function () {
+        App.init();
+    });
+</script> -->
+
+<script src="{% static 'plugins/highlight/highlight.pack.js' %}"></script>
+<script src="{% static 'assets/js/custom.js' %}"></script>
+<!-- END GLOBAL MANDATORY SCRIPTS -->
+
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+<script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+<!-- <script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+
+<script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script> -->
+<script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+
+<script>
+    function check() {
+         var x = document.getElementById("dbl");
+         x.style.display = "flex";
+    }
+</script>
+
+<script>
+    $(function () {
+          $('[data-toggle="tooltip"]').tooltip()
+    })
+</script>
+
+<script src="{% static 'plugins/table/datatable/datatables.js' %}"></script>
+<script>
+    $('#zero-config').DataTable({
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "stripeClasses": [],
+        "lengthMenu": [7, 10, 20, 50],
+        "pageLength": 7
+    });
+</script>
+<script>
+    $('#zero-configs').DataTable({
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "stripeClasses": [],
+        "lengthMenu": [7, 10, 20, 50],
+        "pageLength": 7,
+        "bInfo" : false,
+        "paging": false,
+        "ordering": false,
+        "searching": false
+
+        });
+</script>
+<!-- END PAGE LEVEL SCRIPTS -->
+<!-- BEGIN THEME GLOBAL STYLE -->
+<script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+<script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+<!-- END THEME GLOBAL STYLE --> 
+<script>
+    $('.widget-content .warning.confirm').on('click', function () {
+    swal({
+        title: 'Are you sure?',
+        text: "You won't be able to revert password!",
+        type: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Reset',
+        padding: '2em'
+        }).then(function(result) {
+        if (result.value) {
+            swal(
+            'Done!',
+            'Student password has been changed.',
+            'success'
+            )
+        }
+        })
+    })
+</script>  
+<script type="text/javascript" src="{% static 'assets/js/jquery.qrcode.min.js' %}"></script>
+<script>
+    $('#mymodal_new').on('shown.bs.modal', function(event) 
+    {
+    var url = "{% url 'hallticket-single-get' %}"
+    var student_semester_id = $(event.relatedTarget)[0].attributes[2].value
+    document.getElementById("stud_list").value = student_semester_id
+    console.log(student_semester_id)
+    var res=jQuery.ajax
+    ({
+        type:"GET",
+        url:url,
+        data: {
+          'student_semester_id': student_semester_id
+          
+        },
+        dataType:"json",
+        success:renderlist
+
+    });
+    function renderlist(data)
+    {
+        // console.log(res)
+        $("#no_data").html('<tr class=""><td valign="top" colspan="7" class="dataTables_empty"></td></tr>')
+        var a = document.getElementById("dbl").style.display = "block";
+        $("#course_table").empty()
+        $("#sectiom_id").empty()
+        var html = " "
+            var stud = data.data.studentDetails
+            var data_len = data.data.studentDetails.length
+            var Code = stud[0].candidateCode
+            
+
+            //sectiom_id ' + stud[i].qrCode + '
+            var sno_list = []
+            var gen_inst_len = data.data.generalInstrns.length
+            console.log(stud)
+            for (var i = 0; i < data_len; i++) {
+                // console.log(stud[i].qrCode)
+                var table_data = "course_table_" + i
+                var qrcode_id =  "qrcode" + i
+
+                $("#sectiom_id").append('<table><tr><th style="text-align: center;"><img src="{% static 'assets/img/uok_logo.png' %}" width="75px;" height="75px;"></th></tr><tr><th style="text-align: center; font-size: 19px;">UNIVERSITY OF KERALA</th></tr><tr style="text-align: center; font-size: 11px;"><td style="width: auto;">(Established&nbsp;by&nbsp;Kerala&nbsp;State&nbsp;Legislature&nbsp;by&nbsp;Notification&nbsp;No.&nbsp;3431/LEG.C1/85/Law&nbsp;dt.&nbsp;17.4.1985)</td></tr></table>')
+
+                $("#sectiom_id").append('<table style="margin-bottom: 10px;"><tr><th colspan="4" style="text-align: center; font-size: 19px; padding: 20px 0px;">ADMIT CARD</th></tr><tr style="text-align: left; font-size: 15px;"><th style="width: 20%;">Candidate Code</th><th style="width: 3%;">:</th><th style="">' + stud[i].candidateCode + '</th><td rowspan="6" style="text-align: right; vertical-align: top;"><div id="'+ qrcode_id +'"></div></td></tr><tr style="text-align: left; font-size: 15px;"><td style="">Name of Candidate</td><td style="">:</td><td style="text-transform:uppercase !important;">' + stud[i].studentFullName + '</td> </tr><tr style="text-align: left; font-size: 15px;"><td>Programme</td> <td>:</td><td>' + stud[i].programme + '</td></tr><tr style="text-align: left; font-size: 15px;"><td>Semester</td><td>:</td><td>' + stud[i].semester + '</td> </tr><tr style="text-align: left; font-size: 15px;"><td style="">Exam Code</td><td style="">:</td><td style="">' + stud[i].examDetails[0].examCode + '</td></tr><tr style="text-align: left; font-size: 15px;"><td>Center</td><td>:</td><td>' + stud[i].examDetails[0].examCenterId[0].center + '</td></tr></table>')
+
+                $('#'+qrcode_id+'').qrcode({width: 74,height: 74,text: stud[i].candidateCode} );
+
+                $("#sectiom_id").append('<table class="border course_table" id="' + table_data + '" style="text-align: center; font-size: 13px;"><tr><th class="border pth">Sl.No</th><th class="border pth">Subject Code</th><th class="border pth">Subject</th><th class="border pth">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Date&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th><th class="border pth">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Time&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th></tr></table>')
+
+                var reg_course_len = stud[i].examDetails[0].registeredCourses.length
+
+                var new_table = "#" + table_data
+                for (var j = 0; j < reg_course_len; j++) {
+                    //    var  s_no = (j+1)
+                    
+                    $(new_table).append('<tr  class="append_class"><td class="border-l">' + (j + 1) + '</td> <td class="border-l">' + stud[i].examDetails[0].registeredCourses[j].code + '</td><td class="border-l" style="text-align: left;">' + stud[i].examDetails[0].registeredCourses[j].name + '</td><td class="border-l">' + stud[i].examDetails[0].registeredCourses[j].schedule[0].startDate + '</td><td class="border-l"> ' + stud[i].examDetails[0].registeredCourses[j].schedule[0].startTimeFinal + ' - ' + stud[i].examDetails[0].registeredCourses[j].schedule[0].endTimeFinal + '</td></tr>')
+
+
+
+                }
+                if(stud[i].studentImage){
+                    var pro_pic = '<img src="data:image;base64,' + stud[i].studentImage + '" style="border: 1px solid #000;" width="123px;" height="132px;">'
+                    
+                }
+                else{
+
+                    pro_pic = '<img src="{% static 'assets/img/default-avatar-profile.jpg' %}" style="border: 1px solid #000;" width="123px;" height="132px;" >'
+
+                }
+
+                $("#sectiom_id").append('<table><tr><td style="padding: 20px 20px 20px 20px; font-size: 15px;"></td><td style="text-align: center;padding: 20px 20px 20px 20px; font-size: 15px;"></td><td style="text-align: right; padding: 20px 20px 20px 20px; font-size: 15px;">'+pro_pic+'</td></tr><tr><td style="padding: 10px 0px 0px 0px; font-size: 15px;">Signature of Student</td><td style="text-align: center;padding: 10px 0px 0px 0px; font-size: 15px;">Signature of Principal</td><td style="text-align: right; padding: 10px 0px 0px 0px; font-size: 15px;"></td></tr><tr style="text-align: left; font-size: 12px; letter-spacing: normal;"><td colspan="3" style="padding-top: 20px;"><sup>*</sup> This document is digitally generated and does not require the signature or the University stamp in order to be considered valid.</td></tr></table>')
+                $('#sectiom_id').append('<table class="inst" style="page-break-after: always;"><tr><th class="inst-t">Important Instructions to Candidate</th></tr>')
+                for (var n = 0; n < gen_inst_len; n++) {
+
+                    $('#sectiom_id').append('<table class="inst" style="page-break-after: always;"><tr><td class="inst-th">&#9830;' + data.data.generalInstrns[n].instruction + '</td></tr>')
+
+                }
+
+                if (data.data.prgmwiseInstrns.length != 0) {
+
+                    var prgm_inst_len = data.data.prgmwiseInstrns.length
+                    $('#sectiom_id').append('<table class="inst" style="page-break-after: always;"><tr><th class="inst-t">Programme Instructions to Candidate</th></tr>')
+                    for (var m = 0; m < prgm_inst_len; m++) {
+
+                        $('#sectiom_id').append('<table class="inst" style="page-break-after: always;"><tr><td class="inst-th">&#9830;' + data.data.prgmwiseInstrns[m].instruction + '</td></tr>')
+
+                    }
+                }
+
+                $('#sectiom_id').append('<br><br><br><br>')
+
+            }
+    
+}
+    })
+
+
+</script>
+<script src="{% static 'assets/js/elements/custom-search.js' %}"></script>
+
+
+
+

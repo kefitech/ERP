@@ -1,0 +1,200 @@
+<div name="d1form" id="d1form">
+
+    <div class="" id="db2">
+     <div class="row">
+        <div class="col">
+            <b>Edit Camp</b>
+           
+            <hr>
+        </div>
+    </div>
+    <br>
+    <div class="row form-sec">
+        <div class="col-4 mb-4 mt-2">
+            <input class="input-text" id="camp_name" type="tel" required="required" name="camp_name" value="{{data.campdata.camp_name}}">
+            <label>Camp Name</label>
+            <div class="cover"></div>
+        </div>
+        <!-- <div class="col-4 mb-4">
+            <input class="input-text" id="camp_code" type="tel" required="required" name="camp_code" value="{{data.campdata.camp_code}}">
+            <label>Camp Code</label>
+            <div class="cover"></div>
+        </div> -->
+        <div class="col-4 mb-4 mt-2">
+            <input class="input-text" id="camp_disp_name" type="tel" required="required" name="camp_disp_name" value="{{data.campdata.camp_disp_name}}">
+            <label>Display Name</label>
+            <div class="cover"></div>
+        </div>
+        <div class="col-4 mt-2 mb-4">
+            <div class="select">
+                <select class="select-text" id="camp_type" name="camp_type" required >
+                    <option value="" disabled ></option>    
+                    {% for j in data.camptype %}
+                    {% if j.id == data.campdata.camp_type %}
+                    <option value="{{j.id}}" selected>{{j.name}}</option>
+                    {% else %}
+                    <option value="{{j.id}}" >{{j.name}}</option>
+                    {% endif %}
+                    {% endfor %}
+                </select>
+                <span class="select-highlight"></span>
+                <span class="select-bar"></span>
+                <label class="select-label">Camp Type</label>
+            </div>
+        </div>
+    </div>
+    
+        
+    <div class="row form-sec">
+
+        {% for m in data.campaddr %}
+        <div class="col-4 mb-4">
+            <input class="input-text" type="tel" required="required" id="address_line_1" name="address_line_1" value="{{m.address_line_1}}">
+            <label>Address Lane 1</label>
+            <div class="cover"></div>
+            
+        </div>
+        <div class="col-4 mb-4">
+            <input class="input-text" type="tel" required="required" id="address_line_2" name="address_line_2" value="{{m.address_line_2}}">
+            <label>Address Lane 2</label>
+            <div class="cover"></div>
+            
+        </div>
+        <div class="col-4 mb-4">
+            <input class="input-text" type="tel" required="required" id="address_line_3" name="address_line_3" value="{{m.address_line_3}}">
+            <label>Address Lane 3</label>
+            <div class="cover"></div>
+            
+        </div>
+        {% endfor %}
+    </div>
+    <div class="row form-sec">
+        {% for n in data.campaddr %}
+        <div class="col-4 mb-4 mt-2">
+            <input class="input-text" type="tel" required="required" id="zip_code" name="zip_code" value="{{n.zip_code}}">
+            <label>Zip Code</label>
+            <div class="cover"></div>
+        </div>
+        <div class="col-4 mb-4 mt-2">
+            <input class="input-text" type="tel" required="required" id="city_name" name="city_name" value="{{n.city_name}}">
+            <label>City name</label>
+            <div class="cover"></div>
+        </div>
+        {% endfor %}
+        <div class="col-4 mb-4 mt-2">
+            <div class="select">
+                <select class="select-text" id="camp_district" name="camp_district" required >
+                    
+                    <option value="" disabled ></option>    
+                    {% for i in data.district %}
+                    {% if i.id == data.campdata.camp_district %}
+                    <option value="{{i.id}}">{{i.id}}</option>
+                    {% else %}
+                    <option value="{{i.id}}">{{i.id}}</option>
+                    {% endif %}
+                    {% endfor %}
+                    
+                </select>
+                <span class="select-highlight"></span>
+                <span class="select-bar"></span>
+                <label class="select-label">District</label>
+            </div>
+        </div>
+    </div>
+    <div class="row form-sec">
+        {% for p in data.campaddr %}
+        <div class="col-4 mb-4 mt-2">
+            <input class="input-text" type="tel" required="required" id="lattitude" name="lattitude" value="{{p.lattitude}}">
+            <label>Lattitude</label>
+            <div class="cover"></div>
+        </div>
+        <div class="col-4 mb-4 mt-2">
+            <input class="input-text" type="tel" required="required" id="longitude"  name="longitude" value="{{p.lattitude}}">
+            <label>Longitude</label>
+            <div class="cover"></div>
+        </div>
+        {% endfor %}
+        <!-- <div class="col-4 mb-4 mt-2">
+            <input class="input-text" type="tel" required="required" name="camp_landmark">
+            <label>Land Mark</label>
+            <div class="cover"></div>
+        </div> -->
+        <div class="col-4 mb-4 mt-2">
+            <input class="input-text" id="camp_landmark" type="tel" required="required" name="camp_landmark" value="{{data.campdata.camp_landmark}}"> 
+            <label>Landmark</label>
+            <div class="cover"></div>
+        </div>
+    </div>
+      
+        
+        <div class="row">
+            {% for s in data.campaddr %}
+            <div class="col-12 mb-4 mt-2">
+                <!-- <input class="input-text" type="tel" name="description"> -->
+                <label>Description</label>
+                <textarea class="form-control" rows="2" placeholder="" id="description" name="description" value="{{s.description}}"></textarea>
+                
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+<div class="col-12 mt-4" style="text-align: center;">
+   
+    <button class="mt-3 btn mb-3"
+        style="background-color: #770f8a; color: #FFFFFF;  " type="button" id="updatecamp" onclick="campupdate()" >Update</button>
+</div><hr>
+</div>
+</div>
+
+<!-- put method for camp -->
+<script>
+
+    
+    function campupdate(){
+    
+        formData={
+                    "campName": document.getElementById('camp_name').value,
+                    // "campCode": document.getElementById('camp_code').value,
+                    "campDispName": document.getElementById('camp_disp_name').value,
+                    // "campDistrict": parseInt(document.getElementById('district').value),
+                    "campDistrict":parseInt($("select[name='camp_district']").val()),
+                    "campLandmark": document.getElementById('camp_landmark').value,
+                    "campType": parseInt(document.getElementById('camp_type').value),
+                    "address_line_1": document.getElementById('address_line_1').value,
+                    "address_line_2": document.getElementById('address_line_2').value,
+                    "address_line_3": document.getElementById('address_line_3').value,
+                    "cityName": document.getElementById('city_name').value,
+                    "lattitude": document.getElementById('lattitude').value,
+                    "longitude": document.getElementById('longitude').value,
+                    "description": document.getElementById('description').value,
+                    "zip_code": document.getElementById('zip_code').value,
+
+                    
+   
+                }
+                console.log("",formData)
+
+    
+    fetch("{% url 'camp-master-update' data.campdata.id %}" + "?format=json" , {
+       
+    method: 'PUT',
+    body:JSON.stringify(formData),
+    headers: {
+    
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',"X-CSRFToken":'{{csrf_token}}'
+    }
+    })
+    .then(response => response.json())
+    .then(json => {
+         
+        window.location.href = "{% url 'camp-master' %}";
+
+    })
+    .catch(error => {
+        window.location.href = "{% url 'camp-master' %}";
+    });
+   
+}
+</script>

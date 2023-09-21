@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="en">
+    {% load static %}
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no">
+    <title>University of Kerala</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'assets/img/logow.gif' %}"/>
+    <!-- BEGIN GLOBAL MANDATORY STYLES -->
+    <link href="https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+    <link href="{% static 'bootstrap/css/bootstrap.min.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/plugins.css' %}" rel="stylesheet" type="text/css" />
+    <!-- END GLOBAL MANDATORY STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{% static 'plugins/flatpickr/flatpickr.css' %}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/noUiSlider/nouislider.min.css' %}" rel="stylesheet" type="text/css">
+    <!-- END THEME GLOBAL STYLES -->
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link href="{% static 'assets/css/scrollspyNav.css' %}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css' %}">
+    <link href="{% static 'plugins/flatpickr/custom-flatpickr.css' %}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css' %}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css' %}" rel="stylesheet" type="text/css">
+	
+	
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.6.3/css/all.css" integrity="sha384-UHRtZLI+pbxtHCWp1t77Bi1L4ZtiqrqD80Kn4Z8NTSRyMA2Fd33n5dQ8lWUE00s/" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://unpkg.com/bootstrap-table@1.18.2/dist/bootstrap-table.min.css">
+	
+    <style>
+        #formValidate .wizard>.content {
+            min-height: 25em;
+        }
+
+        #example-vertical.wizard>.content {
+            min-height: 24.5em;
+        }
+        .clipboard {
+            background-color: #f1f2f3;
+            padding: 20px;
+            border-radius: 6px;
+        }
+        .history {
+            color: crimson;
+            font-weight: 800;
+            font-size: 14px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-align: center;
+        }
+        .tbl {
+            border: solid 1px gray;
+            border-collapse: collapse;
+            width: 100%;
+            color: black;
+        }
+        .tbl-th {
+            border: solid 1px gray;
+            border-collapse: collapse;
+            text-align: center;
+            padding: 7px;
+            color: black;
+        }
+        .tbl-td {
+            border: solid 1px gray;
+            border-collapse: collapse;
+            width: 50%;
+            padding: 5px;
+            color: black;
+        }
+        
+    </style>
+    <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+<!-- BEGIN PAGE LEVEL STYLES -->
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+<!-- END PAGE LEVEL STYLES -->
+<!-- BEGIN THEME GLOBAL STYLES -->
+<link href="{% static 'plugins/animate/animate.css' %}" rel="stylesheet" type="text/css" />
+<script src="{% static 'plugins/sweetalerts/promise-polyfill.js' %}"></script>
+<link href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}" rel="stylesheet" type="text/css" />
+<link href="{% static 'plugins/sweetalerts/sweetalert.css' %}" rel="stylesheet" type="text/css" />
+<link href="{% static 'assets/css/components/custom-sweetalert.css' %}" rel="stylesheet" type="text/css" />
+<!-- END THEME GLOBAL STYLES -->
+
+</head>
+
+<body class="sidebar-noneoverflow" data-spy="scroll" data-target="#navSection" data-offset="100">
+
+    <!--  BEGIN NAVBAR  -->
+    <div class="header-container fixed-top">
+        <header class="header navbar navbar-expand-sm">
+
+            <ul class="navbar-nav theme-brand flex-row  text-center">
+                <li class="nav-item theme-logo">
+                    <a href="index.html">
+                        <img src="{% static 'assets/img/90x90.jpg' %}" class="navbar-logo" alt="logo">
+                    </a>
+                </li>
+                <li class="nav-item theme-text">
+                    <a href="index.html" class="nav-link">  </a>
+                </li>
+                <li class="nav-item toggle-sidebar">
+                    <a href="javascript:void(0);" class="sidebarCollapse" data-placement="bottom"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="feather feather-list">
+                            <line x1="8" y1="6" x2="21" y2="6"></line>
+                            <line x1="8" y1="12" x2="21" y2="12"></line>
+                            <line x1="8" y1="18" x2="21" y2="18"></line>
+                            <line x1="3" y1="6" x2="3" y2="6"></line>
+                            <line x1="3" y1="12" x2="3" y2="12"></line>
+                            <line x1="3" y1="18" x2="3" y2="18"></line>
+                        </svg></a>
+                </li>
+            </ul>
+
+            <ul class="navbar-item flex-row search-ul">
+                <!--li class="nav-item align-self-center search-animated">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search toggle-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <form class="form-inline search-full form-inline search" role="search">
+                        <div class="search-bar">
+                            <input type="text" class="form-control search-form-control  ml-lg-auto" placeholder="Search...">
+                        </div>
+                    </form>
+                </li-->
+            </ul>
+            <ul class="navbar-item flex-row navbar-dropdown">
+
+                <li class="nav-item dropdown message-dropdown">
+                    <a href="javascript:void(0);" class="nav-link dropdown-toggle" id="messageDropdown"
+                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="feather feather-message-circle">
+                            <path
+                                d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z">
+                            </path>
+                        </svg><span class="badge badge-primary"></span>
+                    </a>
+                    <div class="dropdown-menu p-0 position-absolute animated fadeInUp"
+                        aria-labelledby="messageDropdown">
+                        <div class="">
+                            <a class="dropdown-item">
+                                <div class="">
+
+                                    <div class="media">
+                                        <div class="user-img">
+                                            <div class="avatar avatar-xl">
+                                                <span class="avatar-title rounded-circle">KY</span>
+                                            </div>
+                                        </div>
+                                        <div class="media-body">
+                                            <div class="">
+                                                <h5 class="usr-name">Kara Young</h5>
+                                                <p class="msg-title">ACCOUNT UPDATE</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </a>
+                            <a class="dropdown-item">
+                                <div class="">
+                                    <div class="media">
+                                        <div class="user-img">
+                                            <div class="avatar avatar-xl">
+                                                <span class="avatar-title rounded-circle">DA</span>
+                                            </div>
+                                        </div>
+                                        <div class="media-body">
+                                            <div class="">
+                                                <h5 class="usr-name">Daisy Anderson</h5>
+                                                <p class="msg-title">ACCOUNT UPDATE</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </a>
+                            <a class="dropdown-item">
+                                <div class="">
+
+                                    <div class="media">
+                                        <div class="user-img">
+                                            <div class="avatar avatar-xl">
+                                                <span class="avatar-title rounded-circle">OG</span>
+                                            </div>
+                                        </div>
+                                        <div class="media-body">
+                                            <div class="">
+                                                <h5 class="usr-name">Oscar Garner</h5>
+                                                <p class="msg-title">ACCOUNT UPDATE</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="nav-item dropdown notification-dropdown">
+                    <a href="javascript:void(0);" class="nav-link dropdown-toggle" id="notificationDropdown"
+                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="feather feather-bell">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                        </svg><span class="badge badge-success"></span>
+                    </a>
+                    <div class="dropdown-menu position-absolute animated fadeInUp"
+                        aria-labelledby="notificationDropdown">
+                        <div class="notification-scroll">
+
+                            <div class="dropdown-item">
+                                <div class="media server-log">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" class="feather feather-server">
+                                        <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                                        <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                                        <line x1="6" y1="6" x2="6" y2="6"></line>
+                                        <line x1="6" y1="18" x2="6" y2="18"></line>
+                                    </svg>
+                                    <div class="media-body">
+                                        <div class="data-info">
+                                            <h6 class="">Server Rebooted</h6>
+                                            <p class="">45 min ago</p>
+                                        </div>
+
+                                        <div class="icon-status">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                                stroke-linecap="round" stroke-linejoin="round"
+                                                class="feather feather-x">
+                                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                                            </svg>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="dropdown-item">
+                                <div class="media ">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" class="feather feather-heart">
+                                        <path
+                                            d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+                                        </path>
+                                    </svg>
+                                    <div class="media-body">
+                                        <div class="data-info">
+                                            <h6 class="">Licence Expiring Soon</h6>
+                                            <p class="">8 hrs ago</p>
+                                        </div>
+
+                                        <div class="icon-status">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                                stroke-linecap="round" stroke-linejoin="round"
+                                                class="feather feather-x">
+                                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                                            </svg>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="dropdown-item">
+                                <div class="media file-upload">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" class="feather feather-file-text">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                        <polyline points="14 2 14 8 20 8"></polyline>
+                                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                                        <polyline points="10 9 9 9 8 9"></polyline>
+                                    </svg>
+                                    <div class="media-body">
+                                        <div class="data-info">
+                                            <h6 class="">Kelly Portfolio.pdf</h6>
+                                            <p class="">670 kb</p>
+                                        </div>
+
+                                        <div class="icon-status">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                                stroke-linecap="round" stroke-linejoin="round"
+                                                class="feather feather-check">
+                                                <polyline points="20 6 9 17 4 12"></polyline>
+                                            </svg>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="nav-item dropdown user-profile-dropdown  order-lg-0 order-1">
+                    <a href="javascript:void(0);" class="nav-link dropdown-toggle user" id="userProfileDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-settings"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    </a>
+                    <div class="dropdown-menu position-absolute animated fadeInUp" aria-labelledby="userProfileDropdown">
+                        <div class="user-profile-section">
+                            <div class="media mx-auto">
+                                <img src="{% static 'assets/img/90x90.jpg' %}" class="img-fluid mr-2" alt="avatar">
+                                <div class="media-body">
+                                    <h5>{{user.username}}</h5>
+                                    <p>Designation Title</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="dropdown-item">
+                            <a href="user_profile.html">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-user"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg> <span>My Profile</span>
+                            </a>
+                        </div>
+                        <div class="dropdown-item">
+                            <a href="apps_mailbox.html">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-inbox"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg> <span>My Inbox</span>
+                            </a>
+                        </div> 
+                        <div class="dropdown-item">
+                            <a href="auth_login.html">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-log-out"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg> <span>Log Out</span>
+                            </a>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+        </header>
+    </div>
+    <!--  END NAVBAR  -->
+
+    <!--  BEGIN MAIN CONTAINER  -->
+    <div class="main-container" id="container">
+
+        <div class="overlay"></div>
+        <div class="cs-overlay"></div>
+        <div class="search-overlay"></div>
+
+        <!--  BEGIN SIDEBAR  -->
+        <div class="sidebar-wrapper sidebar-theme">
+
+            <nav id="sidebar">
+
+                <div class="profile-info">
+                    <figure class="user-cover-image"></figure>
+                    <div class="user-info">
+                        <img src="{% static 'assets/img/90x90.jpg' %}" alt="avatar">
+                        <h6 class="">{{user.username}}</h6>
+                        <p class="">Designation Title</p>
+                    </div>
+                </div>
+
+                <div class="shadow-bottom"></div>
+                <ul class="list-unstyled menu-categories" id="accordionExample" style="padding-bottom: 300px;">
+                    <li class="menu">
+                        <a href="dashboard.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-home"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                                <span>Dashboard</span>
+                            </div>
+                        </a>    
+                    </li>
+                    <li class="menu">
+                        <a href="exam-calendar.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-calendar"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                <span>Exam Calendar</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="examconfig.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-pen-tool"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+                                <span>Exam Config</span>
+                            </div>
+                        </a>
+                    </li>
+					<li class="menu">
+                        <a href="exam-config.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-pen-tool"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+                                <span>Exam Config New</span>
+                            </div>
+                        </a>
+                    </li>
+					<li class="menu">
+                        <a href="offlinereg.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-cloud-off"><path d="M22.61 16.95A5 5 0 0 0 18 10h-1.26a8 8 0 0 0-7.05-6M5 5a8 8 0 0 0 4 15h9a5 5 0 0 0 1.7-.3"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                                <span>Offline Registration</span>
+                            </div>
+                        </a>
+                    </li>
+					<li class="menu">
+                        <a href="hallticketgen.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-file"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>
+                                <span>Hall Ticket Generation</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="duplicatehallticket.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-file-plus"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+                                <span>Duplicate Hall Ticket</span>
+                            </div>
+                        </a>
+                    </li>
+					<li class="menu">
+                        <a href="condonation.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-file-minus"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+                                <span>Condonation Hall Ticket</span>
+                            </div>
+                        </a>
+                    </li>
+					<li class="menu">
+                        <a href="provisional.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-file-text"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                                <span>Provision Hall Ticket</span>
+                            </div>
+                        </a>
+                    </li>
+					<li class="menu">
+                        <a href="qpcalc.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-help-circle"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                <span>Question Paper Calculator</span>
+                            </div>
+                        </a>
+                    </li>
+					<li class="menu">
+                        <a href="qpcreation.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-feather"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg>
+                                <span>Question Paper Creation</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="rtconfig.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-target"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                                <span>Route Config</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="assignmsgr.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-briefcase"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                                <span>Assign Messenger</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="approvalstatus.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-bar-chart-2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                                <span>Approval Status</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="questionblueprint.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-command"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
+                                <span>Question Paper Blue Print</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="{% url 'exam-calendar' %}" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-calendar"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                <span>Exam Calendar New</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="examapproval.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-flag"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                                <span>Exam Approval</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="calendarapproval.html" aria-expanded="true" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-sun"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                                <span>Calendar List</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="enable_notification.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-users"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                <span>Enable Notification</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="attendance_view_university.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-activity"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                                <span>Attendance View</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="condonation_view_university.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-activity"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                                <span>Condonation View</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="exam_reg_view_university.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-activity"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                                <span>Exam Registration View</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="camp_master.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-users"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                <span>Camp Master</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="camp_schedule.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-users"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                <span>Camp Schedule</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="assign_chairman.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-users"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                <span>Assign Chairman</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="assign_deputy_chairman.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-users"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                <span>Assign Deputy Chairman</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="assign_examiners.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-users"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                <span>Assign Examiners</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="assign_camp_officials.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-users"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                <span>Assign Camp Officials</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="create_camp_type.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-users"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                <span>Create Camp Type</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="camp_addition_approval.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-users"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                <span>Camp Addition Approval</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="camp_schedule_approval.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-users"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                <span>Camp Schedule Approval</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="chairman_approval.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-users"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                <span>Chairman Approval</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="deputy_chairman_approval.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-users"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                <span>Deputy Chairman Approval</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="examiners_approval.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-users"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                <span>Examiners Approval</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="camp_officials_approval.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-users"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                <span>Cammp Officials Approval</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="question_contributor_invite.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-edit-2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+                                <span>Question Contributor Invite</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="calendar_view.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-calendar"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                <span>Calendar View</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="exam_reg_approval.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-calendar"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                <span>Exam Registration Approval</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="course_select.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-calendar"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                <span>Course Select</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="student-profile.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-calendar"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                <span>Student Profile</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="question_approval.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-calendar"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                <span>Question Approval</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="blueprint_approval .html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-calendar"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                <span>Blue Print Approval</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="menu">
+                        <a href="teacher-profile.html" aria-expanded="false" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-calendar"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                <span>Teacher Profile</span>
+                            </div>
+                        </a>
+                    </li>
+                   
+                </ul>
+
+            </nav>
+
+        </div>
+        <!--  END SIDEBAR  -->
+
+        <!--  BEGIN CONTENT AREA  -->
+        <div id="content" class="main-content">
+            <div class="container">
+                <div class="container">
+
+
+                    <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">Calendar List</h4>
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>Calendar List</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+							</div>
+						</div>
+						
+						<div class="container">
+							<div class="pl-4">
+							<form name="dform" action="{% url 'CalendarList' %}" method="POST" novalidate>
+                                {% csrf_token %}
+								<div id="test" class="col- mb-4" style="margin: auto;">
+
+                                    <div class="row">
+										<div class="col">
+											<b>Filters Available..</b>
+											<hr>
+										</div>
+									</div>
+									<br>
+									<div class="row form-sec">
+										<div class="col-4 mb-4 mt-1">
+											<div class="select">
+                                             	<select class="select-text" id="programme_type" name="search" required>
+                                                    <option value="0" selected></option>
+                                                     {% for i in data.prgm_typ %}
+                                                        
+                                                     <option value="{{i.prgtyp}}">{{i.prgtyp}}</option>
+                                                      {% endfor %}
+                                              	</select>
+                                               	<span class="select-highlight"></span>
+                                         		<span class="select-bar"></span>
+                                       			<label class="select-label">Programme Type</label>
+                                          	</div>
+										</div>
+										<div class="col-4 mb-4 mt-1">
+											<div class="select">
+                                             	<select class="select-text" id="programme_group" name="search" required>
+                                                    <option value="0" selected></option>
+                                                     {% for i in data.prgm_grp %}
+                                                    
+                                                 <option value="{{i.prggrp}}">{{i.prggrp}}</option>
+                                                 
+
+                                                  {% endfor %}
+                                              	</select>
+                                               	<span class="select-highlight"></span>
+                                         		<span class="select-bar"></span>
+                                       			<label class="select-label">Programme Group</label>
+                                          	</div>
+										</div>
+                                        <div class="col-4 mb-4 mt-1">
+											<div class="select">
+                                             	<select class="select-text" id="programme_class" name="search" required>
+                                                    <option value="0" selected></option>
+                                                     {% for i in data.prgm_cls %}
+                                                     
+                                                 <option value="{{i.prgcls}}">{{i.prgcls}}</option>
+                                               
+
+                                                  {% endfor %}
+                                              	</select>
+                                               	<span class="select-highlight"></span>
+                                         		<span class="select-bar"></span>
+                                       			<label class="select-label">Programme Class</label>
+                                          	</div>
+										</div>
+									</div>
+                                    <div class="row form-sec">
+                                        <div class="col-4 mb-4 mt-1">
+											<div class="select">
+                                             	<select class="select-text" id="academic_year" name="search" required>
+                                                    <option value="0" selected></option>
+                                                     {% for i in data.year %}
+                                                  	<option value="{{i.acd_year}}">{{i.acd_year}}</option>
+                                              		{% endfor %}
+                                              	</select>
+                                               	<span class="select-highlight"></span>
+                                         		<span class="select-bar"></span>
+                                       			<label class="select-label">Year of Admission</label>
+                                          	</div>
+										</div>
+                                        <div class="col-4 mb-4 mt-1">
+											<div class="select">
+                                             	<select class="select-text" id="calendar_status" name="search" required>
+                                                    <option value="0" selected></option>
+                                                     {% for i in data.status %}
+                                                  	<option value="{{i.cal_status}}">{{i.cal_status}}</option>
+                                              		{% endfor %}
+                                              	</select>
+                                               	<span class="select-highlight"></span>
+                                         		<span class="select-bar"></span>
+                                       			<label class="select-label">Status</label>
+                                          	</div>
+										</div>
+                                    </div>
+                                    <div class="row form-sec">
+                                        <div class="col-4 mb-4 mt-1" style="background-color: #FFFFFF;">
+                                            <input class="input-text" value="0000-00-00" type="date" name="date_search" required="required">
+                                            <label>Start Date</label>
+                                            <div class="cover"></div>
+                                        </div>
+                                        <div class="col-4 mb-4 mt-1" style="background-color: #FFFFFF;">
+                                            <input class="input-text" value="0000-00-00" type="date" name="date_search" required="required">
+                                            <label>End Date</label>
+                                            <div class="cover"></div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-12" style="text-align: center; padding-right: 10%;">
+                                        <button class="btn btn-danger mt-3 mb-2" type="reset">Reset</button>
+                                        <button class="btn btn-primary mt-3 mb-2 list_button" id="list_button" type="submit">Submit</button>
+                                    </div>
+
+                                    <div id="dbl" class="mt-4">
+                                        <div class="row">
+                                            <div class="col">
+                                                <b>List of Calendars..</b>
+                                                <hr>
+                                            </div>
+                                        </div>
+                                        <div class="table-responsive mb-4">
+                                            <table id="zero-config" class="table table-hover cal_table" style="width:100%">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="text-center">Sl.No.</th>
+                                                        <th>List of Calendars</th>
+                                                        <th class="text-center">Status</th>
+                                                        <th class="text-center">Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="my_table">
+                                                    
+                                                    {% for i in data.cal %}
+                                                    <tr aria-selected="true">
+                                                        <td class="text-center" data-toggle="modal" data-target=".bd-example-modal-lg2" data-url="{% url 'calendar-update' pk=i.id %}">{{forloop.counter}}</td>
+                                                        <td data-toggle="modal" data-target=".bd-example-modal-lg2" data-url="{% url 'calendar-update' pk=i.id %}">{{i.name}}</td>
+                                                        {% if i.status == "ACTIVE" %}
+                                                        <td class="text-center"><span class="shadow-none badge outline-badge-success">&nbsp; Active &nbsp;</span></td>
+                                                        <td class="text-center">
+                                                            <span class="widget-content">
+                                                                <button  type="button" value="{{i.id}}" style="border: none; background-color: transparent;" class="edit_button" id="edit_button" disabled><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-activity"><polygon points="14 2 18 6 7 17 3 17 3 13 14 2"></polygon><line x1="3" y1="22" x2="21" y2="22"></line></svg></button>
+                                                            </span>
+                                                            <span class="widget-content">
+                                                            <button  type="button" value="{{i.id}}" style="border: none; background-color: transparent;"  class="approve_button" id="approve_button" disabled><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-activity"><path d="M22 11.07V12a10 10 0 1 1-5.93-9.14"></path><polyline points="23 3 12 14 9 11"></polyline></svg></button>
+                                                            </span>
+                                                            
+                                                            <span class="widget-content">
+                                                                <button  type="button" value="{{i.id}}" style="border: none; background-color: transparent;" class="delete_button" id="delete_button" disabled><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x-circle"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg></button>
+                                                            </span>
+                                                        </td>
+                                                        {% elif i.status == "PENDING" %}
+                                                        <td class="text-center"><span class="shadow-none badge outline-badge-danger">&nbsp;Pending&nbsp;</span></td>
+                                                        <td class="text-center">
+                                                            <span class="widget-content">
+                                                                <button type="button" value="{{i.id}}" style="border: none; background-color: transparent;" class="edit_button" id="edit_button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-activity table-edit bs-tooltip" title="Edit"><polygon points="14 2 18 6 7 17 3 17 3 13 14 2"></polygon><line x1="3" y1="22" x2="21" y2="22"></line></svg></button>
+                                                            </span>
+                                                            <span class="widget-content">
+                                                            <button type="button" value="{{i.id}}" style="border: none; background-color: transparent;" ><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-activity table-check  bs-tooltip" title="Approve"  data-toggle="modal" data-target=".bd-example-modal-lg" data-url="{% url 'calendar-update' pk=i.id %}"><path d="M22 11.07V12a10 10 0 1 1-5.93-9.14"></path><polyline points="23 3 12 14 9 11"></polyline></svg></button>
+                                                            </span> 
+                                                            <span class="widget-content">
+                                                                <button type="button" value="{{i.id}}" style="border: none; background-color: transparent;" class="delete_button" id="delete_button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x-circle table-cancel warning confirm bs-tooltip" title="Delete"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg></button>
+                                                            </span>
+                                                        </td>
+                                                        {% elif i.status == "DELETE" %}
+                                                        <td class="text-center"><span class="shadow-none badge outline-badge-warning">&nbsp;Deleted&nbsp;</span></td>
+                                                        <td class="text-center">
+                                                            <span class="widget-content">
+                                                                <button  type="button" value="{{i.id}}" style="border: none; background-color: transparent;" class="edit_button" id="edit_button" disabled><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-activity"><polygon points="14 2 18 6 7 17 3 17 3 13 14 2"></polygon><line x1="3" y1="22" x2="21" y2="22"></line></svg></button>
+                                                            </span>
+                                                            <span class="widget-content">
+                                                            <button  type="button" value="{{i.id}}" style="border: none; background-color: transparent;"  class="approve_button" id="approve_button" disabled><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-activity"><path d="M22 11.07V12a10 10 0 1 1-5.93-9.14"></path><polyline points="23 3 12 14 9 11"></polyline></svg></button>
+                                                            </span>
+                                                            
+                                                            <span class="widget-content">
+                                                                <button  type="button" value="{{i.id}}" style="border: none; background-color: transparent;" class="delete_button" id="delete_button" disabled><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x-circle"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg></button>
+                                                            </span>
+                                                        </td>
+                                                        {% elif i.status == "REVERT" %}
+                                                        <td class="text-center"><span class="shadow-none badge outline-badge-info">Reverted</span></td>
+                                                        <td class="text-center">
+                                                            <span class="widget-content">
+                                                                <button  type="button" value="{{i.id}}" style="border: none; background-color: transparent;" class="edit_button" id="edit_button" disabled><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-activity"><polygon points="14 2 18 6 7 17 3 17 3 13 14 2"></polygon><line x1="3" y1="22" x2="21" y2="22"></line></svg></button>
+                                                            </span>
+                                                            <span class="widget-content">
+                                                            <button  type="button" value="{{i.id}}" style="border: none; background-color: transparent;"  class="approve_button" id="approve_button" disabled><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-activity"><path d="M22 11.07V12a10 10 0 1 1-5.93-9.14"></path><polyline points="23 3 12 14 9 11"></polyline></svg></button>
+                                                            </span>
+                                                            
+                                                            <span class="widget-content">
+                                                                <button  type="button" value="{{i.id}}" style="border: none; background-color: transparent;" class="delete_button" id="delete_button" disabled><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x-circle"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg></button>
+                                                            </span>
+                                                        </td>
+                                                    
+                                                        {% endif %} 
+                                                        
+                                                    
+                                                    </tr>
+                                                    {% endfor %}
+                                                  
+                                                    
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+								</div>
+                            </form>
+								        <!-- Begin modal -->
+                                        <div class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true" id="modal_id">
+                                            <form action="" method="POST" id="appform_id" name="appform_name">
+                                                {% csrf_token %}
+                                               
+                                                <input class="input-text" id="calid" type="text" hidden  name="calid" value="{{calid}}">
+                                                <input class="input-text" id="approvaloption" type="text" hidden  name="approvaloption" value="true">
+
+                                            <div class="modal-dialog modal-lg" role="document">
+                                                <div class="modal-content">
+                                                    <div class="modal-header" style="background: #8c12a2; color: #FFFFFF;">
+                                                        <div class="col row" style="text-align: center;">
+                                                            <div>
+                                                                <img src="{% static 'assets/img/90x90.jpg' %}" width="50px;" height="50px;" style="border-radius: 5px;" class="navbar-logo" alt="logo">
+                                                            </div>
+                                                            
+                                                            <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                                <span style="margin: auto; font-size: 18px;" id="exam_calendar">EX00001 : Sample Examination Name<br>Prg_Typ:Year</span>
+                                                                <!-- <span style="margin: auto; font-size: 18px;" id="exam_calendar">D1: CBCS UG Programmes in Affiliated Colleges</span> -->
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <div class="modal-body" style="padding: 2%;">
+                                                        <div style="padding: 10px 20px 0px 20px;">
+                                                            <table class="tbl mb-3" id="cal_empty">
+                                                                <tr>
+                                                                    <th class="tbl-th" colspan="2" id="sem_list">Sample Sem</th>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="tbl-td" id="activity_list">Commencement of Classes : 18.11.2020</td>
+                                                                    <td class="tbl-td"id="activity_list">Exam Commencement : 02.06.2021</td>
+                                                                </tr>
+                                                                <!-- <tr>
+                                                                    <td class="tbl-td">CV Camp : 01.09.2021</td>
+                                                                    <td class="tbl-td">Exam Notification : 18.03.2021</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="tbl-td">Exam Conclusion : 21.06.2021</td>
+                                                                    <td class="tbl-td">Publication of Result : 20.10.2021</td>
+                                                                </tr> -->
+                                                            </table>
+                                                            
+                                                        </div>
+                                                        <div class="col-12 mt-3" id="created_by">
+                                                            <p style="float: right;">Created By : &nbsp;|&nbsp; Created On : </p>
+                                                        </div><br>
+                                                        <div class="col-12 history"><hr><code style="font-size: 14px; font-weight: 700;">History</code></div>
+                                                        <div class="table-responsive">
+                                                            <table id="zero-configs" class="table table-hover" style="width:100%">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th class="text-center">Sl.No.</th>
+                                                                        <th>Updated By</th>
+                                                                        <th>Designation</th>
+                                                                        <th>Updated On</th>
+                                                                        <th>Comments</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody id="hist_data">
+                                                                    
+                                                                    <tr>
+                                                                        <!-- <td class="text-center">1</td>
+                                                                        <td>Tiger Nixon</td>
+                                                                        <td>Designation</td>
+                                                                        <td>12-02-2021</td>
+                                                                        <td>Comments</td> -->
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                        <div class="clipboard" id="cmtdiv" style="margin: 40px 20px 10px 20px;">
+                                                            
+                                                            <label><code>Comments</code></label>
+                                                            <textarea class="form-control" id="comment" rows="4" placeholder=""></textarea>
+                                                            <div id="btndiv" class="col-12" style="text-align: center; margin-top: 10px">
+                                                                <button type="button" class="mt-2 mb-3 btn btn-danger revert_button" id="revert_button">
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"  viewBox="0 0 24 24" fill="none"  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-alert-triangle"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                                                    &nbsp;Revert to Assistant
+                                                                </button>
+                                                                <button type="button" class="mt-2 mb-3 btn btn-success approve_button" id="approve_button">
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-check-circle"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                                                    &nbsp;Verify and Forward
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </form>
+                                        </div> 
+                                        <!-- End modal -->
+							<!-- Begin modal2 -->
+                            <div class="modal fade bd-example-modal-lg2" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true" id="modal_id2">
+                                <form action="" method="POST" id="appform_id" name="appform_name">
+                                    {% csrf_token %}
+                                   
+                                    <input class="input-text" id="calid" type="text" hidden  name="calid" value="{{calid}}">
+                                    <input class="input-text" id="approvaloption" type="text" hidden  name="approvaloption" value="true">
+
+                                <div class="modal-dialog modal-lg" role="document">
+                                    <div class="modal-content">
+                                        <div class="modal-header" style="background: #8c12a2; color: #FFFFFF;">
+                                            <div class="col row" style="text-align: center;">
+                                                <div>
+                                                    <img src="{% static 'assets/img/90x90.jpg' %}" width="50px;" height="50px;" style="border-radius: 5px;" class="navbar-logo" alt="logo">
+                                                </div>
+                                                
+                                                <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                    <span style="margin: auto; font-size: 18px;" id="exam_calendar2">EX00001 : Sample Examination Name<br>Prg_Typ:Year</span>
+                                                    <!-- <span style="margin: auto; font-size: 18px;" id="exam_calendar">D1: CBCS UG Programmes in Affiliated Colleges</span> -->
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="modal-body" style="padding: 2%;">
+                                            <div style="padding: 10px 20px 0px 20px;">
+                                                <table class="tbl mb-3" id="cal_empty2">
+                                                    <tr>
+                                                        <th class="tbl-th" colspan="2" id="sem_list2">Sample Sem2</th>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="tbl-td" id="activity_list">Commencement of Classes2 : 18.11.2020</td>
+                                                        <td class="tbl-td"id="activity_list">Exam Commencement2 : 02.06.2021</td>
+                                                    </tr>
+                                                    <!-- <tr>
+                                                        <td class="tbl-td">CV Camp : 01.09.2021</td>
+                                                        <td class="tbl-td">Exam Notification : 18.03.2021</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="tbl-td">Exam Conclusion : 21.06.2021</td>
+                                                        <td class="tbl-td">Publication of Result : 20.10.2021</td>
+                                                    </tr> -->
+                                                </table>
+                                                
+                                            </div>
+                                            <div class="col-12 mt-3" id="created_by2">
+                                                <p style="float: right;">Created By : &nbsp;|&nbsp; Created On : </p>
+                                            </div><br>
+                                            <div class="col-12 history"><hr><code style="font-size: 14px; font-weight: 700;">History</code></div>
+                                            <div class="table-responsive">
+                                                <table id="zero-configss" class="table table-hover" style="width:100%">
+                                                    <thead>
+                                                        <tr>
+                                                            <th class="text-center">Sl.No.</th>
+                                                            <th>Updated By</th>
+                                                            <th>Designation</th>
+                                                            <th>Updated On</th>
+                                                            <th>Comments</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="hist_data2">
+                                                        
+                                                        <tr>
+                                                            <td class="text-center">1</td>
+                                                            <td>Tiger Nixon</td>
+                                                            <td>Designation</td>
+                                                            <td>12-02-2021</td>
+                                                            <td>Comments</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </form>
+                            </div> 
+                            <!-- End modal2 -->
+							</div>
+						</div>
+                        
+
+
+					</div>
+                </div>
+            </div>
+        </div>
+        <!--  END CONTENT AREA  -->
+
+
+    </div>
+    <!-- END MAIN CONTAINER -->
+  
+
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+    <script src="{% static 'assets/js/libs/jquery-3.1.1.min.js' %}"></script>
+    <script src="{% static 'bootstrap/js/popper.min.js' %}"></script>
+    <script src="{% static 'bootstrap/js/bootstrap.min.js' %}"></script>
+    <script src="{% static 'plugins/perfect-scrollbar/perfect-scrollbar.min.js' %}"></script>
+    <script src="{% static 'assets/js/app.js' %}"></script>
+
+    <script>
+        $(document).ready(function () {
+            App.init();
+        });
+    </script>
+
+    <script src="{% static 'plugins/highlight/highlight.pack.js' %}"></script>
+    <script src="{% static 'assets/js/custom.js' %}"></script>
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+    <script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+
+    <script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+    <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    
+	
+	<script>
+		$(function () {
+  			$('[data-toggle="tooltip"]').tooltip()
+		})
+	</script>
+
+	<script src="{% static 'plugins/table/datatable/datatables.js' %}"></script>
+    <script>
+        $('#zero-config').DataTable({
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            "stripeClasses": [],
+            "lengthMenu": [7, 10, 20, 50],
+            "pageLength": 50
+        });
+
+        $('#zero-configs').DataTable({
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            "stripeClasses": [],
+            "lengthMenu": [7, 10, 20, 50],
+            "pageLength": 7
+        });
+
+        $('#zero-configss').DataTable({
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            "stripeClasses": [],
+            "lengthMenu": [7, 10, 20, 50],
+            "pageLength": 7
+        });
+    </script>
+    <script>
+		function check() {
+ 			var x = document.getElementById("dbl");
+ 			x.style.display = "block";
+		}
+	</script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME GLOBAL STYLE -->
+    <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+    <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+    <!-- END THEME GLOBAL STYLE --> 
+
+	<script>
+        $(document).ready(function() {
+        $(".approve_button").click(function() {
+            
+            var token = '{{csrf_token}}'
+            var cal_id = $("#calid").val()
+            var comment =$("#comment").val()
+            var sate = "ACTIVE"
+            // console.log(cal_id)
+            
+                
+                
+                
+                // console.log("hai")    
+                fetch("{% url 'CalendarApproval2' %}", {
+                method: 'post',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',"X-CSRFToken":token
+                },
+                body: JSON.stringify({
+                    "calendar_id":cal_id,
+                    "comment":comment ,
+                    "sate":sate
+                                })
+                }).then(function(res){ return res.json(); })
+                .then(function(data){ 
+                    
+                    // console.log(data)
+                    if(data.success==true){
+                        
+                        swal({
+                            title: 'Done!',
+                            text: data.message,
+                            type: 'success',
+                            padding: '2em',
+          
+
+            }).then(() => {
+                location.reload();
+                });
+                //   location.reload();
+            }
+            else{
+                Swal({
+                    "title":"Oops!",
+                    type: 'error',
+                    "text":data.message,
+                   
+                    padding: '2em'
+                  }
+            
+                  )}
+
+        }); 
+      
+              
+          
+        });})
+
+
+    </script> 
+
+
+<script>
+    $(document).ready(function() {
+    $(".revert_button").click(function() {
+        
+        var token = '{{csrf_token}}'
+        var cal_id = $("#calid").val()
+        var comment =$("#comment").val()
+        var sate = "REVERT"
+        // console.log(cal_id)
+        
+            
+            
+            
+            // console.log("hai")    
+            fetch("{% url 'CalendarDelete' %}", {
+            method: 'post',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',"X-CSRFToken":token
+            },
+            body: JSON.stringify({
+                "calendar_id":cal_id,
+                "comment":comment,
+                "sate":sate
+                            })
+            }).then(function(res){ return res.json(); })
+            .then(function(data){ 
+                
+                // console.log(data)
+                if(data.success==true){
+                    
+                    swal({
+                        title: 'Done!',
+                        text: data.message,
+                        type: 'success',
+                        padding: '2em',
+      
+
+        }).then(() => {
+            location.reload();
+            });
+            //   location.reload();
+        }
+        else{
+            Swal({
+                "title":"Oops!",
+                type: 'error',
+                "text":data.message,
+               
+                padding: '2em'
+              }
+        
+              )}
+
+    }); 
+  
+          
+      
+    });})
+
+
+</script> 
+
+
+
+
+<script>
+    $(document).ready(function() {
+        $(".delete_button").click(function() {
+        // $('.widget-content .warnings.confirms').on('click', function () {
+
+    
+        var token = '{{csrf_token}}'
+    var cal_id = $(this).val()
+    // console.log(cal_id)
+    swal({
+                title: 'Are you sure?',
+                text: "Enter the reason for rejection",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Delete',
+                input: 'text',
+                padding: '2em'
+            }).then(function(result) {
+                
+                if(result.value){ 
+                    
+                    var comment = result.value 
+                    var sate = "DELETE"
+                    // console.log(comment)
+                    fetch("{% url 'CalendarDelete' %}", {
+                method: 'post',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',"X-CSRFToken":token
+                },
+                body: JSON.stringify({
+                    "calendar_id":cal_id,
+                    "comment":comment,
+                    "sate":sate
+                                    
+                                })
+                }).then(function(res){ return res.json(); })
+                .then(function(data){ 
+                    
+                    // console.log(data)
+                    if(data.success==true){
+                        
+                        swal({
+                            title: 'Done!',
+                            text: data.message,
+                            type: 'success',
+                            padding: '2em',
+          
+
+            }).then(() => {
+                location.reload();
+                });
+                //   location.reload();
+            }
+            else{
+                Swal({
+                    "title":"Oops!",
+                    type: 'error',
+                    "text":data.message,
+                   
+                    padding: '2em'
+                  }
+            
+                  )}
+
+        }); 
+      }        
+             
+
+                // if (result.value) {
+                //     swal(
+                //         'Rejected!',
+                //         'Calendar has been rejected.',
+                //         'success'
+                //     )
+                // }
+            })
+            
+        });})
+</script>
+
+
+<script>
+    //triggered when modal is shown
+    
+    $('#modal_id').on('shown.bs.modal', function(event) 
+   {
+    // console.log("hai")
+       var url = $(event.relatedTarget).data("url");
+   var res=jQuery.ajax
+  
+   ({
+       type:"GET",
+       url:url,
+       dataType:"json",
+       success:renderlist
+
+   });
+   function renderlist(res)
+   {
+       
+   //     // alert(data.data.prgm_details)
+        // console.log(res.data)
+       // console.log(res.data.calendar.calendarPrgms[0].semesterData[0].semester)
+       $("#cal_empty").empty();
+       $("#hist_data").empty();
+       
+
+       var  a = res.data.calendarProgramme[0].semList
+    //    $("#calen_id").html(res.data.calendarId)
+    //    console.log(res.data.calendarId)
+       document.getElementById("calid").value = res.data.calendarId
+      
+       if(res.data.calendarStatus==1){
+        //    console.log("active")
+          
+        //    $("#cmtdiv").attr('disabled','disabled');
+        //    $("#btndiv").attr('disabled','disabled');
+        $("#cmtdiv :input").prop('disabled', true);
+       }
+       else if (res.data.calendarStatus==2) {
+        $("#cmtdiv :input").prop('disabled', false);
+       }
+
+       $("#exam_calendar").html(res.data.calendarCode+":"+res.data.calendarName+"<br>"+res.data.calendarProgramme[0].semList[0].programGrp+" - "+"("+res.data.academicYear+" "+"Admission)");
+       
+       for(var i=0;i<a.length;i++){
+           // console.log(i)
+           var  b = res.data.calendarProgramme[0].semList[i].activityList
+        //    console.log(b.length)
+       
+      
+       $("#cal_empty").append('<tr><th class="tbl-th" colspan="2" id="sem_list">'+res.data.calendarProgramme[0].semList[i].semester);
+       for(var j=0;j<b.length;j++){
+           // console.log(j)
+       $("#cal_empty").append('<tr><td class="tbl-td" id="activity_list">'+res.data.calendarProgramme[0].semList[i].activityList[j].calendarActivity+'</td><td class="tbl-td" id="activity_list">'+res.data.calendarProgramme[0].semList[i].activityList[j].date+'</td></tr>');
+     
+   }
+   
+}
+    //for history start//
+        hist_length = res.data.calendarHistory.length
+        // console.log("hist",hist_length)
+        for(var h=0;h<hist_length;++h){
+            $("#hist_data").append('<tr><td class="text-center">'+(h+1)+'</td><td>'+res.data.calendarHistory[h].updatedBy+'</td><td>'+res.data.calendarHistory[h].designation[0].name+'</td><td>'+res.data.calendarHistory[h].updatedOn+'</td><td>'+res.data.calendarHistory[h].comments+'</td></tr>')
+        }
+
+        $("#created_by").html('<p style="float: right;">Created By :'+res.data.calendarHistory[0].createdBy+'&nbsp; |&nbsp; Created On : '+res.data.calendarHistory[0].createdOn+'</p>')
+   //history end//
+   
+   // console.log(b.length)
+   
+ 
+       
+   }
+ 
+   });
+
+</script>
+
+<script>
+    //triggered when modal 2 is shown
+    
+    $('#modal_id2').on('shown.bs.modal', function(event) 
+   {
+    // console.log("hai")
+       var url = $(event.relatedTarget).data("url");
+   var res=jQuery.ajax
+  
+   ({
+       type:"GET",
+       url:url,
+       dataType:"json",
+       success:renderlist
+
+   });
+   function renderlist(res)
+   {
+       
+   //     // alert(data.data.prgm_details)
+        // console.log(res.data)
+       // console.log(res.data.calendar.calendarPrgms[0].semesterData[0].semester)
+       $("#cal_empty2").empty();
+       $("#hist_data2").empty();
+       
+
+       var  a = res.data.calendarProgramme[0].semList
+    //    $("#calen_id").html(res.data.calendarId)
+    //    console.log(res.data.calendarId)
+       document.getElementById("calid").value = res.data.calendarId
+      
+    
+       $("#exam_calendar2").html(res.data.calendarCode+":"+res.data.calendarName+"<br>"+res.data.calendarProgramme[0].semList[0].programGrp+" - "+"("+res.data.academicYear+" "+"Admission)");
+       
+       for(var i=0;i<a.length;i++){
+           // console.log(i)
+           var  b = res.data.calendarProgramme[0].semList[i].activityList
+        //    console.log(b.length)
+       
+      
+       $("#cal_empty2").append('<tr><th class="tbl-th" colspan="2" id="sem_list2">'+res.data.calendarProgramme[0].semList[i].semester);
+       for(var j=0;j<b.length;j++){
+           // console.log(j)
+       $("#cal_empty2").append('<tr><td class="tbl-td" id="activity_list">'+res.data.calendarProgramme[0].semList[i].activityList[j].calendarActivity+'</td><td class="tbl-td" id="activity_list">'+res.data.calendarProgramme[0].semList[i].activityList[j].date+'</td></tr>');
+     
+   }
+   
+}
+    //for history start//
+        hist_length = res.data.calendarHistory.length
+        // console.log("hist",hist_length)
+        for(var h=0;h<hist_length;++h){
+            $("#hist_data2").append('<tr><td class="text-center">'+(h+1)+'</td><td>'+res.data.calendarHistory[h].updatedBy+'</td><td>'+res.data.calendarHistory[h].designation[0].name+'</td><td>'+res.data.calendarHistory[h].updatedOn+'</td><td>'+res.data.calendarHistory[h].comments+'</td></tr>')
+        }
+
+        $("#created_by2").html('<p style="float: right;">Created By :'+res.data.calendarHistory[0].createdBy+'&nbsp; |&nbsp; Created On : '+res.data.calendarHistory[0].createdOn+'</p>')
+   //history end//
+   
+   // console.log(b.length)programme_type
+   
+ 
+       
+   }
+ 
+   });
+
+</script>
+
+<!---FOR List Filteration-->
+        
+        
+
+<!-- <script>
+   
+    $(".list_button").click(function(){
+        var token = '{{csrf_token}}'
+        var url = $(".list_button").attr("data-deputy-url");
+       console.log(url)
+       var programme_type = $("#programme_type").val() 
+       var programme_group = $("#programme_group").val()
+       var programme_class= $("#programme_class").val()
+       var academic_year = $("#academic_year").val()
+       var calendar_status= $("#calendar_status").val()
+       var search_list = []
+
+    //    console.log(programme_type)
+    //    console.log(programme_group)
+    //    console.log(programme_class)
+    //    console.log(academic_year)
+    //    console.log(calendar_status)
+       
+     search_list.push(programme_type,programme_group,programme_class,academic_year,calendar_status)
+       
+       console.log(search_list)
+
+       fetch( url, {
+            method: 'post',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',"X-CSRFToken":token
+            },
+            body: JSON.stringify({
+                            "search":search_list
+                        })
+        }).then(function(res){ return res.json(); })
+        .then(function(data){
+            console.log(data.data.cal)
+            var html = '';
+            $("#my_table").empty();
+
+           var data_len = data.data.cal.length
+           for(var i =0;i<data_len;++i){
+            $("#my_table").append('<tr id="tr_data" aria-selected="true"><td class="text-center" data-toggle="modal">'+(i+1)+'</td> <td data-toggle="modal" data-target=".bd-example-modal-lg2">'+data.data.cal[i].name+'</td>')
+        
+               
+                if(data.data.cal[i].status == "ACTIVE"){
+                    $("#tr_data").append('<td class="text-center"><span class="shadow-none badge outline-badge-success">&nbsp; Active &nbsp;</span></td><td class="text-center"><span class="widget-content"><button  type="button" value="{{i.id}}" style="border: none; background-color: transparent;" class="edit_button" id="edit_button" disabled><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-activity"><polygon points="14 2 18 6 7 17 3 17 3 13 14 2"></polygon><line x1="3" y1="22" x2="21" y2="22"></line></svg></button></span><span class="widget-content"><button  type="button" value="{{i.id}}" style="border: none; background-color: transparent;"  class="approve_button" id="approve_button" disabled><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-activity"><path d="M22 11.07V12a10 10 0 1 1-5.93-9.14"></path><polyline points="23 3 12 14 9 11"></polyline></svg></button></span><span class="widget-content"><button  type="button" value="{{i.id}}" style="border: none; background-color: transparent;" class="delete_button" id="delete_button" disabled><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x-circle"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg></button></span> </td></tr>')
+                }
+                else if(data.data.cal[i].status == "PENDING"){
+                    $("#tr_data").append('<td class="text-center"><span class="shadow-none badge outline-badge-danger">&nbsp;Pending&nbsp;</span></td><td class="text-center"><span class="widget-content"><button  type="button" value="{{i.id}}" style="border: none; background-color: transparent;" class="edit_button" id="edit_button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-activity"><polygon points="14 2 18 6 7 17 3 17 3 13 14 2"></polygon><line x1="3" y1="22" x2="21" y2="22"></line></svg></button></span><span class="widget-content"><button  type="button" value="{{i.id}}" style="border: none; background-color: transparent;"  class="approve_button" id="approve_button" disabled><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-activity"><path d="M22 11.07V12a10 10 0 1 1-5.93-9.14"></path><polyline points="23 3 12 14 9 11"></polyline></svg></button></span><span class="widget-content"><button  type="button" value="{{i.id}}" style="border: none; background-color: transparent;" class="delete_button" id="delete_button" disabled><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x-circle"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg></button></span> </td></tr>')
+                }
+                else if(data.data.cal[i].status == "DELETE"){
+                    $("#tr_data").append('<td class="text-center"><span class="shadow-none badge outline-badge-warning">&nbsp;Deleted&nbsp;</span></td><td class="text-center"><span class="widget-content"><button  type="button" value="{{i.id}}" style="border: none; background-color: transparent;" class="edit_button" id="edit_button" disabled><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-activity"><polygon points="14 2 18 6 7 17 3 17 3 13 14 2"></polygon><line x1="3" y1="22" x2="21" y2="22"></line></svg></button></span><span class="widget-content"><button  type="button" value="{{i.id}}" style="border: none; background-color: transparent;"  class="approve_button" id="approve_button" disabled><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-activity"><path d="M22 11.07V12a10 10 0 1 1-5.93-9.14"></path><polyline points="23 3 12 14 9 11"></polyline></svg></button></span><span class="widget-content"><button  type="button" value="{{i.id}}" style="border: none; background-color: transparent;" class="delete_button" id="delete_button" disabled><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x-circle"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg></button></span> </td></tr>')
+                }
+                else if(data.data.cal[i].status == "REVERT"){
+                    $("#tr_data").append('<td class="text-center"><span class="shadow-none badge outline-badge-info">Reverted</span></td><td class="text-center"><span class="widget-content"><button  type="button" value="{{i.id}}" style="border: none; background-color: transparent;" class="edit_button" id="edit_button" disabled><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-activity"><polygon points="14 2 18 6 7 17 3 17 3 13 14 2"></polygon><line x1="3" y1="22" x2="21" y2="22"></line></svg></button></span><span class="widget-content"><button  type="button" value="{{i.id}}" style="border: none; background-color: transparent;"  class="approve_button" id="approve_button" disabled><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-activity"><path d="M22 11.07V12a10 10 0 1 1-5.93-9.14"></path><polyline points="23 3 12 14 9 11"></polyline></svg></button></span><span class="widget-content"><button  type="button" value="{{i.id}}" style="border: none; background-color: transparent;" class="delete_button" id="delete_button" disabled><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x-circle"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg></button></span></td></tr>')
+                }
+            
+                                                       
+        
+            }
+
+
+
+
+            
+         });
+        });
+    
+</script>
+     -->
+    
+  
+  
+
+
+
+
+</body>
+
+</html>

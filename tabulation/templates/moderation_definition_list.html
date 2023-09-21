@@ -1,0 +1,1263 @@
+
+{% extends 'base.html' %}
+{% load static %}
+{% block additional_styles %}
+
+   
+   
+    <!-- BEGIN GLOBAL MANDATORY STYLES -->
+    <!-- <link href="https://fonts.googleapis.com/css?family=Quicksand:400,500,600,700&display=swap" rel="stylesheet">
+    <link href="bootstrap/css/bootstrap.min.css" rel="stylesheet" type="text/css" />
+    <link href="assets/css/plugins.css" rel="stylesheet" type="text/css" /> -->
+    <!-- END GLOBAL MANDATORY STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{%static 'plugins/flatpickr/flatpickr.css'%}" rel="stylesheet" type="text/css"> 
+    <link href="{%static 'plugins/noUiSlider/nouislider.min.css'%}" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/jquery-step/jquery.steps.css'%}">
+    <link rel="stylesheet" type="text/css" href="{%static 'assets/css/forms/theme-checkbox-radio.css'%}">
+    <link href="{%static 'plugins/flatpickr/custom-flatpickr.css'%}" rel="stylesheet" type="text/css">   
+    <link href="{%static 'plugins/noUiSlider/custom-nouiSlider.css'%}" rel="stylesheet" type="text/css">
+    <link href="{%static 'plugins/bootstrap-range-Slider/bootstrap-slider.css'%}" rel="stylesheet" type="text/css">
+
+    <style>
+        #dbl {
+            display: none;
+        }
+        #dblz {
+            display: none;
+        }
+        #add {
+            display: none;
+        }
+        .clipboard {
+            background-color: #f1f2f3;
+            padding: 20px;
+            border-radius: 6px;
+        }
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+    </style>
+  <link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/datatables.css'%}">
+  <link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/dt-global_style.css'%}">
+  <!-- END PAGE LEVEL STYLES -->
+  <!-- BEGIN THEME GLOBAL STYLES -->
+  <script src="{%static 'plugins/sweetalerts/promise-polyfill.js'%}"></script>
+  <link href="{%static 'plugins/sweetalerts/sweetalert2.min.css'%}" rel="stylesheet" type="text/css" />  
+  <link href="{%static 'plugins/sweetalerts/sweetalert.css'%}" rel="stylesheet" type="text/css" />
+  <link href="{%static 'assets/css/components/custom-sweetalert.css'%}" rel="stylesheet" type="text/css" />
+
+
+  {% endblock additional_styles %} 
+
+
+    <!--  BEGIN NAVBAR  -->
+   
+    <!--  END NAVBAR  -->
+
+    <!--  BEGIN MAIN CONTAINER  -->
+
+
+        <!--  BEGIN SIDEBAR  -->
+  
+        <!--  END SIDEBAR  -->
+
+        <!--  BEGIN CONTENT AREA  -->
+        {% block content %}
+                    <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">Moderation Definition List</h4>
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>Moderation Definition List</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+                        <div class="container">
+                            <div class="pl-4">
+                                <div class="col mb-4" style="margin: auto;">
+                                    <div class="filterz" id="filterz">
+
+                                        <div class="row form-sec">
+
+                                            <div class="col-6 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text"  id="exmcode_list" name="exmcode_list" required>
+                                                        <option value="" disabled selected></option>
+                                                        {% for pgm in data.exam_code %}
+                                                             <option value="{{ pgm.examid}}"
+                                                            {% if pgm == current_pgm %}selected="selected"{% endif %}>
+                                                            {{pgm.examcode}}
+                                                             </option>
+                                                            {% endfor %}
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Exam Code</label>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-6 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text"  id="status_list" name="status_list" required>
+                                                        <option value="" disabled selected></option>
+                                                        {% for pgm in data.status_list %}
+                                                             <option value="{{ pgm.status}}"
+                                                            {% if pgm == current_pgm %}selected="selected"{% endif %}>
+                                                            {{pgm.status|capfirst}}
+                                                             </option>
+                                                            {% endfor %}
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Status</label>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                        
+                                        <div class="col-12" style="text-align: right; padding: 0px;">
+                                            <button class="mt-1 btn btn-danger mb-1"  onclick="clrbtn()" type="reset">Reset</button>
+                                            <button class="mt-1 btn btn-primary mb-1"  id="button1" type="button">Submit</button>
+                                        </div>
+                                    </div>
+                                    <div class="row layout-top-spacing">
+                                        <div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0">
+                                            <div class="widget-content br-6">
+                                                <div class="table-responsive mb-4 mt-3" style="overflow-x: visible;">
+                                                    <table id="style-3" class="table style-3 mt-3">
+                                                        <thead>
+                                                            <tr>
+                                                                <th class="text-center">Sl.No.</th>
+                                                                <th>Moderation&nbsp;Name</th>
+                                                                <th>Exam&nbsp;Code</th>
+                                                                <th>Programme</th>
+                                                                <th>Semester</th>
+                                                                <th>Status</th>
+                                                                <th class="text-center">Actions</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="view_table_one"> 
+                                                        
+                                                          
+                                                            {% for qus in data.mode_list %}
+                                                            <tr>
+                                                        
+                                                            
+                                                                <td class="text-center">{{forloop.counter}}</td>
+                                                                <td>{{qus.Moderation_Name}}</td>
+                                                                <td>{{qus.Examcode}}</td>
+                                                                <td>{{qus.programme}}</td>
+                                                                <td>{{qus.semester}}</td>
+
+                                                                <!-- STATUS HERE and Action-->
+                                                                {% if qus.status == "PENDING" %}
+                                                                <td>
+                                                                    
+                                                                    <div style="display: inline-flex;">
+                                                                        <div class="t-dot bg-danger mt-1"></div>
+                                                                        &nbsp;Pending
+                                                                    </div>
+                                                                
+                                                                </td>
+                                                                <td class="text-center">                                                    
+                                                                    <div class="dropdown custom-dropdown">
+                                                                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                                                                        </a>
+                                                                        <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">
+                                                                            <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" onclick="myfunction('{{qus.id}}')" data-target=".bd-example-modal-lg">View</a>
+                                                                            <a class="dropdown-item" href="javascript:void(0);" onclick="mydeletefunction('{{qus.id}}')">Delete</a>
+                                                                            
+                                                                            <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" 
+                                                                            onclick="myapprovalfunction('{{qus.id}}')" data-target=".bd-example-modal-lg1">Approve</a>
+                                                                        </div>
+                                                                    </div>
+                                                                </td>
+                                                                {% elif qus.status == "GRANTED" %}
+                                                                <td>
+                                                                    
+                                                                    <div style="display: inline-flex;">
+                                                                        <div class="t-dot bg-primary mt-1"></div>
+                                                                        &nbsp;Granted
+                                                                    </div>
+                                                                
+                                                                </td>
+                                                                <td class="text-center">                                                    
+                                                                    <div class="dropdown custom-dropdown">
+                                                                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                                                                        </a>
+                                                                        <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">
+                                                                            <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" onclick="myfunction('{{qus.id}}')" data-target=".bd-example-modal-lg">View</a>
+                                                                            <a class="dropdown-item" href="javascript:void(0);" onclick="mydeletefunction('{{qus.id}}','{{qus.comments}}')">Delete</a>
+                                                                            
+                                                                           
+                                                                        </div>
+                                                                    </div>
+                                                                </td>
+                                                                {% elif qus.status == "VERIFIED" %}
+                                                                <td>
+                                                                    
+                                                                    <div style="display: inline-flex;">
+                                                                        <div class="t-dot bg-success mt-1"></div>
+                                                                        &nbsp;Verified
+                                                                    </div>
+                                                                
+                                                                </td>
+                                                                <td class="text-center">                                                    
+                                                                    <div class="dropdown custom-dropdown">
+                                                                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                                                                        </a>
+                                                                        <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">
+                                                                            <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" onclick="myfunction('{{qus.id}}')" data-target=".bd-example-modal-lg">View</a>
+                                                                            <a class="dropdown-item" href="javascript:void(0);" onclick="mydeletefunction('{{qus.id}}','{{qus.comments}}')">Delete</a>
+                                                                            <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" 
+                                                                            onclick="myapprovalfunction('{{qus.id}}')" data-target=".bd-example-modal-lg1">Approve</a>
+                                                                            
+                                                                        </div>
+                                                                    </div>
+                                                                </td>
+                                                                {% elif qus.status == "DELETE" %}
+                                                                <td>
+                                                                    
+                                                                    <div style="display: inline-flex;">
+                                                                        <div class="t-dot bg-gray mt-1"></div>
+                                                                        &nbsp;Deleted
+                                                                    </div>
+                                                                
+                                                                </td>
+                                                                <td class="text-center">                                                    
+                                                                    <div class="dropdown custom-dropdown">
+                                                                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                                                                        </a>
+                                                                        <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">
+                                                                            <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" onclick="myfunction('{{qus.id}}')" data-target=".bd-example-modal-lg">View</a>      
+                                                                        </div>
+                                                                    </div>
+                                                                </td>
+                                                                {% endif %}
+                                                               
+                                                            </tr>
+                                                            {% endfor %}
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                                <!-- Begin modal -->
+                                                <div class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+                                                    <div class="modal-dialog modal-lg" role="document">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header bg-primary">
+                                                                <div class="col row" style="text-align: center;">
+                                                                    <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                                        <span style="margin: auto; font-size: 18px;">Moderation Definition View</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                                <div class="table-responsive">
+                                                                    <table class="table mb-4">
+                                                                        <tbody id="view_table_two"></tbody>
+                                                                        <!-- <tbody>
+                                                                            <tr>
+                                                                                <td class="text-primary">Examination</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td>Lorem ipsum Lorem ipsum Lorem ipsum</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Exam Code</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td>Lorem ipsum</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Moderation Name</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td>Lorem ipsum Lorem ipsum Lorem ipsum</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Moderation Code</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td>Lorem ipsum</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Programme</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td>Lorem ipsum Lorem ipsum Lorem ipsum (Code)</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Scheme</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td>Lorem ipsum</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Semester</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td>Lorem ipsum</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Month & Year</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td>Lorem ipsum</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Academic Year</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td>Lorem ipsum, Lorem ipsum, Lorem ipsum</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Status</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td>Lorem ipsum</td>
+                                                                            </tr>
+                                                                        </tbody> -->
+
+                                                                    </table>
+                                                                </div>
+                                                                <h6> Programme Level Moderation Marks</h6>
+                                                                <div class="table-responsive">
+                                                                    <table class="table mb-4">
+                                                                        <thead>
+                                                                            <tr>
+                                                                                <th class="text-center">Sl.no</th>
+                                                                                <th class="text-center">Moderation Type</th>
+                                                                                <th class="text-center">Max. Mark</th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody id="view_table_three">
+                                                                            <!-- <tr>
+                                                                                <td class="text-center">1</td>
+                                                                                <td class="text-center">Class Moderation</td>
+                                                                                <td class="text-center">01</td>
+                                                                            </tr> -->
+                                                                            <!-- <tr>
+                                                                                <td class="text-center">2</td>
+                                                                                <td class="text-center">Semester Moderation</td>
+                                                                                <td class="text-center">01</td>
+                                                                            </tr> -->
+                                                                        </tbody>
+                                                                    </table>
+                                                                </div>
+                                                                <h6>Course Level Moderation Marks</h6>
+                                                                <div class="table-responsive">
+                                                                    <table class="table mb-4">
+                                                                        <thead>
+                                                                            <tr>
+                                                                                <th class="text-center" rowspan="2">Sl.no</th>
+                                                                                <th class="text-center" rowspan="2">Course</th>
+                                                                                <th class="text-center" colspan="2" style="border-bottom: 1px solid #ffffff; border-left: 1px solid #ffffff;">Max. Moderation Mark</th>
+                                                                                <th class="text-center" colspan="2" style="border-bottom: 1px solid #ffffff; border-left: 1px solid #ffffff;">Moderation Type</th>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <th class="text-center" style="border-left: 1px solid #ffffff;">Subject</th>
+                                                                                <th class="text-center" style="border-left: 1px solid #ffffff;">Common</th>
+                                                                                <th style="border-left: 1px solid #ffffff;">Both</th>
+                                                                                <th style="border-left: 1px solid #ffffff;">Common</th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody id="view_table_four">
+                                                                            <!-- <tr>
+                                                                                <td class="text-center">1</td>
+                                                                                <td class="text-center">Lorem ipsum Lorem ipsum Lorem ipsum</td>
+                                                                                <td class="text-center">01</td>
+                                                                                <td class="text-center">01</td>
+                                                                                <td class="text-center">
+                                                                                    <div style="display: inline-flex;">
+                                                                                        <div class="t-dot bg-success mt-1"></div>
+                                                                                        &nbsp;True
+                                                                                    </div>
+                                                                                </td>
+                                                                                <td class="text-center">
+                                                                                    <div style="display: inline-flex;">
+                                                                                        <div class="t-dot bg-danger mt-1"></div>
+                                                                                        &nbsp;False
+                                                                                    </div>
+                                                                                </td>
+                                                                            </tr> -->
+                                                                            <!-- <tr>
+                                                                                <td class="text-center">2</td>
+                                                                                <td class="text-center">Lorem ipsum Lorem ipsum Lorem ipsum</td>
+                                                                                <td class="text-center">01</td>
+                                                                                <td class="text-center">01</td>
+                                                                                <td class="text-center">
+                                                                                    <div style="display: inline-flex;">
+                                                                                        <div class="t-dot bg-danger mt-1"></div>
+                                                                                        &nbsp;False
+                                                                                    </div>
+                                                                                </td>
+                                                                                <td class="text-center">
+                                                                                    <div style="display: inline-flex;">
+                                                                                        <div class="t-dot bg-success mt-1"></div>
+                                                                                        &nbsp;True
+                                                                                    </div>
+                                                                                </td>
+                                                                            </tr> -->
+                                                                            <!-- <tr>
+                                                                                <td class="text-center">3</td>
+                                                                                <td class="text-center">Lorem ipsum Lorem ipsum Lorem ipsum</td>
+                                                                                <td class="text-center">01</td>
+                                                                                <td class="text-center">01</td>
+                                                                                <td class="text-center">
+                                                                                    <div style="display: inline-flex;">
+                                                                                        <div class="t-dot bg-danger mt-1"></div>
+                                                                                        &nbsp;False
+                                                                                    </div>
+                                                                                </td>
+                                                                                <td class="text-center">
+                                                                                    <div style="display: inline-flex;">
+                                                                                        <div class="t-dot bg-danger mt-1"></div>
+                                                                                        &nbsp;False
+                                                                                    </div>
+                                                                                </td>
+                                                                            </tr> -->
+                                                                        </tbody>
+                                                                    </table>
+                                                                </div>
+                                                                <h6>History</h6>
+                                                                <div class="table-responsive">
+                                                                    <table class="table" style="width:100%">
+                                                                        <thead>
+                                                                            <tr>
+                                                                                <th class="text-center">Sl.No.</th>
+                                                                                <th>Updated By</th>
+                                                                                <th>Updated On</th>
+                                                                                <th>Comments</th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody id="view_table_five">
+                                                                            <!-- <tr>
+                                                                                <td class="text-center">1</td>
+                                                                                <td>Lorem ipsum</td>
+                                                                                <td>DD/MM/YYYY</td>
+                                                                                <td>Lorem ipsum Lorem ipsum</td>
+                                                                            </tr> -->
+                                                                            <!-- <tr>
+                                                                                <td class="text-center">2</td>
+                                                                                <td>Lorem ipsum</td>
+                                                                                <td>DD/MM/YYYY</td>
+                                                                                <td>Lorem ipsum Lorem ipsum</td>
+                                                                            </tr> -->
+                                                                            <!-- <tr>
+                                                                                <td class="text-center">3</td>
+                                                                                <td>Lorem ipsum</td>
+                                                                                <td>DD/MM/YYYY</td>
+                                                                                <td>Lorem ipsum Lorem ipsum</td>
+                                                                            </tr> -->
+                                                                        </tbody>
+                                                                    </table>
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>  
+                                                <!-- End modal -->
+                                                <!-- Begin modal -->
+                                                <div class="modal fade bd-example-modal-lg1" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+                                                    <input class="input-text" id="moderation_id" type="text" name="moderation_id" value="{{moderation_id}}">
+                                                    <div class="modal-dialog modal-lg" role="document">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header bg-primary">
+                                                                <div class="col row" style="text-align: center;">
+                                                                    <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                                        <span style="margin: auto; font-size: 18px;">Moderation Definition Approval</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            
+                                                            <div class="modal-body">
+                                                                <div class="table-responsive">
+                                                                    <table class="table mb-4">
+                                                                        <tbody id="approval_table_two"></tbody>
+                                                                        {% comment %} <tbody >
+                                                                          
+                                                                            
+                                                                            <tr>
+                                                                                <td class="text-primary">Moderation Name</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td>Lorem ipsum Lorem ipsum Lorem ipsum</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Moderation Code</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td>Lorem ipsum</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Programme</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td>Lorem ipsum Lorem ipsum Lorem ipsum (Code)</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Scheme</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td>Lorem ipsum</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Semester</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td>Lorem ipsum</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Month & Year</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td>Lorem ipsum</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Academic Year</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td>Lorem ipsum, Lorem ipsum, Lorem ipsum</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Status</td>
+                                                                                <td>&nbsp;:&nbsp;</td>
+                                                                                <td>Lorem ipsum</td>
+                                                                            </tr>
+                                                                        </tbody> {% endcomment %}
+                                                                    </table>
+                                                                </div>
+                                                                <h6> Programme Level Moderation Marks</h6>
+                                                                <div class="table-responsive">
+                                                                    <table class="table mb-4">
+                                                                        <thead>
+                                                                            <tr>
+                                                                                <th class="text-center">Sl.no</th>
+                                                                                <th class="text-center">Moderation Type</th>
+                                                                                <th class="text-center">Max. Mark</th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody id="approval_table_three"></tbody>
+                                                                        {% comment %} <tbody >
+                                                                            <tr>
+                                                                                <td class="text-center">1</td>
+                                                                                <td class="text-center">Class Moderation</td>
+                                                                                <td class="text-center">01</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-center">2</td>
+                                                                                <td class="text-center">Semester Moderation</td>
+                                                                                <td class="text-center">01</td>
+                                                                            </tr>
+                                                                        </tbody> {% endcomment %}
+                                                                    </table>
+                                                                </div>
+                                                                <h6>Course Level Moderation Marks</h6>
+                                                                <div class="table-responsive">
+                                                                    <table class="table mb-4">
+                                                                        <thead>
+                                                                            <tr>
+                                                                                <th class="text-center" rowspan="2">Sl.no</th>
+                                                                                <th class="text-center" rowspan="2">Course</th>
+                                                                                <th class="text-center" colspan="2" style="border-bottom: 1px solid #ffffff; border-left: 1px solid #ffffff;">Max. Moderation Mark</th>
+                                                                                <th class="text-center" colspan="2" style="border-bottom: 1px solid #ffffff; border-left: 1px solid #ffffff;">Moderation Type</th>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <th class="text-center" style="border-left: 1px solid #ffffff;">Subject</th>
+                                                                                <th class="text-center" style="border-left: 1px solid #ffffff;">Common</th>
+                                                                                <th style="border-left: 1px solid #ffffff;">Both</th>
+                                                                                <th style="border-left: 1px solid #ffffff;">Common</th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody id="approval_table_four"></tbody>
+                                                                        {% comment %} <tbody>
+                                                                            <tr>
+                                                                                <td class="text-center">1</td>
+                                                                                <td class="text-center">Lorem ipsum Lorem ipsum Lorem ipsum</td>
+                                                                                <td class="text-center">01</td>
+                                                                                <td class="text-center">01</td>
+                                                                                <td class="text-center">
+                                                                                    <div style="display: inline-flex;">
+                                                                                        <div class="t-dot bg-success mt-1"></div>
+                                                                                        &nbsp;True
+                                                                                    </div>
+                                                                                </td>
+                                                                                <td class="text-center">
+                                                                                    <div style="display: inline-flex;">
+                                                                                        <div class="t-dot bg-danger mt-1"></div>
+                                                                                        &nbsp;False
+                                                                                    </div>
+                                                                                </td>
+                                                                            </tr> 
+                                                                            <tr>
+                                                                                <td class="text-center">2</td>
+                                                                                <td class="text-center">Lorem ipsum Lorem ipsum Lorem ipsum</td>
+                                                                                <td class="text-center">01</td>
+                                                                                <td class="text-center">01</td>
+                                                                                <td class="text-center">
+                                                                                    <div style="display: inline-flex;">
+                                                                                        <div class="t-dot bg-danger mt-1"></div>
+                                                                                        &nbsp;False
+                                                                                    </div>
+                                                                                </td>
+                                                                                <td class="text-center">
+                                                                                    <div style="display: inline-flex;">
+                                                                                        <div class="t-dot bg-success mt-1"></div>
+                                                                                        &nbsp;True
+                                                                                    </div>
+                                                                                </td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-center">3</td>
+                                                                                <td class="text-center">Lorem ipsum Lorem ipsum Lorem ipsum</td>
+                                                                                <td class="text-center">01</td>
+                                                                                <td class="text-center">01</td>
+                                                                                <td class="text-center">
+                                                                                    <div style="display: inline-flex;">
+                                                                                        <div class="t-dot bg-danger mt-1"></div>
+                                                                                        &nbsp;False
+                                                                                    </div>
+                                                                                </td>
+                                                                                <td class="text-center">
+                                                                                    <div style="display: inline-flex;">
+                                                                                        <div class="t-dot bg-danger mt-1"></div>
+                                                                                        &nbsp;False
+                                                                                    </div>
+                                                                                </td>
+                                                                            </tr>
+                                                                        </tbody> {% endcomment %}
+                                                                    </table>
+                                                                </div>
+                                                                <h6>History</h6>
+                                                                <div class="table-responsive">
+                                                                    <table class="table" style="width:100%">
+                                                                        <thead>
+                                                                            <tr>
+                                                                                <th class="text-center">Sl.No.</th>
+                                                                                <th>Updated By</th>
+                                                                                <th>Updated On</th>
+                                                                                <th>Comments</th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody id="approval_table_five"></tbody>
+                                                                        {% comment %} <tbody>
+                                                                            <tr>
+                                                                                <td class="text-center">1</td>
+                                                                                <td>Lorem ipsum</td>
+                                                                                <td>DD/MM/YYYY</td>
+                                                                                <td>Lorem ipsum Lorem ipsum</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-center">2</td>
+                                                                                <td>Lorem ipsum</td>
+                                                                                <td>DD/MM/YYYY</td>
+                                                                                <td>Lorem ipsum Lorem ipsum</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-center">3</td>
+                                                                                <td>Lorem ipsum</td>
+                                                                                <td>DD/MM/YYYY</td>
+                                                                                <td>Lorem ipsum Lorem ipsum</td>
+                                                                            </tr>
+                                                                        </tbody> {% endcomment %}
+                                                                    </table>
+                                                                </div>
+                                                                <div class="clipboard">
+                                                                    <label><code>Comments</code></label>
+                                                                    <textarea class="form-control" id="comment" rows="4" placeholder=""></textarea>
+                                                                    <div class="col-12" style="text-align: center; margin-top: 10px">
+                                                                        <button class="mt-2 mb-3 btn btn-danger" onclick="moderationrevert()">
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-alert-triangle"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                                                            &nbsp;Revert to Assistant
+                                                                        </button>
+                                                                        <button class="mt-2 mb-3 btn btn-success" onclick="moderationapprove()">
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-check-circle"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                                                            &nbsp;Verify and Forward
+                                                                        </button>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>  
+                                                <!-- End modal -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endblock content %}
+
+                {% block head %}
+
+
+
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+
+    <script>
+        $(document).ready(function () {
+            App.init();
+        });
+    </script>
+
+<script src="{%static 'plugins/highlight/highlight.pack.js'%}"></script>
+<!-- END GLOBAL MANDATORY SCRIPTS -->
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+<script src="{%static 'plugins/noUiSlider/nouislider.min.js'%}"></script>
+<script src="{%static 'plugins/noUiSlider/custom-nouiSlider.js'%}"></script>
+<script src="{%static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js'%}"></script>
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+
+    <script>
+        function check() {
+            var x = document.getElementById("dbl");
+            x.style.display = "flex";
+        }
+    </script>
+
+    <script>
+        $(function () {
+            $('[data-toggle="tooltip"]').tooltip()
+        })
+    </script>
+
+<script src="plugins/table/datatable/datatables.js"></script>
+<script>
+    // var e;
+    c1 = $('#style-1').DataTable({
+        headerCallback:function(e, a, t, n, s) {
+            e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        },
+        columnDefs:[ {
+            targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
+                return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+            }
+        }],
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "lengthMenu": [5, 10, 20, 50],
+        "pageLength": 5
+    });
+
+    multiCheck(c1);
+
+    c2 = $('#style-2').DataTable({
+        headerCallback:function(e, a, t, n, s) {
+            e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        },
+        columnDefs:[ {
+            targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
+                return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+            }
+        }],
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "lengthMenu": [5, 10, 20, 50],
+        "pageLength": 5 
+    });
+
+    multiCheck(c2);
+
+    c3 = $('#style-3').DataTable({
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "stripeClasses": [],
+        "lengthMenu": [5, 10, 20, 50],
+        "pageLength": 5
+    });
+
+    multiCheck(c3);
+
+</script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME GLOBAL STYLE -->
+    <script src="plugins/sweetalerts/sweetalert2.min.js"></script>
+    <script src="plugins/sweetalerts/custom-sweetalert.js"></script>
+    <!-- END THEME GLOBAL STYLE -->
+    <script>
+        $('.widget-content .warning.confirm').on('click', function () {
+            swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Delete!',
+                padding: '2em'
+            }).then(function (result) {
+                if (result.value) {
+                    swal(
+                        'Deleted!',
+                        'Question Paper Deleted.',
+                        'success'
+                    )
+                }
+            })
+        })
+
+        $('.widget-content .warnings.confirms').on('click', function () {
+            swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Approve!',
+                padding: '2em'
+            }).then(function (result) {
+                if (result.value) {
+                    swal(
+                        'Approved!',
+                        'Question Paper Approved.',
+                        'success'
+                    )
+                }
+            })
+        })
+    </script>
+
+
+<script>
+    function clrbtn()
+    {
+        document.getElementById('exmcode_list').value = "";
+        document.getElementById('status_list').value = "";
+    }
+</script>
+
+<script>
+  
+    $(document).ready(function(){
+
+        $("#button1").on("click",function(){
+
+            var token = '{{csrf_token}}'
+            var exam_code = $("#exmcode_list").val()
+            var status =$("#status_list").val()
+            if(status==null){
+
+            status="None"
+             } 
+       
+
+            var res = jQuery.ajax({
+
+            headers: { 'X-CSRFToken': token },
+            method: "POST",
+            data: { 
+            
+                "exm_code":exam_code,
+                "status":status
+            
+            
+            },
+            url:"{% url 'moderation-definition-list-view' %}",
+            dataType: "json",
+            success: function (res) {
+            
+                var test =res.data.modListView
+
+                if (test==null){
+                    $("#view_table_one").empty();
+
+                    $("#view_table_one").html('<tr class="text-center"><td valign="top" colspan="6" class="dataTables_empty">No data available</td></tr>')
+                }
+
+                else{
+                    mod_len=res.data.modListView.length
+                    $("#view_table_one").empty();
+                
+                    for(var i=0;i<mod_len;++i){
+                
+                        if(res.data.modListView[i].status == "PENDING"){
+                            $("#view_table_one").append('<tr><td class="text-center">'+(i+1)+'</td><td>'+ res.data.modListView[i].Moderation_Name+'</td><td>'+ res.data.modListView[i].Examcode+'</td><td>'+ res.data.modListView[i].programme+'</td><td>'+ res.data.modListView[i].semester+'</td><td><div style="display: inline-flex;"><div class="t-dot bg-danger mt-1"></div>'+ res.data.modListView[i].status+'</div></td><td class="text-center"><div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" onclick="myfunction('+ res.data.modListView[i].id+')" data-target=".bd-example-modal-lg">View</a><a class="dropdown-item" href="javascript:void(0);" onclick="mydeletefunction('+ res.data.modListView[i].id+')">Delete</a><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" onclick="myapprovalfunction('+ res.data.modListView[i].id+')" data-target=".bd-example-modal-lg1">Approve</a></div></div></td></tr>')
+                        }
+
+                        else if(res.data.modListView[i].status == "VERIFIED"){
+                            $("#view_table_one").append('<tr><td class="text-center">'+(i+1)+'</td><td>'+ res.data.modListView[i].Moderation_Name+'</td><td>'+ res.data.modListView[i].Examcode+'</td><td>'+ res.data.modListView[i].programme+'</td><td>'+ res.data.modListView[i].semester+'</td><td><div style="display: inline-flex;"><div class="t-dot bg-success mt-1"></div>'+ res.data.modListView[i].status+'</div></td><td class="text-center"><div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" onclick="myfunction('+ res.data.modListView[i].id+')" data-target=".bd-example-modal-lg">View</a><a class="dropdown-item" href="javascript:void(0);" onclick="mydeletefunction('+ res.data.modListView[i].id+')">Delete</a><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" onclick="myapprovalfunction('+ res.data.modListView[i].id+')" data-target=".bd-example-modal-lg1">Approve</a></div></div></td></tr>')
+                        }
+
+                        else if(res.data.modListView[i].status == "GRANTED"){
+                            $("#view_table_one").append('<tr><td class="text-center">'+(i+1)+'</td><td>'+ res.data.modListView[i].Moderation_Name+'</td><td>'+ res.data.modListView[i].Examcode+'</td><td>'+ res.data.modListView[i].programme+'</td><td>'+ res.data.modListView[i].semester+'</td><td><div style="display: inline-flex;"><div class="t-dot bg-primary mt-1"></div>'+ res.data.modListView[i].status+'</div></td><td class="text-center"><div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" onclick="myfunction('+ res.data.modListView[i].id+')" data-target=".bd-example-modal-lg">View</a></div></div></td></tr>')
+                        }
+
+                        else if(res.data.modListView[i].status == "DELETE"){
+                            $("#view_table_one").append('<tr><td class="text-center">'+(i+1)+'</td><td>'+ res.data.modListView[i].Moderation_Name+'</td><td>'+ res.data.modListView[i].Examcode+'</td><td>'+ res.data.modListView[i].programme+'</td><td>'+ res.data.modListView[i].semester+'</td><td><div style="display: inline-flex;"><div class="t-dot bg-primary mt-1"></div>'+ res.data.modListView[i].status+'</div></td><td class="text-center"><div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" onclick="myfunction('+ res.data.modListView[i].id+')" data-target=".bd-example-modal-lg">View</a></div></div></td></tr>')
+                        }
+
+                    }
+
+
+                }
+
+
+            }
+
+            });
+
+    
+        });
+
+    });
+
+</script>
+
+
+
+
+
+<script>
+    function myfunction(x) {
+       
+    var token = '{{csrf_token}}'
+    var modid=x
+   
+    var res = jQuery.ajax
+
+({
+
+headers: { 'X-CSRFToken': token },
+method: "POST",
+data: { 
+
+    "modeid":modid,
+   
+
+},
+url:"{% url 'moderation-definition-model-view' %}",
+dataType: "json",
+success: function (res) {
+
+$("#view_table_three").empty();
+$("#view_table_four").empty();
+$("#view_table_five").empty();
+mod_len=res.data.mode_View.length
+mod_levl=res.data.prgLevlMark.length
+
+cos_levl=res.data.coslevlmod.length
+
+his_levl=res.data.historyList.length
+
+
+      
+        $("#view_table_two").empty();
+        $("#view_table_two").append('<tr><td class="text-primary">Examination</td><td>&nbsp;:&nbsp;</td><td>'+res.data.mode_View[0].exam+'</td></tr><tr><td class="text-primary">Exam Code</td><td>&nbsp;:&nbsp;</td><td>'+res.data.mode_View[0].Examcode+'</td></tr><tr><td class="text-primary">Moderation Name</td><td>&nbsp;:&nbsp;</td><td>'+res.data.mode_View[0].Moderation_Name+'</td></tr><tr><td class="text-primary">Programme</td><td>&nbsp;:&nbsp;</td><td>'+res.data.mode_View[0].programme+'</td></tr><tr><td class="text-primary">Scheme</td><td>&nbsp;:&nbsp;</td><td>'+res.data.mode_View[0].scheme+'</td></tr><tr><td class="text-primary">Semester</td><td>&nbsp;:&nbsp;</td><td>'+res.data.mode_View[0].semester+'</td></tr><tr><td class="text-primary">Month & Year</td><td>&nbsp;:&nbsp;</td><td>'+res.data.mode_View[0].monthandyear+'</td></tr><tr><td class="text-primary">Academic Year</td><td>&nbsp;:&nbsp;</td><td>'+res.data.mode_View[0].academicYear+'</td></tr><tr><td class="text-primary">Status</td><td>&nbsp;:&nbsp;</td><td>'+res.data.mode_View[0].status+'</td></tr>')
+
+for(var i=0;i<mod_levl;++i){
+
+if(res.data.prgLevlMark[i].maxmark == "None"){
+
+$("#view_table_three").append('<tr><td class="text-center">'+(i+1)+'</td><td class="text-center">'+res.data.prgLevlMark[i].Moderationtype+'</td><td class="text-center">--</td></tr>')
+    
+}
+else{$("#view_table_three").append('<tr><td class="text-center">'+(i+1)+'</td><td class="text-center">'+res.data.prgLevlMark[i].Moderationtype+'</td><td class="text-center">'+res.data.prgLevlMark[i].maxmark+'</td></tr>')}
+    
+}
+
+
+
+for(var i=0;i<cos_levl;++i){
+
+var x =res.data.coslevlmod[i].bolCommon
+var y= res.data.coslevlmod[i].bolBoth
+
+if ( res.data.coslevlmod[i].bolBoth == true && res.data.coslevlmod[i].bolCommon == false) {
+
+    $("#view_table_four").append(' <tr><td class="text-center">'+(i+1)+'</td><td class="text-center">'+res.data.coslevlmod[i].course+'</td><td class="text-center">'+res.data.coslevlmod[i].subMark+'</td><td class="text-center">'+res.data.coslevlmod[i].commonMark+'</td><td class="text-center"><div style="display: inline-flex;"><div class="t-dot bg-success mt-1"></div>&nbsp;True</div></td><td class="text-center"><div style="display: inline-flex;"><div class="t-dot bg-danger mt-1"></div>&nbsp;False</div></td></tr>')
+}
+
+else if ( res.data.coslevlmod[i].bolBoth == false && res.data.coslevlmod[i].bolCommon == true) {
+
+$("#view_table_four").append(' <tr><td class="text-center">'+(i+1)+'</td><td class="text-center">'+res.data.coslevlmod[i].course+'</td><td class="text-center">'+res.data.coslevlmod[i].subMark+'</td><td class="text-center">'+res.data.coslevlmod[i].commonMark+'</td><td class="text-center"><div style="display: inline-flex;"><div class="t-dot bg-danger mt-1"></div>&nbsp;False</div></td><td class="text-center"><div style="display: inline-flex;"><div class="t-dot bg-success mt-1"></div>&nbsp;True</div></td></tr>')
+}
+
+else if ( res.data.coslevlmod[i].bolBoth == false && res.data.coslevlmod[i].bolCommon == false) {
+
+$("#view_table_four").append(' <tr><td class="text-center">'+(i+1)+'</td><td class="text-center">'+res.data.coslevlmod[i].course+'</td><td class="text-center">'+res.data.coslevlmod[i].subMark+'</td><td class="text-center">'+res.data.coslevlmod[i].commonMark+'</td><td class="text-center"><div style="display: inline-flex;"><div class="t-dot bg-danger mt-1"></div>&nbsp;False</div></td><td class="text-center"><div style="display: inline-flex;"><div class="t-dot bg-danger mt-1"></div>&nbsp;False</div></td></tr>')
+}
+
+
+}
+
+for(var i=0;i<his_levl;++i){
+
+$("#view_table_five").append('<tr><td class="text-center">'+(i+1)+'</td><td>'+res.data.historyList[i].updatedById+'</td><td>'+res.data.historyList[i].updatedOn+'</td><td>'+res.data.historyList[i].comments+'</td></tr>')
+
+}
+}
+
+
+
+
+
+});
+
+    }
+
+</script>
+
+
+
+
+
+
+
+
+
+
+<script>
+    function myapprovalfunction(x) {
+       
+    var token = '{{csrf_token}}'
+    var modid=x
+   
+    var res = jQuery.ajax
+
+({
+
+headers: { 'X-CSRFToken': token },
+method: "POST",
+data: { 
+
+    "modeid":modid,
+   
+
+},
+url:"{% url 'moderation-definition-model-view' %}",
+dataType: "json",
+success: function (res) {
+    console.log(res.data.mode_View[0].id)
+    document.getElementById("moderation_id").value =res.data.mode_View[0].id
+
+$("#approval_table_three").empty();
+$("#approval_table_four").empty();
+mod_len=res.data.mode_View.length
+mod_levl=res.data.prgLevlMark.length
+
+cos_levl=res.data.coslevlmod.length
+
+his_levl=res.data.historyList.length
+
+
+      
+        $("#approval_table_two").empty();
+        $("#approval_table_two").append('<tr><td class="text-primary">Examination</td><td>&nbsp;:&nbsp;</td><td>'+res.data.mode_View[0].exam+'</td></tr><tr><td class="text-primary">Exam Code</td><td>&nbsp;:&nbsp;</td><td>'+res.data.mode_View[0].Examcode+'</td></tr><tr><td class="text-primary">Moderation Name</td><td>&nbsp;:&nbsp;</td><td>'+res.data.mode_View[0].Moderation_Name+'</td></tr><tr><td class="text-primary">Programme</td><td>&nbsp;:&nbsp;</td><td>'+res.data.mode_View[0].programme+'</td></tr><tr><td class="text-primary">Scheme</td><td>&nbsp;:&nbsp;</td><td>'+res.data.mode_View[0].scheme+'</td></tr><tr><td class="text-primary">Semester</td><td>&nbsp;:&nbsp;</td><td>'+res.data.mode_View[0].semester+'</td></tr><tr><td class="text-primary">Month & Year</td><td>&nbsp;:&nbsp;</td><td>'+res.data.mode_View[0].monthandyear+'</td></tr><tr><td class="text-primary">Academic Year</td><td>&nbsp;:&nbsp;</td><td>'+res.data.mode_View[0].academicYear+'</td></tr><tr><td class="text-primary">Status</td><td>&nbsp;:&nbsp;</td><td>'+res.data.mode_View[0].status+'</td></tr>')
+
+for(var i=0;i<mod_levl;++i){
+
+if(res.data.prgLevlMark[i].maxmark == "None"){
+
+$("#approval_table_three").append('<tr><td class="text-center">'+(i+1)+'</td><td class="text-center">'+res.data.prgLevlMark[i].Moderationtype+'</td><td class="text-center">--</td></tr>')
+    
+}
+else{$("#approval_table_three").append('<tr><td class="text-center">'+(i+1)+'</td><td class="text-center">'+res.data.prgLevlMark[i].Moderationtype+'</td><td class="text-center">'+res.data.prgLevlMark[i].maxmark+'</td></tr>')}
+    
+}
+
+
+
+for(var i=0;i<cos_levl;++i){
+
+var x =res.data.coslevlmod[i].bolCommon
+var y= res.data.coslevlmod[i].bolBoth
+
+if ( res.data.coslevlmod[i].bolBoth == true && res.data.coslevlmod[i].bolCommon == false) {
+
+    $("#approval_table_four").append(' <tr><td class="text-center">'+(i+1)+'</td><td class="text-center">'+res.data.coslevlmod[i].course+'</td><td class="text-center">'+res.data.coslevlmod[i].subMark+'</td><td class="text-center">'+res.data.coslevlmod[i].commonMark+'</td><td class="text-center"><div style="display: inline-flex;"><div class="t-dot bg-success mt-1"></div>&nbsp;True</div></td><td class="text-center"><div style="display: inline-flex;"><div class="t-dot bg-danger mt-1"></div>&nbsp;False</div></td></tr>')
+}
+
+else if ( res.data.coslevlmod[i].bolBoth == false && res.data.coslevlmod[i].bolCommon == true) {
+
+$("#approval_table_four").append(' <tr><td class="text-center">'+(i+1)+'</td><td class="text-center">'+res.data.coslevlmod[i].course+'</td><td class="text-center">'+res.data.coslevlmod[i].subMark+'</td><td class="text-center">'+res.data.coslevlmod[i].commonMark+'</td><td class="text-center"><div style="display: inline-flex;"><div class="t-dot bg-danger mt-1"></div>&nbsp;False</div></td><td class="text-center"><div style="display: inline-flex;"><div class="t-dot bg-success mt-1"></div>&nbsp;True</div></td></tr>')
+}
+
+else if ( res.data.coslevlmod[i].bolBoth == false && res.data.coslevlmod[i].bolCommon == false) {
+
+$("#approval_table_four").append(' <tr><td class="text-center">'+(i+1)+'</td><td class="text-center">'+res.data.coslevlmod[i].course+'</td><td class="text-center">'+res.data.coslevlmod[i].subMark+'</td><td class="text-center">'+res.data.coslevlmod[i].commonMark+'</td><td class="text-center"><div style="display: inline-flex;"><div class="t-dot bg-danger mt-1"></div>&nbsp;False</div></td><td class="text-center"><div style="display: inline-flex;"><div class="t-dot bg-danger mt-1"></div>&nbsp;False</div></td></tr>')
+}
+
+
+}
+
+for(var i=0;i<his_levl;++i){
+
+$("#approval_table_five").append('<tr><td class="text-center">'+(i+1)+'</td><td>'+res.data.historyList[i].updatedById+'</td><td>'+res.data.historyList[i].updatedOn+'</td><td>'+res.data.historyList[i].comments+'</td></tr>')
+
+}
+}
+
+
+
+
+
+});
+
+    }
+
+</script>
+
+
+
+
+<script>
+    function moderationapprove()
+        {
+
+            var data={
+            }
+            data['moderation_id']=$('#moderation_id').val();
+            data['comment']=$('#comment').val();
+            console.log(data)
+            blockUI();
+            fetch("{% url 'moderation-approval' %}" + "?format=json",   {
+                method: 'POST',
+                body:JSON.stringify(data),
+                headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json',
+                }
+                })
+                .then(response => response.json())
+                .then(json => {
+                    window.location.href = "{% url 'moderation-definition-list' %}";
+                    unblockUI();
+                })
+                .catch(error => {
+                    window.location.href = "{% url 'moderation-definition-list' %}";
+                });
+            }
+</script>
+
+
+<script>
+    function moderationrevert()
+        {
+
+            var data={
+            }
+            data['moderation_id']=$('#moderation_id').val();
+            data['comment']=$('#comment').val();
+            console.log(data)
+            blockUI();
+            fetch("{% url 'moderation-delete' %}" + "?format=json",   {
+                method: 'POST',
+                body:JSON.stringify(data),
+                headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json',
+                }
+                })
+                .then(response => response.json())
+                .then(json => {
+                    window.location.href = "{% url 'moderation-definition-list' %}";
+                    unblockUI();
+                })
+                .catch(error => {
+                    window.location.href = "{% url 'moderation-definition-list' %}";
+                });
+            }
+</script>
+
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME GLOBAL STYLE -->
+    <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+    <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+    <!-- END THEME GLOBAL STYLE -->
+
+<script>
+    function mydeletefunction(x, y) {
+        var token = '{{csrf_token}}'
+        var modid=x
+        var comments = y
+        swal({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            type: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Delete!',
+            padding: '2em'
+        }).then(function (result) {
+            if (result.value) {
+                
+                var token = '{{csrf_token}}'
+                var res = jQuery.ajax
+                
+                ({
+                    headers: { "X-CSRFToken": token },
+                    type: "POST",
+                    url: "{% url 'moderation-definition-model-delete' %}",
+                    dataType: "json",
+                    data: {
+                        "modeid":modid,
+                        "comment": comments
+
+                    },
+                    success: renderlist
+
+                });
+
+                function renderlist(res){
+                    if(res.success==true){
+                        swal(
+                            'Done!',
+                            res.message,
+                            'success'
+                        ).then(json => {
+                                window.location.href = "{% url 'moderation-definition-list' %}";
+                                unblockUI();
+                            })
+
+                    }
+                    else{
+                        swal(
+                            'Error!',
+                            res.message,
+                            'error'
+                        )
+                    }
+                }
+            }
+
+                
+        })
+   
+    }
+</script>
+    
+
+
+{% endblock head %}

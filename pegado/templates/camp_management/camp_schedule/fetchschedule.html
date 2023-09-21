@@ -1,0 +1,302 @@
+{% load static %}
+<div name="d1form" id="d1form">
+    {% csrf_token %}
+    <div class="col mb-4" style="margin: auto;">
+        <div class="" id="db2">
+                <div class="row">
+                    <div class="col">
+                        <b>Camp Consitution Details</b>
+                        <hr>
+                    </div>
+                </div>
+                <br>
+                <div class="row form-sec">
+                    <div class="col-4 mb-4">
+                        <div class="select">
+                            <select class="select-text" id="camp_name" name="camp" required disabled>
+                                <option  selected>{{data.campname}}</option> 
+
+                            </select>
+                            <span class="select-highlight"></span>
+                            <span class="select-bar"></span>
+                            <!-- <label class="select-label">Camp Name</label> -->
+                        </div>
+                    </div>
+                    <div class="col-4 mb-4" style="background-color: #FFFFFF;">
+                        <div class="select">
+                            <select class="select-text" id="subcamp_name" name="sub_camp" required disabled>
+
+                                <!-- {% for i in data.subcampnames %}
+                                {% if i.id == data.camp_schedule_list.camp_id %}
+                                <option value="{{i.id}}" selected>{{i.name}}</option>
+                                {% else %}
+                                <option value="{{i.id}}" >{{i.name}}</option>
+                                {% endif %}
+                                {% endfor %} -->
+                                <option  selected>{{data.subcamp_name}}</option>
+                                <!-- <option value="" disabled selected></option>
+                                {% for i in data.subcamps %}
+                            <option value="{{i.id}}">{{i.name}} </option>
+                            {% endfor %} -->
+                            </select>
+                            <span class="select-highlight"></span>
+                            <span class="select-bar"></span>
+                            <!-- <label class="select-label">Sub Camp Name</label> -->
+                        </div>
+                    </div>
+                    <div class="col-4 mb-4" style="background-color: #FFFFFF;">
+                        <input class="input-text" type="tel" id="camp_display_name" name="display_name" placeholder="Display Name" value="{{data.subcamp_display_name}}"
+                            required="required" disabled>
+                        <!-- <label>Camp Display Name</label> -->
+                        <div class="cover"></div>
+                    </div>
+                </div>
+                <div class="row form-sec">
+                    <div class="col-4 mt-2 mb-4" style="background-color: #FFFFFF;">
+                        <input class="input-text" type="date" id="startdateId" name="start_date" placeholder=" "
+                        required="required" value="{{data.start_date | date:'Y-m-d'}}">
+                        <label>Start Date</label>
+                        <div class="cover"></div>
+                    </div>
+                    <div class="col-4 mt-2 mb-4" style="background-color: #FFFFFF;">
+                        <input class="input-text" id="enddateId" name="end_date" type="date" placeholder=" "
+                        required="required" value="{{data.end_date | date:'Y-m-d'}}">
+                        <label>End Date</label>
+                        <div class="cover"></div>
+                    </div>
+                    <div class="col-4 mt-2 mb-4">
+                        <div class="select">
+                            <select class="select-text" id="course_type" name="course_type" required disabled>
+                                <!-- <option value="" disabled selected></option>
+                                {% for i in data.coursetype %}
+                                <option value="{{i.id}}" >{{i.title}}</option>
+                                {% endfor %} -->
+                                <option  selected>{{data.course_type}}</option> 
+                            </select>
+                            <span class="select-highlight"></span>
+                            <span class="select-bar"></span>
+                            <!-- <label class="select-label">Course Type</label> -->
+                        </div>
+                    </div>
+                    <!-- <div class="col-2 mt-2 mb-4">
+                        <div class="select">
+                            <select class="select-text" id="month" name="month" required disabled> -->
+                                <!-- <option value="" disabled selected></option> -->
+                                <!-- {% for i in data.monthandyear %}
+                                <option value="{{i.id}}">{{i.month}} </option>
+                                {% endfor %} -->
+                                <!-- <option  selected>{{data.month}}</option> 
+                            </select>
+                            <span class="select-highlight"></span>
+                            <span class="select-bar"></span>
+                            <label class="select-label">Examination</label>
+                        </div>
+                    </div> -->
+                    
+                </div>
+                
+                    
+                </div>
+              
+                <div class="row">
+                    <div class="col-6 mt-2" id="mutlipleexamlist">
+                        <label>Exam</label>
+                        <select class="form-control tagging" id="month" name="month" required disabled>
+                            <!-- {% for j in data.examlist %} -->
+                            <option selected>{{data.examlist}}</option>
+                            <!-- {% endfor %} -->
+                            
+                        </select>
+            
+                    </div>
+                    <div class="col-6 mt-2" id="mutlipleprogramlist">
+                        <label>Programme</label>
+                        <select class="form-control tagging" id="program_list" name="program_list" multiple required disabled>
+                            {% for i in data.program %}
+                            <option value="{{i.id}}" selected>{{i.title}}</option>
+                            {% endfor %}
+                            <!-- <option  selected>{{data.program}}</option>  -->
+                        </select>
+            
+                    </div>
+                </div>
+                <hr>
+                <div class="card-body" style="padding: 2% 5% 0% 5%;">
+                    <div class="row" style="border-bottom: 1px solid #e0e6ed; border-top: 1px solid #e0e6ed; color: #87119c; font-weight: 700; margin: 10px 3px 20px 3px; padding: 5px 40px 5px 0px;">
+                        <div class="col-sm-6 text-center">Course Name</div>
+                        <div class="col-sm-6 text-center">Chairman</div>
+                    </div>
+                    
+                    {% for i in data.course_list %}
+                    <div id="inputFormRow" class="coursechairmanlist2">
+                        <div class="input-group mb-3" style="box-shadow: 0px 0px 15px 1px rgb(113 106 202 / 20%);">
+                            <select class="form-control" id="course_id" name="course_id" required style="background-color: #FFFFFF;" disabled>
+                                <option value="" disabled selected>Select Course</option>
+                                {% for j in data.courselist %}
+                                {% if i.course_name == j.name %}
+                                <option value="{{j.id}}" selected style=" text-transform:capitalize;">{{j.name}}</option>
+                                {% else %}
+                                <option value="{{j.id}}" style=" text-transform:capitalize;" >{{j.name}}</option>
+                                {% endif %}
+                                {% endfor %}
+                            </select>
+                            <select class="form-control" id="user_id" name="user_id" required style="background-color: #FFFFFF;">
+                                <option value="" disabled selected>Select Chairman</option>
+                                {% for j in data.chairman %}
+                                {% if i.chairman_name == j.first_name %}
+                                <option value="{{j.id}}" selected style=" text-transform:capitalize;" >{{j.first_name}}</option>
+                                {% else %}
+                                <option value="{{j.id}}" style=" text-transform:capitalize;">{{j.first_name}}</option>
+                                {% endif %}
+                                {% endfor %}
+                                
+                            </select>
+                            <div class="input-group-append">   
+                                <button id="removeRow" type="button" class="btn btn-outline-danger"><b>X</b></button>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    <div id="newRow"></div>
+                    <!-- <div class="col-12 text-center"><button id="addRow" type="button"  class="btn btn-outline-success" style="width: 50px; height: 50px; border-radius: 50px; box-shadow: 0px 0px 15px 1px rgb(113 106 202 / 20%);"><b>+</b></button>
+                    </div><hr> -->
+                    <div class="col-12 mt-2" style="text-align: center;">
+                        <button class="mt-3 btn mb-3 btn-primary" id="addRow" type="button">Add chairman</button>
+                    </div>
+                </div>
+            <div class="col-12 mt-4" style="text-align: center;">
+                <button class="mt-3 btn mb-3"
+                    style="background-color: #770f8a; color: #FFFFFF;" type="button" id="updatescheduledata" onclick="updatescheduledata()">Update</button>
+            </div><hr>
+        </div>
+      
+        <!-- Begin modal -->
+        <div class="modal fade" id="exampleModalCenter" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalCenterTitle">Courses</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <table id="style-3" class="table style-3 table-hover dataTable no-footer" role="grid" aria-describedby="style-3_info">
+                            <thead>
+                                <tr>
+                                    <th class="text-center">Sl.no</th>
+                                    <th>Course</th>
+                                    <th>Chairman</th>
+                                </tr>
+                            </thead>
+                            <tbody id="coursechairmannamelist">
+                                
+                                   
+                            </tbody>
+
+                        </table>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+    
+</div>
+
+
+
+<script type="text/javascript">
+    // add row
+    $("#addRow").click(function () {
+        var html = '';
+        html += '<div id="inputFormRow" class="coursechairmanlist2">';
+        html += '<div class="input-group mb-3" style="box-shadow: 0px 0px 15px 1px rgb(113 106 202 / 20%);">';
+        html += ' <select class="form-control" id="course_id" name="course_id" required style="background-color: #FFFFFF;">';
+        html +=   ' <option value="" disabled selected>Select Camp</option>';
+             {% for i in data.courselist %}
+        html += '  <option value="{{i.id}}" >{{i.name}}</option>';
+            {% endfor %}
+        html +=      '</select>';
+        html += '<select class="form-control" id="user_id" name="user_id" required style="background-color: #FFFFFF;">';
+        html += '<option value="" disabled selected>Select Deputy Chairman</option>';
+                 {% for i in data.chairman %}
+        html +=  ' <option value="{{i.id}}" style=" text-transform:capitalize;">{{i.first_name}}</option>';
+                  {% endfor %}
+        html += '</select>';
+        html += '<div class="input-group-append">';
+        html += '<button id="removeRow" type="button" class="btn btn-outline-danger"><b>X</b></button>';
+        html += '</div>';
+        html += '</div>';
+        html += '</div>';
+
+        $('#newRow').append(html);
+    });
+
+    // remove row
+    $(document).on('click', '#removeRow', function () {
+        $(this).closest('#inputFormRow').remove();
+    });
+</script>
+<script src="{%static 'plugins/select2/select2.min.js'%}"></script>
+<script src="{%static 'plugins/select2/custom-select2.js'%}"></script>
+<script>
+        $(".tagging2").select2({
+            tags: true,
+            
+        });
+    </script>
+
+<script>
+    function updatescheduledata(){
+    
+        formData={
+                    "sub_camp":'{{data.subcamp_id}}',
+                    "startDate": document.getElementById('startdateId').value,
+                    "endDate": document.getElementById('enddateId').value,
+                    // "coursechairmanList":document.getElementsByClassName('coursechairmanlist').value
+                    "course_and_chairman_list":[]
+
+                    //"campType": parseInt(document.getElementById('camp_type').value)    
+
+                    
+   
+                }
+
+                var rows = document.getElementsByClassName('coursechairmanlist2');
+                var course_and_chairman_list=[];
+
+                $.each(rows, function (index, row) {
+                courseid=Number($(row).children('div').children('select#course_id').val());
+                userid=Number($(row).children('div').children('select#user_id').val());
+                course_and_chairman_list.push({'course_id':courseid,'user_id':userid})
+                
+            });
+            formData['course_and_chairman_list']=course_and_chairman_list
+            sch_data ={'schedule_id' :'{{data.scheduleid}}'}
+            url_update = "{% url 'camp-schedule-update' 123 %}"
+            ul = url_update.replace('123', sch_data.schedule_id);
+            // fetch('+ ul +' , {
+            // fetch('http://erp.green:8000/camp-mgmt/camp-schedule-update/' + '{{data.scheduleid}}'+ '?format=json' , {
+            fetch("{% url 'camp-schedule-update' data.scheduleid %}" + "?format=json" , {
+                method: 'PUT',
+                body:JSON.stringify(formData),
+                headers: {
+        
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    "content-type": "application/json"
+                }
+            })
+            .then(response => response.json())
+            .then(json => {
+                window.location.href ="{% url 'camp-schedule' %}"
+                // window.location.href = "http://localhost:8000/camp-mgmt/api/v1/camp-schedule-mgmt";
+
+            })
+            .catch(error => {
+                window.location.href ="{% url 'camp-schedule' %}"
+                // window.location.href = "http://localhost:8000/camp-mgmt/api/v1/camp-schedule-mgmt";
+            });
+   
+}
+</script>

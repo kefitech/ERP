@@ -1,0 +1,1000 @@
+
+    {% extends 'base.html' %}
+    {% load static %}
+    {% block additional_styles %}
+    
+    <style>
+        #dbl {
+            display: none;
+        }
+        #dblz {
+            display: none;
+        }
+        .space {
+            padding: 5px 0px;
+        }
+    .select-text2 {
+    position: relative;
+    font-family: inherit;
+    background-color: transparent;
+    width: 100%;
+    padding: 10px 10px 10px 0;
+    font-size: 14px;
+    border-radius: 0;
+    border: none;
+    border-bottom: 2px solid red;
+    }
+
+    .select-text2:focus {
+        outline: none;
+        border-bottom: 2px solid #8c12a2 !important;
+    }
+
+    /* Use custom arrow */
+    .select .select-text2 {
+        appearance: none;
+        -webkit-appearance: none
+    }
+
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+    </style>
+
+    			
+
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}" >
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}" >
+    <!-- END PAGE LEVEL STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{% static 'plugins/animate/animate.css' %}"  rel="stylesheet" type="text/css" />
+    <script src="{% static 'plugins/sweetalerts/promise-polyfill.js' %}" ></script>
+    <link href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}"  rel="stylesheet" type="text/css" />
+    <link href="{% static 'plugins/sweetalerts/sweetalert.css' %}"  rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/components/custom-sweetalert.css' %}"  rel="stylesheet" type="text/css" />
+    <!-- END THEME GLOBAL STYLES -->
+    <link href="{% static 'assets/css/components/tabs-accordian/custom-tabs.css' %}"  rel="stylesheet" type="text/css" />
+    <script src="https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs/qrcode.min.js"></script>
+
+    <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script> -->
+
+{% endblock additional_styles %}
+{% block content %}
+
+
+
+                                <div class="row layout-top-spacing" id="cancel-row">
+                                    <div class="d-flex justify-content-between w-100" id="anchor_nav">
+                                        <div id="date_time_picker" class=" layout-top-spacing">
+                                            <div class="seperator-header mx-3">
+                                                <h4>Signing sheet</h4>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                                <ol class="breadcrumb bg-white mt-3">
+                                                    <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                                                    <li class="breadcrumb-item active" aria-current="page"><span>Signing sheet</span>
+                                                    </li>
+                                                </ol>
+                                            </nav>
+                                        </div>
+                                    </div>
+                                    
+            
+                        <div class="container">
+                            <div class="pl-4">
+                                <div class="col mb-4" style="margin: auto;">
+                                    <div class="filterz">
+                                        <div class="row form-sec">
+                                            <div class="col-3 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" id="districtData" required>
+                                                        <option  value=""></option>
+                                                        {% for district in data.districts %}
+                                                        <option value="{{ district.id }}">{{ district.title }}
+                                                        </option>
+                                                        {% endfor %}           
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">District</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-3 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" id="exam_center" required>
+                                                        <!-- <option value="" disabled selected></option>
+                                                        <option value="1">Option 1</option>
+                                                        <option value="2">Option 2</option>
+                                                        <option value="3">Option 3</option> -->
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Exam Center</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-3 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" id="exam_details" required>
+                                                        <option value="" disabled selected></option>
+                                                        <!-- <option value="1">Option 1</option>
+                                                        <option value="2">Option 2</option>
+                                                        <option value="3">Option 3</option> -->
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Exam Code</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-3 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" id="course_details" required>
+                                                        <option value="" disabled selected></option>
+                                                        <!-- <option value="1">Option 1</option>
+                                                        <option value="2">Option 2</option>
+                                                        <option value="3">Option 3</option> -->
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Course</label>
+                                                </div>
+                                            </div>
+                                            <!-- <div class="col-3 mb-4 mt-1">
+                                                <input class="input-text" type="date" required="required">
+                                                <label>Date</label>
+                                                <div class="cover"></div>
+                                            </div> -->
+                                        </div>
+                                        <div class="col-12" style="text-align: right; padding: 0px;">
+                                            <button class="mt-1 btn btn-danger mb-1" onclick="reset()" type="reset">Reset</button>
+                                            <button class="mt-1 btn btn-primary mb-1" id="submitbutton" type="button" >Submit</button>
+                                        </div>
+                                    </div>
+                                    <div class="row layout-top-spacing" id="tableid">
+                                        <!-- <div class="col-12">
+                                            <ul class="nav nav-tabs  mb-3 mt-3" id="simpletab" role="tablist">
+                                                <li class="nav-item">
+                                                    <a class="nav-link active" id="home-tab" data-toggle="tab" href="#Hall_1" role="tab" aria-controls="Hall_1" aria-selected="true">Hall 1</a>
+                                                </li>
+                                                <li class="nav-item">
+                                                    <a class="nav-link" id="home-tab" data-toggle="tab" href="#Hall_2" role="tab" aria-controls="Hall_2" aria-selected="true">Hall 2</a>
+                                                </li>
+                                                <li class="nav-item">
+                                                    <a class="nav-link" id="contact-tab" data-toggle="tab" href="#Hall_3" role="tab" aria-controls="Hall_3" aria-selected="false">Hall 3</a>
+                                                </li>
+                                            </ul>
+                                            <div class="tab-content" id="simpletabContent">
+                                                <div class="tab-pane fade show active" id="Hall_1" role="tabpanel" aria-labelledby="home-tab">
+                                                    <div>
+                                                        <table style="width: 100%;">
+                                                            <tr>
+                                                                <th style="width: 120px;">Course</th>
+                                                                <td class="space">:</td>
+                                                                <td>Sample Course 1</td>
+                                                                <td style="float: right;"><b>Date</b>&nbsp;:&nbsp;15/10/2022</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <th>Exam Name</th>
+                                                                <td class="space">:</td>
+                                                                <td colspan="2">Sample Exam Name Nov/Dec 2022</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <th>Invigilator(s)</th>
+                                                                <td class="space">:</td>
+                                                                <td colspan="2">Invigilator_1, Invigilator_2, Invigilator_3</td>
+                                                            </tr>
+                                                        </table>
+                                                    </div>
+                                                    <div class="table-responsive mb-4 mt-3">
+                                                        <table id="" class="table" style="width:100%">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th class="text-center">Sl.No.</th>
+                                                                    <th>Candidate Name</th>
+                                                                    <th>Candidate Code</th>
+                                                                    <th>Date of Birth</th>
+                                                                    <th class="text-center" colspan="3">QR Code</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <tr>
+                                                                    <td class="text-center">1</td>
+                                                                    <td class="sorting_1 sorting_2">
+                                                                        <div class="d-flex">
+                                                                            <div class="mr-2 rounded" style="width: 50px; height: 50px;">
+                                                                                <img alt="avatar" class="img-fluid rounded" src="assets/img/90x90.jpg">
+                                                                            </div>
+                                                                            <p class="align-self-center mb-0 admin-name"> Akhil Das L </p>                                                   
+                                                                        </div>
+                                                                    </td>
+                                                                    <td>960414108017</td>
+                                                                    <td>12/06/2022</td>
+                                                                    <td style="padding: 1px;"><div id="qrcoded"></div></td>
+                                                                    <td style="padding: 1px;"><div id="qrcode"></div></td>
+                                                                    <td style="padding: 1px;"><div id="qrcoded"></div></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="text-center">2</td>
+                                                                    <td class="sorting_1 sorting_2">
+                                                                        <div class="d-flex">
+                                                                            <div class="mr-2 rounded" style="width: 50px; height: 50px;">
+                                                                                <img alt="avatar" class="img-fluid rounded" src="assets/img/90x90.jpg">
+                                                                            </div>
+                                                                            <p class="align-self-center mb-0 admin-name"> Akhil Das L </p>                                                   
+                                                                        </div>
+                                                                    </td>
+                                                                    <td>960414108017</td>
+                                                                    <td>12/06/2022</td>
+                                                                    <td style="padding: 1px;"><img alt="avatar" class="img-fluid" src="assets/img/qr.png" style="min-width: 50px; max-width: 50px;"></td>
+                                                                    <td style="padding: 1px;"><img alt="avatar" class="img-fluid" src="assets/img/qr.png" style="min-width: 50px; max-width: 50px;"></td>
+                                                                    <td style="padding: 1px;"><img alt="avatar" class="img-fluid" src="assets/img/qr.png" style="min-width: 50px; max-width: 50px;"></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="text-center">3</td>
+                                                                    <td class="sorting_1 sorting_2">
+                                                                        <div class="d-flex">
+                                                                            <div class="mr-2 rounded" style="width: 50px; height: 50px;">
+                                                                                <img alt="avatar" class="img-fluid rounded" src="assets/img/90x90.jpg">
+                                                                            </div>
+                                                                            <p class="align-self-center mb-0 admin-name"> Akhil Das L </p>                                                   
+                                                                        </div>
+                                                                    </td>
+                                                                    <td>960414108017</td>
+                                                                    <td>12/06/2022</td>
+                                                                    <td style="padding: 1px;"><img alt="avatar" class="img-fluid" src="assets/img/qr.png" style="min-width: 50px; max-width: 50px;"></td>
+                                                                    <td style="padding: 1px;"><img alt="avatar" class="img-fluid" src="assets/img/qr.png" style="min-width: 50px; max-width: 50px;"></td>
+                                                                    <td style="padding: 1px;"><img alt="avatar" class="img-fluid" src="assets/img/qr.png" style="min-width: 50px; max-width: 50px;"></td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>  
+                                                </div>
+                                                <div class="tab-pane fade" id="Hall_2" role="tabpanel" aria-labelledby="profile-tab">
+                                                    <div>
+                                                        <table style="width: 100%;">
+                                                            <tr>
+                                                                <th style="width: 120px;">Course</th>
+                                                                <td class="space">:</td>
+                                                                <td>Sample Course 1</td>
+                                                                <td style="float: right;"><b>Date</b>&nbsp;:&nbsp;15/10/2022</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <th>Exam Name</th>
+                                                                <td class="space">:</td>
+                                                                <td colspan="2">Sample Exam Name Nov/Dec 2022</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <th>Invigilator(s)</th>
+                                                                <td class="space">:</td>
+                                                                <td colspan="2">Invigilator_1, Invigilator_2, Invigilator_3</td>
+                                                            </tr>
+                                                        </table>
+                                                    </div>
+                                                    <div class="table-responsive mb-4 mt-3">
+                                                        <table id="" class="table" style="width:100%">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th class="text-center">Sl.No.</th>
+                                                                    <th>Candidate Name</th>
+                                                                    <th>Candidate Code</th>
+                                                                    <th>Date of Birth</th>
+                                                                    <th class="text-center" colspan="3">QR Code</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <tr>
+                                                                    <td class="text-center">1</td>
+                                                                    <td class="sorting_1 sorting_2">
+                                                                        <div class="d-flex">
+                                                                            <div class="mr-2 rounded" style="width: 50px; height: 50px;">
+                                                                                <img alt="avatar" class="img-fluid rounded" src="assets/img/90x90.jpg">
+                                                                            </div>
+                                                                            <p class="align-self-center mb-0 admin-name"> Akhil Das L </p>                                                   
+                                                                        </div>
+                                                                    </td>
+                                                                    <td>960414108017</td>
+                                                                    <td>12/06/2022</td>
+                                                                    <td style="padding: 1px;"><img alt="avatar" class="img-fluid" src="assets/img/qr.png" style="min-width: 50px; max-width: 50px;"></td>
+                                                                    <td style="padding: 1px;"><img alt="avatar" class="img-fluid" src="assets/img/qr.png" style="min-width: 50px; max-width: 50px;"></td>
+                                                                    <td style="padding: 1px;"><img alt="avatar" class="img-fluid" src="assets/img/qr.png" style="min-width: 50px; max-width: 50px;"></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="text-center">2</td>
+                                                                    <td class="sorting_1 sorting_2">
+                                                                        <div class="d-flex">
+                                                                            <div class="mr-2 rounded" style="width: 50px; height: 50px;">
+                                                                                <img alt="avatar" class="img-fluid rounded" src="assets/img/90x90.jpg">
+                                                                            </div>
+                                                                            <p class="align-self-center mb-0 admin-name"> Akhil Das L </p>                                                   
+                                                                        </div>
+                                                                    </td>
+                                                                    <td>960414108017</td>
+                                                                    <td>12/06/2022</td>
+                                                                    <td style="padding: 1px;"><img alt="avatar" class="img-fluid" src="assets/img/qr.png" style="min-width: 50px; max-width: 50px;"></td>
+                                                                    <td style="padding: 1px;"><img alt="avatar" class="img-fluid" src="assets/img/qr.png" style="min-width: 50px; max-width: 50px;"></td>
+                                                                    <td style="padding: 1px;"><img alt="avatar" class="img-fluid" src="assets/img/qr.png" style="min-width: 50px; max-width: 50px;"></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="text-center">3</td>
+                                                                    <td class="sorting_1 sorting_2">
+                                                                        <div class="d-flex">
+                                                                            <div class="mr-2 rounded" style="width: 50px; height: 50px;">
+                                                                                <img alt="avatar" class="img-fluid rounded" src="assets/img/90x90.jpg">
+                                                                            </div>
+                                                                            <p class="align-self-center mb-0 admin-name"> Akhil Das L </p>                                                   
+                                                                        </div>
+                                                                    </td>
+                                                                    <td>960414108017</td>
+                                                                    <td>12/06/2022</td>
+                                                                    <td style="padding: 1px;"><img alt="avatar" class="img-fluid" src="assets/img/qr.png" style="min-width: 50px; max-width: 50px;"></td>
+                                                                    <td style="padding: 1px;"><img alt="avatar" class="img-fluid" src="assets/img/qr.png" style="min-width: 50px; max-width: 50px;"></td>
+                                                                    <td style="padding: 1px;"><img alt="avatar" class="img-fluid" src="assets/img/qr.png" style="min-width: 50px; max-width: 50px;"></td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                                <div class="tab-pane fade" id="Hall_3" role="tabpanel" aria-labelledby="contact-tab">
+                                                    <div>
+                                                        <table style="width: 100%;">
+                                                            <tr>
+                                                                <th style="width: 120px;">Course</th>
+                                                                <td class="space">:</td>
+                                                                <td>Sample Course 1</td>
+                                                                <td style="float: right;"><b>Date</b>&nbsp;:&nbsp;15/10/2022</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <th>Exam Name</th>
+                                                                <td class="space">:</td>
+                                                                <td colspan="2">Sample Exam Name Nov/Dec 2022</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <th>Invigilator(s)</th>
+                                                                <td class="space">:</td>
+                                                                <td colspan="2">Invigilator_1, Invigilator_2, Invigilator_3</td>
+                                                            </tr>
+                                                        </table>
+                                                    </div>
+                                                    <div class="table-responsive mb-4 mt-3">
+                                                        <table id="" class="table" style="width:100%">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th class="text-center">Sl.No.</th>
+                                                                    <th>Candidate Name</th>
+                                                                    <th>Candidate Code</th>
+                                                                    <th>Date of Birth</th>
+                                                                    <th class="text-center" colspan="3">QR Code</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <tr>
+                                                                    <td class="text-center">1</td>
+                                                                    <td class="sorting_1 sorting_2">
+                                                                        <div class="d-flex">
+                                                                            <div class="mr-2 rounded" style="width: 50px; height: 50px;">
+                                                                                <img alt="avatar" class="img-fluid rounded" src="assets/img/90x90.jpg">
+                                                                            </div>
+                                                                            <p class="align-self-center mb-0 admin-name"> Akhil Das L </p>                                                   
+                                                                        </div>
+                                                                    </td>
+                                                                    <td>960414108017</td>
+                                                                    <td>12/06/2022</td>
+                                                                    <td style="padding: 1px;"><img alt="avatar" class="img-fluid" src="assets/img/qr.png" style="min-width: 50px; max-width: 50px;"></td>
+                                                                    <td style="padding: 1px;"><img alt="avatar" class="img-fluid" src="assets/img/qr.png" style="min-width: 50px; max-width: 50px;"></td>
+                                                                    <td style="padding: 1px;"><img alt="avatar" class="img-fluid" src="assets/img/qr.png" style="min-width: 50px; max-width: 50px;"></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="text-center">2</td>
+                                                                    <td class="sorting_1 sorting_2">
+                                                                        <div class="d-flex">
+                                                                            <div class="mr-2 rounded" style="width: 50px; height: 50px;">
+                                                                                <img alt="avatar" class="img-fluid rounded" src="assets/img/90x90.jpg">
+                                                                            </div>
+                                                                            <p class="align-self-center mb-0 admin-name"> Akhil Das L </p>                                                   
+                                                                        </div>
+                                                                    </td>
+                                                                    <td>960414108017</td>
+                                                                    <td>12/06/2022</td>
+                                                                    <td style="padding: 1px;"><img alt="avatar" class="img-fluid" src="assets/img/qr.png" style="min-width: 50px; max-width: 50px;"></td>
+                                                                    <td style="padding: 1px;"><img alt="avatar" class="img-fluid" src="assets/img/qr.png" style="min-width: 50px; max-width: 50px;"></td>
+                                                                    <td style="padding: 1px;"><img alt="avatar" class="img-fluid" src="assets/img/qr.png" style="min-width: 50px; max-width: 50px;"></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="text-center">3</td>
+                                                                    <td class="sorting_1 sorting_2">
+                                                                        <div class="d-flex">
+                                                                            <div class="mr-2 rounded" style="width: 50px; height: 50px;">
+                                                                                <img alt="avatar" class="img-fluid rounded" src="assets/img/90x90.jpg">
+                                                                            </div>
+                                                                            <p class="align-self-center mb-0 admin-name"> Akhil Das L </p>                                                   
+                                                                        </div>
+                                                                    </td>
+                                                                    <td>960414108017</td>
+                                                                    <td>12/06/2022</td>
+                                                                    <td style="padding: 1px;"><img alt="avatar" class="img-fluid" src="assets/img/qr.png" style="min-width: 50px; max-width: 50px;"></td>
+                                                                    <td style="padding: 1px;"><img alt="avatar" class="img-fluid" src="assets/img/qr.png" style="min-width: 50px; max-width: 50px;"></td>
+                                                                    <td style="padding: 1px;"><img alt="avatar" class="img-fluid" src="assets/img/qr.png" style="min-width: 50px; max-width: 50px;"></td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-12" style="text-align: center;">
+                                            <button class="btn btn-primary mt-3 mb-2" type="button">Print Signing Sheet</button>
+                                        </div> -->
+                                         
+                                        
+                                    </div>
+                                    
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--  END CONTENT AREA  -->
+
+    </div>
+    <!-- END MAIN CONTAINER -->
+
+    {% endblock content %}
+    {% block head %}
+    
+
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+    <!-- <script src="{% static 'assets/js/libs/jquery-3.1.1.min.js' %}" ></script> -->
+    <!-- <script src="{% static 'bootstrap/js/popper.min.js' %}" ></script>
+    <script src="{% static 'bootstrap/js/bootstrap.min.js' %}" ></script>
+    <script src="{% static 'plugins/perfect-scrollbar/perfect-scrollbar.min.js' %}" ></script>
+    <script src="{% static 'assets/js/app.js' %}" ></script>
+ 
+
+    <script>
+        $(document).ready(function () {
+            App.init();
+        });
+    </script>
+
+    <script src="plugins/highlight/highlight.pack.js' %}" ></script>
+    <script src="assets/js/custom.js' %}" ></script>
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'assets/js/scrollspyNav.js' %}" ></script>
+    <script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}" ></script>
+
+    <script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}" ></script>
+    <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}" ></script>
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+
+    <script>
+        // function check() {
+        //     var x = document.getElementById("dbl");
+        //     x.style.display = "flex";
+        // }
+        function checkz() {
+            var z = document.getElementById("dblz");
+            z.style.display = "block";
+        }
+    </script>
+
+    <script>
+        $(function () {
+            $('[data-toggle="tooltip"]').tooltip()
+        })
+    </script>
+
+<script src="{% static 'plugins/table/datatable/datatables.js' %}" ></script>
+<script>
+    // var e;
+    c1 = $('#style-1').DataTable({
+        headerCallback:function(e, a, t, n, s) {
+            e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        },
+        columnDefs:[ {
+            targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
+                return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+            }
+        }],
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "lengthMenu": [5, 10, 20, 50],
+        "pageLength": 5
+    });
+
+    multiCheck(c1);
+
+    c2 = $('#style-2').DataTable({
+        headerCallback:function(e, a, t, n, s) {
+            e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        },
+        columnDefs:[ {
+            targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
+                return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+            }
+        }],
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "lengthMenu": [5, 10, 20, 50],
+        "pageLength": 5 
+    });
+
+    multiCheck(c2);
+
+    c3 = $('#style-3').DataTable({
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "stripeClasses": [],
+        "lengthMenu": [5, 10, 20, 50],
+        "pageLength": 5
+    });
+
+    multiCheck(c3);
+
+</script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME GLOBAL STYLE -->
+    <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+    <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+    <script type="text/javascript" src="{% static 'assets/js/jquery.qrcode.min.js' %}"></script>
+    <!-- <script type="text/javascript" src="https://cdn.rawgit.com/KeeeX/qrcodejs/master/qrcode.min.js"></script> -->
+    <!-- <script src="html5-qrcode-master/lib/html5-qrcode.min.js"></script> -->
+    <!-- <script src="{% static 'assets/js/libs/jquery-3.1.1.min.js' %}"></script> -->
+    <script src="{% static 'assets/js/qr.js' %}"></script>
+    
+
+    <!-- END THEME GLOBAL STYLE -->
+    <script>
+        $('.widget-content .warning.confirm').on('click', function () {
+            swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Delete!',
+                padding: '2em'
+            }).then(function (result) {
+                if (result.value) {
+                    swal(
+                        'Deleted!',
+                        'Question Paper Deleted.',
+                        'success'
+                    )
+                }
+            })
+        })
+
+        $('.widget-content .warnings.confirms').on('click', function () {
+            swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Approve!',
+                padding: '2em'
+            }).then(function (result) {
+                if (result.value) {
+                    swal(
+                        'Approved!',
+                        'Question Paper Approved.',
+                        'success'
+                    )
+                }
+            })
+        })
+    </script>
+
+<script>
+$("#districtData").change(function () {
+    $("#exam_center").empty()
+    $("#exam_details").empty()
+    $("#course_details").empty()
+    document.getElementById('tableid').style.display="none"
+
+    var dist = $("#districtData").val()
+    
+    var res=jQuery.ajax
+      
+      ({
+          type:"GET",
+          url:"{% url 'get-nominal-exam-center' %}",
+          dataType:"json",
+          data:{
+            "csrfmiddlewaretoken" : "{{csrf_token}}",
+              "district":dist,
+              
+          },
+          success:renderlist
+    
+      });
+      function renderlist(res)
+      {
+            var center_data_len = res.data.examcenter.length
+            $("#exam_center").append('<option value=""></option>')
+            for(var cntr =0; cntr<center_data_len;++cntr){
+                var colg=res.data.examcenter[cntr].collegename + "(" + res.data.examcenter[cntr].code + ")"
+                    $("#exam_center").append('<option value="'+res.data.examcenter[cntr].id+'">'+colg+'</option>')
+                    }
+      }
+                })
+
+</script>
+<script>
+$("#exam_center").change(function () {
+$("#exam_details").empty()
+$("#course_details").empty()
+document.getElementById('tableid').style.display="none"
+
+    var exam_center = $("#exam_center").val()
+    
+    var res=jQuery.ajax
+      
+      ({
+          type:"GET",
+          url:"{% url 'get-exam-details' %}",
+          dataType:"json",
+          data:{
+            "csrfmiddlewaretoken" : "{{csrf_token}}",
+              "exam_center":exam_center,
+              
+          },
+          success:renderlist
+    
+      });
+      function renderlist(res)
+      {
+            var center_data_len = res.data.examCode.length
+            $("#exam_details").append('<option value=""></option>')
+            for(var cntr =0; cntr<center_data_len;++cntr){
+                    $("#exam_details").append('<option value="'+res.data.examCode[cntr].id+'">'+res.data.examCode[cntr].code+'</option>')
+                    }
+      }
+                })
+
+
+</script>
+<script>
+    $("#exam_details").change(function () {
+    $("#course_details").empty()
+    document.getElementById('tableid').style.display="none"
+
+        var exam_id = $("#exam_details").val()
+        
+        var res=jQuery.ajax
+          
+          ({
+              type:"GET",
+              url:"{% url 'get-exam-schedule' %}?format=json",
+              dataType:"json",
+              data:{
+                // "csrfmiddlewaretoken" : "{{csrf_token}}",
+                  "examid":exam_id,
+                  
+              },
+              success:renderlist
+        
+          });
+          function renderlist(res)
+          {
+                var center_data_len = res.data.examCode.length
+                var examcode=res.data.examCode
+                if(center_data_len==0)
+                {
+                    swal(
+                        'Exam Time table not schedulded!',
+                        'Exam Time table not schedulded.',
+                        'warning'
+                    )
+                    
+                }
+                $("#course_details").append('<option value=""></option>')
+                for(var cntr =0; cntr<center_data_len;++cntr){
+                        $("#course_details").append('<option value="'+res.data.examCode[cntr].id+'">'+res.data.examCode[cntr].course+'</option>')
+                        }
+          }
+                    })
+
+    $("#course_details").change(function(){
+        document.getElementById('tableid').style.display="none"
+
+    })
+
+    </script>
+
+<script>
+         
+                                                                               
+var hallidlist=[]
+    $( document ).ready(function() {
+        $("#submitbutton").click(function(event){
+            event.preventDefault()
+            var token = '{{csrf_token}}';
+            var urls = "{% url 'nominalview' %}?format=json"
+            var districtval = document.getElementById('districtData').value
+            var exam_center = document.getElementById('exam_center').value
+            var exam_details = document.getElementById('exam_details').value
+            var course_details = document.getElementById('course_details').value
+        if (districtval.length < 1) {
+            document.getElementById("districtData").className = "select-text2";
+            document.getElementById('anchor_nav').scrollIntoView();
+        }
+
+        else if (exam_center.length < 1) {
+            document.getElementById("exam_center").className = "select-text2";
+            document.getElementById('anchor_nav').scrollIntoView();
+        }
+        else if (exam_details.length < 1) {
+            document.getElementById("exam_details").className = "select-text2";
+            document.getElementById('anchor_nav').scrollIntoView();
+        }
+
+        else if (course_details.length < 1) {
+            document.getElementById("course_details").className = "select-text2";
+            document.getElementById('anchor_nav').scrollIntoView();
+        }
+
+        else{
+
+            var arr1 = new Array();
+
+            $.ajax({ 
+            headers: { "X-CSRFToken": token },
+            type:"POST",                     
+            url: urls,                    
+            data:{
+                'examschid': course_details,"exam_center":exam_center
+
+            },                    
+            success: function (res) { 
+                document.getElementById('tableid').style.display="block"
+                $("#tableid").empty()
+                if(res.data.dataStatus=="Flase"){
+                    swal({
+                            title: 'Oops!',
+                            text: res.message,
+                            type: 'warning',
+                            padding: '2em',
+
+                            })
+                }
+                else{
+
+                    var hallcount=res.data.students.length
+                    var html=''
+                    var htmllink=''
+                    var hallcontents=''
+
+                    for(i=0;i<hallcount;i++)
+                    {
+                        var html=''
+                        hid=res.data.students[i]
+                        var hallid="hallid"+hid.id
+                        var hallContentid="hallContent"+hid.id
+                        if(i==0)
+                        {
+                            hallname=res.data.students[i].hallname
+                        htmllink += '<li class="nav-item"><a class="nav-link active" id="home-tab" data-toggle="tab" href="#'+hallid+'" role="tab" aria-controls="'+hallContentid+'" aria-selected="true">'+hallname+'</a></li>'
+                        hallcontents +='<div class="tab-pane fade show active" id="'+hallid+'" role="tabpanel" aria-labelledby="home-tab"></div>'
+
+                        }
+                        else{
+                            hallname=res.data.students[i].hallname
+
+                            htmllink += '<li class="nav-item"><a class="nav-link" id="home-tab" data-toggle="tab" href="#'+hallid+'" role="tab" aria-controls="'+hallContentid+'" aria-selected="true">'+hallname+'</a></li>'
+                            hallcontents +='<div class="tab-pane fade" id="'+hallid+'" role="tabpanel" aria-labelledby="home-tab"></div>'
+
+
+                        }
+                    }
+                    html += '<div class="col-12"><ul class="nav nav-tabs  mb-3 mt-3" id="simpletab" role="tablist">'+htmllink+'</ul><div class="tab-content" id="simpletabContent">'+hallcontents+'</div></div><div class="col-12" id="buttondiv" style="text-align: center;"></div>';
+                    $("#tableid").append(html)
+                    if(res.data.students[0]!=null)
+                    {
+                    $("#buttondiv").append('<button class="btn btn-primary mt-3 mb-2" type="button" id="button__id" onclick="print()">Print Signing sheet</button>')
+                    }
+                    else{
+                        $("#buttondiv").append('No data available')
+                    }
+                    res.data.students.forEach(function (value) {
+                        hallidlist.push(value.id)
+
+                    var html2=''
+                    var html3=''
+                    var tablebody="tablebody"+value.id
+                    var simpletabContent="simpletabContent"+value.hallid
+                    var hallid="hallid"+value.id
+                    var hallContentid="hallContent"+hid.id
+                    var coursename=value.schedule.course
+                    var examname=value.schedule.examName
+                    var examcode=value.schedule.examCode
+                    var examdate=value.schedule.startDate
+                    var course=value.schedule.course
+                    var collegename=value.collegename
+                    var collegecode=value.collegecode
+                    var startdate=value.schedule.startDate
+                    var enddate=value.schedule.timeDisplay
+                    var invilg=value.teacher
+                    var invigilator_id="invigilator"+value.id
+
+                    // var todaydate=new Date()
+                    // todaydate.setHours(0,0,0,0);
+                    // var dateParts = examdate.split("-");
+                    // var dateObject = new Date(+dateParts[2], dateParts[1] - 1, +dateParts[0]); 
+                    // // console.log(dateObject,todaydate)
+                    // if (todaydate > dateObject) {
+                    //     // console.log("jj")
+                    //     $("#button__id").prop('disabled', true);
+                    // }
+
+
+
+                    html3 += '<div class="table-responsive mb-4 mt-3"><table id="" class="table" style="width:100%"><thead><tr><th class="text-center">Sl.No.</th><th>Candidate Name</th><th>Candidate Code</th><th>Date of Birth</th><th>Photo</th><th class="text-center" colspan="3">QR Code</th></tr></thead><tbody id="'+tablebody+'"></tbody></table></div>'
+
+
+                    html2 +='<table style="width: 100%;"><tr><th style="width: 120px;">College</th><td class="space">:</td><td>'+ collegename +'</td></tr><tr><th>College code</th><td class="space">:</td><td colspan="2">'+collegecode+'</td></tr><tr><th>Exam Name</th><td class="space">:</td><td colspan="2">'+examname+'</td></tr><tr><th>Exam Code</th><td class="space">:</td><td colspan="2">'+examcode+'</td></tr><tr><th>Course</th><td class="space">:</td><td colspan="2">'+course+'</td></tr><tr><th>Exam Date</th><td class="space">:</td><td colspan="2">'+startdate+'</td></tr><tr><th>Exam Time</th><td class="space">:</td><td colspan="2">'+enddate+'</td></tr><tr><th>Invigilator(s)</th><td class="space">:</td><td id="'+invigilator_id+'" colspan="2"></td></tr></table>'+html3+''
+
+                    $('#'+hallid+'').append(html2)
+                    for(i=0;i<invilg.length;i++) {
+                        $('#'+invigilator_id+'').append(invilg[i].invigilator)
+                                if(invilg.length>1)
+                                {
+                                    $('#'+invigilator_id+'').append(", ") 
+                                }
+                    }
+
+                    $('#qrcodediv3').empty()
+                    $('#qrcodediv4').empty()
+                    $('#qrcodediv5').empty()
+                    var slno=1;
+
+                    value.students.forEach(function (stud) {
+
+
+                        var newid=stud.id
+                        var qrcode1_id =  "qrcode1"+ newid                     
+                        var qrcode2_id =  "qrcode2"+ newid                      
+                        var qrcode3_id =  "qrcode3"+ newid              
+                        var qrresult_1 =  "qrresult_1"+ newid                     
+                        var qrresult_2 =  "qrresult_2"+ newid                      
+                        var qrresult_3 =  "qrresult_3"+ newid                      
+
+                        
+                        if(stud.photoUrl){
+                            var pro_pic = '<img alt="avatar" class="img-fluid rounded" src="data:image;base64,' + stud.photoUrl + '"></mg>'
+                                        
+                            }
+                        else{
+                            var location="{% static 'assets/img/default-avatar-profile.jpg' %}"
+                            pro_pic = '<img src="'+location+'" style="border: 1px solid #000;" width="123px;" height="132px;" >'
+
+                            }
+
+
+                            var stdname=(stud.studentname).toUpperCase();
+
+
+                        $('#'+tablebody+'').append('><tr><td class="text-center">'+ slno++ +'</td><td class="sorting_1 sorting_2">'+stdname+'</td><td>'+stud.candidateCode+'</td><td>'+stud.dob+'</td><td><div class="d-flex"><div class="mr-2 rounded" style="width: 50px; height: 50px;">'+pro_pic+'</div></td><td class="text-center" style="padding: 1px;"><p id="'+qrresult_1+'"></p><canvas id="'+qrcode1_id+'"></canvas></td>></tr>')
+                        var qr;
+                        (function() {
+                                qr = new QRious({
+                                element: document.getElementById(qrcode1_id),
+                                size: 95,
+                                value:stud.digitalfalseno
+
+                            });
+                        })();
+                        // (function() {
+                        //         qr = new QRious({
+                        //         element: document.getElementById(qrcode2_id),
+                        //         size: 95,
+                        //         value: stud.digitalfalseno
+                        //     });
+                        // })();            
+                        // (function() {
+                        //         qr = new QRious({
+                        //         element: document.getElementById(qrcode3_id),
+                        //         size: 95,
+                        //         value: stud.digitalfalseno
+                        //     });
+                        // })();
+
+
+                    })
+
+                        hallcount=hallcount+1;
+                    })
+                }
+
+              }
+
+        });
+        }
+            
+        }); 
+
+                                        
+        })
+                                            
+
+                                                                                                                           
+        function print(){
+        var schid = document.getElementById('course_details').value
+        var center = document.getElementById('exam_center').value
+        url= "siginingsheetprint"+"/"+schid+"/"+center
+
+        window.open(url, '_blank').focus();
+
+    }                                                                
+                                                                                                                
+                                                                                                                
+                                                      
+    $("#districtData").change(function () {
+    document.getElementById("districtData").className = "select-text";
+
+    })
+    $("#exam_center").change(function () {
+        document.getElementById("exam_center").className = "select-text";
+
+    })
+
+    $("#exam_details").change(function () {
+        document.getElementById("exam_details").className = "select-text";
+
+    })
+    $("#course_details").change(function () {
+        document.getElementById("course_details").className = "select-text";
+
+    })
+
+
+   function reset(){
+    $("#exam_center").empty()
+    $("#exam_details").empty()
+    $("#course_details").empty()
+    $("#buttondiv").empty()
+    $("#tableid").empty()
+
+    
+   }
+</script>
+{% endblock head %}
+
+
+
+

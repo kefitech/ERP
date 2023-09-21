@@ -1,0 +1,1065 @@
+<!--<!DOCTYPE html>
+<html lang="en">
+-->
+{% extends 'base.html' %}
+{% load static %}
+{% block additional_styles %}
+<!--
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no">
+    <title>University of Kerala</title>
+    <link rel="icon" type="image/x-icon" href="assets/img/favicon.ico" />
+    BEGIN GLOBAL MANDATORY STYLES
+    <link href="https://fonts.googleapis.com/css?family=Quicksand:400,500,600,700&display=swap" rel="stylesheet">
+    <link href="bootstrap/css/bootstrap.min.css" rel="stylesheet" type="text/css" />
+    <link href="assets/css/plugins.css" rel="stylesheet" type="text/css" />
+     END GLOBAL MANDATORY STYLES
+     BEGIN THEME GLOBAL STYLES
+    <link href="plugins/flatpickr/flatpickr.css" rel="stylesheet" type="text/css">
+    <link href="plugins/noUiSlider/nouislider.min.css" rel="stylesheet" type="text/css">
+     END THEME GLOBAL STYLES -->
+     <!--BEGIN CUSTOM STYLE FILE  -->
+    <link href="{% static 'assets/css/scrollspyNav.css' %}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css' %}">
+    <link href="{% static 'plugins/flatpickr/custom-flatpickr.css' %}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css' %}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css' %}" rel="stylesheet" type="text/css">
+
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/select2/select2.min.css' %}">
+    <!-- END CUSTOM STYLE FILE  -->
+    <style>
+        #dbl {
+            display: none;
+        }
+        #dblz {
+            display: none;
+        }
+        #add {
+            display: none;
+        }
+        .clipboard {
+            background-color: #f1f2f3;
+            padding: 20px;
+            border-radius: 6px;
+        }
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+    </style>
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+    <!-- END PAGE LEVEL STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{% static 'plugins/animate/animate.css' %}" rel="stylesheet" type="text/css" />
+    <script src="{% static 'plugins/sweetalerts/promise-polyfill.js' %}"></script>
+    <link href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'plugins/sweetalerts/sweetalert.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/components/custom-sweetalert.css' %}" rel="stylesheet" type="text/css" />
+    <!-- END THEME GLOBAL STYLES
+    <link href="assets/css/components/custom-modal.css" rel="stylesheet" type="text/css" />
+    <link href="assets/css/components/tabs-accordian/custom-tabs.css" rel="stylesheet" type="text/css" />
+    </head>-->
+{% endblock %}
+<!--
+<body class="sidebar-noneoverflow" data-spy="scroll" data-target="#navSection" data-offset="100">
+
+
+    <div class="header-container fixed-top">
+        <header class="header navbar navbar-expand-sm">
+            <ul class="navbar-nav theme-brand flex-row  text-center">
+                <li class="nav-item theme-logo">
+                    <a href="index.html">
+                        <img src="assets/img/90x90.jpg" class="navbar-logo" alt="logo">
+                    </a>
+                </li>
+                <li class="nav-item theme-text">
+                    <a href="index.html" class="nav-link"> </a>
+                </li>
+                <li class="nav-item toggle-sidebar">
+                    <a href="javascript:void(0);" class="sidebarCollapse" data-placement="bottom">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="feather feather-list">
+                            <line x1="8" y1="6" x2="21" y2="6"></line>
+                            <line x1="8" y1="12" x2="21" y2="12"></line>
+                            <line x1="8" y1="18" x2="21" y2="18"></line>
+                            <line x1="3" y1="6" x2="3" y2="6"></line>
+                            <line x1="3" y1="12" x2="3" y2="12"></line>
+                            <line x1="3" y1="18" x2="3" y2="18"></line>
+                        </svg>
+                    </a>
+                </li>
+            </ul>
+            <ul class="navbar-item flex-row search-ul">
+            </ul>
+            <ul class="navbar-item flex-row navbar-dropdown">
+                <li class="nav-item dropdown user-profile-dropdown  order-lg-0 order-1">
+                    <a href="javascript:void(0);" class="nav-link dropdown-toggle user" id="userProfileDropdown"
+                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="feather feather-settings">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path
+                                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+                            </path>
+                        </svg>
+                    </a>
+                    <div class="dropdown-menu position-absolute animated fadeInUp"
+                        aria-labelledby="userProfileDropdown">
+                        <div class="user-profile-section">
+                            <div class="media mx-auto">
+                                <img src="assets/img/90x90.jpg" class="img-fluid mr-2" alt="avatar">
+                                <div class="media-body">
+                                    <h5>User Name</h5>
+                                    <p>Designation Title</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="dropdown-item">
+                            <a href="user_profile.html">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="feather feather-user">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg> <span>My Profile</span>
+                            </a>
+                        </div>
+                        <div class="dropdown-item">
+                            <a href="apps_mailbox.html">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="feather feather-inbox">
+                                    <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline>
+                                    <path
+                                        d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z">
+                                    </path>
+                                </svg> <span>My Inbox</span>
+                            </a>
+                        </div>
+                        <div class="dropdown-item">
+                            <a href="auth_login.html">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="feather feather-log-out">
+                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                    <polyline points="16 17 21 12 16 7"></polyline>
+                                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                                </svg> <span>Log Out</span>
+                            </a>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+        </header>
+    </div>
+
+    <div class="main-container" id="container">
+
+        <div class="overlay"></div>
+        <div class="cs-overlay"></div>
+        <div class="search-overlay"></div>
+
+
+        <div class="sidebar-wrapper sidebar-theme">
+            <nav id="sidebar">
+                <div class="profile-info">
+                    <figure class="user-cover-image"></figure>
+                    <div class="user-info">
+                        <img src="assets/img/90x90.jpg" alt="avatar">
+                        <h6 class="">User Name</h6>
+                        <p class="">Designation Title</p>
+                    </div>
+                </div>
+                <div class="shadow-bottom"></div>
+                <ul class="list-unstyled menu-categories" id="accordionExample">
+                    <li class="menu">
+                        <a href="#dashboard" data-toggle="collapse" aria-expanded="true" class="dropdown-toggle">
+                            <div class="">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-home"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                                <span>Attendance</span>
+                            </div>
+                            <div>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                            </div>
+                        </a>
+                        <ul class="collapse submenu list-unstyled show" id="dashboard" data-parent="#accordionExample">
+                            <li class="active">
+                                <a href="index.html"> Enable </a>
+                            </li>
+                            <li>
+                                <a href="attendance_upload_list.html"> List </a>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <div id="content" class="main-content">
+            <div class="container">
+                <div class="container">
+                -->
+                {% block content %}
+                    <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">Student Enrollment (Bulk Upload)</h4>
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>Student Enrollment (Bulk Upload)</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+                        <div class="container">
+                            <div class="pl-4">
+                                <div class="col mb-4" style="margin: auto;">
+                                    <div class="filterz" id="filterz">
+                                        <form id="bulkUploadForm" enctype="multipart/form-data" method="POST">
+                                        <div class="row form-sec">
+                                            <div class="col-6 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" required id="district">
+                                                        <option value="" disabled selected></option>
+                                                            {% for i in data.districts %}
+                                                            <option value="{{i.id}}">{{i.title}}</option>
+                                                            {% endfor %}
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">District</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-6 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" required id="college">
+                                                        <!-- <option value="" disabled selected></option>
+                                                        <option value="1">Option 1</option>
+                                                        <option value="2">Option 2</option>
+                                                        <option value="3">Option 3</option> -->
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">College</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-6 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" required id="programme">
+                                                        <!-- <option value="" disabled selected></option>
+                                                        <option value="1">Option 1</option>
+                                                        <option value="2">Option 2</option>
+                                                        <option value="3">Option 3</option> -->
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Programme</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-6 mb-4 mt-1">
+                                                <div class="select">
+                                                    <select class="select-text" required id="year_of_admission">
+                                                        <!-- <option value="" disabled selected></option>
+                                                        <option value="1">Option 1</option>
+                                                        <option value="2">Option 2</option>
+                                                        <option value="3">Option 3</option> -->
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Year of Admission</label>
+                                                </div>
+                                            </div>
+
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-12">
+                                                <strong style="color: crimson"><u>Instructions:</u></strong>
+                                                <ol>
+                                                    <li>
+                                                        The file format should be '.xlsx'.
+                                                    </li>
+                                                    <li>
+
+                                                        The first row should be column names as
+                                                        'ApplicationNumber, StudentId, StudentName, Gender, DOB, RelCastCode, HouseName, Place,	PostOffice,	Street,	District,	Pincode	Phone,	Email,	Mobile,	FeeConcessionStatus'. The
+                                                        'FeeConcessionStatus' column value must be 'True' or 'False'. DOB column value must be in the dd-mm-yyyy format. There should be space between the StudentName in column. The
+                                                        </li>
+                                                    <li>
+                                                        'Gender' column value must be 'M','F', 'T' based on the genders male, female, transgender.
+                                                    </li>
+                                                    <li>You can download the template here <a
+                                                            href="#"
+                                                            style="background-color: transparent !important;color: black !important;"><u>Download
+                                                                here</u></a></li>
+                                                                <div class="form-group mt-3">
+                                                                    <label for="bulkUploadFile">Choose File to Upload</label>
+                                                                    <input type="file" class="form-control-file"
+                                                                        id="bulkUploadFile" name="sheet" src="{% static 'assets\student_data_upload.xlsx'%}">
+                                                                </div>
+                                                                <!-- <div class="form-group mt-3">
+                                                                    <label for="exampleFormControlFile1">Choose File to Upload</label>
+                                                                    <input type="file" class="form-control-file"
+                                                                        id="enrollment" name="sheet">
+                                                                </div> -->
+                                                </ol>
+                                             </div>
+                                        </div>
+
+                                        <div class="col-12" style="text-align: right; padding: 0px;">
+                                            <button class="mt-1 btn btn-danger mb-1" type="reset" c>Reset</button>
+                                            <button class="mt-1 btn btn-primary mb-1" type="button" id="submit" onclick="check(),bulkupload()">Submit</button>
+                                        </div>
+                                    </form>
+                                    </div>
+                                    <div class="row layout-top-spacing" id="dbl">
+                                        <div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0">
+                                            <div class="widget-content br-6">
+                                                <div class="table-responsive mb-4 mt-3" style="overflow-x: visible;">
+                                                    <table id="style-3" class="table style-3">
+                                                        <thead>
+                                                            <tr>
+                                                                <th class="text-center">Sl.No.</th>
+                                                                <th class="text-center">Application No</th>
+                                                                <th class="text-center">Student ID</th>
+                                                                <th>Name</th>
+                                                                <th class="text-center">Phone</th>
+                                                                <th class="text-center">Email</th>
+                                                                <th class="text-center">Actions</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <!--
+                                                            <tr>
+
+                                                                <td class="text-center">1</td>
+                                                                <td class="text-center">AB121311</td>
+                                                                <td class="text-center">AD19872</td>
+                                                                <td>John Doe</td>
+                                                                <td class="text-center">9123456780</td>
+                                                                <td>johndoe@mail.com</td>
+                                                                <td class="text-center">
+                                                                    <div class="dropdown custom-dropdown">
+                                                                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                                                                        </a>
+                                                                        <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">
+                                                                            <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg">View</a>
+                                                                            <a class="dropdown-item warning confirm"href="javascript:void(0);">Delete</a>
+                                                                        </div>
+                                                                    </div>
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="text-center">2</td>
+                                                                <td class="text-center">AB121311</td>
+                                                                <td class="text-center">AD19872</td>
+                                                                <td>John Doe</td>
+                                                                <td class="text-center">9123456780</td>
+                                                                <td>johndoe@mail.com</td>
+                                                                <td class="text-center">
+                                                                    <div class="dropdown custom-dropdown">
+                                                                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                                                                        </a>
+                                                                        <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">
+                                                                            <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg">View</a>
+                                                                            <a class="dropdown-item warning confirm"href="javascript:void(0);">Delete</a>
+                                                                        </div>
+                                                                    </div>
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="text-center">3</td>
+                                                                <td class="text-center">AB121311</td>
+                                                                <td class="text-center">AD19872</td>
+                                                                <td>John Doe</td>
+                                                                <td class="text-center">9123456780</td>
+                                                                <td>johndoe@mail.com</td>
+                                                                <td class="text-center">
+                                                                    <div class="dropdown custom-dropdown">
+                                                                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                                                                        </a>
+                                                                        <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">
+                                                                            <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg">View</a>
+                                                                            <a class="dropdown-item warning confirm"href="javascript:void(0);">Delete</a>
+                                                                        </div>
+                                                                    </div>
+                                                                </td>
+                                                            </tr>-->
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                                <div class="col-12" style="text-align: center;">
+                                                    <input type="hidden" id="deleteid" name="deleteid">
+                                                    <button class="mt-1 btn btn-primary mb-1" type="button" id="upload" onclick="uploaddata()">Upload</button>
+                                                </div>
+
+                                                  <!--Begin modal -->
+                                                <div class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel"
+                                                    aria-hidden="true" id="mymodal">
+                                                    <div class="modal-dialog modal-xl" role="document">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header bg-primary">
+                                                                <div class="col row" style="text-align: center;">
+                                                                    <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                                        <span style="margin: auto; font-size: 18px;">Student View</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                                <div class="media mb-3">
+                                                                    <!--<img class="rounded"  alt="pic1" style="width: 100px; height: 100px;"-->
+                                                                    <div class="media-body row pl-3">
+                                                                        <h4 class="media-heading col-12" id="stdname"></h4>
+                                                                        <p class="media-text col-6" id="stdid"></p>
+                                                                        <p class="media-text col-6" id="gender"></p>
+                                                                        <p class="media-text col-6" id="appln"></p>
+                                                                        <p class="media-text col-6" id="dob"></p>
+                                                                        <p class="media-text col-6" id="colgname"></p>
+                                                                        <p class="media-text col-6" id="mobileno"></p>
+                                                                        <p class="media-text col-6" id="colgcode"></p>
+                                                                        <p class="media-text col-6" id="email"></p>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-12 mb-4">
+                                                                    <div class="row">
+                                                                        <div class="col"
+                                                                            style="margin: 5px 5px 5px 0; border: 1px solid lightgray; border-radius: 7px; padding: 10px; min-width: 280px;">
+                                                                            <label style="width: 100%; text-align: center;">Permanant Address</label>
+                                                                            <table>
+                                                                                <tr>
+                                                                                    <th style="padding: 3px;">Address</th>
+                                                                                    <td style="padding: 3px;">&nbsp;:&nbsp;</td>
+                                                                                    <td style="padding: 3px;" id="hname"> </td>
+                                                                                </tr>
+                                                                                <tr>
+                                                                                    <th style="padding: 3px;">Street</th>
+                                                                                    <td style="padding: 3px;">&nbsp;:&nbsp;</td>
+                                                                                    <td style="padding: 3px;" id="street"></td>
+                                                                                </tr>
+                                                                                <tr>
+                                                                                    <th style="padding: 3px;">Place</th>
+                                                                                    <td style="padding: 3px;">&nbsp;:&nbsp;</td>
+                                                                                    <td style="padding: 3px;" id="place"></td>
+                                                                                </tr>
+                                                                                <tr>
+                                                                                    <th style="padding: 3px;">Post office</th>
+                                                                                    <td style="padding: 3px;">&nbsp;:&nbsp;</td>
+                                                                                    <td style="padding: 3px;" id="post"></td>
+                                                                                </tr>
+                                                                                <tr>
+                                                                                    <th style="padding: 3px;">District</th>
+                                                                                    <td style="padding: 3px;">&nbsp;:&nbsp;</td>
+                                                                                    <td style="padding: 3px;" id="dist"></td>
+                                                                                </tr>
+                                                                                <tr>
+                                                                                    <th style="padding: 3px;">Pin</th>
+                                                                                    <td style="padding: 3px;">&nbsp;:&nbsp;</td>
+                                                                                    <td style="padding: 3px;" id="pin"></td>
+                                                                                </tr>
+                                                                            </table>
+                                                                        </div>
+                                                                        <div class="col"
+                                                                            style="margin: 5px 5px 5px 0; border: 1px solid lightgray; border-radius: 7px; padding: 10px; min-width: 280px;">
+                                                                            <label style="width: 100%; text-align: center;">Fee Concession Status</label>
+                                                                            <table>
+                                                                                <tr>
+                                                                                    <th style="padding: 3px;">Religion</th>
+                                                                                    <td style="padding: 3px;">&nbsp;:&nbsp;</td>
+                                                                                    <td style="padding: 3px;" id="rel"> </td>
+                                                                                </tr>
+                                                                                <tr>
+                                                                                    <th style="padding: 3px;">Caste</th>
+                                                                                    <td style="padding: 3px;">&nbsp;:&nbsp;</td>
+                                                                                    <td style="padding: 3px;" id="cast"></td>
+                                                                                </tr>
+                                                                                <tr>
+                                                                                    <th style="padding: 3px;">Fee concession status</th>
+                                                                                    <td style="padding: 3px;">&nbsp;:&nbsp;</td>
+                                                                                    <td style="padding: 3px;" id="fee"></td>
+                                                                                </tr>
+                                                                                <!-- <tr>
+                                                                                    <th style="padding: 3px;">Post office</th>
+                                                                                    <td style="padding: 3px;">&nbsp;:&nbsp;</td>
+                                                                                    <td style="padding: 3px;" id="postc"></td>
+                                                                                </tr>
+                                                                                <tr>
+                                                                                    <th style="padding: 3px;">District</th>
+                                                                                    <td style="padding: 3px;">&nbsp;:&nbsp;</td>
+                                                                                    <td style="padding: 3px;" id="distc"></td>
+                                                                                </tr>
+                                                                                <tr>
+                                                                                    <th style="padding: 3px;">Pin</th>
+                                                                                    <td style="padding: 3px;">&nbsp;:&nbsp;</td>
+                                                                                    <td style="padding: 3px;" id="pinc"></td>
+                                                                                </tr> -->
+                                                                            </table>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn" data-dismiss="modal">Close</button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                              <!-- End Modal -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        </div>
+                        </div>
+                        </div>
+                        </div>
+        <!--  END CONTENT AREA  -->
+
+    </div>
+    <!-- END MAIN CONTAINER -->
+
+    {% endblock content %}
+    {% block head %}
+
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS
+    <script src="assets/js/libs/jquery-3.1.1.min.js"></script>
+    <script src="bootstrap/js/popper.min.js"></script>
+    <script src="bootstrap/js/bootstrap.min.js"></script>
+    <script src="plugins/perfect-scrollbar/perfect-scrollbar.min.js"></script>
+    <script src="assets/js/app.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            App.init();
+        });
+    </script>
+-->
+    <script src="{% static 'plugins/highlight/highlight.pack.js' %}"></script>
+    <script src="{% static 'assets/js/custom.js' %}"></script>
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+    <script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+
+    <script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+    <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+
+    <script>
+        function check() {
+            var x = document.getElementById("dbl");
+            x.style.display = "flex";
+        }
+    </script>
+
+    <script>
+        $(function () {
+            $('[data-toggle="tooltip"]').tooltip()
+        })
+    </script>
+
+<script src="{% static 'plugins/table/datatable/datatables.js' %}"></script>
+<script>
+    // var e;
+    c1 = $('#style-1').DataTable({
+        headerCallback:function(e, a, t, n, s) {
+            e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        },
+        columnDefs:[ {
+            targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
+                return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+            }
+        }],
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "lengthMenu": [10, 20, 50,100],
+        "pageLength": 10
+    });
+
+    multiCheck(c1);
+
+    c2 = $('#style-2').DataTable({
+        headerCallback:function(e, a, t, n, s) {
+            e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        },
+        columnDefs:[ {
+            targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
+                return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+            }
+        }],
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "lengthMenu": [10, 20, 50,100],
+        "pageLength": 10
+    });
+
+    multiCheck(c2);
+
+    c3 = $('#style-3').DataTable({
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+           "sLengthMenu": "Results :  _MENU_",
+        },
+        "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
+        $('td:eq(0)', nRow).addClass("text-center");
+        $('td:eq(1)', nRow).addClass("text-center");
+        $('td:eq(2)', nRow).addClass("text-center");
+        //$('td:eq(3)', nRow).addClass("text-center");
+        $('td:eq(4)', nRow).addClass("text-center");
+        $('td:eq(5)', nRow).addClass("text-center");
+         },
+        "stripeClasses": [],
+        "lengthMenu": [10, 20, 50,100],
+        "pageLength": 10
+    });
+
+    multiCheck(c3);
+
+</script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME GLOBAL STYLE -->
+    <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+    <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+    <!-- END THEME GLOBAL STYLE -->
+     <!--  BEGIN CUSTOM SCRIPTS FILE  -->
+     <script src="{% static 'plugins/select2/select2.min.js' %}"></script>
+     <script src="{% static 'plugins/select2/custom-select2.js' %}"></script>
+     <script>
+         $(".tagging").select2({
+             tags: true
+         });
+     </script>
+     <!--  END CUSTOM SCRIPTS FILE  -->
+    <script>
+        $('.widget-content .warning.confirm').on('click', function () {
+            swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Delete!',
+                padding: '2em'
+            }).then(function (result) {
+                if (result.value) {
+                    swal(
+                        'Deleted!',
+                        'Question Paper Deleted.',
+                        'success'
+                    )
+                }
+            })
+        })
+
+        $('.widget-content .warnings.confirms').on('click', function () {
+            swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Approve!',
+                padding: '2em'
+            }).then(function (result) {
+                if (result.value) {
+                    swal(
+                        'Approved!',
+                        'Question Paper Approved.',
+                        'success'
+                    )
+                }
+            })
+        })
+    </script>
+
+<!--
+</body>
+
+</html>
+-->
+<script>
+    $("#district").change(function () {
+        $("#college").empty()
+        $('#style-3').dataTable().fnClearTable();
+
+        var district =$("#district option:selected").val()
+        var token='{{csrf_token}}'
+        var res=jQuery.ajax
+
+      ({  headers: { "X-CSRFToken": token },
+          type:"GET",
+          url:"{% url 'district-college-view' %}?format=json",
+          dataType:"json",
+          data:{
+              "district_id":district,
+          },
+          success:renderlist
+
+      });
+      function renderlist(res)
+      {
+        $('#college').append('<option value=""></option>');
+                $.each(res.data.clglist, function (i, value) {
+                    var collegename=value.name+" ("+value.code+")"
+                    $("#college").append('<option value="' + value.id + '">' +collegename+ '</option>');
+                    //$('#college').append('<option value="' + value.id + '">' + value.name + '</option>');
+                });
+
+        }
+    });
+    $("#college").change(function ()
+    {
+
+        $('#style-3').dataTable().fnClearTable();
+        $("#programme").empty()
+        $("#year_of_admission").empty()
+
+         var clg_id = $("#college option:selected").val();
+
+        var urls = "{% url 'college-programme-mapping' %}?format=json"
+        $.ajax({
+
+            method:"GET",
+            url: urls,
+            data: {
+                'college_id': clg_id,
+
+            },
+            success: function (res) {
+
+                $('#programme').append('<option value=""></option>');
+                $.each(res.data.prglist, function (i, value) {
+                    var pgmname=value.pclass+"&nbsp;"+value.title+"("+value.code+")"
+                   // var prgmname=value.title+" ("+value.pclass+")"
+                    $("#programme").append('<option value="' + value.id + '">' +pgmname+ '</option>');
+                    //$('#programme').append('<option value="' + value.id + '">' + value.title + "("+value.pclass+")"+'</option>');
+                });
+
+            }
+
+        });
+    });
+    $("#programme").change(function ()
+    {
+
+        $('#style-3').dataTable().fnClearTable();
+        $("#year_of_admission").empty()
+        $("#semester").empty()
+
+         var clg_id = $("#college option:selected").val();
+         var prg_id = $("#programme option:selected").val();
+         var token='{{csrf_token}}'
+         var res=jQuery.ajax
+
+      ({  headers: { "X-CSRFToken": token },
+          type:"GET",
+          url:"{% url 'programme-year-mapping' %}?format=json",
+          dataType:"json",
+          data:{
+            'collegeid':clg_id,
+            'programme_id': prg_id,
+
+          },
+          success:renderlist
+
+      });
+
+            function renderlist(res)
+            {
+
+
+
+                $('#year_of_admission').append('<option value=""></option>');
+                $.each(res.data.admList, function (i, value) {
+
+                    $('#year_of_admission').append('<option value="' + value.id + '">' + value.admissionYear + '</option>');
+                });
+
+
+                // $('#semester').append('<option value=""></option>');
+                // $.each(res.data.semesters, function (i, value) {
+
+                //     $('#semester').append('<option value="' + value.id + '">' + value.title + '</option>');
+                // });
+            }
+
+
+
+
+        });
+
+
+function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                // Does this cookie string begin with the name we want?
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    const csrftoken = getCookie('csrftoken');
+function bulkupload()
+{
+    document.getElementById('deleteid').innerHTML="";
+    var data = new FormData($('#bulkUploadForm').get(0));
+    data.append('file', $("#bulkUploadFile").val());
+    var uploadFiles = document.getElementById('bulkUploadFile').files;
+    $('#style-3').dataTable().fnClearTable();
+    // data.append('college', $("#college option:selected").val());
+    // data.append('adm_year', $("#year_of_admission option:selected").val());
+    // data.append('prgm', $("#programme option:selected").val());
+    // data.append('year_ad', $("#year_of_admission option:selected").text());
+    var token = '{{csrf_token}}';
+    //var res = jQuery.ajax({
+    $.ajax({
+            type: "POST",
+            enctype: 'multipart/form-data',
+            headers: {"X-CSRFToken": csrftoken},
+            url: "{% url 'enrollment-bulk-upload' %}",
+            data: data,
+            processData: false,
+            contentType: false,
+            dataType: "json",
+            //success: renderlist
+        //});
+        //function renderlist(res)
+        //{ //alert(JSON.stringify(res));
+            success: function (res) {
+            console.log(res.data);
+            stud=res.data
+            len=(res.data).length
+                slno=1;
+
+                     for(i=0;i<len;i++)
+                     {
+                        if(stud[i].deleteStatus!=1)
+                        {
+
+                         c3.row.add({
+                           '0':slno,
+                           '1':stud[i].ApplicationNumber,
+                           '2':stud[i].StudentId,
+                           '3':stud[i].StudentName,
+                           '4':stud[i].Mobile,
+                           '5':stud[i].Email ,
+                           '6':'<div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="myfunctionview('+stud[i].StudentId+')">View</a><a class="dropdown-item warning confirm"href="javascript:void(0);" id="delete">Delete</a></div></div>'
+                         }).draw();
+
+                         slno++;
+                        }
+                     }
+        },
+        error: function (xhr, ajaxOptions, thrownError) {
+
+        swal("Error!", "Please try again after correcting the Excel file", "error");
+
+
+
+}
+
+    });
+}
+function myfunctionview(stdid)
+{
+    var data = new FormData($('#bulkUploadForm').get(0));
+    data.append('file', $("#bulkUploadFile").val());
+    var uploadFiles = document.getElementById('bulkUploadFile').files;
+    data.append('stdid', stdid);
+    data.append('college', $("#college option:selected").val());
+    // data.append('adm_year', $("#year_of_admission option:selected").val());
+    // data.append('prgm', $("#programme option:selected").val());
+    // data.append('year_ad', $("#year_of_admission option:selected").text());
+    var token = '{{csrf_token}}';
+    //var res = jQuery.ajax({
+    $.ajax({
+            type: "POST",
+            enctype: 'multipart/form-data',
+            headers: {"X-CSRFToken": csrftoken},
+            url: "{% url 'studentwise-view' %}",
+            data: data,
+            processData: false,
+            contentType: false,
+            dataType: "json",
+            //success: renderlist
+
+
+      //function renderlist(res)
+      //{
+        success: function (res) {
+        dat=new Date(res.data.datarecord['DOB'])
+        da=dat.toLocaleDateString()
+        if(res.data.datarecord['Gender']=='F')
+         gen='Female'
+        else if(res.data.datarecord['Gender']=='M')
+         gen='Male'
+        else if(res.data.datarecord['Gender']=='T')
+         gen='Transgender'
+        document.getElementById("stdname").innerHTML=res.data.datarecord['StudentName']
+        document.getElementById("stdid").innerHTML="Student Id     :"+res.data.datarecord['StudentId']
+        document.getElementById("gender").innerHTML="Gender         :"+gen
+        document.getElementById("appln").innerHTML="Application ID : "+res.data.datarecord['ApplicationNumber']
+        document.getElementById("dob").innerHTML="Date of Birth  :"+da
+        document.getElementById("colgname").innerHTML="College        :"+$("#college option:selected").text()
+        document.getElementById("mobileno").innerHTML="Mobile         :"+res.data.datarecord['Mobile']
+        document.getElementById("colgcode").innerHTML="College Code   :"+res.data.colcode
+        document.getElementById("email").innerHTML="Email          :"+res.data.datarecord['Email']
+        document.getElementById("hname").innerHTML=res.data.datarecord['HouseName']
+        document.getElementById("street").innerHTML=res.data.datarecord['Street']
+        document.getElementById("place").innerHTML=res.data.datarecord['Place']
+        document.getElementById("post").innerHTML=res.data.datarecord['PostOffice']
+        document.getElementById("dist").innerHTML=res.data.district
+        document.getElementById("pin").innerHTML=res.data.datarecord['Pincode']
+        // document.getElementById("hnamec").innerHTML=res.data.datarecord['HouseName']
+        // document.getElementById("streetc").innerHTML=res.data.datarecord['Street']
+        // document.getElementById("placec").innerHTML=res.data.datarecord['Place']
+        // document.getElementById("postc").innerHTML=res.data.datarecord['PostOffice']
+        // document.getElementById("distc").innerHTML=res.data.district
+        // document.getElementById("pinc").innerHTML=res.data.datarecord['Pincode']
+        document.getElementById("rel").innerHTML=res.data.caste
+        document.getElementById("cast").innerHTML=res.data.religion
+        document.getElementById("fee").innerHTML=res.data.datarecord['FeeConcessionStatus']
+   },
+
+        error: function (xhr, ajaxOptions, thrownError) {
+
+        swal("Error!", "Please try again after correcting the Excel file", "error");
+
+
+
+}
+});
+}
+
+$("#style-3").on("click", "#delete", function() {
+   myrow= $(this).closest("tr")
+   col1=myrow.find("td:eq(2)").text();
+   val=document.getElementById('deleteid').value
+   document.getElementById('deleteid').value=val+'+'+col1
+   $(this).closest("tr").remove();
+});
+$(document).ready(function () {
+    var rowCount = $('#style-3 tr').length;
+    if(rowCount==0)
+    {
+        document.getElementById('upload').disabled=true;
+    }
+        });
+
+
+
+function uploaddata()
+{
+
+    var data = new FormData($('#bulkUploadForm').get(0));
+    data.append('file', $("#bulkUploadFile").val());
+    var uploadFiles = document.getElementById('bulkUploadFile').files;
+    data.append('college', $("#college option:selected").val());
+    data.append('adm_year', $("#year_of_admission option:selected").val());
+    data.append('prgm', $("#programme option:selected").val());
+    data.append('year_ad', $("#year_of_admission option:selected").text());
+    data.append('deletedid', $("#deleteid").val());
+    var token = '{{csrf_token}}';
+    var res = jQuery.ajax({
+            type: "POST",
+            enctype: 'multipart/form-data',
+            headers: {"X-CSRFToken": csrftoken},
+            url: "{% url 'studentwise-upload' %}",
+            data: data,
+            processData: false,
+            contentType: false,
+            dataType: "json",
+            success: renderlist
+        });
+        function renderlist(res)
+        {
+            if (res.success == true)
+            {
+                //alert(alert(JSON.stringify(res)))
+                swal({
+                    title: 'Done!',
+                    text: 'Upload Successfully Completed.',
+                    type: 'success',
+                    padding: '2em',
+                }).then(() => {
+                    window.location.reload();
+                });
+            }
+            else
+            {
+                Swal({
+                    "title": "Oops!",
+                    type: 'error',
+                    "text": res.message,
+                    padding: '2em'
+               }
+
+                )
+            }
+        }
+}
+$("#reset").click(function ()
+{
+    document.getElementById("year_of_admission").value="";
+    document.getElementById("college").value ="";
+    document.getElementById("district").value ="";
+    document.getElementById("programme").value ="";
+    $('#style-3').dataTable().fnClearTable();
+    var x = document.getElementById("dbl");
+    x.style.display = "none";
+});
+
+</script>
+{% endblock head %}

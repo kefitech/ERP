@@ -1,0 +1,932 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block additional_styles %}
+
+
+	
+    <style>
+        #formValidate .wizard>.content {
+            min-height: 25em;
+        }
+
+        #example-vertical.wizard>.content {
+            min-height: 24.5em;
+        }
+		#dbl {
+			display:none;
+		}
+        #dbls {
+			display:none;
+		}
+        .clipboard {
+            background-color: #f1f2f3;
+            padding: 20px;
+            border-radius: 6px;
+        }
+        .history {
+            color: crimson;
+            font-weight: 800;
+            font-size: 14px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-align: center;
+        }
+        .select-text2:focus {
+        outline: none;
+        border-bottom: 2px solid #8c12a2 !important;
+    }
+    .select-text2 {
+    position: relative;
+    font-family: inherit;
+    background-color: transparent;
+    width: 100%;
+    padding: 10px 10px 10px 0;
+    font-size: 14px;
+    border-radius: 0;
+    border: none;
+    border-bottom: 2px solid red;
+    }
+
+    /* Use custom arrow */
+    .select .select-text2 {
+        appearance: none;
+        -webkit-appearance: none
+    }
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <!--  END CUSTOM STYLE FILE  -->
+    <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+        input[type=time]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=time]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+    </style>
+    <!-- BEGIN PAGE LEVEL STYLES -->
+<!-- BEGIN PAGE LEVEL STYLES -->
+<link href="{% static 'assets/css/scrollspyNav.css'%}"  rel="stylesheet" type="text/css" />
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css'%}" >
+<link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css'%}" >
+<link href="{% static 'plugins/flatpickr/custom-flatpickr.css'%}"  rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css'%}"  rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css'%}"  rel="stylesheet" type="text/css">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/1.1.3/sweetalert.css">
+<!-- added -->
+
+
+<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.6.3/css/all.css"  integrity="sha384-UHRtZLI+pbxtHCWp1t77Bi1L4ZtiqrqD80Kn4Z8NTSRyMA2Fd33n5dQ8lWUE00s/" crossorigin="anonymous">
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-table@1.18.2/dist/bootstrap-table.min.css" >
+
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css'%}">
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css'%}">
+<!-- END PAGE LEVEL STYLES -->
+<!-- BEGIN THEME GLOBAL STYLES -->
+<link href="{% static 'plugins/animate/animate.css'%}" rel="stylesheet" type="text/css" />
+<script src="{% static 'plugins/sweetalerts/promise-polyfill.js'%}"></script>
+<link href="{% static 'plugins/sweetalerts/sweetalert2.min.css'%}" rel="stylesheet" type="text/css" />
+<link href="{% static 'plugins/sweetalerts/sweetalert.css'%}" rel="stylesheet" type="text/css" />
+<link href="{% static 'assets/css/components/custom-sweetalert.css'%}" rel="stylesheet" type="text/css" />
+{% endblock additional_styles %}
+{% block content %}
+
+
+        <!--  END SIDEBAR  -->
+
+        <!--  BEGIN CONTENT AREA  -->
+        <!-- <div id="content" class="main-content">
+            <div class="container">
+                <div class="container">
+
+ -->
+                    <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">Nominal Roll</h4>
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>Nominal Roll</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+							</div>
+						</div>
+						
+						<div class="container">
+							<div class="pl-5">
+							<form name="dform" id="filterform" method="POST" action="" novalidate>
+                                {% csrf_token %}
+
+								<div class="col mb-4" style="margin: auto;">
+									<div class="row">
+										<div class="col">
+										</div>
+                                        </div>
+                                        <div class="filterz">    
+
+                                            <div class="row form-sec">
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" id="districtData" required>
+                                                            <option  value=""></option>
+                                                            {% for district in data.districts %}
+                                                            <option value="{{ district.id }}">{{ district.title }}
+                                                            </option>
+                                                            {% endfor %}           
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">District</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" id="exam_center" required>
+                                                            <!-- <option value="" disabled selected></option>
+                                                            <option value="1">Option 1</option>
+                                                            <option value="2">Option 2</option>
+                                                            <option value="3">Option 3</option> -->
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Exam Center</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" id="exam_details" required>
+                                                            <option value="" disabled selected></option>
+                                                            <!-- <option value="1">Option 1</option>
+                                                            <option value="2">Option 2</option>
+                                                            <option value="3">Option 3</option> -->
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Exam Code</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+    
+                                                <div class="row form-sec">
+                                                    <div class="col-4 mb-4 mt-1">
+                                                        <div class="select">
+                                                            <select class="select-text" id="course_details" required>
+                                                                <option value="" disabled selected></option>
+                                                                <!-- <option value="1">Option 1</option>
+                                                                <option value="2">Option 2</option>
+                                                                <option value="3">Option 3</option> -->
+                                                            </select>
+                                                            <span class="select-highlight"></span>
+                                                            <span class="select-bar"></span>
+                                                            <label class="select-label">Course</label>
+                                                        </div>
+                                                    </div>
+    
+    
+                                                <div class="col-3 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" id="hall_name" required>
+                                                            <!-- <option value="1">Option 1</option>
+                                                            <option value="2">Option 2</option>
+                                                            <option value="3">Option 3</option> -->
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Hall Name</label>
+                                                    </div>
+                                                </div>
+                                                </div>
+
+                                                <div class="col-12" style="text-align: right; padding: 0px;">
+                                                    <button class="mt-1 btn btn-danger mb-1" onclick="reset()" type="reset">Reset</button>
+                                                    <button class="mt-1 btn btn-primary mb-1" id="submitbutton" type="button" >Submit</button>
+                                                </div>
+                                        </div>
+
+                                    
+
+                                    <!-- <div id="">
+                                        <div class="col-12"> -->
+                                    <div class="row layout-top-spacing">
+                                        <div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0 layout-spacing">
+                                            <div class="widget-content br-6">
+                                                <!-- <table style="width: 100%;" class="table" >
+                                                    <tr>
+                                                        <th style="width: 120px;">Course</th>
+                                                        <td class="space">:</td>
+                                                        <td>Sample Course 1</td>
+                                                        <td style="float: right;"><b>Date</b>&nbsp;:&nbsp;15/10/2022</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Exam Name</th>
+                                                        <td class="space">:</td>
+                                                        <td colspan="2">Sample Exam Name Nov/Dec 2022</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Invigilator(s)</th>
+                                                        <td class="space">:</td>
+                                                        <td colspan="2">Invigilator_1, Invigilator_2, Invigilator_3</td>
+                                                    </tr>
+                                                </table> -->
+
+                                            <div class="table-responsive mt-3 mb-4">
+                                                
+                                            <table id="style-2" class="table style-2 mt-3">
+                                                    <thead>
+                                                        <tr>
+                                                            <th class="checkbox-colum"     onchange="check()"> Record Id </th>
+                                                            <th class="text-center" >Sl.No.</th>
+                                                            <th>Candidate Name</th>
+                                                            <th>Candidate Code</th>
+                                                            <th>Date of Birth</th>
+                                                            <th>Photo</th>
+                                                            <th class="text-center">QR Code</th>                                                    </thead>
+                                                    <tbody id="nominal_body">
+                                                        <!-- <tr>
+                                                            <td class="checkbox-column" onclick="check()"> 1 </td>
+                                                            <td class="text-center" data-toggle="modal" data-target=".bd-example-modal-lg">2</td>
+                                                            <td class="text-center" data-toggle="modal" data-target=".bd-example-modal-lg">Examination Name 2</td>
+                                                            <td class="text-center" data-toggle="modal" data-target=".bd-example-modal-lg">CS002</td>
+                                                            <td class="text-center" data-toggle="modal" data-target=".bd-example-modal-lg"><span class="shadow-none badge outline-badge-danger">Pending</span></td>
+                                                            <td class="text-center" data-toggle="modal" data-target=".bd-example-modal-lg">CS002</td>
+
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="checkbox-column" onclick="check()"> 1 </td>
+                                                            <td class="text-center" data-toggle="modal" data-target=".bd-example-modal-lg">3</td>
+                                                            <td class="text-center" data-toggle="modal" data-target=".bd-example-modal-lg">Examination Name 3</td>
+                                                            <td class="text-center" data-toggle="modal" data-target=".bd-example-modal-lg">CS003</td>
+                                                            <td class="text-center" data-toggle="modal" data-target=".bd-example-modal-lg"><span class="shadow-none badge outline-badge-info">Canceled</span></td>
+                                                            <td class="text-center" data-toggle="modal" data-target=".bd-example-modal-lg"><span class="shadow-none badge outline-badge-info">Canceled</span></td>
+
+                                                        </tr> -->
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    </div>
+                                    <div id="dbl" class="col-12" style="text-align: center;">
+                                        <button  class="btn btn-primary mt-3 mb-2"
+                                             type="button" id="extend_button" data-toggle="modal"   data-target=".bd-example-modal-lgs" data-url="{% url 'exam-multiple-view' %}" onclick="print()">Print Nominal Roll</button>
+                                    </div>
+
+									
+								</div>
+								
+							</form>
+							</div>
+						</div>
+                        
+
+
+					</div>
+                </div>
+            </div>
+        </div>
+        <!--  END CONTENT AREA  -->
+
+    </div>
+    <!-- END MAIN CONTAINER -->
+    {% endblock content %}
+    {% block head %}
+
+
+
+
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+    <!-- <script src="{% static 'assets/js/libs/jquery-3.1.1.min.js'%}"></script> -->
+    <script src="{% static 'bootstrap/js/popper.min.js'%}"></script>
+    <script src="{% static 'bootstrap/js/bootstrap.min.js'%}"></script>
+    <script src="{% static 'plugins/perfect-scrollbar/perfect-scrollbar.min.js'%}"></script>
+    <script src="{% static 'assets/js/app.js'%}"></script>
+
+    <!-- <script>
+        $(document).ready(function () {
+            App.init();
+        });
+    </script> -->
+
+    <script src="{% static 'plugins/highlight/highlight.pack.js'%}"></script>
+    <script src="{% static 'assets/js/custom.js'%}"></script>
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{% static 'plugins/noUiSlider/nouislider.min.js'%}"></script>
+
+    <script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js'%}"></script>
+    <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js'%}"></script>
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    
+    <script src="{% static 'plugins/jquery-step/jquery.steps.min.js'%}"></script>
+    <script src="{% static 'plugins/jquery-step/custom-jquery.steps.js'%}"></script>
+    <script src="{% static 'assets/js/date.time.picker.js'%}"></script>
+    <script src="{% static 'assets/js/jquery.dateFormat.js'%}"></script>
+
+
+    <script type="text/javascript">
+        var select_all = document.getElementById("select_all"); //select all checkbox
+        var checkboxes = document.getElementsByClassName("chkl"); //checkbox items
+
+        //select all checkboxes
+        select_all.addEventListener("change", function (e) {
+            for (i = 0; i < checkboxes.length; i++) {
+                checkboxes[i].checked = select_all.checked;
+            }
+        });
+
+
+        for (var i = 0; i < checkboxes.length; i++) {
+            checkboxes[i].addEventListener('change', function (e) { //".checkbox" change 
+                //uncheck "select all", if one of the listed checkbox item is unchecked
+                if (this.checked == false) {
+                    select_all.checked = false;
+                }
+                //check "select all" if all checkbox items are checked
+                if (document.querySelectorAll('.checkbox:checked').length == checkboxes.length) {
+                    select_all.checked = true;
+                }
+            });
+        }
+    </script>
+
+    <script>
+        var ival=1;
+        
+        function check() {
+            setTimeout(check, 10);
+
+            var data_list = []
+      $.each($("input[name='data_name']:checked"),        
+          function () {             
+             var cond = $(this).closest(".checkbox-column").attr("data_id")
+             data_list.push(cond)
+                      
+          });
+        if(data_list.length === 0) {
+            var x = document.getElementById("dbl");
+            x.style.display = "";
+        }
+        else{
+            var x = document.getElementById("dbl");
+                    x.style.display = "block";
+        }
+        }
+        function checks() {
+            var x = document.getElementById("dbl");
+            x.style.display = "";
+		}
+    </script>
+
+    <script>
+        $(function () {
+            $('[data-toggle="tooltip"]').tooltip()
+        })
+    </script>
+
+	<script src="{% static 'plugins/table/datatable/datatables.js'%}"></script>
+    <script>
+        // var e;
+        c1 = $('#style-1').DataTable({
+            headerCallback:function(e, a, t, n, s) {
+                e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+            },
+            columnDefs:[ {
+                targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
+                    return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+                }
+            }],
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            "lengthMenu": [5, 10, 20, 50],
+            "pageLength": 5
+        });
+
+        multiCheck(c1);
+
+        c2 = $('#style-2').DataTable({
+            headerCallback:function(e, a, t, n, s) {
+                e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+            },
+            columnDefs:[ {
+                targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
+                    return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" name="data_name"  id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+                }
+            }],
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            "lengthMenu": [10, 20, 50],
+            "pageLength": 5,
+            "bInfo" : false,
+            "paging": false,
+            "ordering": false,
+            "searching": false
+
+
+        });
+
+        multiCheck(c2);
+
+        c3 = $('#style-3').DataTable({
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            "stripeClasses": [],
+            "bInfo" : false,
+            "paging": false,
+            "ordering": false,
+            "searching": false
+            // "lengthMenu": [5, 10, 20, 50],
+            // "pageLength": 5
+        });
+
+        multiCheck(c3);
+
+
+    
+        $('#zero-configsz').DataTable({
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            "stripeClasses": [],
+            // "lengthMenu": [7, 10, 20, 50],
+            // "pageLength": 7
+            "bInfo" : false,
+            "paging": false,
+            "ordering": false,
+            "searching": false
+
+        });
+        $('#zero-configszz').DataTable({
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+               "sLengthMenu": "Results :  _MENU_",
+            },
+            "stripeClasses": [],
+            "lengthMenu": [7, 10, 20, 50],
+            "pageLength": 7,
+            "bInfo" : false,
+            "paging": false,
+            "ordering": false,
+            "searching": false
+
+        });
+    
+    
+  
+  
+
+
+    </script>
+
+
+
+<script src="{% static 'plugins/perfect-scrollbar/perfect-scrollbar.min.js' %}" ></script>
+
+    <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/1.1.3/sweetalert-dev.js"></script> -->
+    <!-- <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+    <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+    <script src="plugins/highlight/highlight.pack.js' %}" ></script>
+    <script src="assets/js/custom.js' %}" ></script> -->
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'assets/js/scrollspyNav.js' %}" ></script>
+    <script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}" ></script>
+
+    <script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}" ></script>
+    <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}" ></script>
+    <!-- added -->
+    <script src="{% static 'assets/js/qr.js' %}"></script>
+    <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+    <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+
+
+<script>
+    $('#style-2').on('change','.checkbox-column',function () {
+
+// $(document).ready(function(){
+    // $('.checkbox-column').change(function(){
+        
+      var data_list = []
+      $.each($("input[name='data_name']:checked"),        
+          function () {
+             
+             var cond = $(this).closest(".checkbox-column").attr("data_id")
+             data_list.push(cond)
+                      
+          });
+        //   console.log(data_list)
+     
+                
+          });
+
+
+
+</script>
+<script>
+    function cancelre()
+    {
+        regis=false;
+        reg_withfine=false;
+        reg_withsupfine=false;   
+        reg_withpenality=false; 
+
+    }
+
+
+
+</script>
+<script>
+
+
+
+
+        
+
+
+
+
+    </script>
+
+
+  <!-- BEGIN PAGE LEVEL SCRIPTS -->
+</script>
+
+
+<script>
+
+</script>
+
+<script>
+
+</script>
+<!-- END PAGE LEVEL SCRIPTS -->
+<script>
+
+$("#districtData").change(function () {
+    $("#exam_center").empty()
+    $("#exam_details").empty()
+    $("#course_details").empty()
+    var dist = $("#districtData").val()
+    
+    var res=jQuery.ajax
+      
+      ({
+          type:"GET",
+          url:"{% url 'get-nominal-exam-center' %}",
+          dataType:"json",
+          data:{
+            "csrfmiddlewaretoken" : "{{csrf_token}}",
+              "district":dist,
+              
+          },
+          success:renderlist
+    
+      });
+      function renderlist(res)
+      {
+            var center_data_len = res.data.examcenter.length
+            $("#exam_center").append('<option value=""></option>')
+            for(var cntr =0; cntr<center_data_len;++cntr){
+                var colg=res.data.examcenter[cntr].collegename + "(" + res.data.examcenter[cntr].code + ")"
+                    $("#exam_center").append('<option value="'+res.data.examcenter[cntr].id+'">'+colg+'</option>')
+                    }
+      }
+                })
+
+</script>
+<script>
+$("#exam_center").change(function () {
+$("#exam_details").empty()
+$("#course_details").empty()
+$("#hall_name").empty()
+
+    var exam_center = $("#exam_center").val()
+    
+    var res=jQuery.ajax
+      
+      ({
+          type:"GET",
+          url:"{% url 'get-exam-details' %}",
+          dataType:"json",
+          data:{
+            "csrfmiddlewaretoken" : "{{csrf_token}}",
+              "exam_center":exam_center,
+              
+          },
+          success:renderlist
+    
+      });
+      function renderlist(res)
+      {
+            var center_data_len = res.data.examCode.length
+            $("#exam_details").append('<option value=""></option>')
+            for(var cntr =0; cntr<center_data_len;++cntr){
+                    $("#exam_details").append('<option value="'+res.data.examCode[cntr].id+'">'+res.data.examCode[cntr].code+'</option>')
+                    }
+      }
+                })
+
+
+</script>
+<script>
+    $("#exam_details").change(function () {
+    $("#course_details").empty()
+    $("#hall_name").empty()
+
+        var exam_id = $("#exam_details").val()
+        
+        var res=jQuery.ajax
+          
+          ({
+              type:"GET",
+              url:"{% url 'get-exam-schedule' %}?format=json",
+              dataType:"json",
+              data:{
+                // "csrfmiddlewaretoken" : "{{csrf_token}}",
+                  "examid":exam_id,
+                  
+              },
+              success:renderlist
+        
+          });
+          function renderlist(res)
+          {
+                var center_data_len = res.data.examCode.length
+                var examcode=res.data.examCode
+                if(center_data_len==0)
+                {
+                    swal(
+                        'warning!',
+                        'Exam time table not uploaded.',
+                        'warning'
+                    )
+                    
+                }
+                $("#course_details").append('<option value=""></option>')
+                for(var cntr =0; cntr<center_data_len;++cntr){
+                        $("#course_details").append('<option value="'+res.data.examCode[cntr].id+'">'+res.data.examCode[cntr].course+'</option>')
+                        }
+          }
+                    })
+    
+    
+  $("#course_details").change(function () {
+    // $("#exam_center").empty()
+    // $("#exam_details").empty()
+    // $("#course_details").empty()
+    $("#hall_name").empty()
+    var dist = $("#districtData").val()
+    var exam_center = document.getElementById('exam_center').value
+    var course_details = document.getElementById('course_details').value
+    console.log(exam_center,course_details)
+    
+    var res=jQuery.ajax
+      
+      ({
+          type:"GET",
+          url:"{% url 'get-nominal-exam-center-halls' %}",
+          dataType:"json",
+          data:{
+            "csrfmiddlewaretoken" : "{{csrf_token}}",
+              "exam_center":exam_center,"examschid":course_details,
+              
+          },
+          success:renderlist
+    
+      });
+      function renderlist(res)
+      {
+            var center_data_len = res.data.halllist.length
+            $("#hall_name").append('<option value=""></option>')
+            for(var cntr =0; cntr<center_data_len;++cntr){
+                    $("#hall_name").append('<option value="'+res.data.halllist[cntr].id+'">'+res.data.halllist[cntr].hallname+'</option>')
+                    }
+      }
+                })
+
+
+    </script>
+
+<script>
+         
+                                                                               
+var hallidlist=[]
+    // $( document ).ready(function() {
+        // $(document).on('click','.paginate_button', function() {
+        $("#submitbutton").click(function(event){
+            $("#nominal_body").empty()
+            $('#style-2').dataTable().fnClearTable();
+
+            event.preventDefault()
+            var token = '{{csrf_token}}';
+            var urls = "{% url 'nominal-view-Student-wise' %}?format=json"
+            var districtval = document.getElementById('districtData').value
+            var exam_center = document.getElementById('exam_center').value
+            var exam_details = document.getElementById('exam_details').value
+            var course_details = document.getElementById('course_details').value
+            var hallaname = document.getElementById('hall_name').value
+            console.log(hallaname,"hallname")
+
+        if (districtval.length < 1) {
+            document.getElementById("districtData").className = "select-text2";
+            document.getElementById('anchor_nav').scrollIntoView();
+        }
+
+        else if (exam_center.length < 1) {
+            document.getElementById("exam_center").className = "select-text2";
+            document.getElementById('anchor_nav').scrollIntoView();
+        }
+        else if (exam_details.length < 1) {
+            document.getElementById("exam_details").className = "select-text2";
+            document.getElementById('anchor_nav').scrollIntoView();
+        }
+
+        else if (course_details.length < 1) {
+            document.getElementById("course_details").className = "select-text2";
+            document.getElementById('anchor_nav').scrollIntoView();
+        }
+        else if (hallaname.length < 1) {
+            document.getElementById("hall_name").className = "select-text2";
+            document.getElementById('anchor_nav').scrollIntoView();
+        }
+
+
+
+        else{
+
+            var arr1 = new Array();
+
+            $.ajax({ 
+            headers: { "X-CSRFToken": token },
+            type:"POST",                     
+            url: urls,                    
+            data:{
+                'examschid': course_details,"exam_center":exam_center,'hallid':hallaname
+
+            },                    
+            success: function (res) { 
+                var count=1
+
+                res.data.students.forEach(function (value) {
+
+                    value.students.forEach(function (stud) {
+                console.log(stud.digitalfalseno)
+                if(stud.photoUrl){
+                            var pro_pic = '<img alt="avatar" class="img-fluid rounded" src="data:image;base64,' + stud.photoUrl + '"></mg>'
+                                        
+                            }
+                        else{
+                            var location="{% static 'assets/img/default-avatar-profile.jpg' %}"
+                            pro_pic = '<img src="'+location+'" style="border: 1px solid #000;" width="123px;" height="132px;" >'
+
+                            }
+
+
+            var qrid="qr"+stud.id
+            qrresult_1="qrresult"+stud.id
+            tr =$('<tr><td class="checkbox-column" onchange="check()" data_id='+stud.id+'></td><td class="text-center">' +count+ '</td><td class="text-center">' +stud.studentname+ '</td><td class="text-center">' +stud.candidateCode+ '</td><td class="text-center">' +stud.dob+ '</td><td><div class="d-flex"><div class="mr-2 rounded" style="width: 50px; height: 50px;">'+pro_pic+'</div></td><td class="text-center" style="padding: 1px;"><p id="'+qrresult_1+'"></p><canvas id="'+qrid+'"></canvas></td></tr>');
+            count++;
+
+            table.row.add(tr[0]).draw();
+            (function() {
+                                qr = new QRious({
+                                element: document.getElementById(qrid),
+                                size: 95,
+                                value:stud.digitalfalseno
+
+                            });
+                        })();
+
+
+                    })
+                })
+
+        }
+    })
+    var  table =$('#style-2').DataTable();
+
+        }
+            
+        })
+
+                                        
+                                            
+
+                                                                                                                           
+    function print(){
+        var  table =$('#style-2').DataTable();
+    var liststud=[]
+        table.$('input[type="checkbox"]').each(function(){
+            if(this.checked){
+                liststud.push($(this).closest(".checkbox-column").attr("data_id"))                
+            }  
+        })
+        console.log(liststud)
+        var schid = document.getElementById('course_details').value
+        url= "{% url 'nominalviewprintstudwise' %}"
+        var center = document.getElementById('exam_center').value
+        var hall_id = document.getElementById('hall_name').value
+            $.ajax({ 
+            headers: { "X-CSRFToken": "{{csrf_token}}" },
+            type:"POST",                     
+            url: url,                    
+            data:{
+                "exam_schedule_id":schid,"exam_center_id":center,"hall_id":hall_id,"studlist":JSON.stringify({ id: liststud }),
+
+            },                    
+            success: function (res) { 
+                var w = window.open('about:blank');
+                w.document.open();
+                w.document.write(res);
+                w.document.close();
+
+            }
+        })              
+    }
+                                                        
+                                                                                                   
+                                                      
+    $("#districtData").change(function () {
+    document.getElementById("districtData").className = "select-text";
+
+    })
+    $("#exam_center").change(function () {
+        document.getElementById("exam_center").className = "select-text";
+
+    })
+
+    $("#exam_details").change(function () {
+        document.getElementById("exam_details").className = "select-text";
+
+    })
+    $("#course_details").change(function () {
+        document.getElementById("course_details").className = "select-text";
+
+    })
+    $("#hall_name").change(function () {
+        document.getElementById("hall_name").className = "select-text";
+
+    })
+
+
+
+   function reset(){
+    $("#exam_center").empty()
+    $("#exam_details").empty()
+    $("#course_details").empty()
+    $("#buttondiv").empty()
+    $("#tableid").empty()
+
+    
+   }
+
+   </script>
+
+
+{% endblock head %}
