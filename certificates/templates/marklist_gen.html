@@ -1749,6 +1749,7 @@
                     }
                 }
                 else if(result.courseType != 7){
+                    
                     if(result.courseType == 13){
                         result.externalMin = '-'
                     
@@ -1830,6 +1831,7 @@
 
             // PRO PG MCA Changes //
             if ($("#prgms").val() != 92){
+         
             tbody.append(`
                             <tr>
                                             <th style="border: 1px solid gray; text-align:center" class="pth" colspan="2">
@@ -1884,11 +1886,13 @@
                     esa_awarded += result.final
                 }
                 if (result.externalMax != "-") {
+                    
                     esa_max += result.externalMax
                 }
                 if (result.externalMin != "-") {
                     esa_min += result.externalMin
                 }
+                console.log(result.externalMin,'esa_min')
                 total = result.total
                 if (result.total != "-") {
                     total_awarded += parseFloat(result.total)
@@ -1917,9 +1921,11 @@
                     result.externalMin = result.externalMax*(0.4)
                     result.courseMin = c_max*(0.5)
                 }else{
+                    
                     result.externalMin = "-"
                     result.courseMin = "-"
                 }
+
 
                 tbody.append(
                     `<tr>
@@ -1938,7 +1944,7 @@
                                        `
                 )
             });
-
+            
             if (intern_awarded == 0.0) {
                 intern_awarded = "-"
             }
@@ -1986,9 +1992,8 @@
                 intern_awarded = intern_awarded.toFixed(2)
             }
 
-            if (esa_min != "-") {
-                esa_min = esa_max * (0.4)
-            } 
+            esa_min = esa_max * (0.4)
+           
             total_min = total_max * 0.5
 
             if (results_plvf.length > 0) {
@@ -1999,7 +2004,7 @@
                             <tr>
                                             <th style="border: 1px solid gray; text-align:center" class="pth" colspan="2">
                                                 Group
-                                                Total</th>
+                                                Totalarya</th>
                                             <th style="border: 1px solid gray; text-align:center" class="pth">${intern_awarded}</th>
                                             <th style="border: 1px solid gray; text-align:center" class="pth">${intern_max}</th>
                                             <th style="border: 1px solid gray; text-align:center" class="pth">${data.caMin}</th>

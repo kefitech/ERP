@@ -4241,3 +4241,34 @@ class StationeryRequestItem(Base):
 #                   Stationery Items Request  Module Ends                 #
 #=========================================================================#
 
+#=========================================================================#
+#                    Information module starts                            #
+#=========================================================================#
+class InformationTypeMaster(Base):
+    title = models.CharField(max_length=255)  # Add any other fields you need
+    name = models.CharField(max_length=200)
+
+    class Meta:
+        db_table = "pgd_info_type_mstr"
+
+    
+class Information(Base):   
+    informationtype = models.ForeignKey(InformationTypeMaster,on_delete=models.CASCADE, null=True, blank=True)
+    title = models.CharField(max_length=100)
+    content = models.CharField(max_length=500)
+    start_date = models.DateField(null=True,blank=True)
+    end_date = models.DateField(null=True,blank=True)
+
+    class Meta:
+        db_table = "pgd_information"
+
+class InformationUpload(Base):
+    information_id = models.ForeignKey(Information,on_delete=models.CASCADE, null=True, blank=True)  # Add any other fields you need
+    info_pdf_path = models.CharField(max_length=500)
+
+    class Meta:
+        db_table = "pgd_info_upload"
+
+#=========================================================================#
+#                    Information module ends                            #
+#=========================================================================#

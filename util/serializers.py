@@ -8481,3 +8481,21 @@ class SGPASerializer(serializers.ModelSerializer):
             return decrypted_message.decode()
         except Exception as e:
             return ''
+
+
+# -----------------------------------------------------------------------------------------
+# -----------------------------------------------------------------------------------------
+
+class InformationSerializers(serializers.ModelSerializer):
+    class Meta:
+        model=InformationTypeMaster
+
+        fields=["id","title","name"]
+
+        extra_kwargs = {
+        'created_on': {'write_only': True},
+        'updated_on': {'write_only': True},
+        'created_by': {'write_only': True},
+        'updated_by': {'write_only': True},
+    
+        }

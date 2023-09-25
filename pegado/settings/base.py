@@ -95,6 +95,7 @@ TENANT_APPS = (
     "certificates",
     "reports",
     "std_services",
+    "information",
 )
 
 
@@ -364,6 +365,8 @@ FTP_FILE_PASSWORD = "Slcm@2022#"
 # FTP_FILE_USERNAME = "kefi"
 # FTP_FILE_PASSWORD = "techpark2022!"
 # Common
-FTP_BASE_FOLDER = "/var/www/data/"
+# FTP_BASE_FOLDER = "/var/www/data/"
 # BASE_FILE_PATH = "https://portal2.pegado.in/"
 BASE_FILE_PATH = "https://slcm.keralauniversity.ac.in/"
+FTP_BASE_FOLDER = "/storage01/data/"
+FTP_TEST_FOLDER = "/storage01/data/testing/"
