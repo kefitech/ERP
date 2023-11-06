@@ -1,0 +1,377 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block additional_styles %}
+
+
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{% static 'plugins/flatpickr/flatpickr.css' %}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/noUiSlider/nouislider.min.css' %}" rel="stylesheet" type="text/css">
+    <!-- END THEME GLOBAL STYLES -->
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css' %}">
+    <link href="{% static 'plugins/flatpickr/custom-flatpickr.css' %}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css' %}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css' %}" rel="stylesheet" type="text/css">
+
+   
+    <style>
+        #dbl {
+            display: none;
+        }
+        #dblz {
+            display: none;
+        }
+        #add {
+            display: none;
+        }
+        .clipboard {
+            background-color: #f1f2f3;
+            padding: 20px;
+            border-radius: 6px;
+        }
+    </style>
+    <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+        </style>
+    <!--  END CUSTOM STYLE FILE  -->
+   
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{% static 'plugins/animate/animate.css' %}" rel="stylesheet" type="text/css" />
+    <script src="{% static 'plugins/sweetalerts/promise-polyfill.js' %}"></script>
+    <link href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'plugins/sweetalerts/sweetalert.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/components/custom-sweetalert.css' %}" rel="stylesheet" type="text/css" />
+    <!-- END THEME GLOBAL STYLES -->
+    <link href="{% static 'plugins/file-upload/file-upload-with-preview.min.css' %}" rel="stylesheet" type="text/css" />
+
+</head>
+{% endblock additional_styles %}
+
+{% block content %}
+
+
+    <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">PressReleases</h4> 
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>PressReleases</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+                        <div class="container">
+                            <div class="pl-4">
+                                <div class="col mb-4" style="margin: auto;">
+                                    <div class="filterz" id="filterz">
+                                        <form>
+                                            
+                                            <div class="col-12 mt-5">
+                                                <div class="row">
+                                                  
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-12">
+                                                    <div class="form-group mb-3">
+                                                        <!-- <label>Title</label> -->
+                                                        <input type="text" placeholder="Title..."  class="form-control" id ="title"
+                                                            required="">
+                                                    </div>
+                                                </div>
+                                                <div class="col-12 form-group mb-4" style="margin:auto;" id="content" >
+                                                    <!-- <label></label> -->
+                                                    <textarea class="form-control" rows="5" placeholder="Content..." id="contentid"></textarea>
+                                                </div>
+                                            </div>
+                                            <div class="col-12 mt-4" id="url">
+                                                <div class="row">
+                                                    <h6 class="">Attachements</h6>
+                                                </div>
+                                            </div>
+                                            <div class="custom-file-container" data-upload-id="mySecondImage">
+                                                <label style="display: none;"><a href="javascript:void(0)"
+                                                        class="custom-file-container__image-clear"
+                                                        title="Clear Image"></a></label>
+                                                <label class="custom-file-container__custom-file">
+                                                    <input type="file"
+                                                        class="custom-file-container__custom-file__custom-file-input"  id="infofile" multiple>
+                                                    <input type="hidden" name="MAX_FILE_SIZE" value="10485760" />
+                                                    <span
+                                                        class="custom-file-container__custom-file__custom-file-control"></span>
+                                                </label>
+                                                <div class="custom-file-container__image-preview"
+                                                    style="background-image: none !important;"></div>
+                                            </div>
+                                            <div class="row form-sec">
+                                                <div class="col-12" style="text-align: center; padding: 0px 0px 0px;">
+                                                    <button class="btn btn-danger mb-1" type="reset" id="reset">Reset</button>
+                                                    <button class="btn btn-primary mb-1" type="button" id="submit">Submit</button>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                    
+                                </div>
+                            </div>
+                        </div>
+    </div>
+                
+    {% endblock content %}
+
+    {% block head %}  
+    
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+
+    <script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+    <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+
+    <script>
+        function check() {
+            var x = document.getElementById("dbl");
+            x.style.display = "flex";
+        }
+    </script>
+
+    <script>
+        $(function () {
+            $('[data-toggle="tooltip"]').tooltip()
+        })
+    </script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME GLOBAL STYLE -->
+    <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+    <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+    <!-- END THEME GLOBAL STYLE -->
+    <script>
+        $('.widget-content .warning.confirm').on('click', function () {
+            swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Delete!',
+                padding: '2em'
+            }).then(function (result) {
+                if (result.value) {
+                    swal(
+                        'Deleted!',
+                        'Question Paper Deleted.',
+                        'success'
+                    )
+                }
+            })
+        })
+    </script>
+    <script>
+
+    $("#submit").click(function () {
+
+       
+        var token = '{{csrf_token}}';
+        title =$('#title').val()
+        content =$('#contentid').val()
+        files =$('#infofile').val()
+        console.log(files)
+
+        var filess=document.getElementById('infofile');
+         filesize=filess.files[0].size;
+        if (filesize>=5242880) {
+        const toast = swal.mixin({
+            toast: true,
+            position: 'top',
+            showConfirmButton: false,
+            timer: 6000,
+            padding: '2em'
+        });
+        toast({
+            type: 'error',
+            title: "File size exceeded",
+            text: "File size must be less than 5 MB",
+            padding: '2em',
+        }
+
+        )
+        return
+        }
+        if ($('#infofile')[0].files.length === 0) {
+        const toast = swal.mixin({
+            toast: true,
+            position: 'top',
+            showConfirmButton: false,
+            timer: 6000,
+            padding: '2em'
+        });
+        toast({
+            type: 'error',
+            title: "File field empty",
+            text: "Please upload pdf document",
+            padding: '2em',
+        }
+
+        )
+        return
+        }
+
+        if (typeof $('#infofile')[0].files === 'undefined') {
+
+                const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 6000,
+                    padding: '2em'
+                });
+                toast({
+                    type: 'error',
+                    title: "File field empty",
+                    text: "Please upload pdf document",
+                    padding: '2em',
+                }
+
+                )
+                return
+                }
+                var sel_file = document.getElementById("infofile");
+                 let check = ["pdf","txt","csv"];
+                 //var  exten = sel_file.substring(sel_file.lastIndexOf('.') + 1).toLowerCase()
+                 var fileName = sel_file.files[0].name;
+                 var fileExtension = fileName.split('.').pop();
+                 ext=fileExtension.toLowerCase()
+
+                 var file_exten = check.includes(ext)
+
+                 if (file_exten==false) {
+
+
+                    const toast = swal.mixin({
+                        toast: true,
+                        position: 'top',
+                        showConfirmButton: false,
+                        timer: 6000,
+                        padding: '2em'
+                    });
+                    toast({
+                        type: 'error',
+                        title: "File format not supported",
+                        text: "Please upload pdf document",
+                        padding: '2em',
+                    }
+
+                    )
+                    return
+                    }
+        var formData = new FormData();
+        fake_path=document.getElementById('infofile').value
+        filename=fake_path.split("\\").pop()
+        //alert(filename)
+      //formData.append('file',$('#exampleFormControlFile1').val())
+      formData.append('files',$("input[id^='infofile']")[0].files[0] )
+      formData.append('csrfmiddlewaretoken', '{{ csrf_token }}')
+      formData.append('title', $('#title').val())
+      formData.append('content', $('#contentid').val())
+
+      $.ajax({
+      type: 'POST',
+      url: '{% url "infopressreleases" %}'+'?format=json',
+      data: formData,
+      cache: false,
+      processData: false,
+      contentType: false,
+      enctype: 'multipart/form-data',
+      success: function (res){
+                   const toast = swal.mixin({
+                        toast: true,
+                        position: 'top',
+                        showConfirmButton: false,
+                        timer: 6000,
+                        padding: '2em'
+                    });
+
+                          toast({
+                        type: 'success',
+                        title: "Done",
+                        text:res.message,
+                        padding: '2em',
+                    }).then(() => {
+                    location.reload();
+                    });
+      }
+      ,
+      error: function(res) {
+        const toast = swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 6000,
+                    padding: '2em'
+                });
+                      toast({
+                    type: 'error',
+                    title: "Oops",
+                    text:res.responseJSON.message,
+                    padding: '2em',
+                }).then(() => {
+                location.reload();
+                });
+      }
+
+    })
+});
+
+        
+        // var res = $.ajax
+        //     ({
+        //         headers: { "X-CSRFToken": token },
+        //         type: "post",
+        //         url: url,
+        //         dataType: "json",
+        //         data: {
+        //             'title': title,
+        //             'content':content,
+
+        //         },
+        //     })
+
+        // });
+        </script>
+    <!-- BEGIN PAGE LEVEL PLUGINS -->
+    <script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+    <script src="{% static 'plugins/file-upload/file-upload-with-preview.min.js' %}"></script>
+        
+    <script>
+        //First upload
+    // var firstUpload = new FileUploadWithPreview('myFirstImage')
+        //Second upload
+        var secondUpload = new FileUploadWithPreview('mySecondImage')
+    </script>
+    <!-- END PAGE LEVEL PLUGINS --> 
+   
+    {% endblock head %}

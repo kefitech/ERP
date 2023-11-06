@@ -995,7 +995,7 @@ $("#semester").change(function () {
 
                     }   
 
-                    if(res.data.exam.programmeClassCode=='205')
+                    if(res.data.exam.programmeClassCode=='205' || res.data.exam.programmeClassCode=='306' )
                     {
                         $("#formsec").append('<div class="col-6 mb-4"><input class="input-text" id="genmodmark" required="required"><label >General Moderation Max. Mark</label><div class="cover"></div></div>')
                         $("#genmodtr").show()
@@ -1210,8 +1210,8 @@ $("#submitbutton_update").click(function(){
     $('#tablebody tr').each(function(index, tr) {
         var subjectmarks=$(tr).find("td:eq(2) input[type='tel']").val()
         var commonmarks=$(tr).find("td:eq(3) input[type='tel']").val()
-         flag1=true
-         flag2=true
+        flag1=true
+        flag2=true
         if(subjectmarks==''){
             flag1=false
         }
@@ -1237,10 +1237,16 @@ $("#submitbutton_update").click(function(){
             mod_cours_mark_rule_dict={"prgm_course_sem_id":$(tr).find("td:eq(2) input[type='tel']").attr('data_id'),"is_both_applicable":true,"is_common":false}
 
         }
+        else if(flag1==false && flag2==false){
+
+            mod_cours_mark_rule_dict={"prgm_course_sem_id":$(tr).find("td:eq(2) input[type='tel']").attr('data_id'),"is_both_applicable":false,"is_common":false}
+
+        }
         else{
             mod_cours_mark_rule_dict={"prgm_course_sem_id":$(tr).find("td:eq(2) input[type='tel']").attr('data_id'),"is_both_applicable":false,"is_common":true}
 
         }
+        
         mod_course_mark_rule_list.push(mod_cours_mark_rule_dict)
 
 

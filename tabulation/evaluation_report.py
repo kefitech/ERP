@@ -415,6 +415,12 @@ class PassPercentageAnalysisPrint(ListAPIView):
                 result = cur2.fetchall()
                 res = [x[0] for x in result]
                 return format_response(True,"success",{"result":[x[0] for x in result]},status_code=status.HTTP_200_OK,template_name="result_analysis_print_MCA.html")
+            elif json_data['programme_type'] == ['8'] and (json_data['programme_class'] == ['11'] or json_data['programme_class'] == ['12'] or json_data['programme_class'] == ['13']) :
+                cur.execute("CALL uok.pass_percentage_analysis_report_proc(%s,%s);",[Json(json_data),'res'])
+                cur2 = conn.cursor('res')
+                result = cur2.fetchall()
+                # print(result,'reee')
+                return format_response(True,"success",{"result":[x[0] for x in result]},status_code=status.HTTP_200_OK,template_name="result_book_print_llb.html")
             else :
                 # print(json_data,'jj')
                 cur.execute("CALL uok.pass_percentage_analysis_report_proc(%s,%s);",[Json(json_data),'res'])

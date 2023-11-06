@@ -16,7 +16,7 @@ from django.db.models import F
 from rest_framework.response import Response
 from util.constants import *
 from util.models import *
-# from .serializers import *
+from .serializers import *
 from rest_framework import permissions
 from rest_framework.permissions import IsAuthenticated
 import logging,traceback
@@ -33,11 +33,30 @@ class StudentGrievanceList(APIView):
 
     def get(self, request):
         try:    
+            GrievanceObj=StudentGrievanceMaster.objects.all()
+            GrievanceData = StudentGrievanceMasterSerializer(GrievanceObj,many=True).data
             
-            return format_response(True, FETCH_SUCCESS_MSG, data={},status_code=status.HTTP_201_CREATED, template_name='grievance_list_support.html')
+            return format_response(True, FETCH_SUCCESS_MSG, data={"GrievanceData" : GrievanceData},status_code=status.HTTP_201_CREATED, template_name='grievance_list_support.html')
         except Exception as e:
             logger.error(e, exc_info=True)
             return format_response(False, BAD_GATEWAY, {}, BAD_GATEWAY_ERROR_CODE, status_code=status.HTTP_400_BAD_REQUEST, template_name='grievance_list_support.html')
-
-
     
+    def post(self, request):
+                try:    
+                   
+                    GrievanceObj=StudentGrievanceMaster.objects.filter(id=request.data.get("id")).first()
+                    closed_state = State.objects.get(id=CLOSED)
+                    GrievanceObj.status = closed_state
+                    GrievanceObj.updated_by = request.user
+                    GrievanceObj.updated_on = dt.now()
+                    GrievanceObj.save()
+                     
+                    return format_response(True, FETCH_SUCCESS_MSG, data={},status_code=status.HTTP_201_CREATED, template_name='grievance_list_support.html')
+                except Exception as e:
+                    logger.error(e, exc_info=True)
+                    return format_response(False, BAD_GATEWAY, {}, BAD_GATEWAY_ERROR_CODE, status_code=status.HTTP_400_BAD_REQUEST, template_name='grievance_list_support.html')
+
+
+
+
+        

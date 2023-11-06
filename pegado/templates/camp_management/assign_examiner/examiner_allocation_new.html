@@ -161,6 +161,7 @@
                                             <div class="filterz">
                                                 <div class="row form-sec">
                                                     <input id="hiddenCourse" hidden/>
+                                                    <input id="hiddenProgramme" hidden/>
                                                     <div class="col-4 mb-4 mt-1">
                                                         <div class="select">
                                                             <select class="select-text" id="ceDistricts" required>
@@ -239,6 +240,8 @@
                                             </div>
                                         </div>
                                         <input id="hiddenCourse2" hidden/>
+                                        <input id="hiddenProgramme2" hidden/>
+                                        
                                         <input id="chiefId" hidden/>
                                         <div class="modal-body">
                                             <div class="col-12 pl-0 pr-0">
@@ -578,13 +581,20 @@
 
     $(".bd-example-modal-lg").on('shown.bs.modal', function (e) {
         var course = $(e.relatedTarget).attr('course');
+        var programme = $(e.relatedTarget).attr('programme');
         $('#hiddenCourse').val(course);
+        $('#hiddenProgramme').val(programme);
+
         $("#style-21-body").empty();
     });
 
     $(".bd-example-modal-lgz").on('shown.bs.modal', function (e) {
         var course = $(e.relatedTarget).attr('course');
+        var programme = $(e.relatedTarget).attr('programme');
+
         $('#hiddenCourse2').val(course);
+        $('#hiddenProgramme2').val(programme);
+        
         var chief = $(e.relatedTarget).attr('chief');
         $('#chiefId').val(chief);
         $('#style-22-body').empty();
@@ -881,10 +891,10 @@
                                     '</table>' +
                                 '</div>' +
                                 '<div class="col-12 text-right pr-0">' +
-                                    '<button type="button" class="btn btn-outline-primary rounded-circle chief cexamineraddbtn"  id="c-examiner-add-btn-' + i + '" title="Choose Chief Examiner" course="' + res.data.chiefList[j].courseId + '" data-container="body" data-placement="top" data-html="true" data-toggle="modal" data-target=".bd-example-modal-lg" type="button"' + chiefDis +' >' +
+                                    '<button type="button" class="btn btn-outline-primary rounded-circle chief cexamineraddbtn"  id="c-examiner-add-btn-' + i + '" title="Choose Chief Examiner" course="' + res.data.chiefList[j].courseId + '" programme="' + res.data.chiefList[j].programId + '" data-container="body" data-placement="top" data-html="true" data-toggle="modal" data-target=".bd-example-modal-lg" type="button"' + chiefDis +' >' +
                                         '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-user"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>' +
                                     '</button>' +
-                                    '<button class="btn btn-outline-primary rounded-circle additional" course="' + res.data.chiefList[j].courseId + ' "title="Choose Additional Examiner" courseOrder="' + i + '" data-container="body" data-placement="top" data-html="true" data-toggle="modal" data-target=".bd-example-modal-lgz" id="modalclear" type="button" ' + addDis +' >' + 
+                                    '<button class="btn btn-outline-primary rounded-circle additional" course="' + res.data.chiefList[j].courseId + ' " programme="' + res.data.chiefList[j].programId + ' " title="Choose Additional Examiner" courseOrder="' + i + '" data-container="body" data-placement="top" data-html="true" data-toggle="modal" data-target=".bd-example-modal-lgz" id="modalclear" type="button" ' + addDis +' >' + 
                                         '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-users"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>' +
                                     '</button>' +
                                     // '<button class="btn btn-outline-danger rounded-circle delete warningzz confirmzz" data-container="body" title="Remove Course" data-placement="top" data-html="true" type="button">' +
@@ -927,7 +937,7 @@
                                             '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>' +
                                         '</a>' +
                                         '<div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">' +
-                                            '<a class="dropdown-item warningz confirmz" onclick="removeExaminer(' + res.data.chiefList[j].cheifExaminers[k].userId + ',' + res.data.chiefList[j].courseId + ',' + role + ')">Delete</a>' + btn +
+                                            '<a class="dropdown-item warningz confirmz" onclick="removeExaminer(' + res.data.chiefList[j].cheifExaminers[k].userId + ',' + res.data.chiefList[j].courseId + ',' + res.data.chiefList[j].programId + ',' + role +  ')">Delete</a>' + btn +
                                         '</div>' +
                                     '</div>' +
                                 '</td>' +
@@ -1046,7 +1056,7 @@
         
         
         var department = $("#department").val();
-        
+        var programme_id = $('#hiddenProgramme2').val();
         var course = $('#hiddenCourse2').val();
         var shedule_id = $("#camp_schedule").val();
         var res = jQuery.ajax({
@@ -1059,6 +1069,7 @@
             data: JSON.stringify({
                 "department":department,
                 "course_id": course,
+                "programme_id":programme_id,
                 "shedule_id": shedule_id,
             }),
             dataType: "json",
@@ -1156,6 +1167,8 @@
         var ceDistrict = $("#ceDistricts").val();
         var ceProgramme = $("#ceProgramme").val();
         var course = $('#hiddenCourse').val();
+        var programme = $('#hiddenProgramme').val()
+
         $("#style-21-body").empty();
         var res = jQuery.ajax({
             type: "POST",
@@ -1169,6 +1182,7 @@
                 "district_id": ceDistrict,
                 "programme_id": ceProgramme,
                 "course_id": course,
+                "pgm_id":programme,
                 "shedule_id": $("#camp_schedule").val()
             }),
             dataType: "json",
@@ -1285,6 +1299,7 @@
            var aeProgramme = $("#programme").val();
        }
         var course = $('#hiddenCourse2').val();
+        var programme_id = $('#hiddenProgramme2').val();
         table_body.empty();
         var res = jQuery.ajax({
             type: "POST",
@@ -1298,6 +1313,7 @@
                 "district_id": aeDistrict,
                 "programme_id": aeProgramme,
                 "course_id": course,
+                "prgm_id":programme_id,
                 "shedule_id": $("#camp_schedule").val()
             }),
             dataType: "json",
@@ -1341,6 +1357,8 @@
         var token = '{{csrf_token}}';
         var ben_id = $('#ben_id').val();
         var course = $('#hiddenCourse2').val();
+        var programme_id = $('#hiddenProgramme2').val();
+
         var res = jQuery.ajax({
             type: "POST",
             headers: {
@@ -1351,6 +1369,7 @@
             data: JSON.stringify({
                 "ben_id": ben_id,
                 "course_id": course,
+                "programme_id":programme_id,
                 "camp_shedule_id": $("#camp_schedule").val()
             }),
             dataType: "json",
@@ -1398,6 +1417,7 @@
         var camp_shedule_id = $('#camp_schedule').val();
         var rows = document.getElementsByClassName('teacher-row');
         var course_id = $('#hiddenCourse').val();
+        var programme_id = $('#hiddenProgramme').val();
         
         $.each(rows, function (index, row) {
             if (row.querySelector('input[type=checkbox]').checked) {
@@ -1429,25 +1449,38 @@
                         body:JSON.stringify({
                             "teachers": teacher_list,
                             "camp_shedule_id": camp_shedule_id,
-                            "course_id": course_id
+                            "course_id": course_id,
+                            "programme_id":programme_id,
                         })
                     }).then(function (res) { return res.json(); })
                         .then(function (data) {
                             unblockUI();
                             // $('#widgetButtons').css('display','block');
                             // window.location.reload();
-                            check();
-                            $('#assignModalClose').trigger('click');
+                            if(data.success == true){
+                                check();
+                                $('#assignModalClose').trigger('click');
+                            }else{
+                                swal({
+                                        title: 'Error!',
+                                        text: data.message,
+                                        type: 'error',
+                                        padding: '2em',
+                                })
+                            }
+                            
                         });
                     }
             });
         }
     }
 
-    function removeExaminer(teacher_id, course_id, role){
+    function removeExaminer(teacher_id, course_id,programme_id, role){
         var token = '{{csrf_token}}';
         var teacher_id = teacher_id;
         var course_id = course_id;
+        var programme_id = programme_id
+
         swal({
             text: 'Are you sure?',
             type: 'warning',
@@ -1468,6 +1501,7 @@
                         "user_id": teacher_id,
                         "camp_shedule_id": $("#camp_schedule").val(),
                         "course_id": course_id,
+                        "programme_id":programme_id,
                         "role": role
                     })
                 }).then(function (res) { return res.json(); })
@@ -1487,6 +1521,7 @@
         var camp_shedule_id = $('#camp_schedule').val();
         var rows = document.getElementsByClassName('teacher-row2');
         var course_id = $('#hiddenCourse2').val();
+        var programme_id = $('#hiddenProgramme2').val();
 
         $.each(rows, function (index, row) {
             if (row.querySelector('input[type=checkbox]').checked) {
@@ -1519,7 +1554,8 @@
                             "teachers": teacher_list,
                             "camp_shedule_id": camp_shedule_id,
                             "course_id": course_id,
-                            "chief": $('#chiefId').val()
+                            "chief": $('#chiefId').val(),
+                            "programme_id":programme_id
                         })
                     }).then(function (res) { return res.json(); })
                         .then(function (data) {

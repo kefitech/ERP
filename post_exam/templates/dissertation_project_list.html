@@ -369,7 +369,7 @@
                                                 </div>
                                                 <!-- End Modal -->
                                                 <!-- Begin modal -->
-                                                <div class="modal fade bd-example-modal-lg1" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel"
+                                                <div id="StudViewModal" class="modal fade bd-example-modal-lg1" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel"
                                                     aria-hidden="true">
                                                     <div class="modal-dialog modal-lg" role="document">
                                                         <div class="modal-content">
@@ -654,6 +654,7 @@ $("#prgmtype").change(function () {
         });
         function renderlist(res)
         {
+            // console.log("Response: ", res)
             $("#prgmgroup").append('<option value=""></option>')
         $.each(res.data.prggrp, function (j, value) {
             $("#prgmgroup").append('<option value="' + value.id + '">' + value.title + '</option>');
@@ -819,226 +820,222 @@ $("#semester").change(function () {
         });
         }
 });
+
 $("#submit").click(function(){
 
-       $("#std_thead").empty();
-       $("#std_tbody").empty();
+    // console.log("SubmitButtonclicked")
+    $("#std_thead").empty();
+    $("#std_tbody").empty();
+    var prgrm = $("#prgm").val();
+    var scheme=$('#scheme').val();
+    var semester=$('#semester').val();
+    var exam=$('#exam').val();
+    var college=$('#college').val();
+    var semester = $("#semester option:selected").val()
 
-      var prgrm = $("#prgm").val();
-      var scheme=$('#scheme').val();
-      var semester=$('#semester').val();
-      var exam=$('#exam').val();
-      var college=$('#college').val();
-      var token = '{{csrf_token}}'
-      var url = "{% url 'project-upload-std-list' %}";
-      var res = jQuery.ajax({
-          headers: { "X-CSRFToken": token },
-          type: "POST",
-          url: url,
-          data: {"programme_id": prgrm,"semester_id":semester,"exam_id":exam,"scheme":scheme,"college":college},
-          dataType: "json",
-          success: renderlist
+    // TEST
+    // prgrm=53
+    // semester= 4
+    // exam= 652
+    // scheme= 8
+    // college= 3
 
-      });
+    var token = '{{csrf_token}}'
+    var url = "{% url 'project-upload-std-list' %}";
+    var res = jQuery.ajax({
+        headers: { "X-CSRFToken": token },
+        type: "POST",
+        url: url,
+        data: {"programme_id": prgrm,"semester_id":semester,"exam_id":exam,"scheme":scheme,"college":college},
+        dataType: "json",
+        success: renderlist
+    });
+    function renderlist(res) {
+        // console.log("Datalist: ",res)
+        unblockUI();
 
-      function renderlist(res) {
-       unblockUI();
+        if (res.success == false)
+            {
+                swal({
+                    title: 'Error!',
+                    text: res.message,
+                    type: 'error',
+                    padding: '2em',
+                }).then(() =>
+                {
+                location.reload();
+                //    $("#prgm").val('').trigger('change');
+                //    $("#semester").empty();
+                //    $("#scheme").empty();
+                //    $("#exam").empty();
+                });
+            }
 
+            $('#std_thead').append
+            (
+                '<tr><th class="text-center">Sl.No.</th><th class="text-center" >Candidate Code</th><th class="text-left">Candidate Name</th> <th class="text-center">Date of Upload</th><th>Status</th><th>Remarks</th><th class="text-center">Action</th></tr>'
+            )
 
-       if (res.success == false)
-               {
-
-                   swal({
-                       title: 'Error!',
-                       text: res.message,
-                       type: 'error',
-                       padding: '2em',
-                   }).then(() =>
-                   {
-
-                    location.reload();
-                    //    $("#prgm").val('').trigger('change');
-                    //    $("#semester").empty();
-                    //    $("#scheme").empty();
-                    //    $("#exam").empty();
-
-
-
-                   });
-               }
-
-
-
-         $('#std_thead').append
-           (
-               '<tr><th class="text-center">Sl.No.</th><th class="text-center" >Candidate Code</th><th class="text-left">Candidate Name</th> <th class="text-center">Date of Upload</th><th>Status</th><th>Remarks</th><th class="text-center">Action</th></tr>'
-           )
-
-           var slno=1;
-
-           pnd="PENDING"
-           apr="APPROVE"
-           rev="REVERT"
-
-           res.data.studentDetails.forEach(function(values)
-               {
-
-                   // document.getElementById('prjct').src = values.filePath;
-                   // var name=values.studentName
-                   // $('stud_name').html(name)
-
-
-                   if (values.status==apr)
-                       {
-
-                           var status='<div style="display: inline-flex;"><div class="t-dot bg-info mt-1"></div>&nbsp;HOD APPROVED</div>'
-                           var action='<div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="viewStudentDetails('+values.uploadId+')">View</a><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg1" onclick="viewStudentDetailsAppr('+values.uploadId+')">Approve</a></div></div>'
-
-                       }
-                   else if (values.status==pnd)
-                   {
-                       var status='<div style="display: inline-flex;"><div class="t-dot bg-danger mt-1"></div>&nbsp;PENDING</div>'
-                       var action='<div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="viewStudentDetails('+values.uploadId+')">View</a></div></div>'
-                   }
-                   else if(values.status==rev)
-                   {
-                       var status='<div style="display: inline-flex;"><div class="t-dot bg-secondary mt-1"></div>&nbsp;REJECTED</div>'
-                       var action='<div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="viewStudentDetails('+values.uploadId+')">View</a></div></div>'
-                   }
-                    else
-                   {
-                       var status='<div style="display: inline-flex;"><div class="t-dot bg-success mt-1"></div>&nbsp;ACCEPTED</div>'
-                       var action='<div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="viewStudentDetails('+values.uploadId+')">View</a></div></div>'
-                   }
-
-
-                   $('#std_tbody').append
-                   (
-                       '<tr><td class="text-center">' + slno++ +
-                       '<td class="text-center" ">'+values.candidateCode+
-                       '</td><td class="text-left">' + values.studentName +
-                       '</td><td class="text-center">' + values.dateOfUpload +
-                       '</td><td>'+status+
-                       '</td><td class="text-center">' + values.remarks +
-                       '</td><td class="text-center">'+action+'</td></tr>'
+            var slno=1;
+            pnd="PENDING"
+            apr="APPROVE"
+            rev="REJECTED"
+            res.data.studentDetails.forEach(function(values){
+                // document.getElementById('prjct').src = values.filePath;
+                // var name=values.studentName
+                // $('stud_name').html(name)
+                if (values.status==apr)
+                    {
+                        var status='<div style="display: inline-flex;"><div class="t-dot bg-info mt-1"></div>&nbsp;HOD APPROVED</div>'
+                        var action='<div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="viewStudentDetails('+values.uploadId+')">View</a><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg1" onclick="viewStudentDetailsAppr('+values.uploadId+')">Approve</a></div></div>'
+                    }
+                else if (values.status==pnd)
+                {
+                    var status='<div style="display: inline-flex;"><div class="t-dot bg-danger mt-1"></div>&nbsp;PENDING</div>'
+                    var action='<div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="viewStudentDetails('+values.uploadId+')">View</a></div></div>'
+                }
+                else if(values.status==rev)
+                {
+                    var status='<div style="display: inline-flex;"><div class="t-dot bg-secondary mt-1"></div>&nbsp;REJECTED</div>'
+                    var action='<div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="viewStudentDetails('+values.uploadId+')">View</a></div></div>'
+                }
+                else
+                {
+                    var status='<div style="display: inline-flex;"><div class="t-dot bg-success mt-1"></div>&nbsp;ACCEPTED</div>'
+                    var action='<div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="viewStudentDetails('+values.uploadId+')">View</a></div></div>'
+                }
+                $('#std_tbody').append
+                (
+                    '<tr><td class="text-center">' + slno++ +
+                    '<td class="text-center" ">'+values.candidateCode+
+                    '</td><td class="text-left">' + values.studentName +
+                    '</td><td class="text-center">' + values.dateOfUpload +
+                    '</td><td>'+status+
+                    '</td><td class="text-center">' + values.remarks +
+                    '</td><td class="text-center">'+action+'</td></tr>'
+                );
 
 
 
+            })
 
-                   );
-
-
-
-
-               })
-
-      }
-  });
+    }
+});
 
   function viewStudentDetails(upl_id) {
 
-var token = '{{csrf_token}}'
-var upload_id=upl_id
+    var token = '{{csrf_token}}'
+    var upload_id=upl_id
 
-var res = jQuery.ajax
+    var res = jQuery.ajax({
+        headers: { 'X-CSRFToken': token },
+        method: "POST",
+        data: {
+        "upload_id":upload_id
+        },
+        url:"{% url 'project-upload-std-view-uni' %}",
+        dataType: "json",
+        success: function (res) {
 
-({
+        fetchedData = res.data
+        document.getElementById('prjct').src = fetchedData.studentDetails[0].filePath + "#toolbar=0&view=FITH";
+    }
 
-headers: { 'X-CSRFToken': token },
-method: "POST",
-data: {
-"upload_id":upload_id
-},
-url:"{% url 'project-upload-std-view-uni' %}",
-dataType: "json",
-success: function (res) {
-
-fetchedData = res.data
-document.getElementById('prjct').src = fetchedData.studentDetails[0].filePath;
-
-}
-
-});
+    });
 
 }
 // Approve button from action
 function viewStudentDetailsAppr(upl_id) {
 
-var token = '{{csrf_token}}'
-var upload_id=upl_id
-var prgm = $("#prgm option:selected").val()
-var exam=$("#exam option:selected").val()
-var sem = $("#semester option:selected").val()
+    var token = '{{csrf_token}}'
+    var upload_id=upl_id
+    var prgm = $("#prgm option:selected").val()
+    var exam=$("#exam option:selected").val()
+    var sem = $("#semester option:selected").val()
 
-var res = jQuery.ajax
+    // TEST
+    // prgm = 53
+    // exam = 652
+    // sem = 4
 
-({
+    var res = jQuery.ajax({
+        headers: { 'X-CSRFToken': token },
+        method: "POST",
+        data: {
+            "upload_id":upload_id,
+            "prgm":prgm,
+            "exam":exam,
+            "sem":sem,
+        },
+        url:"{% url 'project-studentd-view' %}",
+        dataType: "json",
+        success: function (res) {
 
-headers: { 'X-CSRFToken': token },
-method: "POST",
-data: {
-"upload_id":upload_id,
-"prgm":prgm,
-"exam":exam,
-"sem":sem,
+    fetchedData = res.data
 
-},
-url:"{% url 'project-studentd-view' %}",
-dataType: "json",
-success: function (res) {
+    temp1=fetchedData.studentDetails[0].examCode+"("+fetchedData.studentDetails[0].examName+")";
+    temp2=fetchedData.studentDetails[0].prgmCode+"("+fetchedData.studentDetails[0].prgmName+")";
+    document.getElementById('stud_name').innerHTML = fetchedData.studentDetails[0].studentName;
+    document.getElementById('ccode').innerHTML = fetchedData.studentDetails[0].candidateCode;
+    document.getElementById('examdet').innerHTML = temp1;
+    document.getElementById('prgmdet').innerHTML = temp2;
+    document.getElementById('coursedet').innerHTML = fetchedData.studentDetails[0].courseCode+"("+fetchedData.studentDetails[0].courseTitle+")";
+    document.getElementById('comments').value=""
+    document.getElementById('semdet').innerHTML =fetchedData.studentDetails[0].sem;
+    //document.getElementById('mypic').src ="data:image;base64,"+fetchedData.studentDetails[0].photo;
+    document.getElementById('upload_id').value = fetchedData.studentDetails[0].uploadId;
 
-fetchedData = res.data
+    }
 
-temp1=fetchedData.studentDetails[0].examCode+"("+fetchedData.studentDetails[0].examName+")";
-temp2=fetchedData.studentDetails[0].prgmCode+"("+fetchedData.studentDetails[0].prgmName+")";
-document.getElementById('stud_name').innerHTML = fetchedData.studentDetails[0].studentName;
-document.getElementById('ccode').innerHTML = fetchedData.studentDetails[0].candidateCode;
-document.getElementById('examdet').innerHTML = temp1;
-document.getElementById('prgmdet').innerHTML = temp2;
-document.getElementById('coursedet').innerHTML = fetchedData.studentDetails[0].courseCode+"("+fetchedData.studentDetails[0].courseTitle+")";
-document.getElementById('comments').value=""
-document.getElementById('semdet').innerHTML =fetchedData.studentDetails[0].sem;
-//document.getElementById('mypic').src ="data:image;base64,"+fetchedData.studentDetails[0].photo;
-document.getElementById('upload_id').value = fetchedData.studentDetails[0].uploadId;
+    });
+    
 
-}
-
-});
 
 }
 // Script for Enabling the Approve/Reject Button
-
 document.getElementById("comments").addEventListener("keyup", function() {
-    var nameInput = document.getElementById('comments').value;
-    if (nameInput != "") {
-        document.getElementById('appbtn').removeAttribute("disabled");
-        document.getElementById('rejbtn').removeAttribute("disabled");
-    } else {
-        document.getElementById('appbtn').setAttribute("disabled", null);
-        document.getElementById('rejbtn').setAttribute("disabled",null);
-    }
+        var nameInput = document.getElementById('comments').value;
+        if (nameInput != "") {
+            $("#appbtn").prop('disabled', false);
+            $("#rejbtn").prop('disabled', false);
+        } else {
+            $("#appbtn").prop('disabled', true);
+            $("#rejbtn").prop('disabled', true);
+        }
 });
+
+
+
 
 
   // Project Report Approval
 
 $("#appbtn").click(function(){
 
-      var comm=$("#comments").val();
-      var upl_id=$("#upload_id").val();
+    // console.log("Approval btn....")
+    var comm=$("#comments").val();
+    var upl_id=$("#upload_id").val();
+    var pgm = $("#prgm").val();
+    var sem = $("#semester").val();
+    var exam = $("#exam").val();
     //   var prgrm = $("#prgrm").val();
     //   //var admission=$('#acyear').val();
-    //   var semester=$('#semester').val();
+    var sem=$('#semester').val();
     //   var exam=$('#exam').val();
-      var token = '{{csrf_token}}'
-      var url = "{% url 'project-upload-endorsement-uni' %}";
+    var token = '{{csrf_token}}'
+    var url = "{% url 'project-upload-endorsement-uni' %}";
+
       var res = jQuery.ajax({
           headers: { "X-CSRFToken": token },
           type: "POST",
           url: url,
           data: {"upload_id":upl_id,
-        "comments":comm,
-        "action":"A"},
+                    "comments":comm,
+                    "programme":pgm,
+                    "sem":sem,
+                    "exam":exam,
+                    "action":"A"
+                },
           dataType: "json",
           success: renderlist
 
@@ -1046,282 +1043,36 @@ $("#appbtn").click(function(){
 
       function renderlist(res) {
        unblockUI();
-
-
-
        if (res.success == false)
                {
-
                    swal({
                        title: 'Error!',
                        text: res.message,
                        type: 'error',
                        padding: '2em',
-                   }).then(() =>
-                    {
-                            document.getElementById('appbtn').setAttribute("disabled", null);
-                            document.getElementById('rejbtn').setAttribute("disabled",null);
-                            document.getElementById('comments').value=""
-                            $("#modal_close").trigger('click');
+                   }).then(() =>{
+                    $('#StudViewModal').modal('hide');
+                    $("#submit").click()
 
-                            $("#std_thead").empty();
-                            $("#std_tbody").empty();
-
-                            var prgrm = $("#prgm").val();
-                            var semester=$('#semester').val();
-                            var exam=$('#exam').val();
-                            var college=$('#college').val();
-                            var scheme=$('#scheme').val();
-
-                            var token = '{{csrf_token}}'
-                            var url = "{% url 'project-upload-std-list' %}";
-                            var res = jQuery.ajax({
-                                headers: { "X-CSRFToken": token },
-                                type: "POST",
-                                url: url,
-                                data: {"programme_id": prgrm,"semester_id":semester,"exam_id":exam,"scheme":scheme,"college":college},
-                                dataType: "json",
-                                success: renderlist
-
-                            });
-
-                            function renderlist(res) {
-                                unblockUI();
-
-
-                                if (res.success == false)
-                                        {
-
-                                            swal({
-                                                title: 'Error!',
-                                                text: res.message,
-                                                type: 'error',
-                                                padding: '2em',
-                                            }).then(() =>
-                                            {
-
-                                                $("#prgmtype").val('').trigger('change');
-                                                $("#prgmgroup").empty();
-                                                $("#prgmcls").empty();
-                                                $("#exam").empty();
-                                                $("#programme").empty();
-                                                $("#college").empty();
-                                                $("#semester").empty();
-                                                $("#scheme").empty();
-
-
-
-                                            });
-                                        }
-
-
-
-                                $('#std_thead').append
-                                    (
-                                        '<tr><th class="text-center">Sl.No.</th><th class="text-center" >Candidate Code</th><th class="text-left">Candidate Name</th> <th class="text-center">Date of Upload</th><th>Status</th><th>Remarks</th><th class="text-center">Action</th></tr>'
-                                    )
-
-                                    var slno=1;
-
-                                    pnd="PENDING"
-                                    apr="APPROVE"
-                                    rev="REVERT"
-
-                                    res.data.studentDetails.forEach(function(values)
-                                        {
-
-                                            // document.getElementById('prjct').src = values.filePath;
-                                            // var name=values.studentName
-                                            // $('stud_name').html(name)
-
-
-                                            if (values.status==apr)
-                       {
-
-                           var status='<div style="display: inline-flex;"><div class="t-dot bg-info mt-1"></div>&nbsp;HOD APPROVED</div>'
-                           var action='<div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="viewStudentDetails('+values.uploadId+')">View</a><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg1" onclick="viewStudentDetailsAppr('+values.uploadId+')">Approve</a></div></div>'
-
-                       }
-                   else if (values.status==pnd)
-                   {
-                       var status='<div style="display: inline-flex;"><div class="t-dot bg-danger mt-1"></div>&nbsp;PENDING</div>'
-                       var action='<div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="viewStudentDetails('+values.uploadId+')">View</a></div></div>'
-                   }
-                   else if(values.status==rev)
-                   {
-                       var status='<div style="display: inline-flex;"><div class="t-dot bg-secondary mt-1"></div>&nbsp;REJECTED</div>'
-                       var action='<div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="viewStudentDetails('+values.uploadId+')">View</a></div></div>'
-                   }
-                    else
-                   {
-                       var status='<div style="display: inline-flex;"><div class="t-dot bg-success mt-1"></div>&nbsp;ACCEPTED</div>'
-                       var action='<div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="viewStudentDetails('+values.uploadId+')">View</a></div></div>'
-                   }
-
-
-                                            $('#std_tbody').append
-                                            (
-                                                '<tr><td class="text-center">' + slno++ +
-                                                '<td class="text-center" ">'+values.candidateCode+
-                                                '</td><td class="text-left">' + values.studentName +
-                                                '</td><td class="text-center">' + values.dateOfUpload +
-                                                '</td><td>'+status+
-                                                '</td><td class="text-center">' + values.remarks +
-                                                '</td><td class="text-center">'+action+'</td></tr>'
-
-
-
-
-                                            );
-
-
-
-
-                                        })
-
-                            }
-
-
-
-                    });
+                    
+                   });
                }
-
         else{
-
                swal({
                        title: 'Success!',
                        text: res.message,
                        type: 'success',
                        padding: '2em',
-                   }).then(() =>
-                    {
-                            document.getElementById('appbtn').setAttribute("disabled", null);
-                            document.getElementById('rejbtn').setAttribute("disabled",null);
-                            document.getElementById('comments').value=""
-                            $("#modal_close").trigger('click');
+                   }).then(() =>{
+                    $('#StudViewModal').modal('hide');
+                    $("#submit").click()
+                   });
 
-                            $("#std_thead").empty();
-                            $("#std_tbody").empty();
+            }
+            $("#appbtn").prop('disabled', true);
+            $("#rejbtn").prop('disabled', true);
 
-                            var prgrm = $("#programme").val();
-                            var college=$("#college").val();
-                            var semester=$('#semester').val();
-                            var exam=$('#exam').val();
-                            var token = '{{csrf_token}}'
-                            var url = "{% url 'project-upload-std-list' %}";
-                            var res = jQuery.ajax({
-                                headers: { "X-CSRFToken": token },
-                                type: "POST",
-                                url: url,
-                                data: {"programme_id": prgrm,"semester_id":semester,"exam_id":exam,"college":college},
-                                dataType: "json",
-                                success: renderlist
-
-                            });
-
-                            function renderlist(res) {
-                                unblockUI();
-
-
-                                if (res.success == false)
-                                        {
-
-                                            swal({
-                                                title: 'Error!',
-                                                text: res.message,
-                                                type: 'error',
-                                                padding: '2em',
-                                            }).then(() =>
-                                            {
-
-
-                                                $("#prgmtype").val('').trigger('change');
-                                                $("#prgmgroup").empty();
-                                                $("#prgmcls").empty();
-                                                $("#exam").empty();
-                                                $("#programme").empty();
-                                                $("#college").empty();
-                                                $("#semester").empty();
-                                                $("#scheme").empty();
-
-
-
-                                            });
-                                        }
-
-
-
-                                $('#std_thead').append
-                                    (
-                                        '<tr><th class="text-center">Sl.No.</th><th class="text-center" >Candidate Code</th><th class="text-left">Candidate Name</th> <th class="text-center">Date of Upload</th><th>Status</th><th>Remarks</th><th class="text-center">Action</th></tr>'
-                                    )
-
-                                    var slno=1;
-
-                                    pnd="PENDING"
-                                    apr="APPROVE"
-                                    rev="REVERT"
-
-                                    res.data.studentDetails.forEach(function(values)
-                                        {
-
-                                            // document.getElementById('prjct').src = values.filePath;
-                                            // var name=values.studentName
-                                            // $('stud_name').html(name)
-
-
-                                            if (values.status==apr)
-                       {
-
-                           var status='<div style="display: inline-flex;"><div class="t-dot bg-info mt-1"></div>&nbsp;HOD APPROVED</div>'
-                           var action='<div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="viewStudentDetails('+values.uploadId+')">View</a><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg1" onclick="viewStudentDetailsAppr('+values.uploadId+')">Approve</a></div></div>'
-
-                       }
-                   else if (values.status==pnd)
-                   {
-                       var status='<div style="display: inline-flex;"><div class="t-dot bg-danger mt-1"></div>&nbsp;PENDING</div>'
-                       var action='<div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="viewStudentDetails('+values.uploadId+')">View</a></div></div>'
-                   }
-                   else if(values.status==rev)
-                   {
-                       var status='<div style="display: inline-flex;"><div class="t-dot bg-secondary mt-1"></div>&nbsp;REJECTED</div>'
-                       var action='<div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="viewStudentDetails('+values.uploadId+')">View</a></div></div>'
-                   }
-                    else
-                   {
-                       var status='<div style="display: inline-flex;"><div class="t-dot bg-success mt-1"></div>&nbsp;ACCEPTED</div>'
-                       var action='<div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="viewStudentDetails('+values.uploadId+')">View</a></div></div>'
-                   }
-
-                                            $('#std_tbody').append
-                                            (
-                                                '<tr><td class="text-center">' + slno++ +
-                                                '<td class="text-center" ">'+values.candidateCode+
-                                                '</td><td class="text-left">' + values.studentName +
-                                                '</td><td class="text-center">' + values.dateOfUpload +
-                                                '</td><td>'+status+
-                                                '</td><td class="text-center">' + values.remarks +
-                                                '</td><td class="text-center">'+action+'</td></tr>'
-
-
-
-
-                                            );
-
-
-
-
-                                        })
-
-                            }
-
-
-
-                    });
-
-                }
-
-
+        
       }
   });
 
@@ -1329,307 +1080,80 @@ $("#appbtn").click(function(){
 // Project Report Approval
 
 $("#rejbtn").click(function(){
+    // console.log("Approval btn....")
+    var comm=$("#comments").val();
+    var upl_id=$("#upload_id").val();
+    var pgm = $("#prgm").val();
+    var sem = $("#semester").val();
+    var exam = $("#exam").val();
+    //   var prgrm = $("#prgrm").val();
+    //   //var admission=$('#acyear').val();
+    var sem=$('#semester').val();
+    //   var exam=$('#exam').val();
+    var token = '{{csrf_token}}'
+    var url = "{% url 'project-upload-endorsement-uni' %}";
 
-      var comm=$("#comments").val();
-      var upl_id=$("#upload_id").val();
-      var prgrm = $("#programme").val();
-      var college=$("#college").val();
-      var semester=$('#semester').val();
-      var exam=$('#exam').val();
-      var token = '{{csrf_token}}'
-      var url = "{% url 'project-upload-endorsement-uni' %}";
-      var res = jQuery.ajax({
-          headers: { "X-CSRFToken": token },
-          type: "POST",
-          url: url,
-          data: {"upload_id":upl_id,
-        "comments":comm,
-        "action":"R","programme_id": prgrm,"semester_id":semester,"exam_id":exam},
-          dataType: "json",
-          success: renderlist
+    // TEST
+    // pgm = 53
+    // exam = 652
+    // sem = 4
 
-      });
 
-       function renderlist(res) {
+    var res = jQuery.ajax({
+        headers: { "X-CSRFToken": token },
+        type: "POST",
+        url: url,
+        data: {"upload_id":upl_id,
+                "comments":comm,
+                "programme":pgm,
+                "sem":sem,
+                "exam":exam,
+                "action":"R"
+            },
+        dataType: "json",
+        success: renderlist
+
+    });
+
+    function renderlist(res) {
         unblockUI();
-
-
 
         if (res.success == false)
                 {
-
-
                     swal({
                         title: 'Error!',
                         text: res.message,
                         type: 'error',
                         padding: '2em',
-                    }).then(() =>
-                    {
-                            document.getElementById('appbtn').setAttribute("disabled", null);
-                            document.getElementById('rejbtn').setAttribute("disabled",null);
-                            document.getElementById('comments').value=""
-                            $("#modal_close").trigger('click');
+                    }).then(() =>{
+                    $('#StudViewModal').modal('hide');
+                    
+                    $("#submit").click()
 
-                            $("#std_thead").empty();
-                            $("#std_tbody").empty();
-
-                            var prgrm = $("#programme").val();
-                            var college=$("#college").val();
-                            var semester=$('#semester').val();
-                            var exam=$('#exam').val();
-                            var token = '{{csrf_token}}'
-                            var url = "{% url 'project-upload-std-list' %}";
-                            var res = jQuery.ajax({
-                                headers: { "X-CSRFToken": token },
-                                type: "POST",
-                                url: url,
-                                data: {"programme_id": prgrm,"semester_id":semester,"exam_id":exam,"college":college},
-                                dataType: "json",
-                                success: renderlist
-
-                            });
-
-                            function renderlist(res) {
-                                unblockUI();
-
-
-                                if (res.success == false)
-                                        {
-
-                                            swal({
-                                                title: 'Error!',
-                                                text: res.message,
-                                                type: 'error',
-                                                padding: '2em',
-                                            }).then(() =>
-                                            {
-
-
-                                                $("#prgmtype").val('').trigger('change');
-                                                $("#prgmgroup").empty();
-                                                $("#prgmcls").empty();
-                                                $("#exam").empty();
-                                                $("#programme").empty();
-                                                $("#college").empty();
-                                                $("#semester").empty();
-                                                $("#scheme").empty();
-
-
-
-                                            });
-                                        }
-
-
-
-                                $('#std_thead').append
-                                    (
-                                        '<tr><th class="text-center">Sl.No.</th><th class="text-center" >Candidate Code</th><th class="text-left">Candidate Name</th> <th class="text-center">Date of Upload</th><th>Status</th><th>Remarks</th><th class="text-center">Action</th></tr>'
-                                    )
-
-                                    var slno=1;
-
-                                    pnd="PENDING"
-                                    apr="APPROVE"
-                                    rev="REVERT"
-
-                                    res.data.studentDetails.forEach(function(values)
-                                        {
-
-                                            // document.getElementById('prjct').src = values.filePath;
-                                            // var name=values.studentName
-                                            // $('stud_name').html(name)
-
-
-                                            if (values.status==apr)
-                       {
-
-                           var status='<div style="display: inline-flex;"><div class="t-dot bg-info mt-1"></div>&nbsp;HOD APPROVED</div>'
-                           var action='<div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="viewStudentDetails('+values.uploadId+')">View</a><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg1" onclick="viewStudentDetailsAppr('+values.uploadId+')">Approve</a></div></div>'
-
-                       }
-                   else if (values.status==pnd)
-                   {
-                       var status='<div style="display: inline-flex;"><div class="t-dot bg-danger mt-1"></div>&nbsp;PENDING</div>'
-                       var action='<div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="viewStudentDetails('+values.uploadId+')">View</a></div></div>'
-                   }
-                   else if(values.status==rev)
-                   {
-                       var status='<div style="display: inline-flex;"><div class="t-dot bg-secondary mt-1"></div>&nbsp;REJECTED</div>'
-                       var action='<div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="viewStudentDetails('+values.uploadId+')">View</a></div></div>'
-                   }
-                    else
-                   {
-                       var status='<div style="display: inline-flex;"><div class="t-dot bg-success mt-1"></div>&nbsp;ACCEPTED</div>'
-                       var action='<div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="viewStudentDetails('+values.uploadId+')">View</a></div></div>'
-                   }
-
-                                            $('#std_tbody').append
-                                            (
-                                                '<tr><td class="text-center">' + slno++ +
-                                                '<td class="text-center" ">'+values.candidateCode+
-                                                '</td><td class="text-left">' + values.studentName +
-                                                '</td><td class="text-center">' + values.dateOfUpload +
-                                                '</td><td>'+status+
-                                                '</td><td class="text-center">' + values.remarks +
-                                                '</td><td class="text-center">'+action+'</td></tr>'
-
-
-
-
-                                            );
-
-
-
-
-                                        })
-
-                            }
-
-
-
+                    
                     });
                 }
-
         else{
-
-
-
                 swal({
                         title: 'Success!',
                         text: res.message,
                         type: 'success',
                         padding: '2em',
-                    }).then(() =>
-                     {
-                             document.getElementById('appbtn').setAttribute("disabled", null);
-                             document.getElementById('rejbtn').setAttribute("disabled",null);
-                             document.getElementById('comments').value=""
-                             $("#modal_close").trigger('click');
+                    }).then(() =>{
+                    $('#StudViewModal').modal('hide');
+                    $("#submit").click()
+                    });
 
-                             $("#std_thead").empty();
-                             $("#std_tbody").empty();
-
-                             var prgrm = $("#programme").val();
-                            var college=$("#college").val();
-                            var semester=$('#semester').val();
-                            var exam=$('#exam').val();
-                             var token = '{{csrf_token}}'
-                             var url = "{% url 'project-upload-std-list' %}";
-                             var res = jQuery.ajax({
-                                 headers: { "X-CSRFToken": token },
-                                 type: "POST",
-                                 url: url,
-                                 data: {"programme_id": prgrm,"semester_id":semester,"exam_id":exam,"college":college},                                 dataType: "json",
-                                 success: renderlist
-
-                             });
-
-                             function renderlist(res) {
-                                 unblockUI();
-
-
-                                 if (res.success == false)
-                                         {
-
-                                             swal({
-                                                 title: 'Error!',
-                                                 text: res.message,
-                                                 type: 'error',
-                                                 padding: '2em',
-                                             }).then(() =>
-                                             {
-
-                                                $("#prgmtype").val('').trigger('change');
-                                                $("#prgmgroup").empty();
-                                                $("#prgmcls").empty();
-                                                $("#exam").empty();
-                                                $("#programme").empty();
-                                                $("#college").empty();
-                                                $("#semester").empty();
-                                                $("#scheme").empty();
-
-
-
-                                             });
-                                         }
-
-
-
-                                 $('#std_thead').append
-                                     (
-                                         '<tr><th class="text-center">Sl.No.</th><th class="text-center" >Candidate Code</th><th class="text-left">Candidate Name</th> <th class="text-center">Date of Upload</th><th>Status</th><th>Remarks</th><th class="text-center">Action</th></tr>'
-                                     )
-
-                                     var slno=1;
-
-                                     pnd="PENDING"
-                                     apr="APPROVE"
-                                     rev="REVERT"
-
-                                     res.data.studentDetails.forEach(function(values)
-                                         {
-
-                                             // document.getElementById('prjct').src = values.filePath;
-                                             // var name=values.studentName
-                                             // $('stud_name').html(name)
-
-
-                                             if (values.status==apr)
-                       {
-
-                           var status='<div style="display: inline-flex;"><div class="t-dot bg-info mt-1"></div>&nbsp;HOD APPROVED</div>'
-                           var action='<div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="viewStudentDetails('+values.uploadId+')">View</a><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg1" onclick="viewStudentDetailsAppr('+values.uploadId+')">Approve</a></div></div>'
-
-                       }
-                   else if (values.status==pnd)
-                   {
-                       var status='<div style="display: inline-flex;"><div class="t-dot bg-danger mt-1"></div>&nbsp;PENDING</div>'
-                       var action='<div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="viewStudentDetails('+values.uploadId+')">View</a></div></div>'
-                   }
-                   else if(values.status==rev)
-                   {
-                       var status='<div style="display: inline-flex;"><div class="t-dot bg-secondary mt-1"></div>&nbsp;REJECTED</div>'
-                       var action='<div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="viewStudentDetails('+values.uploadId+')">View</a></div></div>'
-                   }
-                    else
-                   {
-                       var status='<div style="display: inline-flex;"><div class="t-dot bg-success mt-1"></div>&nbsp;ACCEPTED</div>'
-                       var action='<div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="viewStudentDetails('+values.uploadId+')">View</a></div></div>'
-                   }
-
-                                             $('#std_tbody').append
-                                             (
-                                                 '<tr><td class="text-center">' + slno++ +
-                                                 '<td class="text-center" ">'+values.candidateCode+
-                                                 '</td><td class="text-left">' + values.studentName +
-                                                 '</td><td class="text-center">' + values.dateOfUpload +
-                                                 '</td><td>'+status+
-                                                 '</td><td class="text-center">' + values.remarks +
-                                                 '</td><td class="text-center">'+action+'</td></tr>'
-
-
-
-
-                                             );
-
-
-
-
-                                         })
-
-                             }
-
-
-
-                     });
-                    }
-
-
-
-       }
+                }
+            $("#appbtn").prop('disabled', true);
+            $("#rejbtn").prop('disabled', true);
+        }
    });
 
+    $("#modal_close").click(function(){
+        $("#appbtn").prop('disabled', true);
+        $("#rejbtn").prop('disabled', true);
+    });
 
     </script>
 {% endblock head %}

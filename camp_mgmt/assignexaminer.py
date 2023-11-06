@@ -396,35 +396,20 @@ class ExaminerApprovalDataListing(ListAPIView):
     def get(self,request):       
         try:
             user = request.user.id
-            print("///////",user)
             userid = User.objects.get(pk=user)
-            print("///////",userid)
             user_designation = Group.objects.filter(user=userid).first()
-            print("///////",user_designation)
             designation = str(user_designation)
-            print("///////",designation)
             cousredata = CourseMaster.objects.all()
-            print("///////",cousredata)
             cousredataserializer = CourseMasterSerializer(cousredata, many = True )
-            print("///////",cousredataserializer)
             campscheduleObj=CampSchedule.objects.all()
-            print("///////",campscheduleObj)
             campserializer = CampScheduleCampSerializers(campscheduleObj,many=True)
-            print("///////",campserializer)
-            courseObj=CampScheduleCourse.objects.all()
-            print("///////",courseObj)
-            courseserializer = CampScheduleCourseSerializers(courseObj,many=True)
-            print("///////",courseserializer)
+            # courseObj=CampScheduleCourse.objects.all()
+            # courseserializer = CampScheduleCourseSerializers(courseObj,many=True)
             chiefuserObj=User.objects.filter(groups__name=CHIEF_EXAMINER).all()
-            print("///////",chiefuserObj)
             chiefserializer = UserListSerializers(chiefuserObj,many=True)
-            print("///////",chiefserializer)
             additionaluserObj=User.objects.filter(groups__name=ADDITIONAL_EXAMINER).all()
-            print("///////",additionaluserObj)
             additionalserializer = UserListSerializers(additionaluserObj,many=True)
-            print("///////",additionalserializer)
             group=DesignationHierarchy.objects.filter(group__name=CHIEF_EXAMINER).first()
-            print("///////",group)
             # chiefObj = CampRoleAllocation.objects.filter(camp_group=group).all()
             chiefObj = CampRoleAllocation.objects.filter(camp_group=group).filter(~Q(status=State.objects.get(label=DELETE))).order_by('-updated_on')
             mainlist=[]
@@ -522,22 +507,18 @@ class ExminersApproval(ListAPIView):
             updated_on = timezone.now()
             grp_list = [SECTION_OFFICER_REVALUATION,SECTION_OFFICER,CONTROLLER_OF_EXAMINER,SECTION_OFFICER_DATACELL,SECTION_OFFICER_M_AND_C,SECTION_OFFICER_M_AND_C_III,SECTION_OFFICER_Tabulation]
             user=request.user
-            print("///////",user)
             user_designation = Group.objects.filter(user=user).all()
-            print("///////",user_designation)
             desg=[]
             for i in user_designation:
                 desg.append(i.id)
             chief = roleId.split(',')
-            print("///////",chief)
             for camp_role in chief:
                 camp = CampRoleAllocation.objects.get(pk=camp_role)
-                print("///////",camp)
-                stat = str(camp.status) 
+                # stat = str(camp.status) 
                 users=camp.camp_user.id
-                campgroup=camp.camp_group.group.name
+                # campgroup=camp.camp_group.group.name
                 user=User.objects.filter(id=users)
-                my_group = Group.objects.get(name=campgroup)
+                # my_group = Group.objects.get(name=campgroup)
                 serializer = RoleAllocationApprovalSerializers(camp,data=request.data)
                 if serializer.is_valid(raise_exception=True):
                     serializer.save(comments=comment,updated_by=approved_by,updated_on=updated_on) 
@@ -561,16 +542,16 @@ class ExminersApproval(ListAPIView):
                     camp.save()
                     messages.success(request,CAMP_EXAMINER_APPROVEL_SUCCESS_MSG)
                 
-            cousredata = CourseMaster.objects.all()
-            cousredataserializer = CourseMasterSerializer(cousredata, many = True )
-            campscheduleObj=CampSchedule.objects.all()
-            campserializer = CampScheduleCampSerializers(campscheduleObj,many=True)
-            courseObj=CampScheduleCourse.objects.all()
-            courseserializer = CampScheduleCourseSerializers(courseObj,many=True)
-            chiefuserObj=User.objects.filter(groups__name=CHIEF_EXAMINER).all()
-            chiefserializer = UserListSerializers(chiefuserObj,many=True)
-            additionaluserObj=User.objects.filter(groups__name=ADDITIONAL_EXAMINER).all()
-            additionalserializer = UserListSerializers(additionaluserObj,many=True)
+            # cousredata = CourseMaster.objects.all()
+            # cousredataserializer = CourseMasterSerializer(cousredata, many = True )
+            # campscheduleObj=CampSchedule.objects.all()
+            # campserializer = CampScheduleCampSerializers(campscheduleObj,many=True)
+            # courseObj=CampScheduleCourse.objects.all()
+            # courseserializer = CampScheduleCourseSerializers(courseObj,many=True)
+            # chiefuserObj=User.objects.filter(groups__name=CHIEF_EXAMINER).all()
+            # chiefserializer = UserListSerializers(chiefuserObj,many=True)
+            # additionaluserObj=User.objects.filter(groups__name=ADDITIONAL_EXAMINER).all()
+            # additionalserializer = UserListSerializers(additionaluserObj,many=True)
             group=DesignationHierarchy.objects.filter(group__name=CHIEF_EXAMINER).first()
             chiefObj = CampRoleAllocation.objects.filter(camp_group=group).all()
             mainlist=[]
@@ -592,7 +573,7 @@ class ExminersApproval(ListAPIView):
         except Exception as e:
             logger.error(e,exc_info=True)
             return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name=None)
-         
+        
 class ExaminerApprovalData(ListAPIView):
     filter_backends= [DjangoFilterBackend,OrderingFilter]
     def post(self,request):
@@ -614,8 +595,8 @@ class ExaminerApprovalData(ListAPIView):
                 queryset=queryset.filter(Q(camp_schedule__start_date__range=[f, g]) | Q(camp_schedule__end_date__range=[f,g])).distinct()
             queryset=self.filter_queryset(queryset) 
             filterdata =ExaminerFilterDataSerializers(queryset,many=True)
-            chiefuserObj=User.objects.filter(groups__name=CHIEF_EXAMINER).all()
-            chiefserializer = UserListSerializers(chiefuserObj,many=True)
+            # chiefuserObj=User.objects.filter(groups__name=CHIEF_EXAMINER).all()
+            # chiefserializer = UserListSerializers(chiefuserObj,many=True)
             group=DesignationHierarchy.objects.filter(group__name=CHIEF_EXAMINER).first()
             chiefObj = CampRoleAllocation.objects.filter(camp_group=group).filter(~Q(status=State.objects.get(label=DELETE))).all()#
             cheifid=chiefObj[0].id
@@ -633,8 +614,8 @@ class ExaminerApprovalData(ListAPIView):
             cousredataserializer = CourseMasterSerializer(cousredata, many = True )
             campscheduleObj=CampSchedule.objects.all()
             campserializer = CampScheduleCampSerializers(campscheduleObj,many=True)
-            courseObj=CampScheduleCourse.objects.all()
-            courseserializer = CampScheduleCourseSerializers(courseObj,many=True) 
+            # courseObj=CampScheduleCourse.objects.all()
+            # courseserializer = CampScheduleCourseSerializers(courseObj,many=True) 
             user = request.user.id
             userid = User.objects.get(pk=user)
             user_designation = Group.objects.filter(user=userid).first()
@@ -671,6 +652,8 @@ class TeacherListByCollegeProgramme(APIView):
             district_id = request.data['district_id']
             college_id = request.data['college_id']
             pgm_id = request.data['programme_id']
+            programme_id = request.data['pgm_id'] ## Main Programme id
+
             dis_colg = CollegeTeacher.objects.filter(
                 # teacher__user__groups__id__in = grp_list,
                 college_id = college_id,
@@ -686,6 +669,7 @@ class TeacherListByCollegeProgramme(APIView):
             statusObj=[ACTIVE_STATE, PENDING_STATE]
             campcouse2 = CampScheduleCourse.objects.filter(
                 exam_schedule__programme_semester_course__course__id=request.data['course_id'],
+                exam_schedule__programme_semester_course__programme_semester__programme__id=programme_id,
                 camp_schedule_id=request.data['shedule_id']
             ).first()
             chiefList=CampRoleAllocation.objects.filter(
@@ -730,6 +714,7 @@ class AETeacherListByCollegeProgramme(APIView):
             district_id = request.data['district_id']
             college_id = request.data['college_id']
             pgm_id = request.data['programme_id']
+            programme_id = request.data['prgm_id']
             if district_id:
                 dis_colg = CollegeTeacher.objects.filter(
                     teacher__user__groups__in = grp_list,
@@ -751,6 +736,7 @@ class AETeacherListByCollegeProgramme(APIView):
             statusObj=[ACTIVE_STATE, PENDING_STATE]
             campcouse2 = CampScheduleCourse.objects.filter(
                 exam_schedule__programme_semester_course__course__id=request.data['course_id'],
+                exam_schedule__programme_semester_course__programme_semester__programme__id=programme_id,
                 camp_schedule_id=request.data['shedule_id']
             ).first()
             chiefList=CampRoleAllocation.objects.filter(
@@ -767,7 +753,7 @@ class AETeacherListByCollegeProgramme(APIView):
             teacher_list = []
             for d in colg_tchr_progrm:
                 teacher_list.append(CourseByBeneficiaryIdSerializers(d.college_teacher.teacher).data)
-
+            
             return format_response(
                 True, 
                 "success", 
@@ -791,6 +777,7 @@ class ScheduleCourseListNew(APIView): #schedule wise course list
         try:
             jsondata = request.GET.get
             schedule_data = jsondata('schedule_data')
+
             subcamdata=CampSchedule.objects.filter(id=schedule_data,status=State.objects.get(label=ACTIVE)).all()#subcamps
             campcouse = CampScheduleCourse.objects.filter(
                 camp_schedule__in=subcamdata
@@ -800,6 +787,7 @@ class ScheduleCourseListNew(APIView): #schedule wise course list
             for x in campcouseserializer:
                 campcouse2 = CampScheduleCourse.objects.filter(
                     exam_schedule__programme_semester_course__course__id=x['course_id'],
+                    exam_schedule__programme_semester_course__programme_semester__programme__id=x['program_id'],
                     camp_schedule__in=subcamdata
                 ).first()
 
@@ -837,6 +825,7 @@ class ScheduleCourseListNew(APIView): #schedule wise course list
                 x['cheif_examiners_count'] = chiefExaminers
                 if chiefExaminerLast:
                     x['add_examiners_count'] = addList
+
             return format_response(
                 True,
                 CAMP_EXAMINER_FETCH_SUCCESS_MSG,
@@ -855,58 +844,62 @@ class ExaminerAllocationManagementNew(ListAPIView):
         try:
             campdata=CampMaster.objects.filter(status=State.objects.get(label=ACTIVE))#camps
             campmasterserializer=CampMasterSerializers(campdata,many=True)
-            campscheduleObj=CampSchedule.objects.filter(status=State.objects.get(label=ACTIVE))
-            campserializer = CampScheduleCampSerializers(campscheduleObj,many=True)
-            courseObj=CampScheduleCourse.objects.filter(status_id=ACTIVE_STATE).distinct('exam_schedule__programme_semester_course__course_id')
-            courseserializer = CampScheduleCourseSerializers(courseObj,many=True)
-            collegedata = AffiliatedCollege.objects.all()
-            collegeserializer = CollegeSerializer(collegedata,many=True)
-            chiefuserObj=User.objects.filter(groups__name=CHIEF_EXAMINER).all().order_by('first_name', 'last_name')
-            chiefserializer = UserListSerializers(chiefuserObj,many=True)
-            additionaluserObj=User.objects.filter(groups__name=ADDITIONAL_EXAMINER).all().order_by('first_name', 'last_name')
-            additionalserializer = UserListSerializers(additionaluserObj,many=True)
-            group=DesignationHierarchy.objects.filter(group__name=CHIEF_EXAMINER).first()
-            chiefObj = CampRoleAllocation.objects.filter(camp_group=group,status_id__in=[ACTIVE_STATE, PENDING_STATE]).all().order_by('camp_user__first_name', 'camp_user__last_name')
+            # campscheduleObj=CampSchedule.objects.filter(status=State.objects.get(label=ACTIVE))
+            # campserializer = CampScheduleCampSerializers(campscheduleObj,many=True)
+            # courseObj=CampScheduleCourse.objects.filter(status_id=ACTIVE_STATE).distinct('exam_schedule__programme_semester_course__course_id')
+            # courseserializer = CampScheduleCourseSerializers(courseObj,many=True)
+            # collegedata = AffiliatedCollege.objects.all()
+            # collegeserializer = CollegeSerializer(collegedata,many=True)
+            # chiefuserObj=User.objects.filter(groups__name=CHIEF_EXAMINER).all().order_by('first_name', 'last_name')
+            # chiefserializer = UserListSerializers(chiefuserObj,many=True)
+            # additionaluserObj=User.objects.filter(groups__name=ADDITIONAL_EXAMINER).all().order_by('first_name', 'last_name')
+            # additionalserializer = UserListSerializers(additionaluserObj,many=True)
+            # group=DesignationHierarchy.objects.filter(group__name=CHIEF_EXAMINER).first()
+            # chiefObj = CampRoleAllocation.objects.filter(camp_group=group,status_id__in=[ACTIVE_STATE, PENDING_STATE]).all().order_by('camp_user__first_name', 'camp_user__last_name')
+            
             districts = DistrictSerializers(
                 District.objects.filter(status_id=ACTIVE_STATE).distinct(),
                 many = True
             ).data
+
             programmetypes = ProgrammeTypeMasterSerializers(
                 ProgrammeTypeMaster.objects.filter(status_id=ACTIVE_STATE).distinct(),
                 many = True
             ).data
-            mainlist=[]
-            for i in chiefObj:
-                scheduleid=i.id
-                courseid=i.camp_course.exam_schedule.programme_semester_course.course.id
-                coursename=i.camp_course.exam_schedule.programme_semester_course.course.name          
-                a=i.camp_schedule.sub_camp.id
-                additionalList=[]
-                additionalObj=CampRoleAllocation.objects.filter(parent_id=scheduleid,status_id__in=[ACTIVE_STATE, PENDING_STATE]).all().order_by('camp_user__first_name', 'camp_user__last_name')
-                for j in additionalObj:
-                    additional_name=j.camp_user.first_name
-                    additionalList.append(additional_name)  
-                scheduledict = {
-                    "camp_id":i.camp_schedule.sub_camp.id,
-                    "camp_name":i.camp_schedule.sub_camp.name,
-                    "course_name":coursename,
-                    "course_id":courseid,
-                    "chief_examiner":i.camp_user.first_name,
-                    "additional_list":additionalList,
-                    "camp_rollallocation_id":scheduleid,
-                }
-                mainlist.append(scheduledict)
+
+            # mainlist=[]
+            # for i in chiefObj:
+            #     scheduleid=i.id
+            #     courseid=i.camp_course.exam_schedule.programme_semester_course.course.id
+            #     coursename=i.camp_course.exam_schedule.programme_semester_course.course.name          
+            #     a=i.camp_schedule.sub_camp.id
+            #     additionalList=[]
+            #     additionalObj=CampRoleAllocation.objects.filter(parent_id=scheduleid,status_id__in=[ACTIVE_STATE, PENDING_STATE]).all().order_by('camp_user__first_name', 'camp_user__last_name')
+            #     for j in additionalObj:
+            #         additional_name=j.camp_user.first_name
+            #         additionalList.append(additional_name)  
+            #     scheduledict = {
+            #         "camp_id":i.camp_schedule.sub_camp.id,
+            #         "camp_name":i.camp_schedule.sub_camp.name,
+            #         "course_name":coursename,
+            #         "course_id":courseid,
+            #         "chief_examiner":i.camp_user.first_name,
+            #         "additional_list":additionalList,
+            #         "camp_rollallocation_id":scheduleid,
+            #     }
+            #     mainlist.append(scheduledict)
+
             return format_response(
                 True,
                 CAMP_EXAMINER_FETCH_SUCCESS_MSG,
                 data={
-                    "examiner_list":mainlist,
-                    "camp_list":campserializer.data ,
-                    "course_list":courseserializer.data,
-                    "chiefexaminer_list":chiefserializer.data,
-                    "additionalexaminer_list":additionalserializer.data,
+                    # "examiner_list":mainlist,
+                    # "camp_list":campserializer.data ,
+                    # "course_list":courseserializer.data,
+                    # "chiefexaminer_list":chiefserializer.data,
+                    # "additionalexaminer_list":additionalserializer.data,
                     "campdatas":campmasterserializer.data,
-                    "collegedata":collegeserializer.data,
+                    # "collegedata":collegeserializer.data,
                     "districts": districts,
                     "programmetypes": programmetypes
                 },
@@ -960,11 +953,16 @@ class CheifExaminerAllocation(APIView):
             ce_list = request.data['teachers']
             shedule = request.data['camp_shedule_id']
             course = request.data['course_id']
+            programme_id = request.data['programme_id']
+
             campschedule=CampSchedule.objects.filter(id=shedule).first()
+
             courseObj=CampScheduleCourse.objects.filter(
-                exam_schedule__programme_semester_course__course__id=course, 
+                exam_schedule__programme_semester_course__course__id=course,
+                exam_schedule__programme_semester_course__programme_semester__programme__id=programme_id,
                 camp_schedule=campschedule
             ).first()
+
             chief_examinerObj=DesignationHierarchy.objects.filter(group__name=CHIEF_EXAMINER).first()
             chairman=DesignationHierarchy.objects.filter(group__name=CHAIRMAN).first()
             statusObj=State.objects.filter(label=PENDING).first()
@@ -975,6 +973,8 @@ class CheifExaminerAllocation(APIView):
                 camp_course=courseObj,
                 status_id__in=[PENDING_STATE, ACTIVE_STATE]
             ).first()
+            if not chiefParent:
+                return format_response(False,"Chairman not allocated.",status_code=status.HTTP_201_CREATED,template_name='camp_management/assign_examiner/add_examiners.html')
             for i in ce_list:
                 chief_examiner=i
                 # chiefparentObj=CampRoleAllocation.objects.filter(camp_schedule=campschedule,camp_course=courseObj).first()
@@ -1010,13 +1010,16 @@ class ExaminerDeletion(APIView):
             user_id = request.data['user_id']
             shedule = request.data['camp_shedule_id']
             course = request.data['course_id']
+            programme_id = request.data['programme_id']
+
             if request.data['role'] == 2:
                 role = ADDITIONAL_EXAMINER
             else:
                 role = CHIEF_EXAMINER
             campschedule=CampSchedule.objects.filter(id=shedule).first()
             courseObj=CampScheduleCourse.objects.filter(
-                exam_schedule__programme_semester_course__course__id=course, 
+                exam_schedule__programme_semester_course__course__id=course,
+                exam_schedule__programme_semester_course__programme_semester__programme__id=programme_id,
                 camp_schedule=campschedule
             ).first()
             chief_examinerObj=DesignationHierarchy.objects.filter(group__name=role).first()
@@ -1057,9 +1060,12 @@ class AdditionalExaminerAllocation(APIView):
             ce_list = request.data['teachers']
             shedule = request.data['camp_shedule_id']
             course = request.data['course_id']
+            programme_id = request.data['programme_id']
+
             campschedule=CampSchedule.objects.filter(id=shedule).first()
             courseObj=CampScheduleCourse.objects.filter(
-                exam_schedule__programme_semester_course__course__id=course, 
+                exam_schedule__programme_semester_course__course__id=course,
+                exam_schedule__programme_semester_course__programme_semester__programme__id=programme_id,
                 camp_schedule=campschedule
             ).first()
             
@@ -1145,6 +1151,8 @@ class AdditionalExaminerAllocationByID(APIView):
         try: 
             teacher_list = []
             b_id = request.data['ben_id']
+            programme_id = request.data['programme_id']
+
             tchr = TeacherBase.objects.filter(beneficiary_id=b_id, status_id=ACTIVE_STATE).first()
             if not tchr:
                 tchr = TeacherBase.objects.filter(user__email=b_id, status_id=ACTIVE_STATE).first()
@@ -1156,6 +1164,7 @@ class AdditionalExaminerAllocationByID(APIView):
                 statusObj=[ACTIVE_STATE, PENDING_STATE]
                 campcouse2 = CampScheduleCourse.objects.filter(
                     exam_schedule__programme_semester_course__course__id=request.data['course_id'],
+                    exam_schedule__programme_semester_course__programme_semester__programme__id=programme_id,
                     camp_schedule_id=request.data['camp_shedule_id']
                 ).first()
                 chiefList=CampRoleAllocation.objects.filter(
@@ -1304,6 +1313,8 @@ class TeachersByDepartment(APIView):
             department = jsondata['department']
             course_id = jsondata['course_id']
             shedule_id = jsondata['shedule_id']
+            programme_id = jsondata['programme_id']
+
             tchr_list=[]
             colg_dept=[]
             colg_prg=[]
@@ -1328,6 +1339,7 @@ class TeachersByDepartment(APIView):
                 tchr_list.append(i.college_teacher.teacher.user_id)
             campcouse2 = CampScheduleCourse.objects.filter(
                 exam_schedule__programme_semester_course__course__id=course_id,
+                exam_schedule__programme_semester_course__programme_semester__programme__id=programme_id,
                 camp_schedule_id=shedule_id
             ).first()
             

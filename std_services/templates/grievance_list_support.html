@@ -166,6 +166,7 @@
                                                     <a class="nav-link" id="contact-tab" data-toggle="tab" href="#Hall_3" role="tab" aria-controls="Hall_3" aria-selected="false">Ready to Effect</a>
                                                 </li> -->
                         </ul>
+                        
                         <div class="tab-content" id="simpletabContent">
                             <div class="tab-pane fade show active" id="Hall_1" role="tabpanel"
                                 aria-labelledby="home-tab">
@@ -174,8 +175,8 @@
                                         <table id="zero-config-1" class="table">
                                             <thead>
                                                 <tr>
-                                                    <th class="text-center">Sl.No.</th>
-                                                    <th>Name</th>
+                                                    <!-- <th class="text-center">Sl.No.</th> -->
+                                                    <th>Token</th>
                                                     <th>Date & Time</th>
                                                     <th>Category</th>
                                                     <th>Title</th>
@@ -184,7 +185,7 @@
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                <tr>
+                                                <!-- <tr>
                                                     <td class="text-center">1</td>
                                                     <td>Lorem ipsum</td>
                                                     <td>12/03/2023 10:30AM</td>
@@ -219,8 +220,8 @@
                                                             </div>
                                                         </div>
                                                     </td>
-                                                </tr>
-                                                <tr>
+                                                </tr> -->
+                                                <!-- <tr>
                                                     <td class="text-center">2</td>
                                                     <td>Lorem ipsum</td>
                                                     <td>12/03/2023 10:30AM</td>
@@ -255,19 +256,23 @@
                                                             </div>
                                                         </div>
                                                     </td>
-                                                </tr>
+                                                </tr> -->
+                                                
+                                                {% for i in data.GrievanceData %}
+                                                {% if i.status == "ACTIVE" %}
                                                 <tr>
-                                                    <td class="text-center">3</td>
-                                                    <td>Lorem ipsum</td>
-                                                    <td>12/03/2023 10:30AM</td>
-                                                    <td>Examinaton</td>
-                                                    <td>Lorem ipsum Lorem ipsum</td>
+                                                    <!-- <td class="text-center">1</td> -->
+                                                    <td>{{ i.token }}</td>
+                                                    <td>{{ i.created_on }}</td>
+                                                    <td>{{ i.category }}</td>
+                                                    <td>{{ i.title }}</td>
                                                     <td>
                                                         <div style="display: inline-flex;">
-                                                            <div class="t-dot bg-primary mt-1"></div>&nbsp;Active
+                                                            <div class="t-dot bg-warning mt-1"></div>&nbsp;{{ i.status}}
                                                         </div>
                                                     </td>
                                                     <td class="text-center">
+
                                                         <div class="dropdown custom-dropdown">
                                                             <a class="dropdown-toggle" href="#" role="button"
                                                                 id="dropdownMenuLink5" data-toggle="dropdown"
@@ -282,16 +287,82 @@
                                                                     <circle cx="5" cy="12" r="1"></circle>
                                                                 </svg>
                                                             </a>
+
                                                             <div class="dropdown-menu widget-content"
                                                                 aria-labelledby="dropdownMenuLink5"
                                                                 style="will-change: transform;">
+
                                                                 <a class="dropdown-item" href="javascript:void(0);"
                                                                     data-toggle="modal"
-                                                                    data-target=".bd-example-modal-lg">View</a>
+                                                                    data-target="#test{{ i.id }}">View</a>
                                                             </div>
                                                         </div>
                                                     </td>
                                                 </tr>
+
+                                                <!-- Begin modal -->
+                                                <div class="modal fade bd-example-modal-lg" id="test{{ i.id }}"
+                                                    tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel"
+                                                    aria-hidden="true">
+                                                    <div class="modal-dialog modal-lg" role="document">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header bg-primary">
+                                                                <div class="col row" style="text-align: center;">
+                                                                    <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                                        <span
+                                                                            style="margin: auto; font-size: 18px;">Grievance</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                                <div class="media">
+                                                                    <div class="media-body row">
+                                                                        <h4 class="media-heading col-12">{{ i.studname}}</h4>
+                                                                        <p class="media-text col-12"><b>Candidate
+                                                                                Code</b> : {{ i.candidatecode }}</p>
+                                                                        <p class="media-text col-12"><b>College</b> :
+                                                                            {{ i.college }}</p>
+                                                                        <p class="media-text col-12"><b>Programme</b> :
+                                                                            {{ i.program }}
+                                                                        </p>
+                                                                        <p class="media-text col-12"><b>Year of
+                                                                                Admission</b> : {{ i.year_of_admsn }}
+                                                                        </p>
+                                                                        <p class="media-text col-12"><b>Mobile
+                                                                                Number</b> : {{ i.mob_no }}</p>
+                                                                    </div>
+                                                                </div>
+                                                                <hr>
+                                                                <h6>Grievance Category : <i>{{ i.category }}</i></h6>
+                                                                <br>
+                                                                <h6>Grievance Title</h6>
+                                                                <p>{{ i.title }}</p>
+                                                                <br>
+                                                                <h6>Content</h6>
+                                                                <p>{{ i.description }}</p>
+                                                                <br>
+                                                                <h6>Attachements</h6>
+                                                                {% if i.attachment != "NA" %}
+                                                                <a href="{{ i.attachment }}">click me</a>
+                                                                {% else %}
+                                                                <a href="">There is no attached files added</a>
+                                                                {% endif %}
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn"
+                                                                    data-dismiss="modal">Close</button>
+                                                                <button type="button" class="btn btn-primary" onclick="resolvedfn('{{ i.id }}')">Grievance
+                                                                    Resolved</button>
+                                                            </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <!-- End modal -->
+
+                                                {% endif %}
+                                                {% endfor %}
+
                                             </tbody>
                                         </table>
                                     </div>
@@ -304,7 +375,7 @@
                                             <thead>
                                                 <tr>
                                                     <th class="text-center">Sl.No.</th>
-                                                    <th>Name</th>
+                                                    <th>Token</th>
                                                     <th>Date & Time</th>
                                                     <th>Category</th>
                                                     <th>Title</th>
@@ -313,15 +384,18 @@
                                                 </tr>
                                             </thead>
                                             <tbody>
+                                                {% for i in data.GrievanceData %}
+                                                {% if i.status == "CLOSED" %}
+
                                                 <tr>
                                                     <td class="text-center">1</td>
-                                                    <td>Lorem ipsum</td>
-                                                    <td>12/03/2023 10:30AM</td>
-                                                    <td>Examinaton</td>
-                                                    <td>Lorem ipsum Lorem ipsum</td>
+                                                    <td>{{ i.token }}</td>
+                                                    <td>{{ i.created_on }}</td>
+                                                    <td>{{ i.category }}</td>
+                                                    <td>{{ i.title }}</td>
                                                     <td>
                                                         <div style="display: inline-flex;">
-                                                            <div class="t-dot bg-success mt-1"></div>&nbsp;Closed
+                                                            <div class="t-dot bg-success mt-1"></div>&nbsp;{{ i.status}}
                                                         </div>
                                                     </td>
                                                     <td class="text-center">
@@ -342,14 +416,76 @@
                                                             <div class="dropdown-menu widget-content"
                                                                 aria-labelledby="dropdownMenuLink5"
                                                                 style="will-change: transform;">
+
                                                                 <a class="dropdown-item" href="javascript:void(0);"
                                                                     data-toggle="modal"
-                                                                    data-target=".bd-example-modal-lg">View</a>
+                                                                    data-target="#test{{ i.id }}">View</a>
+
                                                             </div>
                                                         </div>
                                                     </td>
                                                 </tr>
-                                                <tr>
+
+                                                <!-- Begin modal -->
+                                                <div class="modal fade bd-example-modal-lg" id="test{{ i.id }}"
+                                                    tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel"
+                                                    aria-hidden="true">
+                                                    <div class="modal-dialog modal-lg" role="document">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header bg-primary">
+                                                                <div class="col row" style="text-align: center;">
+                                                                    <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                                        <span
+                                                                            style="margin: auto; font-size: 18px;">Grievance</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                                <div class="media">
+                                                                    <div class="media-body row">
+                                                                        <h4 class="media-heading col-12">{{ i.studname }}</h4>
+                                                                        <p class="media-text col-12"><b>Candidate Code</b> : {{ i.candidatecode }}</p>
+                                                                        <p class="media-text col-12"><b>College</b> :
+                                                                            {{ i.college }}</p>
+                                                                        <p class="media-text col-12"><b>Programme</b> :
+                                                                            {{ i.program }}
+                                                                        </p>
+                                                                        <p class="media-text col-12"><b>Year of
+                                                                                Admission</b> : {{ i.year_of_admsn }}
+                                                                        </p>
+                                                                        <p class="media-text col-12"><b>Mobile
+                                                                                Number</b> : {{ i.mob_no }}</p>
+                                                                    </div>
+                                                                </div>
+                                                                <hr>
+                                                                <h6>Grievance Category : <i>{{ i.category }}</i></h6>
+                                                                <br>
+                                                                <h6>Grievance Title</h6>
+                                                                <p>{{ i.title }}</p>
+                                                                <br>
+                                                                <h6>Content</h6>
+                                                                <p>{{ i.description }}</p>
+                                                                <br>
+                                                                <h6>Attachements</h6>
+                                                                {% if i.attachment != "NA" %}
+                                                                <a href="{{ i.attachment }}">click me</a>
+                                                                {% else %}
+                                                                <a href="">There is no attached files added</a>
+                                                                {% endif %}
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn btn-primary"
+                                                                    data-dismiss="modal">Close</button>
+
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <!-- End modal -->
+
+                                                {% endif %}
+                                                {% endfor %}
+                                                <!-- <tr>
                                                     <td class="text-center">2</td>
                                                     <td>Lorem ipsum</td>
                                                     <td>12/03/2023 10:30AM</td>
@@ -420,7 +556,7 @@
                                                             </div>
                                                         </div>
                                                     </td>
-                                                </tr>
+                                                </tr> -->
                                             </tbody>
                                         </table>
                                     </div>
@@ -519,54 +655,7 @@
                                                         </div> 
                                                     </div>
                                                 </div> -->
-                            <!-- Begin modal -->
-                            <div class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog"
-                                aria-labelledby="myLargeModalLabel" aria-hidden="true">
-                                <div class="modal-dialog modal-lg" role="document">
-                                    <div class="modal-content">
-                                        <div class="modal-header bg-primary">
-                                            <div class="col row" style="text-align: center;">
-                                                <div class="col" style="padding: 1% 0px 1% 0px;">
-                                                    <span style="margin: auto; font-size: 18px;">Grievance</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="modal-body">
-                                            <div class="media">
-                                                <div class="media-body row">
-                                                    <h4 class="media-heading col-12">Vincent</h4>
-                                                    <p class="media-text col-12"><b>Candidate Code</b> : 54565500124</p>
-                                                    <p class="media-text col-12"><b>College</b> : St. Xavier's College,
-                                                        Thumba (000)</p>
-                                                    <p class="media-text col-12"><b>Programme</b> : Lorem ipsum dolor
-                                                        sit amet consectetur adipisicing elit(000)</p>
-                                                    <p class="media-text col-12"><b>Year of Admission</b> : 2023</p>
-                                                    <p class="media-text col-12"><b>Mobile Number</b> : 25498451656</p>
-                                                </div>
-                                            </div>
-                                            <hr>
-                                            <h6>Grievance Category : <i>Examinaton</i></h6>
-                                            <br>
-                                            <h6>Grievance Title</h6>
-                                            <p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
-                                            <br>
-                                            <h6>Content</h6>
-                                            <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Dolorem rerum
-                                                officia nihil maxime? Inventore non autem ipsam exercitationem rerum
-                                                incidunt excepturi facilis aliquid obcaecati nesciunt sunt dolorum,
-                                                repellat praesentium officiis.</p>
-                                            <br>
-                                            <h6>Attachements</h6>
-                                            <a href="#">marklist.pdf</a>
-                                        </div>
-                                        <div class="modal-footer">
-                                            <button type="button" class="btn" data-dismiss="modal">Close</button>
-                                            <button type="button" class="btn btn-primary">Grievance Resolved</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <!-- End modal -->
+
                         </div>
                     </div>
 
@@ -585,10 +674,6 @@
 {% block head %}
 
 <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
-
-
-
-
 
 <script src="{% static 'plugins/highlight/highlight.pack.js' %}"></script>
 
@@ -699,5 +784,55 @@
     })
 </script>
 
+<script>
+
+    function resolvedfn(id) {
+
+        var data={
+        }
+        data['id']=id
+        
+        var res = jQuery.ajax
+        ({
+            headers: {
+                'Accept': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json',
+            },
+            type: "POST",
+            url: "{% url 'stud-grievance-list' %}",
+            dataType: "json",
+            data: JSON.stringify(data),
+
+            success: renderlist,
+
+            error: function (response) {
+                
+                swal({
+                    title: 'Oops!',
+                    type: 'error',
+                    text: 'Something Went Wrong!',
+                    padding: '2em'
+                })
+            }
+        });
+
+
+        function renderlist(response) {
+
+            swal({
+                title: 'Done!',
+                type: 'success',
+                text: 'Sucessfully Closed',
+                padding: '2em'
+            }).then(() => {
+                        location.reload();
+                    });
+
+        }
+
+    }
+
+</script>
 
 {% endblock head %}

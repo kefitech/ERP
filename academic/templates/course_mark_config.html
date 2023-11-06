@@ -606,13 +606,24 @@
         });
         
         function renderlist(res) {
-           
+        
             c3.destroy();
             $('#append-data').empty();
             for(i = 0; i<res.data.pgmCrs.length; i++){
                 
                 
                 paramlength=res.data.pgmCrs[i].course[0].courseParam.length
+                if(paramlength<=0){
+                    param1="NA"
+                    param2="NA"
+                    param3="NA"
+                    param4="NA"
+                    param5="NA"
+                    param6="NA"
+                    param7="NA"
+                    param8="NA"
+                }
+                else{
 // -------------------------------------------------------------------------------------------------
                
         
@@ -750,13 +761,12 @@
 
                         } 
                     }
-           
+                }
 // -------------------------------------------------------------------------------------------------
                 
 
 
                 $("#append-data").append('<tr class="course-row" id="' + res.data.pgmCrs[i].course[0].id+'">'+
-                    // '<td class="checkbox-column" onclick="updatebtnfn()" course_id='+res.data.pgmCrs[i].course[0].id+'></td>'+
                     '<td class="text-center">'+(i+1)+'</td>'+
                     '<td>'+res.data.pgmCrs[i].course[0].name+'('+res.data.pgmCrs[i].course[0].code+')'+'</td>'+
                     '<td>'+res.data.pgmCrs[i].course[0].courseType+'</td>'+

@@ -2,6 +2,7 @@ from django.urls import path
 
 from certificates import certificates
 from . import bridge_course
+from . import certificate_services
 
 urlpatterns = [
     path(
@@ -114,6 +115,19 @@ urlpatterns = [
         name="ug-consolidated-publish",
 
     ),
+     path(
+        "single-student-details/<int:id>/",
+        certificates.SingleStudentDetails.as_view(),
+        name="single-student-details",
+
+    ),
+    path(
+        "student-calling",
+        certificates.SingleStudentView.as_view(),
+        name="student-calling",
+
+    ),
+
 
 
    ## Bridge Course Marklist
@@ -126,5 +140,19 @@ urlpatterns = [
         bridge_course.BridgeCourseConsolidatedPublish.as_view(),
         name="bridgecourse-consolidated-publish",
     ),
+
+    path(
+        "certificate-application-list",
+        certificate_services.CertificateApplicationList.as_view(),
+        name="certificate-application-list",
+    ),
+    path(
+        "certificate-application-list-print",
+        certificate_services.CertificateApplicationPrint.as_view(),
+        name="certificate-application-list-print",
+    ),
+
+
+
 ]
 

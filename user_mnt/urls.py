@@ -27,11 +27,12 @@ urlpatterns = [
     path('user_mnt/userregister',user_reg.UserRegistration.as_view(),name='userregister'),
 
     # Student List
-    path('user_mnt/student_list',student_list.StudentReport.as_view(),name='student_list'),
+    path('student_list',student_list.StudentReport.as_view(),name='student_list'),
     path('college_list',student_list.CollegeList.as_view(),name='college_list'),
     path('year_list',student_list.AdmissionyearList.as_view(),name='year_list'),
     path('programme_list',student_list.ProgrammeList.as_view(),name='programme_list'),
-    path('view_student',student_list.ViewStudent.as_view(),name='view_student'),
+    path('candidate_code',student_list.CandidateCode.as_view(),name='candidate_code'),
+    path('student_view',student_list.CandidateView.as_view(),name='student_view'),
     path('update_student',student_list.UpdateStudent.as_view(),name='update_student'),
     path('deactivate_student',student_list.StudentDeactivate.as_view(),name='deactivate_student'),
 

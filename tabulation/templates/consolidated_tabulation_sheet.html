@@ -212,18 +212,8 @@
                                             <tr>
                                                 <th class="text-center">Sl.No.</th>
                                                 <th>Candidate&nbsp;Code</th>
-                                                <th>Cr.P1</th>
-                                                <th>Cr.1</th>
-                                                <th>Cr.P2</th>
-                                                <th>Cr.2</th>
-                                                <th>Cr.P3</th>
-                                                <th>Cr.3</th>
-                                                <th>Cr.P4</th>
-                                                <th>Cr.4</th>
-                                                <th>Cr.P5</th>
-                                                <th>Cr.6</th>
-                                                <th>Cr.P6</th>
-                                                <th>Cr.6</th>
+                                                <th>Candidate</th>
+                                                <th>Status</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -843,7 +833,7 @@
                                 var statdiv='<div class="t-dot bg-success mt-1">'
                                     var stattext='Pass'
                             }
-                        tr =$('<tr><td class="text-center">' + slno++ + '</td><td class="text-left">' + i.candidateCode + '</td><td class="text-left" >' + i.crPnt1 + '</td><td class="text-left" >' + i.sem1TotalCredits + '</td><td class="text-left" >' + i.crPnt2 + '</td><td class="text-left" >' + i.sem2TotalCredits + '</td><td class="text-left" >' + i.crPnt3 + '</td><td class="text-left" >' + i.sem3TotalCredits + '</td><td class="text-left" >' + i.crPnt4 + '</td><td class="text-left" >' + i.sem4TotalCredits + '</td><td class="text-left" >' + i.crPnt5 + '</td><td class="text-left" >' + i.sem5TotalCredits + '</td><td class="text-left" >' + i.crPnt6 + '</td><td class="text-left" >' + i.totalCr + '</td></tr>');
+                        tr =$('<tr><td class="text-center">' + slno++ + '</td><td class="text-left">' + i.candidateCode + '</td><td class="text-left" >' + i.candidate + '</td><td class="text-left" >' + i.finalStatus + '</td></tr>');
                         table.row.add(tr[0]).draw();
                     })
                 })

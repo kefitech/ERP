@@ -453,6 +453,7 @@ class CampChairmanAllocationAPI(APIView):
             for x in campcouseserializer:
                 campcouse2 = CampScheduleCourse.objects.filter(
                     exam_schedule__programme_semester_course__course__id=x['course_id'],
+                    exam_schedule__programme_semester_course__programme_semester__programme__id=x['program_id'],
                     camp_schedule__in=subcamdata
                 ).first()
                 
@@ -482,25 +483,28 @@ class ChairmanListByCollegeProgramme(APIView):
         try:
             # grp_list = [TEACHER_ID, HEAD_OF_DEPARTMENT_ID, PRINCIPAL_ID, LECTURE_ID]
             # grp_list1 = [ADDITIONAL_EXAMINER_ID, CHIEF_SUPERENTENDANT_ID]
-            district_id = request.data['district_id']
+            # district_id = request.data['district_id']
             college_id = request.data['college_id']
-            pgm_id = request.data['programme_id']
+            # ce_pgm_id = request.data['programme_id']
             type = request.data['type']
+            course_id = request.data['course_id']
+            programme_id = request.data['prgm_id']
+
             if 'course' in type:
                 
                 course_id = request.data['course_id']
                 campcouse2 = CampScheduleCourse.objects.filter(
+                exam_schedule__programme_semester_course__programme_semester__programme__id=programme_id,
                 exam_schedule__programme_semester_course__course__id=course_id,
                 camp_schedule_id=request.data['shedule_id']
                 ).first()
-                
+                campcouse2 = [campcouse2]
             else:
-                program_id = request.data['course_id']
                 # program_id = request.data['programme_id']
                 campcouse2 = CampScheduleCourse.objects.filter(
-                exam_schedule__programme_semester_course__programme_semester__programme__id=program_id,
+                exam_schedule__programme_semester_course__programme_semester__programme__id=programme_id,
                 camp_schedule_id=request.data['shedule_id']
-                ).first()
+                ).all()
                 # course_id = request.data['course_id']
                 # campcouse2 = CampScheduleCourse.objects.filter(
                 # exam_schedule__programme_semester_course__course__id=course_id,
@@ -511,10 +515,11 @@ class ChairmanListByCollegeProgramme(APIView):
                 college_id = college_id,
                 status_id=  ACTIVE_STATE
             ).distinct('teacher_id').values_list('teacher_id')
-            colg_prgm = ProgrammeMentor.objects.filter(
-                programme_id=pgm_id,
-                teacher_id__in=dis_colg
-            ).distinct('teacher_id').values_list('teacher_id')
+
+            # colg_prgm = ProgrammeMentor.objects.filter(
+            #     programme_id=ce_pgm_id,
+            #     teacher_id__in=dis_colg
+            # ).distinct('teacher_id').values_list('teacher_id')
 
             chief_examinerObj=DesignationHierarchy.objects.filter(group__name=CHAIRMAN).first()
             statusObj=[ACTIVE_STATE, PENDING_STATE]
@@ -522,10 +527,11 @@ class ChairmanListByCollegeProgramme(APIView):
             #     exam_schedule__programme_semester_course__course__id__in=course_id,
             #     camp_schedule_id=request.data['shedule_id']
             # ).first()
+
             chiefList=CampRoleAllocation.objects.filter(
                 camp_schedule=request.data['shedule_id'],
                 camp_group=chief_examinerObj,
-                camp_course=campcouse2.id,
+                camp_course__in=campcouse2,
                 status_id__in=statusObj
             ).distinct('camp_user_id').values_list('camp_user_id')
             colg_tchr_progrm = TeacherBase.objects.filter(
@@ -551,87 +557,98 @@ class ChairmanListByCollegeProgramme(APIView):
                 BAD_GATEWAY_ERROR_CODE, 
                 status_code=status.HTTP_400_BAD_REQUEST
             )
+        
 class ChairmanAllocation(APIView):
 
     def post(self, request):
-        try: 
+        try:
+            
             ce_list = request.data['teachers']
             shedule = request.data['camp_shedule_id']
-            course = request.data['course_id']
-            
+            course_id = request.data['course_id']
+            programme_id = request.data['programme_id'] ## Value depends on the type of Listing done. Programme or course
             type = request.data['type']
+
+            campschedule=CampSchedule.objects.filter(id=shedule).first()
+
             if 'course' in type:
-                campschedule=CampSchedule.objects.filter(id=shedule).first()
+                programme_id = request.data['programme_id']
+
                 courseObj=CampScheduleCourse.objects.filter(
-                    exam_schedule__programme_semester_course__course__id=course, 
+                    exam_schedule__programme_semester_course__programme_semester__programme__id=programme_id,
+                    exam_schedule__programme_semester_course__course__id=course_id, 
                     camp_schedule=campschedule
                 ).first()
                
                 chairmanObj=DesignationHierarchy.objects.filter(group__name=CHAIRMAN).first()
-                chairman=DesignationHierarchy.objects.filter(group__name=CHAIRMAN).first()
+
                 statusObj=State.objects.filter(label=ACTIVE).first()
-                statusid=statusObj.id
-                chiefParent=CampRoleAllocation.objects.filter(
+
+                chairman_assigned_list=CampRoleAllocation.objects.filter(
                     camp_schedule=campschedule,
-                    camp_group=chairman,
+                    camp_group_id=chairmanObj.id,
                     camp_course=courseObj,
-                    status_id__in=[PENDING_STATE, ACTIVE_STATE]
-                ).first()
-                for i in ce_list:
-                    chairman=i
-                    # chiefparentObj=CampRoleAllocation.objects.filter(camp_schedule=campschedule,camp_course=courseObj).first()
+                    status_id=statusObj.id,
+                ).exists()
+
+                if chairman_assigned_list:
+                    return format_response(False,"Chairman Already Exists!",{},status_code=status.HTTP_200_OK)
+
+                for chairman in ce_list:
                     chiefAdd=CampRoleAllocation(
                         created_by=request.user,
                         camp_schedule=campschedule,
                         camp_user_id=chairman,
                         camp_group_id=chairmanObj.id,
                         camp_course=courseObj,
-                        status_id=statusid,
+                        status_id=statusObj.id,
                         comments='Created',
                         created_on=timezone.now(),
                         # parent_id=chiefParent.id
                     )
                     chiefAdd.save()
             else:
-                ce_list = request.data['teachers']
-                shedule = request.data['camp_shedule_id']
-                course = request.data['course_id']
-                campschedule=CampSchedule.objects.filter(id=shedule).first()
+
                 courseObj=CampScheduleCourse.objects.filter(
-                    exam_schedule__programme_semester_course__programme_semester__programme__id=course, 
+                    exam_schedule__programme_semester_course__programme_semester__programme__id=programme_id, 
                     camp_schedule=campschedule
                 ).all()
-                course_Obj=CampScheduleCourse.objects.filter(
-                    exam_schedule__programme_semester_course__programme_semester__programme__id=course, 
-                    camp_schedule=campschedule
-                ).first()
+
+                
+                
                 chairmanObj=DesignationHierarchy.objects.filter(group__name=CHAIRMAN).first()
-                chairman=DesignationHierarchy.objects.filter(group__name=CHAIRMAN).first()
+                # chairman=DesignationHierarchy.objects.filter(group__name=CHAIRMAN).first()
+                
+
                 statusObj=State.objects.filter(label=ACTIVE).first()
-                statusid=statusObj.id
-                # for x in courseObj:
-                chiefParent=CampRoleAllocation.objects.filter(
+                ### Excluding already existing campschedulecourse objs ###
+                chairman_assigned_list=CampRoleAllocation.objects.filter(
                     camp_schedule=campschedule,
-                    camp_group=chairman,
-                    camp_course=course_Obj,
-                    status_id__in=[PENDING_STATE, ACTIVE_STATE]
-                ).first()
-                for i in ce_list:
-                    chairman=i
-                    for j in courseObj:
-                    # chiefparentObj=CampRoleAllocation.objects.filter(camp_schedule=campschedule,camp_course=courseObj).first()
-                        chiefAdd=CampRoleAllocation(
-                            created_by=request.user,
-                            camp_schedule=campschedule,
-                            camp_user_id=chairman,
-                            camp_group_id=chairmanObj.id,
-                            camp_course=j,
-                            status_id=statusid,
-                            comments='Created',
-                            created_on=timezone.now(),
-                            # parent_id=chiefParent.id
-                        )
-                        chiefAdd.save()
+                    camp_group_id=chairmanObj.id,
+                    camp_course__in=courseObj,
+                    status_id=statusObj.id,
+                ).distinct('camp_course').values_list('camp_course',flat=True)
+
+                camp_course_lst = [camp_cours.id for camp_cours in courseObj if camp_cours.id not in chairman_assigned_list]
+                # existing_campcourse_list = [camp_cours.id for camp_cours in courseObj if camp_cours.id in chairman_assigned_list]
+
+                if camp_course_lst == []:
+                    return format_response(False,"Chairman Already Exists!",{},status_code=status.HTTP_200_OK)
+
+                for campcourse in camp_course_lst:
+                # chiefparentObj=CampRoleAllocation.objects.filter(camp_schedule=campschedule,camp_course=courseObj).first()
+                    chiefAdd=CampRoleAllocation(
+                        created_by=request.user,
+                        camp_schedule=campschedule,
+                        camp_user_id=ce_list[0],
+                        camp_group_id=chairmanObj.id,
+                        camp_course_id=campcourse,
+                        status_id=statusObj.id,
+                        comments='Created',
+                        created_on=timezone.now(),
+                        # parent_id=chiefParent.id
+                    )
+                    chiefAdd.save()
             return format_response(
                 True,
                 CAMP_EXAMINER_ALLOCATION_SUCCESS_MSG,
@@ -646,9 +663,14 @@ class ChairmanAllocation(APIView):
 class ChairmanAllocationByID(APIView):
 
     def post(self, request):
-        try: 
+        try:
             teacher_list = []
             b_id = request.data['ben_id']
+
+            type_filter = request.data['type']
+            programme_id = request.data['programme_id']
+            
+
             tchr = TeacherBase.objects.filter(beneficiary_id=b_id, status_id=ACTIVE_STATE).first()
             if not tchr:
                 tchr = TeacherBase.objects.filter(user__email=b_id, status_id=ACTIVE_STATE).first()
@@ -658,14 +680,22 @@ class ChairmanAllocationByID(APIView):
                 # grp_list = [TEACHER_ID, HEAD_OF_DEPARTMENT_ID, PRINCIPAL_ID, LECTURE_ID]
                 ChairmanObj=DesignationHierarchy.objects.filter(group__name=CHAIRMAN).first()
                 statusObj=[ACTIVE_STATE, PENDING_STATE]
-                campcouse2 = CampScheduleCourse.objects.filter(
-                    exam_schedule__programme_semester_course__course__id=request.data['course_id'],
-                    camp_schedule_id=request.data['camp_shedule_id']
-                ).first()
+                if type_filter == 'course': 
+                    campcouse2 = CampScheduleCourse.objects.filter(
+                        exam_schedule__programme_semester_course__programme_semester__programme__id=programme_id,
+                        exam_schedule__programme_semester_course__course__id=request.data['course_id'],
+                        camp_schedule_id=request.data['camp_shedule_id']
+                    )
+                else:
+                    campcouse2 = CampScheduleCourse.objects.filter(
+                        exam_schedule__programme_semester_course__programme_semester__programme__id=programme_id,
+                        camp_schedule_id=request.data['camp_shedule_id']
+                    ).all()
+
                 chiefList=CampRoleAllocation.objects.filter(
                     camp_schedule=subcamdata,
                     camp_group=ChairmanObj,
-                    camp_course=campcouse2.id,
+                    camp_course__in=campcouse2,
                     status_id__in=statusObj
                 ).distinct('camp_user_id').values_list('camp_user_id')
                 dis_colg = CollegeTeacher.objects.filter(
@@ -693,57 +723,17 @@ class CampChairmanAllocationProgrmmeWiseAPI(APIView):
         try:
             schedule_data = request.data['schedule_data']
 
-            # subcamdata=CampSchedule.objects.filter(id=schedule_data,status=State.objects.get(label=ACTIVE)).all()#subcamps
-            # campprgm = CampScheduleProgramme.objects.filter(
-            #     camp_schedule__in=subcamdata
-            # ).distinct()
-            # campprgmserializer = CampScheduleProgrammeSerializers(campprgm, many=True).data
-            # statusObj=[ACTIVE_STATE, PENDING_STATE]
-            # for x in campprgmserializer:
-            #     campprgm2 = CampScheduleProgramme.objects.filter(
-            #         program_id=x['program_id'],
-            #         camp_schedule__in=subcamdata
-            #     ).first()
-            #     # campcouse2 = CampScheduleCourse.objects.filter(
-            #     #     exam_schedule__programme_semester_course__course__id=x['course_id'],
-            #     #     camp_schedule__in=subcamdata
-            #     # ).first()
-            #     campcouse2 = CampScheduleCourse.objects.filter(
-            #         camp_schedule_id=x['camp_schedule_id'],
-            #         camp_schedule__in=subcamdata
-            #     ).all()
-            #     role_id=[]
-            #     for i in campcouse2:
-                    
-            #         chiefExaminerLast=CampRoleAllocation.objects.filter(
-            #         camp_schedule=x['camp_schedule_id'],
-            #         # camp_prgm=campprgm2.id, #must have a field in camrole as camp_prgm now saved into camp_course_id
-            #         camp_course=i,
-            #         status_id__in=statusObj,
-            #         camp_group__group__name=CHAIRMAN
-            #         ).all()
-            #         role_id.append(i.id)
-            #     chairman=DesignationHierarchy.objects.filter(group__name=CHAIRMAN).first()
-
-            #     role=CampRoleAllocation.objects.filter(id__in=role_id,camp_group_id=chairman.id)
-            #         # x['cheif_examiners'] = CampRoleSerializers(chiefExaminerLast, many=True).data
-                
-            #     camp_couse = CampScheduleCourse.objects.filter(
-            #         camp_schedule_id=x['camp_schedule_id'],
-            #         camp_schedule__in=subcamdata
-            #     ).all()
-            #     x['course'] = (camp_couse, many=True).data
-            #     x['cheif_examiners'] = CampRoleSerializers(role, many=True).data
-            schedule_data = request.data['schedule_data']
-
             subcamdata=CampSchedule.objects.filter(id=schedule_data,status=State.objects.get(label=ACTIVE)).all()#subcamps
             campcouse = CampScheduleCourse.objects.filter(
                 camp_schedule__in=subcamdata
             ).distinct().order_by('exam_schedule__programme_semester_course__programme_semester__programme__code')
             campcouseserializer = CampScheduleCourseSerializers(campcouse, many=True).data
             statusObj=[ACTIVE_STATE, PENDING_STATE]
+
             for x in campcouseserializer:
+                
                 campcouse2 = CampScheduleCourse.objects.filter(
+                    exam_schedule__programme_semester_course__programme_semester__programme = x['program_id'],
                     exam_schedule__programme_semester_course__course__id=x['course_id'],
                     camp_schedule__in=subcamdata
                 ).first()
@@ -760,48 +750,17 @@ class CampChairmanAllocationProgrmmeWiseAPI(APIView):
                 x['cheif_examiners'] = CampRoleSerializers(chiefExaminerLast, many=True).data
             
             
+            programme_list=list(unique_everseen(obj['program_id'] for obj in campcouseserializer ))
             
-            # for i in campcouseserializer:
-                
-            
-            courselist=list(unique_everseen(obj['program_id'] for obj in campcouseserializer ))
-            #coursenames=list(unique_everseen(obj['course_name'] for obj in od if (obj['program_id'] in courselist)))
-            # coursename_list=[]
-            # cheif_examiners_list=[]
-            # coursename=[]
-            # cheif_examiners=[]
-            # program_name_list=[]
-            # chiefList=[]
-            # for programs in courselist:
-            #     for i in campcouseserializer:
-            #         if (i['program_id'] == programs):
-            #             coursename=list(unique_everseen(obj['course_name'] for obj in campcouseserializer if (obj['program_id'] == programs)))
-            #             course_code=list(unique_everseen(obj['course_code'] for obj in campcouseserializer if (obj['program_id'] == programs)))
-            #             course_id=list(unique_everseen(obj['course_id'] for obj in campcouseserializer if (obj['program_id'] == programs)))
-            #             #coursename_list.append(coursename)
-            #             program_id=list(unique_everseen(obj['program_id'] for obj in campcouseserializer if (obj['program_id'] == programs)))
-            #             program_name=list(unique_everseen(obj['program_name'] for obj in campcouseserializer if (obj['program_id'] == programs)))
-            #             program_code=list(unique_everseen(obj['program_code'] for obj in campcouseserializer if (obj['program_id'] == programs)))
-
-            #             cheif_examiners=list(unique_everseen(obj['cheif_examiners'] for obj in campcouseserializer if (obj['program_id'] == programs)))
-            #             #cheif_examiners_list.append(cheif_examiners)
-            #     coursename_list.append(coursename)
-            #     cheif_examiners_list.append(cheif_examiners)
-            #     program_name_list.append
-            #     # courses={"name":coursename,"course_id":course_id,"course_code":course_code}
-            #     y=zip(course_code,coursename,course_id)
-            #     k={"course_code","course_name","course_id"}
-            #     courses=[]
-            #     for i in y:
-            #         courses.append(dict(zip(k,i)))
             coursename_list=[]
-            cheif_examiners_list=[]
+            # cheif_examiners_list=[]
             coursename=[]
             cheif_examiners=[]
             program_name_list=[]
             cors=[]
             chiefList=[]
-            for programs in courselist:
+
+            for programs in programme_list:
                 cors=[]
                 for i in campcouseserializer:
                     if (i['program_id'] == programs):
@@ -816,13 +775,8 @@ class CampChairmanAllocationProgrmmeWiseAPI(APIView):
 
                         cheif_examiners=list(unique_everseen(obj['cheif_examiners'] for obj in campcouseserializer if (obj['program_id'] == programs)))
                         #cheif_examiners_list.append(cheif_examiners)
-                coursename_list.append(coursename)
-                cheif_examiners_list.append(cheif_examiners)
-                program_name_list.append
-                chiefList.append({"prgm":{"program_id":program_id,"programme":program_name,"programme_code":program_code,"programme_class":program_class},"courses":cors,"cheif_examiners":cheif_examiners})
-            
-                # chiefList.append({"prgm":{"program_id":program_id,"programme":program_name,"programme_code":program_code},"course":courses,"cheif_examiners":cheif_examiners})
 
+                chiefList.append({"prgm":{"course_id":"","program_id":program_id,"programme":program_name,"programme_code":program_code,"programme_class":program_class},"courses":cors,"cheif_examiners":cheif_examiners})
 
             return format_response(
                 True,
@@ -922,46 +876,75 @@ class CampScheduleExamAllocationNewAPI(APIView):
 class ChairmanDeletion(APIView):
 
     def post(self, request):
-        try: 
-            user_id = request.data['user_id']
+        try:
             shedule = request.data['camp_shedule_id']
-            course = request.data['course_id']
+            programme_id = request.data['programme_id']
+
+
             if request.data['role'] == 2:
                 role = CHAIRMAN
                 
-            type = request.data['type']
+            type_filter = request.data['type']
+
             campschedule=CampSchedule.objects.filter(id=shedule).first()
-            if 'course' in type:
-                
-                courseObj=CampScheduleCourse.objects.filter(
-                    exam_schedule__programme_semester_course__course__id=course, 
-                    camp_schedule=campschedule
-                ).first()
-            else:
-                
-                courseObj=CampScheduleCourse.objects.filter(
-                    exam_schedule__programme_semester_course__programme_semester__programme__id=course, 
-                    camp_schedule=campschedule
-                ).first()
             chief_examinerObj=DesignationHierarchy.objects.filter(group__name=role).first()
-            chief=CampRoleAllocation.objects.filter(
-                camp_schedule=campschedule,
-                camp_user_id=user_id,
-                camp_group=chief_examinerObj,
-                camp_course=courseObj,
-                status_id__in=[ACTIVE_STATE, PENDING_STATE]
-            ).first()
-            if chief:
-                chief.status_id = DELETE_STATE
-                chief.updated_by = request.user
-                chief.updated_on = timezone.now()
-                chief.comments = 'Deleted'
-                chief.save()
-                msg = CAMP_EXAMINER_ALLOCATION_DELETE_MSG
-                stat = True
+
+            ## Single Chairman Delete ##
+            if 'course' in type_filter or 'program' in type_filter or type_filter==[]:
+                course_id = request.data['course_id']
+                courseObj=CampScheduleCourse.objects.filter(
+                    exam_schedule__programme_semester_course__course__id=course_id,
+                    exam_schedule__programme_semester_course__programme_semester__programme__id=programme_id, 
+                    camp_schedule=campschedule
+                )
+
+            ## Multiple Delete ##
             else:
-                msg = CAMP_EXAMINER_ROLE_ALLOCATION_NOT_FOUND
-                stat = False
+
+                courseObj=CampScheduleCourse.objects.filter(
+                    exam_schedule__programme_semester_course__programme_semester__programme__id=programme_id, 
+                    camp_schedule=campschedule
+                ).all()
+            chairman_assigned_list=CampRoleAllocation.objects.filter(
+                camp_schedule=campschedule,
+                camp_group_id=chief_examinerObj,
+                camp_course__in=courseObj,
+                status_id__in=[ACTIVE_STATE, PENDING_STATE],
+            ).distinct('camp_course').values_list('camp_course',flat=True)
+
+            existing_campcourse_list = [camp_cours.id for camp_cours in courseObj if camp_cours.id in chairman_assigned_list]
+
+            for camp_cours in existing_campcourse_list:
+                if type_filter == "deleteall":
+                    chief=CampRoleAllocation.objects.filter(
+                        camp_schedule=campschedule,
+                        camp_group=chief_examinerObj,
+                        camp_course_id=camp_cours,
+                        status_id__in=[ACTIVE_STATE, PENDING_STATE]
+                    ).first()
+                else:
+                    user_id = request.data['user_id']
+                    chief=CampRoleAllocation.objects.filter(
+                        camp_schedule=campschedule,
+                        camp_user_id=user_id,
+                        camp_group=chief_examinerObj,
+                        camp_course_id=camp_cours,
+                        status_id__in=[ACTIVE_STATE, PENDING_STATE]
+                    ).first()
+                    
+                if chief:
+                    chief.status_id = DELETE_STATE
+                    chief.updated_by = request.user
+                    chief.updated_on = timezone.now()
+                    chief.comments = 'Deleted'
+                    chief.save()
+
+                    msg = CAMP_EXAMINER_ALLOCATION_DELETE_MSG
+                    stat = True
+                else:
+                    msg = CAMP_EXAMINER_ROLE_ALLOCATION_NOT_FOUND
+                    stat = False
+
             return format_response(
                 stat,
                 msg,
@@ -972,6 +955,8 @@ class ChairmanDeletion(APIView):
         except Exception as e:
             logger.error(e,exc_info=True)
             return format_response(False,INTERNAL_SERVER_ERROR,{},status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
 class ChairmanListApproval(APIView):
 
     def get(self, request):

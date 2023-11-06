@@ -333,7 +333,8 @@
                                             </div>
                                         </div><hr>
                                         <div class="col-12" style="text-align: center;" id="btn1">
-                                            <button class="mt-3 btn btn-primary mb-1 send-otp" type="button" onclick="funotp();" id="send-otp">Generate OTP</button>
+                                            <!-- <button class="mt-3 btn btn-primary mb-1 send-otp" type="button" onclick="funotp();" id="send-otp">Generate OTP</button> -->
+                                            <button class="mt-1 btn btn-primary mb-1" type="button" id="submit">Submit</button>
                                         </div>
                                         <div class="row" id="field2" style="display: none;">
                                             <div class="col-12 form-group mb-4" style="margin:auto;">
@@ -930,15 +931,16 @@ $(document).ready(function(){
                     padding: '2em',
                 })
                 }else{
-                    $("#otp :input").each(function(index,element){
-                        // console.log(element);
-                        otp+=$(element).val();
-                    });
+                    // OTP fetch here
+                    // $("#otp :input").each(function(index,element){
+                    //     // console.log(element);
+                    //     otp+=$(element).val();
+                    // });
                     data = {
                         "qrdata":qrdata,
                         "mark":mark,
                         "mark_reentry":mark_reentry,
-                        "otp":otp
+                        // "otp":otp
                     }
                     $.ajax({ 
                         url: url,
@@ -949,9 +951,10 @@ $(document).ready(function(){
                         },
                         dataType: 'json',
                         success:function (res) {   
-                            $("#otp :input").each(function(index,element){
-                                $(element).val('');
-                            });
+                            // $("#otp :input").each(function(index,element){
+                            //     $(element).val('');
+                            // });
+
                             $("#dbl").hide();               
                             $("#consoleTextField").val('');
                             if (res.success==true){
@@ -999,10 +1002,10 @@ $(document).ready(function(){
                         console.olog("Errorajax",err)
                          data=err.responseJSON;
                          msg=data.message;
-                         $("#otp :input").each(function(index,element){
-                                         // console.log(element);
-                                             $(element).val('');
-                         });
+                        //  $("#otp :input").each(function(index,element){
+                        //                  // console.log(element);
+                        //                      $(element).val('');
+                        //  });
                          // document.getElementById("dbl").style.display='hidden';
                          $("#dbl").hide();
                          $("#field2").hide();

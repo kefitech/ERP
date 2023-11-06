@@ -171,6 +171,7 @@ urlpatterns = [
     path('subcamplist' ,camp_schedule_new.SubCampLists.as_view(),name='subcamplist'),
     path('subcamschedulelist',camp_schedule_new.SubCampCourseList.as_view(),name='subcamschedulelist'),
     path('schedule-exam-data-allocation-approve',camp_schedule_new.CampScheduleExamDataAllocationApproveAPI.as_view(),name='schedule-exam-data-allocation-approve'),
+   ####________________________________________________________ChairMan Listing Course Wise and Programme Wise__________________________________________________________________####
     path('camp-schedule-chairman-allocation',camp_schedule_new.CampChairmanAllocationAPI.as_view(),name='chairman-allocation'),
     path('chairman-prgm-wise',camp_schedule_new.CampChairmanAllocationProgrmmeWiseAPI.as_view(),name='chairman-prgm-wise'),
 
@@ -178,6 +179,7 @@ urlpatterns = [
     path('chairman-college',camp_schedule_new.CollegeAPI.as_view(),name='chairman-college'),
     path('chairman-programme',camp_schedule_new.ProgrammeAPI.as_view(),name='chairman-programme'),
     path('api/v1/college-programme-wise-chairman', camp_schedule_new.ChairmanListByCollegeProgramme.as_view(), name="college-programme-wise-chairman"),
+    ####________________________________________________________Assign ChairMan by Course and ID __________________________________________________________________####
     path('api/v1/assign-chairman', camp_schedule_new.ChairmanAllocation.as_view(), name="assign-chairman"),
     path('api/v1/chairman-by-id', camp_schedule_new.ChairmanAllocationByID.as_view(), name="chairman-by-id"),
 

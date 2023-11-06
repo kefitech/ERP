@@ -30,6 +30,43 @@ class Util:
         EmailThread(email).start()
 
 
+def sort_final_data(data_set,order_bundle):
+    try:
+        if order_bundle == 'true':
+            data_set.sort(key=lambda x:str(x.get("bundle_code")))
+        else:
+            data_set.sort(key=lambda x:str(x.get("candidate_code")))
+        return data_set
+    except Exception as e:
+        logger.error(e,exc_info=True)
+        return None
+
+def revaluation_application_filter(data_set,rev_type_list):
+    """
+    Returns the filtered RevaluationApplication objects.
+    Arguments required: data_set={
+                            "programme_id": <type 'int'>,
+                            "semester_id": <type 'int'>,
+                           "exam_id": <type 'int'>,
+                           "course_list": <type 'list'>,
+                           "camp_list": <type 'list'>
+                           },
+                           revaluation_type: <type 'list'>.
+                        
+    """
+    try:
+        exam=Examination.objects.filter(id=data_set["exam_id"]).first()
+
+        ex_rg = ExamRegistration.objects.filter(exam=exam,student_semester__colg_batch_prgm_sem__prgm_semester__programme__id = data_set["programme_id"], student_semester__colg_batch_prgm_sem__prgm_semester__semester__id = data_set["semester_id"] )
+        ex_rg_crs = ExamRegistrationCourseMapper.objects.filter(exam_registration__in = ex_rg)
+        dfm_tab = DigitalFalseNumber.objects.filter(exam_registration_course__in = ex_rg_crs )
+        
+        rev_crs = RevaluationCourse.objects.filter(revaluation_application__revaluation_application_type__code__in=rev_type_list, digital_false_no__in = dfm_tab,digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__id__in=data_set["course_list"],digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in=data_set["camp_list"]).distinct("digital_false_no")
+        
+        return rev_crs
+    
+    except Exception as e:
+        logger.error(e,exc_info=True)
 
 
 
@@ -96,15 +133,11 @@ class CampWiseRevaluationApplicationBundles(ListAPIView):
 
             examination_schedule_obj=ExaminationSchedule.objects.filter(exam_id=exam_id,programme_semester_course__programme_semester__programme_id=programme_id,programme_semester_course__programme_semester__semester_id=semester_id).distinct("programme_semester_course__course__id")
 
-            ### Get all courses of program for displaying in the COURSE INDEX ###
-            # courses=ExaminationScheduleCourseSerializer(examination_schedule_obj,many=True).data
-
-
             ### Fetch all course codes if 'All' is selected in course ###
             coursecodelist = []
             if course == 'All':
                 for i in examination_schedule_obj:
-                    coursecodelist.append(i.programme_semester_course.course.id)
+                    coursecodelist.append(str(i.programme_semester_course.course.id))
             else:
                 coursecodelist.append(course)
             
@@ -114,38 +147,26 @@ class CampWiseRevaluationApplicationBundles(ListAPIView):
             ### Fetch all camp codes if 'All' is selected in camp ###
             camplist = []
             if camp_id == 'All':
-                camplist = [camp_s.camp_schedule.sub_camp.id for camp_s in camp_schedule_obj]
+                camplist = [str(camp_s.camp_schedule.sub_camp.id) for camp_s in camp_schedule_obj]
             else:
                 camplist.append(camp_id)
 
-            ex_rg = ExamRegistration.objects.filter(exam=exam,student_semester__colg_batch_prgm_sem__prgm_semester__programme__id =programme_id, student_semester__colg_batch_prgm_sem__prgm_semester__semester__id = semester_id )
-            ex_rg_crs = ExamRegistrationCourseMapper.objects.filter(exam_registration__in = ex_rg)
-            dfm_tab = DigitalFalseNumber.objects.filter(exam_registration_course__in = ex_rg_crs )
+            data_set={
+                    "programme_id": programme_id,
+                    "semester_id": semester_id,
+                    "exam_id": exam_id,
+                    "course_list": coursecodelist,
+                    "camp_list":camplist
+                    }
             
-            rev_crs_lst = RevaluationCourse.objects.filter(revaluation_application__revaluation_application_type__code='02', digital_false_no__in = dfm_tab,digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__id__in=coursecodelist,digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in=camplist)
-
-            rev_crs = list(unique_everseen(rev_crs_lst))
-
-
-            # reval_appln_obj=RevaluationApplication.objects.select_related('exam_registration','exam_registration__exam').prefetch_related('exam_registration__exam',
-            # 'revaluationcourse_set','revaluationcourse_set__digital_false_no','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set__bundle','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set__bundle__bundlecamp_set','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set__bundle__bundlecamp_set__camp').filter(exam_registration__exam=exam,revaluationcourse__digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in=camplist, status_id=1,revaluation_application_type__code='02',revaluationcourse__digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__id__in=coursecodelist).distinct('revaluationcourse__digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__candidate_code')
-
-            # rev_crs = RevaluationCourse.objects.filter(revaluation_application__in = reval_appln_obj)
+            rev_application = revaluation_application_filter(data_set,[REV_APPLN_TYPE_REVALUATION])
+            rev_crs = list(unique_everseen(rev_application))
 
             rev_applications_list = RevaluationCourseApplicationSerializer(rev_crs,many=True).data
-            
-            ### Camp filter ###
-            rev_applications = []
-            for appln in rev_applications_list:
-                if camp_id == "All":
-                    rev_applications.append(appln)
-                else:
-                    if appln["camp_id"] == camp_id:
-                        rev_applications.append(appln)
 
             rev_data = []
-            for rev in rev_applications:
-                    if course == "All":
+            for rev in rev_applications_list:
+                    if rev["course_id"] in coursecodelist and rev["camp_id"] in camplist:
                         rev_data.append({
 
                                             "candidate_code":rev["candidate_code"],
@@ -158,26 +179,11 @@ class CampWiseRevaluationApplicationBundles(ListAPIView):
                                             "total_mark":rev["total_mark"]
                                             
                                         })
-                    else:
-                        if rev["course_id"] == course :
-                            # markcompare function here
-                            rev_data.append({
 
-                                                "candidate_code":rev["candidate_code"],
-                                                "candidate_name":rev["candidate_name"],
-                                                "course":rev["course"],
-                                                "bundle_code":rev["bundle_code"],
-                                                "sequence_number":rev["sequence_number"],
-                                                "subjectmark":rev["subjectmark"],
-                                                "lvl1_mark":rev["lvl1_mark"],
-                                                "total_mark":rev["total_mark"]
-
-                                                })
-
-            rev_data.sort(key=lambda x:str(x.get("candidate_code")))
+            sorted_data = sort_final_data(rev_data,request.data.get('order_bundle'))
 
             data={
-                "scrutiny_applications":rev_data
+                "scrutiny_applications":sorted_data
             }
 
             return format_response(
@@ -196,7 +202,8 @@ class CampWiseRevaluationApplicationBundles(ListAPIView):
 class CampWiseRevaluationApplicationBundlesPrint(ListAPIView):
     def post(self,request):
         try:
-
+            
+            print("\nPRINT API")
             camp_id=request.data.get('camp_schedule_id')
             exam_id=request.data.get('examid')
             programme_id=request.data.get('programme_id')
@@ -224,7 +231,7 @@ class CampWiseRevaluationApplicationBundlesPrint(ListAPIView):
             coursecodelist = []
             if course == 'All':
                 for i in examination_schedule_obj:
-                    coursecodelist.append(i.programme_semester_course.course.id)
+                    coursecodelist.append(str(i.programme_semester_course.course.id))
             else:
                 coursecodelist.append(course)
             
@@ -234,20 +241,32 @@ class CampWiseRevaluationApplicationBundlesPrint(ListAPIView):
             ### Fetch all camp codes if 'All' is selected in camp ###
             camplist = []
             if camp_id == 'All':
-                camplist = [camp_s.camp_schedule.sub_camp.id for camp_s in camp_schedule_obj]
+                camplist = [str(camp_s.camp_schedule.sub_camp.id) for camp_s in camp_schedule_obj]
             else:
                 camplist.append(camp_id)
+
+            
 
             aodata=CampRoleAllocation.objects.filter(camp_schedule__sub_camp__id__in=camplist,camp_group__group=22).distinct('camp_user')
             ao=ExaminerallocationDataobjectSerializers(aodata,many=True).data
             
-            ex_rg = ExamRegistration.objects.filter(exam=exam,student_semester__colg_batch_prgm_sem__prgm_semester__programme__id =programme_id, student_semester__colg_batch_prgm_sem__prgm_semester__semester__id = semester_id )
-            ex_rg_crs = ExamRegistrationCourseMapper.objects.filter(exam_registration__in = ex_rg)
-            dfm_tab = DigitalFalseNumber.objects.filter(exam_registration_course__in = ex_rg_crs )
+            data_set={
+                    "programme_id": programme_id,
+                    "semester_id": semester_id,
+                    "exam_id": exam_id,
+                    "course_list": coursecodelist,
+                    "camp_list":camplist
+                    }
             
-            rev_crs_lst = RevaluationCourse.objects.filter(revaluation_application__revaluation_application_type__code='02', digital_false_no__in = dfm_tab,digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__id__in=coursecodelist,digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in=camplist)
+            rev_application = revaluation_application_filter(data_set,[REV_APPLN_TYPE_REVALUATION])
 
-            rev_crs = list(unique_everseen(rev_crs_lst))
+            # ex_rg = ExamRegistration.objects.filter(exam=exam,student_semester__colg_batch_prgm_sem__prgm_semester__programme__id =programme_id, student_semester__colg_batch_prgm_sem__prgm_semester__semester__id = semester_id )
+            # ex_rg_crs = ExamRegistrationCourseMapper.objects.filter(exam_registration__in = ex_rg)
+            # dfm_tab = DigitalFalseNumber.objects.filter(exam_registration_course__in = ex_rg_crs )
+            
+            # rev_crs_lst = RevaluationCourse.objects.filter(revaluation_application__revaluation_application_type__code='02', digital_false_no__in = dfm_tab,digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__id__in=coursecodelist,digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in=camplist)
+
+            rev_crs = list(unique_everseen(rev_application))
 
             # rev_appln_obj=RevaluationApplication.objects.select_related('exam_registration','exam_registration__exam').prefetch_related('exam_registration__exam',
             # 'revaluationcourse_set','revaluationcourse_set__digital_false_no','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set__bundle','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set__bundle__bundlecamp_set','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set__bundle__bundlecamp_set__camp').filter(exam_registration__exam=exam,revaluationcourse__digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in=camplist, status_id=1,revaluation_application_type__code='02',revaluationcourse__digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__id__in=coursecodelist).order_by('revaluationcourse__digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__candidate_code').distinct('revaluationcourse__digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__candidate_code')
@@ -260,7 +279,7 @@ class CampWiseRevaluationApplicationBundlesPrint(ListAPIView):
 
             rev_data = []
             for rev in rev_applications:
-                    if course == "All":
+                    if rev["course_id"] in coursecodelist and rev["camp_id"] in camplist:
                         rev_data.append({
 
                                             "candidate_code":rev["candidate_code"],
@@ -275,30 +294,31 @@ class CampWiseRevaluationApplicationBundlesPrint(ListAPIView):
                                             "digitalfalseno":rev["encrypted_dfm"]
                                             
                                         })
-                    else:
-                        if rev["course_id"] == course :
-                            # markcompare function here
-                            rev_data.append({
+                    # else:
+                    #     if rev["course_id"] == course :
+                    #         # markcompare function here
+                    #         rev_data.append({
 
-                                                "candidate_code":rev["candidate_code"],
-                                                "candidate_name":rev["candidate_name"],
-                                                "course":rev["course"],
-                                                "bundle_code":rev["bundle_code"],
-                                                "sequence_number":rev["sequence_number"],
-                                                "subjectmark":rev["subjectmark"],
-                                                "lvl1_mark":rev["lvl1_mark"],
-                                                "total_mark":rev["total_mark"],
-                                                "qp_code":rev["qp_code"],
-                                                "digitalfalseno":rev["encrypted_dfm"]
+                    #                             "candidate_code":rev["candidate_code"],
+                    #                             "candidate_name":rev["candidate_name"],
+                    #                             "course":rev["course"],
+                    #                             "bundle_code":rev["bundle_code"],
+                    #                             "sequence_number":rev["sequence_number"],
+                    #                             "subjectmark":rev["subjectmark"],
+                    #                             "lvl1_mark":rev["lvl1_mark"],
+                    #                             "total_mark":rev["total_mark"],
+                    #                             "qp_code":rev["qp_code"],
+                    #                             "digitalfalseno":rev["encrypted_dfm"]
 
-                                                })
-                            
+                    #                             })
+
+            sorted_data = sort_final_data(rev_data,request.data.get('order_bundle'))               
 
             
             data={
                 "examination":f"{exam.title} ({exam.code})" if exam else "",
                 "programme":f"{programme.title} ({programme.code})" if programme else "",
-                "scrutiny_applications":rev_data,
+                "scrutiny_applications":sorted_data,
                 "semester": semester,
                 "course": course_name,
                 "camp":camp_name,
@@ -375,7 +395,7 @@ class RevaluationSecondLevelEligibleList(ListAPIView):
             coursecodelist = []
             if course == 'All':
                 for i in examination_schedule_obj:
-                    coursecodelist.append(i.programme_semester_course.course.id)
+                    coursecodelist.append(str(i.programme_semester_course.course.id))
             else:
                 coursecodelist.append(course)
             
@@ -385,54 +405,31 @@ class RevaluationSecondLevelEligibleList(ListAPIView):
             ### Fetch all camp codes if 'All' is selected in camp ###
             camplist = []
             if camp_id == 'All':
-                camplist = [camp_s.camp_schedule.sub_camp.id for camp_s in camp_schedule_obj]
+                camplist = [str(camp_s.camp_schedule.sub_camp.id) for camp_s in camp_schedule_obj]
             else:
                 camplist.append(camp_id)
 
-            ex_rg = ExamRegistration.objects.filter(exam=exam,student_semester__colg_batch_prgm_sem__prgm_semester__programme__id =programme_id, student_semester__colg_batch_prgm_sem__prgm_semester__semester__id = semester_id )
-            ex_rg_crs = ExamRegistrationCourseMapper.objects.filter(exam_registration__in = ex_rg)
-            dfm_tab = DigitalFalseNumber.objects.filter(exam_registration_course__in = ex_rg_crs )
+            data_set={
+                    "programme_id": programme_id,
+                    "semester_id": semester_id,
+                    "exam_id": exam_id,
+                    "course_list": coursecodelist,
+                    "camp_list":camplist
+                    }
             
-            rev_crs_lst = RevaluationCourse.objects.filter(revaluation_application__revaluation_application_type__code='02', digital_false_no__in = dfm_tab,digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__id__in=coursecodelist,digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in=camplist)
+            rev_application = revaluation_application_filter(data_set,[REV_APPLN_TYPE_REVALUATION])
 
-            rev_crs = list(unique_everseen(rev_crs_lst))
-
-
-            # reval_appln_obj=RevaluationApplication.objects.select_related('exam_registration','exam_registration__exam').prefetch_related('exam_registration__exam',
-            # 'revaluationcourse_set','revaluationcourse_set__digital_false_no','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set__bundle','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set__bundle__bundlecamp_set','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set__bundle__bundlecamp_set__camp').filter(exam_registration__exam=exam,revaluationcourse__digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in=camplist, status_id=1,revaluation_application_type__code='02',revaluationcourse__digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__id__in=coursecodelist).distinct('revaluationcourse__digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__candidate_code')
-
-            # rev_crs = RevaluationCourse.objects.filter(revaluation_application__in = reval_appln_obj)
+            rev_crs = list(unique_everseen(rev_application))
             
             rev_applications_list = RevaluationCourseApplicationSerializer(rev_crs,many=True).data
 
-
-            ### Camp filter ###
-            rev_applications = []
-            for appln in rev_applications_list:
-                if camp_id == "All":
-                    rev_applications.append(appln)
-                else:
-                    if appln["camp_id"] == camp_id:
-                        rev_applications.append(appln)
-
             rev_data = []
-            for rev in rev_applications:
-                    if course == "All":
-                        rev_data.append({
+            
+            for rev in rev_applications_list:
 
-                                            "candidate_code":rev["candidate_code"],
-                                            "candidate_name":rev["candidate_name"],
-                                            "course":rev["course"],
-                                            "bundle_code":rev["bundle_code"],
-                                            "sequence_number":rev["sequence_number"],
-                                            "subjectmark":rev["subjectmark"],
-                                            "lvl1_mark":rev["lvl1_mark"],
-                                            "total_mark":rev["total_mark"]
-                                            
-                                        })
-                    else:
-                        if rev["course_id"] == course :
-                            # markcompare function here
+                    if rev["course_id"] in coursecodelist and rev["camp_id"] in camplist:
+                        if RevaluationNextLevelEvaluationEligibleFalseNumber.objects.filter(digital_false_no_id= rev["dfm_id"],evaluation_type=SECOND_LEVEL).exists():
+                        # if True:
                             rev_data.append({
 
                                                 "candidate_code":rev["candidate_code"],
@@ -442,34 +439,50 @@ class RevaluationSecondLevelEligibleList(ListAPIView):
                                                 "sequence_number":rev["sequence_number"],
                                                 "subjectmark":rev["subjectmark"],
                                                 "lvl1_mark":rev["lvl1_mark"],
-                                                "total_mark":rev["total_mark"]
-
-                                                })
-                            
-            finalized_rev_data = []
-            exm_prm_sem_map = ExamProgrammeSemesterMapping.objects.filter(exam=exam_id).first()
-            regulation_schm_id=UniversityRegulationSchemeProgramme.objects.filter(scheme=exm_prm_sem_map.scheme.id,programme=programme_id,status_id=ACTIVE_STATE).last()
-            reg_scheme_param=UniversityRegulationSchemeProgrammeParams.objects.filter(regulation_scheme_pgm=regulation_schm_id,status_id=ACTIVE_STATE,parameter__code=REV_MARK_COMPARE_FIRST_LVL).last()
-            if reg_scheme_param==None:
-                return format_response(False, REV_MRK_CMP_FIRST,data = {}, status_code=status.HTTP_201_CREATED, template_name=None)
+                                                "total_mark":rev["total_mark"],
+                                                # "digital_false_no":rev["dfm_id"]
+                                                
+                                            })
             
-            cmp_param_value=reg_scheme_param.parameter_value
+            # finalized_rev_data = []
+            # for rev in rev_data:
+            #     rev_nxt_lvl_evln_elgblty_chk = RevaluationNextLevelEvaluationEligibleFalseNumber.objects.filter(digital_false_no_id= rev["digital_false_no"],evaluation_type=SECOND_LEVEL).exists()
+                
+            #     if(rev_nxt_lvl_evln_elgblty_chk==True):
+            #         finalized_rev_data.append(rev)
+                    
+                    
+                            
+            # finalized_rev_data = []
+            # exm_prm_sem_map = ExamProgrammeSemesterMapping.objects.filter(exam=exam_id).first()
+            # regulation_schm_id=UniversityRegulationSchemeProgramme.objects.filter(scheme=exm_prm_sem_map.scheme.id,programme=programme_id,status_id=ACTIVE_STATE).last()
+            # reg_scheme_param=UniversityRegulationSchemeProgrammeParams.objects.filter(regulation_scheme_pgm=regulation_schm_id,status_id=ACTIVE_STATE,parameter__code=REV_MARK_COMPARE_FIRST_LVL).last()
+            # if reg_scheme_param==None:
+            #     return format_response(False, REV_MRK_CMP_FIRST,data = {}, status_code=status.HTTP_201_CREATED, template_name=None)
+            
+            # cmp_param_value=reg_scheme_param.parameter_value
 
-            for rev in rev_data:
-                total_mark = rev["total_mark"]
-                subj_mark = rev["subjectmark"]
-                lvl1_mark = rev["lvl1_mark"]
-                try:
-                    eligibility_status = sec_eligibility_check(float(subj_mark),float(lvl1_mark),float(total_mark),float(cmp_param_value))
+            # for rev in rev_data:
+            #     total_mark = rev["total_mark"]
+            #     subj_mark = rev["subjectmark"]
+            #     lvl1_mark = rev["lvl1_mark"]
+            #     print(f"\n{lvl1_mark=}, {type(lvl1_mark)=}")
+            #     if lvl1_mark.isnumeric():
+            #         print("Mark Numeric")
+            #         try:
+            #             eligibility_status = sec_eligibility_check(float(subj_mark),float(lvl1_mark),float(total_mark),float(cmp_param_value))
 
-                    if eligibility_status:
-                        finalized_rev_data.append(rev)
-                except:
-                    pass
-            finalized_rev_data.sort(key=lambda x:str(x.get("candidate_code")))
+            #             if eligibility_status:
+            #                 rev_nxt_lvl_evln_elgblty_chk = RevaluationNextLevelEvaluationEligibleFalseNumber.objects.filter(digital_false_no_id= rev["digital_false_no"],evaluation_type=SECOND_LEVEL).exists()
+            #                 if(rev_nxt_lvl_evln_elgblty_chk==True):
+            #                     finalized_rev_data.append(rev)
+            #         except Exception as e:
+            #             logger.error(e,exc_info=True)
+            #             print("\nEligiblity Check Error!...........")
 
+            sorted_data = sort_final_data(rev_data,request.data.get('order_bundle'))
             data={
-                "scrutiny_applications":finalized_rev_data,
+                "scrutiny_applications":sorted_data,
             }
 
             return format_response(
@@ -513,7 +526,7 @@ class RevaluationSecondLevelEligibleListPrint(ListAPIView):
             coursecodelist = []
             if course == 'All':
                 for i in examination_schedule_obj:
-                    coursecodelist.append(i.programme_semester_course.course.id)
+                    coursecodelist.append(str(i.programme_semester_course.course.id))
             else:
                 coursecodelist.append(course)
         
@@ -523,21 +536,31 @@ class RevaluationSecondLevelEligibleListPrint(ListAPIView):
             ### Fetch all camp codes if 'All' is selected in camp ###
             camplist = []
             if camp_id == 'All':
-                camplist = [camp_s.camp_schedule.sub_camp.id for camp_s in camp_schedule_obj]
+                camplist = [str(camp_s.camp_schedule.sub_camp.id) for camp_s in camp_schedule_obj]
             else:
                 camplist.append(camp_id)
 
             aodata=CampRoleAllocation.objects.filter(camp_schedule__sub_camp__id__in=camplist,camp_group__group=22).distinct('camp_user')
             ao=ExaminerallocationDataobjectSerializers(aodata,many=True).data
             
-            ex_rg = ExamRegistration.objects.filter(exam=exam,
-            student_semester__colg_batch_prgm_sem__prgm_semester__programme__id =programme_id, student_semester__colg_batch_prgm_sem__prgm_semester__semester__id = semester_id )
-            ex_rg_crs = ExamRegistrationCourseMapper.objects.filter(exam_registration__in = ex_rg)
-            dfm_tab = DigitalFalseNumber.objects.filter(exam_registration_course__in = ex_rg_crs )
+            data_set={
+                    "programme_id": programme_id,
+                    "semester_id": semester_id,
+                    "exam_id": exam_id,
+                    "course_list": coursecodelist,
+                    "camp_list":camplist
+                    }
             
-            rev_crs_lst = RevaluationCourse.objects.filter(revaluation_application__revaluation_application_type__code='02', digital_false_no__in = dfm_tab,digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__id__in=coursecodelist,digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in=camplist)
+            rev_application = revaluation_application_filter(data_set,[REV_APPLN_TYPE_REVALUATION])
 
-            rev_crs = list(unique_everseen(rev_crs_lst))
+            # ex_rg = ExamRegistration.objects.filter(exam=exam,
+            # student_semester__colg_batch_prgm_sem__prgm_semester__programme__id =programme_id, student_semester__colg_batch_prgm_sem__prgm_semester__semester__id = semester_id )
+            # ex_rg_crs = ExamRegistrationCourseMapper.objects.filter(exam_registration__in = ex_rg)
+            # dfm_tab = DigitalFalseNumber.objects.filter(exam_registration_course__in = ex_rg_crs )
+            
+            # rev_crs_lst = RevaluationCourse.objects.filter(revaluation_application__revaluation_application_type__code='02', digital_false_no__in = dfm_tab,digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__id__in=coursecodelist,digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in=camplist)
+
+            rev_crs = list(unique_everseen(rev_application))
 
             # rev_appln_obj=RevaluationApplication.objects.select_related('exam_registration','exam_registration__exam').prefetch_related('exam_registration__exam',
             # 'revaluationcourse_set','revaluationcourse_set__digital_false_no','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set__bundle','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set__bundle__bundlecamp_set','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set__bundle__bundlecamp_set__camp').filter(exam_registration__exam=exam,revaluationcourse__digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in=camplist, status_id=1,revaluation_application_type__code='02',revaluationcourse__digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__id__in=coursecodelist).order_by('revaluationcourse__digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__candidate_code').distinct('revaluationcourse__digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__candidate_code')
@@ -547,35 +570,18 @@ class RevaluationSecondLevelEligibleListPrint(ListAPIView):
             rev_applications_list = RevaluationCourseApplicationSerializer(rev_crs,many=True).data
 
             ### Camp filter ###
-            rev_applications = []
-            for appln in rev_applications_list:
-                if camp_id == "All":
-                    rev_applications.append(appln)
-                else:
-                    if appln["camp_id"] == camp_id:
-                        rev_applications.append(appln)
+            # rev_applications = []
+            # for appln in rev_applications_list:
+            #     if camp_id == "All":
+            #         rev_applications.append(appln)
+            #     else:
+            #         if appln["camp_id"] == camp_id:
+            #             rev_applications.append(appln)
 
             rev_data = []
-            for rev in rev_applications:
-                    if course == "All":
-                        rev_data.append({
-
-                                            "candidate_code":rev["candidate_code"],
-                                            "candidate_name":rev["candidate_name"],
-                                            "course":rev["course"],
-                                            "bundle_code":rev["bundle_code"],
-                                            "sequence_number":rev["sequence_number"],
-                                            "subjectmark":rev["subjectmark"],
-                                            "lvl1_mark":rev["lvl1_mark"],
-                                            "lvl2_mark":rev["lvl2_mark"],
-                                            "total_mark":rev["total_mark"],
-                                            "qp_code":rev["qp_code"],
-                                            "digitalfalseno":rev["encrypted_dfm"]
-                                            
-                                        })
-                    else:
-                        if rev["course_id"] == course :
-                            # markcompare function here
+            for rev in rev_applications_list:
+                    if rev["course_id"] in coursecodelist and rev["camp_id"] in camplist:
+                        if RevaluationNextLevelEvaluationEligibleFalseNumber.objects.filter(digital_false_no_id= rev["dfm_id"],evaluation_type=SECOND_LEVEL).exists():
                             rev_data.append({
 
                                                 "candidate_code":rev["candidate_code"],
@@ -588,39 +594,49 @@ class RevaluationSecondLevelEligibleListPrint(ListAPIView):
                                                 "lvl2_mark":rev["lvl2_mark"],
                                                 "total_mark":rev["total_mark"],
                                                 "qp_code":rev["qp_code"],
-                                                "digitalfalseno":rev["encrypted_dfm"]
+                                                "digitalfalseno":rev["encrypted_dfm"],
+                                                
+                                            })
+            # finalized_rev_data = []
+            # for rev in rev_data:
+            #     rev_nxt_lvl_evln_elgblty_chk = RevaluationNextLevelEvaluationEligibleFalseNumber.objects.filter(digital_false_no_id= rev["digital_false_no"],evaluation_type=SECOND_LEVEL).exists()
+                
+            #     if(rev_nxt_lvl_evln_elgblty_chk==True):
+            #         finalized_rev_data.append(rev)
 
-                                                })
-                            
-            finalized_rev_data = []
-            scheme_id = ExamProgrammeSemesterMapping.objects.filter(exam=exam_id).first()
-            regulation_schm_id=UniversityRegulationSchemeProgramme.objects.filter(scheme=scheme_id.scheme.id,programme=programme_id,status_id=ACTIVE_STATE).last()
-            reg_scheme_param=UniversityRegulationSchemeProgrammeParams.objects.filter(regulation_scheme_pgm=regulation_schm_id,status_id=ACTIVE_STATE,parameter__code=REV_MARK_COMPARE_FIRST_LVL).last()
+            # finalized_rev_data = []
+            # scheme_id = ExamProgrammeSemesterMapping.objects.filter(exam=exam_id).first()
+            # regulation_schm_id=UniversityRegulationSchemeProgramme.objects.filter(scheme=scheme_id.scheme.id,programme=programme_id,status_id=ACTIVE_STATE).last()
+            # reg_scheme_param=UniversityRegulationSchemeProgrammeParams.objects.filter(regulation_scheme_pgm=regulation_schm_id,status_id=ACTIVE_STATE,parameter__code=REV_MARK_COMPARE_FIRST_LVL).last()
             
-            if reg_scheme_param==None:
-                return format_response(False, REV_MRK_CMP_FIRST,data = {}, status_code=status.HTTP_201_CREATED, template_name=None)
+            # if reg_scheme_param==None:
+            #     return format_response(False, REV_MRK_CMP_FIRST,data = {}, status_code=status.HTTP_201_CREATED, template_name=None)
             
             
-            cmp_param_value=reg_scheme_param.parameter_value
+            # cmp_param_value=reg_scheme_param.parameter_value
 
-            for scr in rev_data:
-                total_mark = scr["total_mark"]
-                subj_mark = scr["subjectmark"]
-                lvl1_mark = scr["lvl1_mark"]
+            # for scr in rev_data:
+            #     total_mark = scr["total_mark"]
+            #     subj_mark = scr["subjectmark"]
+            #     lvl1_mark = scr["lvl1_mark"]
 
                 
-                try:
-                    eligibility_status = sec_eligibility_check(float(subj_mark),float(lvl1_mark),float(total_mark),float(cmp_param_value))
+            #     try:
+            #         eligibility_status = sec_eligibility_check(float(subj_mark),float(lvl1_mark),float(total_mark),float(cmp_param_value))
 
-                    if eligibility_status:
-                        finalized_rev_data.append(scr)
-                except:
-                    pass
+            #         if eligibility_status:
+            #             rev_nxt_lvl_evln_elgblty_chk = RevaluationNextLevelEvaluationEligibleFalseNumber.objects.filter(digital_false_no_id= rev["digital_false_no"],evaluation_type=SECOND_LEVEL).exists()
+            #             if(rev_nxt_lvl_evln_elgblty_chk==True):
+            #                 finalized_rev_data.append(rev)
+            #     except:
+            #         print("\nEligiblity Check Error!...........")
+
+            sorted_data = sort_final_data(rev_data,request.data.get('order_bundle'))
 
             data={
                 "examination":f"{exam.title} ({exam.code})" if exam else "",
                 "programme":f"{programme.title} ({programme.code})" if programme else "",
-                "scrutiny_applications":finalized_rev_data,
+                "scrutiny_applications":sorted_data,
                 "semester": semester,
                 "course": course_name,
                 "camp":camp_name,
@@ -697,7 +713,7 @@ class RevaluationThirdLevelEligibleList(ListAPIView):
             coursecodelist = []
             if course == 'All':
                 for i in examination_schedule_obj:
-                    coursecodelist.append(i.programme_semester_course.course.id)
+                    coursecodelist.append(str(i.programme_semester_course.course.id))
             else:
                 coursecodelist.append(course)
             
@@ -707,95 +723,47 @@ class RevaluationThirdLevelEligibleList(ListAPIView):
             ### Fetch all camp codes if 'All' is selected in camp ###
             camplist = []
             if camp_id == 'All':
-                camplist = [camp_s.camp_schedule.sub_camp.id for camp_s in camp_schedule_obj]
+                camplist = [str(camp_s.camp_schedule.sub_camp.id) for camp_s in camp_schedule_obj]
             else:
                 camplist.append(camp_id)
 
-            ex_rg = ExamRegistration.objects.filter(exam=exam,student_semester__colg_batch_prgm_sem__prgm_semester__programme__id =programme_id, student_semester__colg_batch_prgm_sem__prgm_semester__semester__id = semester_id )
-            ex_rg_crs = ExamRegistrationCourseMapper.objects.filter(exam_registration__in = ex_rg)
-            dfm_tab = DigitalFalseNumber.objects.filter(exam_registration_course__in = ex_rg_crs )
+            data_set={
+                    "programme_id": programme_id,
+                    "semester_id": semester_id,
+                    "exam_id": exam_id,
+                    "course_list": coursecodelist,
+                    "camp_list":camplist
+                    }
             
-            rev_crs_lst = RevaluationCourse.objects.filter(revaluation_application__revaluation_application_type__code='02', digital_false_no__in = dfm_tab,digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__id__in=coursecodelist,digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in=camplist)
+            rev_application = revaluation_application_filter(data_set,[REV_APPLN_TYPE_REVALUATION])
 
-            rev_crs = list(unique_everseen(rev_crs_lst))
-
-
-            # reval_appln_obj=RevaluationApplication.objects.select_related('exam_registration','exam_registration__exam').prefetch_related('exam_registration__exam',
-            # 'revaluationcourse_set','revaluationcourse_set__digital_false_no','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set__bundle','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set__bundle__bundlecamp_set','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set__bundle__bundlecamp_set__camp').filter(exam_registration__exam=exam,revaluationcourse__digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in=camplist, status_id=1,revaluation_application_type__code='02',revaluationcourse__digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__id__in=coursecodelist).distinct('revaluationcourse__digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__candidate_code')
-
-            # rev_crs = RevaluationCourse.objects.filter(revaluation_application__in = reval_appln_obj)
+            rev_crs = list(unique_everseen(rev_application))
             
             rev_applications_list = RevaluationCourseApplicationSerializer(rev_crs,many=True).data
 
-            ### Camp filter ###
-            rev_applications = []
-            for appln in rev_applications_list:
-                if camp_id == "All":
-                    rev_applications.append(appln)
-                else:
-                    if appln["camp_id"] == camp_id:
-                        rev_applications.append(appln)
-
             rev_data = []
-            for rev in rev_applications:
-                    if course == "All":
-                        rev_data.append({
-
-                                            "candidate_code":rev["candidate_code"],
-                                            "candidate_name":rev["candidate_name"],
-                                            "course":rev["course"],
-                                            "bundle_code":rev["bundle_code"],
-                                            "sequence_number":rev["sequence_number"],
-                                            "subjectmark":rev["subjectmark"],
-                                            "lvl1_mark":rev["lvl1_mark"],
-                                            "lvl2_mark":rev["lvl2_mark"],
-                                            "total_mark":rev["total_mark"]
-                                            
-                                        })
-                    else:
-                        if rev["course_id"] == course :
-                            # markcompare function here
+            for rev in rev_applications_list:
+                    if rev["course_id"] in coursecodelist and rev["camp_id"] in camplist:
+                        if RevaluationNextLevelEvaluationEligibleFalseNumber.objects.filter(digital_false_no_id = rev["dfm_id"],evaluation_type=THIRD_LEVEL).exists():
                             rev_data.append({
 
-                                            "candidate_code":rev["candidate_code"],
-                                            "candidate_name":rev["candidate_name"],
-                                            "course":rev["course"],
-                                            "bundle_code":rev["bundle_code"],
-                                            "sequence_number":rev["sequence_number"],
-                                            "subjectmark":rev["subjectmark"],
-                                            "lvl1_mark":rev["lvl1_mark"],
-                                            "lvl2_mark":rev["lvl2_mark"],
-                                            "total_mark":rev["total_mark"]
+                                                "candidate_code":rev["candidate_code"],
+                                                "candidate_name":rev["candidate_name"],
+                                                "course":rev["course"],
+                                                "bundle_code":rev["bundle_code"],
+                                                "sequence_number":rev["sequence_number"],
+                                                "subjectmark":rev["subjectmark"],
+                                                "lvl1_mark":rev["lvl1_mark"],
+                                                "lvl2_mark":rev["lvl2_mark"],
+                                                "total_mark":rev["total_mark"],
+                                                "digital_false_no":rev["dfm_id"]
+                                                
+                                            })
 
-                                                })
-            
-            
-            finalized_rev_data = []
-            exm_prm_sem_map = ExamProgrammeSemesterMapping.objects.filter(exam=exam_id).first()
-            regulation_schm_id=UniversityRegulationSchemeProgramme.objects.filter(scheme=exm_prm_sem_map.scheme.id,programme=programme_id,status_id=ACTIVE_STATE).last()
-            reg_scheme_param=UniversityRegulationSchemeProgrammeParams.objects.filter(regulation_scheme_pgm=regulation_schm_id,status_id=ACTIVE_STATE,parameter__code=REV_MARK_COMPARE_SCND_LVL).last()
-            if reg_scheme_param==None:
-                return format_response(False, REV_MRK_CMP_FIRST,data = {}, status_code=status.HTTP_201_CREATED, template_name=None)
-            
-            cmp_param_value=reg_scheme_param.parameter_value
-
-            # TODO: change here first eval and 2nd eval
-            for rev in rev_data:
-                total_mark = rev["total_mark"]
-                lvl1_mark = rev["lvl1_mark"]
-                lvl2_mark = rev["lvl2_mark"]
-
-                try:
-                    eligibility_status = third_eligibility_check(float(lvl1_mark),float(lvl2_mark),float(total_mark),float(cmp_param_value))
-                    if eligibility_status:  
-                        finalized_rev_data.append(rev)
-                except:
-                    pass
-
-            finalized_rev_data.sort(key=lambda x:str(x.get("candidate_code")))
+            sorted_data = sort_final_data(rev_data,request.data.get('order_bundle'))
 
             data={
-                "scrutiny_applications":finalized_rev_data,
+                "scrutiny_applications":sorted_data,
             }
 
             return format_response(
@@ -843,7 +811,7 @@ class RevaluationThirdLevelEligibleListPrint(ListAPIView):
             coursecodelist = []
             if course == 'All':
                 for i in examination_schedule_obj:
-                    coursecodelist.append(i.programme_semester_course.course.id)
+                    coursecodelist.append(str(i.programme_semester_course.course.id))
             else:
                 coursecodelist.append(course)
         
@@ -853,59 +821,32 @@ class RevaluationThirdLevelEligibleListPrint(ListAPIView):
             ### Fetch all camp codes if 'All' is selected in camp ###
             camplist = []
             if camp_id == 'All':
-                camplist = [camp_s.camp_schedule.sub_camp.id for camp_s in camp_schedule_obj]
+                camplist = [str(camp_s.camp_schedule.sub_camp.id) for camp_s in camp_schedule_obj]
             else:
                 camplist.append(camp_id)
 
             aodata=CampRoleAllocation.objects.filter(camp_schedule__sub_camp__id__in=camplist,camp_group__group=22).distinct('camp_user')
             ao=ExaminerallocationDataobjectSerializers(aodata,many=True).data
             
-            ex_rg = ExamRegistration.objects.filter(exam=exam,student_semester__colg_batch_prgm_sem__prgm_semester__programme__id =programme_id, student_semester__colg_batch_prgm_sem__prgm_semester__semester__id = semester_id )
-            ex_rg_crs = ExamRegistrationCourseMapper.objects.filter(exam_registration__in = ex_rg)
-            dfm_tab = DigitalFalseNumber.objects.filter(exam_registration_course__in = ex_rg_crs )
+            data_set={
+                    "programme_id": programme_id,
+                    "semester_id": semester_id,
+                    "exam_id": exam_id,
+                    "course_list": coursecodelist,
+                    "camp_list":camplist
+                    }
             
-            rev_crs_lst = RevaluationCourse.objects.filter(revaluation_application__revaluation_application_type__code='02', digital_false_no__in = dfm_tab,digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__id__in=coursecodelist,digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in=camplist)
-
-            rev_crs = list(unique_everseen(rev_crs_lst))
-
-            # rev_appln_obj=RevaluationApplication.objects.select_related('exam_registration','exam_registration__exam').prefetch_related('exam_registration__exam',
-            # 'revaluationcourse_set','revaluationcourse_set__digital_false_no','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set__bundle','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set__bundle__bundlecamp_set','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set__bundle__bundlecamp_set__camp').filter(exam_registration__exam=exam,revaluationcourse__digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in=camplist, status_id=1,revaluation_application_type__code='02',revaluationcourse__digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__id__in=coursecodelist).order_by('revaluationcourse__digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__candidate_code').distinct('revaluationcourse__digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__candidate_code')
-
-            # rev_crs = RevaluationCourse.objects.filter(revaluation_application__in = rev_appln_obj)
+            rev_application = revaluation_application_filter(data_set,[REV_APPLN_TYPE_REVALUATION])
+            rev_crs = list(unique_everseen(rev_application))
             
             rev_applications_list = RevaluationCourseApplicationSerializer(rev_crs,many=True).data
 
-            ### Camp filter ###
-            rev_applications = []
-            for appln in rev_applications_list:
-                if camp_id == "All":
-                    rev_applications.append(appln)
-                else:
-                    if appln["camp_id"] == camp_id:
-                        rev_applications.append(appln)
-
             rev_data = []
-            for rev in rev_applications:
-                    if course == "All":
-                        rev_data.append({
-
-                                            "candidate_code":rev["candidate_code"],
-                                            "candidate_name":rev["candidate_name"],
-                                            "course":rev["course"],
-                                            "bundle_code":rev["bundle_code"],
-                                            "sequence_number":rev["sequence_number"],
-                                            "subjectmark":rev["subjectmark"],
-                                            "lvl1_mark":rev["lvl1_mark"],
-                                            "lvl2_mark":rev["lvl2_mark"],
-                                            "total_mark":rev["total_mark"],
-                                            "qp_code":rev["qp_code"],
-                                            "digitalfalseno":rev["encrypted_dfm"]
-                                            
-                                        })
-                    else:
-                        if rev["course_id"] == course :
-                            # markcompare function here
+            for rev in rev_applications_list:
+                    if rev["course_id"] in coursecodelist and rev["camp_id"] in camplist:
+                        if RevaluationNextLevelEvaluationEligibleFalseNumber.objects.filter(digital_false_no_id = rev["dfm_id"],evaluation_type=THIRD_LEVEL).exists():
                             rev_data.append({
+
                                                 "candidate_code":rev["candidate_code"],
                                                 "candidate_name":rev["candidate_name"],
                                                 "course":rev["course"],
@@ -916,41 +857,16 @@ class RevaluationThirdLevelEligibleListPrint(ListAPIView):
                                                 "lvl2_mark":rev["lvl2_mark"],
                                                 "total_mark":rev["total_mark"],
                                                 "qp_code":rev["qp_code"],
-                                                "digitalfalseno":rev["encrypted_dfm"]
-
+                                                "digitalfalseno":rev["encrypted_dfm"],
+                                                
                                             })
-                            
-            finalized_rev_data = []
-            scheme_id = ExamProgrammeSemesterMapping.objects.filter(exam=exam_id).first()
-            regulation_schm_id=UniversityRegulationSchemeProgramme.objects.filter(scheme=scheme_id.scheme.id,programme=programme_id,status_id=ACTIVE_STATE).last()
-            reg_scheme_param=UniversityRegulationSchemeProgrammeParams.objects.filter(regulation_scheme_pgm=regulation_schm_id,status_id=ACTIVE_STATE,parameter__code=REV_MARK_COMPARE_SCND_LVL).last()
             
-            if reg_scheme_param==None:
-                return format_response(False, REV_MRK_CMP_FIRST,data = {}, status_code=status.HTTP_201_CREATED, template_name=None)
-            
-            
-            cmp_param_value=reg_scheme_param.parameter_value
+            sorted_data = sort_final_data(rev_data,request.data.get('order_bundle'))
 
-            for rev in rev_data:
-                total_mark = rev["total_mark"]
-                lvl1_mark = rev["lvl1_mark"]
-                lvl2_mark = rev["lvl2_mark"]
-
-                
-
-                try:
-                    eligibility_status = third_eligibility_check(float(lvl1_mark),float(lvl2_mark),float(total_mark),float(cmp_param_value))
-
-                    if eligibility_status:  
-                        finalized_rev_data.append(rev)
-
-                except:
-                    pass
-                
             data={
                 "examination":f"{exam.title} ({exam.code})" if exam else "",
                 "programme":f"{programme.title} ({programme.code})" if programme else "",
-                "scrutiny_applications":finalized_rev_data,
+                "scrutiny_applications":sorted_data,
                 "semester": semester,
                 "course": course_name,
                 "camp":camp_name,
@@ -1023,7 +939,7 @@ class RevaluationStatusReport(ListAPIView):
             coursecodelist = []
             if course == 'All':
                 for i in examination_schedule_obj:
-                    coursecodelist.append(i.programme_semester_course.course.id)
+                    coursecodelist.append(str(i.programme_semester_course.course.id))
             else:
                 coursecodelist.append(course)
             
@@ -1032,36 +948,26 @@ class RevaluationStatusReport(ListAPIView):
             ### Fetch all camp codes if 'All' is selected in camp ###
             camplist = []
             if camp_id == 'All':
-                camplist = [camp_s.camp_schedule.sub_camp.id for camp_s in camp_schedule_obj]
+                camplist = [str(camp_s.camp_schedule.sub_camp.id) for camp_s in camp_schedule_obj]
             else:
                 camplist.append(camp_id)
-            ex_rg = ExamRegistration.objects.filter(exam=exam,student_semester__colg_batch_prgm_sem__prgm_semester__programme__id =programme_id, student_semester__colg_batch_prgm_sem__prgm_semester__semester__id = semester_id )
-            ex_rg_crs = ExamRegistrationCourseMapper.objects.filter(exam_registration__in = ex_rg)
-            dfm_tab = DigitalFalseNumber.objects.filter(exam_registration_course__in = ex_rg_crs )
-            
-            rev_crs_lst = RevaluationCourse.objects.filter(revaluation_application__revaluation_application_type__code='02', digital_false_no__in = dfm_tab,digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__id__in=coursecodelist,digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in=camplist)
 
-            rev_crs = list(unique_everseen(rev_crs_lst))
-
-            # reval_appln_obj=RevaluationApplication.objects.select_related('exam_registration','exam_registration__exam').prefetch_related('exam_registration__exam',
-            # 'revaluationcourse_set','revaluationcourse_set__digital_false_no','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set__bundle','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set__bundle__bundlecamp_set','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set__bundle__bundlecamp_set__camp').filter(exam_registration__exam=exam,revaluationcourse__digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in=camplist, status_id=1,revaluation_application_type__code='02',revaluationcourse__digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__id__in=coursecodelist).distinct('revaluationcourse__digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__candidate_code')
-            # rev_crs = RevaluationCourse.objects.filter(revaluation_application__in = reval_appln_obj)
+            data_set={
+                    "programme_id": programme_id,
+                    "semester_id": semester_id,
+                    "exam_id": exam_id,
+                    "course_list": coursecodelist,
+                    "camp_list":camplist
+                    }
             
+            rev_application = revaluation_application_filter(data_set,[REV_APPLN_TYPE_REVALUATION])
+            rev_crs = list(unique_everseen(rev_application))
+
             rev_applications_list= RevaluationStatusReportSerializer(rev_crs, many=True).data
             
-
-            ### Camp filter ###
-            rev_applications = []
-            for appln in rev_applications_list:
-                if camp_id == "All":
-                    rev_applications.append(appln)
-                else:
-                    if appln["camp_id"] == camp_id:
-                        rev_applications.append(appln)
-                        
             reval_report = []
-            for rev in rev_applications:
-                    if course == "All":
+            for rev in rev_applications_list:
+                    if rev["course_id"] in coursecodelist and rev["camp_id"] in camplist:
                         reval_report.append({
 
                                             "cnd_code":rev["cnd_code"],
@@ -1075,22 +981,7 @@ class RevaluationStatusReport(ListAPIView):
                                             "rev_status":rev["rev_status"]
                                             
                                         })
-                    else:
-                        if rev["course_id"] == course :
-                            # markcompare function here
-                            reval_report.append({
 
-                                            "cnd_code":rev["cnd_code"],
-                                            "cnd_name":rev["cnd_name"],
-                                            "course_num":rev["course_num"],
-                                            "org_mrk":rev["org_mrk"],
-                                            "lvl1_mrk":rev["lvl1_mrk"],
-                                            "lvl2_mrk":rev["lvl2_mrk"],
-                                            "lvl3_mrk":rev["lvl3_mrk"],
-                                            "rev_crs_id":rev["rev_crs_id"],
-                                            "rev_status":rev["rev_status"]
-
-                                            })
             reval_report.sort(key=lambda x:str(x.get("cnd_code")))
 
             data = {
@@ -1141,7 +1032,7 @@ class RevaluationStatusReportPrint(ListAPIView):
             coursecodelist = []
             if course == 'All':
                 for i in examination_schedule_obj:
-                    coursecodelist.append(i.programme_semester_course.course.id)
+                    coursecodelist.append(str(i.programme_semester_course.course.id))
             else:
                 coursecodelist.append(course)
         
@@ -1151,42 +1042,30 @@ class RevaluationStatusReportPrint(ListAPIView):
             ### Fetch all camp codes if 'All' is selected in camp ###
             camplist = []
             if camp_id == 'All':
-                camplist = [camp_s.camp_schedule.sub_camp.id for camp_s in camp_schedule_obj]
+                camplist = [str(camp_s.camp_schedule.sub_camp.id) for camp_s in camp_schedule_obj]
             else:
                 camplist.append(camp_id)
 
             aodata=CampRoleAllocation.objects.filter(camp_schedule__sub_camp__id__in=camplist,camp_group__group=22).distinct('camp_user')
             ao=ExaminerallocationDataobjectSerializers(aodata,many=True).data
             
-            ex_rg = ExamRegistration.objects.filter(exam=exam,student_semester__colg_batch_prgm_sem__prgm_semester__programme__id =programme_id, student_semester__colg_batch_prgm_sem__prgm_semester__semester__id = semester_id )
-            ex_rg_crs = ExamRegistrationCourseMapper.objects.filter(exam_registration__in = ex_rg)
-            dfm_tab = DigitalFalseNumber.objects.filter(exam_registration_course__in = ex_rg_crs )
+            data_set={
+                    "programme_id": programme_id,
+                    "semester_id": semester_id,
+                    "exam_id": exam_id,
+                    "course_list": coursecodelist,
+                    "camp_list":camplist
+                    }
             
-            rev_crs_lst = RevaluationCourse.objects.filter(revaluation_application__revaluation_application_type__code='02', digital_false_no__in = dfm_tab,digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__id__in=coursecodelist,digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in=camplist)
+            rev_application = revaluation_application_filter(data_set,[REV_APPLN_TYPE_REVALUATION])
 
-            rev_crs = list(unique_everseen(rev_crs_lst))
+            rev_crs = list(unique_everseen(rev_application))
 
-            # rev_appln_obj=RevaluationApplication.objects.select_related('exam_registration','exam_registration__exam').prefetch_related('exam_registration__exam',
-            # 'revaluationcourse_set','revaluationcourse_set__digital_false_no','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set__bundle','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set__bundle__bundlecamp_set','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set__bundle__bundlecamp_set__camp').filter(exam_registration__exam=exam,revaluationcourse__digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in=camplist, status_id=1,revaluation_application_type__code='02',revaluationcourse__digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__id__in=coursecodelist).order_by('revaluationcourse__digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__candidate_code').distinct('revaluationcourse__digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__candidate_code')
-
-            # rev_crs = RevaluationCourse.objects.filter(revaluation_application__in = rev_appln_obj)
-
-
-            
             rev_applications_list = RevaluationStatusReportPrintSerializer(rev_crs,many=True).data
 
-            ### Camp filter ###
-            rev_applications = []
-            for appln in rev_applications_list:
-                if camp_id == "All":
-                    rev_applications.append(appln)
-                else:
-                    if appln["initial_det"]["camp_id"] == camp_id:
-                        rev_applications.append(appln)
-
             reval_report = []
-            for rev in rev_applications:
-                    if course == "All":
+            for rev in rev_applications_list:
+                    if rev["course_id"] in coursecodelist and rev["camp_id"] in camplist:
                         reval_report.append({
 
                                            
@@ -1212,32 +1091,6 @@ class RevaluationStatusReportPrint(ListAPIView):
 
                                             
                                         })
-                    else:
-                        if rev["initial_det"]["course_id"] == course :
-                            # markcompare function here
-                            reval_report.append({
-
-                                            "cnd_code":rev["initial_det"]["cnd_code"],
-                                            "cnd_name":rev["initial_det"]["cnd_name"],
-                                            "course_code":rev["initial_det"]["course_code"],
-                                            "org_mrk":rev["initial_det"]["org_mrk"],
-
-                                            "lvl1_bnd_cd":rev["lvl1_det"]["bundlecode"],
-                                            "lvl1_seq":rev["lvl1_det"]["seq_no"],
-                                            "lvl1_mrk":rev["initial_det"]["lvl1_mrk"],
-
-                                            "lvl2_bnd_cd":rev["lvl2_det"]["bundlecode"],
-                                            "lvl2_seq":rev["lvl2_det"]["seq_no"],
-                                            "lvl2_mrk":rev["initial_det"]["lvl2_mrk"],
-
-                                            "lvl3_bnd_cd":rev["lvl3_det"]["bundlecode"],
-                                            "lvl3_seq":rev["lvl3_det"]["seq_no"],
-                                            "lvl3_mrk":rev["initial_det"]["lvl3_mrk"],
-
-                                            "rev_crs_id":rev["initial_det"]["rev_crs_id"],
-                                            "rev_status":rev["initial_det"]["rev_status"]
-
-                                            })
             
 
             reval_report.sort(key=lambda x:str(x.get("cnd_code")))
@@ -1333,7 +1186,7 @@ class RevaluationScrutinyList(ListAPIView):
             coursecodelist = []
             if course == 'All':
                 for i in examination_schedule_obj:
-                    coursecodelist.append(i.programme_semester_course.course.id)
+                    coursecodelist.append(str(i.programme_semester_course.course.id))
             else:
                 coursecodelist.append(course)
             
@@ -1343,40 +1196,27 @@ class RevaluationScrutinyList(ListAPIView):
             ### Fetch all camp codes if 'All' is selected in camp ###
             camplist = []
             if camp_id == 'All':
-                camplist = [camp_s.camp_schedule.sub_camp.id for camp_s in camp_schedule_obj]
+                camplist = [str(camp_s.camp_schedule.sub_camp.id) for camp_s in camp_schedule_obj]
             else:
                 camplist.append(camp_id)
 
-            ex_rg = ExamRegistration.objects.filter(exam=exam,student_semester__colg_batch_prgm_sem__prgm_semester__programme__id =programme_id, student_semester__colg_batch_prgm_sem__prgm_semester__semester__id = semester_id )
-            ex_rg_crs = ExamRegistrationCourseMapper.objects.filter(exam_registration__in = ex_rg)
-            dfm_tab = DigitalFalseNumber.objects.filter(exam_registration_course__in = ex_rg_crs )
+            data_set={
+                    "programme_id": programme_id,
+                    "semester_id": semester_id,
+                    "exam_id": exam_id,
+                    "course_list": coursecodelist,
+                    "camp_list":camplist
+                    }
             
-            rev_crs_lst = RevaluationCourse.objects.filter(revaluation_application__revaluation_application_type__code__in=rev_type_list, digital_false_no__in = dfm_tab,digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__id__in=coursecodelist,digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in=camplist)
+            rev_application = revaluation_application_filter(data_set,rev_type_list)
+            rev_crs = list(unique_everseen(rev_application))
 
-            rev_crs = list(unique_everseen(rev_crs_lst))
-            
-            # reval_appln_obj=RevaluationApplication.objects.select_related('exam_registration','exam_registration__exam').prefetch_related('exam_registration__exam',
-            # 'revaluationcourse_set','revaluationcourse_set__digital_false_no','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set__bundle','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set__bundle__bundlecamp_set','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set__bundle__bundlecamp_set__camp').filter(exam_registration__exam=exam,revaluationcourse__digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in=camplist, status_id=1,revaluation_application_type__code__in=rev_type_list,revaluationcourse__digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__id__in=coursecodelist).distinct('revaluationcourse__digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__candidate_code')
-
-            # rev_crs = RevaluationCourse.objects.filter(revaluation_application__in = reval_appln_obj)
-
-            
             rev_applications_list = RevaluationScrutinyListSerializer(rev_crs,many=True).data
-            
-
-            ### Camp filter ###
-            rev_applications = []
-            for appln in rev_applications_list:
-                if camp_id == "All":
-                    rev_applications.append(appln)
-                else:
-                    if appln["camp_id"] == camp_id:
-                        rev_applications.append(appln)
-
 
             rev_data = []
-            for rev in rev_applications:
-                    if course == "All":
+            for rev in rev_applications_list:
+                    # print("\nCrs: ",rev["course_id"] ,"camp: ",rev["camp_id"])
+                    if rev["course_id"] in coursecodelist and rev["camp_id"] in camplist:
                         rev_data.append({
 
                                             "candidate_code":rev["candidate_code"],
@@ -1390,25 +1230,9 @@ class RevaluationScrutinyList(ListAPIView):
                                             "total_mark":rev["total_mark"]
                                             
                                         })
-                    else:
-                        if rev["course_id"] == course :
-                            rev_data.append({
-
-                                                "candidate_code":rev["candidate_code"],
-                                                "candidate_name":rev["candidate_name"],
-                                                "course":rev["course"],
-                                                "bundle_code":rev["bundle_code"],
-                                                "sequence_number":rev["sequence_number"],
-                                                "subjectmark":rev["subjectmark"],
-                                                "revaluation":rev["revaluation"],
-                                                "scrutiny":rev["scrutiny"],
-                                                "total_mark":rev["total_mark"]
-
-                                                })
             finalized_data = []
 
             for rev in rev_data:
-                
                 # Revaluation(only)
                 if rev_type == "3":
                     if rev["scrutiny"] == False:
@@ -1424,8 +1248,10 @@ class RevaluationScrutinyList(ListAPIView):
                 else:
                     finalized_data.append(rev)
 
+            sorted_data = sort_final_data(finalized_data,request.data.get('order_bundle'))
+
             data={
-                "scrutiny_applications":finalized_data
+                "scrutiny_applications":sorted_data
             }
 
             return format_response(
@@ -1459,8 +1285,6 @@ class RevaluationScrutinyListPrint(ListAPIView):
             class_id=request.data.get('class_id')
             rev_type = request.data.get('rev_type')
 
-
-
             programme=Programme.objects.filter(id=programme_id).first()
 
             exam=Examination.objects.filter(id=exam_id).first()
@@ -1482,7 +1306,7 @@ class RevaluationScrutinyListPrint(ListAPIView):
             coursecodelist = []
             if course == 'All':
                 for i in examination_schedule_obj:
-                    coursecodelist.append(i.programme_semester_course.course.id)
+                    coursecodelist.append(str(i.programme_semester_course.course.id))
             else:
                 coursecodelist.append(course)
             
@@ -1492,40 +1316,29 @@ class RevaluationScrutinyListPrint(ListAPIView):
             ### Fetch all camp codes if 'All' is selected in camp ###
             camplist = []
             if camp_id == 'All':
-                camplist = [camp_s.camp_schedule.sub_camp.id for camp_s in camp_schedule_obj]
+                camplist = [str(camp_s.camp_schedule.sub_camp.id) for camp_s in camp_schedule_obj]
             else:
                 camplist.append(camp_id)
 
             aodata=CampRoleAllocation.objects.filter(camp_schedule__sub_camp__id__in=camplist,camp_group__group=22).distinct('camp_user')
             ao=ExaminerallocationDataobjectSerializers(aodata,many=True).data
 
-            ex_rg = ExamRegistration.objects.filter(exam=exam,student_semester__colg_batch_prgm_sem__prgm_semester__programme__id =programme_id, student_semester__colg_batch_prgm_sem__prgm_semester__semester__id = semester_id )
-            ex_rg_crs = ExamRegistrationCourseMapper.objects.filter(exam_registration__in = ex_rg)
-            dfm_tab = DigitalFalseNumber.objects.filter(exam_registration_course__in = ex_rg_crs )
+            data_set={
+                    "programme_id": programme_id,
+                    "semester_id": semester_id,
+                    "exam_id": exam_id,
+                    "course_list": coursecodelist,
+                    "camp_list":camplist
+                    }
             
-            rev_crs_lst = RevaluationCourse.objects.filter(revaluation_application__revaluation_application_type__code__in=rev_type_list, digital_false_no__in = dfm_tab,digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__id__in=coursecodelist,digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in=camplist)
-
-            rev_crs = list(unique_everseen(rev_crs_lst))
-
-            # rev_appln_obj=RevaluationApplication.objects.select_related('exam_registration','exam_registration__exam').prefetch_related('exam_registration__exam',
-            # 'revaluationcourse_set','revaluationcourse_set__digital_false_no','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set__bundle','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set__bundle__bundlecamp_set','revaluationcourse_set__digital_false_no__bundlecandidatemapper_set__bundle__bundlecamp_set__camp').filter(exam_registration__exam=exam,revaluationcourse__digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in=camplist, status_id=1,revaluation_application_type__code__in=rev_type_list,revaluationcourse__digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__id__in=coursecodelist).order_by('revaluationcourse__digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__candidate_code').distinct('revaluationcourse__digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__candidate_code')
-            # rev_crs = RevaluationCourse.objects.filter(revaluation_application__in = rev_appln_obj)
+            rev_application = revaluation_application_filter(data_set,rev_type_list)
+            rev_crs = list(unique_everseen(rev_application))
             
             rev_applications_list = RevaluationScrutinyListSerializer(rev_crs,many=True).data
 
-            
-            ### Camp filter ###
-            rev_applications = []
-            for appln in rev_applications_list:
-                if camp_id == "All":
-                    rev_applications.append(appln)
-                else:
-                    if appln["camp_id"] == camp_id:
-                        rev_applications.append(appln)
-
             ### Course Filter ###
             rev_data = []
-            for rev in rev_applications:
+            for rev in rev_applications_list:
                     r_type = ""
                     if rev["revaluation"] and rev["scrutiny"]:
                         r_type = "R & S"
@@ -1534,7 +1347,7 @@ class RevaluationScrutinyListPrint(ListAPIView):
                     elif rev["scrutiny"] == True:
                         r_type = "S"
                     
-                    if course == "All":
+                    if rev["course_id"] in coursecodelist and rev["camp_id"] in camplist:
                         rev_data.append({
 
                                             "candidate_code":rev["candidate_code"],
@@ -1552,25 +1365,6 @@ class RevaluationScrutinyListPrint(ListAPIView):
                                             "rev_type":r_type
                                             
                                         })
-                    else:
-                        if rev["course_id"] == course :
-                            rev_data.append({
-
-                                                "candidate_code":rev["candidate_code"],
-                                                "candidate_name":rev["candidate_name"],
-                                                "course":rev["course"],
-                                                "bundle_code":rev["bundle_code"],
-                                                "sequence_number":rev["sequence_number"],
-                                                "subjectmark":rev["subjectmark"],
-                                                "lvl1_mark":rev["lvl1_mark"],
-                                                "total_mark":rev["total_mark"],
-                                                "qp_code":rev["qp_code"],
-                                                "digitalfalseno":rev["encrypted_dfm"],
-                                                "revaluation":rev["revaluation"],
-                                                "scrutiny":rev["scrutiny"],
-                                                "rev_type":r_type
-
-                                                })
 
             ### Revaluation Type Filter ###           
             finalized_data = []
@@ -1591,12 +1385,13 @@ class RevaluationScrutinyListPrint(ListAPIView):
                 else:
                     finalized_data.append(rev)
         
+            sorted_data = sort_final_data(finalized_data,request.data.get('order_bundle'))
 
             data={
                 "test_data":"This is the item",
                 "examination":f"{exam.title} ({exam.code})" if exam else "",
                 "programme":f"{programme.title} ({programme.code})" if programme else "",
-                "scrutiny_applications":finalized_data,
+                "scrutiny_applications":sorted_data,
                 "semester": semester,
                 "course": course_name,
                 "camp":camp_name,

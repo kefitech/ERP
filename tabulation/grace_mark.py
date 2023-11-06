@@ -324,8 +324,10 @@ class StudentMarkViewListing(APIView):
                         StudentSemesterCourseObj=StudentSemesterCourse.objects.filter(prgm_sem_course=ProgrammeCourseSemesterObj,student_semester=data).first()
                         
                         StudentSemesterCourseInternalMarkObj=StudentSemesterCourseInternalMark.objects.filter(student_semester_course=StudentSemesterCourseObj).first()
-                        courseDetail["CAMark"] = mark_decrypt(StudentSemesterCourseInternalMarkObj.internal_mark)
-
+                        if StudentSemesterCourseInternalMarkObj:
+                            courseDetail["CAMark"] = mark_decrypt(StudentSemesterCourseInternalMarkObj.internal_mark)
+                        else:
+                            courseDetail["CAMark"] = "NA"
                         # --------------------------------------------------To find CA Mark - End--------------------------------------------------------------
 
                     
@@ -344,8 +346,22 @@ class GraceEligibilityCheck(APIView):
     
     def post(self,request):
         try:
-           
-            return format_response(True,FETCH_SUCCESS_MSG,data={},status_code=status.HTTP_200_OK,template_name=None)
+            graceMarkList=request.data.get("grace_mark_list")
+            user=request.user
+            GraceEligibilityDetailData=[]
+            for data in graceMarkList:
+                GraceEligibilityDetail={}
+                StudentGraceMarkObj=StudentGraceMark.objects.filter(digital_false_no=data.get("dfm_id"),grace_type=data.get("grace_type")).exists()
+                GraceEligibilityDetail["DfmId"] = data.get("dfm_id")
+                if(StudentGraceMarkObj==True):
+                    GraceEligibilityDetail["message"] = GRACE_ALREADY_UPLD
+                else:
+                    GraceEligibilityDetail["message"] = "Mark Not Uploaded"
+                
+                GraceEligibilityDetailData.append(GraceEligibilityDetail)
+                    
+
+            return format_response(True,FETCH_SUCCESS_MSG,data={"GraceEligibilityDetailData":GraceEligibilityDetailData},status_code=status.HTTP_200_OK,template_name=None)
         except Exception as e:
             logger.error(e,exc_info=True)
             return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST)
@@ -379,6 +395,50 @@ class GraceMarkUpload(APIView):
         except Exception as e:
             logger.error(e,exc_info=True)
             return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST)
+
+
+
+
+
+#================================================================================#
+#                     Grace Mark API END                                         #
+#================================================================================#
+
+
+#================================================================================#
+#                     Grace Mark - Aproove API START                             #
+#================================================================================#
+
+
+
+
+
+            # course_id=obj.camp_rol_allo.camp_course.exam_schedule.programme_semester_course.course.id    
+            # maxMark=(
+            #     CourseParamsValue.objects.filter(course=course_id,course_parms_programme_type__course_parms=8).first()
+            #     )
+            # return maxMark.course_parmas_value
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#================================================================================#
+#                     Grace Mark - Aproove API END                               #
+#================================================================================#
+
 
 
 

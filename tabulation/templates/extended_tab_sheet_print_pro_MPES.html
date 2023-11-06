@@ -148,7 +148,7 @@
 
 
 
-                    <th class="border pth" colspan="11">{{k.coursecode}}</th>
+                    <th class="border pth" colspan="12">{{k.coursecode}}</th>
 
                     {% endfor %}
                     <th class="border pth" rowspan="2">Tot.</th>
@@ -165,6 +165,7 @@
                 <tr>                    
                     {% for k in j.0.coursedetails %}
                     <th class="border pth">CIA</th>
+                    <th class="border pth">Practical</th>
                     <th class="border pth">ESE</th>
                     <th class="border pth">Mod.</th>
                     <th class="border pth">Rv</th>
@@ -188,6 +189,7 @@
                     <td class="border-l text-left">{{i.candidate|upper}}</td>
                     {% for m in i.coursedetails %}
                         <td class="border-l">{{m.ca_mark}}</td>
+                        <td class="border-l">{{m.plvf_marks}}</td>
                         {% if m.is_passed == "F" %}
                             {% if m.exam_status == "SMP" %}
                             <td class="border-l">-</td>
@@ -312,7 +314,7 @@
                     <th class="border pth" rowspan="2">Candidate</th>
                     {% for k in j.0.coursedetails %}
 
-                    <th class="border pth" colspan="11">{{k.coursecode}}</th>
+                    <th class="border pth" colspan="12">{{k.coursecode}}</th>
 
                     {% endfor %}
 
@@ -324,6 +326,7 @@
 
 
                     <th class="border pth">CIA</th>
+                    <th class="border pth">Practical</th>
                     <th class="border pth">ESE</th>
                     <th class="border pth">Mod.</th>
                     <th class="border pth">Rv</th>
@@ -348,6 +351,7 @@
                     <td class="border-l text-left">{{i.candidate|upper}}</td>
                     {% for m in i.coursedetails %}
                         <td class="border-l">{{m.ca_mark}}</td>
+                        <td class="border-l">{{m.plvf_marks}}</td>
                         {% if m.is_passed == "F" %}
                             {% if m.exam_status == "SMP" %}
                             <td class="border-l">-</td>

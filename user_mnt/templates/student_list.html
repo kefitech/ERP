@@ -106,56 +106,91 @@
                             <div class="pl-4">
                                 <div class="col mb-4" style="margin: auto;">
                                     <div class="filterz" id="filterz">
-                                        <div class="row form-sec">
-                                            <div class="col-6 mb-4 mt-1">
-                                                <div class="select">
-                                                    <select class="select-text" id="district" name="district" required>
-                                                        
-                                                            {% for i in data.districts %}
-                                                            <option value="{{i.id}}">{{i.title}}</option>
-                                                            {% endfor %}
-                                                    </select>
-                                                    <span class="select-highlight"></span>
-                                                    <span class="select-bar"></span>
-                                                    <label class="select-label">District</label>
+                                        <div class="row">
+                                            <div class="col-12">
+                                                <div class="row">
+                                                    <div class="col-6">
+                                                        <div class="n-chk mt-3 mb-2">
+                                                            <label class="new-control new-checkbox checkbox-primary" onclick="check1()" style="color:#555555; font-weight: 400;">
+                                                                <input type="radio" name="etype" class="new-control-input" id="CHcol" value="1">
+                                                                <span class="new-control-indicator"></span>&nbsp; Collegewise
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <div class="n-chk mt-3 mb-2">
+                                                            <label class="new-control new-checkbox checkbox-primary" onclick="check2()" style="color:#555555; font-weight: 400;">
+                                                                <input type="radio" name="etype" class="new-control-input" id="CHcan" value="2">
+                                                                <span class="new-control-indicator"></span>&nbsp; Candidatewise
+                                                            </label>
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             </div>
-                                            <div class="col-6 mb-4 mt-1">
-                                                <div class="select">
-                                                    <select class="select-text" required id="college">
+                                            <div class="col-12">
+                                                <div class="row form-sec" id="colwise" style="display:none;">
+                                                    <div class="col-6 mb-4 mt-4">
+                                                        <div class="select">
+                                                            <select class="select-text" id="district" name="district" required>
+                                                                
+                                                                    {% for i in data.districts %}
+                                                                    <option value="{{i.id}}">{{i.title}}</option>
+                                                                    {% endfor %}
+                                                            </select>
+                                                            <span class="select-highlight"></span>
+                                                            <span class="select-bar"></span>
+                                                            <label class="select-label">District</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-6 mb-4 mt-4">
+                                                        <div class="select">
+                                                            <select class="select-text" required id="college">
+                                                                
+                                                            </select>
+                                                            <span class="select-highlight"></span>
+                                                            <span class="select-bar"></span>
+                                                            <label class="select-label">College</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-6 mb-4 mt-1">
+                                                        <div class="select">
+                                                            <select class="select-text" required id="pgm">
+                                                                
+                                                                
+                                                            </select>
+                                                            <span class="select-highlight"></span>
+                                                            <span class="select-bar"></span>
+                                                            <label class="select-label">Programme</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-6 mb-4 mt-1">
+                                                        <div class="select">
+                                                            <select class="select-text" required id="yoa">
+                                                                <option value="" disabled selected></option>
+                                                                
+                                                            </select>
+                                                            <span class="select-highlight"></span>
+                                                            <span class="select-bar"></span>
+                                                            <label class="select-label">Year of Admission</label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row form-sec" id="canwise" style="display:none;">
+                                                    <div class="col-6 mb-4 mt-4">
+                                                        <input class="input-text" type="tel" required="required" id="candid">
+                                                        <label>Candidate Code</label>
+                                                        <div class="cover"></div>
                                                         
-                                                    </select>
-                                                    <span class="select-highlight"></span>
-                                                    <span class="select-bar"></span>
-                                                    <label class="select-label">College</label>
+                                                    </div>
                                                 </div>
                                             </div>
-                                            <div class="col-6 mb-4 mt-1">
-                                                <div class="select">
-                                                    <select class="select-text" required id="pgm">
-                                                        
-                                                        
-                                                    </select>
-                                                    <span class="select-highlight"></span>
-                                                    <span class="select-bar"></span>
-                                                    <label class="select-label">Programme</label>
-                                                </div>
-                                            </div>
-                                            <div class="col-6 mb-4 mt-1">
-                                                <div class="select">
-                                                    <select class="select-text" required id="yoa">
-                                                        <option value="" disabled selected></option>
-                                                        
-                                                    </select>
-                                                    <span class="select-highlight"></span>
-                                                    <span class="select-bar"></span>
-                                                    <label class="select-label">Year of Admission</label>
-                                                </div>
-                                            </div>
+                                            
+                                            
+                                            
         
         
                                         </div>
-                                        <div class="col-12" style="text-align: right; padding: 0px;">
+                                        <div class="col-12" style="text-align: right; padding: 0px; display:none;" id="RSbutton">
                                             <button class="mt-1 btn btn-danger mb-1" type="reset" onclick="resetbutton()">Reset</button>
                                             <button class="mt-1 btn btn-primary mb-1" type="submit" id="submitbutton" onclick="F()">Submit</button>
         
@@ -293,13 +328,19 @@
                                                                                         <td style="padding: 3px;" id="Stutor">
                                                                                             NA</td>
                                                                                     </tr>
+                                                                                    <tr>
+                                                                                        <th style="padding: 3px;">Gender
+                                                                                        </th>
+                                                                                        <td style="padding: 3px;">&nbsp;:&nbsp;
+                                                                                        </td>
+                                                                                        <td style="padding: 3px;" id="Sgender">
+                                                                                            NA</td>
                                                                                 </table>
                                                                             </div>
                                                                             <div class="col"
                                                                                 style="margin: 5px 0 5px 5px; border: 1px solid lightgray; border-radius: 7px; min-width: 280px;">
                                                                                 <label style="width: 100%; text-align: center;"
-                                                                                    class="mt-2"><strong>Fee
-                                                                                        Concession</strong></label>
+                                                                                    class="mt-2"><strong>Other Details</strong></label>
                                                                                 <table>
                                                                                     <tr>
                                                                                         <th style="padding: 3px;">Religion</th>
@@ -400,6 +441,7 @@
                                                                             <label class="select-label">Salutation</label>
                                                                         </div>
                                                                     </div> -->
+                                                                            <p id="SECcode" hidden>Candidatecode</p>
                                                                             <div class="col-6 mb-4 mt-3">
                                                                                 <input class="input-text" type="text" id="SEfname"
                                                                                     required="required">
@@ -414,8 +456,45 @@
                                                                             </div>
                                                                         </div>
                                                                         <div class="row form-sec">
+                                                                            <div class="col-12 mb-4 mt-3">
+                                                                                <input class="input-text" type="text" id="SEfullname"
+                                                                                    required="required">
+                                                                                <label>Full Name</label>
+                                                                            </div>
+                                                                        </div>
+                                                                        
+                                                                        <div class="row form-sec">
                                                                             <div class="col-6 mb-4 mt-2">
-                                                                                <input class="input-text" type="text" id="SEdob">
+                                                                                <div class="select">
+                                                                                    <select class="select-text" required id="SEgender">
+                                                                                        <option value = "1">Male</option>
+                                                                                        <option value = "2">Female</option>
+                                                                                        <option value = "3">Other</option>
+                                                                                    </select>
+                                                                                    <span class="select-highlight"></span>
+                                                                                    <span class="select-bar"></span>
+                                                                                    <label
+                                                                                        class="select-label">Gender</label>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="col-6 mb-4 mt-2">
+                                                                                <div class="select">
+                                                                                    <select class="select-text" required id="SEfeeConc">
+                                                                                       
+                                                                                    </select>
+                                                                                    <span class="select-highlight"></span>
+                                                                                    <span class="select-bar"></span>
+                                                                                    <label
+                                                                                        class="select-label">Fee Concession</label>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="row form-sec">
+                                                                            <div class="col-6 mb-4 mt-2">
+                                                                                <input class="input-text " type="date"
+                                                                                    placeholder=" " id="SEdob" name="dob"
+                                                                                    aria-describedby="emailHelp" >
+                                                                                <!-- <input class="input-text" type="text" id="SEdob">-->
                                                                                 <!-- <input class="input-text" type="date" id="SEdob"
                                                                                     required="required"> -->
                                                                                 <label>Date of Birth</label>
@@ -518,14 +597,55 @@
                                                                                 </div>
                                                                             </div>
                                                                         </div>
+                                                                        <hr>
                                                                         <div class="row">
                                                                             <div class="col-12 mb-4 mt-2">
-                                                                                <label>Permanent Address</label>
-                                                                                <textarea class="form-control" rows="4" id="SEadd1"
+                                                                                <label class="text-primary">House Name</label>
+                                                                                <textarea class="form-control" rows="2" id="SEadd1"
                                                                                     placeholder=""></textarea>
                                                                             </div>
                                                                             
                                                                         </div>
+                                                                        <div class="row">
+                                                                            <div class="col-12 mb-4 mt-2">
+                                                                                <label class="text-primary">Street Name</label>
+                                                                                <textarea class="form-control" rows="2" id="SEadd2"
+                                                                                    placeholder=""></textarea>
+                                                                            </div>
+                                                                            
+                                                                        </div>
+                                                                        <div class="row">
+                                                                            <div class="col-12 mb-4 mt-2">
+                                                                                <label class="text-primary">Place Name</label>
+                                                                                <textarea class="form-control" rows="2" id="SEadd3"
+                                                                                    placeholder=""></textarea>
+                                                                            </div>
+                                                                            
+                                                                        </div>
+                                                                        <div class="row form-sec">
+                                                                            <div class="col-6 mb-4 mt-3">
+                                                                                <input class="input-text" type="text" id="SEcity"
+                                                                                    required="required">
+                                                                                <label>City Name</label>    
+                                                                            </div>
+                                                                            <div class="col-6 mb-4 mt-3">
+                                                                                <input class="input-text" type="text" id="SEpin"
+                                                                                    required="required">
+                                                                                <label>Pin Code</label>
+                                                                            </div>
+                                                                        </div>
+                                                                        <hr id="hrrr">
+                                                                        <div class="row" id="pwddiv">
+                                                                            <div class="col-md-7">
+                                                                                <div class="n-chk mt-3 mb-2">
+                                                                                    <label class="new-control new-checkbox checkbox-primary" style="color:#555555; font-weight: 400">
+                                                                                        <input type="checkbox" class="new-control-input" id="SEpwd">
+                                                                                        <span class="new-control-indicator"></span>&nbsp;Change Password to Default
+                                                                                    </label>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                            
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -637,9 +757,26 @@
 
 
     <script>
-        function check() {
-            var x = document.getElementById("dbl");
+        function check1() {
+            var x = document.getElementById("colwise");
             x.style.display = "flex";
+            var y = document.getElementById("canwise");
+            y.style.display = "none";
+            var z = document.getElementById("RSbutton");
+            z.style.display = "block";
+            $('#candid').val("")
+        }
+        function check2() {
+            var a = document.getElementById("colwise");
+            a.style.display = "none";
+            var b = document.getElementById("canwise");
+            b.style.display = "flex";
+            var c = document.getElementById("RSbutton");
+            c.style.display = "block";
+            $("#college").val("")
+            $("#district").val("")
+            $("#pgm").val("")
+            $("#yoa").val("")
         }
     </script>
 
@@ -838,7 +975,6 @@ $("#college").change(function () {
         success:renderlist
     });
     function renderlist(res){
-        console.log(res.data)
     
         $("#pgm").empty()
         $("#pgm").append('<option value=""></option>')
@@ -871,7 +1007,6 @@ $("#pgm").change(function () {
     success:renderlist
 });
 function renderlist(res){
-    console.log(res.data)
 
     $("#yoa").empty()
     $("#yoa").append('<option value=""></option>')
@@ -884,17 +1019,40 @@ function renderlist(res){
         
 })
 
+
 function resetbutton(){
     $("#college").empty()
     $("#district").val("")
     $('#pgm').empty()
     $('#yoa').empty()
+    $('#candid').val("")
     $('#style-3').dataTable().fnClearTable();
 
 }
     
 </script>
 <script>
+    $('#CHcan').change(function() {
+        
+        if(this.checked) {
+           
+            console.log("Haiiiiii")
+        }
+        
+            
+    });
+
+
+
+
+
+
+
+
+
+
+
+
     function F() {
     
         
@@ -902,7 +1060,27 @@ function resetbutton(){
         var college_id=$("#college option:selected").val()
         var pgm_id=$("#pgm option:selected").val()
         var yoa_id=$("#yoa option:selected").val()
+        var c_code=$("#candid").val()
         
+
+        if ($('input[name="etype"]:checked').val() === '1') {
+            var urrl="{% url 'student_list' %}?format=json"
+            var dAta={
+                "college_id":college_id,
+                "pgm_id":pgm_id,
+                "district_id":district_id,  
+                "yoa_id":yoa_id,
+            }
+            
+        
+        } else if ($('input[name="etype"]:checked').val() === '2') {
+            var urrl="{% url 'candidate_code' %}?format=json"
+            var dAta={
+                "c_code":c_code
+            }
+        }
+        
+
         var token='{{csrf_token}}'
 
         var res=jQuery.ajax
@@ -911,27 +1089,31 @@ function resetbutton(){
             method:"POST",
             
             dataType:"json",
-            data:{
-                "college_id":college_id,
-                "pgm_id":pgm_id,
-                "district_id":district_id,  
-                "yoa_id":yoa_id,
-                },  
-                url:"{% url 'student_list' %}?format=json",
-            success:renderlist
-            });
+            data:dAta,
+                url:urrl,
+            success:renderlist,
+            error:function(err){
+                    
+                    Swal({
+                            "title": "Not Found!",
+                            type: 'error',
+                            "text": "Student details not available.",
+                            padding: '2em'
+                        })
+            }
+            
+        });
             function renderlist(res){
-                console.log(res);
                 
                 var  table =$('#style-3').DataTable();
                 $('#style-3').dataTable().fnClearTable();
                                                 
-                for (i=0; i<res.data.studlist.length;i++){
+                for (i=0; i<res.data.studlist.length; i++){
                     
-                    tr=$( '<tr><td class="text-center sorting_1">'+(i+1)+'</td><td class="text-center" id="td">'+res.data.studlist[i].code+'</td><td>'+res.data.studlist[i].name+'</td><td>'+res.data.studlist[i].email+'</td><td class="text-center">'+res.data.studlist[i].phone+'</td><td class="text-center"><div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button"id="dropdownMenuLink5" data-toggle="dropdown"aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24"height="24" viewBox="0 0 24 24" fill="none"stroke="currentColor" stroke-width="2"stroke-linecap="round" stroke-linejoin="round"class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content"aria-labelledby="dropdownMenuLink5"style="will-change: transform;"><a class="dropdown-item view_button" ccode='+res.data.studlist[i].code+' href="javascript:void(0);"data-toggle="modal"data-target=".bd-example-modal-lg">View</a><a class="dropdown-item edit_button" ccode='+res.data.studlist[i].code+' href="javascript:void(0);" data-toggle="modal"data-target=".bd-example-modal-lg1">Edit</a><a class="dropdown-item warning confirm del_button" ccode='+res.data.studlist[i].code+' href="javascript:void(0);">Deactivate</a><a class="dropdown-item" href="javascript:void(0);"data-toggle="modal"data-target=".bd-example-modal-lg3">Result</a></div></div></td></tr>');
-                    
-                    table.row.add(tr[0]).draw();
-                }
+                   tr=$( '<tr><td class="text-center sorting_1">'+(i+1)+'</td><td class="text-center" id="td">'+res.data.studlist[i].code+'</td><td>'+res.data.studlist[i].name+'</td><td>'+res.data.studlist[i].email+'</td><td class="text-center">'+res.data.studlist[i].phone+'</td><td class="text-center"><div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button"id="dropdownMenuLink5" data-toggle="dropdown"aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24"height="24" viewBox="0 0 24 24" fill="none"stroke="currentColor" stroke-width="2"stroke-linecap="round" stroke-linejoin="round"class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content"aria-labelledby="dropdownMenuLink5"style="will-change: transform;"><a class="dropdown-item view_button" ccode='+res.data.studlist[i].code+' href="javascript:void(0);"data-toggle="modal"data-target=".bd-example-modal-lg">View</a><a class="dropdown-item edit_button" id="CCode"ccode='+res.data.studlist[i].code+' href="javascript:void(0);" data-toggle="modal"data-target=".bd-example-modal-lg1">Edit</a><a class="dropdown-item warning confirm del_button"  ccode='+res.data.studlist[i].code+' href="javascript:void(0);">Deactivate</a><a class="dropdown-item" href="javascript:void(0);"data-toggle="modal"data-target=".bd-example-modal-lg3">Result</a></div></div></td></tr>');
+                   
+                  table.row.add(tr[0]).draw();
+               }
 
 
 
@@ -940,45 +1122,52 @@ function resetbutton(){
     
 </script>
 <script>
+  
+
+
     $(document).on('click',"a.view_button",function(){
-        //alert("x");
-        
         var college_id=$('#college').val()
         var adm_year=$('#yoa').val()
         var code=$(this).attr('ccode')
         var pgm_id=$('#pgm').val()
-        //console.log(code)
-        //alert(code)
-       
+        var c_code=$("#candid").val()
+
       
         
-        var token='{{csrf_token}}'
         
+        var token='{{csrf_token}}'
         var res=jQuery.ajax
             ({  
                 headers: { "X-CSRFToken": token },
                 type:"POST",
+                url:"{% url 'student_view' %}?format=json",
                 dataType:"json",
                 data:{
-                    'college_id':college_id,
-                    'yoa_id':adm_year,
-                    'ccode':code,
-                    'pgm_id':pgm_id
-                },  
+                    "college_id":college_id,
+                    "pgm_id":pgm_id,
+                    "ccode":code,
+                    "yoa_id":adm_year,
+                    "c_code":c_code
+                },
+                 
                 
-                url:"{% url 'view_student' %}?format=json",
+                
                 success:renderlist,
                 error:function(err){
-                    alert("err",err)
-                    console.log(err)
-                }
-            });
-            console.log(college_id,yoa_id);
+                    
+                    Swal({
+                            "title": "Oops!",
+                            type: 'error',
+                            "text": "Something Went Wrong",
+                            padding: '2em'
+                        })
+            }
+        });
+            
             
         function renderlist(res){
             //alert(res.data.img)
             $('viewdiv').show()
-            console.log(res.data)
             
             if (res.data.img) {
                         
@@ -986,15 +1175,29 @@ function resetbutton(){
                     } else {
                         document.getElementById('Simg').src ="{% static 'assets/img/default-avatar-profile.jpg' %}"
                     }
-            $('#Sname').text(res.data.name)
+            $('#Sname').text(res.data.fullname)
             $('#Stutor').text(res.data.tutor)
-            $('#Scode').text(res.data.code)
+            $('#Scode').text(res.data.ccode)
             $('#Scollege').text(res.data.college)
             $('#Sdob').text(res.data.dob)
             $('#Syear').text(res.data.year)
             $('#Sdept').text(res.data.dept)
             $('#Spgm').text(res.data.pgm)
-            if(res.data.fees)
+            var y;
+            if(res.data.gender==1){
+                y='Male'
+                }
+            else if(res.data.gender==2){
+                y='Female'
+            }
+            else{
+                y='Other'
+            }
+            $('#Sgender').text(y)
+            
+            
+            var x;
+            if(res.data.fees==true)
                 {
                     x='Yes'
                 }
@@ -1018,12 +1221,15 @@ function resetbutton(){
 
 <script>
     $(document).on('click',"a.edit_button",function(){
+        
         //alert("x");
         var college_id=$('#college').val()
         var yoa_id=$('#yoa').val()
         var code=$(this).attr('ccode')
         var pgm_id=$('#pgm').val()
-        //console.log(code)
+        var c_code=$('#candid').val()
+        
+        $('#SECcode').val(code)
         $('#SEnation').empty()
         $('#SEyear').empty()
         $('#SEdept').empty()
@@ -1031,45 +1237,85 @@ function resetbutton(){
         $('#SErel').empty()
         $('#SEcas').empty()
         $('#SEcom').empty()
+        
+        $('#SEpwd').prop('checked',false)
+        
         //alert( $('#SEdept').val())
-       
-      
         
         var token='{{csrf_token}}'
-        
         var res=jQuery.ajax
             ({  
                 headers: { "X-CSRFToken": token },
                 type:"POST",
+                
                 dataType:"json",
                 data:{
                     'college_id':college_id,
                     'yoa_id':yoa_id,
                     'ccode':code,
-                    'pgm_id':pgm_id
+                    'pgm_id':pgm_id,
+                    'c_code':c_code
                 }, 
                 
-                url:"{% url 'view_student' %}?format=json",
+                url:"{% url 'student_view' %}?format=json",
                 success:renderlist,
                 error:function(err){
-                    alert("err",err)
-                    console.log(err)
+                    
+                    Swal({
+                            title: "Oops!",
+                            type: 'error',
+                            text: "Something Went Wrong",
+                            padding: '2em'
+                        })
                 }
             });
-            console.log(college_id,yoa_id);
             
         function renderlist(res){
+            $('#SEfeeConc').empty()
             //alert(res.data.name)
-            console.log(res.data)
             if (res.data.img) {
                 document.getElementById('SEimg').src ="data:image;base64,"+ res.data.img;
             } 
             else {
                 document.getElementById('SEimg').src ="{% static 'assets/img/default-avatar-profile.jpg' %}"
             }
+            
             $('#SEfname').val(res.data.fname)
             $('#SElname').val(res.data.lname)
-            $('#SEdob').val(res.data.dob)
+            $('#SEfullname').val(res.data.fullname)
+           
+            if (res.data.fees==false){
+                
+               $('#SEfeeConc').append('<option value="false">No</options>')
+               $('#SEfeeConc').append('<option value="true">Yes</options>')
+            }
+            else{
+               $('#SEfeeConc').append('<option value="true">Yes</options>')
+               $('#SEfeeConc').append('<option value="false">No</options>')
+            } 
+            //$('#SEfeeConc').val(res.data.fees.toString())
+            $('#SEgender').val(res.data.gender.toString())
+            if(res.data.grpper==true){
+                $('#pwddiv').show()
+                $('#hrrr').show()
+            }
+            else{
+                $('#pwddiv').hide()
+                $('#hrrr').hide()
+            }
+            
+            // $('#SEdob').val(res.data.dob)
+            sdob=res.data.dob
+            studdob = document.getElementById("SEdob");
+            const parts = sdob.split('-');  
+            const formattedDate = `${parts[2]}-${parts[1]}-${parts[0]}`;          
+            studdob.value = formattedDate; 
+               
+
+            
+          
+
+
             $("#SEdept").append('<option>'+res.data.dept+'</options>')
             //$('#SEdept').val(res.data.dept)
            
@@ -1081,7 +1327,12 @@ function resetbutton(){
             $("#SEcas").append('<option>'+res.data.caste+'</options>')
             $('#SEcom').append('<option>'+res.data.community+'</options>')
             //$('#SErel').val(res.data.religion)
-            $('#SEadd1').val(res.data.address)
+            $('#SEadd1').val(res.data.address[0])
+            $('#SEadd2').val(res.data.address[1])
+            $('#SEadd3').val(res.data.address[2])
+            $('#SEcity').val(res.data.address[3])
+            $('#SEpin').val(res.data.address[4])
+            
             
             if(res.data.nation==1)
                 {
@@ -1105,22 +1356,32 @@ function resetbutton(){
             //$('#SErel').attr('readonly',true)
             //$('#SEcom').attr('readonly',true)
            
-           $('#SEadd1').attr('readonly',true)
+           //$('#SEadd1').attr('readonly',true)
         }
     });
 </script>
 <script>
     function edit(){
-        var ccode=$('#SEnation').val()
+        var ccode=$('#SECcode').val()
+        
         var firstname=$('#SEfname').val()
         var lastname=$('#SElname').val()
-       // alert(firstname)
-        //alert(lastname)
-        //console.log(code)
+        var fullname=$('#SEfullname').val()
+        var addr1=$('#SEadd1').val()
+        var addr2=$('#SEadd2').val()
+        var addr3=$('#SEadd3').val()
+        var city=$('#SEcity').val()
+        var pin=$('#SEpin').val()
+        var password=$('#SEpwd').prop('checked')
+        var dob=$('#SEdob').val()
+        
+        
+        var feeconc=$('#SEfeeConc').val()
+        var gender=$('#SEgender').val()
+        var c_code=$('#candid').val()
         var mail=$('#SEmail').val()
         var mobile=$('#SEmobile').val()
         var token='{{csrf_token}}'
-        
         var res=jQuery.ajax
             ({  
                 headers: { "X-CSRFToken": token },
@@ -1131,21 +1392,34 @@ function resetbutton(){
                     'lastname':lastname,
                     'ccode':ccode,                    
                     'mobile':mobile,
-                    'mail':mail
+                    'mail':mail,
+                    'fullname':fullname,
+                    'addr1':addr1,
+                    'addr2':addr2,
+                    'addr3':addr3,
+                    'city':city,
+                    'pin':pin,
+                    'feeconc':feeconc,
+                    'gender':gender,
+                    'password':password,
+                    'c_code':c_code,
+                    'dob':dob
                 },  
-                
                 url:"{% url 'update_student' %}?format=json",
                 success:renderlist,
                 error:function(err){
-                    alert("err",err)
-                    console.log(err)
+                    
+                    Swal({
+                            title: "Oops!",
+                            type: 'error',
+                            text: "Something Went Wrong",
+                            padding: '2em'
+                        })
                 }
             });
-            //console.log(college_id,yoa_id);
             
         function renderlist(res)
             {
-                console.log(res.data)
                 swal({
                     title: 'Done!',
                     text: 'Student Updated successfully',
@@ -1171,7 +1445,6 @@ $(document).on('click',"a.del_button",function(){
     
         ccode = $(this).attr("ccode") 
     
-        console.log(ccode)
 
         var token = '{{csrf_token}}'
         //alert(ccode)

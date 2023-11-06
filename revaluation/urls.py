@@ -18,6 +18,10 @@ RevaluationMemoView,
 RevaluationSendMultipleMemo,
 
 )
+from .qr_check import (
+Qrexam,
+Decryptqrcode,
+)
 
 urlpatterns = [
 
@@ -43,6 +47,7 @@ urlpatterns = [
 
     path('status-report/memo-mult-send',RevaluationSendMultipleMemo.as_view(),name ='reval-send-mult-memo'),
 
-
+    path('qr-exam',Qrexam.as_view(),name ='qr-exam'),
+    path('qr-decrypt',Decryptqrcode.as_view(),name ='qr-decrypt'),
 
 ]

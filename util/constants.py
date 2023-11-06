@@ -51,7 +51,7 @@ procedure_db = "database_prod.ini"
 # =========================================================================
 base_url = "https://examerp.keralauniversity.ac.in"
 
-base_url_portal = "https://slcm.keralauniversity.ac.in/static"
+base_url_portal = "https://slcm.keralauniversity.ac.in/"
 # =======================Error code for university========================
 
 UNIV_DEPT_NOT_FOUND_ERROR_CODE = 1010
@@ -131,6 +131,8 @@ EXAM_DATE_EXTENDED_STATE = 21
 
 EXAM_PUBLISH_DATE = 5
 
+EXAM_DATE_WITH_PENALTY_PURPOSE = "Exam Registration-with-penalty"
+
 DELETE = "DELETE"
 COMPLETED = "COMPLETED"
 EXAM_COMPLETED_STATUS = "EXAM COMPLETED"
@@ -185,6 +187,16 @@ REVALUATION_MARK_CHANGE = 59
 
 REVALUATION_MARK_NO_CHANGE = 60
 
+CLOSED = 61
+PROCESSING=63
+    
+SUBMITTED=65
+ACCEPTED = 62
+SUBMITTED =63
+DISPATCHED = 64
+
+CAMP_FETCH_MSG="camp fetched successfully"
+APPROVE_SUCCS_MSG="approved successfully"
 SO_APPROVED = "SO APPROVED"
 CE_APPROVED = "CE APPROVED"
 PVC_APPROVED = "PVC APPROVED"
@@ -243,7 +255,13 @@ EXTEND_SUCCESS_MSG="Date Extented Successfully"
 
 STUDENT_LIST_FETCH_MSG = "Student list feteched successfully"
 
+STUDENT_LIST_FETCH_FAILED="Student list fetch unsuccessful"
+
 STUDENT_FETCH_MSG = "Student fetched successfully"
+
+STUDENT_FETCH_FAILED = "Student fetch unsuccessful"
+
+STUDENT_NOT_FOUND = "Student was not found"
 
 STUD_EDIT_MSG = "Student details updated successfully"
 
@@ -362,7 +380,7 @@ SECTION_OFFICER_M_AND_C = 29
 SECTION_OFFICER_M_AND_C_III = 32
 SECTION_OFFICER_Tabulation = 31
 SECTION_OFFICER_REVALUATION = "Section Officer (Revaluation)"
-SECTION_OFFICER_PRINTING = "Section Officer(Printing)"
+SECTION_OFFICER_PRINTING = "Section Officer(SLCM)"
 # =====================================================================================#
 # ==============================Fetch ==========================================#
 FETCH_SUCCESS_MSG = "Successfully fetched the details"
@@ -1401,6 +1419,8 @@ RESULT_ALREADY_GEN_SUCCESS_MSG = (
 # GraceMark==========================================================
 
 PRGM_NOT_FOUND_CAND_MSG = "Please enter a candidate code that contains in your program."
+GRACE_ALREADY_UPLD = "Grace cannot be given twice for a paper for the same type."
+
 # Revaluation==========================================================
 
 REV_SEC_LVL_NOT_ELIGIBLE = "Answersheet not eligible for second level revaluation"
@@ -1418,6 +1438,7 @@ REV_APPLN_TYPE_SCRUTINY = "03"
 SCRUTINY_SMP_OR_ABSENT = "Student status Absent or SMP"
 SCRUTINY_NOT_APPLIED = "Student did not apply for scrutiny"
 
+UNAUTHORIZED_USER =   "Unauthorized"
 SCRUTINY_MARK_INVALID = "Mark entered is not valid."
 SCRUTINY_MARK_EXISTS = "Scrutiny mark for the student already exists."
 SCRUTNY = "Scrutiny"
@@ -1458,6 +1479,8 @@ PAYMENT_TYPE_CONCESSION = 3
 PROJECT_COURSE_CODE = [206]
 PROJECT_REPORT_APPR_MSG = "Project report has been successfully approved"
 PROJECT_REPORT_RJCT_MSG = "Project report has been successfully rejected"
+PROJECT_QP_CODE = "PROJ007"
+
 # ==========Fuctions=============================
 
 # Memo==========================================================

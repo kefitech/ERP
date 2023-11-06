@@ -1323,6 +1323,7 @@ END CUSTOM STYLE FILE  -->
                                 $.each(candidates, function (index, candidate) {
                                 // console.log(candidate)
 
+
                                 var data = candidate;
                                 var results = data.internalData;
                                 var results_total = data.internalData;
@@ -1481,7 +1482,27 @@ END CUSTOM STYLE FILE  -->
                                 `
 
                                 $.each(results, function (index, result) {
-
+                                    if (result.gradePoint >= 9.0){
+                                        grades = "A+"
+                                    }
+                                    else if ((result.gradePoint >= 8.0) && (result.gradePoint < 9.0)){
+                                        grades = "A"
+                                    }
+                                    else if ((result.gradePoint >= 7.0) && (result.gradePoint < 8.0)){
+                                        grades = "B"
+                                    }
+                                    else if ((result.gradePoint >= 6.0) && (result.gradePoint < 7.0)){
+                                        grades = "C"
+                                    }
+                                    else if ((result.gradePoint >= 5.0) && (result.gradePoint < 6.0)){
+                                        grades = "D"
+                                    }
+                                    else if ((result.gradePoint >= 4.0) && (result.gradePoint < 5.0)){
+                                        grades = "E"
+                                    }
+                                    else if (result.gradePoint < 4.0){
+                                        grades = "F"
+                                    }
                                     var max_intern = result.internMax
                                     if (max_intern == "-") {
                                         max_intern = 0.0
@@ -1627,7 +1648,7 @@ END CUSTOM STYLE FILE  -->
                                             <td class="border-l">${result.intern}</td>
                                             <td class="border-l">${result.total}</td>
                                             <td class="border-l">${result.gradePoint}</td>
-                                            <td class="border-l">${result.grade}</td>
+                                            <td class="border-l">${grades}</td>
                                             <td class="border-l">${result.creditPoint}</td>
                                         </tr>`
                                     
@@ -1969,6 +1990,351 @@ END CUSTOM STYLE FILE  -->
                             })
 
                             }
+                            else if (candidates[0].prgmTypeId == 8 && candidates[0].prgmGroupId == 3 && candidates[0].programClassId == 6){
+                                $.each(candidates, function (index, candidate) {
+                                // console.log(candidate)
+
+                                var data = candidate;
+                                var results = data.internalData;
+                                var results_total = data.internalData;
+                                var final_sem = data.isFinalSem;
+                                var result_status = data.resultStatus;
+                                var course_status = data.coursePass;
+                                var sgpa = data.sgpaList.sgpaMark;
+                                var verify = data.verify
+                                var total_wgp = 0;
+                                var total_credits = 0;
+                                // console.log(results)
+                                if ((results.length == 0)) {
+                                    swal("Warning!",
+                                        "Marklist is not available.",
+                                        "warning");
+
+                                    $("#reset").trigger('click')
+                                    return
+
+                                }
+                                var qr;
+                                (function () {
+                                    qr = new QRious({
+                                        // element: document.getElementById("qr-code"),
+                                        // size: 97,
+                                        value: verify
+
+                                    });
+                                })();
+
+                                qr_data = $(qr.image).attr('src');
+
+
+                                var x = document.getElementById("dbl");
+                                x.style.display = "block";
+                                // console.log(data)
+                                var candidate_code = data.candidateCode;
+                                var candidate_name = data.candidateName;
+                                var programme_name = data.programmeName;
+                                var semester = data.semester;
+                                var month_year = data.examData.examMonth + " " + data.examData.examYear
+                                var sign = data.sign;
+                                var plvf_course_types = [8, 9, 19];
+                                // var apprvl_date = data.apprvlDate.toString()
+
+                                results = results_total.filter((obj) => ('courseType' in obj) && ($.inArray(obj.courseType, plvf_course_types) == -1))
+
+                                results_plvf = results_total.filter((obj) => (!('courseType' in obj)) || ($.inArray(obj.courseType, plvf_course_types) !== -1))
+                                intern_awarded = 0.0
+                                intern_max = 0.0
+                                esa_awarded = 0.0
+                                esa_max = 0.0
+                                esa_min = 0.0
+                                total_awarded = 0.0
+                                total_max = 0.0
+                                total_min = 0.0
+                                var total_cp = 0;
+                                var clg_based = 0
+                                var community_based = 0
+                                var school_based = 0
+                                var programme_name =   data.programClass + '  '+ data.programmeName 
+                                console.log("hiii")
+                                var qr;
+                                (function () {
+                                    qr = new QRious({
+                                        // element: document.getElementById("qr-code"),
+                                        // size: 97,
+                                        value: verify
+
+                                    });
+                                })();
+
+                                qr_data = $(qr.image).attr('src');
+                                var candidate_cert = `
+                                   <table>
+                                    <tr>
+                                    <th style="text-align: left; width: 25% !important;"><img
+                                            src="${qr_data}" width="75px;" height="75px;" id="qr-code"></th>
+                                    <th style="text-align: center; width: 50% !important;"><img
+                                            src="{% static 'assets/img/uok_logo.png' %}" width="75px;" height="75px;">
+                                    </th>
+                                    <th style="text-align: right; width: 25% !important;"></th>
+                                </tr>
+                                    <tr>
+                                        <th colspan="3" style="text-align: center; font-size: 19px; padding: 5px 0px;">UNIVERSITY OF KERALA</th>
+                                    </tr>
+                                    <tr style="text-align: center; font-size: 11px;">
+                                        <td colspan="3" style="width: auto; padding: 0px 0px 5px 0px;">Re-accredited&nbsp;by&nbsp;NAAC&nbsp;with&nbsp;A++&nbsp;GRADE</td>
+                                    </tr>
+                                </table>
+                                <table style="margin-bottom: 10px;">
+                               <tr style="text-align: left; font-size: 13px;">
+                                            <td class="space" style="visibility: hidden;">Serial No.&nbsp;:&nbsp;023
+                                            </td>
+                                            <td class="space" style="text-align: right;">
+                                                Thiruvananthapuram</td>
+                                        </tr>
+                                        <tr style="text-align: left; font-size: 13px;">
+                                            <td class="space"></td>
+                                            <td class="space" style="text-align: right;" id="date-gen">${candidate.genDate}</td>
+                                        </tr>
+                                 
+                                </tr>
+                            </table>
+                                <table style="margin-bottom: 5px;">
+                                    <tr style="text-align: left; font-size: 13px;">
+                                        <td class="space" style="width: 20%;">Programme</td>
+                                        <td class="space" style="width: 3%;">:</td>
+                                        <td class="space" colspan="4">${programme_name}</td>
+                                    </tr>
+                                    <tr style="text-align: left; font-size: 13px;">
+                                        <td class="space" style="width: 20%;">Exam Code</td>
+                                        <td class="space" style="width: 3%;">:</td>
+                                        <td class="space" colspan="4">${data.examData.examCode}</td>
+                                    </tr>
+                                    <tr style="text-align: left; font-size: 13px;">
+                                        <td class="space" style="width: 20%;">Candidate Code</td>
+                                        <td class="space" style="width: 3%;">:</td>
+                                        <td class="space">${candidate_code}</td>
+                                        <td class="space" style="text-align: right;">Semester</td>
+                                        <td class="space" style="text-align: right;">:</td>
+                                        <td class="space" style="text-align: right;">${semester}</td>
+                                    </tr>
+                                    <tr style="text-align: left; font-size: 13px;">
+                                        <td class="space">Candidate</td>
+                                        <td class="space">:</td>
+                                        <th class="space">${candidate_name}</th>
+                                        <td class="space" style="text-align: right;">Month & Year</td>
+                                        <td class="space" style="text-align: right;">:</td>
+                                        <td class="space" style="text-align: right;">${month_year}</td>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="6" style="text-align: center; font-size: 17px; padding: 10px 0px 5px;">Statement of Marks</th>
+                                    </tr>            </table>
+                                                    
+                                                    
+                                
+                                   
+                                    <table class="border" style="text-align: center; font-size: 12px; position: relative;">
+                                    <h1 ></h1>
+                                <tr>
+                                    <th class="border pth" rowspan="2">Course Code</th>
+                                    <th class="border pth" rowspan="2">Course</th>
+                                    <th class="border pth" rowspan="2">Credit</th>
+                                    <th class="border pth" colspan="3">Mark Awarded</th>
+                                    <th class="border pth" rowspan="2">Letter Grade</th>
+                                </tr>
+                                <tr>
+                                    <th class="border pth">SM</th>
+                                    <th class="border pth">UM</th>
+                                    <th class="border pth">Total</th>
+                                </tr>
+                               
+                               
+                                `
+                                $.each(results, function (index, result) {
+                                                console.log(result)
+                                                
+                                                var max_intern = result.internMax
+                                        
+                                                if (max_intern == "-") {
+                                                    max_intern = 0.0
+                                                }
+                                                if (result.credits == null) {
+                                                    console.log('externam')
+                                                    
+                                                }
+                                                var max_extern = result.externalMax;
+                                                if (max_extern == "-") {
+                                                    max_extern = 0.0
+                                                }
+                                                if (result.intern != "-") {
+                                                    intern_awarded += result.intern
+                                                }
+                                                if (result.internMax != "-") {
+                                                    intern_max += result.internMax
+                                                }
+                                                if (!isNaN(result.final) && isFinite(result.final)) {
+                                                    esa_awarded += result.final
+                                                }
+                                                if (result.externalMax != "-") {
+                                                    esa_max += result.externalMax
+                                                }
+                                                if (result.externalMin != "-") {
+                                                    esa_min += result.externalMin
+                                                }
+                                                total = result.total
+                                                if (result.total != "-") {
+                                                    total_awarded += parseFloat(result.total)
+                                                    // total = "-"
+                                                }
+                                                c_max = parseFloat(max_intern) + parseFloat(max_extern)
+                                                total_max += parseFloat(max_intern) + parseFloat(max_extern)
+                                               
+                                                if (result.courseMin != "-") {
+                                                    total_min += result.courseMin
+                                                }
+                                                if (total_max == 0.0) {
+                                                    total_max = "-"
+                                                }
+                                                if (result.courseType == 10) {
+                                                    // console.log('777')
+                                                    result.externalMin = result.externalMax * (0.5)
+                                                }
+                                                if (result.courseType == 8) {
+                                                    result.final="-"
+                                                        }
+                                                total_cp += parseFloat(result.creditPoint);
+
+                                                total_credits += parseFloat(result.credits);
+                                                candidate_cert +=
+                                               
+                                                    `<tr>
+                                                        <td class="border-l">${result.courseCode}</td>
+                                                        <td class="border-l" style="text-align: left;">${result.courseName}</td>
+                                                        <td class="border-l">${result.credits}</td>
+                                                        <td class="border-l">${result.intern}</td>
+                                                        <td class="border-l">${result.final}</td>
+                                                        <td class="border-l">${result.total}</td>
+                                                        <td class="border-l">${result.grade}</td>
+                                                    
+                                                    </tr>`
+                                               
+                                            });
+
+                                            intern_awarded = 0.0
+                                            intern_max = 0.0
+                                            esa_awarded = 0.0
+                                            esa_max = 0.0
+                                            esa_min = 0.0
+                                            total_awarded = 0.0
+                                            total_max = 0.0
+                                            total_min = 0.0
+                                            $.each(results_plvf, function (index, result) {
+                                                var max_intern = result.internMax
+                                                if (max_intern == "-") {
+                                                    max_intern = 0.0
+                                                }
+                                                var max_extern = result.externalMax;
+                                                if (max_extern == "-") {
+                                                    max_extern = 0.0
+                                                }
+
+                                                if (result.intern != "-") {
+                                                    intern_awarded += result.intern
+                                                }
+                                                if (result.internMax != "-") {
+                                                    intern_max += result.internMax
+                                                }
+                                                if (!isNaN(result.final) && isFinite(result.final)) {
+                                                    esa_awarded += result.final
+                                                }
+                                                if (result.externalMax != "-") {
+                                                    esa_max += result.externalMax
+                                                }
+                                                if (result.externalMin != "-") {
+                                                    esa_min += result.externalMin
+                                                }
+                                                total = result.total
+                                                if (result.total != "-") {
+                                                    total_awarded += parseFloat(result.total)
+                                                    // total = "-"
+                                                }
+                                                c_max = parseFloat(max_intern) + parseFloat(max_extern)
+                                                total_max += parseFloat(max_intern) + parseFloat(max_extern)
+                                                if (result.courseMin != "-") {
+                                                    total_min += result.courseMin
+                                                }
+                                                if (c_max == 0.0) {
+                                                    c_max = "-"
+                                                }
+
+
+                                                if (total_max == 0.0) {
+                                                    total_max = "-"
+                                                }
+                                                if (total_awarded == 0.0) {
+                                                    total_awarded = "-"
+                                                }
+                                                if (result.courseType == 8) {
+                                                    result.final="-"
+                                                        }
+                                                
+                                                candidate_cert +=
+                                              
+                                                    `<tr>
+                                                        <td class="border-l">${result.courseCode}</td>
+                                                        <td class="border-l" style="text-align: left;">${result.courseName}</td>
+                                                        <td class="border-l">${result.credits}</td>
+                                                        <td class="border-l">${result.intern}</td>
+                                                        <td class="border-l">${result.final}</td>
+                                                        <td class="border-l">${result.intern}</td>
+                                                        <td class="border-l">${result.grade}</td>
+                                                    
+                                                    </tr>`
+                                                 
+                                            });
+
+
+                                            // $.each(sgpa, function (ind, sg) {
+                                            //     console.log(sg,'sg')
+                                                candidate_cert +=
+                                               ` <th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="2">Semester : ${data.resultStatus}</th>
+                                                            <th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="3">Sem Total : ${sgpa[0].total}</th>
+                                                            <th style="border-top: 1px solid gray; text-align:right" class="pth" colspan="2">GPA : ${sgpa[0].sgpa}</th>
+                                                                        
+                                                                    `
+
+                                                    // })
+                                        
+                                                    candidate_cert +=
+                                    `
+                                <table style="page-break-after: always; margin-top: 10px;">
+                                    <tr>
+                                        <td class="space" style="text-align: left; font-size: 13px; visibility:hidden">
+                                            Prepared by : Lorem Ipsum</td>
+                                        <td style="text-align: right; font-size: 13px;" rowspan="3"><img
+                                                src="${sign}" width="150px;" height="60px;">
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="space" style="text-align: left; font-size: 13px;visibility:hidden">Checked
+                                            by : Lorem Ipsum</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="space" style="text-align: left; font-size: 13px;visibility:hidden">Section
+                                            Officer : Lorem Ipsum</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="space" style="text-align: left; font-size: 13px;visibility:hidden"></td>
+                                        <td style="text-align: right; font-size: 15px;">Controller of
+                                            Examinations</td>
+                                    </tr>
+                                </table >
+                                
+                                    </table> </section >`
+                                $("#scroll").append(candidate_cert);
+
+                             })
+                            }
+                            
                             else if (candidates[0].prgmTypeId == 8 && candidates[0].prgmGroupId == 3 && candidates[0].programClassId == 15){
                                 console.log('bed')
                                 $.each(candidates, function (index, candidate) {
@@ -2433,26 +2799,7 @@ END CUSTOM STYLE FILE  -->
 
 
 
-                                if ((final_sem && (course_status == "PASSED"))) {
-                                    $.each(sgpa, function (ind, sg) {
-
-
-
-                                        candidate_cert +=
-
-                                            `<tr>
-                                            <td style="border: 1px solid gray; text-align:right" class="pth" colspan="8">
-                                                Semester ${sg.semester}</td>
-                                            <td style="border: 1px solid gray; text-align:center" class="pth">
-                                               ${sg.total}</td>
-                                            <td style="border: 1px solid gray; text-align:center" class="pth">
-                                                ${sg.maxMark}</td>
-                                            <td style="border: 1px solid gray; text-align:center" class="pth">
-                                                ${sg.minMark}</td>
-                                        </tr>`
-
-                                    });
-                                }
+                                
                                 candidate_cert +=
                                     `
                                 <table style="page-break-after: always; margin-top: 10px;">

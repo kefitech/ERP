@@ -72,6 +72,9 @@
         <section class="main">
             <table>
                 <tr>
+                    <p id="print_date" style="text-align: right;">00/00/0000</p>
+                </tr>
+                <tr>
                     <th style="text-align: center;"><img src="{% static 'assets/img/uok_logo.png' %}" width="75px;" height="75px;"></th>
                 </tr>
                 <tr>
@@ -185,7 +188,8 @@
 
 
 $(document).ready(function () {
-
+    today = new Date()
+    $("#print_date").text(today.toLocaleDateString())
     main_length=document.querySelectorAll(".main") //get all elements dfm
 
     for(i=0;i<main_length.length;i++)

@@ -1,0 +1,498 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <style>
+            table {
+                margin: auto;
+                width: 100%;
+                border-collapse: collapse;
+            }
+            .border {
+                border: 1px solid black;
+                text-align: center;
+            }
+            .border-l {
+                /* border-left: 1px solid black; */
+                border: 1px solid black;
+                padding: 15px 10px 10px;
+                text-align: center;
+            }
+            .border-qr {
+                border: 1px solid black;
+                padding: 12px 5px 7px;
+                text-align: center;
+            }
+            .pth {
+                padding: 8px;
+            }
+            .inst {
+                border: none;
+                font-size: 15px;
+                text-align: left;
+                margin-top: 20px;
+                margin-bottom: 40px;
+            }
+            .inst-t {
+                padding: 7px 0px;
+            }
+            .inst-th {
+                padding: 5px 0px;
+            }
+            .space {
+                padding: 3px 0px;
+            }
+            /* Hide scrollbar for Chrome, Safari and Opera */
+            body::-webkit-scrollbar {
+            display: none;
+            width: 0;
+            height: 0;
+            background: transparent;
+            }
+
+            /* Hide scrollbar for IE, Edge and Firefox */
+            html, body {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+            }
+            .borderz {
+                border: 1px solid gray;
+            }
+            @media print {
+                @page {
+                    size: A4 portrait; /* auto is default portrait; */
+                    margin: 0.4in !important;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <!-- BEGIN -->
+        <section class="main">
+            <table>
+                <tr>
+                    <th style="text-align: center;"><img src="{% static 'assets/img/uok_logo.png' %}" width="75px;" height="75px;"></th>
+                </tr>
+                <tr>
+                    <th style="text-align: center; font-size: 19px; padding: 5px 0px;">UNIVERSITY OF KERALA</th>
+                </tr>
+                <tr style="text-align: center; font-size: 11px;">
+                    <td style="width: auto; padding: 0px 0px 5px 0px;">Re-accredited by NAAC with A++ GRADE</td>
+                </tr>
+                <tr>
+                    <th colspan="4" style="text-align: center; font-size: 18px; padding: 25px 0px 5px;">RESULT ANALYSIS</th>
+                </tr>
+            </table>
+            <table style="margin-bottom: 10px; margin-top: 10px;">
+
+                {% with datalist=data.result|first %}
+
+                        
+                <tr style="text-align: left; font-size: 13px;">
+                    <td class="space" style="width: 15%;">Programme Name</td>
+                    <td class="space" style="width: 3%;">:</td>
+                    <td class="space" >{{datalist.prgm_class}}&nbsp;{{datalist.prgmname}}&nbsp;({{datalist.prgmcode}})</td>
+                </tr>
+                <tr style="text-align: left; font-size: 13px;">
+                    <td class="space" style="width: 15%;">Scheme</td>
+                    <td class="space" style="width: 3%;">:</td>
+                    <td class="space" >{{datalist.scheme}}</td>
+                </tr>
+                <tr style="text-align: left; font-size: 13px;">
+                    <td class="space" style="width: 15%;">Semester</td>
+                    <td class="space" style="width: 3%;">:</td>
+                    <td class="space" >{{datalist.semester}}</td>
+                </tr>
+                <tr style="text-align: left; font-size: 13px;">
+                    <td class="space" style="width: 15%;">Exam&nbsp;Code</td>
+                    <td class="space" style="width: 3%;">:</td>
+                    <td class="space" >{{datalist.examcode}}</td>
+                </tr>
+                <tr style="text-align: left; font-size: 13px;">
+                    <td class="space" style="width: 15%;">Month & Year of exam</td>
+                    <td class="space" style="width: 3%;">:</td>
+                    <td class="space" >{{datalist.emonth}}&nbsp;{{datalist.eyear}}</td>
+                </tr>
+                {% endwith %}
+
+            </table>
+            <table class="border" style="text-align: center; font-size: 13px; margin-bottom: 10px;">
+                <tr>
+                    <th rowspan="2" class="border pth">Sl.No.</th>
+                    <th rowspan="2" class="border pth">Course Code</th>
+                    <th rowspan="2" class="border pth">Tot.Registered</th>
+                    <th rowspan="2" class="border pth">Tot.Appeared</th>
+                    <th colspan="2" class="border pth">Original Mark</th>
+                    <th colspan="2" class="border pth">1 Mark</th>
+                    <th colspan="2" class="border pth">2 Mark</th>
+                    <th colspan="2" class="border pth">3 Mark</th>
+                    <th colspan="2" class="border pth">4 Mark</th>
+                    <th colspan="2" class="border pth">5 Mark</th>
+                    <th colspan="2" class="border pth">6 Mark</th>
+                </tr>
+                <tr>
+                    <th class="border pth">No.</th>
+                    <th class="border pth">%</th>
+                    <th class="border pth">No.</th>
+                    <th class="border pth">%</th>
+                    <th class="border pth">No.</th>
+                    <th class="border pth">%</th>
+                    <th class="border pth">No.</th>
+                    <th class="border pth">%</th>
+                    <th class="border pth">No.</th>
+                    <th class="border pth">%</th>
+                    <th class="border pth">No.</th>
+                    <th class="border pth">%</th>
+                    <th class="border pth">No.</th>
+                    <th class="border pth">%</th>
+                </tr>
+                {% for i in data.result %}
+                <tr>
+                    <td class="border-l">{{forloop.counter}}</td>
+                    <td class="border-l">{{i.coursecode}}</td>
+                    <td class="border-l">{{i.total_registered}}</td>
+                    <td class="border-l">{{i.total_appeared}}</td>
+                    <td class="border-l">{{i.actual_mark}}</td>
+                    <td class="border-l">{{i.actual_mark_perc}}</td>
+                    <td class="border-l">{{i.one_mark}}</td>
+                    <td class="border-l">{{i.one_mark_perc}}</td>
+                    <td class="border-l">{{i.two_mark}}</td>
+                    <td class="border-l">{{i.two_mark_perc}}</td>
+                    <td class="border-l">{{i.three_mark}}</td>
+                    <td class="border-l">{{i.three_mark_perc}}</td>
+                    <td class="border-l">{{i.four_mark}}</td>
+                    <td class="border-l">{{i.four_mark_perc}}</td>
+                    <td class="border-l">{{i.five_mark}}</td>
+                    <td class="border-l">{{i.five_mark_perc}}</td>
+                    <td class="border-l">{{i.six_mark}}</td>
+                    <td class="border-l">{{i.six_mark_perc}}</td>
+                </tr>
+                {%endfor%}
+                {% for j in data.result %}
+                {% if forloop.first %}
+                <tr>
+                    <td class="border-l"></td>
+                    <td class="border-l">Overall Pass</td>
+                    <td class="border-l">{{j.overall.total_registered}}</td>
+                    <td class="border-l">{{j.overall.total_appeared}}</td>
+                    <td class="border-l">{{j.overall.actual_pass}}</td>
+                    <td class="border-l">{{j.overall.actual_pass_per}}</td>
+                    <td class="border-l">{{j.overall.one_mark_pass}}</td>
+                    <td class="border-l">{{j.overall.one_mark_pass_per}}</td>
+                    <td class="border-l">{{j.overall.two_mark_pass}}</td>
+                    <td class="border-l">{{j.overall.two_mark_pass_per}}</td>
+                    <td class="border-l">{{j.overall.three_mark_pass}}</td>
+                    <td class="border-l">{{j.overall.three_mark_pass_per}}</td>
+                    <td class="border-l">{{j.overall.four_mark_pass}}</td>
+                    <td class="border-l">{{j.overall.four_mark_pass_per}}</td>
+                    <td class="border-l">{{j.overall.five_mark_pass}}</td>
+                    <td class="border-l">{{j.overall.five_mark_pass_per}}</td>
+                    <td class="border-l">{{j.overall.six_mark_pass}}</td>
+                    <td class="border-l">{{j.overall.six_mark_pass_per}}</td>
+                </tr>
+                {% endif %}
+                {%endfor%}
+                
+                
+                
+                
+
+                <!-- <tr>
+                    <th rowspan="2" class="border pth">Sl.No.</th>
+                    <th rowspan="2" class="border pth">Course Code</th>
+                    <th colspan="2" class="border pth">Original Mark</th>
+                    <th colspan="2" class="border pth">5 Mark</th>
+                    <th colspan="2" class="border pth">6 Mark</th>
+                    <th colspan="2" class="border pth">7 Mark</th>
+                    <th colspan="2" class="border pth">8 Mark</th>
+                </tr>
+                <tr>
+                    <th class="border pth">No.</th>
+                    <th class="border pth">%</th>
+                    <th class="border pth">No.</th>
+                    <th class="border pth">%</th>
+                    <th class="border pth">No.</th>
+                    <th class="border pth">%</th>
+                    <th class="border pth">No.</th>
+                    <th class="border pth">%</th>
+                    <th class="border pth">No.</th>
+                    <th class="border pth">%</th>
+                </tr>
+                {% for i in data.result %}
+                <tr>
+                    <td class="border-l">{{forloop.counter}}</td>
+                    <td class="border-l">{{i.coursecode}}</td>
+                    <td class="border-l">{{i.five_mark}}</td>
+                    <td class="border-l">{{i.five_mark_perc}}</td>
+                    <td class="border-l">{{i.six_mark}}</td>
+                    <td class="border-l">{{i.six_mark_perc}}</td>
+                    <td class="border-l">{{i.seven_mark}}</td>
+                    <td class="border-l">{{i.seven_mark_perc}}</td>
+                    <td class="border-l">{{i.three_mark}}</td>
+                    <td class="border-l">{{i.three_mark_perc}}</td>
+                    <td class="border-l">{{i.four_mark}}</td>
+                    <td class="border-l">{{i.four_mark_perc}}</td>
+                </tr>
+                {% endfor %} -->
+            </table>
+
+            <table class="borderz" style="margin-bottom: 50px; margin-top: 5px; width: max-content; float: left;">
+                <tr class="borderz" style="text-align: left; font-size: 13px;">
+                    <th class="space1" >Course Name</th>
+                    <th class="space1 borderz cent">Code</th>
+                </tr>
+
+                {% for i in data.result %}
+
+                <tr style="text-align: left; font-size: 13px;">
+                    <td class="space1 borderz cent">{{i.coursename}}</td>
+
+                    <td class="space1 borderz cent">{{i.coursecode}}</td>
+                </tr>
+
+
+
+                <!-- <th class="border pth" colspan="4">{{j.coursecode}}</th> -->
+
+                {% endfor %}
+
+
+                <!-- <tr style="text-align: left; font-size: 13px;">
+                    <td class="space1 borderb">C2</td>
+                    <td class="space1 borderb">&nbsp;-&nbsp;</td>
+                    <td class="space1 borderb">Microprocessor and Microcontroller</td>
+                    <td class="space1 borderz cent">5</td>
+                </tr>
+                <tr style="text-align: left; font-size: 13px;">
+                    <td class="space1 borderb">C3</td>
+                    <td class="space1 borderb">&nbsp;-&nbsp;</td>
+                    <td class="space1 borderb">Algorithm Design and Analysis</td>
+                    <td class="space1 borderz cent">5</td>
+                </tr>
+                <tr style="text-align: left; font-size: 13px;">
+                    <td class="space1 borderb">C4</td>
+                    <td class="space1 borderb">&nbsp;-&nbsp;</td>
+                    <td class="space1 borderb">Software Testing and Quality Assurance</td>
+                    <td class="space1 borderz cent">5</td>
+                </tr> -->
+            </table>
+            <table style="page-break-after: always;">
+                <tr>
+                    <td style="text-align: right; padding: 0px 0px 0px 0px; font-size: 15px;">Asst.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;S.O&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;A.R&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Controller of Examinations</td>
+                </tr>
+            </table>
+        </section>
+        <section class="main">
+            
+            <table>
+                <tr>
+                    <th style="text-align: center;"><img src="{% static 'assets/img/uok_logo.png' %}" width="75px;" height="75px;"></th>
+                </tr>
+                <tr>
+                    <th style="text-align: center; font-size: 19px; padding: 5px 0px;">UNIVERSITY OF KERALA</th>
+                </tr>
+                <tr style="text-align: center; font-size: 11px;">
+                    <td style="width: auto; padding: 0px 0px 5px 0px;">Re-accredited by NAAC with A++ GRADE</td>
+                </tr>
+                <tr>
+                    <th colspan="4" style="text-align: center; font-size: 18px; padding: 25px 0px 5px;">RESULT ANALYSIS</th>
+                </tr>
+            </table>
+            <table style="margin-bottom: 10px; margin-top: 10px;">
+
+                {% with datalist=data.result|first %}
+
+                        
+                <tr style="text-align: left; font-size: 13px;">
+                    <td class="space" style="width: 15%;">Programme Name</td>
+                    <td class="space" style="width: 3%;">:</td>
+                    <td class="space" >{{datalist.prgm_class}}&nbsp;{{datalist.prgmname}}&nbsp;({{datalist.prgmcode}})</td>
+                </tr>
+                <tr style="text-align: left; font-size: 13px;">
+                    <td class="space" style="width: 15%;">Scheme</td>
+                    <td class="space" style="width: 3%;">:</td>
+                    <td class="space" >{{datalist.scheme}}</td>
+                </tr>
+                <tr style="text-align: left; font-size: 13px;">
+                    <td class="space" style="width: 15%;">Semester</td>
+                    <td class="space" style="width: 3%;">:</td>
+                    <td class="space" >{{datalist.semester}}</td>
+                </tr>
+                <tr style="text-align: left; font-size: 13px;">
+                    <td class="space" style="width: 15%;">Exam&nbsp;Code</td>
+                    <td class="space" style="width: 3%;">:</td>
+                    <td class="space" >{{datalist.examcode}}</td>
+                </tr>
+                <tr style="text-align: left; font-size: 13px;">
+                    <td class="space" style="width: 15%;">Month & Year of exam</td>
+                    <td class="space" style="width: 3%;">:</td>
+                    <td class="space" >{{datalist.emonth}}&nbsp;{{datalist.eyear}}</td>
+                </tr>
+                {% endwith %}
+
+            </table>
+            
+            <table class="border" style="text-align: center; font-size: 13px; margin-bottom: 10px;">
+                <tr>
+                    <th rowspan="2" class="border pth">Sl.No.</th>
+                    <th rowspan="2" class="border pth">Course Code</th>
+                    
+                    <th colspan="2" class="border pth">7 Mark</th>
+                    <th colspan="2" class="border pth">8 Mark</th>
+                    <th colspan="2" class="border pth">9 Mark</th>
+                    <th colspan="2" class="border pth">10 Mark</th>
+                    <th colspan="2" class="border pth">11 Mark</th>
+                    <th colspan="2" class="border pth">12 Mark</th>
+                </tr>
+                <tr>
+                    <th class="border pth">No.</th>
+                    <th class="border pth">%</th>
+                    
+                    <th class="border pth">No.</th>
+                    <th class="border pth">%</th>
+                    <th class="border pth">No.</th>
+                    <th class="border pth">%</th>
+                    <th class="border pth">No.</th>
+                    <th class="border pth">%</th>
+                    <th class="border pth">No.</th>
+                    <th class="border pth">%</th>
+                    <th class="border pth">No.</th>
+                    <th class="border pth">%</th>
+                </tr>
+                {% for i in data.result %}
+                <tr>
+                    <td class="border-l">{{forloop.counter}}</td>
+                    <td class="border-l">{{i.coursecode}}</td>
+                    
+                    <td class="border-l">{{i.seven_mark}}</td>
+                    <td class="border-l">{{i.seven_mark_perc}}</td>
+                    <td class="border-l">{{i.eight_mark}}</td>
+                    <td class="border-l">{{i.eight_mark_perc}}</td>
+                    <td class="border-l">{{i.nine_mark}}</td>
+                    <td class="border-l">{{i.nine_mark_perc}}</td>
+                    <td class="border-l">{{i.ten_mark}}</td>
+                    <td class="border-l">{{i.ten_mark_perc}}</td>
+                    <td class="border-l">{{i.eleven_mark}}</td>
+                    <td class="border-l">{{i.eleven_mark_perc}}</td>
+                    <td class="border-l">{{i.twelve_mark}}</td>
+                    <td class="border-l">{{i.twelve_mark_perc}}</td>
+                </tr>
+                {% endfor %}
+                {% for j in data.result %}
+                {% if forloop.first %}
+                <tr>
+                    <td class="border-l"></td>
+                    <td class="border-l">Overall Pass</td>
+                    <td class="border-l">{{j.overall.seven_mark_pass}}</td>
+                    <td class="border-l">{{j.overall.seven_mark_pass_per}}</td>
+                    <td class="border-l">{{j.overall.eight_mark_pass}}</td>
+                    <td class="border-l">{{j.overall.eight_mark_pass_per}}</td>
+                    <td class="border-l">{{j.overall.nine_mark_pass}}</td>
+                    <td class="border-l">{{j.overall.nine_mark_pass_per}}</td>
+                    <td class="border-l">{{j.overall.ten_mark_pass}}</td>
+                    <td class="border-l">{{j.overall.ten_mark_pass_per}}</td>
+                    <td class="border-l">{{j.overall.eleven_mark_pass}}</td>
+                    <td class="border-l">{{j.overall.eleven_mark_pass_per}}</td>
+                    <td class="border-l">{{j.overall.twelve_mark_pass}}</td>
+                    <td class="border-l">{{j.overall.twelve_mark_pass_per}}</td>
+                </tr>
+                {% endif %}
+                {%endfor%}
+
+                <!-- <tr>
+                    <th rowspan="2" class="border pth">Sl.No.</th>
+                    <th rowspan="2" class="border pth">Course Code</th>
+                    <th colspan="2" class="border pth">Original Mark</th>
+                    <th colspan="2" class="border pth">5 Mark</th>
+                    <th colspan="2" class="border pth">6 Mark</th>
+                    <th colspan="2" class="border pth">7 Mark</th>
+                    <th colspan="2" class="border pth">8 Mark</th>
+                </tr>
+                <tr>
+                    <th class="border pth">No.</th>
+                    <th class="border pth">%</th>
+                    <th class="border pth">No.</th>
+                    <th class="border pth">%</th>
+                    <th class="border pth">No.</th>
+                    <th class="border pth">%</th>
+                    <th class="border pth">No.</th>
+                    <th class="border pth">%</th>
+                    <th class="border pth">No.</th>
+                    <th class="border pth">%</th>
+                </tr>
+                {% for i in data.result %}
+                <tr>
+                    <td class="border-l">{{forloop.counter}}</td>
+                    <td class="border-l">{{i.coursecode}}</td>
+                    <td class="border-l">{{i.five_mark}}</td>
+                    <td class="border-l">{{i.five_mark_perc}}</td>
+                    <td class="border-l">{{i.six_mark}}</td>
+                    <td class="border-l">{{i.six_mark_perc}}</td>
+                    <td class="border-l">{{i.seven_mark}}</td>
+                    <td class="border-l">{{i.seven_mark_perc}}</td>
+                    <td class="border-l">{{i.three_mark}}</td>
+                    <td class="border-l">{{i.three_mark_perc}}</td>
+                    <td class="border-l">{{i.four_mark}}</td>
+                    <td class="border-l">{{i.four_mark_perc}}</td>
+                </tr>
+                {% endfor %} -->
+            </table>
+
+            <table class="borderz" style="margin-bottom: 50px; margin-top: 5px; width: max-content; float: left;">
+                <tr class="borderz" style="text-align: left; font-size: 13px;">
+                    <th class="space1" >Course Name</th>
+                    <th class="space1 borderz cent">Code</th>
+                </tr>
+
+                {% for i in data.result %}
+
+                <tr style="text-align: left; font-size: 13px;">
+                    <td class="space1 borderz cent">{{i.coursename}}</td>
+
+                    <td class="space1 borderz cent">{{i.coursecode}}</td>
+                </tr>
+
+
+
+                <!-- <th class="border pth" colspan="4">{{j.coursecode}}</th> -->
+
+                {% endfor %}
+
+
+                <!-- <tr style="text-align: left; font-size: 13px;">
+                    <td class="space1 borderb">C2</td>
+                    <td class="space1 borderb">&nbsp;-&nbsp;</td>
+                    <td class="space1 borderb">Microprocessor and Microcontroller</td>
+                    <td class="space1 borderz cent">5</td>
+                </tr>
+                <tr style="text-align: left; font-size: 13px;">
+                    <td class="space1 borderb">C3</td>
+                    <td class="space1 borderb">&nbsp;-&nbsp;</td>
+                    <td class="space1 borderb">Algorithm Design and Analysis</td>
+                    <td class="space1 borderz cent">5</td>
+                </tr>
+                <tr style="text-align: left; font-size: 13px;">
+                    <td class="space1 borderb">C4</td>
+                    <td class="space1 borderb">&nbsp;-&nbsp;</td>
+                    <td class="space1 borderb">Software Testing and Quality Assurance</td>
+                    <td class="space1 borderz cent">5</td>
+                </tr> -->
+            </table>
+            
+        </section>
+        <!-- END -->
+    </body>
+<script src="{% static 'assets/js/libs/jquery-3.1.1.min.js' %}"></script>
+<script src="{% static 'assets/js/qr.js' %}"></script>
+
+  <script>
+    $(document).ready(function () {
+     
+            window.print(); 
+
+    });
+</script>
+
+</html>

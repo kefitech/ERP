@@ -373,7 +373,7 @@ class TeacherCoursesList(APIView):
           
             ProgrammeSemesterobj=ProgrammeSemester.objects.filter(programme_id=prg,semester_id=sem).first()
            
-            course = ProgrammeCourseSemester.objects.filter(programme_semester=ProgrammeSemesterobj,course__course_type__code__in=[206,207,208]).all()
+            course = ProgrammeCourseSemester.objects.filter(programme_semester=ProgrammeSemesterobj,course__course_type__code__in=[206,207,208,218]).all()
             # course = ProgrammeCourseSemester.objects.filter(programme_semester=ProgrammeSemesterobj).all()
             serializer_data = TeacherCourseListSerializers(course,many=True)
          

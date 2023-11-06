@@ -4,6 +4,7 @@ from .import article
 from .import cdunit_mobile
 from .import bundle_mgmt
 from .import bundle_recive 
+from .import stationery_items_approval
 urlpatterns = [
     
     
@@ -60,4 +61,9 @@ urlpatterns = [
     path('bundle-recive', bundle_recive.BundleRecive.as_view(), name='bundle-recive'),
     path('decrypt-bundle-recive', bundle_recive.DecryptedBundleRecive.as_view(), name='decrypt-bundle-recive'),
     path('bundle-fetch', bundle_recive.BundleFetch.as_view(), name='bundle-fetch'),
+
+    # -------------------Stationery Items Request's Approval----------------------------------------------
+    path('stationery-approval', stationery_items_approval.StationeryReqList.as_view(), name='stationery-approval'),
+    path('stationery-dispatched', stationery_items_approval.DispatchedStationeryReqList.as_view(), name='stationery-dispatched'),
+
 ]

@@ -1,3 +1,5 @@
+from django.utils import timezone
+from datetime import datetime, date, timedelta
 from django.shortcuts import render
 from util.models import *
 from django.shortcuts import redirect, render
@@ -207,11 +209,32 @@ class ExamRegCountView(APIView):
             # collegelist = [name.exam_center.College.name for name in examcntrmap]
             collegecode = [name.exam_center.College.code for name in examcntrmap]
             
-            exam_reg = ExamRegistration.objects.filter(exam_id=exam_id, status_id=HALLTICKET_PUBLISH_STATE).all()
+            exam_reg1 = ExamRegistration.objects.filter(exam_id=exam_id, status_id=HALLTICKET_PUBLISH_STATE).all()
+            exam_reg2 = ExamRegistration.objects.filter(exam_id=exam_id, status_id__in=[ACTIVE_STATE,HALLTICKET_PUBLISH_STATE]).all()
+                        
+            today = date.today()
+            examreg_end_date= ExaminationDate.objects.filter(exam_id= exam_id, status__label=ACTIVE, purpose__name=EXAM_DATE_WITH_PENALTY_PURPOSE).first()
+            exmend_date=examreg_end_date.end_date
+            
+            endDate=exmend_date+timedelta(days=20)
+            
+            if today >=exmend_date and today<=endDate:
+                exam_reg=exam_reg2
+            elif today>endDate:
+                exam_reg=exam_reg1
+            else:
+                return format_response(False, BAD_GATEWAY, {}, STUDENTS_NOT_REGISTERED, status_code=status.HTTP_400_BAD_REQUEST, template_name='exam_reg_report.html')
            
-           
+            
             if not exam_reg:
                 return format_response(False, BAD_GATEWAY, {}, STUDENTS_NOT_REGISTERED, status_code=status.HTTP_400_BAD_REQUEST, template_name='exam_reg_report.html')
+
+            stat_list=[]
+            for i in exam_reg:
+                stat_list.append(i.status.id)
+            
+            print('LLLList',stat_list)
+
 
             exam_reg_list = list(exam_reg)
             courses = []
@@ -220,13 +243,15 @@ class ExamRegCountView(APIView):
                 course_name = i.student_semester_course.prgm_sem_course.course.id
                 courses.append(course_name)
             courses = list(unique_everseen(courses))
-
+            
+            
+            
             result_data = []
             for clg_code in collegecode:
                 for course in courses:
                     examregg = ExamRegistrationCourseMapper.objects.filter(
                                 exam_registration__exam__id=exam_id,
-                                exam_registration__status_id=13,
+                                exam_registration__status_id__in=stat_list,
                                 student_semester_course__prgm_sem_course__course__id=course,
                                 student_semester_course__prgm_sem_course__programme_semester__programme__id=pgm_id,
                                 student_semester_course__prgm_sem_course__programme_semester__semester__id=sem_id,
@@ -236,7 +261,7 @@ class ExamRegCountView(APIView):
                                      'exam_registration__student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__name',
                                      'student_semester_course__prgm_sem_course__course__code').order_by('student_semester_course__prgm_sem_course__course__code', 'student_semester_course__prgm_sem_course__course__name','exam_registration__student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__code').annotate(reg_count=Count('exam_registration__id')).first()
                    
-            
+                    
            
                
                     if examregg:
@@ -260,6 +285,8 @@ class ExamRegCountView(APIView):
             return format_response(True, "success", data=result_data, status_code=status.HTTP_200_OK, template_name='exam_reg_report.html')
 
         except Exception as e:
+            print(e)
+            logger.error(e,exc_info=True)
             # Handle exceptions or errors here
            
             return format_response(False, BAD_GATEWAY, {}, BAD_GATEWAY_ERROR_CODE, status_code=status.HTTP_400_BAD_REQUEST, template_name='exam_reg_report.html')

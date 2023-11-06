@@ -1562,6 +1562,9 @@ END CUSTOM STYLE FILE  -->
                                 if (intern_awarded == 0.0) {
                                     intern_awarded = "-"
                                 }
+                                else if (intern_awarded != "-") {
+                                        intern_awarded = intern_awarded.toFixed(2)
+                                }
                                 if (intern_max == 0.0) {
                                     intern_max = "-"
                                 }
@@ -1605,7 +1608,7 @@ END CUSTOM STYLE FILE  -->
                                         <th style="border: 1px solid gray; text-align:center" class="pth" colspan="2">Group
                                             Total</th>
                                         <th style="border: 1px solid gray; text-align:center" class="pth">
-                                           ${intern_awarded.toFixed(2)}</th>
+                                           ${intern_awarded}</th>
                                         <th style="border: 1px solid gray; text-align:center" class="pth">
                                             ${intern_max}</th>
                                         <th style="border: 1px solid gray; text-align:center" class="pth">

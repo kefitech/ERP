@@ -630,6 +630,7 @@ $("#campid").change(function () {
 
 
         var campid = $("#campid option:selected").val()
+        console.log(campid)
         var token = '{{csrf_token}}';
         
         var res=jQuery.ajax
@@ -824,49 +825,49 @@ $("#campid").change(function () {
 <script>
     $(document).on('click', "a.bundleid-cancel", function () {
         var bundleId = $(this).data('value'); // Use 'data' instead of 'attr' for data attributes
-        console.log(bundleId);
-        var token = '{{ csrf_token }}';
 
-        // Display a loading indicator (you can define this function)
-        blockUI();
+        // Ask for confirmation before proceeding
+        if (window.confirm("Are you sure you want to cancel this bundle?")) {
+            var token = '{{ csrf_token }}';
 
-        fetch("{% url 'bundle-cancel' %}", {
-            method: 'POST',
-            headers: {
-                'Accept': 'application/json',
-                'Content-Type': 'application/json',
-                'X-CSRFToken': token
-            },
-            body: JSON.stringify({
-                "bundle_id": bundleId
-            })
-        }).then(function (res) { return res.json(); })
-            .then(function (data) {
-                unblockUI();
-                if (data.success == true) {
-                    console.log("")
-                    swal({
-                        title: 'Done!',
-                        text: data.message,
-                        type: 'success',
-                        padding: '2em',
-                    }).then(() => {
-                        location.reload();
-                    });
-                    //   location.reload();                        
-                }
-                else {
+            // Display a loading indicator (you can define this function)
+            blockUI();
 
-                    Swal({
-                        "title": "Oops!",
-                        type: 'error',
-
-                        padding: '2em'
+            fetch("{% url 'bundle-cancel' %}", {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': token
+                },
+                body: JSON.stringify({
+                    "bundle_id": bundleId
+                    
+                })
+            }).then(function (res) { return res.json(); })
+                .then(function (data) {
+                    unblockUI();
+                    if (data.success == true) {
+                        console.log("")
+                        swal({
+                            title: 'Done!',
+                            text: data.message,
+                            type: 'success',
+                            padding: '2em',
+                        }).then(() => {
+                            location.reload();
+                        });
                     }
-                    )
-
-                }
-            });
+                    else {
+                        Swal({
+                            title: "Oops!",
+                            text: "Bundle already accepted",
+                            type: 'error',
+                            padding: '2em'
+                        });
+                    }
+                });
+        }
     });
 </script>
 

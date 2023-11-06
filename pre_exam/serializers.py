@@ -823,3 +823,82 @@ class AttProgrammeTypeProgrammeSerializers(serializers.ModelSerializer):
         
     def get_title(self,obj):
         return obj.programme_class.title + " "+ obj.title +" ("+ obj.code +")"   
+    
+#=====================================
+
+
+class ExamRegCountPrgmTypeSerializers(serializers.ModelSerializer):
+    type_id=serializers.CharField(source="programme_type.id")
+    group_id=serializers.CharField(source="programme_group.id")
+    title=serializers.SerializerMethodField()
+    # code=serializers.CharField()
+    # description=serializers.CharField()
+
+    class Meta:
+        model=Programme
+
+        fields=["type_id","group_id","title"]
+
+        extra_kwargs = {
+        'created_on': {'write_only': True},
+        'updated_on': {'write_only': True},
+        'created_by': {'write_only': True},
+        'updated_by': {'write_only': True},
+    
+        }
+    def get_title(self, obj):
+        try:
+           
+            prgm_type=obj.programme_type.title
+            prgm_grp=obj.programme_group.title
+           
+            return prgm_type + "(" + prgm_grp + ")"
+        except:
+            return "NA"
+        
+
+class CampExmExamRegCountPrgmSemSerializer(serializers.ModelSerializer):
+    exam_id=serializers.CharField(source='exam.id',default='NA')
+    exam_title=serializers.CharField(source='exam.title',default='NA')
+    exam_code=serializers.CharField(source='exam.code',default='NA')
+    class Meta:
+        model = ExamProgrammeSemesterMapping
+
+        fields = ["id","exam_id","exam_title","exam_code"]
+
+        extra_kwargs ={
+            'created_on': {'write_only': True},
+            'updated_on': {'write_only': True},
+            'created_by': {'write_only': True},
+            'updated_by': {'write_only': True}
+
+            }
+        
+class ExamRegCountPrgmGroupSerializer(serializers.ModelSerializer):
+    programme_id=serializers.CharField(source="id")
+    title=serializers.SerializerMethodField()
+   
+    class Meta:
+        
+        model=Programme
+        fields=["programme_id","title"]
+
+        extra_kwargs = {
+        'created_on': {'write_only': True},
+        'updated_on': {'write_only': True},
+        'created_by': {'write_only': True},
+        'updated_by': {'write_only': True},
+    
+        }
+
+    def get_title(self, obj):
+        try:
+           
+            prgm_type=obj.programme_class.title
+            prgm_grp=obj.name
+            prgm_code=obj.code
+
+            
+            return prgm_type + "(" + prgm_grp + ")"+"(" + prgm_code + ")"
+        except:
+            return "NA"

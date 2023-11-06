@@ -188,7 +188,9 @@
                     {% for m in i.coursedetails %}
                         <td class="border-l">{{m.ca_mark}}</td>
                         {% if m.is_passed == "F" %}
-                            {% if m.exam_status == "SMP" %}
+                            {% if m.exam_status == "A" %}
+                            <td class="border-l">Ab</td>
+                            {% elif m.exam_status == "SMP" %}
                             <td class="border-l">-</td>
                             {% else %}
                             <td class="border-l"><span class="circleFail">{{m.esa_mark}}</span></td>
@@ -197,7 +199,10 @@
                         <td class="border-l">{{m.esa_mark}}</td>
                         {% endif %}
                         <td class="border-l">-</td>
-                        <td class="border-l">-</td>
+                        
+                     
+                        <td class="border-l">{{ m.improvement}}</td>
+                       
 
                         {% if m.moderation == 0%}
                         <td class="border-l">-</td>
@@ -340,7 +345,9 @@
                     {% for m in i.coursedetails %}
                         <td class="border-l">{{m.ca_mark}}</td>
                         {% if m.is_passed == "F" %}
-                            {% if m.exam_status == "SMP" %}
+                            {% if m.exam_status == "A" %}
+                            <td class="border-l">Ab</td>
+                            {% elif m.exam_status == "SMP" %}
                             <td class="border-l">-</td>
                             {% else %}
                             <td class="border-l"><span class="circleFail">{{m.esa_mark}}</span></td>
@@ -350,7 +357,11 @@
                         {% endif %}
 
                         <td class="border-l">-</td>
-                        <td class="border-l">-</td>
+                       
+                       
+                     
+                        <td class="border-l">{{ m.improvement}}</td>
+                      
 
                         {% if m.moderation == 0%}
                         <td class="border-l">-</td>

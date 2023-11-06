@@ -72,7 +72,16 @@ class MenuPermissionMapper(Base):
 #                   Academics Section Start                               #
 #=========================================================================#
 
+class TeacherRemuneration(Base):
+    campname = models.CharField(max_length=500)
+    camprole = models.CharField(max_length=100)
+    bundle_examiner= models.CharField(max_length=100)
+    evaluated_papers = models.CharField(max_length=100)
+    Amount = models.CharField(max_length=100)
+    Name_of_examiner= models.CharField(max_length=100)
 
+    class Meta:
+        db_table = "pgd_tchr_pymnt"
 
 class UniversityRegulationMaster(Base): # University Regulation Master(9)
     regulation_title = models.CharField(max_length=100)
@@ -1897,6 +1906,7 @@ class AttendanceStudents(Base):
     student = models.ForeignKey(StudentBase,on_delete=models.CASCADE,blank=True,null=True)
     no_of_days_present = models.IntegerField(blank=True,null=True)
     percentage = models.CharField(max_length=100,blank=True,null=True)
+    stud_att_grade = models.CharField(max_length=100,blank=True,null=True)
     class Meta:
         db_table = "pgd_attds_stud"
 
@@ -3349,6 +3359,19 @@ class StudentModerationMark(Base):
     class Meta:
         db_table = "pgd_mod_std_mrk"
 
+class StudentModerationMarkDeletedDataHistory(Base):
+    moderation_type = models.ForeignKey(
+        ModerationTypeMaster, on_delete=models.CASCADE
+    )
+    digital_false_no = models.ForeignKey(
+        DigitalFalseNumber, on_delete=models.CASCADE
+    )
+    mark = models.CharField(max_length=500)
+    description = models.CharField(max_length=500)
+
+    class Meta:
+        db_table = "pgd_mod_std_mrk_dltd_data_hstry"
+
 class StudentGraceMark(Base):    
     digital_false_no = models.ForeignKey(DigitalFalseNumber,on_delete=models.CASCADE)
     grace_type = models.ForeignKey(GraceTypeMaster ,on_delete=models.CASCADE,null=True, blank=True)
@@ -4272,3 +4295,89 @@ class InformationUpload(Base):
 #=========================================================================#
 #                    Information module ends                            #
 #=========================================================================#
+
+
+
+#=========================================================================#
+#                   Question Paper Module starts                          #
+#=========================================================================#
+
+class QuestionPaperEnabled(Base): 
+    qp_pattern = models.ForeignKey(QuestionPaperBluePrintMaster,on_delete=models.CASCADE)
+    question_paper_pdf_url = models.CharField(max_length=5000,null=True)
+    start_time = models.CharField(max_length=50)
+    end_time = models.CharField(max_length=50)    
+    syllabus = models.ForeignKey(SyllabusMaster,on_delete=models.CASCADE)
+    exam_schedule = models.ForeignKey(ExaminationSchedule,on_delete=models.CASCADE)
+    
+    class Meta:
+        db_table = "pgd_qp_enabled"
+
+class QuestionPaperEnabledCollege(Base): 
+    colg_batch_prgm_sem = models.ForeignKey(CollegeBatchProgrammeSemester,on_delete=models.CASCADE)
+    programme_semester_course=models.ForeignKey(ProgrammeCourseSemester,on_delete=models.CASCADE,blank=True)
+    question_paper_enabled = models.ForeignKey(QuestionPaperEnabled,on_delete=models.CASCADE)
+
+    
+    class Meta:
+        db_table = "pgd_qp_enabled_collg"
+
+#=========================================================================#
+#                   Question Paper Module end                             #
+#=========================================================================#
+
+
+# =========================================================================#
+#                  Recognition module starts                               #
+# =========================================================================#
+
+class DocumentTypeMaster(Base):
+    name = models.CharField(max_length=100)
+    code = models.CharField(max_length=50, unique=True)
+    title = models.CharField(max_length=100)
+    description = models.CharField(max_length=400)
+
+
+    class Meta:
+        db_table = "pgd_std_document_typ_mstr"
+
+class StudentRecognitionApplication(Base):
+    student_id  = models.ForeignKey(StudentBase, on_delete=models.CASCADE)
+    application_no = models.CharField(max_length=50, unique=True)
+    college_batch_prgm_id = models.ForeignKey(CollegeBatchProgramme,on_delete=models.CASCADE)
+    date_of_application = models.DateField(blank=True, null=True)
+    
+
+    class Meta:
+        db_table = "pgd_std_recog_stud_mstr"
+
+class RecognitionFileDocument(Base):
+    document_type = models.ForeignKey(DocumentTypeMaster,on_delete=models.CASCADE)
+    recognition_id = models.ForeignKey(StudentRecognitionApplication, on_delete=models.CASCADE,blank=True,null=True)
+    documents_url = models.CharField(max_length=400)
+   
+    class Meta:
+        db_table = "pgd_std_recog_doc"
+
+
+        
+# =========================================================================#
+#                  Recognition module ends                                 #
+# =========================================================================#
+
+# =========================================================================#
+#                  Project Reject                               #
+# =========================================================================#
+
+class ProjectRejection(Base):
+    exam = models.ForeignKey(Examination,on_delete=models.CASCADE,related_name="proj_rejection")  
+    start_date = models.DateTimeField()
+    end_date = models.DateTimeField()
+   
+    class Meta:
+        db_table = "pgd_proj_rej"
+
+
+# =========================================================================#
+#                  Project Reject Ends                               #
+# =========================================================================#

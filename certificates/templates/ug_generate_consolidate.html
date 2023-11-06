@@ -495,7 +495,7 @@
                             </div>
                             <div class="modal-body" style="padding: 30px">
                                 <!-- BEGIN PROVISIONAL CERTIFICATE-->
-            <section class="main">
+    <section class="main">
             <table>
               <tr>
                 <th style="text-align: left; width: 25% !important;"><img
@@ -714,6 +714,456 @@
             </tr>
             <tr>
                 <td class="space">Grade points for SCPA or CCPA = Percentage of marks divided by 10</td>
+            </tr>
+        </table>
+    </section>
+    <section class = "bed_section">
+        <table>
+            <tr>
+                <th style="text-align: left; width: 25% !important;"><img src="{% static 'assets/img/qr.png' %}" width="70px;"
+                        height="70px;"></th>
+                <th style="text-align: center; width: 50% !important;"><img src="{% static 'assets/img/uok_logo.png' %}" width="70px;"
+                        height="70px;"></th>
+                <th style="text-align: right; width: 25% !important;"></th>
+            </tr>
+            <tr>
+                <th colspan="3" style="text-align: center; font-size: 17px; padding: 5px 0px;">UNIVERSITY OF KERALA</th>
+            </tr>
+            <tr style="text-align: center; font-size:10px;">
+                <td colspan="3" style="width: auto; padding: 0px 0px 5px 0px;">
+                    Re-accredited&nbsp;by&nbsp;NAAC&nbsp;with&nbsp;A++&nbsp;GRADE</td>
+            </tr>
+        </table>
+        <table style="margin-bottom: 0px;">
+            <!-- <tr style="text-align: left; font-size: 13px;">
+                    <td class="space"><code>Serial No.&nbsp;:&nbsp;023</code></td>
+                    <td class="space" style="text-align: right;"><code>Thiruvananthapuram</code></td>
+                </tr> -->
+            <tr style="text-align: left; font-size: 10px;">
+                <td class="space" style="text-align: left;"></td>
+                <td class="space" style="text-align: right;"><code id="bed-gen-date">20-05-2022</code></td>
+            </tr>
+        </table>
+        <table style="margin-bottom: 10px;">
+            <tr style="text-align: center; font-size: 14px;">
+                <th colspan="6" class="space" style="padding: 0px 10px 0px;">MEMORANDUM</th>
+            </tr>
+            <!-- <tr style="text-align: center; font-size: 14px;">
+                <th colspan="6" class="space" style="padding: 0px 10px 10px;">Double Main First Degree Programme Under
+                    Choice Based Credit and Semester (CBCS) System</th>
+            </tr> -->
+            <tr style="text-align: left; font-size: 12px;">
+                <td class="space">Candidate</td>
+                <td class="space">:</td>
+                <th class="space" id="cand-name-bed"></th>
+                <td class="space" style="text-align: right;">Candidate Code</td>
+                <td class="space" style="text-align: right;">:</td>
+                <td class="space" style="text-align: right;" id ='cand-code-bed'></td>
+            </tr>
+            <tr style="text-align: left; font-size: 12px;">
+                <td class="space" style="width: 20%;">Programme</td>
+                <td class="space" style="width: 3%;">:</td>
+                <td class="space" id="pgm-bed" ></td>
+                <td class="space" style="text-align: right;">Month & Year</td>
+                <td class="space" style="text-align: right;">:</td>
+                <td class="space" style="text-align: right;" id="month-year-bed"></td>
+            </tr>
+            <tr>
+                <th colspan="6" style="text-align: center; font-size: 14px; padding: 10px 0px 0px;">CONSOLIDATED
+                    STATEMENT OF MARKS CUM GRADES</th>
+            </tr>
+        </table>
+        <table class="border" style="text-align: center; font-size: 11px; position: relative;" id="bed_tbl">
+            <h1 id="watermark">UNIVERSITY OF KERALA</h1>
+            <tr id="bed-row">
+                <th class="border pth" style="text-align: left;">CODE</th>
+                <th class="border pth">COURSE</th>
+                <th class="border pth">CREDIT</th>
+                <th class="border pth">CA</th>
+                <th class="border pth">ESA</th>
+                <th class="border pth">TOTAL</th>
+                <th class="border pth">GP</th>
+                <th class="border pth">GRADE</th>
+                <th class="border pth">WGP</th>
+            </tr>
+            <tbody id="bed-preview-one">
+            </tbody>
+            <!-- <tr>
+                <th class="border pth" style="text-align: left;">Semester 1</th>
+                <th class="border pth" style="text-align: left;" id="sem1-gpa-bed">GPA : -
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GRADE : B+
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Credit :
+                    20</th>
+                <th class="border pth" style="text-align: left;" colspan="3" id="sem1-examcode-bed">Exam Code : 16519102</th>
+                <th class="border pth" style="text-align: left;" colspan="4" id="sem1-exammnth-bed">Month & Year : </th>
+            </tr> -->
+
+            <!-- <tr>
+                <td class="border" style="text-align: left;">EN 1111.5</td>
+                <td class="border" style="text-align: left;">Language Course (English): Language Skills</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+            </tr>
+            <tr>
+                <td class="border" style="text-align: left; border-right: none;"></td>
+                <th class="border" style="text-align: left; border-left: none;" colspan="8">College Based Practicals
+                </th>
+            </tr>
+            <tr>
+                <td class="border" style="text-align: left;">EN 1111.5</td>
+                <td class="border" style="text-align: left;">Language Course (English): Language Skills</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+            </tr>
+            <tr>
+                <td class="border" style="text-align: left;">EN 1111.5</td>
+                <td class="border" style="text-align: left;">Language Course (English): Language Skills</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+            </tr>
+            <tr>
+                <td class="border" style="text-align: left; border-right: none;"></td>
+                <th class="border" style="text-align: left; border-left: none;" colspan="8">School Based Practicals
+                </th>
+            </tr>
+            <tr>
+                <td class="border" style="text-align: left;">EN 1111.5</td>
+                <td class="border" style="text-align: left;">Language Course (English): Language Skills</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+            </tr>
+            <tr>
+                <td class="border" style="text-align: left; border-right: none;"></td>
+                <th class="border" style="text-align: left; border-left: none;" colspan="8">Community Based Practicals
+                </th>
+            </tr>
+            <tr>
+                <td class="border" style="text-align: left;">EN 1111.5</td>
+                <td class="border" style="text-align: left;">Language Course (English): Language Skills</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+            </tr> -->
+            <!-- <tr>
+                <th class="border pth" style="text-align: left;">Semester 2</th>
+                <th class="border pth" style="text-align: left;" id="sem2-gpa-bed">GPA : -
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GRADE : B+
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Credit :
+                    20</th>
+                <th class="border pth" style="text-align: left;" colspan="3" id="sem2-examcode-bed ">Exam Code : 16519102</th>
+                <th class="border pth" style="text-align: left;" colspan="4" id="sem2-exammnth-bed">Month & Year : </th>
+            </tr> -->
+           
+            <!-- <tr>
+                <td class="border" style="text-align: left;">EN 1111.5</td>
+                <td class="border" style="text-align: left;">Language Course (English): Language Skills</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+            </tr>
+            <tr>
+                <td class="border" style="text-align: left; border-right: none;"></td>
+                <th class="border" style="text-align: left; border-left: none;" colspan="8">College Based Practicals
+                </th>
+            </tr>
+            <tr>
+                <td class="border" style="text-align: left;">EN 1111.5</td>
+                <td class="border" style="text-align: left;">Language Course (English): Language Skills</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+            </tr>
+            <tr>
+                <td class="border" style="text-align: left;">EN 1111.5</td>
+                <td class="border" style="text-align: left;">Language Course (English): Language Skills</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+            </tr>
+            <tr>
+                <td class="border" style="text-align: left; border-right: none;"></td>
+                <th class="border" style="text-align: left; border-left: none;" colspan="8">School Based Practicals
+                </th>
+            </tr>
+            <tr>
+                <td class="border" style="text-align: left;">EN 1111.5</td>
+                <td class="border" style="text-align: left;">Language Course (English): Language Skills</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+            </tr>
+            <tr>
+                <td class="border" style="text-align: left; border-right: none;"></td>
+                <th class="border" style="text-align: left; border-left: none;" colspan="8">Community Based Practicals
+                </th>
+            </tr>
+            <tr>
+                <td class="border" style="text-align: left;">EN 1111.5</td>
+                <td class="border" style="text-align: left;">Language Course (English): Language Skills</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+            </tr> -->
+            <!-- <tr>
+                <th class="border pth" style="text-align: left;">Semester 3</th>
+                <th class="border pth" style="text-align: left;" id="sem3-gpa-bed">GPA : -
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GRADE : B+
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Credit :
+                    20</th>
+                <th class="border pth" style="text-align: left;" colspan="3" id="sem3-examcode-bed">Exam Code : 16519102</th>
+                <th class="border pth" style="text-align: left;" colspan="4" id="sem3-exammnth-bed">Month & Year : </th>
+            </tr> -->
+           
+            <!-- <tr>
+                <td class="border" style="text-align: left;">EN 1111.5</td>
+                <td class="border" style="text-align: left;">Language Course (English): Language Skills</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+            </tr>
+            <tr>
+                <td class="border" style="text-align: left; border-right: none;"></td>
+                <th class="border" style="text-align: left; border-left: none;" colspan="8">College Based Practicals
+                </th>
+            </tr>
+            <tr>
+                <td class="border" style="text-align: left;">EN 1111.5</td>
+                <td class="border" style="text-align: left;">Language Course (English): Language Skills</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+            </tr>
+            <tr>
+                <td class="border" style="text-align: left;">EN 1111.5</td>
+                <td class="border" style="text-align: left;">Language Course (English): Language Skills</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+            </tr>
+            <tr>
+                <td class="border" style="text-align: left; border-right: none;"></td>
+                <th class="border" style="text-align: left; border-left: none;" colspan="8">School Based Practicals
+                </th>
+            </tr>
+            <tr>
+                <td class="border" style="text-align: left;">EN 1111.5</td>
+                <td class="border" style="text-align: left;">Language Course (English): Language Skills</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+            </tr>
+            <tr>
+                <td class="border" style="text-align: left; border-right: none;"></td>
+                <th class="border" style="text-align: left; border-left: none;" colspan="8">Community Based Practicals
+                </th>
+            </tr>
+            <tr>
+                <td class="border" style="text-align: left;">EN 1111.5</td>
+                <td class="border" style="text-align: left;">Language Course (English): Language Skills</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+            </tr> -->
+            <!-- <tr>
+                <th class="border pth" style="text-align: left;">Semester 4</th>
+                <th class="border pth" style="text-align: left;" id="sem4-gpa-bed">GPA : -
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GRADE : B+
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Credit :
+                    20</th>
+                <th class="border pth" style="text-align: left;" colspan="3" id="sem4-examcode-bed">Exam Code : 16519102</th>
+                <th class="border pth" style="text-align: left;" colspan="4" id="sem4-exammnth-bed">Month & Year : </th>
+            </tr> -->
+           
+            <!-- <tr>
+                <td class="border" style="text-align: left;">EN 1111.5</td>
+                <td class="border" style="text-align: left;">Language Course (English): Language Skills</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+            </tr>
+            <tr>
+                <td class="border" style="text-align: left; border-right: none;"></td>
+                <th class="border" style="text-align: left; border-left: none;" colspan="8">College Based Practicals
+                </th>
+            </tr>
+            <tr>
+                <td class="border" style="text-align: left;">EN 1111.5</td>
+                <td class="border" style="text-align: left;">Language Course (English): Language Skills</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+            </tr>
+            <tr>
+                <td class="border" style="text-align: left;">EN 1111.5</td>
+                <td class="border" style="text-align: left;">Language Course (English): Language Skills</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+            </tr>
+            <tr>
+                <td class="border" style="text-align: left; border-right: none;"></td>
+                <th class="border" style="text-align: left; border-left: none;" colspan="8">School Based Practicals
+                </th>
+            </tr>
+            <tr>
+                <td class="border" style="text-align: left;">EN 1111.5</td>
+                <td class="border" style="text-align: left;">Language Course (English): Language Skills</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+            </tr>
+            <tr>
+                <td class="border" style="text-align: left; border-right: none;"></td>
+                <th class="border" style="text-align: left; border-left: none;" colspan="8">Community Based Practicals
+                </th>
+            </tr>
+            <tr>
+                <td class="border" style="text-align: left;">EN 1111.5</td>
+                <td class="border" style="text-align: left;">Language Course (English): Language Skills</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+                <td class="border">000</td>
+            </tr> -->
+        </table>
+        <table style="margin-top: 10px;">
+            <tr>
+                <td style="padding-right: 10px; vertical-align: top;">
+                    <table class="border" style="font-size: 10px;">
+                        <tr>
+                            <th class="border" colspan="5">CONSOLIDATED GRADE CARD</th>
+                        </tr>
+                        
+                        <tr>
+                            <th class="border">Semester</th>
+                            <th class="border">Attendance</th>
+                            <th class="border">GPA</th>
+                            <th class="border">Grade</th>
+                            <th class="border">Credit</th>
+                        </tr>
+                        <tbody id="bed-con-grade-card">
+
+                        </tbody>
+                        
+                    </table>
+                </td>
+                <td style="padding-left: 10px; vertical-align: top;">
+                    <table class="border" style="font-size: 10px;">
+                        <tr>
+                            <th class="border" colspan="4">FINAL RESULT</th>
+                        </tr>
+                        <tr>
+                            <th class="border">CGPA</th>
+                            <th class="border">Credit</th>
+                            <th class="border">Grade</th>
+                            <th class="border">Percentage</th>
+                        </tr>
+                        <tbody id="bed-final-result">
+
+                        </tbody>
+                        
+                    </table>
+                </td>
+            </tr>
+        </table>
+        <table style="margin-top: 10px; position: absolute; bottom: 0px; left: 0; right: 0;">
+            <tr>
+                <td class="space" style="text-align: left; font-size: 12px;">&nbsp;</td>
+                <td style="text-align: right; font-size: 12px;" rowspan="3"><img src="assets/img/profile.png"
+                        width="130px;" height="50px;"></td>
+            </tr>
+            <tr>
+                <td class="space" style="text-align: left; font-size: 12px;">&nbsp;</td>
+            </tr>
+            <tr>
+                <td class="space" style="text-align: left; font-size: 12px;">&nbsp;</td>
+            </tr>
+            <tr>
+                <td class="space" style="text-align: left; font-size: 13px;"></td>
+                <td style="text-align: right; font-size: 12px;">Controller of Examinations</td>
             </tr>
         </table>
     </section>
@@ -1217,9 +1667,7 @@
 
 
         $("#schemes").change(function () {
-
             var prgm = $("#prgms").val()
-
 
 
             var token = '{{csrf_token}}';
@@ -1245,7 +1693,6 @@
                             $("#semesters").append('<option value="" disabled selected></option>');
 
                             $.each(semesters, function (index, semester) {
-
 
                                 $("#semesters").append(`<option value="${semester.id}">${semester.semTitle}</option>`);
 
@@ -1332,7 +1779,7 @@
             var exam = $("#exams").val();
             var clg = $("#clgs").val();
             var scheme = $("#schemes").val()
-
+            
 
             var token = '{{csrf_token}}';
             var url = "{% url 'ug-consolidated' %}?format=json";
@@ -1530,15 +1977,8 @@
         var user_id = dataset.user;
         // candidates = total_data.candidates;
         // data = total_data
-        console.log(candidates,'candidayes')
         data = candidates.filter((obj) => obj.user == user_id)[0]
         var results_total = data.internalData;
-        var proced_result=data.resAbs;
-        console.log(proced_result,'resAbs')
-        //("JJJ")
-        //(data)
-
-
         var final_sem = data.isFinalSem;
         var result_status = data.resultStatus;
         var course_status = data.coursePass;
@@ -1554,7 +1994,7 @@
         var exam_code = data.examData.examCode
         var exam_datas =data.examData
         var sign = data.sign;
-
+        
         var verify = data.verify;
         var apprvl_date = data.genDate//date - gen;//data.apprvlDate.toString()
 
@@ -1578,10 +2018,409 @@
         ();
 
         $("#mdl-date-gen").html(apprvl_date)
+        var mainSection = document.querySelector(".main");
+        var pgSection = document.querySelector(".bed_section");
+
+        if (data.programmeClassId == 15){
+            var percentage=0
+
+
+            console.log("data",data)
+
+            var programme_name = data.programmeClassName+' '+data.programmeName + ' ('+ data.programmeCode + ')  '
+            mainSection.style.display = "none";
+            $("#cand-code-bed").html(candidate_code);
+            $("#cand-name-bed").html(candidate_name);
+            $('#pgm-bed').html(programme_name)
+            $("#month-year-bed").html(month_year);
+            $("#bed-gen-date").html(apprvl_date);
+            
+
+            marklist=data.internalData
+            results=data.internalData
+            var attengrade=data.attenddancegrade
+            
+
+            var tbody = $("#bed-preview-one");
+            var con_grade_card=$("#bed-con-grade-card");
+            var bed_final_result=$('#bed-final-result');
+            con_grade_card.empty();
+            bed_final_result.empty()
+            tbody.empty();
+            var agrade = 0
+            var agrade1 = 0
+            var agrade2 = 0
+            var agrade3 = 0
+            var agrade4 = 0
+            var totalcredit1=0
+            var totalcredit2=0
+            var totalcredit3=0
+            var totalcredit4=0
+            var bed_tccpa=0
+            var sem_1 = 0
+            var sem_2 = 0
+            var sem_3 = 0
+            var sem_4 = 0
+            var clg_based = 0
+            var community_based = 0
+            var school_based = 0
+            var sems=1
+            var sem_array=[]
+            $.each(results, function (index, result) {
+                if (result.semesterId==1){
+                    totalcredit1+=result.credits
+                }
+                else if (result.semesterId==2){
+                    totalcredit2+=result.credits
+                }
+                else if (result.semesterId==3){
+                    totalcredit3+=result.credits
+                }
+                else if (result.semesterId==4){
+                    totalcredit4+=result.credits
+                }
+                else{}
+            });
+            console.log(totalcredit1,totalcredit2,totalcredit3,totalcredit4)
+            $.each(results, function (index, result) {
+                
+                
+               
+
+                semester=result.semesterId
+                // console.log(semester,'semester')
+                // code1  = 'EDU[-\\s]' +semester + '01';
+                // code2  = 'EDU[-\\s]' + semester + '02';
+                // code3  = 'EDU[-\\s]' + semester + '03';
+                // console.log(code1,semester,'code1')
+                // console.log(code2,semester,'code2')
+                // console.log(code3,semester,'code3')
+                const college_based_regex = new RegExp('EDU[-\\s]' + semester + '01');
+                const school_based_regex = new RegExp('EDU[-\\s]' + semester + '02');
+                const community_based_regex = new RegExp('EDU[-\\s]' + semester + '03');
+                if (result.semesterId == 1 && sem_1 == 0)
+                {   
+                    sem_1+=1
+                    
+
+                    // console.log(semesterId,'semester_id')
+                    for (const key of Object.keys(sgpa_data,exam_datas)) {
+                        const semesterId = sgpa_data[key].semesterId;
+                        const sgpa = sgpa_data[key].sgpa;
+                        const credits= sgpa_data[key].credits;
+                        const sgpa_grade= sgpa_data[key].grade;
+                        const exam=sgpa_data[key].exam.exam_Month +" "+sgpa_data[key].exam.exam_Year ; 
+                        const exam_code=exam_datas[key].examCode; 
+
+                        if (semesterId == 1){
+                        tbody.append(`<tr>
+                        <th class="border pth" style="text-align: left;">Semester 1</th>
+                        <th class="border pth" style="text-align: left;" id="sem1-gpa-bed">GPA : ${sgpa}
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GRADE : ${sgpa_grade}
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Credit : ${totalcredit1}</th>
+                        <th class="border pth" style="text-align: left;" colspan="7" id="sem1-examcode-bed"></th>
+                        </tr>`
+                        )
+                    }
+            
+                }
+                    
+                }
+                else if (result.semesterId == 2 && sem_2 == 0)
+            {   
+                sem_2+=1
+                for (const key of Object.keys(sgpa_data,exam_datas)) {
+                    const semesterId = sgpa_data[key].semesterId;
+                    const sgpa = sgpa_data[key].sgpa;
+                    const credits= sgpa_data[key].credits;
+                    const sgpa_grade= sgpa_data[key].grade;
+                    const exam=sgpa_data[key].exam.exam_Month +" "+sgpa_data[key].exam.exam_Year ; 
+                    const exam_code=exam_datas[key].examCode; 
+                    if (semesterId == 2){
+                        tbody.append(`<tr>
+                        <th class="border pth" style="text-align: left;">Semester 2</th>
+                        <th class="border pth" style="text-align: left;" id="sem1-gpa-bed">GPA : ${sgpa}
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GRADE : ${sgpa_grade}
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Credit : ${totalcredit2}</th>
+                        <th class="border pth" style="text-align: left;" colspan="7" id="sem1-examcode-bed"></th>
+                        </tr>`
+                        )
+                }
+          
+            }
+                
+            }
+                else if (result.semesterId == 3 && sem_3 == 0)
+                {   
+                sem_3+=1
+                for (const key of Object.keys(sgpa_data,exam_datas)) {
+
+                    const semesterId = sgpa_data[key].semesterId;
+                    const sgpa = sgpa_data[key].sgpa;
+                    const credits= sgpa_data[key].credits;
+                    const sgpa_grade= sgpa_data[key].grade;
+                    const exam=sgpa_data[key].exam.exam_Month +" "+sgpa_data[key].exam.exam_Year ; 
+                    const exam_code=exam_datas[key].examCode;  
+                    if (semesterId == 3){
+                        
+                        tbody.append(`<tr>
+                        <th class="border pth" style="text-align: left;">Semester 3</th>
+                        <th class="border pth" style="text-align: left;" id="sem1-gpa-bed">GPA : ${sgpa}
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GRADE : ${sgpa_grade}
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Credit : ${totalcredit3}
+                        </th>
+                        <th class="border pth" style="text-align: left;" colspan="7" id="sem1-examcode-bed"></th>
+                        </tr>`
+                        )
+                }
+          
+            }
+              
+            }
+                else if (result.semesterId == 4 && sem_4 == 0)
+                {   
+                sem_4+=1
+                for (const key of Object.keys(sgpa_data,exam_datas)) {
+                    const semesterId = sgpa_data[key].semesterId;
+                    const sgpa = sgpa_data[key].sgpa;
+                    const credits= sgpa_data[key].credits;
+                    const sgpa_grade= sgpa_data[key].grade;
+                    const exam=sgpa_data[key].exam.exam_Month +" "+sgpa_data[key].exam.exam_Year ; 
+                    const exam_code=exam_datas[key].examCode; 
+                    if (semesterId == 4){
+                        tbody.append(`<tr>
+                        <th class="border pth" style="text-align: left;">Semester 4</th>
+                        <th class="border pth" style="text-align: left;" id="sem1-gpa-bed">GPA : ${sgpa}
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GRADE : ${sgpa_grade}
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Credit : ${totalcredit4}
+                        </th>
+                        <th class="border pth" style="text-align: left;" colspan="7" id="sem1-examcode-bed"></th>
+                        </tr>`
+                        )
+                    }
+          
+                }
+            }
+
+                
+                console.log(clg_based,'clgbased')
+                if (college_based_regex.test(result.courseCode) && !sem_array.includes(semester))
+                    {
+                        console.log(semester,'semester')
+                        console.log(result.semesterId,'semesterId')
+                        clg_based+=1
+                        
+                        sem_array.push(semester)
+                        tbody.append(`<tr>
+                        <td class="border-l"></td>
+                        <th class="border-l" style="text-align: left;">College Based</th>
+                        <td class="border-l"></td>
+                        <td class="border-l"></td>
+                        <td class="border-l"></td>
+                        <td class="border-l"></td>
+                        <td class="border-l"></td>
+                        <td class="border-l"></td>
+                        <td class="border-l"></td>
+                        </tr>`)
+
+                        clg_based=0
+
+                       
+                        
+                    }
+                        
+              
+            
+                else if (school_based_regex.test(result.courseCode) && school_based==0)
+                    {   
+                        school_based+=1
+                        
+                       
+                        
+                            sems+=1
+                            
+                            tbody.append(`<tr>
+                            <td class="border-l"></td>
+                            <th class="border-l" style="text-align: left;">School Based</th>
+                            <td class="border-l"></td>
+                            <td class="border-l"></td>
+                            <td class="border-l"></td>
+                            <td class="border-l"></td>
+                            <td class="border-l"></td>
+                            <td class="border-l"></td>
+                            <td class="border-l"></td>
+                            </tr>`)
+                            school_based=0
+                        
+                        
+                    }
+                else if (community_based_regex.test(result.courseCode) && community_based==0)
+                    {   
+                        community_based+=1
+                        
+                       
+                        
+                            sems+=1
+                            
+                            tbody.append(`<tr>
+                            <td class="border-l"></td>
+                            <th class="border-l" style="text-align: left;">Community Based</th>
+                            <td class="border-l"></td>
+                            <td class="border-l"></td>
+                            <td class="border-l"></td>
+                            <td class="border-l"></td>
+                            <td class="border-l"></td>
+                            <td class="border-l"></td>
+                            <td class="border-l"></td>
+                            </tr>`)
+                            community_based=0
+                        
+                        
+                    }
+                else {}
+                    
+                tbody.append(
+                    `<tr>
+                        <td class="border-l">${result.courseCode}</td>
+                        <td class="border-l" style="text-align: left;">${result.courseName}</td>
+                        <td class="border-l">${result.credits}</td>
+                        <td class="border-l">${result.intern}</td>
+                        <td class="border-l">${result.final}</td>
+                        <td class="border-l">${result.total}</td>
+                        <td class="border-l">${result.gradePoint}</td>
+                        <td class="border-l">${result.grade}</td>
+                        <td class="border-l">${result.creditPoint}</td>
+                    </tr>`
+                )
+
+            });
+            $.each(attengrade, function (index, attgrade) {
+                if (attgrade.semesterId ==1 ){
+                    agrade1=attgrade.attendgrade
+                }
+                else if (attgrade.semesterId ==2 ){
+                    agrade2=attgrade.attendgrade
+                }
+                else if (attgrade.semesterId ==3 ){
+                    agrade3=attgrade.attendgrade
+                }
+                else if (attgrade.semesterId ==4 ){
+                    agrade4=attgrade.attendgrade
+                }
+                else{}
+
+            });
+
+            $.each(sgpa_data, function (index, sgpa) {
+                
+                bed_tccpa+=parseFloat(sgpa.sgpa)
+                if (sgpa.semesterId == 1){
+                    agrade=agrade1
+                    semtcreditss=totalcredit1
+                }
+                else if (sgpa.semesterId == 2){
+                    agrade=agrade2
+                    semtcreditss=totalcredit2
+                }
+                else if (sgpa.semesterId == 3){
+                    agrade=agrade3
+                    semtcreditss=totalcredit3
+                }
+                else if (sgpa.semesterId == 4){
+                    agrade=agrade4
+                    semtcreditss=totalcredit4
+                }
+                else{}
+
+                
+                con_grade_card.append(
+                    `<tr>
+                        <td class="border">${sgpa.semester}</td>
+                        <td class="border">${agrade}</td>
+                        <td class="border">${sgpa.sgpa}</td>
+                        <td class="border">${sgpa.grade}</td>
+                        <td class="border">${semtcreditss}</td>
+                    </tr>`
+                )
+
+
+            });
+            sgpa1=0
+            sgpa2=0
+            sgpa3=0
+            sgpa4=0
+            $.each(sgpa_data, function (index, sgpa) {
+                if (sgpa.semesterId == 1){
+                    sgpa1=sgpa.sgpa
+                }
+                else if (sgpa.semesterId == 2){
+                    sgpa2=sgpa.sgpa
+                }
+                else if (sgpa.semesterId == 3){
+                    sgpa3=sgpa.sgpa
+                }
+                else if (sgpa.semesterId == 4){
+                    sgpa4=sgpa.sgpa
+                }
+                else{}
+
+            })
+
+            
+            var tcredit=parseInt(totalcredit1)+parseInt(totalcredit2)+parseInt(totalcredit3)+parseInt(totalcredit4)
+            var bed_ccpa=(((sgpa1*totalcredit1)+(sgpa2*totalcredit2)+(sgpa3*totalcredit3)+(sgpa4*totalcredit4))/tcredit).toFixed(3);
+            var bed_percentage=(bed_ccpa*10).toFixed(2);
+            var grades=0
+            function find_grade_ug(ccpa){
+               
+                    if (ccpa>=9.00 && ccpa<=10.00){
+                        grades = 'A+'
+                    }
+                        
+                    else if  (ccpa>=8.00 && ccpa<9.00){
+                        grades = 'A' }   
+                    else if (ccpa>=7.00 && ccpa<8.00){
+                        grades = 'B+'}
+                    else if  (ccpa>=6.00 && ccpa<7.00){
+                        grades = 'B'}   
+                    else if (ccpa>=5.00 && ccpa<6.00){
+                        grades = 'C+'}
+                    else if (ccpa>=4.00 && ccpa<5.00){
+                        grades = 'C'}
+                    else if  (ccpa<4.00){
+                        grades = 'D'}
+                return grades
+            }
+            grades=find_grade_ug(bed_ccpa)
+            bed_final_result.append(
+                `<tr>
+                    <td class="border">${bed_ccpa}</td>
+                    <td class="border">${tcredit}</td>
+                    <td class="border">${grades}</td>
+                    <td class="border">${bed_percentage}</td>
+                </tr>`  
+            )
+            
+
+
+
+
+
+
+        }
+        else 
+        {
+        var proced_result=data.resAbs;
+        console.log(proced_result,'resAbs')
+        //("JJJ")
+        //(data)
+
+
+        
         //$("#sign-img").attr('src', sign);
        
         var programme_title = ' Double Main First Degree Programme under Choice Based Credit and Semester (CBCS) System ';
-        var programme_name =data.programmeName + ' ('+ data.programmeClass + ')  '
+        var programme_name =data.programmeName + ' ('+ data.programmeClass + ') '
 
         $("#cand-code-ug").html(candidate_code);
         $("#sem-title-ug").html(semester);
@@ -1851,7 +2690,7 @@
                     `
                 )
         
-    });
+    }});
     $("#reset").click(function () {
         $("#prg-type").val('')
         $("#prg-grp").empty();

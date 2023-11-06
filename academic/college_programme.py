@@ -302,6 +302,7 @@ class CollgmapUpload(ListAPIView):
                 collobj= AffiliatedCollege.objects.filter(code=i).first()
                
                 deptobj=CollegeDepartment.objects.filter(college_id=collobj,department_id=dept).first()
+                
                 collegeexsistancecheck = CollegeProgramme.objects.filter(college_department_id=deptobj, programme_id=prgm).exists()
                
                 if not collegeexsistancecheck:

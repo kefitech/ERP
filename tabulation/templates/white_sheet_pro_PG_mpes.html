@@ -153,7 +153,7 @@
 
                     {% for k in j.0.coursedetails %}
                 
-                    <th class="border pth" colspan="12">{{k.coursecode}}</th>
+                    <th class="border pth" colspan="14">{{k.coursecode}}</th>
                     {% endfor %}
                     
                     <th class="border pth" rowspan="3">Tot.</th>
@@ -171,8 +171,9 @@
                 <tr>                    
                     {% for k in j.0.coursedetails %}
 
-                    <th class="border pth" colspan="2">Evaluation</th>
+                    <th class="border pth" colspan="3">Evaluation</th>
                     <th class="border pth" rowspan="2">CIA</th>
+                    <th class="border pth" rowspan="2">Practical</th>
                     <th class="border pth" rowspan="2">ESE</th>
                     <th class="border pth" rowspan="2">Gm</th>
                     <th class="border pth" rowspan="2">Rv</th>
@@ -196,12 +197,9 @@
                 </tr>
                 <tr>
                     {% for k in j.0.coursedetails %}
-
-                    <th class="border pth" >Addl</th>
-                    <th class="border pth">Chief</th>
-                    {% comment %} <th class="border pth">Chn</th> {% endcomment %}
-                
-
+                    <th class="border pth">I</th>
+                    <th class="border pth">II</th>
+                    <th class="border pth">III</th>
                     {% endfor %}
 
 
@@ -212,45 +210,33 @@
                     <td class="border-l">{{ i.candidate_code }}</td>
                     <td class="border-l text-left">{{i.candidate|upper}}</td>
                     {% for m in i.coursedetails %}
-                    {% if m.is_passed == "F"%}
-                        {% if m.exam_status == "A" %}
-                        <td class="border-l">Ab</td>
-                        {% else %}
-                            {% if m.exam_status == "SMP" %}
+                        {% if m.is_passed == "F"%}
+                            {% if m.exam_status == "A" %}
+                            <td class="border-l">Ab</td>
+                            {% elif m.exam_status == "SMP" %}
                             <td class="border-l">-</td>
                             {% else %}
-                                {% if m.first_eval_mark == None %}
-                                    <td class="border-l">-</td>
-                                {% else %}
-                                    <td class="border-l"><span class="circleFail">{{m.first_eval_mark}}</span></td>
-                                {% endif %}   
-                            {% endif %}                        
-                        {% endif %}
-                    {% else %}
-                        {% if m.exam_status == "SMP" %}
-                            <td class="border-l" >-</td>
+                            <td class="border-l"><span class="circleFail">{{m.first_eval_mark}}</span></td>
+                            {% endif %}
                         {% else %}
                             {% if m.first_eval_mark == None %}
-                                <td class="border-l">-</td>
+                            <td class="border-l">-</td>
                             {% else %}
-                                <td class="border-l" >{{m.first_eval_mark}}</span></td>
-                            {% endif %}                       
-                                           
+                                <td class="border-l">{{m.first_eval_mark}}</td>
+                            {% endif %}
                         {% endif %}
-                    {% endif %}
-                    {% if m.second_eval_mark == None %}
-                    <td class="border-l">-</td>
-                    {% else %}
-                    <td class="border-l">{{m.second_eval_mark}}</td>
-                    {% endif %}
-
-                    {% comment %} {% if m.third_eval_mark == 0%}
-                    <td class="border-l">-</td>
-                    {% else %}
-                    <td class="border-l">{{m.third_eval_mark}}</td>
-                    {% endif %} {% endcomment %}
+                        {% if m.second_eval_mark == None%}
+                            <td class="border-l">-</td>
+                        {% else %}
+                            <td class="border-l">{{m.second_eval_mark}}</td>
+                        {% endif %}
+                        {% if m.third_eval_mark == None %}
+                            <td class="border-l">-</td>
+                        {% else %}
+                            <td class="border-l">{{m.third_eval_mark}}</td>
+                        {% endif %} 
                     <td class="border-l">{{m.ca_mark}}</td>
-                    
+                    <td class="border-l">{{m.plvf_marks}}</td>
                     {% if m.is_passed == "F"%}
                         {% if m.exam_status == "A" %}
                         <td class="border-l">Ab</td>
@@ -363,7 +349,7 @@
                     <td style="width: auto; padding: 0px 0px 5px 0px;">Re-accredited by NAAC with A++ GRADE</td>
                 </tr>
                 <tr>
-                    <th colspan="4" style="text-align: center; font-size: 16px; padding: 10px 0px 5px;">EXTENDED TABULATION SHEET</th>
+                    <th colspan="4" style="text-align: center; font-size: 16px; padding: 10px 0px 5px;">EXTENDED TABULATION SHEET </th>
                 </tr>
             </table>
             <table style="margin-bottom: 5px;">
@@ -404,7 +390,7 @@
 
                     {% for k in j.0.coursedetails %}
                 
-                    <th class="border pth" colspan="12">{{k.coursecode}}</th>
+                    <th class="border pth" colspan="14">{{k.coursecode}}</th>
                     {% endfor %}
 
 
@@ -413,8 +399,9 @@
                 <tr>                    
                     {% for k in j.0.coursedetails %}
 
-                    <th class="border pth" colspan="2">Evaluation</th>
+                    <th class="border pth" colspan="3">Evaluation</th>
                     <th class="border pth" rowspan="2">CIA</th>
+                    <th class="border pth" rowspan="2">Practical</th>
                     <th class="border pth" rowspan="2">ESE</th>
                     <th class="border pth" rowspan="2">Gm</th>
                     <th class="border pth" rowspan="2">Rv</th>
@@ -437,11 +424,9 @@
                 </tr>
                 <tr>
                     {% for k in j.0.coursedetails %}
-
-                    <th class="border pth" >Addl</th>
-                    <th class="border pth">Chief</th>
-                    {% comment %} <th class="border pth">Chrmn</th> {% endcomment %}
-                
+                    <th class="border pth">I</th>
+                    <th class="border pth">II</th>
+                    <th class="border pth">III</th>
                     {% endfor %}
 
 
@@ -453,45 +438,32 @@
                     <td class="border-l text-left">{{i.candidate|upper}}</td>
                     {% for m in i.coursedetails %}
                     {% if m.is_passed == "F"%}
-                        {% if m.exam_status == "A" %}
-                        <td class="border-l" >Ab</td>
-                        {% else %}
-                            {% if m.exam_status == "SMP" %}
-                                <td class="border-l" >-</td>
+                            {% if m.exam_status == "A" %}
+                            <td class="border-l">Ab</td>
+                            {% elif m.exam_status == "SMP" %}
+                            <td class="border-l">-</td>
                             {% else %}
-                                {% if m.first_eval_mark == None %}
-                                    <td class="border-l">-</td>
-                                {% else %}
-                                    <td class="border-l" ><span class="circleFail">{{m.first_eval_mark}}</span></td>
-                                {% endif %}                       
+                            <td class="border-l"><span class="circleFail">{{m.first_eval_mark}}</span></td>
                             {% endif %}
-                        {% endif %}
-                    {% else %}
-                        {% if m.exam_status == "SMP" %}
-                        <td class="border-l" >-</td>
                         {% else %}
                             {% if m.first_eval_mark == None %}
-                                <td class="border-l">-</td>
+                            <td class="border-l">-</td>
                             {% else %}
-                                <td class="border-l" >{{m.first_eval_mark}}</span></td>
-                            {% endif %}                       
-                                           
-                    {% endif %}
-                    {% endif %}
-                    {% if m.second_eval_mark == None %}
-                    <td class="border-l">-</td>
-                    {% else %}
-                    <td class="border-l">{{m.second_eval_mark}}</td>
-                    {% endif %}
-                    
-                    {% comment %} {% if m.third_eval_mark == 0%}
-                    <td class="border-l">-</td>
-                    {% else %}
-                    <td class="border-l">{{m.third_eval_mark}}</td>
-                    {% endif %} {% endcomment %}
-
+                                <td class="border-l">{{m.first_eval_mark}}</td>
+                            {% endif %}
+                        {% endif %}
+                        {% if m.second_eval_mark == None %}
+                            <td class="border-l">-</td>
+                        {% else %}
+                            <td class="border-l">{{m.second_eval_mark}}</td>
+                        {% endif %}
+                        {% if m.third_eval_mark == None %}
+                            <td class="border-l">-</td>
+                        {% else %}
+                            <td class="border-l">{{m.third_eval_mark}}</td>
+                        {% endif %} 
                     <td class="border-l">{{m.ca_mark}}</td>
-                        
+                    <td class="border-l">{{m.plvf_marks}}</td>
                     {% if m.is_passed == "F"%}
                         {% if m.exam_status == "A" %}
                         <td class="border-l">Ab</td>
@@ -503,13 +475,11 @@
                             {% endif %}                        
                         {% endif %}
                     {% else %}
-
-                    {% if m.exam_status == "SMP"%}
-                    <td class="border-l">-</td>
-                    {% else %}
-                    <td class="border-l">{{m.esa_mark}}</td>
-                    {% endif %}
-
+                        {% if m.exam_status == "SMP"%}
+                        <td class="border-l">-</td>
+                        {% else %}
+                        <td class="border-l">{{m.esa_mark}}</td>
+                        {% endif %}
                     {% endif %}
                     <td class="border-l">-</td>
                     <td class="border-l">-</td>

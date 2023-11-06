@@ -151,7 +151,7 @@
         </table>
         <table class="border" style="text-align: center; font-size: 12px; margin-bottom: 10px;">
             <tr>
-                <!-- <th class="border pth" rowspan="2">Sl.No.</th> -->
+                <th class="border pth" rowspan="2">Sl.No.</th>
                 <th class="border pth" rowspan="2">Candidate Code</th>
                 <th class="border pth" rowspan="2">Course Code</th>
                 <th class="border pth" colspan="5">Evaluation I / Additional Evaluation</th>
@@ -185,23 +185,22 @@
                 
             {% for scrt_data in data.scrutiny_applications %}
                     
-                {% for crs_data in scrt_data.course_data %}
                     </tr>
                         <!-- Slno: -->
-                        <!-- <td class="border-l">{{forloop.counter}}</td> -->
+                        <td class="border-l">{{forloop.counter}}</td>
                         <!-- Candidate code -->
                         <td class="border-l text-left " style="padding-left: 5px;">{{scrt_data.candidate_code}}</td>
                         <!-- Course Code -->
-                        <td class="border-l">{{crs_data.course_code}}</td>
+                        <td class="border-l">{{scrt_data.course_code}}</td>
                         <!-- Revaluation 1 -->
-                        <td class="border-l text-left " style="padding-left: 5px;">{{crs_data.bundle_code_list.eval1}}</td><!--  Bundle code -->
-                        <td class="border-l ">{{crs_data.sequece_number_list.eval1}}</td><!--  Sequence number -->
-                        <td class="border-l text-left" style="padding-left: 5px;">{{crs_data.examiner_details_list.eval1.name}}</td><!--  Examiner name -->
-                        <td class="border-l">{{crs_data.examiner_details_list.eval1.contact}}</td><!--  Examiner contact -->
-                        <td class="border-l">{{crs_data.marks_list.eval1}}</td><!--  Marks awarded -->
+                        <td class="border-l text-left " style="padding-left: 5px;">{{scrt_data.bundle_code1}}</td><!--  Bundle code -->
+                        <td class="border-l ">{{scrt_data.sequence_number1}}</td><!--  Sequence number -->
+                        <td class="border-l text-left" style="padding-left: 5px;">{{scrt_data.examiner_det1.name}}</td><!--  Examiner name -->
+                        <td class="border-l">{{scrt_data.examiner_det1.contact}}</td><!--  Examiner contact -->
+                        <td class="border-l">{{scrt_data.mark1}}</td><!--  Marks awarded -->
                         <!-- Revaluation 2 -->
                         
-                        {% if crs_data.marks_list.eval2 == "No mark"%}
+                        {% if scrt_data.mark2 == "No mark"%}
                             <!-- Bundle code -->
                             <!-- <td class="border-l">-</td>  -->
                             <!-- Sequence number -->
@@ -212,37 +211,36 @@
                             <td class="border-l">-</td> <!--  Marks awarded -->
                         {% else %}
                             <!-- Bundle code -->
-                            <!-- <td class="border-l text-left " style="padding-left: 5px;">{{crs_data.bundle_code_list.eval2}}</td>  Bundle code -->
+                            <!-- <td class="border-l text-left " style="padding-left: 5px;">{{scrt_data.bundle_code_list.eval2}}</td>  Bundle code -->
                             <!-- Sequence number -->
-                            <!-- <td class="border-l">{{crs_data.sequece_number_list.eval2}}</td>  Sequence number -->
+                            <!-- <td class="border-l">{{scrt_data.sequece_number_list.eval2}}</td>  Sequence number -->
 
-                            <td class="border-l text-left " style="padding-left: 5px;">{{crs_data.examiner_details_list.eval2.name}}</td> <!--  Examiner name -->
-                            <td class="border-l">{{crs_data.examiner_details_list.eval2.contact}}</td> <!--  Examiner contact -->
-                            <td class="border-l">{{crs_data.marks_list.eval2}}</td> <!--  Marks awarded -->
+                            <td class="border-l text-left " style="padding-left: 5px;">{{scrt_data.examiner_det2.name}}</td> <!--  Examiner name -->
+                            <td class="border-l">{{scrt_data.examiner_det2.contact}}</td> <!--  Examiner contact -->
+                            <td class="border-l">{{scrt_data.mark2}}</td> <!--  Marks awarded -->
                         {% endif %}
 
 
-                        {% if crs_data.marks_list.eval3 == "No mark"%}
+                        {% if scrt_data.marks_list.eval3 == "No mark"%}
                             <td class="border-l">-</td> <!--  Bundle code -->
                             <td class="border-l">-</td> <!--  Sequence number -->
                             <td class="border-l">-</td> <!--  Examiner name -->
                             <td class="border-l">-</td> <!--  Examiner contact -->
                             <td class="border-l">-</td> <!--  Marks awarded -->
                         {% else %}
-                            <td class="border-l text-left " style="padding-left: 5px;">{{crs_data.bundle_code_list.eval3}}</td> <!--  Bundle code -->
-                            <td class="border-l">{{crs_data.sequece_number_list.eval3}}</td> <!--  Sequence number -->
-                            <td class="border-l text-left " style="padding-left: 5px;">{{crs_data.examiner_details_list.eval3.name}}</td> <!--  Examiner name -->
-                            <td class="border-l">{{crs_data.examiner_details_list.eval3.contact}}</td> <!--  Examiner contact -->
-                            <td class="border-l">{{crs_data.marks_list.eval3}}</td> <!--  Marks awarded -->
+                            <td class="border-l text-left " style="padding-left: 5px;">{{scrt_data.bundle_code3}}</td> <!--  Bundle code -->
+                            <td class="border-l">{{scrt_data.sequence_number3}}</td> <!--  Sequence number -->
+                            <td class="border-l text-left " style="padding-left: 5px;">{{scrt_data.examiner_det3.name}}</td> <!--  Examiner name -->
+                            <td class="border-l">{{scrt_data.examiner_det3.contact}}</td> <!--  Examiner contact -->
+                            <td class="border-l">{{scrt_data.mark3}}</td> <!--  Marks awarded -->
                         <!-- Marks Secured -->
                         {% endif %}
                         <!-- Revaluation 3 -->
                         
-                        <td class="border-l">{{crs_data.final_mark}}</td>
+                        <td class="border-l">{{scrt_data.final_mark}}</td>
                         <!-- Remark  -->
                         <td class="border-l"></td>
                     </tr>
-                {% endfor %}
                         
             {% endfor %}
                     

@@ -792,7 +792,7 @@ class CollegeDeprtmantTeacherSerializer(serializers.ModelSerializer):
 
     def get_full_name(self, obj):
         try:
-            print(obj)
+            # print(obj)
             full_name = UserProfiles.objects.filter(user=obj.user_id).first().user.first_name
             return  full_name
         except Exception as e:

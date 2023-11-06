@@ -16,6 +16,7 @@ from .import exam_reg_report
 from .import college_exam_reg_approval_count
 from .import semester_reg_report
 from .import project_lab_mark
+from .import question_paper
 
 
 urlpatterns = [
@@ -334,9 +335,18 @@ urlpatterns = [
     path('condonation-doccuments-view',condonation_view.CondonationDocsUploads.as_view(), name='condonation-doccuments-view'),
     path('condonation-approve',condonation_view.CondonationApproval.as_view(), name='condonation-approve'),
 
+  #============================Question Paper Upload===============================================================#
+  
+    path('questpaper-upload-page',question_paper.QuestionPaperUploadPage.as_view(), name='questpaper-upload-page'),
+    path('questpaper-prgm-group',question_paper.QuestionPaperPrgmGroup.as_view(), name='questpaper-prgm-group'),
+    path('questpaper-prgm-scheme',question_paper.QuestionPaperPrgmSchemes.as_view(), name='questpaper-prgm-scheme'),
+    path('questpaper-prgm-examination',question_paper.QuestionPaperExaminations.as_view(), name='questpaper-prgm-examination'),
+    path('questpaper-course',question_paper.QPcodeCourse.as_view(), name='questpaper-course'),
+    path('quest-paper-colleges',question_paper.QuestionPaperColleges.as_view(), name='quest-paper-colleges'),
+    path('quest-paper-uploading',question_paper.QuestionPaperUploading.as_view(), name='quest-paper-uploading'),
 
+ 
 ]
-
 
 
 

@@ -8055,6 +8055,8 @@ class CampRoleSerializers(serializers.ModelSerializer):
     user_id=serializers.IntegerField(source="camp_user.id",read_only=True)
     course_name=serializers.CharField(source="camp_course.course.name",read_only=True)
     course_id=serializers.IntegerField(source="camp_course.id",read_only=True)
+    course_code = serializers.CharField(source="camp_course.exam_schedule.programme_semester_course.course.code")
+    corsid = serializers.IntegerField(source="camp_course.exam_schedule.programme_semester_course.course.id",read_only=True)
     designation=serializers.CharField(source="camp_group.group.name",read_only=True)
     camp_name=serializers.CharField(source="camp_schedule.sub_camp.name",read_only=True)
     start_date=serializers.DateField(source="camp_schedule.start_date",format="%d-%m-%Y",read_only=True)
@@ -8068,7 +8070,7 @@ class CampRoleSerializers(serializers.ModelSerializer):
         model = CampRoleAllocation
 
         fields = ["id","user_name","user_name_last","user_id","course_name","course_id","camp_name",\
-            "start_date","end_date","camp_code","status","district","designation", "teacher_details"]
+            "start_date","end_date","camp_code","status","district","designation", "teacher_details","course_code","corsid"]
         
         extra_kwargs ={
             'created_on': {'write_only': True},

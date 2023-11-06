@@ -970,12 +970,22 @@
                 },
                 dataType: 'json',
                 success: function (res) {
-                    swal({
+                    if(res.success == true){
+                        swal({
                         title: 'Done!',
-                        text: data.message,
+                        text: res.message,
                         type: 'success',
                         padding: '2em',
                     })
+                    }else{
+                        swal({
+                        "title": "Oops!",
+                        type: 'error',
+                        "text": res.message,
+                        padding: '2em'
+                        })
+                    }
+                    
 
                     $('.bd-example-modal-lg').modal('hide');
                     $("#submit").click()
@@ -1059,13 +1069,22 @@
                 },
                 dataType: 'json',
                 success: function (res) {
+                    if(res.success == true){
 
-                    swal({
+                        swal({
                         title: 'Done!',
-                        text: data.message,
+                        text: res.message,
                         type: 'success',
                         padding: '2em',
                     })
+                    }else{
+                        swal({
+                        "title": "Oops!",
+                        type: 'error',
+                        "text": res.message,
+                        padding: '2em'
+                        })
+                    }
                     $("#submit").click()
                     // location.reload();
 
@@ -1078,7 +1097,6 @@
                     "title": "Oops!",
                     type: 'error',
                     "text": res.message,
-
                     padding: '2em'
                 })
             }
@@ -1151,13 +1169,21 @@
                 dataType: 'json',
                 success: function (res) {
 
-                    swal({
+                    if(res.success == true){
+                        swal({
                         title: 'Done!',
-                        text: data.message,
+                        text: res.message,
                         type: 'success',
                         padding: '2em',
                     })
-                    $("#submit").click()
+                    }else{
+                        swal({
+                        "title": "Oops!",
+                        type: 'error',
+                        "text": res.message,
+                        padding: '2em'
+                        })
+                    }
                     // location.reload();
 
                 },

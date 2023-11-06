@@ -37,7 +37,9 @@ from django_filters import rest_framework as filters
 import logging,traceback
 from logging import *
 
-
+from river.utils.exceptions import (
+    RiverException
+)
 from rest_framework.exceptions import (
  APIException,               #for api exception
  ValidationError

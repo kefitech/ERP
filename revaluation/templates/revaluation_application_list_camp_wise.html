@@ -8,13 +8,13 @@
 
     <!-- END THEME GLOBAL STYLES -->
     <!--  BEGIN CUSTOM STYLE FILE  -->
-    <!-- <link href="{% static 'assets/css/scrollspyNav.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/scrollspyNav.css' %}" rel="stylesheet" type="text/css" />
     <link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css' %}">
     <link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css' %}">
     <link href="{% static 'plugins/flatpickr/custom-flatpickr.css' %}" rel="stylesheet" type="text/css">
     <link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css' %}" rel="stylesheet" type="text/css">
     <link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css' %}" rel="stylesheet" type="text/css">
--->
+
     <style>
         #dbl {
             display: none;
@@ -234,6 +234,12 @@
                                                     <label class="select-label">Camp</label>
                                                 </div>
                                             </div>
+                                        </div>
+                                        <div class="n-chk mt-3 mb-2">
+                                            <label class="new-control new-checkbox checkbox-primary" style="color:#555555; font-weight: 400">
+                                                <input type="checkbox" class="new-control-input" id="order-bundlecode">
+                                                <span class="new-control-indicator"></span>&nbsp;Order by BundleCode
+                                            </label>
                                         </div>
                                         <div class="col-12" style="text-align: right; padding: 0px;">
                                             <button class="mt-1 btn btn-danger mb-1" type="reset" id="reset">Reset</button>
@@ -827,6 +833,7 @@ $("#submit").on('click',function(){
     var exam_id=$("#examinations").val();
     var programme_id=$("#programme").val();
     var semester_id=$("#semester").val();
+    var order_bundle = $("#order-bundlecode").prop('checked');
     
     data={
         "course":course,
@@ -834,6 +841,8 @@ $("#submit").on('click',function(){
         "examid":exam_id,  
         "programme_id":programme_id,
         "semester_id":semester_id,
+        "order_bundle":order_bundle
+
     }
     // console.log(data);
     
@@ -923,6 +932,9 @@ $("#reset").on('click',function()
      var type_id = $("#programme-type option:selected").text();
     var class_id = $("#programme-class option:selected").text();
     
+    var order_bundle = $("#order-bundlecode").prop('checked');
+
+
     data={
         "programme_id":programme_id,
         "camp_schedule_id":camp_schedule_id,
@@ -936,7 +948,8 @@ $("#reset").on('click',function()
         "cls":cls,
         "group_id":group_id,
         "type_id":type_id,
-        "class_id":class_id, 
+        "class_id":class_id,
+        "order_bundle":order_bundle,
     }
     // console.log(data);
     

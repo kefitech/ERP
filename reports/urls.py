@@ -1,6 +1,6 @@
 from django.urls import path,include
 
-from .import course_registration_report, remuneration,registration_count
+from .import course_registration_report, remuneration,registration_count,techrrenum_list
 
 urlpatterns = [
     
@@ -20,7 +20,9 @@ urlpatterns = [
     path('registration-count-exam',registration_count.ExamRegCountExaminations.as_view(),name='registration-count-exam'),
     path('registration-count-view',registration_count.ExamRegCountView.as_view(),name='registration-count-view'),
     path('registration-count-print',registration_count.ExamRegCountPrint.as_view(),name='registration-count-print'),
-   
+    path('tchr-camp-fetch',techrrenum_list.TchrCampfetch.as_view(),name='tchr-camp-fetch'),
+    path('tchr-camp-submit',techrrenum_list.TchrCampSubmit.as_view(),name='tchr-camp-submit'),
+    path('tchr-renum-approve',techrrenum_list.Tchrapprove.as_view(),name='tchr-renum-approve'),
 
 
 ]

@@ -1,6 +1,6 @@
 from django.urls import include, path
 
-from academic import college_programme, course_mapping, student_mapping
+from academic import college_programme, course_mapping, student_mapping,collegebatch_programm
 
 from . import (
     certificate,
@@ -237,6 +237,8 @@ urlpatterns = [
         college_programme.CollegeProgrammeGroup.as_view(),
         name="college-programme-groups",
     ),
+
+
     path(
         "subsection-programmes",
         college_programme.SubsectionProgrammes.as_view(),
@@ -260,31 +262,31 @@ urlpatterns = [
     ),
 
     
-    # path(
-    #     "collegebatch-programme-mapping",
-    #     collegebatch_programm.CollegebatchProgrammeMapping.as_view(),
-    #     name="collegebatch-programme-mapping",
-    # ),
-    # path(
-    #     "collegebatch-programme-group",
-    #     collegebatch_programm.CollegebatchProgrammeGroup.as_view(),
-    #     name="collegebatch-programme-group",
-    # ),
-    # path(
-    #     "collegebatch-programme-prgm",
-    #     collegebatch_programm.SubsectionProgram.as_view(),
-    #     name="collegebatch-programme-prgm",
-    # ),
-    # path(
-    #     "collegebatch-programme-colgs",
-    #     collegebatch_programm.ProgrammeWiseCollegeFetch.as_view(),
-    #     name="collegebatch-programme-colgs",
-    # ),
-    # path(
-    #     "collegebatch-programme-upload",
-    #     collegebatch_programm.CollgbatchUpload.as_view(),
-    #     name="collegebatch-programme-upload",
-    # ),
+    path(
+        "collegebatch-programme-mapping",
+        collegebatch_programm.CollegebatchProgrammeMapping.as_view(),
+        name="collegebatch-programme-mapping",
+    ),
+    path(
+        "collegebatch-programme-group",
+        collegebatch_programm.CollegebatchProgrammeGroup.as_view(),
+        name="collegebatch-programme-group",
+    ),
+    path(
+        "collegebatch-programme-prgm",
+        collegebatch_programm.SubsectionProgram.as_view(),
+        name="collegebatch-programme-prgm",
+    ),
+    path(
+        "collegebatch-programme-colgs",
+        collegebatch_programm.ProgrammeWiseCollegeFetch.as_view(),
+        name="collegebatch-programme-colgs",
+    ),
+    path(
+        "collegebatch-programme-upload",
+        collegebatch_programm.CollgbatchUpload.as_view(),
+        name="collegebatch-programme-upload",
+    ),
 
     # path(
     #     "cors-programme-mapping",

@@ -37,7 +37,190 @@ from random import randint
 from cachetools import TTLCache
 from cachetools import cached, LRUCache, TTLCache
 from .serializers import*
+
+import tempfile
+from util.file_storage import FileStorage
+from django.conf import settings
+
+from reportlab.pdfgen import canvas
+from reportlab.lib.pagesizes import A4
+from reportlab.pdfbase.pdfmetrics import stringWidth
+from PyPDF2 import PdfReader, PdfWriter
+import qrcode
+import base64
+
+
 logger=logging.getLogger(__name__)
+
+def generate_qr(data):
+
+    qr = qrcode.QRCode(
+        version=1,
+        error_correction=qrcode.constants.ERROR_CORRECT_H,
+        box_size=10,
+        border=4,
+    )
+    qr.add_data(str(data))
+    qr.make(fit=True)
+    img = qr.make_image(fill='black', back_color='white')
+
+    return img
+
+def qr_encrypt(exam_reg_crs):
+    try:
+        dfm_obj = DigitalFalseNumber.objects.filter(exam_registration_course__id = exam_reg_crs)
+        dfm_id = dfm_obj.first()
+        # bund_cand = BundleCandidateMapper.objects.filter(digital_false_no = dfm_id).exclude(Q(status_id = DELIVERED_TO_CAMP)).first()
+        # print(f"\n{bund_cand=}")
+        # qp_code = bund_cand.bundle.qp_code
+
+        qp_code = PROJECT_QP_CODE
+        exm_cour_obj = dfm_id.exam_registration_course
+        dfn_data = exm_cour_obj.id
+        final_dfn = "|".join([str(dfn_data), str(qp_code)])
+
+        with open ("public_key.pem", "r") as privatefile:
+            private_key = privatefile.read()
+        f = Fernet(private_key.encode())
+        encrypted_message = f.encrypt(str(final_dfn).encode())
+        # decrypted_message = f.decrypt(encrypted_message)
+
+        return encrypted_message
+    
+    except Exception as e:
+        logger.error(e,exc_info=True)
+        return "Encrypted QR"
+
+
+def pr_uploads(upld_file,filepath):
+
+    with tempfile.NamedTemporaryFile(dir="pegado/static") as temp_file:
+        temp_file.write(upld_file.read())
+        
+        temp_file.seek(0)
+        fs = FileStorage()
+        file_path = (
+            f"{filepath}"
+        )
+
+        logger.error(f"{file_path=}")
+        destination = settings.FTP_BASE_FOLDER_SERVER + file_path
+        # # TEST
+        # destination = settings.FTP_TEST_FOLDER + file_path
+        
+        logger.error(f"{destination=}")
+        fs.put_file(temp_file.name, destination)
+
+        print(f"{file_path=}")
+    return file_path
+
+
+def proj_qr_embed(embed_details):
+
+    file_url = embed_details["file_url"]
+    qr_dt = embed_details["qr_dt"]
+    course = embed_details["course"]
+
+    det = file_url.split("/")
+    exam_code = det[-3]
+    center_code = det[-2]
+    base_file_name = det[-1]
+
+    upld_file_loc = f"{det[0]}/approved/{exam_code}/{center_code}/{base_file_name}"
+    
+    ### Temp files to store ####
+    data_pdf_tmp = tempfile.NamedTemporaryFile(dir="pegado/static", suffix=".pdf")
+    qr_tmp = tempfile.NamedTemporaryFile(dir="pegado/static", suffix=".png")
+    canvas_tmp = tempfile.NamedTemporaryFile(dir="pegado/static", suffix=".pdf")
+    upld_file_tmp = tempfile.NamedTemporaryFile(dir="pegado/static", suffix=".pdf") 
+
+    fs = FileStorage()
+    file_path = (
+        f"{settings.FTP_BASE_FOLDER_SERVER}{file_url}"
+    )
+    logger.error(f"{file_path=}")
+    # remote_path = f"{settings.FTP_TEST_FOLDER}{file_url}"
+    remote_path = f"{settings.FTP_BASE_FOLDER_SERVER}{file_url}"
+
+    ### Fetch file form server ###
+    fs.get_file(remote_path, data_pdf_tmp.name)
+    
+    ### Generate QR code ###
+    qr_img = generate_qr(qr_dt)
+    qr_image_path = qr_tmp.name
+    img_width = 120
+    img_height = 120
+    img_x = (A4[0] - img_width) / 2
+    img_y= (A4[1] - img_height) / 2
+
+    qr_img.save(qr_image_path)
+
+    txt_height = 12
+    txt_width1 = stringWidth(exam_code,'Helvetica',txt_height)
+    txt_width2 = stringWidth(course,'Helvetica',txt_height)
+
+    txt1_x = (A4[0] - txt_width1) / 2
+    txt1_y = (A4[1] - txt_height) / 2 -60
+
+    txt2_x = (A4[0] - txt_width2) / 2
+    txt2_y = (A4[1] - txt_height) / 2 -80
+
+    c = canvas.Canvas(canvas_tmp)
+    c.drawImage(qr_image_path, img_x, img_y, width=img_width, height=img_height)
+    c.drawString(txt1_x, txt1_y, exam_code)
+    c.drawString(txt2_x, txt2_y , course)
+    c.save()
+
+    qr_file = PdfReader(canvas_tmp.name)
+    output = PdfWriter()
+
+    ### Creating a blank page ###
+    input_pdf1 = PdfReader(data_pdf_tmp.name)
+    blank_writer = PdfWriter()
+    blank_writer.insert_blank_page(width=612, height=792, index=0)
+
+    ### Add blank page to file ###
+    for page_num in range(len(input_pdf1.pages)):
+        blank_writer.add_page(input_pdf1.pages[page_num])
+
+    blank_writer.write(data_pdf_tmp.name)
+    # with open("pegado/static/temp_media/blnkout123.pdf", "wb") as blnkpg:
+    #     print("\nBegin blank Write..")
+    #     # data_pdf_tmp.seek(0)
+    #     blnkpg.write(data_pdf_tmp.read())
+    #     print("Write blank Successfull.....")
+
+    ### Add QR details in the first blank page ###
+    temp_reader = PdfReader(data_pdf_tmp.name)
+    for page_number in range(len(temp_reader.pages)):
+        # print(f"Page {page_number} of {len(temp_reader.pages)}")
+        page = temp_reader.pages[page_number]
+        if page_number == 0:  
+            qr_file_page = qr_file.pages[0]
+            qr_file_page.mediabox = page.mediabox
+            page.merge_page(qr_file_page)
+        output.add_page(page)
+
+    output.write(upld_file_tmp.name)
+
+    # with open("pegado/static/temp_media/newtest234.pdf", "wb") as stat_pdf:
+    #     print("\nBegin Write..")
+    #     upld_file_tmp.seek(0)
+    #     # output.write(stat_pdf)
+    #     stat_pdf.write(upld_file_tmp.read())
+    #     print("Write Successfull.....")
+        
+    ### Uploading File to Server ###
+    upld_file_tmp.seek(0)
+    path = pr_uploads(upld_file_tmp,upld_file_loc)
+
+    data_pdf_tmp.close()
+    canvas_tmp.close()
+    qr_tmp.close()
+    upld_file_tmp.close()
+
+    # print(f"{path=}")
+    return upld_file_loc 
 
 #####Project Report Approval######
 class ProjectReportDetails(ListAPIView):
@@ -50,7 +233,6 @@ class ProjectReportDetails(ListAPIView):
             subsectionprg=SubsectionProgramme.objects.filter(sub_section_id__in=subsection).order_by('-programme__title')
             prgm_type=[]
             for subsectprg in subsectionprg:
-                # print(subsectprg)
                 if subsectprg.programme.programme_type not in prgm_type:
                     prgm_type.append(subsectprg.programme.programme_type)
 
@@ -65,16 +247,30 @@ class ProjectReportDetails(ListAPIView):
 class ProgrammeGroupList(ListAPIView):
     def post(self, request):
         try:
-            prgmtype= request.data.get('prgmtype')
-            staffbase=StaffBase.objects.filter(user=request.user).first()
-            staffsection=StaffSection.objects.filter(staff=staffbase)
+            
+            # prgmtype= request.data.get('prgmtype')
+            # staffbase=StaffBase.objects.filter(user=request.user).first()
+            # staffsection=StaffSection.objects.filter(staff=staffbase)
+            # subsection=[subsect.sub_section  for  subsect in staffsection]
+            # subsectionprg=SubsectionProgramme.objects.filter(sub_section_id__in=subsection,programme__programme_type_id__in=prgmtype).order_by('programme__title')
+            # (subsectionprg.query)
+            # prgm_grp=[]
+            # for subsectprg in subsectionprg:
+            #     if subsectprg.programme.programme_group not in prgm_grp:
+            #         prgm_grp.append(subsectprg.programme.programme_group)
+            # programme_group_serializer=ProgrammeGroupSerializer(prgm_grp,many=True)
+
+            # jsondata=request.data
+            prg_type=request.data.get('prgmtype')
+            staffbase=StaffBase.objects.filter(user=request.user).first()           
+            staffsection=StaffSection.objects.filter(staff=staffbase)         
             subsection=[subsect.sub_section  for  subsect in staffsection]
-            subsectionprg=SubsectionProgramme.objects.filter(sub_section_id__in=subsection,programme__programme_type_id__in=prgmtype).order_by('programme__title')
-            (subsectionprg.query)
+            subsectionprg=SubsectionProgramme.objects.filter(sub_section_id__in=subsection,programme__programme_type_id=prg_type).order_by('-programme__title')
             prgm_grp=[]
             for subsectprg in subsectionprg:
                 if subsectprg.programme.programme_group not in prgm_grp:
                     prgm_grp.append(subsectprg.programme.programme_group)
+
             programme_group_serializer=ProgrammeGroupSerializer(prgm_grp,many=True)
             return format_response(True,"success",{"prggrp":programme_group_serializer.data},status_code=status.HTTP_200_OK,template_name="dissertation_project_list.html")
         except Exception as e:
@@ -92,7 +288,7 @@ class ProgrammeClassList(ListAPIView):
             staffbase=StaffBase.objects.filter(user=request.user).first()
             staffsection=StaffSection.objects.filter(staff=staffbase)
             subsection=[subsect.sub_section  for  subsect in staffsection]
-            subsectionprg=SubsectionProgramme.objects.filter(sub_section_id__in=subsection,programme__programme_group_id__in=prgm_group,programme__programme_type_id__in=prgm_type).order_by('programme__title')
+            subsectionprg=SubsectionProgramme.objects.filter(sub_section_id__in=subsection,programme__programme_group_id__in=prgm_group,programme__programme_type_id=prgm_type).order_by('programme__title')
 
             prgm_cls=[]
             for subsectprg in subsectionprg:
@@ -116,7 +312,7 @@ class ProgrammeList(ListAPIView):
             staffbase=StaffBase.objects.filter(user=request.user).first()
             staffsection=StaffSection.objects.filter(staff=staffbase)
             subsection=[subsect.sub_section  for  subsect in staffsection]
-            subsectionprg=SubsectionProgramme.objects.filter(sub_section_id__in=subsection,programme__programme_group_id__in=prgm_group,programme__programme_type_id__in=prgm_type,programme__programme_class_id__in=prgm_cls).order_by('programme__title')
+            subsectionprg=SubsectionProgramme.objects.filter(sub_section_id__in=subsection,programme__programme_group_id__in=prgm_group,programme__programme_type_id=prgm_type,programme__programme_class_id__in=prgm_cls).order_by('programme__title')
 
             prgm=[]
             for subsectprg in subsectionprg:
@@ -197,9 +393,19 @@ class ProjectUploadStudentList(APIView):
             semester_id = request.data.get('semester_id')
             exam_id= request.data.get('exam_id')
             college= request.data.get('college')
-            coll=AffiliatedCollege.objects.filter(id=college).first()
 
-            student_project_upload_list=DissertationUploadStatus.objects.select_related('exam_registration').filter(exam_registration__exam_id=exam_id).all()#,
+            candidates_list=DissertationUploadStatus.objects.select_related('exam_registration').filter(exam_registration__exam_id=exam_id).values_list("created_by", flat=True)
+            std_base_lst = StudentBase.objects.filter(user__id__in = candidates_list)
+            std_det_lst = StudentDetail.objects.filter(student__in = std_base_lst)
+
+            std_sem_lst = StudentSemester.objects.filter(student_details__in=std_det_lst,colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=college,
+            colg_batch_prgm_sem__prgm_semester__programme__id=programme_id,colg_batch_prgm_sem__prgm_semester__semester__id=semester_id).values_list('student_details__student__user__id',flat=True)
+
+            student_project_upload_list=DissertationUploadStatus.objects.select_related('exam_registration').filter(exam_registration__exam_id=exam_id,created_by_id__in=std_sem_lst).all()
+
+            # student_project_upload_list=DissertationUploadStatus.objects.select_related('exam_registration').filter(exam_registration__exam_id=exam_id).all()
+
+
             student_details=[]
             for student_prjct in student_project_upload_list:
                 student_semester=student_prjct.exam_registration.student_semester
@@ -212,9 +418,19 @@ class ProjectUploadStudentList(APIView):
                 upload_date=student_prjct.created_on.strftime("%d-%m-%Y")
                 upl_comments=student_prjct.comments if student_prjct.comments else "NA"
 
+                student_details.append({
+                                        'student_semester_id': student_semester.id, 
+                                        'student_name': student_name,
+                                        'candidate_code': candidate_code,
+                                        "status":upload_status,
+                                        "file_path":project_url,
+                                        'upload_id':student_prjct.id,
+                                        "date_of_upload":upload_date,
+                                        'remarks':upl_comments
+                                        })
 
-                student_details.append({'student_semester_id': student_semester.id, 'student_name': student_name, 'candidate_code': candidate_code,"status":upload_status,"file_path":project_url,'upload_id':student_prjct.id,"date_of_upload":upload_date,'remarks':upl_comments})
             student_details.sort(key=lambda x:str(x.get("candidate_code")))
+
             return format_response(True,FETCH_SUCCESS_MSG,data={'student_details': student_details},status_code=status.HTTP_200_OK, template_name='dissertation_project_list.html')
         except Exception as e:
             logger.error(e,exc_info=True)
@@ -228,7 +444,6 @@ class ProjectStudentDetailsView(APIView):
             prgm = request.data.get('prgm')
             sem = request.data.get('sem')
             exam = request.data.get('exam')
-
 
             student_project_upload_list=DissertationUploadStatus.objects.select_related('exam_registration').filter(id=upload_id).all()
             prgrmme=Programme.objects.filter(id=prgm).first()
@@ -252,7 +467,6 @@ class ProjectStudentDetailsView(APIView):
             return format_response(True,FETCH_SUCCESS_MSG,data={'student_details': student_details},status_code=status.HTTP_200_OK, template_name='dissertation_project_list.html')
 
         except Exception as e:
-            #print(e)
             logger.error(e,exc_info=True)
             return format_response(False,str(e),{},status_code=status.HTTP_400_BAD_REQUEST,template_name=None)
 
@@ -263,24 +477,67 @@ class ProjectReportEndorsementUniversity(APIView):
             upload_id = request.data.get('upload_id')
             type=request.data.get('action')
             upl_comments=request.data.get('comments')
+            exam = request.data.get("exam")
+            sem = request.data.get("sem")
+            pgm = request.data.get("programme")
 
             if type=="A":
                 student_project_upload_list=DissertationUploadStatus.objects.filter(id=upload_id).first()
 
-                student_project_upload_list.updated_on=timezone.now()
-                student_project_upload_list.comments=upl_comments
-                student_project_upload_list.updated_by=user
-                student_project_upload_list.status_id=ACTIVE_STATE
+                file_url = student_project_upload_list.file_url
+                
+                # course_name = student_project_upload_list.exam_registration.exam.programme_semester_course
+                # print(f"{course_name=}")
+                # course_code = student_project_upload_list.exam_registration.exam.programme_semester_course.course.code
+                # print(f"\nCourse:{course_name}({course_code})")
 
-                student_project_upload_list.save()
-                return format_response(True,PROJECT_REPORT_APPR_MSG,data={},status_code=status.HTTP_200_OK, template_name='dissertation_project_list.html')
+                # qr_det = "Encrypted QR"
+                # course = "Course_name(course_code)"
+
+                exam_reg_crs = student_project_upload_list.exam_registration_course
+                # if exam_reg_crs:
+
+                qr_det = qr_encrypt(exam_reg_crs.id)
+                exm_crs = ExamRegistrationCourseMapper.objects.filter(id=exam_reg_crs.id).first()
+                course_name = exm_crs.student_semester_course.prgm_sem_course.course.name 
+                course_code = exm_crs.student_semester_course.prgm_sem_course.course.code
+                course = f"{course_name}({course_code})"
+
+                # qr_det = qr_encrypt(33894)
+                # exm_crs = ExamRegistrationCourseMapper.objects.filter(id=33894).first()
+                # course_name = exm_crs.student_semester_course.prgm_sem_course.course.name 
+                # course_code = exm_crs.student_semester_course.prgm_sem_course.course.code
+                # course = f"{course_name}({course_code})"
+
+                
+                embed_details = {   "file_url":file_url,
+                                    "qr_dt":qr_det,
+                                    "course" : course}
+                
+                try:
+                    pdf_file_loc = proj_qr_embed(embed_details)
+
+                    student_project_upload_list.updated_on=timezone.now()
+                    student_project_upload_list.comments=upl_comments
+                    student_project_upload_list.updated_by=user
+                    student_project_upload_list.file_url=pdf_file_loc
+                    student_project_upload_list.status_id=ACTIVE_STATE
+                    student_project_upload_list.save()
+
+                    return format_response(True,PROJECT_REPORT_APPR_MSG,data={},status_code=status.HTTP_200_OK, template_name='dissertation_project_list.html')
+
+                except Exception as e:
+                    logger.error(e,exc_info=True)
+                    return format_response(False,"Upload Failed",data={},status_code=status.HTTP_200_OK, template_name='dissertation_project_list.html')
+                
             elif type=="R":
                 student_project_upload_list=DissertationUploadStatus.objects.filter(id=upload_id).first()
                 student_project_upload_list.updated_on=timezone.now()
                 student_project_upload_list.comments=upl_comments
                 student_project_upload_list.updated_by=user
-                student_project_upload_list.status_id=REVERT_STATE
+                student_project_upload_list.status_id=REJECTED
                 student_project_upload_list.save()
+
                 return format_response(True,PROJECT_REPORT_RJCT_MSG,data={},status_code=status.HTTP_200_OK, template_name='dissertation_project_list.html')
             return format_response(False,BAD_GATEWAY,data={},status_code=status.HTTP_200_OK, template_name='dissertation_project_list.html')
 
@@ -294,9 +551,7 @@ class ProjectStudentDetailsViewUni(APIView):
             user = request.user
             upload_id = request.data.get('upload_id')
 
-
             student_project_upload_list=DissertationUploadStatus.objects.select_related('exam_registration').filter(id=upload_id).all()
-
 
             student_details=[]
             for std_prjct in student_project_upload_list:
@@ -307,8 +562,13 @@ class ProjectStudentDetailsViewUni(APIView):
                 student_name=full_name
                 candidate_code = student_detail.candidate_code
                 upload_status=std_prjct.status.label
-                #project_url="http://portal2.uat:8000"+std_prjct.file_url
-                project_url=base_url_portal+std_prjct.file_url
+
+
+                project_url = f"{base_url_portal}media/{std_prjct.file_url}"
+                # Test
+                # project_url = f"{base_url_portal}media/testing/{std_prjct.file_url}"
+    
+
                 upload_date=std_prjct.created_on.strftime("%d-%m-%Y")
                 upl_comments=std_prjct.comments if std_prjct.comments else "NA"
 

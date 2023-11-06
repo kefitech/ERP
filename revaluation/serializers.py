@@ -56,11 +56,12 @@ class RevaluationCourseApplicationSerializer(serializers.ModelSerializer):
     encrypted_dfm = serializers.SerializerMethodField()
     qp_code = serializers.SerializerMethodField()
     camp_id = serializers.SerializerMethodField()
+    dfm_id = serializers.IntegerField(source = "digital_false_no.id")
 
     class Meta:
         model = RevaluationCourse
 
-        fields = ["candidate_code","candidate_name","bundle_code","sequence_number","actual_mark","subjectmark","course","lvl1_mark","lvl2_mark","course_id","total_mark","encrypted_dfm","qp_code","camp_id"]
+        fields = ["candidate_code","candidate_name","bundle_code","sequence_number","actual_mark","subjectmark","course","lvl1_mark","lvl2_mark","course_id","total_mark","encrypted_dfm","qp_code","camp_id","dfm_id"]
 
         extra_kwargs ={
             'created_on': {'write_only': True},
@@ -128,8 +129,8 @@ class RevaluationCourseApplicationSerializer(serializers.ModelSerializer):
                 if nxt_lvl_chck:
                     return "NV"
                 else:
-                    # return "NA"
-                    return "70"
+                    return "NA"
+                    # return "70"
         
         except Exception as e:
             logger.error(e,exc_info=True)
@@ -977,8 +978,8 @@ class RevaluationScrutinyListSerializer(serializers.ModelSerializer):
                 if nxt_lvl_chck:
                     return "NV"
                 else:
-                    # return "NA"
-                    return "70"
+                    return "NA"
+                    # return "70"
         
         except Exception as e:
             logger.error(e,exc_info=True)

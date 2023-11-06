@@ -120,3 +120,18 @@ class  ProgrammeSemesterExamSerializers(serializers.ModelSerializer):
     'updated_by': {'write_only': True},
 
     }
+class ExamineWebCampScheduleSerializer(serializers.ModelSerializer):
+    camp_schedule_id = serializers.IntegerField()
+    camp_name = serializers.CharField(
+        source="camp_schedule.camp_display_name", default="NA"
+    )
+
+    class Meta:
+        model = CampRoleAllocation
+        fields = ["camp_schedule_id", "camp_name"]
+        extra_kwargs = {
+            "created_on": {"write_only": True},
+            "updated_on": {"write_only": True},
+            "created_by": {"write_only": True},
+            "updated_by": {"write_only": True},
+        }

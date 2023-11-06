@@ -122,7 +122,7 @@
                 <tr>
                     <th rowspan="2" class="border pth">Sl.No.</th>
                     <th rowspan="2" class="border pth">Course Code</th>
-                    <th rowspan="2" class="border pth">Tot.Registerd</th>
+                    <th rowspan="2" class="border pth">Tot.Registered</th>
                     <th rowspan="2" class="border pth">Tot.Appeared</th>
                     <th colspan="2" class="border pth">Original Mark</th>
                     <th colspan="2" class="border pth">1 Mark</th>
@@ -152,7 +152,7 @@
                 <tr>
                     <td class="border-l">{{forloop.counter}}</td>
                     <td class="border-l">{{i.coursecode}}</td>
-                    <td class="border-l">{{i.total_registerd}}</td>
+                    <td class="border-l">{{i.total_registered}}</td>
                     <td class="border-l">{{i.total_appeared}}</td>
                     <td class="border-l">{{i.actual_mark}}</td>
                     <td class="border-l">{{i.actual_mark_perc}}</td>
@@ -175,6 +175,8 @@
                 <tr>
                     <td class="border-l"></td>
                     <td class="border-l">Overall Pass</td>
+                    <td class="border-l">{{j.overall.total_registered}}</td>
+                    <td class="border-l">{{j.overall.total_appeared}}</td>
                     <td class="border-l">{{j.overall.actual_pass}}</td>
                     <td class="border-l">{{j.overall.actual_pass_per}}</td>
                     <td class="border-l">{{j.overall.one_mark_pass}}</td>

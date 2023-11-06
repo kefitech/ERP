@@ -210,10 +210,11 @@ class ScrutinyApplicationPrintMinSerializer(serializers.ModelSerializer):
 
 class ScrutinyDFMSerializer(serializers.ModelSerializer):
     digitalfalseno = serializers.SerializerMethodField()
+    course_id = serializers.CharField(source="digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.id")
 
     class Meta:
         model = RevaluationCourse
-        fields = ["digitalfalseno"]
+        fields = ["digitalfalseno","course_id"]
         
         extra_kwargs ={
             'created_on': {'write_only': True},
@@ -260,6 +261,7 @@ class ScruitinyCourseDataSerializer(serializers.ModelSerializer):
     course_code = serializers.CharField(source = "digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.code")
     course_num = serializers.CharField(source = "digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course_num")
     rev_status = serializers.CharField(source = "status.label")
+    camp_id = serializers.SerializerMethodField()
 
     # actual_mark = serializers.SerializerMethodField()
     final_mark  = serializers.SerializerMethodField()
@@ -267,7 +269,7 @@ class ScruitinyCourseDataSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = RevaluationCourse
-        fields = ["rev_course_id","course_id","course_name","course_code","course_num","rev_status","final_mark",]
+        fields = ["rev_course_id","course_id","course_name","course_code","course_num","rev_status","final_mark","camp_id"]
         
         extra_kwargs ={
             'created_on': {'write_only': True},
@@ -282,6 +284,18 @@ class ScruitinyCourseDataSerializer(serializers.ModelSerializer):
         decrypted_mark = mark_decryption(obj.actual_mark)
         return decrypted_mark
 
+    def get_camp_id(self,obj):
+        try:
+            # revaluationcourse__digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in
+            bnd_cnd_mpper = BundleCandidateMapper.objects.filter(digital_false_no= obj.digital_false_no).last()
+
+            bndl = bnd_cnd_mpper.bundle
+            bund_cmp = BundleCamp.objects.filter(bundle=bndl).last()
+            return str(bund_cmp.sub_camp.id)
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "--"
 
 class ScrutinyEvaluationDetailsSerializer(serializers.ModelSerializer):
     """
@@ -293,10 +307,11 @@ class ScrutinyEvaluationDetailsSerializer(serializers.ModelSerializer):
     sequece_number_list = serializers.SerializerMethodField()
     examiner_details_list = serializers.SerializerMethodField()
     marks_list = serializers.SerializerMethodField()
-    
+    camp_id = serializers.SerializerMethodField()
+
     class Meta:
         model = RevaluationCourse
-        fields = ["bundle_code_list","sequece_number_list","examiner_details_list","marks_list"]
+        fields = ["bundle_code_list","sequece_number_list","examiner_details_list","marks_list","camp_id"]
         
         extra_kwargs ={
             'created_on': {'write_only': True},
@@ -425,7 +440,18 @@ class ScrutinyEvaluationDetailsSerializer(serializers.ModelSerializer):
             logger.error(e, exc_info=True)
             return "NA"
 
+    def get_camp_id(self,obj):
+        try:
+            # revaluationcourse__digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in
+            bnd_cnd_mpper = BundleCandidateMapper.objects.filter(digital_false_no= obj.digital_false_no).last()
 
+            bndl = bnd_cnd_mpper.bundle
+            bund_cmp = BundleCamp.objects.filter(bundle=bndl).last()
+            return str(bund_cmp.sub_camp.id)
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "--"
 #=========================================================================#
 #       Additional Functions for ScruitinyCourseDataSerializer            #
 #=========================================================================#

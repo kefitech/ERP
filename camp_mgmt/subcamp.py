@@ -27,6 +27,9 @@ from rest_framework.filters import (
     SearchFilter,
     OrderingFilter
 )
+from river.utils.exceptions import (
+    RiverException
+)
 from django_filters import rest_framework as filters
 # from rest_framework.reverse import reverse
 

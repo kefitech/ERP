@@ -533,6 +533,17 @@
               
                 activeno=0
                 paramlength=res.data.pgmCrs[i].course[0].courseParam.length
+                if(paramlength<=0){
+                    param1="NA"
+                    param2="NA"
+                    param3="NA"
+                    param4="NA"
+                    param5="NA"
+                    param6="NA"
+                    param7="NA"
+                    param8="NA"
+                }
+                else{
                 // for (j=0;j<res.data.pgmCrs[i].course[0].courseParam.length;j++)
                 // {
                 //     if (res.data.pgmCrs[i].course[0].courseParam[j].status==1)
@@ -691,7 +702,7 @@
 
                         } 
                     }
-            
+                }
 // -------------------------------------------------------------------------------------------------
 
                 
