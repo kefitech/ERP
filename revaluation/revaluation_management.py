@@ -54,6 +54,7 @@ def revaluation_application_filter(data_set,rev_type_list):
                            revaluation_type: <type 'list'>.
                         
     """
+    # Comment
     try:
         exam=Examination.objects.filter(id=data_set["exam_id"]).first()
 
