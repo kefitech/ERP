@@ -156,7 +156,7 @@
                     <td style="text-align: center;padding: 20px 20px 20px 20px; font-size: 15px;"></td>
                     <td style="text-align: right; padding: 20px 20px 20px 20px; font-size: 15px;">
                         {% if i.student_image %}
-                        <img src="data:image;base64,{{i.student_image}}" style="border: 1px solid #000;" width="123px;" height="132px;">
+                        <img src="{{i.student_image}}" style="border: 1px solid #000;" width="123px;" height="132px;">
                         {% else %}
                         <img src="{% static 'assets/img/default-avatar-profile.jpg' %}" style="border: 1px solid #000;" width="123px;" height="132px;" >
                         {% endif %}

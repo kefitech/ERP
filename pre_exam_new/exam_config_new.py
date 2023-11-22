@@ -25,6 +25,7 @@ from rest_framework import renderers,viewsets
 import random
 from river.models import State
 from river.utils.exceptions import RiverException   
+from datetime import date
 
 from rest_framework.permissions import AllowAny
 from django.views.decorators.csrf import csrf_exempt
@@ -157,8 +158,10 @@ class ExamConfiguration(ListAPIView):
             exam_purpose_data=ExaminationPurposeSerializer(exam_purpose,many=True)
             year = timezone.now().year
             date_list=[]
+            for y in range(year, year+2):
+                date_list.append(y)
             # date_list.extend([int(year)-1,year,int(year)+1])
-            date_list.extend([year])
+            # date_list.extend([year])
             # return format_response(True,EXAM_FETCH_SUCCESS_MSG,data={"exam_list":serialize_data.data,"exam_type_list":exam_type_data.data,"qp_delivery_list":qp_delivery_data.data,"exam_purpose_list":exam_purpose_data.data,"prg":program.data,"prg_typ":program_typ.data,"prg_cls":program_cls.data,"prg_grp":program_grp.data,'datelist':date_list},status_code=status.HTTP_200_OK,template_name="exam_new.html")
             return format_response(True,EXAM_FETCH_SUCCESS_MSG,data={"exam_type_list":exam_type_data.data,"qp_delivery_list":qp_delivery_data.data,"exam_purpose_list":exam_purpose_data.data,"prg":program.data,"prg_typ":program_typ.data,'datelist':date_list},status_code=status.HTTP_200_OK,template_name="exam_new.html")
 
@@ -1549,3 +1552,116 @@ class UpdateAdmissionYear(ListAPIView):
 #                     ADMISSION YEAR  ADD API END                                #
 #================================================================================#
 
+#================================================================================#
+#                     PROJECT REJECT API START                                   #
+#================================================================================#
+
+
+
+
+# API to load the rejection modal
+
+class RejectProjectUpload(ListAPIView):
+    
+    def post(self,request,pk):
+        try:
+            exmid = pk
+            exam_obj=Examination.objects.prefetch_related('admission_yr','prgm_sem','prgm_details','purpose_list').filter(pk=pk).first()
+            serialize_data=ExamSingleFtechSerializer(exam_obj)
+            exmprgsem = ExamProgrammeSemesterMapping.objects.filter(exam_id = pk).last()
+            exmnotif = ExaminationNotification.objects.filter(exam_prgm_sem_id = exmprgsem.id).last()
+            if exmnotif.ca_mark_entry_last_date:
+                enddate = exmnotif.ca_mark_entry_last_date.strftime("%d-%m-%Y")
+                endateformat = exmnotif.ca_mark_entry_last_date.strftime("%Y-%m-%d")
+            else:
+                enddate = "NA"
+                endateformat = ""
+            
+            today = date.today()
+
+            today_str = today.strftime("%Y-%m-%d")
+            startdate_format = today.strftime("%Y-%m-%d")
+
+            proj_rej_obj = ProjectRejection.objects.filter(exam = exam_obj).last()
+
+            flag=False
+
+            formatted_rejection_startdate = ""
+            if proj_rej_obj:
+                flag= True
+                rejection_start_date = proj_rej_obj.start_date
+                rejection_last_date = proj_rej_obj.end_date
+                formatted_rejection_date = rejection_last_date.strftime("%d-%m-%Y")
+                formatted_rejection_startdate = rejection_start_date.strftime("%d/%m/%Y")
+                
+            else:
+                formatted_rejection_date = "NA"
+                flag=False
+            
+            
+            data = {
+                "exam_details":serialize_data.data,
+                "enddate":enddate,
+                "endateformat":endateformat,
+                "start_date_default" : today_str,
+                "startdateformat" : startdate_format,
+                "rejection_last_date":formatted_rejection_date,
+                "flag":flag,
+                "start_date":formatted_rejection_startdate,
+
+            }
+
+            return format_response(
+                True,
+                EXAM_SCHLD_FETCH_SUCCESS_MSG,
+                data=data,
+                status_code=status.HTTP_201_CREATED,
+                template_name='exam_list_new.html'
+            )
+        except Exception as e:
+                # Log the exception
+                return JsonResponse({"error": "Internal Server Error"}, status=500)
+        
+
+
+# API to save the extended dates
+
+class ExtendProjectLastDate(ListAPIView):
+    def post(self,request):
+        try:
+
+            user = request.user
+            examid = request.data.get('examid')
+            exam = Examination.objects.filter(id = examid).first()
+            startdate = request.data.get('projstartdate')
+            start_date_new = datetime.strptime(startdate,"%Y-%m-%d").date()
+            enddate = request.data.get('projenddate')
+            end_date_new = datetime.strptime(enddate,"%Y-%m-%d").date()
+
+            proj_upload_rej = ProjectRejection(
+                exam =exam,
+                start_date=start_date_new,
+                end_date = end_date_new,
+                created_by = user,
+                updated_on = timezone.now(),
+
+
+            )
+            proj_upload_rej.save()
+        
+
+            return format_response(
+                    True,
+                    PROJ_UPLOAD_DATE_EXT,
+                    data={},
+                    status_code=status.HTTP_201_CREATED,
+                    template_name='exam_list_new.html'
+            )
+        except Exception as e:
+                return JsonResponse({"error": "Internal Server Error"}, status=500)
+
+
+
+#================================================================================#
+#                     PROJECT REJECT API END                                     #
+#================================================================================#

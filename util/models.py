@@ -4292,6 +4292,16 @@ class InformationUpload(Base):
     class Meta:
         db_table = "pgd_info_upload"
 
+
+class RacknoStorage(Base):
+    
+    bundle_code = models.CharField(max_length=200,unique=True)
+    racknumber = models.CharField(max_length=200)
+    total_count = models.IntegerField()
+   
+    class Meta:
+        db_table = "pgd_rack_storage"
+
 #=========================================================================#
 #                    Information module ends                            #
 #=========================================================================#
@@ -4371,8 +4381,8 @@ class RecognitionFileDocument(Base):
 
 class ProjectRejection(Base):
     exam = models.ForeignKey(Examination,on_delete=models.CASCADE,related_name="proj_rejection")  
-    start_date = models.DateTimeField()
-    end_date = models.DateTimeField()
+    start_date = models.DateField()
+    end_date = models.DateField()
    
     class Meta:
         db_table = "pgd_proj_rej"

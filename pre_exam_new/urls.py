@@ -53,4 +53,9 @@ urlpatterns = [
 
     path('add-admission-year/<pk>',exam_config_new.AddAdmissionYear.as_view(),name='add-admission-year'),
     path('update-admission-year',exam_config_new.UpdateAdmissionYear.as_view(),name='update-admission-year'),
+    
+    
+    #---------------------Project rejection -------------------------------------------------------------------------------#
+    path('reject-project-upload/<pk>',exam_config_new.RejectProjectUpload.as_view(),name='reject-project-upload'),
+    path('extend-project-last-date',exam_config_new.ExtendProjectLastDate.as_view(),name='extend-project-last-date'),
 ]

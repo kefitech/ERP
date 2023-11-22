@@ -548,7 +548,7 @@
                         for (var j = 0; j < reg_course_len; j++) {
                             // coursecodelist_new = coursecodelist
                             // coursecodelist = []
-
+                            
                             if(stud[i].examregister[0].registeredCourses[j].courseTypeId == "8" || stud[i].examregister[0].registeredCourses[j].courseTypeId == "7" || stud[i].examregister[0].registeredCourses[j].courseTypeId == "13" || stud[i].examregister[0].registeredCourses[j].courseTypeId == "19" || stud[i].examregister[0].registeredCourses[j].courseTypeId == "9" && stud[i].examregister[0].registeredCourses[j].schedule == "")
                             {
                                 $(new_table).append('<tr  class="append_class"><td class="border-l">' + (j + 1) + '</td> <td class="border-l" style="white-space: nowrap;">' + stud[i].examregister[0].registeredCourses[j].code + '</td><td class="border-l" style="text-align: left;">' + stud[i].examregister[0].registeredCourses[j].name + '</td><td class="border-l">-</td><td class="border-l">-</td></tr>')
@@ -567,7 +567,7 @@
                         if(stud[i].studentImage)
 
                         {
-                            var pro_pic = '<img src="data:image;base64,' + stud[i].studentImage + '" style="border: 1px solid #000;" width="123px;" height="132px;">'
+                            var pro_pic = '<img src="' + stud[i].studentImage + '" style="border: 1px solid #000;" width="123px;" height="132px;">'
                             
                         }
                         else{

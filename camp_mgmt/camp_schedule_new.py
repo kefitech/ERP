@@ -228,7 +228,8 @@ class CampScheduleExamDataAllocationAPI(APIView):
                 exam__code__in = exam_code,
                 programme_semester_course__programme_semester__programme__id__in = prgm_id,
                 programme_semester_course__programme_semester__semester__id = sem_id,
-                programme_semester_course__course__id__in = course_id
+                programme_semester_course__course__id__in = course_id,
+                status_id = ACTIVE_STATE
                 ).all()
             
 

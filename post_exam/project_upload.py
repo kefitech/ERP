@@ -68,14 +68,22 @@ def generate_qr(data):
 
 def qr_encrypt(exam_reg_crs):
     try:
-        dfm_obj = DigitalFalseNumber.objects.filter(exam_registration_course__id = exam_reg_crs)
-        dfm_id = dfm_obj.first()
-        # bund_cand = BundleCandidateMapper.objects.filter(digital_false_no = dfm_id).exclude(Q(status_id = DELIVERED_TO_CAMP)).first()
-        # print(f"\n{bund_cand=}")
-        # qp_code = bund_cand.bundle.qp_code
+        dfm_obj = DigitalFalseNumber.objects.filter(exam_registration_course = exam_reg_crs)
+        dfm = dfm_obj.first()
 
-        qp_code = PROJECT_QP_CODE
-        exm_cour_obj = dfm_id.exam_registration_course
+        try:
+            exm_prgm_sem =  ExamProgrammeSemesterMapping.objects.filter(programme_semester=dfm.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester).first()
+
+            qp_ptrn = QuestionPaperBluePrintMaster.objects.filter(course=exam_reg_crs.student_semester_course.prgm_sem_course.course,scheme_id=exm_prgm_sem.scheme.id)
+            qp = QuestionPaper.objects.filter(qp_pattern__in=qp_ptrn)
+            qp_exam = QuestionPaperExamMapper.objects.filter(qp__in = qp, exam=exam_reg_crs.exam_registration.exam).first()
+            qp_code = qp_exam.qp.qp_code
+
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return None
+        # qp_code = PROJECT_QP_CODE
+        exm_cour_obj = dfm.exam_registration_course
         dfn_data = exm_cour_obj.id
         final_dfn = "|".join([str(dfn_data), str(qp_code)])
 
@@ -89,7 +97,7 @@ def qr_encrypt(exam_reg_crs):
     
     except Exception as e:
         logger.error(e,exc_info=True)
-        return "Encrypted QR"
+        return None
 
 
 def pr_uploads(upld_file,filepath):
@@ -220,7 +228,7 @@ def proj_qr_embed(embed_details):
     upld_file_tmp.close()
 
     # print(f"{path=}")
-    return upld_file_loc 
+    return path 
 
 #####Project Report Approval######
 class ProjectReportDetails(ListAPIView):
@@ -497,7 +505,11 @@ class ProjectReportEndorsementUniversity(APIView):
                 exam_reg_crs = student_project_upload_list.exam_registration_course
                 # if exam_reg_crs:
 
-                qr_det = qr_encrypt(exam_reg_crs.id)
+                qr_det = qr_encrypt(exam_reg_crs)
+
+                if qr_det == None:
+                    return format_response(False,QP_CODE_NOT_FOUND,data={},status_code=status.HTTP_200_OK, template_name='dissertation_project_list.html')
+
                 exm_crs = ExamRegistrationCourseMapper.objects.filter(id=exam_reg_crs.id).first()
                 course_name = exm_crs.student_semester_course.prgm_sem_course.course.name 
                 course_code = exm_crs.student_semester_course.prgm_sem_course.course.code
@@ -580,3 +592,94 @@ class ProjectStudentDetailsViewUni(APIView):
         except Exception as e:
             logger.error(e,exc_info=True)
             return format_response(False,str(e),{},status_code=status.HTTP_400_BAD_REQUEST,template_name=None)
+
+class ProjectEnableOnscreen(APIView):
+    def post(self,request):
+        try:
+            user = request.user
+            created_on = timezone.now()
+
+            diss_list = [int(x) for x in request.data.get("dissertations").split(',')]
+            prg_id = request.data.get("programme_id")
+            exam_id = request.data.get("exam_id")
+            clg_id = int(request.data.get("college"))
+
+            
+            diss_obj = DissertationUploadStatus.objects.filter(id__in = diss_list)
+            candidatelist = []
+            sequencnumberlist = []
+            for item in diss_obj:
+                candidatelist.append(DigitalFalseNumber.objects.filter(exam_registration_course=item.exam_registration_course).first().id)
+                sequencnumberlist.append(str(len(candidatelist)).zfill(3))
+
+            diss = diss_obj.first()
+            prg_sem_cours = diss.exam_registration_course.student_semester_course.prgm_sem_course.id
+
+            exm_prgm_sem =  ExamProgrammeSemesterMapping.objects.filter(programme_semester=diss.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester).first()
+            qp_ptrn = QuestionPaperBluePrintMaster.objects.filter(course=diss.exam_registration_course.student_semester_course.prgm_sem_course.course,scheme_id=exm_prgm_sem.scheme.id)
+            qp = QuestionPaper.objects.filter(qp_pattern__in=qp_ptrn)
+            qp_exam = QuestionPaperExamMapper.objects.filter(qp__in = qp, exam=diss.exam_registration_course.exam_registration.exam).first()
+            qpcode = qp_exam.qp.qp_code
+
+            collegecode = AffiliatedCollege.objects.filter(id = clg_id).first().code
+
+            sequ = 0
+            digital_false_number=DigitalFalseNumber.objects.filter(id__in=candidatelist).all()
+            candidate_number_list=[int(x.exam_registration_course.student_semester_course.student_semester.student_details.candidate_code) for x in digital_false_number]
+            sequ+=1
+            bundlename="Bundle-"+collegecode+str(sequ).zfill(3)
+            val=qpcode
+            existance_check=BundleMaster.objects.filter(bundle_code__icontains=val).order_by('-bundle_code').first()
+            if existance_check==None:
+                val=val+"P"+"0001"
+            else:
+                val="".join([str(val),"P",str(int(existance_check.bundle_code[7:])+1).zfill(4)])
+
+            packet_code=str(sequ).zfill(3)
+            total_count=len(candidate_number_list)
+            c_code_start_range=min(candidate_number_list)
+            c_code_end_range=max(candidate_number_list)
+            hall_details="NA"
+            # bundle_data={"exam_code":examcode,"question_paper_code":qpcode,"college_code":collegecode,"answer_sheet_number":total_count,"c_code_start_range":c_code_start_range,"c_code_end_range":c_code_end_range,"bundle_name":bundlename,"bundle_code":val,"packet_code":packet_code}
+            bundle_data = "OEProjBundle"
+            # encryptedqrdata = txt_encrypt(bundle_data)
+            # decryptedslipdata=txt_decrypt(encryptedqrdata)
+            with open ("pbl_bnd_key.pem","r") as privatefile:
+                private_key = privatefile.read()
+            bundleAdd=BundleMaster(created_by=user,created_on=created_on,bundle_code=val,total_count=total_count,c_code_start_range=c_code_start_range,c_code_end_range=c_code_end_range,hall_details=hall_details,qp_code=qpcode,programme_course_semester_id=prg_sem_cours,qr_data="NA",bundle_name=bundlename,status_id=GENERATED,comments="Bundle created")
+            bundleAdd.save()
+            bundleid=BundleMaster.objects.get(id=bundleAdd.id)
+            bundle_id=bundleid.id
+            f = Fernet(private_key.encode())
+            encrypted_message = f.encrypt(str(int(bundle_id)).encode())
+            qrdata=str(encrypted_message)
+            bundleid.qr_data=qrdata
+            bundleid.save()
+
+            bundleslipadd=BundleSlip(created_by=user,created_on=created_on,bundle=bundleAdd,slip_data=bundle_data,status_id=GENERATED)
+            bundleslipadd.save()
+            bundlecandidatemapper=[BundleCandidateMapper(created_by=user,created_on=created_on,bundle=bundleAdd,digital_false_no_id=i,sequence_no=j,status_id=ACTIVE_STATE) for i,j in zip(candidatelist,sequencnumberlist)]
+            bundle_cand_objs = bulk_create_with_history(bundlecandidatemapper, BundleCandidateMapper, batch_size=500)
+
+            exm_sch = ExaminationSchedule.objects.filter(exam_id = exam_id,programme_semester_course_id=prg_sem_cours,status_id=ACTIVE_STATE).first()
+
+            for item in diss_obj:
+                ScannedAnswersheet(
+                    id = ScannedAnswersheet.objects.latest("id").id +1,
+                    created_by=user,
+                    comments="Dissertation/Project",
+                    exam_schedule=exm_sch,
+                    dfm= DigitalFalseNumber.objects.filter(exam_registration_course=item.exam_registration_course).first(),
+                    answersheet_url = item.file_url,
+                    bundle = bundleAdd,
+                    status_id = ACTIVE_STATE
+                ).save()
+                item.status_id = COMPLETED_STATE
+                item.save()
+
+
+            return format_response(True,FETCH_SUCCESS_MSG,data={},status_code=status.HTTP_200_OK, template_name='diss_project_list.html')
+
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,str(e),{},status_code=status.HTTP_400_BAD_REQUEST,template_name=None) 

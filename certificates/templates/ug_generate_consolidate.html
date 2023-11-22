@@ -720,8 +720,9 @@
     <section class = "bed_section">
         <table>
             <tr>
-                <th style="text-align: left; width: 25% !important;"><img src="{% static 'assets/img/qr.png' %}" width="70px;"
-                        height="70px;"></th>
+                <th style="text-align: left; width: 25% !important;"><img
+                    src="{% static 'assets/img/qr.png' %}" width="75px;" height="75px;"
+                    alt="QR not available. Please generate the marklist" id="qr-imgg">
                 <th style="text-align: center; width: 50% !important;"><img src="{% static 'assets/img/uok_logo.png' %}" width="70px;"
                         height="70px;"></th>
                 <th style="text-align: right; width: 25% !important;"></th>
@@ -735,10 +736,11 @@
             </tr>
         </table>
         <table style="margin-bottom: 0px;">
-            <!-- <tr style="text-align: left; font-size: 13px;">
-                    <td class="space"><code>Serial No.&nbsp;:&nbsp;023</code></td>
+            <tr style="text-align: left; font-size: 13px;">
+                    <!-- <td class="space"><code>Serial No.&nbsp;:&nbsp;023</code></td> -->
+                    <td class="space" style="text-align: left;"></td>
                     <td class="space" style="text-align: right;"><code>Thiruvananthapuram</code></td>
-                </tr> -->
+                </tr>
             <tr style="text-align: left; font-size: 10px;">
                 <td class="space" style="text-align: left;"></td>
                 <td class="space" style="text-align: right;"><code id="bed-gen-date">20-05-2022</code></td>
@@ -747,10 +749,10 @@
         <table style="margin-bottom: 10px;">
             <tr style="text-align: center; font-size: 14px;">
                 <th colspan="6" class="space" style="padding: 0px 10px 0px;">MEMORANDUM</th>
+                
             </tr>
             <!-- <tr style="text-align: center; font-size: 14px;">
-                <th colspan="6" class="space" style="padding: 0px 10px 10px;">Double Main First Degree Programme Under
-                    Choice Based Credit and Semester (CBCS) System</th>
+                <th colspan="6" class="space" style="padding: 0px 10px 10px;">Bachelors Of Edcucation</th>
             </tr> -->
             <tr style="text-align: left; font-size: 12px;">
                 <td class="space">Candidate</td>
@@ -777,7 +779,7 @@
             <h1 id="watermark">UNIVERSITY OF KERALA</h1>
             <tr id="bed-row">
                 <th class="border pth" style="text-align: left;">CODE</th>
-                <th class="border pth">COURSE</th>
+                <th class="border pth">SUBJECT</th>
                 <th class="border pth">CREDIT</th>
                 <th class="border pth">CA</th>
                 <th class="border pth">ESA</th>
@@ -1149,7 +1151,7 @@
                 </td>
             </tr>
         </table>
-        <table style="margin-top: 10px; position: absolute; bottom: 0px; left: 0; right: 0;">
+        <table style="margin-top: 10px;">
             <tr>
                 <td class="space" style="text-align: left; font-size: 12px;">&nbsp;</td>
                 <td style="text-align: right; font-size: 12px;" rowspan="3"><img src="assets/img/profile.png"
@@ -1164,6 +1166,178 @@
             <tr>
                 <td class="space" style="text-align: left; font-size: 13px;"></td>
                 <td style="text-align: right; font-size: 12px;">Controller of Examinations</td>
+            </tr>
+        </table>
+
+        <table style="margin-top: 10px; text-align: left; page-break-before: always;">
+            <tr>
+                <th class="space" colspan="3">Abbreviations</th>
+            </tr>
+            <tr>
+                <td class="space">CA</td>
+                <td class="space">:</td>
+                <td class="space">Continuous Assessment</td>
+            </tr>
+            <tr>
+                <td class="space">ESA</td>
+                <td class="space">:</td>
+                <td class="space">End Semester Assessment</td>
+            </tr>
+            <tr>
+                <td class="space">GP</td>
+                <td class="space">:</td>
+                <td class="space">Grade Point</td>
+            </tr>
+            <tr>
+                <td class="space">WGP</td>
+                <td class="space">:</td>
+                <td class="space">Weighted Grade Point</td>
+            </tr>
+            <tr>
+                <td class="space">GPA</td>
+                <td class="space">:</td>
+                <td class="space">Grade Point Average</td>
+            </tr>
+            <tr>
+                <td class="space">CGPA</td>
+                <td class="space">:</td>
+                <td class="space">Cumulative Grade Point Average</td>
+            </tr>
+        </table>
+        <table style="margin-top: 10px; text-align: left;">
+            <tr>
+                <th class="space" colspan="3">Calculations</th>
+            </tr>
+            <tr>
+                <td class="space">GPA</td>
+                <td class="space">=</td>
+                <td class="space" colspan="3">Sum of WGP / Total Credits</td>
+            </tr>
+            <tr>
+                <td class="space" rowspan="2">CGPA</td>
+                <td class="space" rowspan="2">=&nbsp;</td>
+                <td class="space" colspan="3" style="border-bottom: 1px solid gray; text-align: center;">[(Total Credits for
+                    Semester Ix GPA for Semester I)+ (Total Credits for Semester2 x GPA for Semester2) + (Total Credits for
+                    Semester 3 x GPA for Semester 3) + (Total Credits for Semester4 x GPA for Semester 4)]</td>
+            </tr>
+            <tr>
+                <td class="space" colspan="3" style="text-align: center;">Total Credits for Semester I, 2, 3 & 4</td>
+            </tr>
+            <tr>
+                <td class="space" colspan="3">Semester&nbsp;Percentage</td>
+                <td class="space">&nbsp;=</td>
+                <td class="space">GPA x 10</td>
+            </tr>
+            <tr>
+                <td class="space" colspan="3">Aggregate&nbsp;Percentage&nbsp;of&nbsp;Marks</td>
+                <td class="space">&nbsp;=</td>
+                <td class="space">CGPA x 10</td>
+            </tr>
+            <tr>
+                <td class="space" colspan="3">Maximum&nbsp;Marks&nbsp;for&nbsp;a&nbsp;Subject</td>
+                <td class="space">&nbsp;=</td>
+                <td class="space">Credit x 25</td>
+            </tr>
+        </table>
+        <table style="margin-top: 10px; text-align: left;">
+            <tr>
+                <th class="space" colspan="3">Pass Requirement</th>
+            </tr>
+        </table>
+        <table style="margin-top: 10px; text-align: left;">
+            <tr>
+                <td class="space" colspan="3">For a pass in the examination, the candidate should secure a minimum of C + Grade
+                </td>
+            </tr>
+        </table>
+        <table>
+            <tr>
+                <td style="padding-right: 10px;">
+                    <table style="margin-top: 10px; text-align: left;">
+                        <tr>
+                            <th class="space" colspan="3">Grade Details</th>
+                        </tr>
+                    </table>
+                    <table class="border" style="text-align: center; font-size: 13px;">
+                        <tr>
+                            <th class="border pth">% of Marks</th>
+                            <th class="border pth">Grade</th>
+                            <th class="border pth">Grade Range</th>
+                        </tr>
+                        <tr>
+                            <td class="border-l">90 and above</td>
+                            <td class="border-l">A+</td>
+                            <td class="border-l">9 to 10</td>
+                        </tr>
+                        <tr>
+                            <td class="border-l">80 to &lt; 90</td>
+                            <td class="border-l">A</td>
+                            <td class="border-l">8 to &lt; 9</td>
+                        </tr>
+                        <tr>
+                            <td class="border-l">70 to &lt; 80</td>
+                            <td class="border-l">B+</td>
+                            <td class="border-l">7 to &lt; 8</td>
+                        </tr>
+                        <tr>
+                            <td class="border-l">60 to &lt; 70</td>
+                            <td class="border-l">B</td>
+                            <td class="border-l">6 to &lt; 7</td>
+                        </tr>
+                        <tr>
+                            <td class="border-l">50 to &lt; 60</td>
+                            <td class="border-l">C+</td>
+                            <td class="border-l">5 to &lt; 6</td>
+                        </tr>
+                        <tr>
+                            <td class="border-l">40 to &lt; 50</td>
+                            <td class="border-l">C</td>
+                            <td class="border-l">4 to &lt; 5</td>
+                        </tr>
+                        <tr>
+                            <td class="border-l">Below 40</td>
+                            <td class="border-l">D</td>
+                            <td class="border-l">&lt; 4</td>
+                        </tr>
+                    </table>
+                </td>
+                <td style="vertical-align: top;">
+                    <table style="margin-top: 10px; text-align: left;">
+                        <tr>
+                            <th class="space" colspan="3">Attendance Details</th>
+                        </tr>
+                    </table>
+                    <table class="border" style="text-align: center; font-size: 13px;">
+                        <tr>
+                            <th class="border pth">% of Attendance</th>
+                            <th class="border pth">Grade</th>
+                        </tr>
+                        <tr>
+                            <td class="border-l">95 to 100</td>
+                            <td class="border-l">A+</td>
+                        </tr>
+                        <tr>
+                            <td class="border-l">90 to &lt; 95 </td>
+                            <td class="border-l">A</td>
+                        </tr>
+                        <tr>
+                            <td class="border-l">85 to &lt; 90</td>
+                            <td class="border-l">B+</td>
+                        </tr>
+                        <tr>
+                            <td class="border-l">80 to &lt; 85</td>
+                            <td class="border-l">B</td>
+                        </tr>
+                        <tr>
+                            <td class="border-l">75 to &lt; 80</td>
+                            <td class="border-l">C+</td>
+                        </tr>
+                        <tr>
+                            <td class="border-l">Below 75</td>
+                            <td class="border-l">C</td>
+                        </tr>
+                    </table>
+                </td>
             </tr>
         </table>
     </section>
@@ -1996,6 +2170,7 @@
         var sign = data.sign;
         
         var verify = data.verify;
+        console.log("verify",verify)
         var apprvl_date = data.genDate//date - gen;//data.apprvlDate.toString()
 
         // $("#date-gen").html(apprvl_date)
@@ -2009,9 +2184,10 @@
         var plvf_course_types = [8, 9, 19];
         (function () {
             qr = new QRious({
+                
                 element: document.getElementById("qr-img"),
                 // size: 97,
-                value: verify
+                value: "https://examerp.keralauniversity.ac.in/verification/"+verify
 
             });
         })
@@ -2022,6 +2198,16 @@
         var pgSection = document.querySelector(".bed_section");
 
         if (data.programmeClassId == 15){
+
+            (function () {
+            qr = new QRious({
+                element: document.getElementById("qr-imgg"),
+                // size: 97,
+                value: "https://examerp.keralauniversity.ac.in/verification/"+verify
+
+            });
+        })();
+            
             var percentage=0
 
 
@@ -2204,7 +2390,7 @@
 
                 
                 console.log(clg_based,'clgbased')
-                if (college_based_regex.test(result.courseCode) && !sem_array.includes(semester))
+                if (college_based_regex.test(result.courseCode) && !sem_array.includes(semester) && semester!=4 )
                     {
                         console.log(semester,'semester')
                         console.log(result.semesterId,'semesterId')
@@ -2213,7 +2399,7 @@
                         sem_array.push(semester)
                         tbody.append(`<tr>
                         <td class="border-l"></td>
-                        <th class="border-l" style="text-align: left;">College Based</th>
+                        <th class="border-l" style="text-align: left;">College Based Practicals</th>
                         <td class="border-l"></td>
                         <td class="border-l"></td>
                         <td class="border-l"></td>
@@ -2231,7 +2417,7 @@
                         
               
             
-                else if (school_based_regex.test(result.courseCode) && school_based==0)
+                else if (school_based_regex.test(result.courseCode) && school_based==0  && semester!=4 )
                     {   
                         school_based+=1
                         
@@ -2241,7 +2427,7 @@
                             
                             tbody.append(`<tr>
                             <td class="border-l"></td>
-                            <th class="border-l" style="text-align: left;">School Based</th>
+                            <th class="border-l" style="text-align: left;">School Based Practicals</th>
                             <td class="border-l"></td>
                             <td class="border-l"></td>
                             <td class="border-l"></td>
@@ -2254,7 +2440,7 @@
                         
                         
                     }
-                else if (community_based_regex.test(result.courseCode) && community_based==0)
+                else if (community_based_regex.test(result.courseCode) && community_based==0  && semester!=4 )
                     {   
                         community_based+=1
                         
@@ -2264,7 +2450,7 @@
                             
                             tbody.append(`<tr>
                             <td class="border-l"></td>
-                            <th class="border-l" style="text-align: left;">Community Based</th>
+                            <th class="border-l" style="text-align: left;">Community Based Practicals</th>
                             <td class="border-l"></td>
                             <td class="border-l"></td>
                             <td class="border-l"></td>

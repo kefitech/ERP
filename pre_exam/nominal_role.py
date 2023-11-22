@@ -151,23 +151,16 @@ class Nominalview(ListAPIView):
         try:
             jsondata = request.POST.get
             examsch_id = jsondata('examschid')
-            print("////////",examsch_id)
             exam_center =jsondata('exam_center')
 
             hallid=jsondata('hallid')
 
-            print("////////",exam_center)
-
             exam_schdl = ExaminationSchedule.objects.filter(id=examsch_id).first()
-            print("////////",exam_schdl)
             if exam_schdl:
                 course_id = exam_schdl.programme_semester_course.course.id
-                print("////////",course_id)
                 # print(course_id)
                 qust_paper_blue_print = QuestionPaperBluePrintMaster.objects.filter(course_id=course_id).first()
-                print("////////",qust_paper_blue_print)
                 examqp=QuestionPaperExamMapper.objects.filter(exam=exam_schdl.exam).values_list('qp_id')
-                print("////////",examqp)
                 qp=QuestionPaper.objects.filter(qp_pattern__course=exam_schdl.programme_semester_course.course,qp_pattern__sub_course=exam_schdl.programme_semester_course.sub_course,id__in=examqp,status=ACTIVE_STATE).first()
 
                 
@@ -177,24 +170,17 @@ class Nominalview(ListAPIView):
                     qp_code = qp.qp_code
                     # print(qp_code)
                     exam_hall_cours=ExamHallAllotmentCourse.objects.filter(exam_schedule_id=examsch_id,status=ACTIVE_STATE,exam_hal_alotmnt__exam_hall__exam_center_id=exam_center)
-                    print("////////",exam_hall_cours)
                     if exam_hall_cours:
                         count=0
                         
                         student_list=[]
-                        print("////////",student_list)
                         halllist=[]
-                        print("////////",halllist)
                         for exam_hall_cour in exam_hall_cours:
-                            print("////////",exam_hall_cour)
                             halllist.append(exam_hall_cour.exam_hal_alotmnt)
                         for hall in halllist:
                             exam_hall_allotment=ExamHallAllotment.objects.filter(id=hall.id,status=ACTIVE_STATE).first()
-                            print("////////",exam_hall_allotment)
                             ser=ExamHallAllotmentserializer(exam_hall_allotment,context={'qp_code':qp_code})
-                            print("////////",ser)
                             student_list.append(ser.data)
-                            print(student_list,'stude')
                         
                         return format_response(True,EXAM_CODE_FETCH_SUCCESS_MSG,data={'students':student_list,"data_status":"True"},status_code=status.HTTP_200_OK)
                     else:

@@ -847,32 +847,33 @@
                         desig_input = DesigVars[i];                        
                         var internalmark = desig_input.querySelectorAll(".internalmark");
                         var hidden_list = desig_input.querySelectorAll(".hide_id");
-                        for (var n=0;n<internalmark.length;++n){                          
-                                var internalmark1 = internalmark[n]
-                                var NewHiddenValue = hidden_list[n]    
-            //         if (internalmark1.value === '') { 
-            //         const toast = swal.mixin({
-            //         toast: true,
-            //         position: 'top',
-            //         showConfirmButton: false,
-            //         timer: 6000,
-            //         padding: '2em'
-            //     });                   
-            //         toast({
-            //         type: 'error',
-            //         title: "Invalid Data",
-            //         text:"Please Enter Internal Mark",
-            //         padding: '2em',
-            //     })           
-            //     return 
-            // }
+                        var status_val = $("#status_id"+ (i+1).toString()+" option:selected").val()
+
+                        for (var n=0;n<internalmark.length;++n){  
+
+                            var internalmark1 = internalmark[n]
+                            var NewHiddenValue = hidden_list[n]   
+                            
+                            if (internalmark1.value === '' && status_val == 'PRESENT') {
+                                console.log("Inside if condition...")
+                                const toast = swal.mixin({
+                                toast: true,
+                                position: 'top',
+                                showConfirmButton: false,
+                                timer: 6000,
+                                padding: '2em'
+                            });                   
+                                toast({
+                                type: 'error',
+                                title: "Invalid Data",
+                                text:"Please Enter Internal Mark",
+                                padding: '2em',
+                            })
+                       return 
+                    }
                 
                 }
             }
-        
-              
-              
-                   
                     swal({
                         title: 'Do you want to upload?',
                         type: 'warning',

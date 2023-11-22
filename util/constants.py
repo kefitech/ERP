@@ -288,6 +288,7 @@ CHAIRMAN_ALLOCATION_COURSEWISE_SUCCESS_MSG = (
 )
 DISTRICT_SUCCESS_MSG = "District Fetch Successfull"
 COLLEGE_SUCCESS_MSG = "College Fetch Successfull"
+TCHR_UNMATCH_MSG="The teacher not belongs to this college"
 # ==================User management ========================================================#
 
 # User Login Msg
@@ -347,7 +348,7 @@ USR_PASSWORD_RESET_FAILED_MSG = "Password reset failed"
 USR_ACCESS_DENIED = "Access denied"
 
 APPROVAL_SUCCESS_MSG = "Examiners_pool Approval Successfull"
-
+PASSWORD_SUCCSS_MSG="Password Reset Successfully"
 
 # ================================Groups===========================================#
 STUDENT = "Student"
@@ -1072,8 +1073,9 @@ PROGRAM_CLASS_FETCH_SUCCESS_MSG = "program calss successfully fetched"
 # Smp Qrcode
 STUD_DETAILS_FETCH_SUCESS_MSG = "Student details fetched successfully"
 STUD_DETAILS_FETCH_FAILED_MSG = "Student details fetched  failed"
-
-
+REMOVE_SUCCESS_MESSAGE="Role Removed Successfully"
+ROLL_ASSIGN_SUCCESS_MSG="Role ASsign Successfully"
+USER_FETCH_MSG="successfully fetch details"
 # SMP File Upload
 DURING_EXAMINATION = "During Examination"
 
@@ -1355,6 +1357,7 @@ PLVF_APPROVE_SUCCESS_MSG = "Project mark approved succesfully"
 PLVFMARK_ALREDAY_APPROVED = "Project mark already approved"
 ASO_NOT_APPROVED = "ASO not published"
 HOD_NOT_APPROVED = "HOD not approved"
+PROJ_UPLOAD_DATE_EXT = "Project Upload Rejected"
 
 # =================================== semester registration ===============================================
 SEMREG_ADD_SUCCESS_MSG = "Semester registration succesfully scheduled"
@@ -1479,7 +1482,8 @@ PAYMENT_TYPE_CONCESSION = 3
 PROJECT_COURSE_CODE = [206]
 PROJECT_REPORT_APPR_MSG = "Project report has been successfully approved"
 PROJECT_REPORT_RJCT_MSG = "Project report has been successfully rejected"
-PROJECT_QP_CODE = "PROJ007"
+# PROJECT_QP_CODE = "PROJ007"
+QP_CODE_NOT_FOUND = "QP Code Not Found."
 
 # ==========Fuctions=============================
 

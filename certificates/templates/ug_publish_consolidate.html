@@ -757,9 +757,9 @@ END CUSTOM STYLE FILE  -->
 
 
 
-                            /*candidates = candidates.filter((obj) => obj.generationStatus == "GENERATED")
+                          candidates = candidates.filter((obj) => obj.generationStatus == "GENERATED")
 
-                            if ($.isEmptyObject(candidates)) {
+                              /*if ($.isEmptyObject(candidates)) {
                                 swal(
                                     "Warning",
                                     "Marklist is not generated.",
@@ -1083,7 +1083,7 @@ END CUSTOM STYLE FILE  -->
 
                 
                 console.log(clg_based,'clgbased')
-                if (college_based_regex.test(result.courseCode) && !sem_array.includes(semester))
+                if (college_based_regex.test(result.courseCode) && !sem_array.includes(semester) && semester!=4 )
                     {
                         console.log(semester,'semester')
                         console.log(result.semesterId,'semesterId')
@@ -1092,7 +1092,7 @@ END CUSTOM STYLE FILE  -->
                         sem_array.push(semester)
                         candidate_cert+=`<tr>
                         <td class="border-l"></td>
-                        <th class="border-l" style="text-align: left;">College Based</th>
+                        <th class="border-l" style="text-align: left;">College Based Practicals</th>
                         <td class="border-l"></td>
                         <td class="border-l"></td>
                         <td class="border-l"></td>
@@ -1110,7 +1110,7 @@ END CUSTOM STYLE FILE  -->
                         
               
             
-                else if (school_based_regex.test(result.courseCode) && school_based==0)
+                else if (school_based_regex.test(result.courseCode) && school_based==0 && semester!=4 )
                     {   
                         school_based+=1
                         
@@ -1120,7 +1120,7 @@ END CUSTOM STYLE FILE  -->
                             
                             candidate_cert+=`<tr>
                             <td class="border-l"></td>
-                            <th class="border-l" style="text-align: left;">School Based</th>
+                            <th class="border-l" style="text-align: left;">School Based Practicals</th>
                             <td class="border-l"></td>
                             <td class="border-l"></td>
                             <td class="border-l"></td>
@@ -1133,7 +1133,7 @@ END CUSTOM STYLE FILE  -->
                         
                         
                     }
-                else if (community_based_regex.test(result.courseCode) && community_based==0)
+                else if (community_based_regex.test(result.courseCode) && community_based==0  && semester!=4 )
                     {   
                         community_based+=1
                         
@@ -1143,7 +1143,7 @@ END CUSTOM STYLE FILE  -->
                             
                             candidate_cert+=`<tr>
                             <td class="border-l"></td>
-                            <th class="border-l" style="text-align: left;">Community Based</th>
+                            <th class="border-l" style="text-align: left;">Community Based Practicals</th>
                             <td class="border-l"></td>
                             <td class="border-l"></td>
                             <td class="border-l"></td>

@@ -126,8 +126,7 @@
                     Re-accredited&nbsp;by&nbsp;NAAC&nbsp;with&nbsp;A++&nbsp;GRADE</td>
             </tr>
             <tr>
-                <th colspan="4" style="text-align: center; font-size: 16px; padding: 10px 0px 5px;">FINAL TABULATION
-                    SHEET-college wise</th>
+                <th colspan="4" style="text-align: center; font-size: 16px; padding: 10px 0px 5px;">Consolidated Tabulation Marks</th>
             </tr>
         </table>
         <table style="margin-bottom: 5px;">
@@ -185,7 +184,7 @@
                 <th class="border pth">Grade.4</th>
 
                 <th class="border pth">Agr.Total </th>
-                <th class="border pth">CCPA</th>
+                <th class="border pth">CGPA</th>
                 <th class="border pth">Grade</th>
                 <th class="border pth">Status</th>
                 <th class="border pth">Gender</th>
@@ -207,12 +206,12 @@
                         <td class="border-l">{{i.sem_1}}</td>
                     {% endif %}
                     <td class="border-l">{{i.attend_1}}</td>
-                    {% if i.sem2_status == "F"%}
-                        <td class="border-l">-</td>
+                    {% if i.sem1_status == "F"%}
+                    <td class="border-l">-</span></td>
                     {% else %}
                         <td class="border-l">{{i.gpa_1}}</td>
                     {% endif %}
-                    {% if i.sem3_status == "F"%}
+                    {% if i.sem1_status == "F"%}
                         <td class="border-l">-</span></td>
                     {% else %}
                         <td class="border-l">{{i.grade_1}}</td>
@@ -225,11 +224,11 @@
                     {% endif %}
                     <td class="border-l">{{i.attend_2}}</td>
                     {% if i.sem2_status == "F"%}
-                        <td class="border-l">-</td>
+                        <td class="border-l">-</span></td>
                     {% else %}
                         <td class="border-l">{{i.gpa_2}}</td>
                     {% endif %}
-                    {% if i.sem3_status == "F"%}
+                    {% if i.sem2_status == "F"%}
                         <td class="border-l">-</span></td>
                     {% else %}
                         <td class="border-l">{{i.grade_2}}</td>
@@ -241,8 +240,8 @@
                         <td class="border-l">{{i.sem_3}}</td>
                     {% endif %}
                     <td class="border-l">{{i.attend_3}}</td>
-                    {% if i.sem2_status == "F"%}
-                        <td class="border-l">-</td>
+                    {% if i.sem3_status == "F"%}
+                        <td class="border-l">-</span></td>
                     {% else %}
                         <td class="border-l">{{i.gpa_3}}</td>
                     {% endif %}
@@ -259,7 +258,7 @@
                     {% endif %}
                     <td class="border-l">{{i.attds}}</td>
                     {% if i.is_passed_count == "Failed" %}
-                        <td class="border-l">-</td>
+                        <td class="border-l">-</span></td>
                     {% else %}
                         <td class="border-l">{{i.sgpa}}</td>
                     {% endif %}
@@ -269,17 +268,17 @@
                         <td class="border-l">{{i.overall_grade}}</td>
                     {% endif %}
                     
-                    {% if i.final_status == "Failed" %}
+                    {% if i.final_status == "FAILED" %}
                         <td class="border-l"><span class="circleFail">{{i.agr_total}}</span></td>
                     {% else %}
                         <td class="border-l">{{i.agr_total}}</td>
                     {% endif %}
-                    {% if i.final_status == "Failed" %}
+                    {% if i.final_status == "FAILED" %}
                         <td class="border-l">-</td>
                     {% else %}
                         <td class="border-l">{{i.cgpa}}</td>
                     {% endif %}
-                    {% if i.final_status == "Failed" %}
+                    {% if i.final_status == "FAILED" %}
                         <td class="border-l">-</span></td>
                     {% else %}
                         <td class="border-l">{{i.final_grade}}</td>
@@ -295,11 +294,11 @@
                     <table class="borderz"
                         style="margin-bottom: 50px; margin-top: 5px; width: max-content; float: left;">
                         <tr class="borderz" style="text-align: left; font-size: 13px;">
-                            <th class="space1">CCPA</th>
+                            <th class="space1">CGPA</th>
                             <th class="space1 borderz cent">Overall Letter Grade</th>
                         </tr>
                         <tr style="text-align: left; font-size: 13px;">
-                            <td class="space1 borderb">9 and above</td>
+                            <td class="space1 borderb">9 to 10</td>
                             <td class="space1 borderz">A+</td>
                         </tr>
                         <tr style="text-align: left; font-size: 13px;">
@@ -308,58 +307,76 @@
                         </tr>
                         <tr style="text-align: left; font-size: 13px;">
                             <td class="space1 borderb">7.00 to &lt; 8.00</td>
-                            <td class="space1 borderz">B</td>
+                            <td class="space1 borderz">B+</td>
                         </tr>
                         <tr style="text-align: left; font-size: 13px;">
                             <td class="space1 borderb">6.00 to &lt; 7.00</td>
-                            <td class="space1 borderz">C</td>
+                            <td class="space1 borderz">B</td>
                         </tr>
                         <tr style="text-align: left; font-size: 13px;">
                             <td class="space1 borderb">5.00 to &lt; 6.00</td>
+                            <td class="space1 borderz">C+</td>
+                        </tr>
+                        <tr style="text-align: left; font-size: 13px;">
+                            <td class="space1 borderb">4.00 to &lt; 5.00</td>
+                            <td class="space1 borderz">C</td>
+                        </tr>
+                        <tr style="text-align: left; font-size: 13px;">
+                            <td class="space1 borderb">Less than 4.00</td>
                             <td class="space1 borderz">D</td>
-                        </tr>
-                        <tr style="text-align: left; font-size: 13px;">
-                            <td class="space1 borderb">3.50 to &lt; 5.00</td>
-                            <td class="space1 borderz">E</td>
-                        </tr>
-                        <tr style="text-align: left; font-size: 13px;">
-                            <td class="space1 borderb">Less than 3.50</td>
-                            <td class="space1 borderz">F</td>
                         </tr>
                     </table>
                 </td>
                 <td>
-                    <table style="text-align: left; font-size: 13px;">
-                        <tr>
-                            <th>Cr.Pnt.1</th>
-                            <td>&nbsp;:&nbsp;</td>
-                            <td>First Semester Credit Point</td>
-                        </tr>
-                        <tr>
-                            <th>Cr.1</th>
-                            <td>&nbsp;:&nbsp;</td>
-                            <td>First Semester Credit</td>
-                        </tr>
-                        <tr>
-                            <th>Tot.Cr.Pnt.</th>
-                            <td>&nbsp;:&nbsp;</td>
-                            <td>Total Credit Point</td>
-                        </tr>
-                        <tr>
-                            <th>Tot.Cr.</th>
-                            <td>&nbsp;:&nbsp;</td>
-                            <td>Total Credit</td>
-                        </tr>
-                        <tr>
-                            <th>CCPA</th>
-                            <td>&nbsp;:&nbsp;</td>
-                            <td>Tot.Cr.Pnt. / Tot.Cr.</td>
-                        </tr>
-                    </table>
+                    <table class="borderz"
+                    style="margin-bottom: 50px; margin-top: 5px; width: max-content; float: left;">
+                    <tr class="borderz" style="text-align: left; font-size: 13px;">
+                        <th class="space1 borderz cent" rowspan="2">Semesters</th>
+                        <th class="space1 borderz cent" colspan="2">Total</th>
+                    </tr>
+                    <tr class="borderz" style="text-align: left; font-size: 13px;">
+                        <th class="space1 borderz cent">Max.</th>
+                        <th class="space1 borderz cent">Min.</th>
+                    </tr>
+                    <tr style="text-align: left; font-size: 13px;">
+                        <td class="space1 borderb">Semester - 1</td>
+                        <td class="space1 borderz">500</td>
+                        <td class="space1 borderz">250</td>
+
+                    </tr>
+                    <tr style="text-align: left; font-size: 13px;">
+                        <td class="space1 borderb">Semester - 2</td>
+                        <td class="space1 borderz">500</td>
+                        <td class="space1 borderz">250</td>
+
+                    </tr>
+                    <tr style="text-align: left; font-size: 13px;">
+                        <td class="space1 borderb">Semester - 3</td>
+                        <td class="space1 borderz">600</td>
+                        <td class="space1 borderz">300</td>
+
+                    </tr>
+                    <tr style="text-align: left; font-size: 13px;">
+                        <td class="space1 borderb">Semester - 4</td>
+                        <td class="space1 borderz">400</td>
+                        <td class="space1 borderz">200</td>
+
+                    </tr>
+
+                    <tr style="text-align: left; font-size: 13px;">
+                        <td class="space1 borderb">Aggregate</td>
+                        <td class="space1 borderz">2000</td>
+                        <td class="space1 borderz">1000</td>
+                    </tr>
+                </table>
                 </td>
             </tr>
         </table>
-
+        <table style="page-break-after: always;">
+            <tr>
+                <td style="text-align: right; padding: 0px 0px 0px 0px; font-size: 15px;">Controller of Examinations</td>
+            </tr>
+        </table>
     </section>
     {% endfor %}
     <!-- END -->

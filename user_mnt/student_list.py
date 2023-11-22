@@ -220,14 +220,17 @@ class CandidateView(APIView):
             #for candidatewise search coll_id will be null
             if (coll_id==""):
                 college_id=StudentSemester.objects.values_list('colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id',flat=True).filter(student_details_id=student_id).first()
-                college= StudentSemester.objects.values_list('colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__name',flat=True).filter(student_details_id=student_id).first()
+                # college= StudentSemester.objects.values_list('colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__name',flat=True).filter(student_details_id=student_id).first()
 
             else:
                 college_id=coll_id
-                college=AffiliatedCollege.objects.get(id=college_id).name
+                
+            college=AffiliatedCollege.objects.get(id=college_id).name
+            col_code=AffiliatedCollege.objects.get(id=college_id).code
 
             
             pgm=StudentSemester.objects.values_list('colg_batch_prgm_sem__prgm_semester__programme__name',flat=True).filter(student_details_id=student_id).first()
+            prgm_code=StudentSemester.objects.values_list('colg_batch_prgm_sem__prgm_semester__programme__code',flat=True).filter(student_details_id=student_id).first()
             deptid=StudentSemester.objects.values_list('colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__department__id').filter(student_details_id=student_id).first() 
             dept=StudentSemester.objects.values_list('colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__department__title').filter(student_details_id=student_id).first()
             sem=StudentSemester.objects.values_list('colg_batch_prgm_sem__prgm_semester__semester__name',flat=True).filter(student_details_id=student_id).last() 
@@ -251,8 +254,9 @@ class CandidateView(APIView):
                 tutors='NA'
             
             try:
-                student_pic = UserProfiles.objects.get(user_id=user_id).profile_pic
-                img_url= base64.b64encode(base64.b64decode(student_pic)).decode()  
+                img_url=settings.BASE_FILE_PATH+'media/photo/'+str(admissionyear)+'/'+str(prgm_code)+'/'+str(col_code)+'/'+str(c_code)+'.jpg'
+                # student_pic = UserProfiles.objects.get(user_id=user_id).profile_pic
+                # img_url= base64.b64encode(base64.b64decode(student_pic)).decode()  
             except:
                 img_url = ""
             

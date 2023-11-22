@@ -17,6 +17,7 @@ urlpatterns = [
       path('project-studentd-view/',ProjectStudentDetailsView.as_view(),name = 'project-studentd-view'),
       path('project-upload-endorsement-uni/',ProjectReportEndorsementUniversity.as_view(),name = 'project-upload-endorsement-uni'),
       path('project-upload-std-view-uni/',ProjectStudentDetailsViewUni.as_view(),name = 'project-upload-std-view-uni'),
+      path('project-enable-onscreen/',ProjectEnableOnscreen.as_view(),name = 'project-enable-onscreen'),
      
       ##################################Open-Course-Mark-List###############################
 

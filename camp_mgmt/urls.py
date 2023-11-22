@@ -123,7 +123,7 @@ urlpatterns = [
     
     # Examiners-pool urls
     path('api/v1/programme-by-class-group-type', examiners_pool.ProgrammeByClassGroupTypeList.as_view(), name="programme-by-class-group-type"),
-    # path('api/v1/sem-by-scheme', examiners_pool. SemBySchemeListSyll.as_view(), name="sem-by-scheme"),
+    path('api/v1/sem-by-scheme', examiners_pool. SemBySchemeListSyll.as_view(), name="sem-by-scheme"),
     path('api/v1/exam-by-pgm-sem', examiners_pool.ExamByProgramSemList.as_view(), name="exam-by-pgm-sem"),
     path('api/v1/exam-by-pgm-college', examiners_pool.ExamProgramCollegeList.as_view(), name="exam-by-pgm-college"),
     path('api/v1/exam-course-list', examiners_pool.SemExamTeachersCourseList.as_view(), name="exam-course-list"),

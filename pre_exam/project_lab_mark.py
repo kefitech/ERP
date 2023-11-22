@@ -463,7 +463,7 @@ class PLVFMarkEntryUpload(APIView):
     def post(self,request):
         try:
             marklistt=request.data['mark_list']
-            marklist=list(unique_everseen(marklistt))
+            marklist=list(unique_everseen([x for x in marklistt if x['plvf_mark']!='']))
             programme_course_semester=request.data['programme_course_semester']
             college_batch_prgm_sem=request.data['college_batch_prgm_sem']
             exam_id=request.data['exam_id']
@@ -515,7 +515,7 @@ class PLVFMarkEntryUpload(APIView):
                     stateid=State.objects.filter(label=ACTIVE).first()
                     PLVFMarkEntryStatusobj=PLVFMarkEntryStatusSerializers.save(created_by=created_by,programme_course_semester_id=programme_course_semester,colg_batch_prgm_sem_id=college_batch_prgm_sem,exam_id=exam_id,created_on=created_on,status_id=stateid.id)
                     
-                for i in marklist:    
+                for i in list(unique_everseen(marklistt)):    
                     student_semester_course=i.get('student_semester_course')
                     statusname = i.get('status_id')
                     ExmRegCrsMapobj = ExamRegistrationCourseMapper.objects.filter(student_semester_course_id = student_semester_course)
@@ -530,6 +530,7 @@ class PLVFMarkEntryUpload(APIView):
             else:
                 return format_response(False,PLVFMARK_ALREDAY_ADD_MSG,status_code=status.HTTP_201_CREATED,template_name='plvf_mark_entry.html')
         except Exception as e:
+            logger.error(e,exc_info=True)
             return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST,template_name='plvf_mark_entry.html')
         
         

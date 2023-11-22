@@ -1,6 +1,6 @@
 from django.urls import include, path
 
-from academic import college_programme, course_mapping, student_mapping,collegebatch_programm
+from academic import college_programme, course_mapping, student_mapping,collegebatch_programm,stafflist
 
 from . import (
     certificate,
@@ -288,29 +288,35 @@ urlpatterns = [
         name="collegebatch-programme-upload",
     ),
 
-    # path(
-    #     "cors-programme-mapping",
-    #     course_addition.CorsProgramMapping.as_view(),
-    #     name="cors-programme-mapping",
-    # ),
-    # path(
-    #     "cors-programme-group",
-    #     course_addition.CorsProgrammeGroup.as_view(),
-    #     name="cors-programme-group",
-    # ),
-    # path(
-    #     "cors-programme",
-    #     course_addition.SubsectProgrammes.as_view(),
-    #     name="cors-programme",
-    # ),
-    # path(
-    #     "cors-scheme",
-    #     course_addition.CorsSchemeList.as_view(),
-    #     name="cors-scheme",
-    # ),
-    # path(
-    #     "cors-semester",
-    #     course_addition.CorsSemesterList.as_view(),
-    #     name="cors-semester",
-    # ),
+    path(
+        "dist-list",
+        stafflist.DistrictList.as_view(),
+        name="dist-list",
+    ),
+    path(
+        "colg-list",
+        stafflist.CollegeSubmit.as_view(),
+        name="colg-list",
+    ),
+    path(
+        "remove-principal",
+        stafflist.RemovePrincipal.as_view(),
+        name="remove-principal",
+    ),
+     path(
+        "fetch-princi",
+        stafflist.PricipalFetch.as_view(),
+        name="fetch-princi",
+    ),
+     path(
+        "add-princi",
+        stafflist.PrincipalAdd.as_view(),
+        name="add-princi",
+    ),
+      path(
+        "reset-pass",
+        stafflist.ResetPassword.as_view(),
+        name="reset-pass",
+    ),
+   
 ]

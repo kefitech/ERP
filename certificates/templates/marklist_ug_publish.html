@@ -2522,12 +2522,12 @@ END CUSTOM STYLE FILE  -->
                     const college_based_regex = new RegExp('^' + code1);
                     const school_based_regex = new RegExp('^' + code2);
                     const community_based_regex = new RegExp('^' + code3);
-                    if (college_based_regex.test(result.courseCode) &&  clg_based== 0)
+                    if (college_based_regex.test(result.courseCode) &&  clg_based== 0 && semester!=4 )
                     {
                         clg_based+=1
                         candidate_cert +=`<tr>
                         <td class="border-l"></td>
-                        <th class="border-l" style="text-align: left;">College Based</th>
+                        <th class="border-l" style="text-align: left;">College Based Practicals</th>
                         <td class="border-l"></td>
                         <td class="border-l"></td>
                         <td class="border-l"></td>
@@ -2539,12 +2539,12 @@ END CUSTOM STYLE FILE  -->
                     }
                     // console.log(clg_crse)
                     // else{}
-                    else if(school_based_regex.test(result.courseCode) && school_based == 0)
+                    else if(school_based_regex.test(result.courseCode) && school_based == 0 && semester!=4 )
                     {
                         school_based+=1
                         candidate_cert +=`<tr>
                         <td class="border-l"></td>
-                        <th class="border-l" style="text-align: left;">School Based</th>
+                        <th class="border-l" style="text-align: left;">School Based Practicals</th>
                         <td class="border-l"></td>
                         <td class="border-l"></td>
                         <td class="border-l"></td>
@@ -2554,11 +2554,11 @@ END CUSTOM STYLE FILE  -->
                         <td class="border-l"></td>
                     </tr>`
                     }
-                    else if (community_based_regex.test(result.courseCode) && community_based == 0) {
+                    else if (community_based_regex.test(result.courseCode) && community_based == 0 && semester!=4 ) {
                         community_based+=1
                         candidate_cert +=`<tr>
                         <td class="border-l"></td>
-                        <th class="border-l" style="text-align: left;">Community Based</th>
+                        <th class="border-l" style="text-align: left;">Community Based Practicals</th>
                         <td class="border-l"></td>
                         <td class="border-l"></td>
                         <td class="border-l"></td>

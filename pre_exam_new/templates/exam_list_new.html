@@ -299,6 +299,9 @@
                                                             <a class="dropdown-item" href="javascript:void(0);"
                                                             data-toggle="modal" data-target=".bd-example-modal-lgz"
                                                             data-url="{% url 'add-admission-year' pk=i.id %}">Add Admission Year</a>
+                                                            <a class="dropdown-item" href="javascript:void(0);"
+                                                            data-toggle="modal" data-target=".bd-example-modal-lgcf"
+                                                            data-url="{% url 'reject-project-upload' pk=i.id %}">Project Upload reject</a>
                                                             {% endif %}
 
                                                         </div>
@@ -1127,6 +1130,93 @@ aria-hidden="true" id="modal_id4">
             <button type="submit" class="btn btn-primary" id="confirm_extend_button">Extend</button>
         </div>
     </form>
+    </div>
+</div>
+</div>
+<!-- End modal -->
+
+
+<!-- Begin modal PROJECT UPLOAD REJECT -->
+<div class="modal fade bd-example-modal-lgcf" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel"
+aria-hidden="true" id="modal_id4">
+<div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+        <form id="extend-project-date">
+        <div class="modal-header bg-primary">
+            <div class="col row" style="text-align: center;">
+                <div class="col" style="padding: 1% 0px 1% 0px;">
+                    <span style="margin: auto; font-size: 18px;">Project Upload Reject</span>
+                </div>
+            </div>
+        </div>
+        <div class="modal-body" style="padding: 20px">
+            <div style="padding: 5px;">
+                <h6>Scheduled Dates</h6>
+                <div class="table-responsive mb-4">
+                    <table id="" class="table" style="width:100%">
+                        <tbody>
+                            <tr>
+                                <td class="text-primary">Examination</td>
+                                <td>&nbsp;:&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                <td id="projexamtd"></td>
+                            </tr>
+                            <tr>
+                                <td class="text-primary">Programme</td>
+                                <td>&nbsp;:&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                <td id="projprogrammetd"></td>
+                            </tr>
+                            <tr>
+                                <td class="text-primary">Project Reject Last Date</td>
+                                <td>&nbsp;:&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                <td id="projdatetd"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <h6>Project Upload Reject Date</h6>
+
+
+                <div class="border border-primary mt-3"
+                    style="border-radius: 5px; max-width: 350px; padding: 4%; margin: auto;">
+                    <br>
+                    
+                    <div class="row form-sec">
+                        <div class="col mb-2">
+
+                            <input id="caextexamid" hidden>
+                            <input class="input-text reshedule_start_date" autocomplete="off" type="text"
+                                placeholder=" " id="projextendstart_date" onfocus="(this.type='date')"
+                                onblur="(this.value == '' ? this.type='text' : this.type='date')"
+                                name="reshedule_start_date" id="reshedule_start_date"
+                                 aria-describedby="emailHelp" required="required" >
+
+                            <label>Reject Start Date</label>
+                            <div class="cover"></div>
+                            <small id="emailHelp" class="form-text text-muted">Enter new
+                                start date here..</small>
+                        </div>    
+                    </div>
+                    <div class="row form-sec">
+                        <div class="col mb-2">
+                            <input id="caextexamid2" hidden>
+                            <input class="input-text reshedule_start_date" autocomplete="off" type="text"
+                                placeholder=" " id="projextendend_date" onfocus="(this.type='date')"
+                                onblur="(this.value == '' ? this.type='text' : this.type='date')"
+                                name="reshedule_start_date2" id="reshedule_start_date2" aria-describedby="emailHelp" required="required">
+                            <label>Reject End Date</label>
+                            <div class="cover"></div>
+                            <small id="emailHelp" class="form-text text-muted">Enter new end date here..</small>
+                        </div>
+                    </div>
+                    
+                </div>
+             
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" data-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="confirm_extend_button">Save</button>
+        </div>
     </div>
 </div>
 </div>
@@ -2310,6 +2400,148 @@ $('#fee-table_modal_id').on('shown.bs.modal', function (event) // view more prev
    
 })
 </script>
+<script>
+// new
+
+$('.bd-example-modal-lgcf').on('shown.bs.modal', function (event) // view more preview
+  {
+      var url = $(event.relatedTarget).data("url");
+      var token = '{{csrf_token}}';
+      
+      var res = jQuery.ajax
+          ({
+              type: "POST",
+              headers: { "X-CSRFToken": token },
+              url: url,
+              dataType: "json",
+              success: renderlist
+
+          });
+          function renderlist(res) {
+          
+           var prvdate = res.data.endateformat
+           var prevdate = res.data.startdateformat
+
+           if (res.data.flag == true) {
+                $("#projextendstart_date").prop('disabled', true);
+                $("#projextendstart_date").val(res.data.startDate);
+               
+           } else {
+                
+                $("#projextendstart_date").val(res.data.startDateDefault);
+                $("#projextendstart_date").prop('disabled', false);
+                 $("#projextendstart_date").attr('min',prevdate)
+           }
+  
+
+          $("#projexamtd").html(res.data.examDetails.code + ":" + res.data.examDetails.title);
+          $("#projprogrammetd").html(res.data.examDetails.prgmDetails[0].programme);
+          $("#projdatetd").html(res.data.rejectionLastDate);
+          $("#caextexamid").val(res.data.examDetails.id)
+          $("#caextendend_date").empty()
+
+           $("#caextendend_date").attr('min',prvdate)
+          
+          
+          // $("#ad_sem").html(res.data.examDetails.prgmDetails[0].semester);
+          // $("#exmid").val(res.data.examDetails.id)
+          
+          // admlen = res.data.examDetails.admissionYr.length
+          // $("#ad_year_of_admission").empty()
+
+          // for (i = 0; i < admlen; i++) {
+          //     $("#ad_year_of_admission").append(res.data.examDetails.admissionYr[i].admissionYear, " ")
+          //     // $("#year_of_admission").html();
+          // }
+          // admsn = res.data.admsnyr.length
+
+          // $("#madmissionyear").empty()
+          // for (i = 0; i <admsn; i++){
+          // var adyr = res.data.admsnyr[i].year
+          // //console.log(res.data.admsnyr[i].year)
+          // //madmissionyear adyrdiv
+          // //$("adyrdiv").append('<select class="selectpicker" multiple id="madmissionyear">')
+          
+          // //$("#madmissionyear").append('<option value="'+adyr+'">'+adyr+'</option>')
+
+          // }
+      }
+  })
+
+
+  $("#extend-project-date").on("submit",function(e){
+   e.preventDefault();
+   var url = "{% url 'extend-project-last-date' %}";
+       
+   var token = "{{csrf_token}}";
+   var projstartdate =  $("#projextendstart_date").val()
+   var projedndate = $("#projextendend_date").val()
+   var examid =  $("#caextexamid").val()
+   if (!isFormattedCorrectly(projstartdate)) {
+        // Format the start date to match the end date format ("yyyy-mm-dd"))
+        projstartdate = formatDateToMatchEnd(projstartdate);
+    }
+
+   
+   $.ajax({
+       url: url,
+       type: "POST",
+       data: {
+           "projstartdate": projstartdate,
+           "projenddate": projedndate,
+           "examid":examid,
+           
+       },
+       headers: {
+           "X-CSRFToken": token
+       },
+       dataType: 'json',
+       success: function (res) {
+
+       swal({
+           title: 'Done!',
+           text: 'Successfully Extended Project Rejection Date',
+           type: 'success',
+           padding: '2em',
+       })
+       location.reload();
+
+       },
+       error: function (res)
+           {
+           swal({
+               "title": "Oops!",
+               type: 'error',
+               "text": res.message,
+
+               padding: '2em'
+           })
+       }
+   });
+   
+})
+
+function isFormattedCorrectly(dateString) {
+    // Check if the date is already in the "yyyy-mm-dd" format
+    return /^\d{4}-\d{2}-\d{2}$/.test(dateString);
+}
+function formatDateToMatchEnd(dateString) {
+    // Parse the start date in the format "dd/mm/yyyy"
+    var parts = dateString.split("/");
+    var day = parts[0];
+    var month = parts[1];
+    var year = parts[2];
+
+    // Reformat the date to match the end date format "yyyy-mm-dd"
+    var formattedDate = year + "-" + month + "-" + day;
+    return formattedDate;
+}
+
+</script>
+
+
+
+
 <script>
     $('.bd-example-modal-lgz').on('shown.bs.modal', function (event) // view more preview
     {

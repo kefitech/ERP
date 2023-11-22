@@ -607,8 +607,8 @@
                                                 by :
                                                 Lorem Ipsum</td>
                                             <td style="text-align: right; font-size: 13px;" rowspan="3">
-                                                <img src="{% static 'assets/img/profile.png' %}" width="150px;"
-                                                    height="60px;" alt="controller's signature" id="sign-img">
+                                                <img src="{% static 'assets/img/CEsigngreen.png' %}" width="150px;"
+                                                    height="60px;" alt="controller's signature" id="">
                                             </td>
                                         </tr>
                                         <tr>
@@ -630,7 +630,7 @@
                                         
                                     </table>
                                     <tr id="ug-sec">
-                                         <td class="space" style="text-align: left; font-size: 10px;">*Pass requirements given overleaf</td>
+                                         <td class="space" style="text-align: left; font-size: 10px;"></td>
                                     </tr>
                                      <table  id ='ug_grade' class="border" style="text-align: center; margin: 10px 0px; font-size: 13px; page-break-before: always;">
                                        
@@ -1027,9 +1027,7 @@
                                             
                                             <td class="space" style="text-align: right; font-size: 13px;">Controller of Examinations</td>
                                         </tr>
-                                        <!-- <tr>
-                                            <td class="space" style="text-align: left; font-size: 10px;">*Pass requirements given overleaf</td>
-                                        </tr> -->
+                                      
                                     </table>
                                 </section>
                                 <!-- END Mark List-->
@@ -1852,7 +1850,7 @@
             var course_status = data.coursePass;
 
             var sgpa = data.sgpaList.sgpaMark;
-           
+            console.log(data,"dataaaa")
             var candidate_code = data.candidateCode;
             var candidate_name = data.candidateName;
             var programme_name =data.programClass+ data.programmeName;
@@ -2388,7 +2386,6 @@
                   var each = data.internMark[i].credits;
                   console.log(each);
                 }
-                console.log(results_plvf)
                 var clg_based = 0
                 var community_based = 0
                 var school_based = 0
@@ -2423,13 +2420,13 @@
                     const school_based_regex = new RegExp('^' + code2);
                     const community_based_regex = new RegExp('^' + code3);
                     
-                    if (college_based_regex.test(result.courseCode) &&  clg_based== 0)
+                    if (college_based_regex.test(result.courseCode) &&  clg_based== 0 && semester!=4)
                     {
                         
                         clg_based+=1
                         tbody.append(`<tr>
                         <td class="border-l"></td>
-                        <th class="border-l" style="text-align: left;">College Based</th>
+                        <th class="border-l" style="text-align: left;">College Based Practicals</th>
                         <td class="border-l"></td>
                         <td class="border-l"></td>
                         <td class="border-l"></td>
@@ -2441,13 +2438,13 @@
                     }
                     // console.log(clg_crse)
                     // else{}
-                    else if(school_based_regex.test(result.courseCode) && school_based == 0)
+                    else if(school_based_regex.test(result.courseCode) && school_based == 0 && semester!=4)
                     {
                         console.log("gfds")
                         school_based+=1
                         tbody.append(`<tr>
                         <td class="border-l"></td>
-                        <th class="border-l" style="text-align: left;">School Based</th>
+                        <th class="border-l" style="text-align: left;">School Based Practicals</th>
                         <td class="border-l"></td>
                         <td class="border-l"></td>
                         <td class="border-l"></td>
@@ -2457,11 +2454,11 @@
                         <td class="border-l"></td>
                     </tr>`)
                     }
-                    else if (community_based_regex.test(result.courseCode) && community_based == 0) {
+                    else if (community_based_regex.test(result.courseCode) && community_based == 0 && semester!=4) {
                         community_based+=1
                         tbody.append(`<tr>
                         <td class="border-l"></td>
-                        <th class="border-l" style="text-align: left;">Community Based</th>
+                        <th class="border-l" style="text-align: left;">Community Based Practicals</th>
                         <td class="border-l"></td>
                         <td class="border-l"></td>
                         <td class="border-l"></td>

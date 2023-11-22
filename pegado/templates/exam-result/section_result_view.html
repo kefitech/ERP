@@ -915,7 +915,7 @@
 
 
             if (res.data.studSem.studentImage) {
-                $("#pro_pic").append('<img style="width: 100px; height: 100px;" alt="avatar" src="data:image;base64,' + res.data.studSem.studentImage + '"></img>')
+                $("#pro_pic").append('<img style="width: 100px; height: 100px;" alt="avatar" src="' + res.data.studSem.studentImage + '"></img>')
             }
             else {
                 var location = "{% static 'assets/img/default-avatar-profile.jpg' %}"

@@ -1171,7 +1171,7 @@ function resetbutton(){
             
             if (res.data.img) {
                         
-                        document.getElementById('Simg').src ="data:image;base64,"+ res.data.img;
+                        document.getElementById('Simg').src =""+ res.data.img;
                     } else {
                         document.getElementById('Simg').src ="{% static 'assets/img/default-avatar-profile.jpg' %}"
                     }
@@ -1274,7 +1274,7 @@ function resetbutton(){
             $('#SEfeeConc').empty()
             //alert(res.data.name)
             if (res.data.img) {
-                document.getElementById('SEimg').src ="data:image;base64,"+ res.data.img;
+                document.getElementById('SEimg').src =""+ res.data.img;
             } 
             else {
                 document.getElementById('SEimg').src ="{% static 'assets/img/default-avatar-profile.jpg' %}"

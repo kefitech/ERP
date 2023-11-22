@@ -807,7 +807,24 @@ class CollegeDistrictSerializer(serializers.ModelSerializer):
         model = AffiliatedCollege
         fields = ("id", "code", "title")
 
+class CollegenewDistrictSerializer(serializers.ModelSerializer):
+    # id = serializers.IntegerField(source="district.id", default=0)
 
+    # code = serializers.CharField(source="district.code", default="NA")
+    # title = serializers.CharField(source="district.title", default="NA")
+
+    class Meta:
+        model = AffiliatedCollege
+        fields = ("id","name")
+class CollegeDepartmentSerializer(serializers.ModelSerializer):
+    # id = serializers.IntegerField(source="district.id", default=0)
+
+    # code = serializers.CharField(source="district.code", default="NA")
+    # title = serializers.CharField(source="district.title", default="NA")
+
+    class Meta:
+        model = UniversityDepartmentMaster
+        fields = ("id","title")
 class CollegeTypeSerializer(serializers.ModelSerializer):
     # id = serializers.IntegerField(source="id", default=0)
 

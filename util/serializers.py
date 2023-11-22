@@ -22,6 +22,7 @@ from django.http import JsonResponse
 from django.db.models import F,Q
 from functools import reduce
 from rest_framework.authtoken.models import Token
+from django.conf import settings
 
 import threading
 from cryptography.fernet import Fernet
@@ -4582,9 +4583,16 @@ class HallticketStudentSemesterSerializer(serializers.ModelSerializer):
         return exam_register.data
 
     def get_student_image(self,obj):
+        studdetails=StudentDetail.objects.filter(id=obj.student_details_id).first()
+        college_id=StudentSemester.objects.values_list('colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id',flat=True).filter(student_details_id=obj.student_details_id).first()
+        c_code=studdetails.candidate_code
+        admissionyear=studdetails.admission_year.admission_year
+        prgm_code= c_code[0:3]
+        col_code=AffiliatedCollege.objects.get(id=college_id).code
         try:
-            bytess = base64.b64decode(obj.student_details.student.user.student_image.first().profile_pic)
-            image_url = base64.b64encode(bytess).decode() 
+            image_url=settings.BASE_FILE_PATH+'media/photo/'+str(admissionyear)+'/'+str(prgm_code)+'/'+str(col_code)+'/'+str(c_code)+'.jpg'
+            # bytess = base64.b64decode(obj.student_details.student.user.student_image.first().profile_pic)
+            # image_url = base64.b64encode(bytess).decode() 
             return image_url  
         except:
             return ""
@@ -6214,16 +6222,23 @@ class ExamHallAllotmentStudentSerializerNew(serializers.ModelSerializer):
     def get_studentname(self,object):
         user=User.objects.filter(id=object.student_details.student.user_id).first()
         return user.get_full_name()
-    def get_photo_url(self,object):
-        try:
-            bytess = base64.b64decode(object.student_details.student.user.student_image.first().profile_pic)
-            image_url = base64.b64encode(bytess).decode() 
-            return image_url  
-        except:
-                return ""
+    
     def get_candidate_code(self,object):
         student=StudentDetail.objects.filter(id=object.student_details_id).first()
         return student.candidate_code
+    def get_photo_url(self,object):
+        c_code=self.get_candidate_code(object)
+        stud_details_id=StudentDetail.objects.get(candidate_code=c_code).id
+        college_id=StudentSemester.objects.values_list('colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id',flat=True).filter(student_details_id=stud_details_id).first()
+        admissionyear=StudentDetail.objects.values_list('admission_year__admission_year',flat=True).filter(id=stud_details_id).first()
+        prgm_code= c_code[0:3]
+        col_code=AffiliatedCollege.objects.get(id=college_id).code
+        
+        try:
+            image_url=settings.BASE_FILE_PATH+'media/photo/'+str(admissionyear)+'/'+str(prgm_code)+'/'+str(col_code)+'/'+str(c_code)+'.jpg' 
+            return image_url  
+        except:
+                return ""
     def get_dob(self,object):
         userprofile=UserProfiles.objects.filter(user_id=object.student_details.student.user_id).first()
         return userprofile.date_of_birth.strftime("%d-%m-%Y")
@@ -6273,25 +6288,31 @@ class ExamHallAllotmentStudentSerializer(serializers.ModelSerializer):
     def get_studentname(self,object):
         user=User.objects.filter(id=object.student_details.student.user_id).first()
         return user.get_full_name()
-    def get_photo_url(self,object):
-        try:
-            bytess = base64.b64decode(object.student_details.student.user.student_image.first().profile_pic)
-            image_url = base64.b64encode(bytess).decode() 
-            return image_url  
-        except:
-                return ""
+    
     def get_candidate_code(self,object):
         student=StudentDetail.objects.filter(id=object.student_details_id).first()
         return student.candidate_code
+    def get_photo_url(self,object):
+        try:
+            c_code=self.get_candidate_code(object)
+            prgm_code=c_code[0:3]
+            std=StudentDetail.objects.filter(candidate_code=c_code).first()
+            std_id=std.id
+            college_id=StudentSemester.objects.values_list('colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id',flat=True).filter(student_details_id=std_id).first()
+            col_code=AffiliatedCollege.objects.get(id=college_id).code
+            admissionyear=StudentDetail.objects.values_list('admission_year__admission_year',flat=True).filter(id=std_id).first()
+            image_url=settings.BASE_FILE_PATH+'media/photo/'+str(admissionyear)+'/'+str(prgm_code)+'/'+str(col_code)+'/'+str(c_code)+'.jpg'
+             
+            return image_url  
+        except:
+            return ""
     def get_dob(self,object):
         userprofile=UserProfiles.objects.filter(user_id=object.student_details.student.user_id).first()
         return userprofile.date_of_birth.strftime("%d-%m-%Y")
     def get_digitalfalseno(self,object):
         qp_code=self.context['qp_code']
         studsem=StudentSemester.objects.filter(student_details=object.student_details)
-        print("////////",studsem)
         examreg=ExamRegistration.objects.filter(exam=object.exam_hal_alotmnt_cors_tchr.exam_hal_alotmnt_cors.exam_schedule.exam,student_semester__in=studsem).first()
-        print("////////",examreg)
         studcours=StudentSemesterCourse.objects.filter(prgm_sem_course=object.exam_hal_alotmnt_cors_tchr.exam_hal_alotmnt_cors.exam_schedule.programme_semester_course,student_semester__in=studsem).first()
         exam_registration_course=ExamRegistrationCourseMapper.objects.filter(exam_registration=examreg,student_semester_course=studcours).first()
         digital=DigitalFalseNumber.objects.filter(exam_registration_course__exam_registration=examreg,exam_registration_course__student_semester_course=studcours).first()
@@ -8191,9 +8212,16 @@ class StudentExamResultDummySerializer(serializers.ModelSerializer):
         }
 
     def get_student_image(self,obj):
+        studdetails=StudentDetail.objects.filter(id=obj.student_details_id).first()
+        college_id=StudentSemester.objects.values_list('colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id',flat=True).filter(student_details_id=obj.student_details_id).first()
+        c_code=studdetails.candidate_code
+        admissionyear=studdetails.admission_year.admission_year
+        prgm_code= c_code[0:3]
+        col_code=AffiliatedCollege.objects.get(id=college_id).code
         try:
-            profle = base64.b64decode(UserProfiles.objects.get(user_id=obj.student_details.student.user.id).profile_pic)
-            image_url = base64.b64encode(profle).decode()
+            image_url=settings.BASE_FILE_PATH+'media/photo/'+str(admissionyear)+'/'+str(prgm_code)+'/'+str(col_code)+'/'+str(c_code)+'.jpg'
+            # profle = base64.b64decode(UserProfiles.objects.get(user_id=obj.student_details.student.user.id).profile_pic)
+            # image_url = base64.b64encode(profle).decode()
             return image_url
         except Exception as e:
             return ''

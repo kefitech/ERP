@@ -115,19 +115,30 @@ urlpatterns = [
         name="ug-consolidated-publish",
 
     ),
+    #  path(
+    #     "single-student-details/<int:id>/",
+    #     certificates.SingleStudentDetails.as_view(),
+    #     name="single-student-details",
+
+    # ),
      path(
-        "single-student-details/<int:id>/",
-        certificates.SingleStudentDetails.as_view(),
+        "single-student-details-marklist/<int:id>/",
+        certificates.MarklistPortal.as_view(),
         name="single-student-details",
 
     ),
+    # path(
+    #     "student-calling",
+    #     certificates.SingleStudentView.as_view(),
+    #     name="student-calling",
+
+    # ),
     path(
-        "student-calling",
-        certificates.SingleStudentView.as_view(),
-        name="student-calling",
+        "sigle-student-consolidated/<int:id>/",
+        certificates.ConsolidatedPortal.as_view(),
+        name="sigle-student-consolidated-newgenug",
 
     ),
-
 
 
    ## Bridge Course Marklist
