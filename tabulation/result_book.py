@@ -166,7 +166,7 @@ class ResultBookprint(ListAPIView):
                     college['paased_parts_stud_list']=pass_per_parts_splited
                     college['withheld_parts_stud_list']=withheld_splited
                 return format_response(True,"success",data={"collegelist":collegelist,"currentdate":currentdate},status_code=status.HTTP_200_OK,template_name='result_book_print_MCA.html')
-            elif json_data["programme_type"] == ["7"] and json_data["programme_group"] == ["4"] and json_data["semester"] == ['4']:
+            elif ((json_data["programme_type"] == ["7"] or json_data["programme_type"] == ["11"]) and json_data["programme_group"] == ["4"] and json_data["semester"] == ['4']):
                     params = config_uat2()
                     conn = psycopg2.connect(**params)
                     cur = conn.cursor()

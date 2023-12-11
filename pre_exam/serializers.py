@@ -31,6 +31,20 @@ from cryptography.fernet import Fernet
 
 from simple_history.utils import bulk_create_with_history,bulk_update_with_history
 
+def mark_decryption(encryp_mark):
+    """
+    Returns decrypted mark
+    """
+
+    with open ("pvt_key_me.pem", "r") as privatefile:
+        private_key = privatefile.read()
+
+    f = Fernet(private_key.encode())
+    lenth=len(encryp_mark) - 1
+    mymark=encryp_mark[2:lenth]
+    decrypted_message = f.decrypt((str(mymark).encode()))
+    decry_mark = decrypted_message.decode()
+    return decry_mark
 
 class ExaminationDateSerializer(serializers.ModelSerializer):
     purpose = serializers.CharField(source="purpose.name",read_only=True)
@@ -336,7 +350,7 @@ class StudentListSerializer(serializers.ModelSerializer):
     
     class Meta:
         model = ExamRegistrationCourseMapper
-        fields = ['digital_false_number','student_details_name','student','candidate_code','student_semester_course']
+        fields = ['id','digital_false_number','student_details_name','student','candidate_code','student_semester_course']
         extra_kwargs = {
         'created_on': {'write_only': True},
         'updated_on': {'write_only': True},
@@ -423,26 +437,31 @@ class PlvfMarkStudentSerializer(serializers.ModelSerializer):
         return fullname
     def get_PLVF_marks(self,object):
         programme_semester=object.colg_batch_prgm_sem.prgm_semester
-        progm_cours_sem=ProgrammeCourseSemester.objects.filter(programme_semester=programme_semester,course__course_type__code__in=[206,207,208]).order_by('course_order')
+        progm_cours_sem=ProgrammeCourseSemester.objects.filter(programme_semester=programme_semester,course__course_type__code__in=[206,207,208,218]).order_by('course_order')
         PLVFmark_list=[]
         for  k in progm_cours_sem:
             studcours=StudentSemesterCourse.objects.filter(student_semester=object,prgm_sem_course=k).first()
-           
             if studcours:
               
                 PLVFmark=PLVFMarkEntry.objects.filter(student_semester_course=studcours).first()
+                # print(f"[SER]{PLVFmark=}")
                 if PLVFmark:
-                    
-                    with open ("pvt_key_me.pem", "r") as privatefile:
-                        private_key = privatefile.read()
-                  
-                    f = Fernet(private_key.encode())
-                    
-                    lenth=len(PLVFmark.mark) - 1
-                    myStr=PLVFmark.mark[2:lenth]
+                    plvf_type = PLVFAddtioanMarkType.objects.get(code=PLVF_ADDITNL_TYPE_CODE_PROJECT_VIVA)
+                    plvf_addtnl = PLVFAdditionalMarkEntry.objects.filter(plvf_dfm_mrk=PLVFmark).exclude(Q(plvf_addtnl_type=plvf_type)).first()
+
+                    plvf_mrk = mark_decryption(PLVFmark.mark)
+                    if plvf_addtnl:
+                        addtnl_mrk = mark_decryption(plvf_addtnl.mark)
+                        plvf_mrk = str(float(plvf_mrk) + float(addtnl_mrk))
+
+                    # lenth=len(PLVFmark.mark) - 1
+                    # myStr=PLVFmark.mark[2:lenth]
                    
-                    decrypted_message = f.decrypt((str(myStr).encode()))
-                    PLVFmark_dict= {'PLVFmark_mark': decrypted_message.decode()}
+                    # decrypted_message = f.decrypt((str(myStr).encode()))
+                    # PLVFmark_dict= {'PLVFmark_mark': decrypted_message.decode()}
+                    # PLVFmark_list.append(PLVFmark_dict)
+
+                    PLVFmark_dict= {'PLVFmark_mark': plvf_mrk}
                     PLVFmark_list.append(PLVFmark_dict)
                   
                 else:

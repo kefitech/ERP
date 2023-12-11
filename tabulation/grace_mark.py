@@ -189,10 +189,10 @@ class GraceMarkSemAndExamList(ListAPIView):
                     
 
                 else:
-                    return format_response(False,PRGM_NOT_FOUND_CAND_MSG,data={},status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name=None)
+                    return format_response(False,PRGM_NOT_FOUND_CAND_MSG,data={},status_code=status.HTTP_200_OK,template_name=None)
 
             else:
-                return format_response(False,CANDIDATE_CODE_ERROR,data={},status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name=None)
+                return format_response(False,CANDIDATE_CODE_ERROR,data={},status_code=status.HTTP_200_OK,template_name=None)
             
             return format_response(True,FETCH_SUCCESS_MSG,data=studSemExamMappingSerializerData,status_code=status.HTTP_200_OK,template_name=None)
         except Exception as e:
@@ -215,24 +215,12 @@ def mark_decrypt(data):
     ).decode()
     return decrypted_mark
 
-def round_off(digit):
-  res = digit
-  if "." in digit:
-    digi = digit.split(".")
-    res = digi[0]+"."+digi[1][0]
-    if res.split(".")[1] in ["1", "2", "3", "4"]:
-      res = res.split(".")[0]+"."+"5"
-    if res.split(".")[1] in ["6", "7", "8", "9"]:
-      res = str(round(float(res)))
-  if "." not in res:
-    res = str(float(res))
-  return res
 
-def mark_encrpt(data):
+def grace_mark_encrpt(data):
   with open("pvt_key_me.pem", "r") as privatefile:
     private_key = privatefile.read()
   f = Fernet(private_key.encode())
-  encrypted_mark = f.encrypt(round_off(data).encode())
+  encrypted_mark = f.encrypt(data.encode())
   return encrypted_mark
 
 
@@ -310,8 +298,11 @@ class StudentMarkViewListing(APIView):
                             courseDetail["ESAMark"] = ESAMark
                         else:
                             PLVFMarkEntryObj=PLVFMarkEntry.objects.filter(digital_false_no_id=DigitalFalseNumberObj.id).first()
-                            PLVFMark=mark_decrypt(PLVFMarkEntryObj.mark)
-                            courseDetail["ESAMark"] = PLVFMark
+                            if(PLVFMarkEntryObj):
+                                PLVFMark=mark_decrypt(PLVFMarkEntryObj.mark)
+                                courseDetail["ESAMark"] = PLVFMark
+                            else:
+                                courseDetail["ESAMark"] = "--"
                             
 
                         # --------------------------------------------------To find CA Mark - Start--------------------------------------------------------------
@@ -341,30 +332,47 @@ class StudentMarkViewListing(APIView):
             return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST)
 
 
-
 class GraceEligibilityCheck(APIView):
     
     def post(self,request):
         try:
             graceMarkList=request.data.get("grace_mark_list")
             user=request.user
-            GraceEligibilityDetailData=[]
             for data in graceMarkList:
-                GraceEligibilityDetail={}
                 StudentGraceMarkObj=StudentGraceMark.objects.filter(digital_false_no=data.get("dfm_id"),grace_type=data.get("grace_type")).exists()
-                GraceEligibilityDetail["DfmId"] = data.get("dfm_id")
                 if(StudentGraceMarkObj==True):
-                    GraceEligibilityDetail["message"] = GRACE_ALREADY_UPLD
+                    return format_response(False,GRACE_ALREADY_UPLD,data={},status_code=status.HTTP_200_OK,template_name=None)
                 else:
-                    GraceEligibilityDetail["message"] = "Mark Not Uploaded"
-                
-                GraceEligibilityDetailData.append(GraceEligibilityDetail)
-                    
+                    return format_response(True,FETCH_SUCCESS_MSG,data={},status_code=status.HTTP_200_OK,template_name=None)
 
-            return format_response(True,FETCH_SUCCESS_MSG,data={"GraceEligibilityDetailData":GraceEligibilityDetailData},status_code=status.HTTP_200_OK,template_name=None)
         except Exception as e:
             logger.error(e,exc_info=True)
             return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST)
+
+
+# class GraceEligibilityCheck2(APIView):
+    
+#     def post(self,request):
+#         try:
+#             graceMarkList=request.data.get("grace_mark_list")
+#             user=request.user
+#             GraceEligibilityDetailData=[]
+#             for data in graceMarkList:
+#                 GraceEligibilityDetail={}
+#                 StudentGraceMarkObj=StudentGraceMark.objects.filter(digital_false_no=data.get("dfm_id"),grace_type=data.get("grace_type")).exists()
+#                 GraceEligibilityDetail["DfmId"] = data.get("dfm_id")
+#                 if(StudentGraceMarkObj==True):
+#                     GraceEligibilityDetail["message"] = GRACE_ALREADY_UPLD
+#                 else:
+#                     GraceEligibilityDetail["message"] = "Mark Not Uploaded"
+                
+#                 GraceEligibilityDetailData.append(GraceEligibilityDetail)
+                    
+
+#             return format_response(True,FETCH_SUCCESS_MSG,data={"GraceEligibilityDetailData":GraceEligibilityDetailData},status_code=status.HTTP_200_OK,template_name=None)
+#         except Exception as e:
+#             logger.error(e,exc_info=True)
+#             return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST)
 
 
 
@@ -374,30 +382,41 @@ class GraceMarkUpload(APIView):
         try:
             graceMarkList=request.data.get("grace_mark_list")
             user=request.user
-
-            pending_state = State.objects.get(id=PENDING_STATE)
+            
+            if not graceMarkList:
+                return format_response(False,EMPTY_IP_DATA,data={},status_code=status.HTTP_200_OK,template_name=None)
+            # pending_state = State.objects.get(id=PENDING_STATE)
+            active = State.objects.get(id=ACTIVE_STATE)
             
             for data in graceMarkList:
                 
                 GraceTypeMasterObj=GraceTypeMaster.objects.filter(id=data.get("grace_type")).first()
                 DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(id=data.get("dfm_id")).first()
+                StudentGraceMarkLastObj=StudentGraceMark.objects.last()
                 
+        
                 StudentGraceMark(
+                    id=int(StudentGraceMarkLastObj.id)+1,
                     created_on=timezone.now(),
-                    mark=mark_encrpt(data.get("grace_mark")),
+                    mark=grace_mark_encrpt(data.get("grace_mark")),
                     created_by=user,
                     digital_false_no=DigitalFalseNumberObj,
                     grace_type=GraceTypeMasterObj,
-                    status=pending_state).save()
+                    status=active).save()
                 
 
-            return format_response(True,FETCH_SUCCESS_MSG,data={},status_code=status.HTTP_200_OK,template_name=None)
+            return format_response(True,GRACE_SUCESSFULLY_UPLD_MSG,data={},status_code=status.HTTP_200_OK,template_name=None)
         except Exception as e:
             logger.error(e,exc_info=True)
-            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_200_OK)
 
 
 
+            # course_id=obj.camp_rol_allo.camp_course.exam_schedule.programme_semester_course.course.id    
+            # maxMark=(
+            #     CourseParamsValue.objects.filter(course=course_id,course_parms_programme_type__course_parms=8).first()
+            #     )
+            # return maxMark.course_parmas_value
 
 
 #================================================================================#
@@ -413,12 +432,133 @@ class GraceMarkUpload(APIView):
 
 
 
-            # course_id=obj.camp_rol_allo.camp_course.exam_schedule.programme_semester_course.course.id    
-            # maxMark=(
-            #     CourseParamsValue.objects.filter(course=course_id,course_parms_programme_type__course_parms=8).first()
-            #     )
-            # return maxMark.course_parmas_value
+class GraceMarkList(ListAPIView):
+    def get(self,request):
+        try:
+            return format_response(
+                True,
+                EXAM_SCHLD_FETCH_SUCCESS_MSG,
+                data={},
+                status_code=status.HTTP_200_OK,
+                template_name='grace_mark_list.html'
+            )
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(
+                False,
+                BAD_GATEWAY,
+                {},
+                BAD_GATEWAY_ERROR_CODE,
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                template_name='grace_mark_list.html'
+            )
+    
 
+    def post(self,request):
+        try:
+            candidateCode=request.data.get("candidate_code")
+            semester=request.data.get("semester")
+            ExamId=request.data.get("exam_id")
+            StudentDetails={}
+            studentMarkViewListingData=[]
+            StudentDetailObj=StudentDetail.objects.filter(candidate_code=candidateCode).first()
+            
+            StudentSemesterObj=StudentSemester.objects.filter(student_details=StudentDetailObj).all()
+
+            
+            # GraceTypeMasterObj=GraceTypeMaster.objects.all()
+            # GraceTypeSerializerData = GraceTypeSerializer(GraceTypeMasterObj,many=True).data
+            
+            StudentDetails["name"] = StudentDetailObj.student.user.first_name + " " + StudentDetailObj.student.user.last_name
+            StudentDetails["candidateCode"] = StudentDetailObj.candidate_code
+            
+    
+            #-----------------------------------------------------To add Profile Pic - Start ---------------------------------------------------------
+            user = User.objects.filter(username=candidateCode).first()
+            imgFile = UserProfiles.objects.filter(user=user).first().profile_pic
+            if(imgFile != None):
+                
+                bytess = base64.b64decode(UserProfiles.objects.filter(user=user).first().profile_pic)
+                image_url = base64.b64encode(bytess).decode()
+
+                
+                StudentDetails["photo_url"] = image_url   
+            else:
+                with open("pegado_portal/static/assets/img/default-avatar-profile.jpg", "rb") as imagefile:
+                    img = base64.b64encode(imagefile.read()).decode()
+                    StudentDetails["photo_url"] = img
+            #-----------------------------------------------------To add Profile Pic - End ---------------------------------------------------------
+            
+            
+
+            for data in StudentSemesterObj:
+                
+                if(data.colg_batch_prgm_sem.prgm_semester.semester.code==semester):
+
+                    ExamRegistrationObj=ExamRegistration.objects.filter(exam=request.data.get("exam_id"),student_semester=data).first()
+                    ExamRegistrationCentreMapperObj=ExamRegistrationCentreMapper.objects.filter(exam_registration=ExamRegistrationObj).first()
+                    StudentDetails["college"] = ExamRegistrationCentreMapperObj.exam_center.name
+                    StudentDetails["examination"] = ExamRegistrationObj.exam.title
+                    StudentDetails["monthAndYear"] = ExamRegistrationObj.exam.month + " " + ExamRegistrationObj.exam.year
+                    StudentDetails["programme"] = ExamRegistrationObj.student_semester.colg_batch_prgm_sem.prgm_semester.programme.name
+
+                    ExamRegistrationCourseMapperObj=ExamRegistrationCourseMapper.objects.filter(exam_registration=ExamRegistrationObj).all()
+                    
+                    for ExmRegstrCrsMprObj in ExamRegistrationCourseMapperObj:
+                        courseDetail={}
+                        DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(exam_registration_course_id=ExmRegstrCrsMprObj).first()
+                        StudentGraceMarkObjExistsChk=StudentGraceMark.objects.filter(digital_false_no=DigitalFalseNumberObj).exists()
+                        if(StudentGraceMarkObjExistsChk==True):
+                            courseDetail["id"] = ExmRegstrCrsMprObj.student_semester_course.prgm_sem_course.course.id
+                            courseDetail["course_name"] = ExmRegstrCrsMprObj.student_semester_course.prgm_sem_course.course.name
+                            courseDetail["code"] = ExmRegstrCrsMprObj.student_semester_course.prgm_sem_course.course.code
+
+                            studentMarkViewListingData.append(courseDetail)
+
+                            
+                            courseDetail["DfmId"] = DigitalFalseNumberObj.id
+
+                        #--------------------------------------To fetch Grace Type and Grace Mark - start ------------------------------------------------
+
+
+                            StudentGraceMarkObj=StudentGraceMark.objects.filter(digital_false_no=DigitalFalseNumberObj).first()
+                            courseDetail["Grace Type"] = StudentGraceMarkObj.grace_type.name
+                            courseDetail["Grace Mark"] = mark_decrypt(StudentGraceMarkObj.mark)
+                        
+                        #--------------------------------------To fetch Grace Type and Grace Mark - end --------------------------------------------------
+                            FalseNumberMarkObj=FalseNumberMark.objects.filter(digital_false_no_id=DigitalFalseNumberObj.id).first()
+                            
+                            if(FalseNumberMarkObj):
+                                ESAMark=mark_decrypt(FalseNumberMarkObj.mark)
+                                
+                                courseDetail["ESAMark"] = ESAMark
+                            else:
+                                PLVFMarkEntryObj=PLVFMarkEntry.objects.filter(digital_false_no_id=DigitalFalseNumberObj.id).first()
+                                PLVFMark=mark_decrypt(PLVFMarkEntryObj.mark)
+                                courseDetail["ESAMark"] = PLVFMark
+                                
+
+                            # --------------------------------------------------To find CA Mark - Start--------------------------------------------------------------
+                            CollegeBatchProgrammeSemesterObj=CollegeBatchProgrammeSemester.objects.filter(id=data.colg_batch_prgm_sem.id).first()
+                            
+                            CourseMasterObj=CourseMaster.objects.filter(id=ExmRegstrCrsMprObj.student_semester_course.prgm_sem_course.course.id).first()
+                            
+                            ProgrammeCourseSemesterObj=ProgrammeCourseSemester.objects.filter(course=CourseMasterObj,programme_semester=CollegeBatchProgrammeSemesterObj.prgm_semester).first()
+                            
+                            StudentSemesterCourseObj=StudentSemesterCourse.objects.filter(prgm_sem_course=ProgrammeCourseSemesterObj,student_semester=data).first()
+                            
+                            StudentSemesterCourseInternalMarkObj=StudentSemesterCourseInternalMark.objects.filter(student_semester_course=StudentSemesterCourseObj).first()
+                            if StudentSemesterCourseInternalMarkObj:
+                                courseDetail["CAMark"] = mark_decrypt(StudentSemesterCourseInternalMarkObj.internal_mark)
+                            else:
+                                courseDetail["CAMark"] = "NA"
+                            # --------------------------------------------------To find CA Mark - End--------------------------------------------------------------
+
+                                  
+            return format_response(True,FETCH_SUCCESS_MSG,data={"StudentDetails":StudentDetails,"studentMarkViewListingData":studentMarkViewListingData},status_code=status.HTTP_200_OK,template_name=None)
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST)
 
 
 

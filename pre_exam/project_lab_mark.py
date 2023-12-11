@@ -54,6 +54,118 @@ from django.db import transaction
 from util.loggings import logging
 logger=logging.getLogger(__name__)
 
+def mark_decryption(encryp_mark):
+    """
+    Returns decrypted mark
+    """
+
+    with open ("pvt_key_me.pem", "r") as privatefile:
+        private_key = privatefile.read()
+
+    f = Fernet(private_key.encode())
+    lenth=len(encryp_mark) - 1
+    mymark=encryp_mark[2:lenth]
+    decrypted_message = f.decrypt((str(mymark).encode()))
+    decry_mark = decrypted_message.decode()
+    return decry_mark
+
+def mark_encryption(mark):
+    with open ("pvt_key_me.pem", "r") as privatefile:
+        private_key = privatefile.read()
+        f = Fernet(private_key.encode())
+    encrypted_mark = f.encrypt(mark.encode())
+    return encrypted_mark
+
+def mark_regen_check_update(stud_sem_list,user,check=False,update=False):
+    try:
+        plvf_update_list = []
+        count = 0
+        for stud_sem in stud_sem_list:
+
+            programme_semester=stud_sem.colg_batch_prgm_sem.prgm_semester
+            progm_cours_sem_list=ProgrammeCourseSemester.objects.filter(programme_semester=programme_semester,course__course_type__code__in=[206]).order_by('course_order')
+            for prgm_crs_sem in progm_cours_sem_list:
+                
+                studcours=StudentSemesterCourse.objects.filter(student_semester=stud_sem,prgm_sem_course=prgm_crs_sem).first()
+                if studcours:
+                
+                    PLVFmark=PLVFMarkEntry.objects.filter(student_semester_course=studcours).first()
+                    if PLVFmark:
+                        
+                        plvf_mrk = mark_decryption(PLVFmark.mark)
+                        dfm_mrk_obj = FalseNumberMark.objects.filter(digital_false_no=PLVFmark.digital_false_no).first()
+                        if dfm_mrk_obj:
+                            dfm_mrk = dfm_mrk_obj.mark
+                        else:
+                            logger.warning("\nEvaluation Not Complete\n")
+                            return False,0
+                        
+                        addtnl_plvf_obj = PLVFAdditionalMarkEntry.objects.filter(plvf_dfm_mrk = PLVFmark).first()
+
+                        if addtnl_plvf_obj:
+                            viva_mrk = mark_decryption(addtnl_plvf_obj.mark)
+                        else:
+                            logger.warning("\nAdditional Mark Not Found!!!\n")
+                            return False,0
+                        
+                        ### viva mark is 'none' for students who are absent for viva ###
+                        if viva_mrk == 'none':
+                            new_plvf = mark_decryption(dfm_mrk)
+                            pg_projviva_fail = True
+
+                        else:
+                            pg_projviva_fail = False
+                            new_plvf = str(float(mark_decryption(dfm_mrk)) + float(viva_mrk))
+                        
+                        if new_plvf != plvf_mrk:
+                            count += 1
+                            if update:
+
+                                ProgrammeSemesterobj=ProgrammeSemester.objects.filter(id=prgm_crs_sem.programme_semester.id).first()
+                                programid=ProgrammeSemesterobj.programme.id
+                                programtypeobj=Programme.objects.filter(id=programid).first()
+                                programtype=programtypeobj.programme_type.id
+
+                                coursparam=CourseParameters.objects.filter(code=ESA_PASS_MINIMUM_CODE).first()
+                                coursparamval=CourseParametersProgrammeType.objects.filter(course_parms=coursparam,programme_type_id=programtype).first()
+                                maxMark=CourseParamsValue.objects.filter(course_parms_programme_type=coursparamval,course_id=prgm_crs_sem.course.id,status_id=ACTIVE_STATE).last().course_parmas_value
+
+                                if not pg_projviva_fail:
+                                    if new_plvf:
+                                        pass_min_diff=float(maxMark)-float((round_off(new_plvf)))
+                                    else:
+                                        pass_min_diff=float(maxMark)
+                                    
+                                    if pass_min_diff < 0:
+                                        pass_min_diff=0
+                                    if pass_min_diff == 0:
+                                        result_status=True
+                                    else:
+                                        result_status=False
+                                else:
+                                    result_status = False
+
+                                encrypted_mark = mark_encryption(new_plvf)
+                                
+                                plvf = PLVFMarkEntry(pk=PLVFmark.id,created_on=PLVFmark.created_on,created_by=PLVFmark.created_by,comments="REGENERATED",updated_by=user,updated_on=timezone.now(),result_status=result_status,mark=encrypted_mark)
+                                plvf_update_list.append(plvf)
+
+        ### Updates with history and returns True and count ###  
+        if update:
+            update_plvf = bulk_update_with_history(plvf_update_list,PLVFMarkEntry,fields=["result_status","mark","comments","updated_by","updated_on"],batch_size=500)
+            return True, count
+        ### On check returns True and count if count not zero
+        if check:
+            if count != 0:
+                return True, count
+            else:
+                return False, count            
+                      
+
+    except Exception as e:
+        logger.error(e,exc_info=True)
+        return None
+    
 
 class ExaminationView(APIView):
     def get(self,request):
@@ -396,15 +508,19 @@ class StudentsList(APIView):    #students list api
         try:
             user=request.user
             created_by=user
+
             prgm_course_sem_id = request.data["prgm_course_sem_id"]
-           
             exam_id=request.data["exam_id"]
-           
             colg_batch_prgm_sem=request.data["colg_batch_prgm_sem"]
-           
             college_id=request.data["college_id"]
-           
-            
+            course_id = request.data["course_id"]
+
+            ### The courses inside the list needs additional plvf marks.
+            additnl_mrk_cors_lst = ["MMCJ C16",]
+            course_code = CourseMaster.objects.filter(pk = course_id).first().code
+
+            additnl_mrk = course_code in additnl_mrk_cors_lst
+
             PLVFMarkEntryStatusobj=PLVFMarkEntryStatus.objects.filter(exam_id=exam_id,colg_batch_prgm_sem_id=colg_batch_prgm_sem,programme_course_semester_id=prgm_course_sem_id).first()
             #condition check needed uncomment after execution
             # if PLVFMarkEntryStatusobj:
@@ -429,6 +545,10 @@ class StudentsList(APIView):    #students list api
           
             serializer_data =StudentListSerializer(exam_centr_cours,many=True)
             programcoursesem=ProgrammeCourseSemester.objects.filter(id=prgm_course_sem_id).first()
+
+            course_obj = programcoursesem.course
+            prgm_group_title = programcoursesem.programme_semester.programme.programme_group.title
+
             courseid=programcoursesem.course.id
             CourseParametersobj=CourseParameters.objects.filter(code=MAX_ESA_COURSE_PARAM_CODE).first()
             courseparameterid=CourseParametersobj.id
@@ -438,9 +558,29 @@ class StudentsList(APIView):    #students list api
             CourseParametersProgrammeTypeobj=CourseParametersProgrammeType.objects.filter(course_parms_id=courseparameterid,programme_type_id=programtypeobj.programme_type.id).first()
             course_parampgmtyp_id=CourseParametersProgrammeTypeobj.id
             CourseParamsValueobj=CourseParamsValue.objects.filter(course_parms_programme_type_id=CourseParametersProgrammeTypeobj.id,course_id=courseid).first()
+            # Course Param value here
+            # TODO: If additional mark is True
+            #       need an additional max esa course param
+            if additnl_mrk:
+                # course param of additional "maximum_additional_value" = "None"
+                pass
+
             course_parmas_value=CourseParamsValueobj.course_parmas_value
-            return format_response(True,STUDENT_LIST_FETCH_MSG,data={'student_list':serializer_data.data,"maxmimum_value":course_parmas_value},status_code=status.HTTP_201_CREATED,template_name='plvf_mark_entry.html')
+            
+            stud_list = serializer_data.data
+            final_stud_list = []
+            ### For PG Dissertation only list students who have submitted the project ###
+            if prgm_group_title == PG_PGM_TITLE and course_obj.course_type.id == COURSE_TYPE_DISSERTATION:
+                for item in stud_list:
+                    if DissertationUploadStatus.objects.filter(exam_registration_course = item['id']).exists():
+                        final_stud_list.append(item)
+            else:
+                final_stud_list = stud_list
+
+
+            return format_response(True,STUDENT_LIST_FETCH_MSG,data={'student_list':final_stud_list,"maxmimum_value":course_parmas_value,"additional_marks":additnl_mrk},status_code=status.HTTP_201_CREATED,template_name='plvf_mark_entry.html')
         except Exception as e:
+            logger.error(e,exc_info=True)
             return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST,template_name='plvf_mark_entry.html')
         
         
@@ -463,22 +603,47 @@ class PLVFMarkEntryUpload(APIView):
     def post(self,request):
         try:
             marklistt=request.data['mark_list']
-            marklist=list(unique_everseen([x for x in marklistt if x['plvf_mark']!='']))
+
+            adtnl_intership_cors_lst = ["MMCJ C16",]
+
             programme_course_semester=request.data['programme_course_semester']
             college_batch_prgm_sem=request.data['college_batch_prgm_sem']
             exam_id=request.data['exam_id']
-          
+
             user=request.user
-            created_by=user   
+            # created_by=user   
             created_on=timezone.now()
+            
+            prg_crs_sem_obj =ProgrammeCourseSemester.objects.filter(id=programme_course_semester).first()
+            course_obj = prg_crs_sem_obj.course
+            prgm_group_title = prg_crs_sem_obj.programme_semester.programme.programme_group.title
+
+            if prgm_group_title == PG_PGM_TITLE and course_obj.course_type.id == COURSE_TYPE_DISSERTATION:
+                for item in marklistt:
+                    if item['plvf_mark']=='':
+                        item['plvf_mark'] = 'none'
+
+                marklist = list(unique_everseen(marklistt))
+                
+            else:
+                marklist=list(unique_everseen([x for x in marklistt if x['plvf_mark']!='']))
+
+            # return format_response(False,"Project Test Break.",status_code=status.HTTP_201_CREATED,template_name=None)
 
             newinternallist=[]
             Markexsistancecheck=PLVFMarkEntryStatus.objects.filter(programme_course_semester_id=programme_course_semester,colg_batch_prgm_sem_id=college_batch_prgm_sem).first()
+
             if not Markexsistancecheck :                
                 for j in marklist:
                     student_semester_course=j.get('student_semester_course')
-                   
-                    PLVF_mark=j.get('plvf_mark')
+                    
+                    if j.get('plvf_mark') != 'none':
+                        PLVF_mark=float(j.get('plvf_mark'))
+                        pg_projviva_fail = False
+                    else:
+                        PLVF_mark=0
+                        pg_projviva_fail = True
+
                     digital_false_no=j.get('digital_false_no')
                     
                     ProgrammeCourseSemesterobj=ProgrammeCourseSemester.objects.filter(id=programme_course_semester).first()
@@ -489,31 +654,89 @@ class PLVFMarkEntryUpload(APIView):
                     coursparam=CourseParameters.objects.filter(code=ESA_PASS_MINIMUM_CODE).first()
                     coursparamval=CourseParametersProgrammeType.objects.filter(course_parms=coursparam,programme_type_id=programtype).first()
                     maxMark=CourseParamsValue.objects.filter(course_parms_programme_type=coursparamval,course_id=ProgrammeCourseSemesterobj.course.id,status_id=ACTIVE_STATE).last().course_parmas_value
-                    if PLVF_mark:
-                        pass_min_diff=float(maxMark)-float(round_off(PLVF_mark))
-                    else:
-                        pass_min_diff=float(maxMark)
                     
-                    if pass_min_diff < 0:
-                        pass_min_diff=0
-                    if pass_min_diff == 0:
-                        result_status=True
+                    ### PG Dissertation viva marks are added with already submited Dissertation material evaluated marks ###
+                    if prgm_group_title == PG_PGM_TITLE:
+                        if course_obj.course_type.id == COURSE_TYPE_DISSERTATION:
+                            dfm_mark_obj = FalseNumberMark.objects.filter(digital_false_no_id = digital_false_no).first()
+                            if dfm_mark_obj:
+                                proj_mark = mark_decryption(dfm_mark_obj.mark)
+                                PLVF_mark += float(proj_mark)
+
+                            else:
+                                # # TEST
+                                # proj_mark_encr = "b'gAAAAABi3nW7HbQFwDMUWMZK_f3mBplxjQIeg1BpDJKyRg5CNRzq4gjX4jJEwfJjLgfuYlLTjGC5i_ItapjM_9w9DCnwf_LKmw=='"
+                                # proj_mark = mark_decryption(proj_mark_encr)
+                                # print(f"\nPROJMARK:::: {proj_mark=}")
+                                # PLVF_mark += float(proj_mark)
+                                
+                                return format_response(False,"Project Evaluation Not Complete.",status_code=status.HTTP_201_CREATED,template_name=None)
+                        elif  course_obj.code in adtnl_intership_cors_lst:
+                            PLVF_mark += float(j.get('addtnl_mark'))
+
+                    ### For PG if student is absent for project viva, fails regardless the project mark ###
+                    if not pg_projviva_fail:
+                        if PLVF_mark:
+                            pass_min_diff=float(maxMark)-float((round_off(str(PLVF_mark))))
+                        else:
+                            pass_min_diff=float(maxMark)
+                        
+                        if pass_min_diff < 0:
+                            pass_min_diff=0
+                        if pass_min_diff == 0:
+                            result_status=True
+                        else:
+                            result_status=False
                     else:
-                        result_status=False
+                        result_status = False
+
                     with open ("pvt_key_me.pem", "r") as privatefile:
                         private_key = privatefile.read()
                     f = Fernet(private_key.encode())
-                    encrypted_mark = f.encrypt(PLVF_mark.encode())
-                    decrypted_message = f.decrypt(encrypted_mark)
 
+
+                    if course_obj.code in adtnl_intership_cors_lst:
+                        encrypted_mark = f.encrypt(j.get('plvf_mark').encode())
+                    else:
+                        encrypted_mark = f.encrypt(str(PLVF_mark).encode())
+
+                    # encrypted_mark = f.encrypt(final_mark)
+                    decrypted_message = f.decrypt(encrypted_mark)
+        
                     internalmarkobj = PLVFMarkEntry(digital_false_no_id=digital_false_no,student_semester_course_id=student_semester_course,mark=encrypted_mark,created_by=user,created_on=created_on,is_locked=False,result_status=result_status)
                     newinternallist.append(internalmarkobj)
-               
+
                 notif_objs = bulk_create_with_history(newinternallist, PLVFMarkEntry, batch_size=500)
+                
+                ## PG PLVF mark entry ##
+                if prgm_group_title == PG_PGM_TITLE and (course_obj.course_type.id == COURSE_TYPE_DISSERTATION or course_obj.code in adtnl_intership_cors_lst):
+                    newaddtnllist = []
+                    for i in range(len(notif_objs)):
+                        if course_obj.course_type.id == COURSE_TYPE_DISSERTATION:
+                            addtnl_mrk_type = PLVF_ADDITNL_TYPE_CODE_PROJECT_VIVA
+                            addtnl_mrk = marklist[i]["plvf_mark"]
+                            
+                        elif course_obj.code in adtnl_intership_cors_lst:
+                            addtnl_mrk_type = PLVF_ADDITNL_TYPE_CODE_INTERNSHIP
+                            addtnl_mrk = marklist[i]["addtnl_mark"]
+                        
+                        encr_addtnl_mrk = f.encrypt(str(addtnl_mrk).encode())
+
+                        if notif_objs[i].student_semester_course.id == int(marklist[i]['student_semester_course']):
+
+                            plvf_type = PLVFAddtioanMarkType.objects.get(code=addtnl_mrk_type)
+                            additionalmarkobj = PLVFAdditionalMarkEntry(created_by=user,created_on=created_on,plvf_dfm_mrk=notif_objs[i],plvf_addtnl_type=plvf_type,mark=encr_addtnl_mrk)
+                            newaddtnllist.append(additionalmarkobj)
+
+                        else:
+                            return format_response(False,"Mark Entry couldn't be processed.",status_code=status.HTTP_201_CREATED,template_name=None)
+
+                    addtnl_objs = bulk_create_with_history(newaddtnllist, PLVFAdditionalMarkEntry, batch_size=500)
+
                 PLVFMarkEntryStatusSerializers=PLVFMarkEntryStatusSerializer(data=request.data)
                 if PLVFMarkEntryStatusSerializers.is_valid(raise_exception=True):
                     stateid=State.objects.filter(label=ACTIVE).first()
-                    PLVFMarkEntryStatusobj=PLVFMarkEntryStatusSerializers.save(created_by=created_by,programme_course_semester_id=programme_course_semester,colg_batch_prgm_sem_id=college_batch_prgm_sem,exam_id=exam_id,created_on=created_on,status_id=stateid.id)
+                    PLVFMarkEntryStatusobj=PLVFMarkEntryStatusSerializers.save(created_by=user,programme_course_semester_id=programme_course_semester,colg_batch_prgm_sem_id=college_batch_prgm_sem,exam_id=exam_id,created_on=created_on,status_id=stateid.id)
                     
                 for i in list(unique_everseen(marklistt)):    
                     student_semester_course=i.get('student_semester_course')
@@ -540,7 +763,7 @@ class PLVFMarkEntryUpload(APIView):
 class PLVFMarkView(APIView):
     def get(self,request):
         try:
-            
+
             jsondata = request.GET.get
             prg = jsondata('prgm')
             sem = jsondata('sem')
@@ -561,11 +784,11 @@ class PLVFMarkView(APIView):
             CollegeDepartmentobj=CollegeDepartment.objects.filter(college_id=college_id).all()
             CollegeProgrammeobj=CollegeProgramme.objects.filter(programme_id=prg,college_department__in=CollegeDepartmentobj).first()
             CollegeBatchProgrammeobj=CollegeBatchProgramme.objects.filter(college_programm=CollegeProgrammeobj,batch=batchobj).first()
-            colg_batch_prgm_sem = CollegeBatchProgrammeSemester.objects.filter(prgm_semester_id=ProgrammeSemesterid,college_batch_prgm=CollegeBatchProgrammeobj).all()
+            # colg_batch_prgm_sem = CollegeBatchProgrammeSemester.objects.filter(prgm_semester_id=ProgrammeSemesterid,college_batch_prgm=CollegeBatchProgrammeobj).all()
             
             
-            StudentSemesterCourseobj=StudentSemesterCourse.objects.filter(prgm_sem_course__programme_semester__programme_id=prg,prgm_sem_course__programme_semester__semester_id=sem,student_semester__colg_batch_prgm_sem__in=colg_batch_prgm_sem).distinct('prgm_sem_course').count()
-            colg_batch_prgm=CollegeBatchProgrammeobj.id
+            # StudentSemesterCourseobj=StudentSemesterCourse.objects.filter(prgm_sem_course__programme_semester__programme_id=prg,prgm_sem_course__programme_semester__semester_id=sem,student_semester__colg_batch_prgm_sem__in=colg_batch_prgm_sem).distinct('prgm_sem_course').count()
+            # colg_batch_prgm=CollegeBatchProgrammeobj.id
             studentlist=[]
             colg_batch_prgm_sem = CollegeBatchProgrammeSemester.objects.filter(prgm_semester_id=ProgrammeSemesterobj.id,college_batch_prgm=CollegeBatchProgrammeobj).all()
             for clgbatchprgmsem in colg_batch_prgm_sem:
@@ -576,22 +799,27 @@ class PLVFMarkView(APIView):
             studsemlist=[]
             for i in student_semesters:
                 studsemlist.append(i)
+            
             plvf_mark_stud_serializer=PlvfMarkStudentSerializer(studsemlist,many=True)
 
-            
+            prgm_group_title = ProgrammeSemesterobj.programme.programme_group.title
+            if prgm_group_title == PG_PGM_TITLE:
+                mark_regen,regen_count = mark_regen_check_update(studsemlist,user,check= True)
+            else:
+                mark_regen = False
+                regen_count = 0
 
-           
             studcours=StudentSemesterCourse.objects.filter(student_semester__in=studsemlist).all()
             studlistnew=[]
             for stud in studcours:
                 studlistnew.append(stud.id)
-            programmecoursesemester=ProgrammeCourseSemester.objects.filter(programme_semester=ProgrammeSemesterobj,course__course_type__code__in=[206,207,208]).order_by('course_order')
+            programmecoursesemester=ProgrammeCourseSemester.objects.filter(programme_semester=ProgrammeSemesterobj,course__course_type__code__in=[206,207,208,218]).order_by('course_order')
             prg_cours_int_mark=ProjectProgrammeCourseSemesterInnternalmarkserializer(programmecoursesemester,many=True)
             
             ProgrammeSemesterid=ProgrammeSemesterobj.id
            
             
-            ProgrammeCourseSemesterobj=ProgrammeCourseSemester.objects.filter(programme_semester_id=ProgrammeSemesterid,course__course_type__code__in=[206,207,208]).all()
+            ProgrammeCourseSemesterobj=ProgrammeCourseSemester.objects.filter(programme_semester_id=ProgrammeSemesterid,course__course_type__code__in=[206,207,208,218]).all()
             programcoursesem=len(ProgrammeCourseSemesterobj)
            
             PLVFMarkEntryStatusobj=PLVFMarkEntryStatus.objects.filter(colg_batch_prgm_sem_id__in=studentlist,programme_course_semester__in=ProgrammeCourseSemesterobj).all()
@@ -601,7 +829,7 @@ class PLVFMarkView(APIView):
             
             if programcoursesem == pvlfmark :
                 flag=True
-            return format_response(True,'',data={'studentmarks': plvf_mark_stud_serializer.data,'prg_cours_int_mark':prg_cours_int_mark.data,"colg_batch_prgm":CollegeBatchProgrammeobj.id,"prgm_sem_id":ProgrammeSemesterid,'desig':desig,"studlistnew":studlistnew,"flag":flag},status_code=status.HTTP_200_OK, template_name='project_mark_list.html')
+            return format_response(True,'',data={'studentmarks': plvf_mark_stud_serializer.data,'prg_cours_int_mark':prg_cours_int_mark.data,"colg_batch_prgm":CollegeBatchProgrammeobj.id,"prgm_sem_id":ProgrammeSemesterid,'desig':desig,"studlistnew":studlistnew,"flag":flag,"markregen":mark_regen,"regencount":regen_count},status_code=status.HTTP_200_OK, template_name='project_mark_list.html')
         except Exception as e:
             logger.error(e,exc_info=True)
             return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
@@ -712,3 +940,40 @@ class PLVFMarkPublish(APIView):
             logger.error(e,exc_info=True)
             return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
         
+class PLVFMarkRegeneration(APIView):
+    def post(self,request):
+        try:
+            user = request.user
+            
+            prg = request.data["prgm"]
+            sem = request.data["sem"]
+            adm_id=request.data["adm_id"]
+            college_id=request.data["college_id"]
+
+            ProgrammeSemesterobj=ProgrammeSemester.objects.filter(programme_id=prg,semester_id=sem).first()
+            
+            batchobj=Batch.objects.filter(academic_year_id=adm_id).first()
+            CollegeDepartmentobj=CollegeDepartment.objects.filter(college_id=college_id).all()
+            CollegeProgrammeobj=CollegeProgramme.objects.filter(programme_id=prg,college_department__in=CollegeDepartmentobj).first()
+            CollegeBatchProgrammeobj=CollegeBatchProgramme.objects.filter(college_programm=CollegeProgrammeobj,batch=batchobj).first()
+
+            studentlist=[]
+            colg_batch_prgm_sem = CollegeBatchProgrammeSemester.objects.filter(prgm_semester_id=ProgrammeSemesterobj.id,college_batch_prgm=CollegeBatchProgrammeobj).all()
+            for clgbatchprgmsem in colg_batch_prgm_sem:
+                studentlist.append(clgbatchprgmsem.id)
+           
+               
+            student_semesters = StudentSemester.objects.filter(colg_batch_prgm_sem__in=studentlist).order_by('student_details__candidate_code')
+            studsemlist=[]
+            for i in student_semesters:
+                studsemlist.append(i)
+
+
+            regen_status,count = mark_regen_check_update(studsemlist,user,update=True)
+
+            return format_response(True,f'Regeneration Successfull ({count})',data={},status_code=status.HTTP_200_OK, template_name='project_mark_list.html')
+
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='project_mark_list.html')
+

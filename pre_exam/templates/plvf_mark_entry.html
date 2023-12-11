@@ -231,8 +231,9 @@
                                             <div class="widget-content br-6">
                                                 <div class="table-responsive mb-4 mt-3">
                                                     <table id="style-3" class="table style-3" style="width:100%">
-                                                        <thead>
+                                                        <thead id="table_head1">
                                                             <tr>
+
                                                                 <th class="text-center">Sl.No.</th>
                                                                 <th class="text-center">Candidate Code</th>
                                                                 <th>Candidate Name</th>
@@ -554,7 +555,10 @@
             e.preventDefault(); 
            
             $("#prgm").empty()
+
+            // TEST
             $("#submit_button").prop('disabled', true);
+
             var exam_id = $("#exam_id option:selected").val();
             var token = '{{csrf_token}}';
             var res = jQuery.ajax
@@ -595,7 +599,9 @@
             e.preventDefault(); 
            
             $("#sem").empty()
+            // TEST
             $("#submit_button").prop('disabled', true);
+
             var exam_id = $("#exam_id option:selected").val();
             var prgm = $("#prgm").val();
             
@@ -636,6 +642,7 @@
             e.preventDefault(); 
            
             $("#adm_year").empty()
+            // TEST
             $("#submit_button").prop('disabled', true);
             var programme_id = $("#prgm option:selected").val();
             var token = '{{csrf_token}}';
@@ -702,7 +709,7 @@
                 $("#course").append('<option value="" disabled selected></option>')
                 for (var i = 0; i < course_code_len; ++i) {
                     
-                    $("#course").append('<option  value="' + res.data.course[i].id + '" data-colg_batch_prgm="' +res.data.colgBatchPrgm + '">' + res.data.course[i].courseName + '</option>')
+                    $("#course").append('<option  value="' + res.data.course[i].id + '" data-colg_batch_prgm="' +res.data.colgBatchPrgm + '"'+ '" data-course_id="' +res.data.course[i].courseId + '"' +'>' + res.data.course[i].courseName + '</option>')
                     
                      
     
@@ -722,210 +729,304 @@
 
     <script>
         $("#submit_button").click(function(){ 
-        $('#style-3').dataTable().fnClearTable();  
-         var token = '{{csrf_token}}'
-         var college=$("#college option:selected").data('college_id');
-           
-         var exam_id = $("#exam_id").val()
-         var program_course_sem_id=$("#course option:selected").val();
-         var colg_batch_prgm_sem = $("#course option:selected").data('colg_batch_prgm')
-         var college=$("#college_id option:selected").val();  
+            $('#style-3').dataTable().fnClearTable();  
+            var token = '{{csrf_token}}'
+            var college=$("#college option:selected").data('college_id');
             
-    
-            blockUI();    
-            fetch("{% url 'teacher-students-list' %}", {    
-            method: 'post',    
-            headers: {    
-            'Accept': 'application/json',    
-            'Content-Type': 'application/json',"X-CSRFToken":token    
-        },    
-        body: JSON.stringify({    
-        "exam_id":exam_id,
-        "prgm_course_sem_id":program_course_sem_id,
-        "colg_batch_prgm_sem":colg_batch_prgm_sem,
-        "college_id":college
-       
-        })
-        
-        }).then(function(res){ return res.json(); })    
-        .then(function(data){     
-        unblockUI(); 
-        
-        document.getElementById("dbl").style.display ="flex";
-        if(data.success==true){  
-        c3.destroy()  
-        $("#student_details").empty()    
-         var studentList=data.data.studentList
-         var maximum_mark=data.data.maxmimumValue
-         maximum=data.data.maxmimumValue
-                    for (i = 0; i < studentList.length; i++) {
-                    
-                    stud_len= data.data.studentList[i].studentDetailsName.length
-                    //var stud_data = "stud_name" + i
+            var exam_id = $("#exam_id").val()
+            var program_course_sem_id=$("#course option:selected").val();
+            var colg_batch_prgm_sem = $("#course option:selected").data('colg_batch_prgm')
+            var college=$("#college_id option:selected").val(); 
+            var course_id = $("#course option:selected").data('course_id');
+            
+            // TEST
+            // colg_batch_prgm_sem= 3010
+            // college= "88"
+            // // course_id= 2327
+            // course_id= 2326
+            // exam_id= "673"
+            // program_course_sem_id= "2843"
 
-
-        student_details.innerHTML+='<tr class="table_row"><td class="text-center">'+(i + 1)+ '</td><td class="text-center">' + studentList[i].candidateCode+'</td><td style="text-transform:uppercase" class="stud_name">'+studentList[i].studentDetailsName +'</td><td class="text-center"><input type="number" class="form-control internalmark text-center" value="" onchange="maximummarkvalidate(this)" id="internalmark"></td> <td class="text-center"><input type="number" class="form-control text-center" value='+maximum_mark+' readonly></td><td style="display:none;"><input type="text" value="'+studentList[i].studentSemesterCourse+'" hidden class="hide_id" id="hide_id" name="hide_id[]"></td><td style="display:none;"><input type="text" value="'+studentList[i].digitalFalseNumber+'" hidden class="hide_id" id="hide_id" name="hide_id[]"></td><td ><select size="1" class="form-control absentee" id="status_id'+(i+1)+'" ><option value="PRESENT" selected class="text-success">PRESENT</option><option value="ABSENT" class="text-warning">ABSENT</option><option value="SMP" class="text-danger">SMP</option></select></td></tr>'    
+                blockUI();    
+                fetch("{% url 'teacher-students-list' %}", {    
+                method: 'post',    
+                headers: {    
+                'Accept': 'application/json',    
+                'Content-Type': 'application/json',"X-CSRFToken":token    
+            },    
+            body: JSON.stringify({    
+            "exam_id":exam_id,
+            "prgm_course_sem_id":program_course_sem_id,
+            "colg_batch_prgm_sem":colg_batch_prgm_sem,
+            "college_id":college,
+            "course_id":course_id
         
-                   
-         }    
-    
-    
-                    c3 = $('#style-3').DataTable({
-                        "oLanguage": {
-                            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
-                            "sInfo": "Showing page _PAGE_ of _PAGES_",
-                            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
-                            "sSearchPlaceholder": "Search...",
-                        "sLengthMenu": "Results :  _MENU_",
-                        },
-                        "stripeClasses": [],
-                        "lengthMenu": [100, 200, 500],
-                        "pageLength":100
-        });
-        $('.absentee').change(function () {
-                var currentRow=$(this).closest("tr");
+            })
+            
+            }).then(function(res){ return res.json(); })    
+            .then(function(data){     
+            unblockUI(); 
+            
+            document.getElementById("dbl").style.display ="flex";
+            if(data.success==true){  
+            c3.destroy()  
+            $("#student_details").empty()    
+            var studentList=data.data.studentList
+            var maximum_mark=data.data.maxmimumValue
+            maximum=data.data.maxmimumValue
+            window.addtnl_mrk_entry = data.data.additionalMarks
+            var addtnl_mrk_entry = window.addtnl_mrk_entry 
+
+            $("#table_head1").empty()
+            $("#table_head1").append(
+                `
+                <tr>
+                    <th class="text-center">Sl.No.zxc</th>
+                    <th class="text-center">Candidate Code</th>
+                    <th>Candidate Name</th>
+
+                    <th class="text-center" style="width: 100px !important;">Mark</th>
+                    <th class="text-center" style="width: 100px !important;">Maximum&nbsp;Mark</th>
+                    `+
+                    (addtnl_mrk_entry? `<th class="text-center" style="width: 100px !important;">Addtnl. Mark</th>
+                    <th class="text-center" style="width: 100px !important;">Maximum&nbsp;Mark</th>`:``)
+                    +`
+                    <th class="text-center" style="display:none">Maximum&nbsp;Mark</th>
+                    <th class="text-center" style="display:none">Maximum&nbsp;Mark</th>
+
+                    <th class="text-center">&nbsp;&nbsp;&nbsp;Status&nbsp;&nbsp;&nbsp;</th>
+                    </tr>
+                `
+            )
+
+            // <th class="text-center" style="display:none">Maximum&nbsp;Mark</th>
+            // <th class="text-center" style="display:none">Maximum&nbsp;Mark</th>
+            
+
+            for (i = 0; i < studentList.length; i++) {
+            
+                stud_len= data.data.studentList[i].studentDetailsName.length
+                //var stud_data = "stud_name" + i
+
+                // Table data population here 
+                // student_details.innerHTML+='<tr class="table_row"><td class="text-center">'+(i + 1)+ '</td><td class="text-center">' + studentList[i].candidateCode+'</td><td style="text-transform:uppercase" class="stud_name">'+studentList[i].studentDetailsName +'</td><td class="text-center"><input type="number" class="form-control internalmark text-center" value="" onchange="maximummarkvalidate(this)" id="internalmark"></td> <td class="text-center"><input type="number" class="form-control text-center" value='+maximum_mark+' readonly></td><td style="display:none;"><input type="text" value="'+studentList[i].studentSemesterCourse+'" hidden class="hide_id" id="hide_id" name="hide_id[]"></td><td style="display:none;"><input type="text" value="'+studentList[i].digitalFalseNumber+'" hidden class="hide_id" id="hide_id" name="hide_id[]"></td><td ><select size="1" class="form-control absentee" id="status_id'+(i+1)+'" ><option value="PRESENT" selected class="text-success">PRESENT</option><option value="ABSENT" class="text-warning">ABSENT</option><option value="SMP" class="text-danger">SMP</option></select></td></tr>'
                 
-                var col3=currentRow.find("td:eq(3)").find("input");
-                var selected = $(this).val();
-                if (selected == 'PRESENT') {
-                    col3.prop('disabled', false);
-                }
-                else if (selected == 'ABSENT') {
-                    col3.val("");
-                    col3.prop('disabled', true);
-                }
-                else if (selected == 'SMP') {
-                    col3.val("");
-                    col3.prop('disabled', true);
-                }
-            });
-         }
-         else{
-         Swal({ 
-            "title":"Oops!",  
-            "type": 'error',    
-            "text":data.message,    
-             padding: '2em'    
-         }    
-         )}   
-        });    
-        });
+                
+                student_details.innerHTML+= `
+                <tr class="table_row">
+                    <td class="text-center">`+(i + 1)+ `</td>
+                    <td class="text-center">` + studentList[i].candidateCode+`</td>
+                    <td style="text-transform:uppercase" class="stud_name">`+studentList[i].studentDetailsName +`</td>
+                    <td class="text-center"><input type="number" class="form-control internalmark text-center" value="" onchange="maximummarkvalidate(this)" id="internalmark"></td>
+                    <td class="text-center"><input type="number" class="form-control text-center" value=`+maximum_mark+` readonly></td>
+                    
+                    `+
+                    (addtnl_mrk_entry? `<td class="text-center"><input type="number" class="form-control addtnlmark text-center" value="" onchange="maximummarkvalidate(this)" id="internalmark"></td>
+                    <td class="text-center"><input type="number" class="form-control text-center" value=`+maximum_mark+` readonly></td>`:``)
+                    +
+                    `
+
+
+                    <td style="display:none;"><input type="text" class="stud_sem_crs" value="`+studentList[i].studentSemesterCourse+`" hidden class="hide_id" id="hide_id" name="hide_id[]"></td> 
+                    <td style="display:none;"><input type="text" class="dfm" value="`+studentList[i].digitalFalseNumber+`" hidden class="hide_id" id="hide_id" name="hide_id[]"></td>
+
+                    <td >
+                        <select size="1" class="form-control absentee" id="status_id`+(i+1)+`" >
+                            <option value="PRESENT" selected class="text-success">PRESENT</option>
+                            <option value="ABSENT" class="text-warning">ABSENT</option>
+                            <option value="SMP" class="text-danger">SMP</option>
+                        </select>
+                    </td>
+                </tr>
+                `
+                        
+            }    
         
-        </script>
+        
+            c3 = $('#style-3').DataTable({
+                "oLanguage": {
+                    "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                    "sInfo": "Showing page _PAGE_ of _PAGES_",
+                    "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                    "sSearchPlaceholder": "Search...",
+                "sLengthMenu": "Results :  _MENU_",
+                },
+                "stripeClasses": [],
+                "lengthMenu": [100, 200, 500],
+                "pageLength":100
+            });
+            $('.absentee').change(function () {
+                    var currentRow=$(this).closest("tr");
+                    
+                    var col3=currentRow.find("td:eq(3)").find("input");
+                    var selected = $(this).val();
+                    
+                    if (addtnl_mrk_entry){
+                        var col5=currentRow.find("td:eq(5)").find("input");
+                        if (selected == 'PRESENT') {
+                        col5.prop('disabled', false);
+                        }
+                        else if (selected == 'ABSENT') {
+                            col5.val("");
+                            col5.prop('disabled', true);
+                        }
+                        else if (selected == 'SMP') {
+                            col5.val("");
+                            col5.prop('disabled', true);
+                        }
 
+                    }
 
+                    if (selected == 'PRESENT') {
+                        col3.prop('disabled', false);
+                    }
+                    else if (selected == 'ABSENT') {
+                        col3.val("");
+                        col3.prop('disabled', true);
+                    }
+                    else if (selected == 'SMP') {
+                        col3.val("");
+                        col3.prop('disabled', true);
+                    }
+                });
+            }
+            else{
+            Swal({ 
+                "title":"Oops!",  
+                "type": 'error',    
+                "text":data.message,    
+                padding: '2em'    
+            }    
+            )}   
+            });    
+        });
 
-
-
-
-
-
-        <script>
-            $("#publish_button").click(function(){
+        $("#publish_button").click(function(){
             var token = '{{csrf_token}}'
           
             var programcoursesemid = $("#course option:selected").val()
             var colg_batch_prgm_sem = $("#course option:selected").data('colg_batch_prgm')
             var exam_id = $("#exam_id option:selected").val()
+            
+            // TEST
+            // programcoursesemid = "2843"
+            // programcoursesemid = "2842"
+            // colg_batch_prgm_sem = 3010
+            // exam_id = "673"
 
+            var addtnl_mrk_entry = window.addtnl_mrk_entry
             input_data =[]
-        
+
+
             $('#student_details tr').each(function(index, tr) {
                
 
                 // if($(tr).find("td:eq(7) select").val() == 0 )
-
-                input_dict={"student_semester_course":$(tr).find("td:eq(5) input[type='text']").val(),"digital_false_no":$(tr).find("td:eq(6) input[type='text']").val(),"plvf_mark":$(tr).find("td:eq(3) input[type='number']").val(),"status_id":$(tr).find("td:eq(7) select").val()}
+                
+                input_dict={
+                    // "student_semester_course":$(tr).find("td:eq(5) input[type='text']").val(),
+                    // "digital_false_no":$(tr).find("td:eq(6) input[type='text']").val(),
+                    "student_semester_course":$(tr).find("input.stud_sem_crs[type='text']").val(),
+                    "digital_false_no":$(tr).find("input.dfm[type='text']").val(),
+                    "plvf_mark":$(tr).find("td:eq(3) input[type='number']").val(),
+                    "addtnl_mark":(addtnl_mrk_entry? $(tr).find("td:eq(5) input[type='number']").val(): 'None'),
+                    "status_id":$(tr).find("select.absentee").val(),
+  
+                }
+                
                 input_data.push(input_dict)
         
             })
 
+            var DesigVars = document.querySelectorAll(".table_row");
+            var desig_list = []
+            for(var i=0;i<DesigVars.length;++i){
+                    desig_input = DesigVars[i];                        
+                    var internalmark = desig_input.querySelectorAll(".internalmark");
+                    var additionalmark = desig_input.querySelectorAll(".addtnlmark")
 
-                var DesigVars = document.querySelectorAll(".table_row");
-                var desig_list = []
-                for(var i=0;i<DesigVars.length;++i){
-                        desig_input = DesigVars[i];                        
-                        var internalmark = desig_input.querySelectorAll(".internalmark");
-                        var hidden_list = desig_input.querySelectorAll(".hide_id");
-                        var status_val = $("#status_id"+ (i+1).toString()+" option:selected").val()
+                    var hidden_list = desig_input.querySelectorAll(".hide_id");
+                    var status_val = $("#status_id"+ (i+1).toString()+" option:selected").val()
 
-                        for (var n=0;n<internalmark.length;++n){  
+                    for (var n=0;n<internalmark.length;++n){  
 
-                            var internalmark1 = internalmark[n]
-                            var NewHiddenValue = hidden_list[n]   
-                            
-                            if (internalmark1.value === '' && status_val == 'PRESENT') {
-                                console.log("Inside if condition...")
-                                const toast = swal.mixin({
-                                toast: true,
-                                position: 'top',
-                                showConfirmButton: false,
-                                timer: 6000,
-                                padding: '2em'
-                            });                   
-                                toast({
-                                type: 'error',
-                                title: "Invalid Data",
-                                text:"Please Enter Internal Mark",
-                                padding: '2em',
-                            })
-                       return 
+                        var internalmark1 = internalmark[n]
+                        var NewHiddenValue = hidden_list[n]   
+                        
+                        var additionalmark1 = additionalmark[n]
+        
+                        if ((internalmark1.value === '' || (addtnl_mrk_entry? additionalmark1.value==='':false))  && status_val == 'PRESENT') {
+                            const toast = swal.mixin({
+                            toast: true,
+                            position: 'top',
+                            showConfirmButton: false,
+                            timer: 6000,
+                            padding: '2em'
+                        });                   
+                            toast({
+                            type: 'error',
+                            title: "Invalid Data",
+                            text:"Please Enter Internal Mark",
+                            padding: '2em',
+                        })
+                    return 
                     }
-                
+            
                 }
             }
-                    swal({
-                        title: 'Do you want to upload?',
-                        type: 'warning',
-                        showCancelButton: true,
-                        confirmButtonText: 'Yes',
-                        padding: '2em'
-        
-                    }).then(function (result) {
-                    if (result.value) {
-                        blockUI();
-                        fetch("{% url 'plvf-mark-entry' %}", {
-                        method: 'post',
-                        headers: {
-                                  'Accept': 'application/json',
-                                  'Content-Type': 'application/json',"X-CSRFToken":token
-                        },
-                        body: JSON.stringify({ 
-                            "programme_course_semester":programcoursesemid,
-                            "college_batch_prgm_sem":colg_batch_prgm_sem,
-                            "exam_id":exam_id,
-                            "mark_list":input_data
-                    })
-                            
-                        }).then(function(res){ return res.json(); })
-                        .then(function(data){
-                        unblockUI();
-                        if (data.success == true) {
-                            swal({
-                                 title: 'Done!',
-                                 text: data.message,
-                                 type: 'success',
-                                 padding: '2em',
-                                }).then(() => {
-                                    location.reload();
-                                });
-                                  //   location.reload();                        
+            swal({
+                title: 'Do you want to upload?',
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes',
+                padding: '2em'
+
+            }).then(function (result) {
+                if (result.value) {
+                    blockUI();
+                    fetch("{% url 'plvf-mark-entry' %}", {
+                    method: 'post',
+                    headers: {
+                                'Accept': 'application/json',
+                                'Content-Type': 'application/json',"X-CSRFToken":token
+                    },
+                    body: JSON.stringify({ 
+                        "programme_course_semester":programcoursesemid,
+                        "college_batch_prgm_sem":colg_batch_prgm_sem,
+                        "exam_id":exam_id,
+                        "mark_list":input_data,
+                        "additional_marks":addtnl_mrk_entry
+                })
+                        
+                    }).then(function(res){ return res.json(); })
+                    .then(function(data){
+                    unblockUI();
+                    if (data.success == true) {
+                        swal({
+                                title: 'Done!',
+                                text: data.message,
+                                type: 'success',
+                                padding: '2em',
+                            }).then(() => {
+                                location.reload();
+                            });
+                                //   location.reload();                        
+                        }
+                        else {
+                            Swal({
+                                "title": "Oops!",
+                                    type: 'error',
+                                "text": data.message,
+                                padding: '2em'
                             }
-                            else {
-                                Swal({
-                                    "title": "Oops!",
-                                     type: 'error',
-                                    "text": data.message,
-                                    padding: '2em'
-                                }
-                                )
-        
-                            }
-                        });
-        
-                    }
-                    })
-            });
+                            )
+    
+                        }
+                    });
+    
+                }
+            })
+        });
         </script>
 
 

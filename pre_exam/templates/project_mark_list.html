@@ -242,6 +242,7 @@
                                                 
                                                 <div class="col-12" style="text-align: center;">
                                                     <button class="btn btn-primary mt-3 mb-2" id="approval_button" type="button">Approve</button>
+                                                    <button class="btn btn-primary mt-3 mb-2" id="proj_regen_button" type="button">Regenerate</button>
                                                 </div>
                                             </div>
                                         </div>
@@ -659,142 +660,118 @@
     <script>
        
         $("#submitbutton").click(function (event) {
-           
-                
-            
+            $('#tablethead').empty()
+            var token = '{{csrf_token}}'
+            var college=$("#college_id option:selected").val();
+            // console.log(college,"collegecollege")    
+            var prgmid = $("#prgm option:selected").val();
+            var semesternumber=$("#sem option:selected").val();
+            var adm_year=$("#acdm_year option:selected").val();
         
-        var token = '{{csrf_token}}'
-        var college=$("#college_id option:selected").val();
-        console.log(college,"collegecollege")    
-        var prgmid = $("#prgm option:selected").val();
-       
-        var semesternumber=$("#sem option:selected").val();
-        
-        var adm_year=$("#acdm_year option:selected").val();
-       
-      
-     
-        $('#tablethbody').empty()
-       
-        $('#coursedetails').empty()
-      
+            $('#tablethbody').empty()
+            $('#coursedetails').empty()
 
+            var urls = "{% url 'plvf-mark-view' %}?format=json"    
+            blockUI();
 
-        var urls = "{% url 'plvf-mark-view' %}?format=json"    
-        blockUI();
-
-            $.ajax({
-                headers: { "X-CSRFToken": token },
-                type: "GET",
-                url: urls,
-                data: {
-                    'prgm': prgmid,
-                    'sem':semesternumber,
-                    'adm_id':adm_year,
-                    'college_id':college
-                   
-
-                },
-
-                success: function (res) {
-                    unblockUI();
-                    console.log(res)
-                    var html
-                    var html2
-
-                    colg_batch_prgm=res.data.colgBatchPrgm
-                    prgm_sem_id=res.data.prgmSemId
-
-                    if(res.data.flag==true)
-                    {
-                        
-                   
-                        $("#approval_button").prop('disabled', false); 
-                      
+                $.ajax({
+                    headers: { "X-CSRFToken": token },
+                    type: "GET",
+                    url: urls,
+                    data: {
+                        'prgm': prgmid,
+                        'sem':semesternumber,
+                        'adm_id':adm_year,
+                        'college_id':college
                     
 
-                    }
-                    else{
+                    },
 
-                        $("#approval_button").prop('disabled', true); 
+                    success: function (res) {
+                        unblockUI();
+                        console.log(res)
+                        var html
+                        var html2
 
-                    }
-
-                    if(res.data.desig=="Section Officer")
-                    
-                    {
-                        document.getElementById("approval_button").innerHTML=""
-                        document.getElementById("approval_button").innerHTML='Approval'
-                    }
-                    else
-                    {
-                        document.getElementById("approval_button").innerHTML=""
-                        document.getElementById("approval_button").innerHTML='Publish'
-                    }
-
-                    var coursno=1
-                   
-                    res.data.prgCoursIntMark.forEach(function(courses){
+                        colg_batch_prgm=res.data.colgBatchPrgm
+                        prgm_sem_id=res.data.prgmSemId
                         
+                        if(res.data.markregen==true){
+                            $("#proj_regen_button").prop('disabled', false);
+                            $("#proj_regen_button").text('Regenerate '+'('+(res.data.regencount)+')')
+                        }else{
+                            $("#proj_regen_button").prop('disabled', true);
+                            $("#proj_regen_button").text('Regenerate')
+                        }
 
-                        if(coursno<10)
+                        if(res.data.flag==true)
                         {
-                        html += '<th class="text-center">0'+coursno+'</th>'
-                        newcourseno='0'+coursno
+                            $("#approval_button").prop('disabled', false); 
 
                         }
                         else{
-                            html += '<th class="text-center">'+coursno+'</th>'
-                            newcourseno=coursno
+
+                            $("#approval_button").prop('disabled', true); 
 
                         }
+
+                        if(res.data.desig=="Section Officer")
                         
-                        $('#coursedetails').append('<tr><td><p class="d-inline"><strong>&nbsp;'+newcourseno+'&nbsp;</strong>-&nbsp;'+courses.courseName+'</p></td><td style="text-align: right;"><cite title="Source Title">&nbsp;-&nbsp;Maximum mark : '+courses.maxMarks+'</cite></td></tr>');
+                        {
+                            document.getElementById("approval_button").innerHTML=""
+                            document.getElementById("approval_button").innerHTML='Approval'
+                        }
+                        else
+                        {
+                            document.getElementById("approval_button").innerHTML=""
+                            document.getElementById("approval_button").innerHTML='Publish'
+                        }
 
-                        coursno++;
-
-                    })
-
+                        var coursno=1
                     
-                    $('#tablethead').append('<tr><th class="text-center">Sl.No.</th><th class="text-center">Candidate Code</th><th style=”min-width:50%;”>Candidate Name</th>' + html + '</tr>') 
-                    console.log(html)
-                    //for(var m=0;m<res.data.studentmarks.length;++m){
+                        res.data.prgCoursIntMark.forEach(function(courses){
+                            if(coursno<10)
+                            {
+                            html += '<th class="text-center">0'+coursno+'</th>'
+                            newcourseno='0'+coursno
 
+                            }
+                            else{
+                                html += '<th class="text-center">'+coursno+'</th>'
+                                newcourseno=coursno
 
-                    var slno=1;
-                
-                    res.data.studentmarks.forEach(function(values){
+                            }
+                            
+                            $('#coursedetails').append('<tr><td><p class="d-inline"><strong>&nbsp;'+newcourseno+'&nbsp;</strong>-&nbsp;'+courses.courseName+'</p></td><td style="text-align: right;"><cite title="Source Title">&nbsp;-&nbsp;Maximum mark : '+courses.maxMarks+'</cite></td></tr>');
+
+                            coursno++;
+
+                        })
+
+                        
+                        $('#tablethead').append('<tr><th class="text-center">Sl.No.</th><th class="text-center">Candidate Code</th><th style=”min-width:50%;”>Candidate Name</th>' + html + '</tr>') 
+                        // console.log(html)
+                        //for(var m=0;m<res.data.studentmarks.length;++m){
+                        var slno=1;
+                        res.data.studentmarks.forEach(function(values){
 
                         var courseindex=0
                         html2 =''
                         res.data.prgCoursIntMark.forEach(function(value){
+                            html2 += '<td class="text-center">' + values.PLVFMarks[courseindex].PLVFmarkMark + '</td>'
+                            courseindex++;
+                            })
+
+                        $('#tablethbody').append('<tr><td class="text-center">' + slno++ + '</td><td class="text-center">' + values.candidateCode + '</td><td>' + values.candidateName + '</td>'+html2+'</tr>')
+
+                        //}
+                    })
+                        
+                    },
                     
-                        
-                        html2 += '<td class="text-center">' + values.PLVFMarks[courseindex].PLVFmarkMark + '</td>'
-                        
-                        courseindex++;
-                        })
-    
-
-                        
 
 
-                    $('#tablethbody').append('<tr><td class="text-center">' + slno++ + '</td><td class="text-center">' + values.candidateCode + '</td><td>' + values.candidateName + '</td>'+html2+'</tr>')
-
-
-
-
-                    //}
-                })
-                    
-                },
-                
-
-
-            });
-
-        
-
+                });
 
         });
 
@@ -869,7 +846,68 @@
         
             })
         })
-        
+
+
+        $("#proj_regen_button").click(function (event) {
+            
+            var token = '{{csrf_token}}'    
+            var college=$("#college_id option:selected").val(); 
+            var prgmid = $("#prgm option:selected").val();
+            var semesternumber=$("#sem option:selected").val();
+            var adm_year=$("#acdm_year option:selected").val();
+
+            var urls = "{% url 'plvf-mark-regen' %}?format=json"    
+                swal({
+                            text: 'Are you sure?',
+                            type: 'warning',
+                            showCancelButton: true,
+                            confirmButtonText: 'Yes',
+                            padding: '2em',
+                        }).then(function (result) {
+                            if (result.value) {
+                                blockUI();
+                                $.ajax({
+                                    headers: { "X-CSRFToken": token },
+                                    type: "POST",
+                                    url: urls,
+                                    data: {
+                                            'prgm': prgmid,
+                                            'sem':semesternumber,
+                                            'adm_id':adm_year,
+                                            'college_id':college
+                            
+                                        },
+
+                                    success: function (res) {
+                                        unblockUI();
+                                        if (res.success == true) {
+                                            swal({
+                                                title: 'Done!',
+                                                text: res.message,
+                                                type: 'success',
+                                                padding: '2em',
+                                    
+                                    
+                                            }).then(() => {
+                                                $("#submitbutton").click()
+                                            });
+                                        }else{
+                                            Swal({
+                                                "title": "Oops!",
+                                                type: 'error',
+                                                "text": res.message,
+                                                padding: '2em'
+                                                })
+                                        }
+                            
+                                    }
+                                    
+                            
+                                })
+                            }
+            
+                        })
+        })
         
         </script>
 

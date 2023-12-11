@@ -428,7 +428,8 @@
                                         <tr>
                                             <td id="email_content" class="space" style="padding-top: 15px;">
                                                 &emsp;Shri./Smt <span class="c_name dynamic-text" id="c_name">...............</span> Candidate with Register Number
-                                                <span id="c_code" class="c_code dynamic-text" >...............</span> at the <span class="exam_title dynamic-text">..............................</span> is informed that on revaluation his/her ESA mark has 
+                                                <span id="c_code" class="c_code dynamic-text" >...............</span> at the <span class="exam_title dynamic-text">..............................</span> is informed that upon revaluation his/her ESA mark for 
+                                                <span id = "coursedet" class="dynamic-text">...course_name here...</span> has 
                                                 <span id = "mark_status" class="dynamic-text">..change status here...</span>.
                                             </td>
                                         </tr>
@@ -514,7 +515,7 @@
                                         <tr>
                                             <td id="email_content" class="space" style="padding-top: 15px;">
                                                 &emsp;Shri./Smt <span class="c_name_vw dynamic-text" id="c_name_vw">...............</span> Candidate with Register Number
-                                                <span id="c_code_vw" class="c_code dynamic-text" >...............</span> at the <span class="exam_title dynamic-text">..............................</span> is informed that on revaluation his/her ESA mark of <span id="course_det_vw" class="dynamic-text">..............</span> has 
+                                                <span id="c_code_vw" class="c_code dynamic-text" >...............</span> at the <span class="exam_title dynamic-text">..............................</span> is informed that upon revaluation his/her ESA mark for <span id="course_det_vw" class="dynamic-text">..............</span> has 
                                                 <span id="mark_status_vw" class="dynamic-text">MARK STATUS HERE</span>.
                                             </td>
                                         </tr>
@@ -1387,6 +1388,7 @@ $(document).ready(function(){
                     var section = res.data.staffSection
                     var qr_data= res.data.qr
                     var mark_status = res.data.markStatus
+                    var course_reg = res.data.studDetails.courseName + " ("+ res.data.studDetails.courseCode + ")"
                     
                     // console.log("CC: ",candidateCode)
                     // console.log("CN: ",candidateName)
@@ -1408,7 +1410,8 @@ $(document).ready(function(){
                     $(".exam_title").text(exam)
                     $("#c_code").text(candidateCode)
                     $("#c_name").text(candidateName)
-                    $("#mark_status").text(mark_status)
+                    $("#mark_status").text(mark_status) 
+                    $("#coursedet").text(course_reg)
 
 
                 

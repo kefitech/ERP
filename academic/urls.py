@@ -318,5 +318,10 @@ urlpatterns = [
         stafflist.ResetPassword.as_view(),
         name="reset-pass",
     ),
+      path(
+        "reset-teach",
+        stafflist.ResetTeacherPassword.as_view(),
+        name="reset-teach",
+    ),
    
 ]

@@ -262,6 +262,10 @@
                                                                                         <p id="email" style="color: black;"></p>
                                                                                     </div>
                                                                                 </div>
+                                                                                <div class="col-md-6 col-sm-12 mt-1" style="text-align: right; padding: 0px;">
+                                                                                    <button class="mt-1 btn btn-danger mb-1"  id="passreset" type="reset">Password Reset</button>
+                                                                                   
+                                                                                </div>
                                                                             </div>
                                                                         </div>
                                                                     </div>
@@ -790,6 +794,9 @@
             success: (res) => {
                 console.log(res)
                 if (res.success == true) {
+                    globalcollid=res.data.collobj
+                    globaluserid=res.data.username
+                    console.log(globalcollid)
                     $("#newname").text(res.data.fullname);
                     $("#userid").text(res.data.username);
                     $("#coll-id").text(res.data.collobj);
@@ -915,5 +922,54 @@
         }
     });
 </script>
+<script>
+     $("#passreset").click(function (){
+        var clg_type=globalcollid
+        var username=globaluserid
+        console.log(clg_type)
+        // Ask for confirmation before proceeding
+        if (window.confirm("Are you sure you want to reset the password")) {
+            var token = '{{ csrf_token }}';
+
+            
+            
+            console.log(clg_type)
+            fetch("{% url 'reset-teach' %}", {
+                method: 'post',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': token
+                },
+                body: JSON.stringify({
+                    'clg_type': clg_type,
+                    'username':username
+                })
+            }).then(function (res) { return res.json(); })
+                .then(function (data) {
+                    
+                    if (data.success == true) {
+                        console.log("")
+                        swal({
+                            title: 'Done!',
+                            text: data.message,
+                            type: 'success',
+                            padding: '2em',
+                        }).then(() => {
+                            location.reload();
+                        });
+                    }
+                    else {
+                        Swal({
+                            title: "Oops!",
+                            text: "Bundle already accepted",
+                            type: 'error',
+                            padding: '2em'
+                        });
+                    }
+                });
+        }
+    });
+</script
 
 {% endblock head %}

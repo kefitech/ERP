@@ -115,7 +115,7 @@ class CollegeSubmit(APIView):
         try:
             jsondata = request.data
             colg_id = jsondata.get("clg_type")
-            
+            print("//////",colg_id)
             if colg_id is None:
                 return format_response(False, "clg_type is required.", {}, status.HTTP_400_BAD_REQUEST, template_name='stafflist.html')
 
@@ -282,7 +282,7 @@ class PrincipalAdd(APIView):
             created_by= request.user
             received_json_data = request.data            
             email = received_json_data["search_id"]
-            
+            created_on=timezone.now()
             colg = received_json_data["clg_type"]
             
             if "@" in email:  # Check if it's an email
@@ -297,16 +297,25 @@ class PrincipalAdd(APIView):
             teachr = TeacherBase.objects.filter(user_id=userobj.id).first()
             
             clgm = CollegeTeacher.objects.filter(teacher=teachr.id,college_id=colg).first()
-            print("/////////",clgm)
+            
             if clgm:
                
             
                 clgdept = CollegeDepartment.objects.filter(college_id=colg).all()
-                print("/////////",clgdept)
+                
                 clgprgm = CollegeProgramme.objects.filter(college_department__in=clgdept).all()
-            
+                
                 userobj.groups.add(2)
-                for prg in clgprgm:                        
+                for prg in clgprgm:
+                    colgprgmid=prg.id
+                    
+                    collgobj=CollegeTeacherProgramme.objects.filter(college_teacher_id=clgm.id,college_programm_id=colgprgmid).first()
+                    
+                    if not collgobj:
+                        coll_teacher=CollegeTeacherProgramme(college_teacher_id=clgm.id,college_programm_id=colgprgmid,created_on=created_on,created_by=created_by,status_id=ACTIVE_STATE)
+                        
+
+                        coll_teacher.save()                    
                     prgm_name= prg.programme
                     prgm_mentor_exists = ProgrammeMentor.objects.filter(programme=prgm_name,teacher=teachr).first()
                                       
@@ -317,7 +326,7 @@ class PrincipalAdd(APIView):
 
                 return format_response(True,ROLL_ASSIGN_SUCCESS_MSG,data={"message"},status_code=status.HTTP_201_CREATED,template_name='stafflist.html')
             else:
-                print("tttttttttttttttt")
+                
                 return format_response(False,status_code=status.HTTP_201_CREATED,template_name='stafflist.html')
       
         except Exception as e:
@@ -364,3 +373,37 @@ class ResetPassword(APIView):
         except Exception as e:
 
             return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST,template_name='stafflist.html')
+class ResetTeacherPassword(APIView):
+   
+    def post(self,request):        
+        try:
+            
+           
+            colg = request.data['clg_type']
+            userid=request.data['username']
+            
+         
+                
+               
+                    
+            user = User.objects.filter(username=str(userid)).first()
+                 
+                    
+                           
+            passwordobj=User.objects.filter(username='5996').first()
+                 
+                          
+            password=passwordobj.password
+        
+            user.password=password
+                                
+            user.save()   
+            
+            
+           
+            return format_response(True,PASSWORD_SUCCSS_MSG,data={"message"},status_code=status.HTTP_201_CREATED,template_name='stafflist.html')
+        
+       
+        except Exception as e:
+
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST,template_name='stafflist.html')       

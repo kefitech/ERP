@@ -3141,6 +3141,22 @@ class PLVFMarkEntry(Base):
     class Meta:
         db_table = "pgd_plvf_dfm_mrk"
 
+class PLVFAddtioanMarkType(Base):
+    name = models.CharField(max_length=300)
+    code = models.CharField(max_length=300)
+
+    class Meta:
+        db_table = "pgd_plvf_addtnl_type"
+
+class PLVFAdditionalMarkEntry(Base):
+
+    plvf_dfm_mrk = models.ForeignKey(PLVFMarkEntry,on_delete=models.CASCADE)
+    plvf_addtnl_type = models.ForeignKey(PLVFAddtioanMarkType,on_delete=models.CASCADE)
+    mark = models.CharField(max_length=500)
+    result_status = models.BooleanField(null=True)
+    
+    class Meta:
+        db_table = "pgd_plvf_addtnl_mrk"
 
 class MarkUploadLog(Base):
     request = models.CharField(max_length=5000)

@@ -195,6 +195,9 @@ ACCEPTED = 62
 SUBMITTED =63
 DISPATCHED = 64
 
+
+COURSE_TYPE_DISSERTATION = 7
+
 CAMP_FETCH_MSG="camp fetched successfully"
 APPROVE_SUCCS_MSG="approved successfully"
 SO_APPROVED = "SO APPROVED"
@@ -1359,6 +1362,9 @@ ASO_NOT_APPROVED = "ASO not published"
 HOD_NOT_APPROVED = "HOD not approved"
 PROJ_UPLOAD_DATE_EXT = "Project Upload Rejected"
 
+PLVF_ADDITNL_TYPE_CODE_INTERNSHIP = '100'
+PLVF_ADDITNL_TYPE_CODE_PROJECT_VIVA  = '101'
+
 # =================================== semester registration ===============================================
 SEMREG_ADD_SUCCESS_MSG = "Semester registration succesfully scheduled"
 SEMREG_EDIT_SUCCESS_MSG = "Semester registration schedule successfully edited"
@@ -1423,6 +1429,8 @@ RESULT_ALREADY_GEN_SUCCESS_MSG = (
 
 PRGM_NOT_FOUND_CAND_MSG = "Please enter a candidate code that contains in your program."
 GRACE_ALREADY_UPLD = "Grace cannot be given twice for a paper for the same type."
+GRACE_SUCESSFULLY_UPLD_MSG = "Grace mark successfully upoaded"
+EMPTY_IP_DATA = "Sorry! You are not given any input data."
 
 # Revaluation==========================================================
 

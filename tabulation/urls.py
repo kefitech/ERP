@@ -104,9 +104,10 @@ urlpatterns=[
 
     # path('adding-grace-mark', grace_mark.GraceMarkUpdation.as_view(),name='adding-grace-mark'),
     path('grace-mark', grace_mark.GraceMarkSemAndExamList.as_view(),name='grace-mark'),
-    path('grace-mark-list', grace_mark.StudentMarkViewListing.as_view(),name='grace-mark-list'),
+    path('grace-mark-stud-mrk-list', grace_mark.StudentMarkViewListing.as_view(),name='grace-mark-stud-mrk-list'),
     path('grace-mark-upload', grace_mark.GraceMarkUpload.as_view(),name='grace-mark-upload'),
     path('grace-mark-eligibility-check', grace_mark.GraceEligibilityCheck.as_view(),name='grace-mark-eligibility-check'),
+    path('grace-mark-list', grace_mark.GraceMarkList.as_view(),name='grace-mark-list'),
 
 
     path('ranklist-top-three', rank_register.RankGenerateview.as_view(), name='ranklist-top-three'),

@@ -91,6 +91,33 @@ def authenticate_user(prg_id, user):
             return False
     except:
         return False
+def course_camp_list_gen(course,camp_id,programme_id,semester_id):
+            """
+            Takes course,camp,programme,semester and returns --> courselist and camplist
+            """
+            progrm_sem_crs = ProgrammeCourseSemester.objects.filter(programme_semester__programme_id = programme_id,programme_semester__semester_id=semester_id)
+            # print(f"\n{len(progrm_sem_crs)=}")
+            # for item in progrm_sem_crs:
+            #     print(item.course.name)
+
+            coursecodelist = []
+            if course == 'All':
+                for i in progrm_sem_crs:
+                    coursecodelist.append(str(i.course.id))
+            else:
+                coursecodelist.append(course)
+
+            camp_schedule_obj=CampScheduleCourse.objects.filter(exam_schedule__programme_semester_course__course__in=coursecodelist,exam_schedule__programme_semester_course__programme_semester__semester__id=semester_id
+            ).distinct('camp_schedule__sub_camp__id')
+
+            ### Fetch all camp codes if 'All' is selected in camp ###
+            camplist = []
+            if camp_id == 'All':
+                camplist = [str(camp_s.camp_schedule.sub_camp.id) for camp_s in camp_schedule_obj]
+            else:
+                camplist.append(camp_id)
+            # print(f"\n{len(coursecodelist)=}----{len(camplist)=}")
+            return coursecodelist,camplist
 
 def scrutiny_application_filter(data_set):
     """
@@ -244,7 +271,8 @@ class MarkEntry(ListAPIView):
             result_status=False if pass_min_diff>0 else True
             encryped_mark = mark_encrpt(mark)
             mark_entry=ScrutinyMark(digital_false_no=digital_false_no,mark=encryped_mark,result_status=result_status,is_locked=False,description=SCRUTINY_MARK_UPDATED,status=pending_state,created_by=user,created_on=timezone.now())
-            mark_entry.save()
+            scrt_mark = bulk_create_with_history(mark_entry, ScrutinyMark, batch_size=500)
+            # mark_entry.save()
 
             # Revaluation course status Update to Result published
             return format_response(
@@ -284,7 +312,6 @@ class Decryptcandidatecode(ListAPIView):
 
             digi=DigitalFalseNumber.objects.filter(exam_registration_course=course_id).first()
             
-            # TODO: Populate with subsect list.
             ### Check User authentication For Mark Entry ###
             programme_id = digi.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.id
             user_auth = authenticate_user(programme_id,request.user)
@@ -342,7 +369,6 @@ class SendOTP(ListAPIView):
                 email_body = "Hi,\n\n YOUR OTP IS {id}".format(id=number)
                 data = {'email_body': email_body, 'to_email':emailid,
                     'email_subject': 'OTP Send'}
-                #TODOdn: Enter data into OTP table
                 Util.send_email(data)
                 return format_response(True,OTP_SENT_SUCCESS_MSG,{},status_code=status.HTTP_201_CREATED)
             else:
@@ -1201,6 +1227,34 @@ class CampWiseScrutinyApplicationCourses(ListAPIView):
             examination_schedule_obj=ExaminationSchedule.objects.filter(exam_id=exam_id,programme_semester_course__programme_semester__programme_id=programme_id,programme_semester_course__programme_semester__semester_id=semester_id).distinct("programme_semester_course__course__id")
 
             courses=ExaminationScheduleCourseSerializer(examination_schedule_obj,many=True).data
+
+            progrm_sem_crs = ProgrammeCourseSemester.objects.filter(programme_semester__programme_id = programme_id,programme_semester__semester_id=semester_id)
+            # course_id=serializers.CharField(source='programme_semester_course.id',default='NA')
+            # course_new_id=serializers.CharField(source='programme_semester_course.course.id',default='NA')
+            # course_name=serializers.SerializerMethodField()
+            # course_code=serializers.CharField(source='programme_semester_course.course.code',default='NA')
+            # course_num = serializers.CharField(source='programme_semester_course.course_num')
+            # coursecodelist = []
+            # if course == 'All':
+            #     for i in progrm_sem_crs:
+            #         coursecodelist.append(str(i.course.id))
+            # else:
+            #     coursecodelist.append(course)
+            courses=[]
+            for item in progrm_sem_crs:
+                if item.sub_course:
+                    course_name =  item.course.name +" ("+ item.sub_course.name +")"
+                else:
+                    course_name =  item.course.name
+                courses.append({
+                        "course_id":item.id,
+                        "course_new_id":item.course.id,
+                        "course_name":course_name,
+                        "course_code":item.course.code,
+                        "course_num":item.course_num,
+
+                })
+            # print(f"\nFilterCode: {courses=}")
             data={
                 "courses":courses
             }
@@ -1280,24 +1334,26 @@ class CampWiseScrutinyApplicationBundles(ListAPIView):
             ### Get all courses of program for displaying in the COURSE INDEX ###
             courses=ExaminationScheduleCourseSerializer(examination_schedule_obj,many=True).data
 
-            ### Fetch all course codes if 'All' is selected in course ###
-            coursecodelist = []
-            if course == 'All':
-                for i in examination_schedule_obj:
-                    coursecodelist.append(str(i.programme_semester_course.course.id))
-            else:
-                coursecodelist.append(course)
+            # ### Fetch all course codes if 'All' is selected in course ###
+            # coursecodelist = []
+            # if course == 'All':
+            #     for i in examination_schedule_obj:
+            #         coursecodelist.append(str(i.programme_semester_course.course.id))
+            # else:
+            #     coursecodelist.append(course)
 
-            camp_schedule_obj=CampScheduleCourse.objects.filter(exam_schedule__programme_semester_course__course__in=coursecodelist,exam_schedule__programme_semester_course__programme_semester__semester__id=semester_id
-            ).distinct('camp_schedule__sub_camp__id')
+            # camp_schedule_obj=CampScheduleCourse.objects.filter(exam_schedule__programme_semester_course__course__in=coursecodelist,exam_schedule__programme_semester_course__programme_semester__semester__id=semester_id
+            # ).distinct('camp_schedule__sub_camp__id')
 
-            ### Fetch all camp codes if 'All' is selected in camp ###
-            camplist = []
-            if camp_id == 'All':
-                camplist = [str(camp_s.camp_schedule.sub_camp.id) for camp_s in camp_schedule_obj]
-            else:
-                camplist.append(camp_id)
-            # print(f"\n{camplist=} \n{coursecodelist=}")
+            # ### Fetch all camp codes if 'All' is selected in camp ###
+            # camplist = []
+            # if camp_id == 'All':
+            #     camplist = [str(camp_s.camp_schedule.sub_camp.id) for camp_s in camp_schedule_obj]
+            # else:
+            #     camplist.append(camp_id)
+            # # print(f"\n{camplist=} \n{coursecodelist=}")
+
+            coursecodelist,camplist = course_camp_list_gen(course,camp_id,programme_id,semester_id)
 
             data_set={
                     "programme_id": programme_id,
@@ -1314,7 +1370,7 @@ class CampWiseScrutinyApplicationBundles(ListAPIView):
             scrutiny_data = []
             for scrt in scrutiny_applications:
                     for crs_data in scrt["course_data"]:
-                        if crs_data["course_id"] in coursecodelist and crs_data["camp_id"] in camplist: # 
+                        # if crs_data["course_id"] in coursecodelist and crs_data["camp_id"] in camplist: 
                             scrutiny_data.append({
                                                 "examination":exam.title,
                                                 "rev_cors_id":crs_data["rev_course_id"],
@@ -1627,7 +1683,6 @@ class ScrutinyResultMemoView(ListAPIView):
 
             if rev_crs_obj.new_mark == "NA":
                 mark_status = "NOT CHANGED"
-                # TODOdn: Change mark status content here and pass to API.
             else:
                 mark_status = "CHANGED"
 
@@ -1642,7 +1697,6 @@ class ScrutinyResultMemoView(ListAPIView):
             std_cc = StudentDetail.objects.values_list("candidate_code").filter(candidate_code = rev_crs_obj.revaluation_application.exam_registration.student_semester.student_details.candidate_code).first()[0]
             mem_sts_obj = MemoGenerationStatus.objects.filter(revaluation_course = rev_crs_obj, user__username=std_cc,memo_template__memo_type__code = SCRUTINY_STATUS_MEMO).first()
 
-            ###### TODOdn: Encrypt issue fix
             with open("memo_gen.pem", "r") as privatefile:
                 private_key = privatefile.read()
             f = Fernet(private_key.encode())
@@ -1727,32 +1781,32 @@ class CampWiseScrutinyApplicationBundlesPrint(ListAPIView):
             course_index=ExaminationScheduleCourseSerializer(examination_schedule_obj,many=True).data
     
             
-            ## Fetch all course codes if 'All' is selected in course ###
-            coursecodelist = []
-            if cou_id == 'All':
-                examination_schedule_obj=ExaminationSchedule.objects.filter(exam_id=exam_id,programme_semester_course__programme_semester__programme_id=programme_id,programme_semester_course__programme_semester__semester_id=sem_id).distinct("programme_semester_course__course__id")
-                for i in examination_schedule_obj:
-                    coursecodelist.append(str(i.programme_semester_course.course.id))
-            else:
-                coursecodelist.append(cou_id)
+            # Fetch all course codes if 'All' is selected in course ###
+            # coursecodelist = []
+            # if cou_id == 'All':
+            #     examination_schedule_obj=ExaminationSchedule.objects.filter(exam_id=exam_id,programme_semester_course__programme_semester__programme_id=programme_id,programme_semester_course__programme_semester__semester_id=sem_id).distinct("programme_semester_course__course__id")
+            #     for i in examination_schedule_obj:
+            #         coursecodelist.append(str(i.programme_semester_course.course.id))
+            # else:
+            #     coursecodelist.append(cou_id)
             
 
-            camp_schedule_obj=CampScheduleCourse.objects.filter(exam_schedule__programme_semester_course__course__in=coursecodelist,exam_schedule__programme_semester_course__programme_semester__semester__id=sem_id
-            ).distinct('camp_schedule__sub_camp__id')
+            # camp_schedule_obj=CampScheduleCourse.objects.filter(exam_schedule__programme_semester_course__course__in=coursecodelist,exam_schedule__programme_semester_course__programme_semester__semester__id=sem_id
+            # ).distinct('camp_schedule__sub_camp__id')
 
-            ### Fetch all camp codes if 'All' is selected in camp ###
-            camplist = []
-            if camp_id == 'All':
-                camplist = [str(camp_s.camp_schedule.sub_camp.id) for camp_s in camp_schedule_obj]
-            else:
-                camplist.append(camp_id)
+            # ### Fetch all camp codes if 'All' is selected in camp ###
+            # camplist = []
+            # if camp_id == 'All':
+            #     camplist = [str(camp_s.camp_schedule.sub_camp.id) for camp_s in camp_schedule_obj]
+            # else:
+            #     camplist.append(camp_id)
 
             aodata=CampRoleAllocation.objects.filter(camp_schedule__sub_camp__id__in=camplist,camp_group__group=22).distinct('camp_user')
             ao=ExaminerallocationDataobjectSerializers(aodata,many=True).data
 
             # qpdet=QuestionPaperExamMapper.objects.filter(exam=exam_id,exam__programme_semester_course__course__in=coursecodelist,exam__programme_semester_course__programme_semester__programme=programme_id,exam__programme_semester_course__programme_semester__semester=sem_id)
             # qpcode=QpCodeSerializer(qpdet,many=True).data
-
+            coursecodelist,camplist = course_camp_list_gen(cou_id,camp_id,programme_id,sem_id)
             data_set={
                     "programme_id": programme_id,
                     "semester_id": sem_id,
@@ -1791,8 +1845,8 @@ class CampWiseScrutinyApplicationBundlesPrint(ListAPIView):
 
                     data_subset["final_mark"] = crs_det["final_mark"]
                     ### Course and Camp Filter ###
-                    if crs_det['course_id'] in coursecodelist and crs_det['camp_id']  in camplist:
-                        final_dataset.append(data_subset)
+                    # if crs_det['course_id'] in coursecodelist and crs_det['camp_id']  in camplist:
+                    final_dataset.append(data_subset)
 
 
             sorted_data = sort_final_data(final_dataset,order_bundle)
@@ -1848,26 +1902,28 @@ class CampWiseScrutinyApplicationBundlesPrintMin(ListAPIView):
             programme=Programme.objects.filter(id=programme_id).first()
 
             ### Get all courses of program for displaying in the COURSE INDEX ###
-            examination_schedule_obj=ExaminationSchedule.objects.filter(exam_id=exam_id,programme_semester_course__programme_semester__programme_id=programme_id,programme_semester_course__programme_semester__semester_id=sem_id).distinct("programme_semester_course__course__id")
+            # examination_schedule_obj=ExaminationSchedule.objects.filter(exam_id=exam_id,programme_semester_course__programme_semester__programme_id=programme_id,programme_semester_course__programme_semester__semester_id=sem_id).distinct("programme_semester_course__course__id")
 
-            ## Fetch all course codes if 'All' is selected in course ###
-            coursecodelist = []
-            if cou_id == 'All':
-                examination_schedule_obj=ExaminationSchedule.objects.filter(exam_id=exam_id,programme_semester_course__programme_semester__programme_id=programme_id,programme_semester_course__programme_semester__semester_id=sem_id).distinct("programme_semester_course__course__id")
-                for i in examination_schedule_obj:
-                    coursecodelist.append(str(i.programme_semester_course.course.id))
-            else:
-                coursecodelist.append(cou_id)
+            # ## Fetch all course codes if 'All' is selected in course ###
+            # coursecodelist = []
+            # if cou_id == 'All':
+            #     examination_schedule_obj=ExaminationSchedule.objects.filter(exam_id=exam_id,programme_semester_course__programme_semester__programme_id=programme_id,programme_semester_course__programme_semester__semester_id=sem_id).distinct("programme_semester_course__course__id")
+            #     for i in examination_schedule_obj:
+            #         coursecodelist.append(str(i.programme_semester_course.course.id))
+            # else:
+            #     coursecodelist.append(cou_id)
             
-            camp_schedule_obj=CampScheduleCourse.objects.filter(exam_schedule__programme_semester_course__course__in=coursecodelist,exam_schedule__programme_semester_course__programme_semester__semester__id=sem_id
-            ).distinct('camp_schedule__sub_camp__id')
+            # camp_schedule_obj=CampScheduleCourse.objects.filter(exam_schedule__programme_semester_course__course__in=coursecodelist,exam_schedule__programme_semester_course__programme_semester__semester__id=sem_id
+            # ).distinct('camp_schedule__sub_camp__id')
 
-            ### Fetch all camp codes if 'All' is selected in camp ###
-            camplist = []
-            if camp_id == 'All':
-                camplist = [str(camp_s.camp_schedule.sub_camp.id) for camp_s in camp_schedule_obj]
-            else:
-                camplist.append(camp_id)
+            # ### Fetch all camp codes if 'All' is selected in camp ###
+            # camplist = []
+            # if camp_id == 'All':
+            #     camplist = [str(camp_s.camp_schedule.sub_camp.id) for camp_s in camp_schedule_obj]
+            # else:
+            #     camplist.append(camp_id)
+                
+            coursecodelist,camplist = course_camp_list_gen(cou_id,camp_id,programme_id,sem_id)
 
             aodata=CampRoleAllocation.objects.filter(camp_schedule__sub_camp__id__in=camplist,camp_group__group=22).distinct('camp_user')
             ao=ExaminerallocationDataobjectSerializers(aodata,many=True).data
@@ -1889,7 +1945,6 @@ class CampWiseScrutinyApplicationBundlesPrintMin(ListAPIView):
 
             final_dataset = []
             for scrt in scrutiny_applications:
-                # TODO: Change here
                 for crs_det in scrt["course_data"]:
                     data_subset = {}
                     data_subset["candidate_code"] = scrt["candidate_code"]
@@ -1900,8 +1955,8 @@ class CampWiseScrutinyApplicationBundlesPrintMin(ListAPIView):
                     data_subset["dfm"] = crs_det["digitalfalseno"]
 
                     ### Course and Camp Filter ###
-                    if crs_det["course_id"] in coursecodelist and crs_det["camp_id"] in camplist:
-                        final_dataset.append(data_subset)
+                    # if crs_det["course_id"] in coursecodelist and crs_det["camp_id"] in camplist:
+                    final_dataset.append(data_subset)
                     
             sorted_data = sort_final_data(final_dataset,order_bundle)
 

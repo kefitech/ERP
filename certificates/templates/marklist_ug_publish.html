@@ -2482,7 +2482,7 @@ END CUSTOM STYLE FILE  -->
                                             <th class="border pth" rowspan="2">Course</th>
                                             <th class="border pth" colspan="3">Mark Awarded</th>
                                             <th class="border pth" rowspan="2">Grade Point (GP)</th>
-                                            <th class="border pth" rowspan="2">Grade awarded</th>
+                                            <th class="border pth" rowspan="2">Grade</th>
                                             <th class="border pth" rowspan="2">Credit</th>
                                             <th class="border pth" rowspan="2">WGP</th>
                                         </tr>
@@ -2570,32 +2570,68 @@ END CUSTOM STYLE FILE  -->
                     } else {
                        
                     }
-                    candidate_cert +=
+
+                    if ( result.courseType==15 && (result.final =="-" || result.final =='AB'))
+                    {
+                        final = 'AB'
+                        total = result.intern
+                        gradepoint = '-'
+                        creditpoint = '-'
+                        grade = '-'
+
+                    }
+                    else{
+                        
+                        final = result.final
+                        total = result.total
+                        gradepoint = result.gradePoint
+                        creditpoint = result.creditPoint
+                        grade = result.grade
+
+                    }
+                    candidate_cert += 
                         `<tr>
                             <td class="border-l">${result.courseCode}</td>
                             <td class="border-l" style="text-align: left;">${result.courseName}</td>
                             <td class="border-l">${result.intern}</td>
-                            <td class="border-l">${result.final}</td>
-                            <td class="border-l">${result.total}</td>
-                            <td class="border-l">${result.gradePoint}</td>
-                            <td class="border-l">${result.grade}</td>
+                            <td class="border-l">${final}</td>
+                            <td class="border-l">${total}</td>
+                            <td class="border-l">${gradepoint}</td>
+                            <td class="border-l">${grade}</td>
                             <td class="border-l">${result.credits}</td>
-                            <td class="border-l">${result.creditPoint}</td>
+                            <td class="border-l">${creditpoint}</td>
                         </tr>`
                     
                     
                 });
+
+                if (data.sgpaList.sgpaMark[0].status==49){
+                sgpaa=' - '
+                grade=' - '
+                total_wgp =' '
+                grandTotal=' '
+            }
+            else if (data.sgpaList.sgpaMark[0].status==48){
+                sgpaa=data.sgpaList.sgpaMark[0].sgpa
+                grade=data.sgpaList.sgpaMark[0].grade
+                total_wgp = total_wgp.toFixed(2)
+                grandTotal = data.grandTotal.toFixed(2)
+
+            }
+            else
+            {}
+
                 candidate_cert +=
                     `<tr>
-                    <td class="border-l"></td>
-                    <th class="border-l" style="text-align: left;">Total</th>
-                    <td class="border-l"></td>
-                    <td class="border-l"></td>
-                    <td class="border-l">${data.grandTotal}</td>
-                    <td class="border-l"></td>
-                    <td class="border-l"></td>
-                    <td class="border-l">${total_credits}</td>
-                    <td class="border-l">${total_wgp.toFixed(2)}</td>
+                             <td class="border-l" style="border-top: 1px solid gray;"></td>
+                    <th class="border-l" style="text-align: left;border-top: 1px solid gray;">Total</th>
+                    <td class="border-l" style="border-top: 1px solid gray;"></td>
+                    <td class="border-l" style="border-top: 1px solid gray;"></td>
+                    <td class="border-l" style="border-top: 1px solid gray;">${grandTotal}</td>
+                    <td class="border-l" style="border-top: 1px solid gray;"></td>
+                    <td class="border-l" style="border-top: 1px solid gray;"></td>
+                    <td class="border-l" style="border-top: 1px solid gray;">${total_credits}</td>
+                    <td class="border-l" style="border-top: 1px solid gray;">${total_wgp}</td>
                         </tr>`
 
 
@@ -2642,11 +2678,11 @@ END CUSTOM STYLE FILE  -->
                                 
                                <tr>
                                        <th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="4">Semester : ${data.resultStatus}</th>
-                                         <th style="border-top: 1px solid gray; text-align:right" class="pth" colspan="5">GPA :${sgpa[0].sgpa}</th>
+                                         <th style="border-top: 1px solid gray; text-align:right" class="pth" colspan="5">GPA :${sgpaa}</th>
                                         </tr>
                                          <tr>
                                         <th style="text-align:left" class="pth" colspan="4">Attendance : ${data.attndGrade}</th>
-                                        <th style="text-align:right" class="pth" colspan="5">Grade :  ${sgpa[0].grade}</th>
+                                        <th style="text-align:right" class="pth" colspan="5">Grade :  ${grade}</th>
                                     </tr>`
 
 

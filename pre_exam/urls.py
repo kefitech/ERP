@@ -310,6 +310,8 @@ urlpatterns = [
     path('plvf-mark-view',project_lab_mark.PLVFMarkView.as_view(),name = 'plvf-mark-view'),
     path('plvf-mark-publish',project_lab_mark.PLVFMarkPublish.as_view(),name = 'plvf-mark-publish'),
 
+    path('plvf-mark-regen',project_lab_mark.PLVFMarkRegeneration.as_view(),name = 'plvf-mark-regen'),
+
    #========================College wise Exam Registration Approval Count ===========================================================================#
 
     path('collegewise-examreg-approvallist/',college_exam_reg_approval_count.ClgwiseExamRegApprovalCount.as_view(),name='collegewise-examreg-approvallist'),   
