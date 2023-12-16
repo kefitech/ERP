@@ -362,7 +362,7 @@ class Withheldview(ListAPIView):
             studentsem=int(studid)
             studesem=StudentSemester.objects.get(id=int(studid))    
 
-            examreg=ExamRegistration.objects.get(student_semester_id=studesem.id,exam__id=examid)
+            examreg=ExamRegistration.objects.get(student_semester_id=studesem.id,exam__id=examid,status_id = HALLTICKET_PUBLISH_STATE)
 
 
             examregcourse=ExamRegistrationCourseMapper.objects.filter(exam_registration_id=examreg.id)
@@ -418,7 +418,7 @@ class Withheldadd(ListAPIView):
     
             studesem=StudentSemester.objects.get(id=int(studid))    
 
-            exmreg=ExamRegistration.objects.get(student_semester_id=studesem.id,exam__id=examid) 
+            exmreg=ExamRegistration.objects.get(student_semester_id=studesem.id,exam__id=examid,status_id = HALLTICKET_PUBLISH_STATE) 
 
             
             witheld=WithHeldStudents(created_by_id=created_by,created_on=created_on,exam_registration=exmreg,description=comment,status_id=statusid)
@@ -462,7 +462,7 @@ class Withheldpublish(ListAPIView):
     
             studesem=StudentSemester.objects.get(id=int(studid))    
 
-            exmreg=ExamRegistration.objects.get(student_semester_id=studesem.id,exam__id=examid) 
+            exmreg=ExamRegistration.objects.get(student_semester_id=studesem.id,exam__id=examid,status_id = HALLTICKET_PUBLISH_STATE) 
 
             pub_wtheld = WithHeldStudents.objects.filter(exam_registration=exmreg)
             for i in pub_wtheld:
