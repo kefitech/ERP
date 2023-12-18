@@ -1315,7 +1315,6 @@ class RevaluationScrutinyList(ListAPIView):
                     finalized_data.append(rev)
 
             sorted_data = sort_final_data(finalized_data,request.data.get('order_bundle'))
-
             data={
                 "scrutiny_applications":sorted_data
             }
@@ -1417,7 +1416,7 @@ class RevaluationScrutinyListPrint(ListAPIView):
                     elif rev["scrutiny"] == True:
                         r_type = "S"
                     
-                    # if rev["course_id"] in coursecodelist and rev["camp_id"] in camplist:
+                    if rev["course_id"] in coursecodelist and rev["camp_id"] in camplist:
                         rev_data.append({
 
                                             "candidate_code":rev["candidate_code"],
@@ -1441,22 +1440,28 @@ class RevaluationScrutinyListPrint(ListAPIView):
             for rev in rev_data:
                 
                 # Revaluation(only)
+               
                 if rev_type == "3":
                     if rev["scrutiny"] == False:
+                        
                         finalized_data.append(rev)
                 # Scrutiny(only)
                 elif rev_type == "5":
                     if rev["revaluation"] == False:
+                        
+
                         finalized_data.append(rev)
-                # Applied for both Revaluation and Scruinty
+                
                 elif rev_type == "6":
                     if rev["scrutiny"] == True and rev["revaluation"] == True:
+                        
+
                         finalized_data.append(rev)
                 else:
                     finalized_data.append(rev)
         
             sorted_data = sort_final_data(finalized_data,request.data.get('order_bundle'))
-
+            
             data={
                 "test_data":"This is the item",
                 "examination":f"{exam.title} ({exam.code})" if exam else "",
