@@ -395,6 +395,7 @@ class ConsolidatedMarkListGenerate(APIView):
             clg_id = request.data.get("clg")
             scheme_id = request.data.get("schme")
             programme = Programme.objects.filter(id=prgm_id).first()
+            prgm_grp_id=programme.programme_group.id
             prgm_class=programme.programme_class.title
             prgm_type_id = programme.programme_type
             prgm_name = programme.title
@@ -415,10 +416,11 @@ class ConsolidatedMarkListGenerate(APIView):
                 .filter(
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
-                    exam=exam_id,
+                    exam=exam_id
                 )
                 .all()
             )
+            print("examregs",examregs)
 
             complete_data = []
 
@@ -995,9 +997,17 @@ class ConsolidatedMarkListGenerate(APIView):
                         }
 
                         plvf_value = plvf_mark_dict["plvf_mark"]
+                        print("plvf_value===",plvf_value)
+                        # if cours_type==7 and prgm_grp_id==4:
+                        #     print("hoiiiiiiii")
+                        #     finalmark_list=float(
+                        #     plvf_value)
+                        # else:
                         finalmark_list = float(finalmark_list) + float(
-                            plvf_value
-                        )
+                                plvf_value
+                            )
+                        print(finalmark_list)
+                            # print("finalmark_list===",finalmark_list,plvf_value)
                     extre_vale = list(
                         filter(
                             lambda x: x.get("course_code") == cours_code,
@@ -1007,7 +1017,10 @@ class ConsolidatedMarkListGenerate(APIView):
 
                     if extre_vale:
                         extr_value_dict = extre_vale[0]
-                        extr_value_dict["final"] += finalmark_list
+                        if cours_type==7:
+                            extr_value_dict["final"]=extr_value_dict["final"]
+                        else:
+                            extr_value_dict["final"] += finalmark_list
                     else:
                         finalmark_dict = {
                             "final": finalmark_list,
@@ -1679,7 +1692,7 @@ class ConsolidatedMarkListGenerate(APIView):
                             crs_min_mark = 0
                             if crs_extrl_:
                                 crs_min_mark = crs_extrl_[0].get("min_mark")
-
+                            # print("finalmarkdata=====",finalmarkdata)
                             if i["course_code"] not in coursecodeslist:
                                 finalmarkdata.append(
                                     {
@@ -1701,7 +1714,7 @@ class ConsolidatedMarkListGenerate(APIView):
                                     }
                                 )
                                 coursecodeslist.add(i["course_code"])
-
+                        # print("finalmarkdata=====",finalmarkdata)
             
                 # f"{finalmarkdata=}")
 
@@ -16250,10 +16263,11 @@ class MarklistPortal(APIView):
                             }
 
                             plvf_value = plvf_mark_dict["plvf_mark"]
+                            # print("plvf_value==",plvf_value)
                             plvffinalmark_list = float(plvffinalmark_list) + float(
                                 plvf_value
                             )
-
+                            # print("plvffinalmark_list==",plvffinalmark_list)
                             extrl_ = tuple(
                                 filter(
                                     lambda x: x.get("course__code") == cours_code,
@@ -16282,6 +16296,7 @@ class MarklistPortal(APIView):
                                 "max_mark": ext_max_mark,
                                 "min_mark": ext_min_mark,
                             }
+                            # print("plvffinalmark_dict==",plvffinalmark_dict)
                             wth_hld = WithHeldStudentsCourse.objects.filter(
                                 digital_false_no=plvf.digital_false_no,
                                 status_id=ACTIVE_STATE,
@@ -16297,7 +16312,7 @@ class MarklistPortal(APIView):
                                 if abst.status_id == 25 or abst.status_id == 26:
                                     plvffinalmark_dict["externalstatus"] = "Absent"
                             externalmark_list.append(plvffinalmark_dict)
-
+                            # print("externalmark_list=====",externalmark_list)
                     ############################################
 
                     ##################################
@@ -16514,7 +16529,10 @@ class MarklistPortal(APIView):
 
                         if extre_vale:
                             extr_value_dict = extre_vale[0]
-                            extr_value_dict["final"] += finalmark_list
+                            if cours_type==7:
+                                extr_value_dict["final"]=extr_value_dict["final"]
+                            else:
+                                extr_value_dict["final"] += finalmark_list
                         else:
                             finalmark_dict = {
                                 "final": finalmark_list,
@@ -17352,7 +17370,7 @@ class MarklistPortal(APIView):
                             if abst.status_id == 25 or abst.status_id == 26:
                                 plvffinalmark_dict["externalstatus"] = "Absent"
                         externalmark_list.append(plvffinalmark_dict)
-
+                      
                     for extr_mrk in externalmark_list:
                         # f"{extr_mrk=}")
                         temp_ex = list(
@@ -17387,7 +17405,7 @@ class MarklistPortal(APIView):
                                     "course_min": extr_mrk.get("min_mark", "-"),
                                 }
                             )
-
+                        # print(finalmarkdata)
                     plvf_course_types = {8, 9, 19}
                     plvf_courses_list = list(
                         filter(
@@ -22436,7 +22454,11 @@ class ConsolidatedPortal(APIView):
 
                         if extre_vale:
                             extr_value_dict = extre_vale[0]
-                            extr_value_dict["final"] += finalmark_list
+                            
+                            if cours_type==7:
+                                extr_value_dict["final"]=extr_value_dict["final"]
+                            else:
+                                extr_value_dict["final"] += finalmark_list
                         else:
                             finalmark_dict = {
                                 "final": finalmark_list,
