@@ -1674,7 +1674,7 @@
             $("#month-year").html(month_year);
             $("#sign-img").attr('src', sign);
             $("#exm-code").html(exam_code);
-            var plvf_course_types = [8, 9, 19];
+            var plvf_course_types = [8, 9];
             (function () {
                 qr = new QRious({
                     element: document.getElementById("qr-img"),
@@ -1867,6 +1867,7 @@
             // console.log(results_plvf,'result')
 
             $.each(results_plvf, function (index, result) {
+            console.log("==",results)
                 var max_intern = result.internMax
                 if (max_intern == "-") {
                     max_intern = 0.0
