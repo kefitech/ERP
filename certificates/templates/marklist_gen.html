@@ -1702,6 +1702,7 @@
             total_min = 0.0
             console.log("====",data)
             $.each(results, function (index, result) {
+                
                 var max_intern = result.internMax
                 if (max_intern == "-") {
                     max_intern = 0.0
@@ -1761,6 +1762,9 @@
                 }
                 
                 result.courseMin=c_max*(0.5)
+                if (result.courseType==19){
+                    result.externalMin="-"
+                }
              /*   console.log(result.externalMin)
                 console.log(result)*/
                 tbody.append(
