@@ -433,6 +433,11 @@
                                                 <span id = "mark_status" class="dynamic-text">..change status here...</span>.
                                             </td>
                                         </tr>
+                                        <tr>
+                                            <td>
+                                                <span class="onchange_content"></span>
+                                            </td>
+                                        </tr>
                                         
                                     </table>
 
@@ -517,6 +522,11 @@
                                                 &emsp;Shri./Smt <span class="c_name_vw dynamic-text" id="c_name_vw">...............</span> Candidate with Register Number
                                                 <span id="c_code_vw" class="c_code dynamic-text" >...............</span> at the <span class="exam_title dynamic-text">..............................</span> is informed that upon revaluation his/her ESA mark for <span id="course_det_vw" class="dynamic-text">..............</span> has 
                                                 <span id="mark_status_vw" class="dynamic-text">MARK STATUS HERE</span>.
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <span class="onchange_content"></span>
                                             </td>
                                         </tr>
                                         
@@ -1413,6 +1423,9 @@ $(document).ready(function(){
                     $("#mark_status").text(mark_status) 
                     $("#coursedet").text(course_reg)
 
+                    if (!mark_status.includes("not changed")){
+                        $(".onchange_content").text("The marks will be updated to candidate portal on a later date.")
+                    }
 
                 
 
@@ -1569,15 +1582,7 @@ $(document).ready(function(){
                     var qr_data= res.data.qr
                     var mark_status = res.data.markStatus
                     var course = res.data.course
-                    
-                    
-                    // console.log("Content: ",$("#email_content").text())
 
-                    // Encrypted memogen id
-                    // section id
-                    // current/ memo gen date
-
-                    
                     $("#applcn_date").text(start_date)
                     $("#section_id_vw").text(section)
                     $(".exam_title").text(exam)
@@ -1586,8 +1591,10 @@ $(document).ready(function(){
                     $("#mark_status_vw").text(mark_status)
                     $("#course_det_vw").text(course)
 
+                    if (!mark_status.includes("not changed")){
+                        $(".onchange_content").text("The marks will be updated to candidate portal on a later date.")
+                    }
 
-                
 
                     qr = new QRious({
                         element: document.getElementById("view_qrcode"),
