@@ -156,6 +156,12 @@ from util.serializers import (
 #     else:
 #         return None
 
+def exam_reg_course_filter(examregcousr,finalmarkdata):
+    """
+    Returns only the registered course data.
+    """
+    reg_coursecode_list = [x.student_semester_course.prgm_sem_course.course.code for x in examregcousr]
+    return [d for d in finalmarkdata if d["course_code"] in reg_coursecode_list]
 
 def find_grade_ug(prg_type,prg_grp,prg_class,gpoints):
     if prg_type == 8 and prg_grp == 3 and prg_class == 15:
@@ -395,7 +401,6 @@ class ConsolidatedMarkListGenerate(APIView):
             clg_id = request.data.get("clg")
             scheme_id = request.data.get("schme")
             programme = Programme.objects.filter(id=prgm_id).first()
-            prgm_grp_id=programme.programme_group.id
             prgm_class=programme.programme_class.title
             prgm_type_id = programme.programme_type
             prgm_name = programme.title
@@ -416,11 +421,10 @@ class ConsolidatedMarkListGenerate(APIView):
                 .filter(
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
-                    exam=exam_id
+                    exam=exam_id,
                 )
                 .all()
             )
-            print("examregs",examregs)
 
             complete_data = []
 
@@ -997,17 +1001,9 @@ class ConsolidatedMarkListGenerate(APIView):
                         }
 
                         plvf_value = plvf_mark_dict["plvf_mark"]
-                        print("plvf_value===",plvf_value)
-                        # if cours_type==7 and prgm_grp_id==4:
-                        #     print("hoiiiiiiii")
-                        #     finalmark_list=float(
-                        #     plvf_value)
-                        # else:
                         finalmark_list = float(finalmark_list) + float(
-                                plvf_value
-                            )
-                        print(finalmark_list)
-                            # print("finalmark_list===",finalmark_list,plvf_value)
+                            plvf_value
+                        )
                     extre_vale = list(
                         filter(
                             lambda x: x.get("course_code") == cours_code,
@@ -1017,10 +1013,7 @@ class ConsolidatedMarkListGenerate(APIView):
 
                     if extre_vale:
                         extr_value_dict = extre_vale[0]
-                        if cours_type==7:
-                            extr_value_dict["final"]=extr_value_dict["final"]
-                        else:
-                            extr_value_dict["final"] += finalmark_list
+                        extr_value_dict["final"] += finalmark_list
                     else:
                         finalmark_dict = {
                             "final": finalmark_list,
@@ -1692,7 +1685,7 @@ class ConsolidatedMarkListGenerate(APIView):
                             crs_min_mark = 0
                             if crs_extrl_:
                                 crs_min_mark = crs_extrl_[0].get("min_mark")
-                            # print("finalmarkdata=====",finalmarkdata)
+
                             if i["course_code"] not in coursecodeslist:
                                 finalmarkdata.append(
                                     {
@@ -1714,7 +1707,7 @@ class ConsolidatedMarkListGenerate(APIView):
                                     }
                                 )
                                 coursecodeslist.add(i["course_code"])
-                        # print("finalmarkdata=====",finalmarkdata)
+
             
                 # f"{finalmarkdata=}")
 
@@ -3137,9 +3130,10 @@ class UGMarkListGenerate(APIView):
                     {},
                     status_code=status.HTTP_200_OK,
                 )
-                # print(True)
+            
+            ###--------------------------- B.Tech ---------------------------###
             if program_class_id == 6:
-                print('btechhh')
+                
                 examregs = (
                 ExamRegistration.objects.select_related("student_semester")
                 .filter(
@@ -3193,11 +3187,11 @@ class UGMarkListGenerate(APIView):
                         .first()
                     )
                     date_gen = rslt_sts.date.strftime("%d-%m-%Y")
-                    # print(date_gen,'date')
+                    
                     if std_cert:
                         sign = std_cert.appr_auth_sign.tobytes()
                         date_gen = rslt_sts.date.strftime("%d-%m-%Y")
-                        # print(date_gen,'gen')
+                        
                     else:
                         sign = b""
                     sign = sign.decode()
@@ -3250,7 +3244,7 @@ class UGMarkListGenerate(APIView):
                     # with connection.cursor() as cursor:
                     #     cursor.execute("SELECT calculate_grade_point_bed('%s%');")
                     #     result = cursor.fetchall()
-                    #     print(result,'result')
+                    
                 
                     internalmark = (
                         StudentSemesterCourseInternalMark.objects.select_related(
@@ -3296,7 +3290,7 @@ class UGMarkListGenerate(APIView):
                         )
                         .annotate(max_mark=Sum("mrk_flt"))
                     )
-                    # print(courses,'cooooo')
+                    
                     type_credit = (
                                 CourseParamsValue.objects.filter(
                                     course_id__in=courses,
@@ -3314,9 +3308,9 @@ class UGMarkListGenerate(APIView):
                                 )
                                 
                             )
-                    # print(type_credit,'type')
+                    
                     for intern in internalmark:
-                        # print(intern.student_semester_course.prgm_sem_course.course.id,'iddd')
+                        
                         core_credit = (
                                 CourseParamsValue.objects.filter(
                                     course_id=intern.student_semester_course.prgm_sem_course.course.id,
@@ -3345,7 +3339,7 @@ class UGMarkListGenerate(APIView):
 
                     
                             
-                        # print(cours_cred,'corsscred')
+                        
                         cours_name = (
                             intern.student_semester_course.prgm_sem_course.course.title
                         )
@@ -3368,7 +3362,7 @@ class UGMarkListGenerate(APIView):
                                     internalmark_list,
                                 )
                             )
-                        # print(credit_val,'vaal')
+                        
                         # f"{cours_code=}")
                         # f"{intrl_=}")
                         cours_type = (
@@ -3393,7 +3387,7 @@ class UGMarkListGenerate(APIView):
 
                             intrr_value = internal_mark_dict["internal_mark"]
                             inter = float(intrr_value)
-                            # print(cours_code,'coourse')
+                            
                             intrr_vale = list(
                                 filter(
                                     lambda x: x.get("course_code") == cours_code,
@@ -3405,11 +3399,11 @@ class UGMarkListGenerate(APIView):
                                 inter_value_dict["intern"] += inter
 
                             else:
-                                # print(core_credit,'credit')
+                                
                                 for core in core_credit :
-                                    # print(core['credits'],'crr')
+                                    
                                     creditt=core['credits']
-                                    # print(creditt,'coreeeee')
+                                    
                                     internalmark_list.append
                                     # internalmark_list['credits']=core'credits']
                             
@@ -3425,8 +3419,8 @@ class UGMarkListGenerate(APIView):
                                         
                                     }
                                 )
-                                print(internalmark_list,"internalmark_list")
-                                # print(internalmark_list,'list')
+                                
+                                
                                 internalmark_list2.append(
                                     {
                                         "intern": inter,
@@ -3939,7 +3933,7 @@ class UGMarkListGenerate(APIView):
 
                     grade_list = []
                     gragdata = gradeserializer.data
-                    # print(gragdata,'ga')
+                    
                     for grd in gragdata:
                         grade_list.append(
                             {
@@ -3952,7 +3946,7 @@ class UGMarkListGenerate(APIView):
                                 "credit_point":grd['credit_point'],
                             }
                         )
-                    # print(grade_list,'glist')
+                    
                     # ================================PLVF Grade Card Fetching===========================#
                     plvf_marks_list = []
                     plvfmarks = PLVFMarkEntry.objects.filter(
@@ -3975,7 +3969,7 @@ class UGMarkListGenerate(APIView):
                         gradeserializer = GradeCardSerializer(gradecard, many=True)
 
                     plvf_gragdata = gradeserializer.data
-                    # print(plvf_gragdata,'plvv')
+                    
                     for grd in plvf_gragdata:
                         grade_list.append(
                             {
@@ -4144,17 +4138,17 @@ class UGMarkListGenerate(APIView):
                         )
                         sgpaserilizer = SGPASerializer(sgpa, many=True)
                         is_final_sem = False
-                        print("444",sgpaserilizer.data,candidate_code)
+                        
                         sgpa_mark = list(sgpaserilizer.data)
-                        print(sgpa_mark,'sgpaa')
+                        
                         semester_data = []  # Dictionary to store semester data by semester_id
                         filtered_courses = []
                         # if len(sgpa_mark)>1 :
-                        #     print(sgpa_mark,candidate_code,'candidatesgpa')
+                        
                         #     max_total = None
                         #     for entry in sgpa_mark:
                         #         total_value = float(entry['total'])
-                        #         print("ppppppppp",total_value)
+                        
                         #         if max_total is None or total_value > max_total:
                         #             max_total = total_value
                         #             max_total_ordered_dict  = entry
@@ -4162,7 +4156,7 @@ class UGMarkListGenerate(APIView):
                                     
                                     
                         # max_total_json = json.dumps(max_total_ordered_dict, indent=4)
-                        # print(max_total_json,candidate_code,'max_total_json')
+                        
                         sgpa_mark.sort(key=lambda x: int(x.get("semester", 0)))
                         mark_dict_list = {
                             "status": cgpa_status,
@@ -4207,13 +4201,11 @@ class UGMarkListGenerate(APIView):
                                     )
                                 else:
                                     # "in else")
-                                    print(inte["course_type"],'inte["course_type"]')
+                                    
                                     if inte["course_type"] == 13:
                                         # f"{inte=}")
                                         # f"{ext=}")
-                                        print('coursetype=13')
-                                        print(inte.get("course_code"),'credd')
-                                        print(CourseParamsValue.objects.filter(course__course_type=13,course__code=inte["course_code"],course_parms_programme_type__course_parms__title= "Credits"),"mmmm")
+                                        
                                         crs_credit = (
                                             CourseParamsValue.objects.filter(
                                                 course__code=inte.get(
@@ -4233,7 +4225,7 @@ class UGMarkListGenerate(APIView):
                                             
                                         )
                                             )
-                                        print(crs_credit,'crsssss')
+                                        
                                         
                                         crs = (
                                             CourseParamsValue.objects.filter(
@@ -4255,7 +4247,7 @@ class UGMarkListGenerate(APIView):
                                             
                                         )
                                             )
-                                        # print(gpa,'gpa')
+                                        
                                     
                                         # 
                                         # core_thirteen = (
@@ -4277,17 +4269,17 @@ class UGMarkListGenerate(APIView):
                                         #     )
                                         # )
                                     
-                                        print(crs_credit,'13')
+                                        
                                         intern_max = "-"
                                         intern_min = "="
                                         if crs:
                                             intern_max = crs[0].get("mrk_flt")
                                         if crs_credit:
-                                            print("777")
+                                            
                                             credits_l = crs[0].get("credits")
                                       
                                         x = float(inte["intern"])
-                                        print(intern_max,'innnn')
+                                        
                                         external_data.append(
                                             {
                                                 "externalstatus": True,
@@ -4303,8 +4295,8 @@ class UGMarkListGenerate(APIView):
                                                 "course_type": inte["course_type"],
                                             }
                                         )
-                                        # print(external_data,'externaldata')
-                                        # print(intern_max,'intern_max')
+                                        
+                                        
                         
                         graderesultstatr = []
                         # f"{external_data=}")
@@ -4317,12 +4309,12 @@ class UGMarkListGenerate(APIView):
                                 external_data,
                             )
                         )
-                        # print(ungraded_courses,'glistttt')
+                        
 
                         for i in grade_list:
-                            # print(i,'iiiii')
+                            
                             for j in external_data:
-                                # print(j,'exjjjjjjjj')
+                                
                                 if i["grade_couser"] == j["coure"]:
                                     graderesultstatr.append(i["grade_status"])
                                     if j["coure"] not in course_codes:
@@ -4378,7 +4370,7 @@ class UGMarkListGenerate(APIView):
                                     #         )
                                     #         .annotate(credits=Sum("credits"))
                                     #     )
-                                    # print('cree',creditscrs)
+                                    
                                     if j["coure"] not in course_codes:
                                         crs = (
                                             CourseParamsValue.objects.filter(
@@ -4418,16 +4410,16 @@ class UGMarkListGenerate(APIView):
                                             )
                                             .annotate(credits=Sum("credits"))
                                         )
-                                        print(creditscrs,'j["final"]')
-                                        print(inte["intern"],'inte["intern"]')
+                                        
+                                        
                                         
                                         intern_max = "-"
                                         intern_min = "="
                                         if crs:
                                             intern_max = crs[0].get("max_mark")
                                         # f"{intern_max=}")
-                                        # print(i,'iiiii')
-                                        # print(j,'jjjj')
+                                        
+                                        
                                         new_data.append(
                                             {
                                                 "externalstatus": j[
@@ -4450,7 +4442,7 @@ class UGMarkListGenerate(APIView):
                                             }
                                         )
                                     course_codes.add(j["coure"])
-                                    # print(new_data,'newdata')
+                                    
 
                         for j in ungraded_courses:
                             # graderesultstatr.append(i["grade_status"])
@@ -4460,7 +4452,7 @@ class UGMarkListGenerate(APIView):
                             #     decrypted_message = f_mark.decrypt(
                             #         (str(plvfmark).encode())
                             #     )
-                            # print(j,'ingraded')
+                            
                             if j["final"] == 0 :
                                 total_maark=0
                             else :
@@ -4497,7 +4489,7 @@ class UGMarkListGenerate(APIView):
                         )
                         # #f"{is_with_hld=}")
                         finalmarkdata.sort(key=lambda x: x.get("course_code"))
-                        # print(internalmark_list,'ionternam')
+                        
                         data = {
                             "candidate_name": fullname,
                             "candidate_code": candidate_code,
@@ -4595,8 +4587,8 @@ class UGMarkListGenerate(APIView):
                         )
                         .annotate(min_mark=Sum("mrk_flt"))
                     )
-                    # print(crs_prms_value,"crs_prms_value")
-                    # print(courses,"courses")                    
+                    
+                    
                     crs_prms_credits = (
                         CourseParamsValue.objects.filter(
                             course_id__in=courses,
@@ -4612,15 +4604,15 @@ class UGMarkListGenerate(APIView):
                         )
                         .annotate(credits=Sum("mrk_flt"))
                     )
-                    print(crs_prms_credits,"crs_prms_credits")
+                    
                     
                 
                     # (f"{internalmark_list=}")
                     # f"{new_data=}")
                     for i in internalmark_list:
-                        print(i,'internamiiii')
+                        
                         for j in new_data:
-                            print(new_data,'newdaaataa')
+                            
                             if i["course_code"] == j["course_code"]:
                                 # ("TTTT")
                                 crs_extrl_ = tuple(
@@ -4646,69 +4638,7 @@ class UGMarkListGenerate(APIView):
                                     crs_credits = crs_credits_extrl_[0].get("credits")
 
                                 if i["course_code"] not in coursecodeslist:
-                                    print(j.get("internal_max"),'maxmark')
-                                    finalmarkdata.append(
-                                        {
-                                            "externalstatus": i["internstatus"],
-                                            "final": j["final"],
-                                            "external_max": j.get("external_max"),
-                                            "external_min": j.get("external_min"),
-                                            "course_name": i["course_name"],
-                                            "course_code": i["course_code"],
-                                            "course_type": i["course_type"],
-                                            "gradestatus": j["gradestatus"],
-                                            "total": j["total"],
-                                            "grade": j["grade"],
-                                            "intern": i["intern"],
-                                            "credit_point":j['credit_point'],
-                                            "grade_point":j['grade_point'],
-                                            "intern_max": i.get("max_mark")
-                                            if i.get("course_type") != 13
-                                            else j.get("internal_max"),
-                                            "course_min": crs_min_mark,
-                                            "credits": crs_credits
-                                            if i.get("course_type") != 13
-                                            else i.get("credits")
-
-                                        }
-                                    )
-                                    print(finalmarkdata,'finalmark')
-                                    coursecodeslist.add(i["course_code"])
-
-                
-                    # f"{finalmarkdata=}")
-                
-                    for i in internalmark_list:
-                        # print(i,'internamiiii')
-                        for j in new_data:
-                            # print(j,'newdaaataa')
-                            if i["course_code"] != j["course_code"]:
-                                # ("TTTT")
-                                crs_extrl_ = tuple(
-                                    filter(
-                                        lambda x: x.get("course__code")
-                                        == i["course_code"],
-                                        crs_prms_value,
-                                    )
-                                )
-                                crs_min_mark = 0
-                                if crs_extrl_:
-                                    crs_min_mark = crs_extrl_[0].get("min_mark")
-
-                                crs_credits_extrl_ = tuple(
-                                                filter(
-                                                    lambda x: x.get("course__code")
-                                                    == i["course_code"],
-                                                    crs_prms_credits,
-                                                )
-                                            )
-                                crs_credits = 0
-                                if crs_credits_extrl_:
-                                    crs_credits = crs_credits_extrl_[0].get("credits")
-
-                                if i["course_code"] not in coursecodeslist:
-                                    print("iii",i)
-                                    print("jjj",j)
+                                    
                                     finalmarkdata.append(
                                         {
                                             "externalstatus": i["internstatus"],
@@ -4737,7 +4667,69 @@ class UGMarkListGenerate(APIView):
                                     
                                     coursecodeslist.add(i["course_code"])
 
-                    # print(internalmark_list,'internalll')
+                
+                    # f"{finalmarkdata=}")
+                
+                    for i in internalmark_list:
+                        
+                        for j in new_data:
+                            
+                            if i["course_code"] != j["course_code"]:
+                                # ("TTTT")
+                                crs_extrl_ = tuple(
+                                    filter(
+                                        lambda x: x.get("course__code")
+                                        == i["course_code"],
+                                        crs_prms_value,
+                                    )
+                                )
+                                crs_min_mark = 0
+                                if crs_extrl_:
+                                    crs_min_mark = crs_extrl_[0].get("min_mark")
+
+                                crs_credits_extrl_ = tuple(
+                                                filter(
+                                                    lambda x: x.get("course__code")
+                                                    == i["course_code"],
+                                                    crs_prms_credits,
+                                                )
+                                            )
+                                crs_credits = 0
+                                if crs_credits_extrl_:
+                                    crs_credits = crs_credits_extrl_[0].get("credits")
+
+                                if i["course_code"] not in coursecodeslist:
+                                    
+                                    
+                                    finalmarkdata.append(
+                                        {
+                                            "externalstatus": i["internstatus"],
+                                            "final": j["final"],
+                                            "external_max": j.get("external_max"),
+                                            "external_min": j.get("external_min"),
+                                            "course_name": i["course_name"],
+                                            "course_code": i["course_code"],
+                                            "course_type": i["course_type"],
+                                            "gradestatus": j["gradestatus"],
+                                            "total": j["total"],
+                                            "grade": j["grade"],
+                                            "intern": i["intern"],
+                                            "credit_point":j['credit_point'],
+                                            "grade_point":j['grade_point'],
+                                            "intern_max": i.get("max_mark")
+                                            if i.get("course_type") != 13
+                                            else j.get("internal_max"),
+                                            "course_min": crs_min_mark,
+                                            "credits": crs_credits
+                                            if i.get("course_type") != 13
+                                            else i.get("credits")
+
+                                        }
+                                    )
+                                    
+                                    coursecodeslist.add(i["course_code"])
+
+                    
                     for i in internalmark_list:
                         for j in new_data:
                             crs_extrl_ = tuple(
@@ -4753,7 +4745,7 @@ class UGMarkListGenerate(APIView):
 
                             if i["course_code"] not in coursecodeslist:
                                 if i["course_type"] == 13:
-                                    print('fff')
+                                    
                                     grades = ""
                                     gradestatus = "PASS"
                                     # finalmarkdata.append(
@@ -4799,7 +4791,7 @@ class UGMarkListGenerate(APIView):
                                         gradestatus = "PASS"
                                     else:
                                         gradestatus = "FAIL"
-                                    print(i.get(max_mark),'imaxmark')
+                                    
                                 finalmarkdata.append(
                                     {
                                         "externalstatus": i["internstatus"],
@@ -4819,7 +4811,7 @@ class UGMarkListGenerate(APIView):
                                         "grade_point":j['grade_point'],
                                     }
                                 )
-                                print(finalmarkdata,'13set')
+                                
                                 coursecodeslist.add(i["course_code"])
 
                     ca_awarded = 0.0
@@ -4985,7 +4977,7 @@ class UGMarkListGenerate(APIView):
                                     "credits": extr_mrk.get("credits", "-")
                                 }
                             )
-                            # print(finalmarkdata,'temp_ex')
+                            
                     plvf_course_types = {8, 9, 19}
                     plvf_courses_list = list(
                         filter(
@@ -5005,7 +4997,7 @@ class UGMarkListGenerate(APIView):
                         )
                         == 0
                     )
-                    # print(finalmarkdata,'lastmarkdatas')
+                    
                     for mrk in finalmarkdata:
                         # (f"{is_pass=}")
                         # (f"{mrk.get('externalstatus')=}")
@@ -5109,10 +5101,10 @@ class UGMarkListGenerate(APIView):
                     
                     finalmarkdata.sort(key=lambda x: x.get("course_code"))
                     filtered_courses = filter(lambda course: course['course_type'] == 13, finalmarkdata)
-                    print("222222",filtered_courses)
+                    
                     # Convert the filtered_courses to a list if needed
                     filtered_courses = list(filtered_courses)
-                    print(filtered_courses,'FILTERED')
+                    
                     for course in filtered_courses:
 
                            
@@ -5139,8 +5131,10 @@ class UGMarkListGenerate(APIView):
                             no_of_days_prsnt=student_attandance.no_of_days_present
                             percentage_std = student_attandance.percentage
                             attnd_grade=student_attandance.stud_att_grade
-                
-                
+
+                    ## Improvement and Supplementary Course Filter ###
+                    if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
+                        finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
                             
                     data = {
                         "candidate_name": fullname,
@@ -5193,7 +5187,7 @@ class UGMarkListGenerate(APIView):
                         
                         # "apprvl_date": signed_date,
                     }
-                    # print(finalmarkdata,'finalmarkdata')
+                    
                 
         
 
@@ -5220,6 +5214,18 @@ class UGMarkListGenerate(APIView):
                     )
                     .all()
                 )
+                #  ### DESC@@ : gets all the exam registrations of all students of that college,examination...
+                # # TEST
+                # examregs = (
+                # ExamRegistration.objects.select_related("student_semester")
+                # .filter(
+                #     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
+                #     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
+                #     exam=exam_id,
+                #     student_semester__student_details__candidate_code = "22120137003"
+                # )
+                # .all()
+                # )
 
                 complete_data = []
 
@@ -5264,11 +5270,11 @@ class UGMarkListGenerate(APIView):
                         .first()
                     )
                     date_gen = rslt_sts.date.strftime("%d-%m-%Y")
-                    # print(date_gen,'date')
+                    
                     if std_cert:
                         sign = std_cert.appr_auth_sign.tobytes()
                         date_gen = rslt_sts.date.strftime("%d-%m-%Y")
-                        # print(date_gen,'gen')
+                        
                     else:
                         sign = b""
                     sign = sign.decode()
@@ -5321,7 +5327,7 @@ class UGMarkListGenerate(APIView):
                     # with connection.cursor() as cursor:
                     #     cursor.execute("SELECT calculate_grade_point_bed('%s%');")
                     #     result = cursor.fetchall()
-                    #     print(result,'result')
+                    
                 
                     internalmark = (
                         StudentSemesterCourseInternalMark.objects.select_related(
@@ -5367,7 +5373,7 @@ class UGMarkListGenerate(APIView):
                         )
                         .annotate(max_mark=Sum("mrk_flt"))
                     )
-                    # print(courses,'cooooo')
+                    
                     type_credit = (
                                 CourseParamsValue.objects.filter(
                                     course_id__in=courses,
@@ -5385,9 +5391,9 @@ class UGMarkListGenerate(APIView):
                                 )
                                 
                             )
-                    # print(type_credit,'type')
+                    
                     for intern in internalmark:
-                        # print(intern.student_semester_course.prgm_sem_course.course.id,'iddd')
+                        
                         core_credit = (
                                 CourseParamsValue.objects.filter(
                                     course_id=intern.student_semester_course.prgm_sem_course.course.id,
@@ -5416,7 +5422,7 @@ class UGMarkListGenerate(APIView):
 
                     
                             
-                        # print(cours_cred,'corsscred')
+                        
                         cours_name = (
                             intern.student_semester_course.prgm_sem_course.course.title
                         )
@@ -5439,7 +5445,7 @@ class UGMarkListGenerate(APIView):
                                     internalmark_list,
                                 )
                             )
-                        # print(credit_val,'vaal')
+                        
                         # f"{cours_code=}")
                         # f"{intrl_=}")
                         cours_type = (
@@ -5464,7 +5470,7 @@ class UGMarkListGenerate(APIView):
 
                             intrr_value = internal_mark_dict["internal_mark"]
                             inter = float(intrr_value)
-                            # print(cours_code,'coourse')
+                            
                             intrr_vale = list(
                                 filter(
                                     lambda x: x.get("course_code") == cours_code,
@@ -5476,11 +5482,11 @@ class UGMarkListGenerate(APIView):
                                 inter_value_dict["intern"] += inter
 
                             else:
-                                # print(core_credit,'credit')
+                                
                                 for core in core_credit :
-                                    # print(core['credits'],'crr')
+                                    
                                     creditt=core['credits']
-                                    # print(creditt,'coreeeee')
+                                    
                                     internalmark_list.append
                                     # internalmark_list['credits']=core'credits']
                             
@@ -5496,7 +5502,7 @@ class UGMarkListGenerate(APIView):
                                         
                                     }
                                 )
-                                # print(internalmark_list,'list')
+                                
                                 internalmark_list2.append(
                                     {
                                         "intern": inter,
@@ -6009,7 +6015,7 @@ class UGMarkListGenerate(APIView):
 
                     grade_list = []
                     gragdata = gradeserializer.data
-                    # print(gragdata,'ga')
+                    
                     for grd in gragdata:
                         grade_list.append(
                             {
@@ -6022,7 +6028,7 @@ class UGMarkListGenerate(APIView):
                                 "credit_point":grd['credit_point'],
                             }
                         )
-                    # print(grade_list,'glist')
+                    
                     # ================================PLVF Grade Card Fetching===========================#
                     plvf_marks_list = []
                     plvfmarks = PLVFMarkEntry.objects.filter(
@@ -6045,7 +6051,7 @@ class UGMarkListGenerate(APIView):
                         gradeserializer = GradeCardSerializer(gradecard, many=True)
 
                     plvf_gragdata = gradeserializer.data
-                    # print(plvf_gragdata,'plvv')
+                    
                     for grd in plvf_gragdata:
                         grade_list.append(
                             {
@@ -6138,11 +6144,11 @@ class UGMarkListGenerate(APIView):
                                     )
                                 else:
                                     # "in else")
-                                    print(inte["course_type"],'inte["course_type"]')
+                                    
                                     if inte["course_type"] == 13:
                                         # f"{inte=}")
                                         # f"{ext=}")
-                                        print('coursetype=13')
+                                        
 
                                         crs = (
                                             CourseParamsValue.objects.filter(
@@ -6164,7 +6170,7 @@ class UGMarkListGenerate(APIView):
                                             
                                         )
                                             )
-                                        # print(gpa,'gpa')
+                                        
                                     
                                         # 
                                         # core_thirteen = (
@@ -6183,14 +6189,14 @@ class UGMarkListGenerate(APIView):
                                         # )
                                         #     )
                                     
-                                        print(crs[0].get("mrk_flt"),'13')
+                                        
                                         intern_max = "-"
                                         intern_min = "="
                                         if crs:
                                             intern_max = crs[0].get("mrk_flt")
                                         # f"{intern_max=}")
                                         x = float(inte["intern"])
-                                        print(intern_max,'innnn')
+                                        
                                         external_data.append(
                                             {
                                                 "externalstatus": True,
@@ -6206,8 +6212,8 @@ class UGMarkListGenerate(APIView):
                                                 "course_type": inte["course_type"],
                                             }
                                         )
-                                        # print(external_data,'externaldata')
-                                        # print(intern_max,'intern_max')
+                                        
+                                        
                         
                         graderesultstatr = []
                         # f"{external_data=}")
@@ -6220,12 +6226,12 @@ class UGMarkListGenerate(APIView):
                                 external_data,
                             )
                         )
-                        # print(ungraded_courses,'glistttt')
+                        
 
                         for i in grade_list:
-                            # print(i,'iiiii')
+                            
                             for j in external_data:
-                                # print(j,'exjjjjjjjj')
+                                
                                 if i["grade_couser"] == j["coure"]:
                                     graderesultstatr.append(i["grade_status"])
                                     if j["coure"] not in course_codes:
@@ -6261,7 +6267,7 @@ class UGMarkListGenerate(APIView):
                                         )
                                     course_codes.add(j["coure"])
                                 if j["course_type"] == 13:
-                                    # print(i,'jaaj')
+                                    
                                     if j["coure"] not in course_codes:
                                         crs = (
                                             CourseParamsValue.objects.filter(
@@ -6301,16 +6307,16 @@ class UGMarkListGenerate(APIView):
                                         #     )
                                         #     .annotate(credits=Sum("credits"))
                                         # )
-                                        # print(creditscrs.get("credits"),'j["final"]')
-                                        # print(inte["intern"],'inte["intern"]')
+                                        
+                                        
                                         
                                         intern_max = "-"
                                         intern_min = "="
                                         if crs:
                                             intern_max = crs[0].get("max_mark")
                                         # f"{intern_max=}")
-                                        # print(i,'iiiii')
-                                        # print(j,'jjjj')
+                                        
+                                        
                                         new_data.append(
                                             {
                                                 "externalstatus": j[
@@ -6333,41 +6339,41 @@ class UGMarkListGenerate(APIView):
                                             }
                                         )
                                     course_codes.add(j["coure"])
-                                    # print(new_data,'newdata')
+                                    
+                            for j in ungraded_courses:
+                                # graderesultstatr.append(i["grade_status"])
+                                # if j["coure"] not in course_codes:
+                                #     lenth = len(i["total"]) - 1
+                                #     plvfmark = i["total"][2:lenth]
+                                #     decrypted_message = f_mark.decrypt(
+                                #         (str(plvfmark).encode())
+                                #     )
+                                
+                                if j["final"] == 0 :
+                                    total_maark=0
+                                else :
+                                    total_maark = decrypted_message.decode(),
 
-                        for j in ungraded_courses:
-                            # graderesultstatr.append(i["grade_status"])
-                            # if j["coure"] not in course_codes:
-                            #     lenth = len(i["total"]) - 1
-                            #     plvfmark = i["total"][2:lenth]
-                            #     decrypted_message = f_mark.decrypt(
-                            #         (str(plvfmark).encode())
-                            #     )
-                            # print(j,'ingraded')
-                            if j["final"] == 0 :
-                                total_maark=0
-                            else :
-                                total_maark = decrypted_message.decode(),
-
-                            new_data.append(
-                                {
-                                    "externalstatus": j["externalstatus"],
-                                    "final": j["final"],
-                                    "external_max": j.get("external_max"),
-                                    "external_min": j.get("external_min"),
-                                    "course_name": j["course_name"],
-                                    "course_code": j["coure"],
-                                    "course_type": j["course_type"],
-                                    "gradestatus": i["grade_status"],
-                                    "total":total_maark,
-                                    "grade": "FAIL",
-                                    "grade_point":i['grade_point'],
-                                    "credits":j['credits'],
-                                    "credit_point":i['credit_point'],
-                                    "intern": j["intern"],
-                                }
-                            )
-                            course_codes.add(j["coure"])
+                                
+                                new_data.append(
+                                    {
+                                        "externalstatus": j["externalstatus"],
+                                        "final": j["final"],
+                                        "external_max": j.get("external_max"),
+                                        "external_min": j.get("external_min"),
+                                        "course_name": j["course_name"],
+                                        "course_code": j["coure"],
+                                        "course_type": j["course_type"],
+                                        "gradestatus": i["grade_status"],
+                                        "total":total_maark,
+                                        "grade": "FAIL",
+                                        "grade_point":i['grade_point'],
+                                        "credits":j['credits'],
+                                        "credit_point":i['credit_point'],
+                                        "intern": j["intern"],
+                                    }
+                                )
+                                course_codes.add(j["coure"])
                     else:
                         is_pass = False
                         is_with_hld = not (
@@ -6380,7 +6386,7 @@ class UGMarkListGenerate(APIView):
                         )
                         # #f"{is_with_hld=}")
                         finalmarkdata.sort(key=lambda x: x.get("course_code"))
-                        # print(internalmark_list,'ionternam')
+                        
                         data = {
                             "candidate_name": fullname,
                             "candidate_code": candidate_code,
@@ -6478,8 +6484,8 @@ class UGMarkListGenerate(APIView):
                         )
                         .annotate(min_mark=Sum("mrk_flt"))
                     )
-                    # print(crs_prms_value,"crs_prms_value")
-                    # print(courses,"courses")                    
+                    
+                    
                     crs_prms_credits = (
                         CourseParamsValue.objects.filter(
                             course_id__in=courses,
@@ -6495,15 +6501,15 @@ class UGMarkListGenerate(APIView):
                         )
                         .annotate(credits=Sum("mrk_flt"))
                     )
-                    # print(crs_prms_credits,"crs_prms_credits")
+                    
                     
                 
                     # (f"{internalmark_list=}")
                     # f"{new_data=}")
                     for i in internalmark_list:
-                        # print(i,'internamiiii')
+                        
                         for j in new_data:
-                            # print(new_data,'newdaaataa')
+                            
                             if i["course_code"] == j["course_code"]:
                                 # ("TTTT")
                                 crs_extrl_ = tuple(
@@ -6529,7 +6535,6 @@ class UGMarkListGenerate(APIView):
                                     crs_credits = crs_credits_extrl_[0].get("credits")
 
                                 if i["course_code"] not in coursecodeslist:
-                                    print(j.get("internal_max"),'maxmark')
                                     finalmarkdata.append(
                                         {
                                             "externalstatus": i["internstatus"],
@@ -6555,16 +6560,15 @@ class UGMarkListGenerate(APIView):
 
                                         }
                                     )
-                                    # print(finalmarkdata,'finalmark')
                                     coursecodeslist.add(i["course_code"])
 
                 
                     # f"{finalmarkdata=}")
                 
                     for i in internalmark_list:
-                        # print(i,'internamiiii')
+                        
                         for j in new_data:
-                            # print(j,'newdaaataa')
+                            
                             if i["course_code"] != j["course_code"]:
                                 # ("TTTT")
                                 crs_extrl_ = tuple(
@@ -6615,10 +6619,9 @@ class UGMarkListGenerate(APIView):
 
                                         }
                                     )
-                                    print(finalmarkdata,'datalist')
                                     coursecodeslist.add(i["course_code"])
 
-                    # print(internalmark_list,'internalll')
+                    
                     for i in internalmark_list:
                         for j in new_data:
                             crs_extrl_ = tuple(
@@ -6679,7 +6682,6 @@ class UGMarkListGenerate(APIView):
                                         gradestatus = "PASS"
                                     else:
                                         gradestatus = "FAIL"
-                                    print(i.get(max_mark),'imaxmark')
                                 finalmarkdata.append(
                                     {
                                         "externalstatus": i["internstatus"],
@@ -6699,7 +6701,6 @@ class UGMarkListGenerate(APIView):
                                         "grade_point":j['grade_point'],
                                     }
                                 )
-                                print(finalmarkdata,'13set')
                                 coursecodeslist.add(i["course_code"])
 
                     ca_awarded = 0.0
@@ -6829,9 +6830,12 @@ class UGMarkListGenerate(APIView):
                         externalmark_list.append(plvffinalmark_dict)
                     # "Y")
                     # f"{externalmark_list=}")
-
+                        
+                    credit_points = 0
+                    grade_points = 0
+                    grade = '0'
                     for grade in grade_list:
-                        print(type(grade['grade_course_type'] ))
+                        
                         if (grade['grade_course_type']) == '7':
                             credit_points = grade['credit_point']
                             grade_points = grade['grade_point']
@@ -6845,6 +6849,7 @@ class UGMarkListGenerate(APIView):
                                 finalmarkdata,
                             )
                         )
+                        crsval = 0
                         if extr_mrk.get("course_type") == 7:
                             crs_prms_credits = CourseParamsValue.objects.filter(
                             course_id__in=courses,course__course_type__id =7,
@@ -6900,7 +6905,7 @@ class UGMarkListGenerate(APIView):
                         )
                         == 0
                     )
-                    # print(finalmarkdata,'lastmarkdatas')
+                    
                     for mrk in finalmarkdata:
                         # (f"{is_pass=}")
                         # (f"{mrk.get('externalstatus')=}")
@@ -7006,10 +7011,10 @@ class UGMarkListGenerate(APIView):
                     filtered_courses = filter(lambda course: course['course_type'] == 13, finalmarkdata)
                     # Convert the filtered_courses to a list if needed
                     filtered_courses = list(filtered_courses)
-                    #print(filtered_courses,'FILTERED')
+                    
                     for course in filtered_courses:
 
-                            print(course,'courses')
+                            
                             prg_type=prgm_type
                             prg_grp=prgm_group_id
                             prg_class=program_class_id
@@ -7030,9 +7035,12 @@ class UGMarkListGenerate(APIView):
                             no_of_days_prsnt=student_attandance.no_of_days_present
                             percentage_std = student_attandance.percentage
                             attnd_grade=student_attandance.stud_att_grade
-                
-                
-       
+                            
+                    ## Improvement and Supplementary Course Filter ###
+                    if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
+                        finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
+                        
+                    
                     data = {
                         "candidate_name": fullname,
                         "candidate_code": candidate_code,
@@ -7085,16 +7093,16 @@ class UGMarkListGenerate(APIView):
                         else ""
                         # "apprvl_date": signed_date,
                     }
-                    # print(finalmarkdata,'finalmarkdata')
+                    
                 
         
 
                     complete_data.append(data)
 
                 complete_data = list(unique_everseen(complete_data))
-                # print(complete_data)
-                # print(data,'dataaa')
-                # print(complete_data,'complete')
+                
+                
+                
                 return format_response(
                     True,
                     FETCH_SUCCESS_MSG,
@@ -7105,7 +7113,7 @@ class UGMarkListGenerate(APIView):
 
 
         except Exception as e:
-            # print(e)
+            
             logger.error(e, exc_info=True)
             return format_response(
                 False,
@@ -12612,7 +12620,6 @@ def config_uat2(filename=procedure_db, section='postgresql'):
 
 
 class MarklistPortal(APIView):
-    
 
     def get(self, request,id):
         try:
@@ -12637,7 +12644,7 @@ class MarklistPortal(APIView):
             rslt_sts = ResultPublish.objects.filter(
                 exam_id=exam_data, status__label="RESULT PUBLISHED"
             ).first()
-            print(rslt_sts)
+            
             if rslt_sts is None:
                 return format_response(
                     False,
@@ -12645,21 +12652,21 @@ class MarklistPortal(APIView):
                     {},
                     status_code=status.HTTP_200_OK,
                 )
-            # print("user",user)
+            
             user=User.objects.get(username=usernme).id
             # student=StudentDetail.objects.filter(student__user=User.objects.get(username=user)).all()
-            # print(student,'student')
+            
             examregs = ExamRegistration.objects.filter(
                 student_semester__student_details__student__user=user,
                 exam=exam_id,
             ).all()
-            print("111111",examregs)
+            
            
 
             complete_data = []
 
             student_semesters = examregs.values_list("student_semester")
-            print("222222222",student_semesters)
+            
 
             mark_list_type = MarkListTypeMaster.objects.filter(
                 name="CONSOLIDATED"
@@ -12674,7 +12681,7 @@ class MarklistPortal(APIView):
 
             f_mark = Fernet(private_key.encode())
             for exam_reg in examregs:
-                print(exam_reg.id)
+                
                
                 examreg = {exam_reg}
                 std_mrk_obj = StudentMarkList.objects.filter(
@@ -12699,11 +12706,11 @@ class MarklistPortal(APIView):
                     str(verification_data).encode()
                 ).decode()
                 # #f"{std_mrk_obj=}")
-                print("std_mrk_obj",std_mrk_obj)
+                
                 std_cert = StudentCertificateApprovalDetails.objects.filter(
                     stud_mark_list=std_mrk_obj
                 ).first()
-                print("std_cert",std_cert)
+                
                 # #f"{std_cert=}")
                 date_gen = rslt_sts.date.strftime("%d-%m-%Y")
                 if std_cert:
@@ -12743,10 +12750,10 @@ class MarklistPortal(APIView):
                 candidate_code = (
                     exam_reg.student_semester.student_details.student.user.username
                 )
-                print("3333333",candidate_code)
+                
 
                 if programme.programme_type_id == 7 and programme.programme_group_id == 3:
-                    print(True)
+                    
                     examregcousr = ExamRegistrationCourseMapper.objects.filter(
                     exam_registration__in=examreg,
                     student_semester_course__student_semester__student_details__student__user_id=candidate,
@@ -12891,7 +12898,7 @@ class MarklistPortal(APIView):
 
                     # ==============PLVF Mark ===========================#
                     # f"{digitfalsenum=}")
-                    print('plvfffff')
+                    
                     plvfmarkentry = PLVFMarkEntry.objects.filter(
                         digital_false_no_id__in=digitfalsenum,
                         student_semester_course__student_semester__student_details__student__user_id=candidate,
@@ -13281,7 +13288,7 @@ class MarklistPortal(APIView):
                             if abst.status_id == 25 or abst.status_id == 26:
                                 finalmark_dict["externalstatus"] = "Absent"
                         externalmark_list.append(finalmark_dict)
-                    print("externalmark_list2222",externalmark_list)
+                    
                         # externalmark_list.append(finalmark_dict)
                     # -------- Grade card fetching -----------------------------------
 
@@ -13349,7 +13356,7 @@ class MarklistPortal(APIView):
                         }
 
                         externalmark_list.append(finalmark_dict)
-                    print("externalmark_list1111111111",externalmark_list)
+                    
                         
 
                     digital_marks_list = []
@@ -13457,8 +13464,8 @@ class MarklistPortal(APIView):
                             student_semester__student_details__student__user_id=candidate,
                             student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
                         ).all()
-                        print("candidate",candidate)
-                        print("prgm_id",prgm_id)
+                        
+                        
 
                         sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
                         is_final_sem = "True"
@@ -13653,7 +13660,7 @@ class MarklistPortal(APIView):
                                         )
                         # f"{external_data=}")
                         graderesultstatr = []
-                        # print(f"{grade_list=}")
+                        
                         graded_courses = set(
                             map(lambda x: x.get("grade_couser"), grade_list)
                         )
@@ -13663,7 +13670,7 @@ class MarklistPortal(APIView):
                                 external_data,
                             )
                         )
-                        # print(f"{ungraded_courses=}")
+                        
                         for i in grade_list:
                             for j in external_data:
                                 if i["grade_couser"] == j["coure"]:
@@ -14144,7 +14151,7 @@ class MarklistPortal(APIView):
                         externalmark_list.append(plvffinalmark_dict)
                      
                     for grade in grade_list:
-                        print(type(grade['grade_course_type'] ))
+                        
                         if (grade['grade_course_type']) == '7':
                             credit_points = grade['credit_point']
                             grade_points = grade['grade_point']
@@ -14375,14 +14382,14 @@ class MarklistPortal(APIView):
                     }
 
                   
-                    print(data)
+                    
                     complete_data.append(data)
 
                 
                     complete_data = list(unique_everseen(complete_data))# Remove duplicates
                     return Response(data={"data":complete_data}, status=status.HTTP_200_OK)
                 elif prgm_type_id == 8 and programme.programme_group_id == 3 and program_class_id==15:
-                    print("kkkk")
+                    
                     examregcousr = ExamRegistrationCourseMapper.objects.filter(
                         exam_registration__in=examreg,
                         student_semester_course__student_semester__student_details__student__user_id=candidate,
@@ -14447,7 +14454,7 @@ class MarklistPortal(APIView):
                         )
                         .annotate(max_mark=Sum("mrk_flt"))
                     )
-                    # print(crs_prms_value,'crs_prms_valuecrs_prms_value')
+                    
                     for intern in internalmark:
                         cours_name = (
                             intern.student_semester_course.prgm_sem_course.course.title
@@ -15138,7 +15145,7 @@ class MarklistPortal(APIView):
                                     if inte["course_type"] == 13:
                                         # f"{inte=}")
                                         # f"{ext=}")
-                                        print('thirteen')
+                                        
                                         crs=CourseParamsValue.objects.filter(
                                             course__code=inte.get(
                                                 "course_code"
@@ -15160,7 +15167,7 @@ class MarklistPortal(APIView):
                                     # f"{intern_max=}")
                                         x = float(inte["intern"])
                                        
-                                        # print(j['intern_max'],'external_intern_max')
+                                        
                                         external_data.append(
                                             {
                                                 "externalstatus": True,
@@ -15179,7 +15186,7 @@ class MarklistPortal(APIView):
                        
                         # f"{external_data=}")
                         graderesultstatr = []
-                        # print(f"{grade_list=}")
+                        
                         graded_courses = set(
                             map(lambda x: x.get("grade_couser"), grade_list)
                         )
@@ -15189,7 +15196,7 @@ class MarklistPortal(APIView):
                                 external_data,
                             )
                         )
-                        # print(f"{ungraded_courses=}")
+                        
                         for i in grade_list:
                             for j in external_data:
                                 if i["grade_couser"] == j["coure"]:
@@ -15251,8 +15258,8 @@ class MarklistPortal(APIView):
                                         if crs:
                                             intern_max = crs[0].get("max_mark")
                                         # f"{intern_max=}")
-                                        # print(i,'iiiii')
-                                        # print(j,'jjjj')
+                                        
+                                        
                                         new_data.append(
                                             {
                                                 "externalstatus": j[
@@ -15490,7 +15497,7 @@ class MarklistPortal(APIView):
                                     crs_credits = crs_credits_extrl_[0].get("credits")
                                 if crs_credits_thirteen_ :
                                     crs_thirteen_credits= crs_credits_thirteen_[0].get("credits")
-                                # print(j,'jj')
+                                
                                
                                 if i["course_code"] not in coursecodeslist:
                                     
@@ -16014,7 +16021,7 @@ class MarklistPortal(APIView):
 
                     
                     complete_data = list(unique_everseen(complete_data))
-                    print(complete_data,"complete_data")
+                    
                     return Response(data={"data":complete_data}, status=status.HTTP_200_OK)
                 # -------------------------------PGSECTION--------------------------------
                 else:
@@ -16263,11 +16270,10 @@ class MarklistPortal(APIView):
                             }
 
                             plvf_value = plvf_mark_dict["plvf_mark"]
-                            # print("plvf_value==",plvf_value)
                             plvffinalmark_list = float(plvffinalmark_list) + float(
                                 plvf_value
                             )
-                            # print("plvffinalmark_list==",plvffinalmark_list)
+
                             extrl_ = tuple(
                                 filter(
                                     lambda x: x.get("course__code") == cours_code,
@@ -16296,7 +16302,6 @@ class MarklistPortal(APIView):
                                 "max_mark": ext_max_mark,
                                 "min_mark": ext_min_mark,
                             }
-                            # print("plvffinalmark_dict==",plvffinalmark_dict)
                             wth_hld = WithHeldStudentsCourse.objects.filter(
                                 digital_false_no=plvf.digital_false_no,
                                 status_id=ACTIVE_STATE,
@@ -16312,7 +16317,7 @@ class MarklistPortal(APIView):
                                 if abst.status_id == 25 or abst.status_id == 26:
                                     plvffinalmark_dict["externalstatus"] = "Absent"
                             externalmark_list.append(plvffinalmark_dict)
-                            # print("externalmark_list=====",externalmark_list)
+
                     ############################################
 
                     ##################################
@@ -16529,10 +16534,7 @@ class MarklistPortal(APIView):
 
                         if extre_vale:
                             extr_value_dict = extre_vale[0]
-                            if cours_type==7:
-                                extr_value_dict["final"]=extr_value_dict["final"]
-                            else:
-                                extr_value_dict["final"] += finalmark_list
+                            extr_value_dict["final"] += finalmark_list
                         else:
                             finalmark_dict = {
                                 "final": finalmark_list,
@@ -16917,7 +16919,7 @@ class MarklistPortal(APIView):
                                         )
                         # f"{external_data=}")
                         graderesultstatr = []
-                        # print(f"{grade_list=}")
+                        
                         graded_courses = set(
                             map(lambda x: x.get("grade_couser"), grade_list)
                         )
@@ -16927,7 +16929,7 @@ class MarklistPortal(APIView):
                                 external_data,
                             )
                         )
-                        # print(f"{ungraded_courses=}")
+                        
                         for i in grade_list:
                             for j in external_data:
                                 if i["grade_couser"] == j["coure"]:
@@ -17370,7 +17372,7 @@ class MarklistPortal(APIView):
                             if abst.status_id == 25 or abst.status_id == 26:
                                 plvffinalmark_dict["externalstatus"] = "Absent"
                         externalmark_list.append(plvffinalmark_dict)
-                      
+
                     for extr_mrk in externalmark_list:
                         # f"{extr_mrk=}")
                         temp_ex = list(
@@ -17405,7 +17407,7 @@ class MarklistPortal(APIView):
                                     "course_min": extr_mrk.get("min_mark", "-"),
                                 }
                             )
-                        # print(finalmarkdata)
+
                     plvf_course_types = {8, 9, 19}
                     plvf_courses_list = list(
                         filter(
@@ -17529,7 +17531,10 @@ class MarklistPortal(APIView):
                     # #f"{externalmark_list=}")
                     _ = list(map(lambda x: x.pop("total", -1), grade_list))
                     finalmarkdata.sort(key=lambda x: x.get("course_code"))
-                    print(grand_total,'grAnd')
+
+                    ## Improvement and Supplementary Course Filter ###
+                    if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
+                        finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
                     data = {
                         "candidate_name": fullname,
                         "candidate_code": candidate_code,
@@ -17575,8 +17580,9 @@ class MarklistPortal(APIView):
                         "verify": encrypted_message,
                         # "sign": sign,
                         "gen_date": date_gen,
-                        "course_pass": course_pass
+                        "course_pass": course_pass,
                         # "apprvl_date": signed_date,
+                        "print":"respGET"
                     }
 
                     
@@ -17586,7 +17592,7 @@ class MarklistPortal(APIView):
                    
                     # )
                     complete_data = list(unique_everseen(complete_data))
-
+                    print(complete_data)
                     return Response(data={"data":complete_data}, status=status.HTTP_200_OK)
         except Exception as e:
             logger.error(e, exc_info=True)
@@ -17602,26 +17608,27 @@ class MarklistPortal(APIView):
 
 class ConsolidatedPortal(APIView):
     def get(self, request,id):
+        print("\n\n:::::::::::::::::::::::::::::;ConsolidatePRINT::::")
         try:
-            print(id)
+            
             user = id
             
             created_on = timezone.now()
-            print(request.headers['data'])
+            
             data_dict = json.loads(request.headers['data'])
             # user.objects.select_related('userprofiles').first()
             # exam_data = request.data.get("exam")
 
             prgm_id =data_dict['prgm']
-            print(prgm_id,'prgm__id')
+            
             # clg_id = request.data.get("clg")
             # schm_id = request.data.get("scheme")
             programme = Programme.objects.filter(id=prgm_id).first()
-            print(programme,"programme")
+            
             prgm_name = programme.name
             prg_class_name = programme.programme_class.title
             prgm_group_id = programme.programme_group.id
-            print("prgm_group_id",prgm_group_id)
+            
            
             prg_code=programme.code
             prgm_dur_count=programme.programme_duration_count
@@ -22454,11 +22461,7 @@ class ConsolidatedPortal(APIView):
 
                         if extre_vale:
                             extr_value_dict = extre_vale[0]
-                            
-                            if cours_type==7:
-                                extr_value_dict["final"]=extr_value_dict["final"]
-                            else:
-                                extr_value_dict["final"] += finalmark_list
+                            extr_value_dict["final"] += finalmark_list
                         else:
                             finalmark_dict = {
                                 "final": finalmark_list,
@@ -23525,8 +23528,9 @@ class ConsolidatedPortal(APIView):
                         "verify": encrypted_message,
                         # "sign": sign,
                         "gen_date": date_gen,
-                        "course_pass": course_pass
+                        "course_pass": course_pass,
                         # "apprvl_date": signed_date,
+                        "print":"respGET"
                     }
 
                 

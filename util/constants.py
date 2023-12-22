@@ -207,7 +207,8 @@ PVC_APPROVED = "PVC APPROVED"
 PASS_STATE = "PASS"
 FAIL_STATE = "FAIL"
 
-
+EXAM_TYPE_SUPPLEMENTARY = "103"
+EXAM_TYPE_IMPROVEMENT = "102"
 
 # ==========================================================
 # User Management Module
