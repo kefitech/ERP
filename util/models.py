@@ -3465,6 +3465,17 @@ class GradeCard(Base):
     class Meta:
         db_table = "pgd_res_std_grade_card"
 
+class GradeCardDeletedDataHistory(Base):    
+    digital_false_no = models.ForeignKey(DigitalFalseNumber,on_delete=models.CASCADE)
+    credit_point = models.CharField(max_length=5000,null=True)
+    grade_point = models.CharField(max_length=500,null=True)
+    grade = models.CharField(max_length=500,null=True)
+    gpa = models.CharField(max_length=500,null=True)
+    description = models.CharField(max_length=500)
+
+    class Meta:
+        db_table = "pgd_res_std_grade_card_aftr_del"
+
 class SGPA(Base):    
     student_semester = models.ForeignKey(StudentSemester,on_delete=models.CASCADE)
     sgpa = models.CharField(max_length=5000,null=True)
@@ -3475,6 +3486,17 @@ class SGPA(Base):
 
     class Meta:
         db_table = "pgd_res_std_sgpa"
+
+class SGPADeletedDataHistory(Base):    
+    student_semester = models.ForeignKey(StudentSemester,on_delete=models.CASCADE)
+    sgpa = models.CharField(max_length=5000,null=True)
+    grade = models.CharField(max_length=500,null=True)
+    total_mark = models.CharField(max_length=5000,null=True)
+    exam_reg = models.ForeignKey(ExamRegistration, on_delete=models.CASCADE, null=True, blank=True)
+    description = models.CharField(max_length=500)
+
+    class Meta:
+        db_table = "pgd_res_std_sgpa_aftr_del"
 
 
 #=========================================================================#
