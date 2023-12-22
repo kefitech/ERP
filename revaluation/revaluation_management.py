@@ -96,6 +96,20 @@ def revaluation_application_filter(data_set,rev_type_list):
         logger.error(e,exc_info=True)
 
 
+def mark_decryption(encryp_mark):
+    """
+    Returns decrypted mark
+    """
+
+    with open ("pvt_key_me.pem", "r") as privatefile:
+        private_key = privatefile.read()
+
+    f = Fernet(private_key.encode())
+    lenth=len(encryp_mark) - 1
+    mymark=encryp_mark[2:lenth]
+    decrypted_message = f.decrypt((str(mymark).encode()))
+    decry_mark = decrypted_message.decode()
+    return decry_mark
 
 def mark_encrpt(data):
   with open("pvt_key_me.pem", "r") as privatefile:
@@ -1315,6 +1329,7 @@ class RevaluationScrutinyList(ListAPIView):
                     finalized_data.append(rev)
 
             sorted_data = sort_final_data(finalized_data,request.data.get('order_bundle'))
+
             data={
                 "scrutiny_applications":sorted_data
             }
@@ -1440,28 +1455,22 @@ class RevaluationScrutinyListPrint(ListAPIView):
             for rev in rev_data:
                 
                 # Revaluation(only)
-               
                 if rev_type == "3":
                     if rev["scrutiny"] == False:
-                        
                         finalized_data.append(rev)
                 # Scrutiny(only)
                 elif rev_type == "5":
                     if rev["revaluation"] == False:
-                        
-
                         finalized_data.append(rev)
-                
+                # Applied for both Revaluation and Scruinty
                 elif rev_type == "6":
                     if rev["scrutiny"] == True and rev["revaluation"] == True:
-                        
-
                         finalized_data.append(rev)
                 else:
                     finalized_data.append(rev)
         
             sorted_data = sort_final_data(finalized_data,request.data.get('order_bundle'))
-            
+
             data={
                 "test_data":"This is the item",
                 "examination":f"{exam.title} ({exam.code})" if exam else "",
@@ -1516,9 +1525,11 @@ class RevalMemoDetails(ListAPIView):
             year = datetime.date.today().strftime("%Y")
 
                 
-            mark_status = "NOT CHANGED"
+            mark_status = "not changed"
             if rev_crs_obj.new_mark != "NA":
-                mark_status = "CHANGED"
+                org_mark = mark_decryption(rev_crs_obj.actual_mark)
+                new_mark = mark_decryption(rev_crs_obj.new_mark)
+                mark_status = f"changed from {org_mark} to {new_mark}"
 
 
             data={
@@ -1533,11 +1544,11 @@ class RevalMemoDetails(ListAPIView):
             FETCH_SUCCESS_MSG,
             data =data,
             status_code=status.HTTP_200_OK,
-            template_name='scrutiny_application_list_camp_wise.html')
+            template_name='rev_status_report_list.html')
         
         except Exception as e:
             logger.error(e,exc_info=True)
-            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='scrutiny_application_list_camp_wise.html')
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='rev_status_report_list.html')
 
             
 class RevaluationSendMemo(ListAPIView):
@@ -1566,9 +1577,13 @@ class RevaluationSendMemo(ListAPIView):
             course = f"{crs_name}({crs_code})"
 
 
-            mark_status = "NOT CHANGED"
+            mark_status = "not changed"
             if rev_crs.new_mark != "NA":
-                mark_status = "CHANGED"
+                org_mark = mark_decryption(rev_crs.actual_mark)
+                new_mark = mark_decryption(rev_crs.new_mark)
+                mark_status = f"changed from {org_mark} to {new_mark}.\n\nThe marks will be updated to candidate portal on a later date"
+
+
 
             # std_det_obj = StudentDetail.objects.filter(candidate_code = rev_crs.revaluation_application.exam_registration.student_semester.student_details.candidate_code).first()
             stud_user_obj = User.objects.filter(pk = rev_crs.revaluation_application.exam_registration.student_semester.student_details.student.user.id).first()
@@ -1670,9 +1685,13 @@ class RevaluationMemoView(ListAPIView):
 
             staff_sect = mem_temp_obj.comments
 
-            mark_status = "NOT CHANGED"
+            mark_status = "not changed"
             if rev_crs_obj.new_mark != "NA":
-                mark_status = "CHANGED"
+                org_mark = mark_decryption(rev_crs_obj.actual_mark)
+                new_mark = mark_decryption(rev_crs_obj.new_mark)
+                mark_status = f"changed from {org_mark} to {new_mark}"
+
+
 
             data={
                 "stud_details":stud_details,
@@ -1737,9 +1756,9 @@ class RevaluationSendMultipleMemo(ListAPIView):
                 course = f"{crs_name}({crs_code})"
 
 
-                mark_status = "NOT CHANGED"
+                mark_status = "not changed"
                 if rev_crs.new_mark != "NA":
-                    mark_status = "CHANGED"
+                    mark_status = "changed"
 
                 stud_user_obj = User.objects.filter(pk = rev_crs.revaluation_application.exam_registration.student_semester.student_details.student.user.id).first()
 
