@@ -14331,7 +14331,8 @@ class MarklistPortal(APIView):
                     
                     _ = list(map(lambda x: x.pop("total", -1), grade_list))
                     finalmarkdata.sort(key=lambda x: x.get("course_code"))
-                   
+                    if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
+                        finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
                     data = {
                         "candidate_name": fullname,
                         "candidate_code": candidate_code,
@@ -15923,10 +15924,12 @@ class MarklistPortal(APIView):
                     # #f"{externalmark_list=}")
                     _ = list(map(lambda x: x.pop("total", -1), grade_list))
                     finalmarkdata.sort(key=lambda x: x.get("course_code"))
+                    if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
+                        finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
                    
                     filtered_courses = filter(lambda course: course['course_type'] == 13, finalmarkdata)
 
-    
+
 
                     # Convert the filtered_courses to a list if needed
                     filtered_courses = list(filtered_courses)
