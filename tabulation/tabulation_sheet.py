@@ -1973,12 +1973,15 @@ class ExtendedTabulationSheetPrint(ListAPIView):
                 # print('student_list',student_list)
                
                 currentdate = datetime.now().strftime("%d/%m/%Y")
+                template_html = "extended_tab_sheet_MCA_print.html"
+                if input_json["semester"] == ["4"]:
+                    template_html = "extended_tab_sheet_MCA_final.html"
                 return format_response(
                     True,
                     "success",
-                    {"startdate": currentdate, "student_list": student_list,"courses":courselist},
+                    {"startdate": currentdate, "student_list": student_list},
                     status_code=status.HTTP_200_OK,
-                    template_name="extended_tab_sheet_MCA_print.html",
+                    template_name=template_html,
                 )
 
             # LLB Green Sheet Section
@@ -3656,6 +3659,7 @@ class TabulationSheetPrint(ListAPIView):
                     status_code=status.HTTP_200_OK,
                     template_name="white_sheet_css_print.html",
                 )
+            
 #-------------------------------------MCA-----------------------------------#
             # iff
             elif input_json["programme_type"] == ["8"] and input_json["programme_class"] == ["16"]:
@@ -3855,13 +3859,16 @@ class TabulationSheetPrint(ListAPIView):
                 # print('coursedetails_second',coursedetails_second)
                 # print('student_list',student_list)
                 currentdate = datetime.now().strftime("%d/%m/%Y")
+                template_html = "white_sheet_MCA_print.html"
+                if input_json["semester"] == ["4"]:
+                    template_html = "white_sheet_MCA_final.html"
                 return format_response(
                     True,
                     "success",
-                    {"startdate": currentdate, "student_list": student_list,"courses":courselist},
+                    {"startdate": currentdate, "student_list": student_list},
                     status_code=status.HTTP_200_OK,
-                    template_name="white_sheet_MCA_print.html",
-                )
+                    template_name=template_html,
+                )   
             # iff   
             elif input_json["programme_type"] == ["7"] and input_json["programme_group"] == ["4"]:
                 if input_json["semester"]==['4']:
