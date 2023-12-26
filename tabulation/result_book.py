@@ -130,42 +130,82 @@ class ResultBookprint(ListAPIView):
             json_data=json.loads(input_data)
             #---------------------MCA-------------------#
             if json_data["programme_type"] == ["8"] and json_data["programme_class"] == ["16"]:
-                params = config_uat2()
-                conn = psycopg2.connect(**params)
-                cur = conn.cursor()
-                cur.execute("CALL uok.result_book_proc(%s,%s,%s,%s,%s,%s);",[Json(json_data),'first','second','third','fourth','fifth'])
-                curfirst = conn.cursor('first')
-                cursecond = conn.cursor('second')
-                curthird = conn.cursor('third')
-                curfourth = conn.cursor('fourth')
-                curfifth = conn.cursor('fifth')
-                resultn_first = curfirst.fetchall()
-                resultn_second = cursecond.fetchall()
-                result_third = curthird.fetchall()
-                result_fourth =curfourth.fetchall()
-                result_fifth =curfifth.fetchall()
-                passed_list=[x[0] for x in resultn_second]
-                collegelist=[x[0] for x in resultn_first]
-                pass_per_parts=[x[0] for x in result_third]
-                withheld_data=[x[0] for x in result_fourth]
-                #---Bridge course For MCA----#
-                bridge_courses=[x[0] for x in result_fifth]
-                #---Bridge course For MCA----#
-                currentdate=datetime.now().strftime("%d/%m/%Y")
-                for college in collegelist:
-                    passedstud=[j for j in passed_list if college["collegeid"]==j['collegeid']]
-                    passed_splited = [passedstud[x:x+6] for x in range(0, len(passedstud), 6)]
-                    bridge_passed = [j for j in bridge_courses if college["collegeid"]==j['collegeid']]
-                    bridge_splited = [bridge_passed[x:x+6] for x in range(0, len(bridge_passed), 6)]
-                    passedpartsstud=[j for j in pass_per_parts if college["collegeid"]==j['collegeid']]
-                    pass_per_parts_splited = [passedpartsstud[x:x+4] for x in range(0, len(passedpartsstud), 4)]
-                    withheldstud=[j for j in withheld_data if college["collegeid"]==j['collegeid']]
-                    withheld_splited = [withheldstud[x:x+6] for x in range(0, len(withheldstud), 6)]
-                    college['paased_stud_list']=passed_splited
-                    college['brigde_course_stud_list']=bridge_splited
-                    college['paased_parts_stud_list']=pass_per_parts_splited
-                    college['withheld_parts_stud_list']=withheld_splited
-                return format_response(True,"success",data={"collegelist":collegelist,"currentdate":currentdate},status_code=status.HTTP_200_OK,template_name='result_book_print_MCA.html')
+                if json_data["semester"] != ['4']:
+                    params = config_uat2()
+                    conn = psycopg2.connect(**params)
+                    cur = conn.cursor()
+                    cur.execute("CALL uok.result_book_proc(%s,%s,%s,%s,%s,%s);",[Json(json_data),'first','second','third','fourth','fifth'])
+                    curfirst = conn.cursor('first')
+                    cursecond = conn.cursor('second')
+                    curthird = conn.cursor('third')
+                    curfourth = conn.cursor('fourth')
+                    curfifth = conn.cursor('fifth')
+                    resultn_first = curfirst.fetchall()
+                    resultn_second = cursecond.fetchall()
+                    result_third = curthird.fetchall()
+                    result_fourth =curfourth.fetchall()
+                    result_fifth =curfifth.fetchall()
+                    passed_list=[x[0] for x in resultn_second]
+                    collegelist=[x[0] for x in resultn_first]
+                    pass_per_parts=[x[0] for x in result_third]
+                    withheld_data=[x[0] for x in result_fourth]
+                    #---Bridge course For MCA----#
+                    bridge_courses=[x[0] for x in result_fifth]
+                    #---Bridge course For MCA----#
+                    currentdate=datetime.now().strftime("%d/%m/%Y")
+                    for college in collegelist:
+                        passedstud=[j for j in passed_list if college["collegeid"]==j['collegeid']]
+                        passed_splited = [passedstud[x:x+6] for x in range(0, len(passedstud), 6)]
+                        bridge_passed = [j for j in bridge_courses if college["collegeid"]==j['collegeid']]
+                        bridge_splited = [bridge_passed[x:x+6] for x in range(0, len(bridge_passed), 6)]
+                        passedpartsstud=[j for j in pass_per_parts if college["collegeid"]==j['collegeid']]
+                        pass_per_parts_splited = [passedpartsstud[x:x+4] for x in range(0, len(passedpartsstud), 4)]
+                        withheldstud=[j for j in withheld_data if college["collegeid"]==j['collegeid']]
+                        withheld_splited = [withheldstud[x:x+6] for x in range(0, len(withheldstud), 6)]
+                        college['paased_stud_list']=passed_splited
+                        college['brigde_course_stud_list']=bridge_splited
+                        college['paased_parts_stud_list']=pass_per_parts_splited
+                        college['withheld_parts_stud_list']=withheld_splited
+                    return format_response(True,"success",data={"collegelist":collegelist,"currentdate":currentdate},status_code=status.HTTP_200_OK,template_name='result_book_print_MCA.html')
+                else:
+                    params = config_uat2()
+                    conn = psycopg2.connect(**params)
+                    cur = conn.cursor()
+                    cur.execute("CALL uok.result_book_proc(%s,%s,%s,%s,%s,%s);",[Json(json_data),'first','second','third','fourth','fifth'])
+                    curfirst = conn.cursor('first')
+                    cursecond = conn.cursor('second')
+                    curthird = conn.cursor('third')
+                    curfourth = conn.cursor('fourth')
+                    curfifth = conn.cursor('fifth')
+                    resultn_first = curfirst.fetchall()
+                    resultn_second = cursecond.fetchall()
+                    result_third = curthird.fetchall()
+                    result_fourth =curfourth.fetchall()
+                    result_fifth =curfifth.fetchall()
+                    passed_list=[x[0] for x in resultn_second]
+                    collegelist=[x[0] for x in resultn_first]
+                    pass_per_parts=[x[0] for x in result_third]
+                    withheld_data=[x[0] for x in result_fourth]
+                    first_class=[x[0] for x in result_fifth]
+                    currentdate=datetime.now().strftime("%d/%m/%Y")
+                    for college in collegelist:
+                        passedstud=[j for j in passed_list if college["collegeid"]==j['collegeid']]
+                        passed_splited = [passedstud[x:x+6] for x in range(0, len(passedstud), 6)]
+                        passedpartsstud=[j for j in pass_per_parts if college["collegeid"]==j['collegeid']]
+                        pass_per_parts_splited = [passedpartsstud[x:x+4] for x in range(0, len(passedpartsstud), 4)]
+                        first_passed = [j for j in first_class if college["collegeid"]==j['collegeid'] if j["final_class"]=='D']
+                        first_splited = [first_passed[x:x+6] for x in range(0, len(first_passed), 6)]
+                        second_passed = [j for j in first_class if college["collegeid"]==j['collegeid'] if j["final_class"]=='I']
+                        second_splited = [second_passed[x:x+6] for x in range(0, len(second_passed), 6)]
+                        withheldstud=[j for j in withheld_data if college["collegeid"]==j['collegeid']]
+                        withheld_splited = [withheldstud[x:x+6] for x in range(0, len(withheldstud), 6)]
+                        college['paased_stud_list']=passed_splited
+                        college['paased_parts_stud_list']=pass_per_parts_splited
+                        college['withheld_parts_stud_list']=withheld_splited
+                        college['first_splited_stud_list']=first_splited
+                        college['second_splited_stud_list']=second_splited
+
+                    return format_response(True,"success",data={"collegelist":collegelist,"currentdate":currentdate},status_code=status.HTTP_200_OK,template_name='result_book_mca_final.html')
             elif ((json_data["programme_type"] == ["7"] or json_data["programme_type"] == ["11"]) and json_data["programme_group"] == ["4"] and json_data["semester"] == ['4']):
                     params = config_uat2()
                     conn = psycopg2.connect(**params)
