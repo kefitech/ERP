@@ -11,7 +11,7 @@ class Migration(migrations.Migration):
 
     dependencies = [
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
-        ('river', '0002_auto_20231003_1348'),
+        # ('river', '0002_auto_20231003_1348'),
         ('util', '0159_historicalplvfadditionalmarkentry_historicalplvfaddtioanmarktype_plvfadditionalmarkentry_plvfaddtioa'),
     ]
 
