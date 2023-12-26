@@ -4426,6 +4426,18 @@ class ProjectRejection(Base):
         db_table = "pgd_proj_rej"
 
 
+
+
 # =========================================================================#
+        
 #                  Project Reject Ends                               #
 # =========================================================================#
+        
+class ExtTeacherAllocation(Base):
+    
+    prgm_cors_sem_id = models.CharField(max_length=200)
+    collegebatch_prgm_sem_id = models.CharField(max_length=200,unique=True)
+    user_id = models.IntegerField()
+    
+    class Meta:
+        db_table = "pgd_ext_tchr_allocation"
