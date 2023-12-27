@@ -1529,12 +1529,13 @@ class RevalMemoDetails(ListAPIView):
             if rev_crs_obj.new_mark != "NA":
                 org_mark = mark_decryption(rev_crs_obj.actual_mark)
                 new_mark = mark_decryption(rev_crs_obj.new_mark)
-                mark_status = f"changed from {org_mark} to {new_mark}"
+                mark_status = f"changed"
+                # mark_status = f"changed from {org_mark} to {new_mark}"
 
 
             data={
                 "stud_details":stud_details,
-                "staff_section":f"{sub_sect.name}/ {year}",
+                # "staff_section":f"{sub_sect.name}/ {year}",
                 "curnt_date":current_date,
                 "qr":"Student Memo ID Here.",
                 "mark_status":mark_status
