@@ -1535,7 +1535,7 @@ class RevalMemoDetails(ListAPIView):
 
             data={
                 "stud_details":stud_details,
-                # "staff_section":f"{sub_sect.name}/ {year}",
+                "staff_section":f"{sub_sect.name}/ {year}",
                 "curnt_date":current_date,
                 "qr":"Student Memo ID Here.",
                 "mark_status":mark_status
