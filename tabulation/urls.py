@@ -122,5 +122,7 @@ urlpatterns=[
     path('ranklist-print-top-ten', rank_register.RankGenerateTop10Print.as_view(), name='ranklist-print-top-ten'),
     path('consolidated-tabulation-sheet',tabulation_sheet.ConsolidatedTabulationSheet.as_view(),name='consolidated-tabulation-sheet'),
     path('consolidated-tabulation-sheet-print',tabulation_sheet.ConsolidatedTabulationSheetPrint.as_view(),name='consolidated-tabulation-sheet-print'),
+    path('revaluation-revised',tabulation_sheet.RevaluationRevisedSheet.as_view(),name='revaluation-revised'),
+    path('revaluation-revised-sheet-print',tabulation_sheet.RevisedTabulationSheetPrint.as_view(),name='revaluation-revised-sheet-print'),
 
 ]
