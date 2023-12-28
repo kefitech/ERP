@@ -8,13 +8,13 @@
 
     <!-- END THEME GLOBAL STYLES -->
     <!--  BEGIN CUSTOM STYLE FILE  -->
-    <!-- <link href="{% static 'assets/css/scrollspyNav.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/scrollspyNav.css' %}" rel="stylesheet" type="text/css" />
     <link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css' %}">
     <link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css' %}">
     <link href="{% static 'plugins/flatpickr/custom-flatpickr.css' %}" rel="stylesheet" type="text/css">
     <link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css' %}" rel="stylesheet" type="text/css">
     <link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css' %}" rel="stylesheet" type="text/css">
--->
+
     <style>
         #dbl {
             display: none;
@@ -313,6 +313,13 @@
                                                     <label class="select-label">Camp</label>
                                                 </div>
                                             </div>
+                                            
+                                        </div>
+                                        <div class="n-chk mt-3 mb-2">
+                                            <label class="new-control new-checkbox checkbox-primary" style="color:#555555; font-weight: 400">
+                                                <input type="checkbox" class="new-control-input" id="rslt-publishable">
+                                                <span class="new-control-indicator"></span>&nbsp;Result Publishable
+                                            </label>
                                         </div>
                                         <div class="col-12" style="text-align: right; padding: 0px;">
                                             <button class="mt-1 btn btn-danger mb-1" type="reset" id="reset">Reset</button>
@@ -1115,7 +1122,7 @@ $("#submit").on('click',function(){
     var exam_id=$("#examinations").val();
     var programme_id=$("#programme").val();
     var semester_id=$("#semester").val();
-    
+    var result_pub = $("#rslt-publishable").prop('checked');
 
     // TEST
     // course= "All"
@@ -1130,6 +1137,7 @@ $("#submit").on('click',function(){
         "examid":exam_id,  
         "programme_id":programme_id,
         "semester_id":semester_id,
+        "result_pub":result_pub
     }
     // console.log(data);
     
@@ -1277,6 +1285,7 @@ $("#reset").on('click',function()
     //alert(group_id)
      var type_id = $("#programme-type option:selected").text();
     var class_id = $("#programme-class option:selected").text();
+    var result_pub = $("#rslt-publishable").prop('checked');
 
     // TEST
     // programme_id= 13
@@ -1307,6 +1316,7 @@ $("#reset").on('click',function()
         "group_id":group_id,
         "type_id":type_id,
         "class_id":class_id,
+        "result_pub":result_pub
     }
     // console.log(data);
     
@@ -1424,7 +1434,7 @@ $(document).ready(function(){
                     $("#coursedet").text(course_reg)
 
                     if (!mark_status.includes("not changed")){
-                        $(".onchange_content").text("The marks will be updated to candidate portal with in a week.")
+                        $(".onchange_content").text("The marks will be updated to candidate portal within a week.")
                     }
 
                 
@@ -1592,7 +1602,7 @@ $(document).ready(function(){
                     $("#course_det_vw").text(course)
 
                     if (!mark_status.includes("not changed")){
-                        $(".onchange_content").text("The marks will be updated to candidate portal with in a week.")
+                        $(".onchange_content").text("The marks will be updated to candidate portal within a week.")
                     }
 
 
