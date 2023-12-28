@@ -10,6 +10,8 @@ from scrutiny.serializers import  *
 from .serializers import *
 from iteration_utilities import unique_everseen
 from django.core.mail import EmailMessage
+from django.db.models import F,Q
+
 
 # from util.loggings import logging
 # logger=logging.getLogger(__name__)
@@ -40,6 +42,20 @@ def sort_final_data(data_set,order_bundle):
     except Exception as e:
         logger.error(e,exc_info=True)
         return None
+
+def rev_rslt_publishable(rev_crs):
+    """
+    Returns only the rev_crs of students whose whole application is completed.
+    """
+    print("Enter Function")
+    rev_app_id_lst = tuple(unique_everseen([x.revaluation_application_id for x in rev_crs if x.status_id == COMPLETED_STATE]))
+    rev_id_tmp = list(rev_app_id_lst)
+    for rev_app_id in rev_app_id_lst:
+        if RevaluationCourse.objects.filter(revaluation_application__id = rev_app_id).exclude(Q(status_id = COMPLETED_STATE)).exists():
+            rev_id_tmp.remove(rev_app_id)
+
+    return[x for x in rev_crs if x.revaluation_application.id in rev_id_tmp]
+
 
 
 def course_camp_list_gen(course,camp_id,programme_id,semester_id):
@@ -1040,6 +1056,12 @@ class RevaluationStatusReport(ListAPIView):
             
             rev_application = revaluation_application_filter(data_set,[REV_APPLN_TYPE_REVALUATION])
             rev_crs = list(unique_everseen(rev_application))
+            
+            ### Only list Result publishable students ###
+            if request.data.get("result_pub") == 'true':
+                rev_crs[:] = rev_rslt_publishable(rev_crs)
+
+            
 
             rev_applications_list= RevaluationStatusReportSerializer(rev_crs, many=True).data
             
@@ -1056,6 +1078,7 @@ class RevaluationStatusReport(ListAPIView):
                                             "lvl2_mrk":rev["lvl2_mrk"],
                                             "lvl3_mrk":rev["lvl3_mrk"],
                                             "rev_crs_id":rev["rev_crs_id"],
+                                            # "fin":rev["new_mark"],
                                             "rev_status":rev["rev_status"]
                                             
                                         })
@@ -1139,6 +1162,11 @@ class RevaluationStatusReportPrint(ListAPIView):
             rev_application = revaluation_application_filter(data_set,[REV_APPLN_TYPE_REVALUATION])
 
             rev_crs = list(unique_everseen(rev_application))
+            
+            ### Only list Result publishable students ###
+            if request.data.get("result_pub") == 'true':
+                rev_crs[:] = rev_rslt_publishable(rev_crs)
+
 
             rev_applications_list = RevaluationStatusReportPrintSerializer(rev_crs,many=True).data
 
@@ -1164,6 +1192,7 @@ class RevaluationStatusReportPrint(ListAPIView):
                                             "lvl3_bnd_cd":rev["lvl3_det"]["bundlecode"],
                                             "lvl3_seq":rev["lvl3_det"]["seq_no"],
                                             "lvl3_mrk":rev["initial_det"]["lvl3_mrk"],
+                                            # "fin_mark":rev["initial_det"]["new_mark"],
 
                                             "rev_crs_id":rev["initial_det"]["rev_crs_id"],
                                             "rev_status":rev["initial_det"]["rev_status"]
@@ -1529,8 +1558,8 @@ class RevalMemoDetails(ListAPIView):
             if rev_crs_obj.new_mark != "NA":
                 org_mark = mark_decryption(rev_crs_obj.actual_mark)
                 new_mark = mark_decryption(rev_crs_obj.new_mark)
-                mark_status = f"changed"
-                # mark_status = f"changed from {org_mark} to {new_mark}"
+                # mark_status = f"changed"
+                mark_status = f"changed from {org_mark} to {new_mark}"
 
 
             data={
@@ -1582,8 +1611,9 @@ class RevaluationSendMemo(ListAPIView):
             if rev_crs.new_mark != "NA":
                 org_mark = mark_decryption(rev_crs.actual_mark)
                 new_mark = mark_decryption(rev_crs.new_mark)
-                mark_status = f"changed from {org_mark} to {new_mark}.\n\nThe marks will be updated to candidate portal on a later date"
-
+                # mark_status = f"changed from {org_mark} to {new_mark}.\n\nThe marks will be updated to candidate portal on a later date"
+                # mark_status = f"changed"
+                mark_status = f"changed from {org_mark} to {new_mark}.\n\nThe marks will be updated to candidate portal within a week."
 
 
             # std_det_obj = StudentDetail.objects.filter(candidate_code = rev_crs.revaluation_application.exam_registration.student_semester.student_details.candidate_code).first()
@@ -1690,6 +1720,7 @@ class RevaluationMemoView(ListAPIView):
             if rev_crs_obj.new_mark != "NA":
                 org_mark = mark_decryption(rev_crs_obj.actual_mark)
                 new_mark = mark_decryption(rev_crs_obj.new_mark)
+                # mark_status = f"changed"
                 mark_status = f"changed from {org_mark} to {new_mark}"
 
 
