@@ -1078,7 +1078,7 @@ class RevaluationStatusReport(ListAPIView):
                                             "lvl2_mrk":rev["lvl2_mrk"],
                                             "lvl3_mrk":rev["lvl3_mrk"],
                                             "rev_crs_id":rev["rev_crs_id"],
-                                            # "fin":rev["new_mark"],
+                                            "fin_mark":rev["new_mrk"],
                                             "rev_status":rev["rev_status"]
                                             
                                         })
@@ -1192,7 +1192,7 @@ class RevaluationStatusReportPrint(ListAPIView):
                                             "lvl3_bnd_cd":rev["lvl3_det"]["bundlecode"],
                                             "lvl3_seq":rev["lvl3_det"]["seq_no"],
                                             "lvl3_mrk":rev["initial_det"]["lvl3_mrk"],
-                                            # "fin_mark":rev["initial_det"]["new_mark"],
+                                            "fin_mark":rev["initial_det"]["new_mrk"],
 
                                             "rev_crs_id":rev["initial_det"]["rev_crs_id"],
                                             "rev_status":rev["initial_det"]["rev_status"]

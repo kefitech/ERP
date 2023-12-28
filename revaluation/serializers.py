@@ -696,6 +696,7 @@ class RevaluationStatusReportSerializer(serializers.ModelSerializer):
     course_name = serializers.CharField(source = 'digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.name')
     course_code = serializers.CharField(source = 'digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.code')
     org_mrk = serializers.SerializerMethodField()
+    new_mrk = serializers.SerializerMethodField()
     lvl1_mrk = serializers.SerializerMethodField()
     lvl2_mrk = serializers.SerializerMethodField()
     lvl3_mrk = serializers.SerializerMethodField()
@@ -706,7 +707,7 @@ class RevaluationStatusReportSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = RevaluationCourse
-        fields = ["course_id","rev_crs_id","rev_status","cnd_code","cnd_name","course_num","org_mrk","lvl1_mrk","lvl2_mrk","lvl3_mrk","course_name","course_code","camp_id"]
+        fields = ["course_id","rev_crs_id","rev_status","cnd_code","cnd_name","course_num","org_mrk","lvl1_mrk","lvl2_mrk","lvl3_mrk","course_name","course_code","camp_id","new_mrk"]
         
         extra_kwargs ={
             'created_on': {'write_only': True},
@@ -728,6 +729,22 @@ class RevaluationStatusReportSerializer(serializers.ModelSerializer):
         try:
             mark = mark_decrypt(obj.actual_mark)
             return mark
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "Err"
+        
+    def get_new_mrk(self,obj):
+        try:
+            if obj.status.id == COMPLETED_STATE:
+                if obj.new_mark != "NA":
+                    mark = mark_decrypt(obj.new_mark)
+                else:
+                    mark = "No Change"
+            else:
+                mark = "-"
+            return mark
+        
+
         except Exception as e:
             logger.error(e,exc_info=True)
             return "Err"
