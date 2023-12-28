@@ -1364,13 +1364,12 @@ class CampWiseScrutinyApplicationBundles(ListAPIView):
                     }
             
             rev_application = scrutiny_application_filter(data_set)
-        
             scrutiny_applications=ScrutinyApplicationSerializer(rev_application,many=True).data
 
             scrutiny_data = []
             for scrt in scrutiny_applications:
                     for crs_data in scrt["course_data"]:
-                        # if crs_data["course_id"] in coursecodelist and crs_data["camp_id"] in camplist: 
+                        if crs_data["course_id"] in coursecodelist and crs_data["camp_id"] in camplist: 
                             scrutiny_data.append({
                                                 "examination":exam.title,
                                                 "rev_cors_id":crs_data["rev_course_id"],
@@ -1801,12 +1800,14 @@ class CampWiseScrutinyApplicationBundlesPrint(ListAPIView):
             # else:
             #     camplist.append(camp_id)
 
-            aodata=CampRoleAllocation.objects.filter(camp_schedule__sub_camp__id__in=camplist,camp_group__group=22).distinct('camp_user')
-            ao=ExaminerallocationDataobjectSerializers(aodata,many=True).data
 
             # qpdet=QuestionPaperExamMapper.objects.filter(exam=exam_id,exam__programme_semester_course__course__in=coursecodelist,exam__programme_semester_course__programme_semester__programme=programme_id,exam__programme_semester_course__programme_semester__semester=sem_id)
             # qpcode=QpCodeSerializer(qpdet,many=True).data
             coursecodelist,camplist = course_camp_list_gen(cou_id,camp_id,programme_id,sem_id)
+
+            aodata=CampRoleAllocation.objects.filter(camp_schedule__sub_camp__id__in=camplist,camp_group__group=22).distinct('camp_user')
+            ao=ExaminerallocationDataobjectSerializers(aodata,many=True).data
+
             data_set={
                     "programme_id": programme_id,
                     "semester_id": sem_id,
@@ -1845,8 +1846,8 @@ class CampWiseScrutinyApplicationBundlesPrint(ListAPIView):
 
                     data_subset["final_mark"] = crs_det["final_mark"]
                     ### Course and Camp Filter ###
-                    # if crs_det['course_id'] in coursecodelist and crs_det['camp_id']  in camplist:
-                    final_dataset.append(data_subset)
+                    if crs_det['course_id'] in coursecodelist and crs_det['camp_id']  in camplist:
+                        final_dataset.append(data_subset)
 
 
             sorted_data = sort_final_data(final_dataset,order_bundle)
