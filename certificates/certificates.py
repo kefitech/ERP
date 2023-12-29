@@ -400,10 +400,13 @@ class ConsolidatedMarkListGenerate(APIView):
             prgm_id = request.data.get("prgm")
             clg_id = request.data.get("clg")
             scheme_id = request.data.get("schme")
+            schme=SchemeMaster.objects.get(id=scheme_id)
+            scheme=schme.description
             programme = Programme.objects.filter(id=prgm_id).first()
             prgm_class=programme.programme_class.title
             prgm_type_id = programme.programme_type
             prgm_name = programme.title
+            prgm_class_id=programme.programme_class.id
 
             exam_id = Examination.objects.filter(id=exam_data).first()
             rslt_sts = ResultPublish.objects.filter(
@@ -2100,7 +2103,9 @@ class ConsolidatedMarkListGenerate(APIView):
                     "sign": sign,
                     "gen_date": date_gen,
                     "course_pass": course_pass,
-                    "prgm_class":prgm_class
+                    "prgm_class":prgm_class,
+                    "prgm_class_id":prgm_class_id,
+                    "scheme":scheme,
                     # "apprvl_date": signed_date,
                 }
 
@@ -3132,7 +3137,7 @@ class UGMarkListGenerate(APIView):
                 )
             
             ###--------------------------- B.Tech ---------------------------###
-            if program_class_id == 6:
+            if program_class_id in [6,13,12,11,10]:
                 
                 examregs = (
                 ExamRegistration.objects.select_related("student_semester")
@@ -12637,6 +12642,9 @@ class MarklistPortal(APIView):
             prgm_name = programme.name
             prgm_group_id=programme.programme_group_id
             program_class_id=programme.programme_class_id
+            if (program_class_id==14 or program_class_id==16):
+                schme=UniversityRegulationSchemeProgramme.objects.filter(programme__id=prgm_id).first()
+                scheme=schme.scheme.description
             program_class=programme.programme_class.title
             exam_id = Examination.objects.filter(id=exam_data).first()
             # exam_id = Examination.objects.filter(id=exam_data).first()
@@ -17584,6 +17592,8 @@ class MarklistPortal(APIView):
                         # "sign": sign,
                         "gen_date": date_gen,
                         "course_pass": course_pass,
+                        "scheme":scheme if program_class_id == 14 or program_class_id == 16
+                        else "",
                         # "apprvl_date": signed_date,
                         "print":"respGET"
                     }

@@ -1275,7 +1275,7 @@ END CUSTOM STYLE FILE  -->
             var prgm = $("#prgms").val();
             var exam = $("#exams").val();
             var clg = $("#clgs").val();
-
+            var schme=$("#schemes").val();
 
             var token = '{{csrf_token}}';
             var url = "{% url 'generate-consolidated-mark-list' %}?format=json";
@@ -1288,7 +1288,8 @@ END CUSTOM STYLE FILE  -->
                     data: {
                         "prgm": prgm,
                         "exam": exam,
-                        "clg": clg
+                        "clg": clg,
+                        "schme":schme
 
                     },
                     success: (res) => {
@@ -1351,7 +1352,12 @@ END CUSTOM STYLE FILE  -->
                                 // console.log(data)
                                 var candidate_code = data.candidateCode;
                                 var candidate_name = data.candidateName;
-                                var programme_name = data.prgmClass + ' ' + data.programmeName;
+                                if ((data.prgmClassId == 14) || (data.prgmClassId == 16)){
+                                    var programme_name = data.programmeName+' ('+data.scheme+')';
+                                }
+                                else{
+                                    var programme_name = data.prgmClass + ' ' + data.programmeName;
+                                }
                                 var semester = data.semester;
                                 var month_year = data.examData.examMonth + " " + data.examData.examYear
                                 var sign = data.sign;
@@ -1369,7 +1375,11 @@ END CUSTOM STYLE FILE  -->
                                 total_awarded = 0.0
                                 total_max = 0.0
                                 total_min = 0.0
-
+                                isMCA=false
+                                console.log(data.prgmClassId)
+                                if ((data.prgmClassId == 14) || (data.prgmClassId == 16)){
+                                    isMCA = true
+                                }
 
 
 
@@ -1437,7 +1447,16 @@ END CUSTOM STYLE FILE  -->
                                 </tr>
                             </table>
                                 <table class="border" style="text-align: center; font-size: 13px;">
-                                <tr>
+                                    `+(isMCA?`<tr>
+                                            <th class="border pth" rowspan="2">Subject Code</th>
+                                            <th class="border pth" rowspan="2">Subjects</th>
+                                            <th class="border pth" colspan="3">Marks Awarded</th>
+                                        </tr>
+                                        <tr>
+                                            <th class="border pth" rowspan="1">CA</th>
+                                            <th class="border pth" rowspan="1">ESA</th>
+                                            <th class="border pth" rowspan="1">Total</th>
+                                        </tr>`:`<tr>
                                     <th class="border pth" rowspan="2">Course Code</th>
                                     <th class="border pth" rowspan="2">Course</th>
                                     <th class="border pth" colspan="3">CA</th>
@@ -1454,12 +1473,10 @@ END CUSTOM STYLE FILE  -->
                                     <th class="border pth">Awarded</th>
                                     <th class="border pth">Max.</th>
                                     <th class="border pth">Min.</th>
-                                </tr>
+                                </tr>`)+``
                                 
-                                `
 
-
-
+                                
                                 $.each(results, function (index, result) {
 
                                     var max_intern = result.internMax
@@ -1538,25 +1555,28 @@ END CUSTOM STYLE FILE  -->
                                     }
                                     candidate_cert +=
 
-                                        `
-
-                                    <tr>
+                                    `<tr>
                                         <td class="border-l">${result.courseCode}</td>
                                         <td class="border-l" style="text-align: left;">${result.courseName}</td>
                                         <td class="border-l">${result.intern}</td>
-                                        <td class="border-l">${result.internMax}</td>
-                                        <td class="border-l">-</td>
-                                        <td class="border-l">${result.final}</td>
-                                        <td class="border-l">${result.externalMax}</td>
-                                        <td class="border-l">${result.externalMin}</td>
-                                        <td class="border-l">${result.total}</td>
-                                       <td class="border-l">${c_max}</td>
-                                        <td class="border-l">${result.courseMin}</td>
+                                        `
+
+                                        +(isMCA? ``:`<td class="border-l">${result.internMax}</td>
+                                        <td class="border-l">-</td>`)+
+
+                                        `<td class="border-l">${result.final}</td>`
+
+                                        +(isMCA? ``:`<td class="border-l">${result.externalMax}</td>
+                                        <td class="border-l">${result.externalMin}</td>`)+
+
+                                        `<td class="border-l">${result.total}</td>`
+
+                                        +(isMCA? ``:`<td class="border-l">${c_max}</td>
+                                        <td class="border-l">${result.courseMin}</td>`)+
+                                        `
+
                                     </tr>
-                                    
-                                    
-                                    
-                                     `
+                                       `
 
 
 
@@ -1604,7 +1624,7 @@ END CUSTOM STYLE FILE  -->
                                 total_min = total_max * (0.5)
 
                                 // PRO PG MCA Changes //
-                                if ($("#prgms").val() != 92){
+                                if (!((data.prgmClassId == 14) || (data.prgmClassId == 16)) ){
                                 candidate_cert += `
                                 
                                     <tr>
@@ -1698,17 +1718,22 @@ END CUSTOM STYLE FILE  -->
                                         `<tr>
                                         <td class="border-l">${result.courseCode}</td>
                                         <td class="border-l" style="text-align: left;">${result.courseName}</td>
-                                        <td class="border-l">${result.intern}</td>
-                                        <td class="border-l">${result.internMax}</td>
-                                        <td class="border-l">-</td>
-                                        <td class="border-l">${result.final}</td>
-                                        <td class="border-l">${result.externalMax}</td>
+                                        <td class="border-l">${result.intern}</td>`
 
-                                        <td class="border-l">${result.externalMin}</td>
+                                        +(isMCA? ``:`<td class="border-l">${result.internMax}</td>
+                                        <td class="border-l">-</td>`)+
 
-                                        <td class="border-l">${total}</td>
-                                        <td class="border-l">${c_max}</td>
-                                        <td class="border-l">${result.courseMin}</td>
+                                        `<td class="border-l">${result.final}</td>`
+
+                                        +(isMCA? ``:`<td class="border-l">${result.externalMax}</td>
+                                        <td class="border-l">${result.externalMin}</td>`)+
+                                        
+                                        `<td class="border-l">${total}</td>`
+
+                                        +(isMCA? ``:`<td class="border-l">${c_max}</td>
+                                        <td class="border-l">${result.courseMin}</td>`)+
+                                        
+                                        `
                                     </tr>
                                        `
 
@@ -1765,7 +1790,7 @@ END CUSTOM STYLE FILE  -->
                                 if (results_plvf.length > 0) {
 
                                     // PRO PG MCA Changes //
-                                    if ($("#prgms").val() != 92){
+                                    if (!((data.prgmClassId == 14) || (data.prgmClassId == 16))){
                                         candidate_cert += `
                                             <tr>
                                                 <th style="border: 1px solid gray; text-align:center" class="pth" colspan="2">
@@ -1809,13 +1834,40 @@ END CUSTOM STYLE FILE  -->
 
                                     });
                                 }
+
+
+                                grnd_total_html=`Grand Total : ${data.grandTotal}`
+                                console.log(data.grandTotal)
+                                function convertDigitsToWords(number) {
+                                    const words = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
+                                    var digits = number.toString().split('').map(Number);
+                                    var result = digits.map(digit => words[digit]).join(' ');
+                                    return result;
+                                }
+                                var word = convertDigitsToWords(data.grandTotal);
+                                mword="("+word+")"
+                                if ((data.prgmClassId == 14) || (data.prgmClassId == 16)){
+                                    if (result_status=="FAILED"){
+                                        console.log("")
+                                        grnd_total_html = ""
+                                        mword=""
+                                    }
+                                }
+
+
                                 candidate_cert +=
                                     `<tr>
                                         <th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="2">
                                             Result : ${data.resultStatus}</th>
                                         <th style="border-top: 1px solid gray; text-align:right" class="pth" colspan="9">
-                                            Grand Total : ${data.grandTotal}</th>
-                                    </tr>
+                                           ${grnd_total_html}</th>
+                                    </tr>`+(isMCA?`<tr>
+                                <td style="text-align:left" class="pth" colspan="2">
+                                    </td>
+                                    <td style="text-align:right"
+                                    colspan="9">
+                                    ${mword}</td>
+                            </tr>`:``)+`
                                 </table>
                                 <table style="page-break-after: always; margin-top: 10px;">
                                     <tr>
