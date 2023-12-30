@@ -1889,6 +1889,8 @@
                 if (total_max == 0.0) {
                     total_max = "-"
                 }
+
+
                 if (result.courseType == 7) {
 
                     if(max_intern == 0){
@@ -1905,7 +1907,16 @@
                     
                     }
                     else{
-                    result.externalMin = result.externalMax * (0.4)
+                        if((data.prgmClassId == 14) || (data.prgmClassId == 16))
+                        {
+                            result.externalMin = result.externalMin
+                        }
+                        else{
+                            result.externalMin = result.externalMax * (0.4)
+                        }
+                    
+                    
+
                     }
                     
                 }
@@ -2109,12 +2120,13 @@
                 if (total_awarded == 0.0) {
                     total_awarded = "-"
                 }
+                console.log("min",result.externalMin)
                 
-                result.externalMin = result.externalMax*(0.5)
+                // result.externalMin = result.externalMax*(0.5)
                 // PRO PG MCA Changes //
                 if (data.prgmClass == "MCA" || "MBA"){
-                    result.externalMin = result.externalMax*(0.4)
-                    result.courseMin = c_max*(0.5)
+                    // result.externalMin = result.externalMax*(0.4)
+                    // result.courseMin = c_max*(0.5)
                 }else{
                     
                     result.externalMin = "-"
@@ -2243,7 +2255,6 @@
             }
             
             grnd_total_html=`Grand Total : ${data.grandTotal}`
-            console.log(data.grandTotal)
             function convertDigitsToWords(number) {
                 const words = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
                 var digits = number.toString().split('').map(Number);
@@ -2256,7 +2267,6 @@
             //////// PRO PG MCA do not need grand_total for failed students ////////
             if ((data.prgmClassId == 14) || (data.prgmClassId == 16)){
                 if (result_status=="FAILED"){
-                    console.log("")
                 grnd_total_html = ""
                 mword=""
             }
