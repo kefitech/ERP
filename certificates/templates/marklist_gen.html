@@ -2238,8 +2238,8 @@
             var semester_col_span = (isMCA? '2':'8')
 
             if (final_sem && (course_status == "PASSED")) {
-                
                 $.each(sgpa, function (ind, sg) {
+
                     sg.minMark=sg.maxMark*(0.5)
                     tbody.append(`
                                 <tr>
@@ -2255,6 +2255,7 @@
             }
             
             grnd_total_html=`Grand Total : ${data.grandTotal}`
+            console.log(grnd_total_html)
             function convertDigitsToWords(number) {
                 const words = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
                 var digits = number.toString().split('').map(Number);

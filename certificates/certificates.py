@@ -424,7 +424,7 @@ class ConsolidatedMarkListGenerate(APIView):
                 .filter(
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
-                    exam=exam_id,
+                    exam=exam_id
                 )
                 .all()
             )
@@ -1016,7 +1016,11 @@ class ConsolidatedMarkListGenerate(APIView):
 
                     if extre_vale:
                         extr_value_dict = extre_vale[0]
-                        extr_value_dict["final"] += finalmark_list
+                        if cours_type == 7:
+                            extr_value_dict["final"]=extr_value_dict["final"]
+                        else:
+                            extr_value_dict["final"] += finalmark_list
+                            
                     else:
                         finalmark_dict = {
                             "final": finalmark_list,
@@ -1109,7 +1113,6 @@ class ConsolidatedMarkListGenerate(APIView):
                         "min_mark": ext_min_mark,
                         "externalstatus": "True",
                     }
-
                 externalmark_list.append(finalmark_dict)
                 digital_marks_list = []
                 falsenumbermark = FalseNumberMark.objects.filter(
@@ -1369,7 +1372,6 @@ class ConsolidatedMarkListGenerate(APIView):
                     "exam_month": exmprgmsemeter.exam.month,
                     "semester": current_semester,
                 }
-
                 if len(externalmark_list) > 0:
                     course_codes = set()
                     for ext in externalmark_list:
@@ -1953,7 +1955,6 @@ class ConsolidatedMarkListGenerate(APIView):
                     )
                     == 0
                 )
-
                 for mrk in finalmarkdata:
                     # (f"{is_pass=}")
                     # (f"{mrk.get('externalstatus')=}")
@@ -16281,9 +16282,15 @@ class MarklistPortal(APIView):
                             }
 
                             plvf_value = plvf_mark_dict["plvf_mark"]
-                            plvffinalmark_list = float(plvffinalmark_list) + float(
-                                plvf_value
-                            )
+                            if cours_type == 7:
+                                plvffinalmark_list=float(
+                                plvf_value)
+
+                            else:
+
+                                plvffinalmark_list = float(plvffinalmark_list) + float(
+                                    plvf_value
+                                )
 
                             extrl_ = tuple(
                                 filter(
@@ -16545,7 +16552,10 @@ class MarklistPortal(APIView):
 
                         if extre_vale:
                             extr_value_dict = extre_vale[0]
-                            extr_value_dict["final"] += finalmark_list
+                            if cours_type == 7:
+                                extr_value_dict["final"]=extr_value_dict["final"]
+                            else:
+                                extr_value_dict["final"] += finalmark_list
                         else:
                             finalmark_dict = {
                                 "final": finalmark_list,
@@ -16639,7 +16649,6 @@ class MarklistPortal(APIView):
                         }
 
                         externalmark_list.append(finalmark_dict)
-
                     digital_marks_list = []
                     falsenumbermark = FalseNumberMark.objects.filter(
                         digital_false_no_id__in=digitfalsenum
@@ -16858,7 +16867,6 @@ class MarklistPortal(APIView):
                         "exam_month": exmprgmsemeter.exam.month,
                         "semester": current_semester,
                     }
-
                     if len(externalmark_list) > 0:
                         course_codes = set()
                         for ext in externalmark_list:
@@ -16866,6 +16874,7 @@ class MarklistPortal(APIView):
                                 if ext["course_code"] == inte["course_code"]:
                                     # f"{ext['course_code']=}")
                                     # f"{ext=}")
+                                    
                                     x = float(ext["final"]) + float(inte["intern"])
                                     external_data.append(
                                         {
@@ -16940,7 +16949,6 @@ class MarklistPortal(APIView):
                                 external_data,
                             )
                         )
-                        
                         for i in grade_list:
                             for j in external_data:
                                 if i["grade_couser"] == j["coure"]:
@@ -17282,7 +17290,6 @@ class MarklistPortal(APIView):
                                 mrk_.get("total") != ""
                             ):
                                 total_previous += float(mrk_.get("total"))
-
                     for digi in digis:
                         is_pass = False
                         digi_false = digi.id
@@ -17383,7 +17390,6 @@ class MarklistPortal(APIView):
                             if abst.status_id == 25 or abst.status_id == 26:
                                 plvffinalmark_dict["externalstatus"] = "Absent"
                         externalmark_list.append(plvffinalmark_dict)
-
                     for extr_mrk in externalmark_list:
                         # f"{extr_mrk=}")
                         temp_ex = list(
@@ -17585,7 +17591,7 @@ class MarklistPortal(APIView):
                             else "EXTERNL MARK ENTRY EMPTY"
                         ),
                         "semester_marks": sem_wise_mark,
-                        "grand_total": float(grand_total),
+                        "grand_total": float(grand_total+0.5) if is_final_sem else grand_total,
                         "generation_status": generation_status,
                         "exam_reg": exam_reg.id,
                         "verify": encrypted_message,
@@ -17617,6 +17623,7 @@ class MarklistPortal(APIView):
                 BAD_GATEWAY_ERROR_CODE,
                 status_code=status.HTTP_400_BAD_REQUEST,
             )
+   
 
 
 class ConsolidatedPortal(APIView):
