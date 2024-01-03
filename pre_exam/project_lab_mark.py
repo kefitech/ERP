@@ -572,7 +572,7 @@ class StudentsList(APIView):    #students list api
             ### For PG Dissertation only list students who have submitted the project ###
             if prgm_group_title == PG_PGM_TITLE and course_obj.course_type.id == COURSE_TYPE_DISSERTATION:
                 for item in stud_list:
-                    if DissertationUploadStatus.objects.filter(exam_registration_course = item['id']).exists():
+                    if DissertationUploadStatus.objects.filter(exam_registration_course = item['id'],status_id = COMPLETED_STATE).exists():
                         final_stud_list.append(item)
             else:
                 final_stud_list = stud_list
