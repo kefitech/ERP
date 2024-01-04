@@ -548,6 +548,7 @@ class StudentsList(APIView):    #students list api
 
             course_obj = programcoursesem.course
             prgm_group_title = programcoursesem.programme_semester.programme.programme_group.title
+            prgm_type_code = programcoursesem.programme_semester.programme.programme_type.code
 
             courseid=programcoursesem.course.id
             CourseParametersobj=CourseParameters.objects.filter(code=MAX_ESA_COURSE_PARAM_CODE).first()
@@ -561,16 +562,16 @@ class StudentsList(APIView):    #students list api
             # Course Param value here
             # TODO: If additional mark is True
             #       need an additional max esa course param
-            if additnl_mrk:
-                # course param of additional "maximum_additional_value" = "None"
-                pass
+            # if additnl_mrk:
+            #     # course param of additional "maximum_additional_value" = "None"
+            #     pass
 
             course_parmas_value=CourseParamsValueobj.course_parmas_value
             
             stud_list = serializer_data.data
             final_stud_list = []
-            ### For PG Dissertation only list students who have submitted the project ###
-            if prgm_group_title == PG_PGM_TITLE and course_obj.course_type.id == COURSE_TYPE_DISSERTATION:
+            ### For RegularPG and Newgen PG Dissertation only list students who have submitted the project ###
+            if prgm_type_code in [PGM_TYPE_CODE_NEW_GEN,PGM_TYPE_CODE_PG_REG] and prgm_group_title == PG_PGM_TITLE and course_obj.course_type.id == COURSE_TYPE_DISSERTATION:
                 for item in stud_list:
                     if DissertationUploadStatus.objects.filter(exam_registration_course = item['id'],status_id = COMPLETED_STATE).exists():
                         final_stud_list.append(item)
