@@ -22481,7 +22481,10 @@ class ConsolidatedPortal(APIView):
 
                         if extre_vale:
                             extr_value_dict = extre_vale[0]
-                            extr_value_dict["final"] += finalmark_list
+                            if cours_type==7:
+                                extr_value_dict["final"]=extr_value_dict["final"]
+                            else:
+                                extr_value_dict["final"] += finalmark_list
                         else:
                             finalmark_dict = {
                                 "final": finalmark_list,
