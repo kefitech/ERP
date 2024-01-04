@@ -44,9 +44,9 @@ INTEGRITY_ERROR_CODE = 1400
 
 #procedure_db='database_uat.ini'
 #procedure_db='database_uat2.ini'
-#procedure_db='database_staging.ini'
+procedure_db='database_staging.ini'
 #procedure_db='database_qa.ini'
-procedure_db = "database_prod.ini"
+# procedure_db = "database_prod.ini"
 
 # =========================================================================
 base_url = "https://examerp.keralauniversity.ac.in"
