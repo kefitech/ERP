@@ -20486,7 +20486,23 @@ class ConsolidatedPortal(APIView):
                                         )
                                 )
 
-                                if mark:
+                                RevaluationCourseObj=RevaluationCourse.objects.filter(digital_false_no=mark.digital_false_no,revaluation_application__revaluation_application_type__code=REVALUATION_APPLICATION,status_id=RESULT_GENERATED).first()
+
+                                if RevaluationCourseObj and RevaluationCourseObj.new_mark != 0 and RevaluationCourseObj.new_mark !="NA" and RevaluationCourseObj.new_mark is not None :
+                                    lenth = len(RevaluationCourseObj.new_mark) - 1
+                                    mymark = RevaluationCourseObj.new_mark[2:lenth]
+
+                                    decrypted_message = f_mark.decrypt(
+                                        (str(mymark).encode())
+                                    )
+                                    external_mark_dict = {
+                                        "external_mark": decrypted_message.decode()
+                                    }
+                                    exnl_value = external_mark_dict["external_mark"]
+
+                                    finalmark_list = float(exnl_value)
+
+                                elif mark:
                                     # with open("pvt_key_me.pem", "r") as privatefile:
                                     #     private_key = privatefile.read()
 
