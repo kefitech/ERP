@@ -17854,14 +17854,14 @@ class ConsolidatedPortal(APIView):
                         else:
                             sign = b""
                     else:
-                        std_cert_id = 12
-                        is_generated = True
-                        # return format_response(
-                        #     False,
-                        #     "marklist is not published",
-                        #     data={"data":"Marklist not Available"},
-                        #     status_code=status.HTTP_200_OK,
-                        # )
+                        # std_cert_id = 12
+                        # is_generated = True
+                        return format_response(
+                            False,
+                            "marklist is not published",
+                            data={"data":"Marklist not Available"},
+                            status_code=status.HTTP_200_OK,
+                        )
                         
                     verification_data = f"{std_cert_id}"
 
