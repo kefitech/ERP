@@ -2,6 +2,7 @@ import ast
 import json
 from rest_framework import status
 from rest_framework.response import Response
+from collections import defaultdict
 # from util.constants import *
 import logging
 import random
@@ -1216,6 +1217,22 @@ class ConsolidatedMarkListGenerate(APIView):
                     # (f"{sgpa=}")
                     sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
                     is_final_sem = True
+                    # semester_data = []
+                    # filtered_courses = []
+                    # for entry in sgpa_mark:
+                    #     semester_id = entry['semester_id']
+                    #     if semester_id in semester_data:
+                    #         filtered_courses = filter(lambda course: course['semester_id'] == semester_id, sgpa_mark)
+                    #         filtered_courses = list(filtered_courses)
+                    #         total_values = [float(item['total']) for item in filtered_courses]
+                    #         max_total = max(total_values)
+                    #         for item in filtered_courses:
+                    #             item['total'] = max_total
+                    #     else :
+                    #         semester_data.append(semester_id)
+
+
+
                     sgpa_mark = list(sgpaserilizer.data)
 
                     failed_sgpa = list(
@@ -1225,6 +1242,24 @@ class ConsolidatedMarkListGenerate(APIView):
                         course_pass = "FAILED"
 
                     sgpa_mark.sort(key=lambda x: int(x.get("semester", 0)))
+                    # print(sgpa_mark)
+                    max_totals = defaultdict(float)
+                    for item in sgpa_mark:
+                        semester_id = item['semester_id']
+                        total = float(item['total'])
+                        if total > max_totals[semester_id]:
+                            max_totals[semester_id] = total
+                    sgpa_mark = [item for item in sgpa_mark if float(item['total']) == max_totals[item['semester_id']]]
+                    seen_semester_ids=set ()
+                    new_sgpa_mark = []
+                    for item in sgpa_mark:
+                        semester_id = item['semester_id']
+                        if semester_id not in seen_semester_ids:
+                            seen_semester_ids.add(semester_id)
+                            new_sgpa_mark.append(item)
+                    con_grand_total=0
+                    for item in new_sgpa_mark:
+                        con_grand_total += float(item['total'])
 
                     sem_wise_courses = list(
                             StudentSemesterCourse.objects.filter(
@@ -1334,7 +1369,7 @@ class ConsolidatedMarkListGenerate(APIView):
                         tmp_dict = {}
                         tmp_lst = list(
                             filter(
-                                lambda x: x.get("semester") == key, sgpa_mark
+                                lambda x: x.get("semester") == key, new_sgpa_mark
                             )
                         )
                         if tmp_lst:
@@ -1343,7 +1378,7 @@ class ConsolidatedMarkListGenerate(APIView):
                             tmp_dict["min_mark"] = course_temp_esa["min_mark"]
                             mark_dict_list = {
                                 "status": cgpa_status,
-                                "sgpa_mark": sgpa_mark,
+                                "sgpa_mark": new_sgpa_mark,
                             }
                             # print("mark_dict_list",mark_dict_list)  
                 else:
@@ -2096,7 +2131,7 @@ class ConsolidatedMarkListGenerate(APIView):
                         else "EXTERNL MARK ENTRY EMPTY"
                     ),
                     "semester_marks": sem_wise_mark,
-                    "grand_total": int(grand_total+0.5)
+                    "grand_total": int(con_grand_total+0.5)
                     if is_final_sem
                     else grand_total,
                     "generation_status": generation_status,
@@ -16768,9 +16803,24 @@ class MarklistPortal(APIView):
                         ).all()
 
                         sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
+                       
                         is_final_sem = "True"
-                        sgpa_mark = json.loads(json.dumps(sgpaserilizer.data))
 
+                        sgpa_mark = json.loads(json.dumps(sgpaserilizer.data))
+                        semester_data = []  # Dictionary to store semester data by semester_id
+                        filtered_courses = []
+                        for entry in sgpa_mark:
+                            semester_id = entry['semester_id']
+                            if semester_id in semester_data:
+                                filtered_courses = filter(lambda course: course['semester_id'] == semester_id, sgpa_mark)
+                                filtered_courses = list(filtered_courses)
+                                total_values = [float(item['total']) for item in filtered_courses]
+                                max_total = max(total_values)
+                                for item in filtered_courses:
+                                    item['total'] = max_total
+                            else :
+                                semester_data.append(semester_id)
+                        sgpa_mark =  list(unique_everseen(sgpa_mark, key=lambda x: x['semester_id']))
                         failed_sgpa = list(
                             filter(lambda x: x.get("status") != 48, sgpa_mark)
                         )
@@ -17611,7 +17661,7 @@ class MarklistPortal(APIView):
                             else "EXTERNL MARK ENTRY EMPTY"
                         ),
                         "semester_marks": sem_wise_mark,
-                        "grand_total": float(grand_total+0.5) if is_final_sem else grand_total,
+                        "grand_total": int(grand_total+0.5) if is_final_sem else grand_total,
                         "generation_status": generation_status,
                         "exam_reg": exam_reg.id,
                         "verify": encrypted_message,
@@ -22717,6 +22767,7 @@ class ConsolidatedPortal(APIView):
                         sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
                        
                         is_final_sem = "True"
+
                         sgpa_mark = json.loads(json.dumps(sgpaserilizer.data))
                         semester_data = []  # Dictionary to store semester data by semester_id
                         filtered_courses = []
@@ -22739,6 +22790,20 @@ class ConsolidatedPortal(APIView):
                             course_pass = "FAILED"
 
                         sgpa_mark.sort(key=lambda x: int(x.get("semester", 0)))
+                        # max_totals = defaultdict(float)
+                        # for item in sgpa_mark:
+                        #     semester_id = item['semester_id']
+                        #     total = float(item['total'])
+                        #     if total > max_totals[semester_id]:
+                        #         max_totals[semester_id] = total
+                        # sgpa_mark = [item for item in sgpa_mark if float(item['total']) == max_totals[item['semester_id']]]
+                        # seen_semester_ids=set ()
+                        # new_sgpa_mark = []
+                        # for item in sgpa_mark:
+                        #     semester_id = item['semester_id']
+                        #     if semester_id not in seen_semester_ids:
+                        #         seen_semester_ids.add(semester_id)
+                        #         new_sgpa_mark.append(item)
                      
 
                         sem_wise_courses = list(
