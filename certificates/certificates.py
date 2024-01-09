@@ -2,7 +2,7 @@ import ast
 import json
 from rest_framework import status
 from rest_framework.response import Response
-from collections import defaultdict
+from collections import defaultdict, Counter
 # from util.constants import *
 import logging
 import random
@@ -48,7 +48,6 @@ from simple_history.utils import (
     bulk_create_with_history,
     bulk_update_with_history,
 )
-
 import result
 from camp_mgmt.assignexaminer import ExminersApproval
 from certificates.serializers import (
@@ -158,6 +157,63 @@ from util.serializers import (
 #     else:
 #         return None
 
+
+
+def mark_decrypt(data):
+    try:
+        with open("pvt_key_me.pem", "r") as privatefile:
+            private_key = privatefile.read()
+        f = Fernet(private_key.encode())
+        decrypted_mark = f.decrypt(
+            (str(data[2 : len(data) - 1]).encode())
+        ).decode()
+        return float(decrypted_mark)
+    except Exception as e:
+        return 0.0
+
+def dfm_obj_filter(digitfalsenum):
+    """
+    Returns DigitalFalseNumber objects with distinct student_semester_course with highest mark.
+    """
+    # print(f"\n{digitfalsenum=}")
+    dfm_obj_list = DigitalFalseNumber.objects.filter(id__in=digitfalsenum).all()
+    stu_sm_crs_list = [x.exam_registration_course.student_semester_course for x in dfm_obj_list]
+    crs_counts = Counter(stu_sm_crs_list)
+    repeated_crs_list = [ele for ele,count in crs_counts.items() if count>1]
+
+    # removable_falsenumber_obj = []
+    removable_dfm_obj = []
+    for std_crs in repeated_crs_list:
+        fnm_obj = FalseNumberMark.objects.filter(digital_false_no__exam_registration_course__student_semester_course=std_crs).all()
+
+        ### Creates a list of tuples --> [(falsenumber.id),(falsenumber.mark),(),(),....] ###
+        ### And sorts the list in descending order of marks In case of equal marks takes obj of first exam###
+        mark_list_sorted = sorted(
+            [(fn,mark_decrypt(fn.mark)) for fn in fnm_obj], 
+            key =lambda x : (-x[1],x[0])
+            )
+
+        # removable_falsenumber_obj.extend([x[0] for x in mark_list_sorted[1:]])
+
+        removable_dfm_obj.extend([x[0].digital_false_no.id for x in mark_list_sorted[1:]])
+
+    finalized_list = [x for x in digitfalsenum if x not in removable_dfm_obj]
+    
+    return set(finalized_list)
+
+def sgpa_mark_filter(sgpa_mark):
+    """
+    Returns SGPA list with highest mark.
+    """
+    max_totals = defaultdict(float)
+    for item in sgpa_mark:
+        semester_id = item['semester_id']
+        total = float(item['total'])
+        if total > max_totals[semester_id]:
+            max_totals[semester_id] = total
+
+    return [item for item in sgpa_mark if float(item['total']) == max_totals[item['semester_id']]]
+    
 def exam_reg_course_filter(examregcousr,finalmarkdata):
     """
     Returns only the registered course data.
@@ -206,17 +262,7 @@ def find_grade_ug(prg_type,prg_grp,prg_class,gpoints):
     
     return grades
 
-def mark_decrypt(data):
-    try:
-        with open("pvt_key_me.pem", "r") as privatefile:
-            private_key = privatefile.read()
-        f = Fernet(private_key.encode())
-        decrypted_mark = f.decrypt(
-            (str(data[2 : len(data) - 1]).encode())
-        ).decode()
-        return float(decrypted_mark)
-    except Exception as e:
-        return 0.0
+
 
 
 
@@ -17698,7 +17744,7 @@ class MarklistPortal(APIView):
 
 class ConsolidatedPortal(APIView):
     def get(self, request,id):
-        print("\n\n:::::::::::::::::::::::::::::;ConsolidatePRINT::::")
+        print("\n\n::::::::::::::::::::::::::::::ConsolidatePRINT::::::::::::::::::::::::::::::")
         try:
             
             user = id
@@ -17724,11 +17770,12 @@ class ConsolidatedPortal(APIView):
             prgm_dur_count=programme.programme_duration_count
             prgm_type_id = programme.programme_type.id
             program_class= programme.programme_class.id
+
+            #---------------------------- New-Gen UG ----------------------------#
             if prgm_group_id == 3 and prgm_type_id==7 :
                 prg_sem = ProgrammeSemester.objects.filter(
                             programme=programme
                         ).last()
-                print("prg_sem",prg_sem)
                 
                 examregs = (
                             ExamRegistration.objects.select_related("student_semester")
@@ -17742,7 +17789,6 @@ class ConsolidatedPortal(APIView):
             
                 for examreg in examregs:
                         exam = Examination.objects.filter(id=examreg.exam.id).first()
-                print("exam",exam)
                 last_exam_year=exam.year
                 last_exam_month=exam.month
                 
@@ -17778,7 +17824,6 @@ class ConsolidatedPortal(APIView):
 
                 f_mark = Fernet(private_key.encode())
                 month_year = exam.month + " " + exam.year
-                # print(examregs,'examregs')
                 for exam_reg in examregs:
                     examreg = {exam_reg}
                     stud_detail_id = exam_reg.student_semester.student_details.id
@@ -17809,14 +17854,14 @@ class ConsolidatedPortal(APIView):
                         else:
                             sign = b""
                     else:
-                        # std_cert_id = 12
-                        # is_generated = True
-                        return format_response(
-                            False,
-                            "marklist is not published",
-                            data={"data":"Marklist not Available"},
-                            status_code=status.HTTP_200_OK,
-                        )
+                        std_cert_id = 12
+                        is_generated = True
+                        # return format_response(
+                        #     False,
+                        #     "marklist is not published",
+                        #     data={"data":"Marklist not Available"},
+                        #     status_code=status.HTTP_200_OK,
+                        # )
                         
                     verification_data = f"{std_cert_id}"
 
@@ -17825,7 +17870,6 @@ class ConsolidatedPortal(APIView):
                     ).decode()
                     
                     sign = sign.decode()
-                    # print("00000000",sign)
                 
                     generation_status = "PENDING"
                     if is_generated:
@@ -17862,10 +17906,27 @@ class ConsolidatedPortal(APIView):
                     examprgm_id=[]
                     result_gen_status_list=[]
                     data_col_list=[]
-                    is_failed = SGPA.objects.filter(
+
+                    is_failed = False
+                    failcheck=SGPA.objects.filter(
                         student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
-                        student_semester__student_details=stud_det,
-                        status_id=49).exists()
+                        student_semester__student_details=stud_det).all()
+                    student_semester_ids = [item.student_semester.id for item in failcheck]
+                    is_repeating = len(student_semester_ids) != len(set(student_semester_ids))
+                    if is_repeating:
+                        sgpa_objects_with_status_48 = [item for item in failcheck if item.status_id == 48]
+                        if sgpa_objects_with_status_48: 
+                            is_failed=False
+                        else:
+                            is_failed=True
+                    else:
+                        is_failed=False
+
+                    # is_failed = SGPA.objects.filter(
+                    #     student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
+                    #     student_semester__student_details=stud_det,
+                    #     status_id=49).exists()
+
                     if is_failed is False :
                         sgpa_mrk = SGPA.objects.filter(
                             student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
@@ -17874,19 +17935,39 @@ class ConsolidatedPortal(APIView):
 
                         internalmark_list = []
                         internalmark_list2 = []
-                        examregcousr = ExamRegistrationCourseMapper.objects.filter(
+
+                        examlist = ExamRegistrationCourseMapper.objects.filter(
                         # exam_registration__in=examreg,
                         student_semester_course__in=std_sem_crs,
                         student_semester_course__student_semester__student_details__student__user_id=candidate,
-                        ).distinct()
-                        digitfalsenum = set(
+                        ).values_list("exam_registration__exam__id", flat=True).distinct()
+
+                        res_published = ResultPublish.objects.filter(
+                            exam_id__in=examlist, status__label="RESULT PUBLISHED"
+                        ).all()
+
+                        exm_published = [x.exam.id for x in res_published]
+
+                        examregcousr = ExamRegistrationCourseMapper.objects.filter(
+                            student_semester_course__in = std_sem_crs,
+                            exam_registration__exam_id__in = exm_published, 
+                            student_semester_course__student_semester__student_details__student__user_id = candidate
+                        ).all()
+
+                        digitfalsenum_raw = set(
                         DigitalFalseNumber.objects.filter(
                             exam_registration_course__in=examregcousr
                         ).values_list("id", flat=True)
                         )
+
+                        ### Compare and remove low mark dfms ###
+                        digitfalsenum = dfm_obj_filter(digitfalsenum_raw)
+
                         examid=ExamRegistration.objects.filter(student_semester__id__in=set(student_semester_list)).distinct()
+
                         for examreg in examid :
-                            exam_id_list.append(examreg.exam.id)
+                            exam_id_list.append(examreg.exam.id) 
+
                         exmprgmsemeters = ExamProgrammeSemesterMapping.objects.filter(
                             exam__in=exam_id_list
                         # programme_semester__semester__in=set(student_semester_list)
@@ -17912,7 +17993,6 @@ class ConsolidatedPortal(APIView):
                         #     "candidate_code" : candidate_code
                         # }
                         # )
-                        # print(data_col_list,'input_data')
                         # params = config_uat2()
                         # conn = psycopg2.connect(**params)
                         # cur = conn.cursor()
@@ -17920,7 +18000,9 @@ class ConsolidatedPortal(APIView):
                         #     "CALL uok.extended_tab_sheet_proc(%s,%s,%s);",
                         #     [Json(input_data), "first", "second"],
                         # )
-
+                        
+                        #--------------------------- Internal Marks and Parameters Fetch ---------------------------#
+                            
                         internalmark = (
                         StudentSemesterCourseInternalMark.objects.select_related(
                             "student_semester_course",
@@ -17983,9 +18065,13 @@ class ConsolidatedPortal(APIView):
                                 )
                                 
                             )
-                        # print(crs_prms_value,'crs_prms_value')
+
+                        #--------------------------- Internal Mark END ---------------------------#
+
+
+                        #--------------------------- Grade Card and Prameters Fetch ---------------------------#
+                        
                         grade_card=GradeCard.objects.filter(digital_false_no__in=digitfalsenum,status_id=48)
-                        # print(grade_card,'gradecard',candidate_code)
                         gradecard_ser=GradeCardSerializer(grade_card,many=True).data
                         for intern in internalmark:
                             core_credit = (
@@ -18018,7 +18104,7 @@ class ConsolidatedPortal(APIView):
                                 .order_by("comments")
                                 
                             ).distinct()
-                            print(prgm_sem_value,'prgm_sem_value')
+
                             for core in core_credit:
                                 cours_cred = core['credits'] 
                             for core in core_credit:
@@ -18039,10 +18125,8 @@ class ConsolidatedPortal(APIView):
                                 intern.student_semester_course.prgm_sem_course.programme_semester.semester.id
                             )
                             # for crs_type in ProgrammeSemesterCourseType.objects.filter(programme_course_semester__programme_semester__semester__id=semester_id):
-                            #     print(semester_id,crs_type.course_type_id.id,'sem_crs')
                             #     cours_type=crs_type.course_type_id.id
                             # # (f"{cours_code=}")
-                            # print(cours_type,'cours_type')
                             intrl_ = tuple(
                                 filter(
                                     lambda x: x.get("course__code") == cours_code,
@@ -18055,9 +18139,7 @@ class ConsolidatedPortal(APIView):
                                     internalmark_list,
                                 )
                             )
-                        # print(credit_val,'vaal')
-                        # f"{cours_code=}")
-                        # f"{intrl_=}")
+
                             cours_type = (
                                 intern.student_semester_course.prgm_sem_course.course.course_type.id
                             )
@@ -18094,9 +18176,7 @@ class ConsolidatedPortal(APIView):
 
                                 else:
                                     for core in core_credit :
-                                    # print(core['credits'],'crr')
                                         creditt=core['credits']
-                                    # print(creditt,'coreeeee')
                                         internalmark_list.append
                                     internalmark_list.append(
                                         {
@@ -18132,8 +18212,9 @@ class ConsolidatedPortal(APIView):
                                 }
                                 internalmark_list.append(internal_mark_dict)
 
-                        # print(internalmark_list,'internalmark_list')
-                        
+                                
+                    #----------------------------------- Grade Card END --------------------------------------#
+                                
                         externalmark_list = []
                             # ==============PLVF Mark ===========================#
                         
@@ -18244,9 +18325,7 @@ class ConsolidatedPortal(APIView):
                                 plvf_gragdata = gradeserializer.data
                                 
                                 # for crs_type in ProgrammeSemesterCourseType.objects.filter(programme_course_semester__programme_semester__semester__id=semester_id):
-                                #     print(semester_id,crs_type.course_type_id.id,'plvfsem_crs')
                                 #     cours_type=crs_type.course_type_id.id
-                                # print(cours_name,'cours_name')
                                 plvf_value = 0
                                 # with open("pvt_key_me.pem", "r") as privatefile:
                                 #     private_key = privatefile.read()
@@ -18346,6 +18425,7 @@ class ConsolidatedPortal(APIView):
                         .all()
                         )
                         is_pass = True
+
                         falsenumark = (
                         FalseNumberMark.objects.select_related(
                             "digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__course_type"
@@ -18353,6 +18433,10 @@ class ConsolidatedPortal(APIView):
                         .filter(digital_false_no_id__in=digitfalsenum)
                         .all()
                         )
+
+                        # falsenumark = falsenumber_obj_filter(falsenumark_raw)
+
+                        # print(f"\n\n\n**************{len(falsenumark)=}\n{falsenumark=}")
 
                         crs_prms_value_exr = (
                         CourseParamsValue.objects.filter(
@@ -18403,7 +18487,6 @@ class ConsolidatedPortal(APIView):
                                         mark.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.semester.id
                             )
                             # for crs_type in ProgrammeSemesterCourseType.objects.filter(programme_course_semester__programme_semester__semester__id=semester_id):
-                            #     print(semester_id,crs_type.course_type_id.id,'sem_crs')
                             #     cours_type=crs_type.course_type_id.id
                             extrl_ = tuple(
                                 filter(
@@ -18555,7 +18638,8 @@ class ConsolidatedPortal(APIView):
                                     "semesters":int(semesters),
                                     "semester_id":int(semester_id)
                                 }
-                            # (f"{finalmark_dict=}")
+
+
                             d_f_no = FalseNumberMark.objects.filter(id=mark.id).last()
                             wth_hld = WithHeldStudentsCourse.objects.filter(
                                 digital_false_no=d_f_no.digital_false_no,
@@ -18572,7 +18656,8 @@ class ConsolidatedPortal(APIView):
                                 if abst.status_id == 25 or abst.status_id == 26:
                                     finalmark_dict["externalstatus"] = "Absent"
                             externalmark_list.append(finalmark_dict)
-                        #   
+
+
                         # -------- Grade card fetching -----------------------------------
 
                     
@@ -18615,9 +18700,7 @@ class ConsolidatedPortal(APIView):
                                         intern.student_semester_course.prgm_sem_course.programme_semester.semester.id
                             )
                             # for crs_type in ProgrammeSemesterCourseType.objects.filter(programme_course_semester__programme_semester__semester__id=semester_id):
-                            #     print(semester_id,crs_type.course_type_id.id,'not_attended_externals')
                             #     cours_type=crs_type.course_type_id.id
-                            # print()
                             extrl_ = tuple(
                                 filter(
                                     lambda x: x.get("course__code") == cours_code,
@@ -18652,7 +18735,8 @@ class ConsolidatedPortal(APIView):
 
                         
                         externalmark_list.append(finalmark_dict)
-
+                        ## Course common details till here externalmark_list
+                        
                         digital_marks_list = []
                         falsenumbermark = FalseNumberMark.objects.filter(
                             digital_false_no_id__in=digitfalsenum
@@ -18660,7 +18744,7 @@ class ConsolidatedPortal(APIView):
                         for false_mark in falsenumbermark:
                             # digi_mark=false_mark.digital_false_no
                             digital_marks_list.append(false_mark.digital_false_no)
-                            print(digital_marks_list,candidate_code,'digital_marks_list')
+
                         if falsenumbermark:
                             gradecard = GradeCard.objects.filter(
                                 digital_false_no__in=digital_marks_list,status_id=48
@@ -18763,10 +18847,12 @@ class ConsolidatedPortal(APIView):
                                 student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
                             ).all()
 
-                            # (f"{sgpa=}")
                             sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
+                            
                             is_final_sem = True
                             sgpa_mark = list(sgpaserilizer.data)
+                            
+                            sgpa_mark = sgpa_mark_filter(sgpa_mark)
 
                             failed_sgpa = list(
                                 filter(lambda x: x.get("status") != 48, sgpa_mark)
@@ -18792,6 +18878,9 @@ class ConsolidatedPortal(APIView):
 
                             sem_dic = {}
 
+                            #----------SemWise allocation-----------------#
+                            
+
                             for sem_wise_course in sem_wise_courses:
                                 semester = sem_wise_course.get("semester")
                                 semester_id = sem_wise_course.get("semester_id")
@@ -18801,6 +18890,7 @@ class ConsolidatedPortal(APIView):
 
                                 semester_courses.append(course)
                                 sem_dic[semester] = semester_courses
+
 
                             for key, val in sem_dic.items():
                                 crs_temp = (
@@ -19127,6 +19217,8 @@ class ConsolidatedPortal(APIView):
                             )
                             # #f"{is_with_hld=}")
                             finalmarkdata.sort(key=lambda x: x.get("course_code"))
+
+                            
                             data = {
                                 "candidate_name": fullname,
                                 "candidate_code": candidate_code,
@@ -19299,10 +19391,11 @@ class ConsolidatedPortal(APIView):
                                             }
                                         )
                                         coursecodeslist.add(i["course_code"])
+
+
+
                         for i in internalmark_list:
-                            # print(i,'internamiiii')
                             for j in new_data:
-                                # print(j,'newdaaataa')
                                 if i["course_code"] != j["course_code"]:
                                     # ("TTTT")
                                     crs_extrl_ = tuple(
@@ -19356,6 +19449,8 @@ class ConsolidatedPortal(APIView):
                                             }
                                         )
                                         coursecodeslist.add(i["course_code"])
+
+
                         for i in internalmark_list:
                             for j in new_data:
                                 crs_extrl_ = tuple(
@@ -19482,6 +19577,7 @@ class ConsolidatedPortal(APIView):
                                     total_previous += float(mrk_.get("total"))
                         # f"{externalmark_list=}")
 
+
                         for digi in digis:
                             is_pass = False
                             digi_false = digi.id
@@ -19602,7 +19698,7 @@ class ConsolidatedPortal(APIView):
                                     plvffinalmark_dict["externalstatus"] = "Absent"
                             externalmark_list.append(plvffinalmark_dict)
                         # "Y")
-                        # f"{externalmark_list=}")
+
                         for extr_mrk in externalmark_list:
                             # f"{extr_mrk=}")
                             temp_ex = list(
@@ -19612,6 +19708,7 @@ class ConsolidatedPortal(APIView):
                                     finalmarkdata,
                                 )
                             )
+                            
                             if temp_ex == []:
                                 finalmarkdata.append(
                                     {
@@ -19647,6 +19744,10 @@ class ConsolidatedPortal(APIView):
                                         "credits": extr_mrk.get("credits", "-")
                                     }
                                 )
+
+
+
+
                         plvf_course_types = {15,16}
                         plvf_courses_list = list(
                             filter(
@@ -19767,8 +19868,8 @@ class ConsolidatedPortal(APIView):
                             )
                         )
                         
-                        for final in finalmarkdata:
-                                print(final['semester_id'],'semester_id')
+                        # for final in finalmarkdata:
+                        #         print(final['semester_id'],'semester_id')
                         # #f"{is_with_hld=}")     print(final,'finalll')
                         
                         # #f"{externalmark_list=}")
@@ -19835,7 +19936,7 @@ class ConsolidatedPortal(APIView):
                         
 
                         complete_data.append(data)
-                    print("complete_data=======",complete_data)
+                    # print("complete_data=======??",complete_data)
                     complete_data = list(unique_everseen(complete_data))
                 return Response(
                 
@@ -19843,6 +19944,9 @@ class ConsolidatedPortal(APIView):
                     status=status.HTTP_200_OK,
                     
                 )
+            #---------------------------- New-Gen UG END----------------------------#
+            
+            #---------------------------- B.ed UG ----------------------------#
             elif prgm_group_id == 3 and program_class==15:
                     prg_sem = ProgrammeSemester.objects.filter(programme=programme).last()  
                     examregs = (ExamRegistration.objects.select_related("student_semester").filter(
@@ -19887,7 +19991,7 @@ class ConsolidatedPortal(APIView):
 
                     f_mark = Fernet(private_key.encode())
                     month_year = exam.month + " " + exam.year
-                    # print(examregs,'examregs')
+
                     for exam_reg in examregs:
                         examreg = {exam_reg}
                         stud_detail_id = exam_reg.student_semester.student_details.id
@@ -19934,7 +20038,7 @@ class ConsolidatedPortal(APIView):
                         ).decode()
                     
                         sign = sign.decode()
-                        # print("00000000",sign)
+
                     
                         generation_status = "PENDING"
                         if is_generated:
@@ -19943,7 +20047,7 @@ class ConsolidatedPortal(APIView):
                             #     generation_status = "PUBLISHED"
 
                         stud_det = exam_reg.student_semester.student_details
-                        # print(stud_det,'stud_det')
+
                         candidate_code = (
                             exam_reg.student_semester.student_details.student.user.username
                         )
@@ -20030,6 +20134,8 @@ class ConsolidatedPortal(APIView):
                             #     [Json(input_data), "first", "second"],
                             # )
 
+                            #--------------------------- Internal Marks and Parameters Fetch ---------------------------#
+                            
                             internalmark = (
                             StudentSemesterCourseInternalMark.objects.select_related(
                                 "student_semester_course",
@@ -20092,9 +20198,12 @@ class ConsolidatedPortal(APIView):
                                     )
                                     
                                 )
-                            # print(crs_prms_value,'crs_prms_value')
+                            #--------------------------- Internal Mark END ---------------------------#
+
+                            #--------------------------- Grade Card and Prameters Fetch ---------------------------#
+
+                            # here grade
                             grade_card=GradeCard.objects.filter(digital_false_no__in=digitfalsenum,status_id=48)
-                            # print(grade_card,'gradecard',candidate_code)
                             gradecard_ser=GradeCardSerializer(grade_card,many=True).data
                             for intern in internalmark:
                                 core_credit = (
@@ -20127,7 +20236,6 @@ class ConsolidatedPortal(APIView):
                                     .order_by("comments")
                                 
                                 ).distinct()
-                                print(prgm_sem_value,'prgm_sem_value')
                                 for core in core_credit:
                                     cours_cred = core['credits'] 
                                 for core in core_credit:
@@ -20238,6 +20346,7 @@ class ConsolidatedPortal(APIView):
                                     }
                                     internalmark_list.append(internal_mark_dict)
 
+                            #----------------------------------- Grade Card END --------------------------------------#
                             
                             externalmark_list = []
                             # ==============PLVF Mark ===========================#
@@ -20431,8 +20540,7 @@ class ConsolidatedPortal(APIView):
                                             plvffinalmark_dict["externalstatus"] = "Absent"
 
                                     externalmark_list.append(plvffinalmark_dict)
-                                
-
+                                                                  
                             digis = (
                             DigitalFalseNumber.objects.select_related(
                                 "exam_registration_course__student_semester_course__prgm_sem_course__course__course_type"
@@ -20781,7 +20889,6 @@ class ConsolidatedPortal(APIView):
                             for false_mark in falsenumbermark:
                                 # digi_mark=false_mark.digital_false_no
                                 digital_marks_list.append(false_mark.digital_false_no)
-                                print(digital_marks_list,candidate_code,'digital_marks_list')
                             if falsenumbermark:
                                 gradecard = GradeCard.objects.filter(
                                     digital_false_no__in=digital_marks_list,status_id=48
@@ -21299,10 +21406,9 @@ class ConsolidatedPortal(APIView):
                                                 }
                                             )
                                             coursecodeslist.add(i["course_code"])
+
                             for i in internalmark_list:
-                                # print(i,'internamiiii')
                                 for j in new_data:
-                                    # print(j,'newdaaataa')
                                     if i["course_code"] != j["course_code"]:
                                         # ("TTTT")
                                         crs_extrl_ = tuple(
@@ -21759,8 +21865,8 @@ class ConsolidatedPortal(APIView):
                                 )
                             )
                         
-                            for final in finalmarkdata:
-                                print(final['semester_id'],'semester_id')
+                            # for final in finalmarkdata:
+                            #     print(final['semester_id'],'semester_id')
                             # #f"{is_with_hld=}")     print(final,'finalll')
                         
                             # #f"{externalmark_list=}")
@@ -21911,15 +22017,17 @@ class ConsolidatedPortal(APIView):
                             complete_data.append(data)
 
                         complete_data = list(unique_everseen(complete_data)) 
-                        print("complete_data",complete_data)
+                        # print("complete_data",complete_data)
                     return Response(
                        
                         data=complete_data,
                         status=status.HTTP_200_OK,
                        
                     )
+            #---------------------------- B.ed UG END ----------------------------#
 
 
+            #---------------------------- PG ----------------------------#
             elif prgm_group_id==4:
                 print("kkkkk")
                 
@@ -23668,7 +23776,7 @@ class ConsolidatedPortal(APIView):
                         status=status.HTTP_200_OK,
                         
                     )
-        
+            #---------------------------- PG END----------------------------#
         
 
         
