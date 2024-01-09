@@ -1170,10 +1170,11 @@ $("#submit").on('click',function(){
                 memo_html = ""
                 // TEST
                 // || rev.revStatus == "PENDING"
+                const memo_view_status = ["MEMO GENERATED","RESULT GENERATED"]
                 if (rev.revStatus == "COMPLETED"){
                     memo_html = '<a id="MemoSndBtn" class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" data-target="#MemoSendModal" onclick="MemoDetails('+rev.revCrsId+')">Send Memo</a>'
                     checkbx_html = '<td class="text-center"><label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-chk" id="customer-all-info" value="'+rev.revCrsId+'">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label></td>'
-                }else if(rev.revStatus == "MEMO GENERATED"){
+                }else if(memo_view_status.includes(rev.revStatus)){
                     memo_html = '<a id="MemoSndBtn" class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" data-target="#MemoViewModal" onclick="MemoView('+rev.revCrsId+')">View</a>'
                 }else{
                     memo_html='<a id="MemoSndBtn" class="dropdown-item" href="javascript:void(0);">No available actions</a>'
