@@ -367,7 +367,7 @@
                                                 <button class="mt-1 btn btn-primary mb-1" id="nextBtn",
                                                     >Print</button>
 
-                                                <button class="mt-1 btn btn-primary mb-1" id="mult-memo-send" onclick="SendMultipleMemo()">Send Memo</button>
+                                                <button class="mt-1 btn btn-primary mb-1" id="mult-memo-send" onclick="SendMultipleMemo()">Generate Result and Send Memo</button>
                                             </div> -->
                                             
                                         </div>
@@ -458,7 +458,7 @@
                                 </div>
                                 
                                 <div class="modal-footer">
-                                    <button type="button" class="btn btn-primary" onclick="SendMemo()">Send Memo</button>
+                                    <button type="button" class="btn btn-primary" onclick="SendMemo()">Generate Result and Send Memo</button>
                                     <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
                                 </div>
                                     
@@ -1172,7 +1172,7 @@ $("#submit").on('click',function(){
                 // || rev.revStatus == "PENDING"
                 const memo_view_status = ["MEMO GENERATED","RESULT GENERATED"]
                 if (rev.revStatus == "COMPLETED"){
-                    memo_html = '<a id="MemoSndBtn" class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" data-target="#MemoSendModal" onclick="MemoDetails('+rev.revCrsId+')">Send Memo</a>'
+                    memo_html = '<a id="MemoSndBtn" class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" data-target="#MemoSendModal" onclick="MemoDetails('+rev.revCrsId+')">Generate Result and Send Memo</a>'
                     checkbx_html = '<td class="text-center"><label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-chk" id="customer-all-info" value="'+rev.revCrsId+'">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label></td>'
                 }else if(memo_view_status.includes(rev.revStatus)){
                     memo_html = '<a id="MemoSndBtn" class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" data-target="#MemoViewModal" onclick="MemoView('+rev.revCrsId+')">View</a>'
