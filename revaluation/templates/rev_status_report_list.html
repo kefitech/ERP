@@ -1437,7 +1437,7 @@ $(document).ready(function(){
                     $("#coursedet").text(course_reg)
 
                     if (!mark_status.includes("not changed")){
-                        $(".onchange_content").text("The marks will be updated to candidate portal within a week.")
+                        $(".onchange_content").text("")
                     }
 
                 
@@ -1534,8 +1534,8 @@ $(document).ready(function(){
                             // console.log("API return success")
                             // console.log("DataonSendMemo:",res.data)
                             swal(
-                                'Email Send!',
-                                'Email Sent To Student Successfully.',
+                                'Result Generted & Email Send!',
+                                'Result Generted And Email Sent To Student Successfully.',
                                 'success'
                                 
                             )
@@ -1605,7 +1605,7 @@ $(document).ready(function(){
                     $("#course_det_vw").text(course)
 
                     if (!mark_status.includes("not changed")){
-                        $(".onchange_content").text("The marks will be updated to candidate portal within a week.")
+                        $(".onchange_content").text("")
                     }
 
 

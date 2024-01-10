@@ -1596,10 +1596,10 @@ class RevaluationSendMemo(ListAPIView):
             c_name = request.data.get("c_name")
             section_id = request.data.get("section_id")
             
-            
+            rev_crs_obj = RevaluationCourse.objects.filter(pk = rev_crs_id).first()
+
             #-------------allow result generation of b.ed students only - start-------------------------
 
-            rev_crs_obj = RevaluationCourse.objects.filter(pk = rev_crs_id).first()
             DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(id=rev_crs_obj.digital_false_no.id).last()
             programme_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.id
             programme_type_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_type.id
@@ -1618,171 +1618,173 @@ class RevaluationSendMemo(ListAPIView):
                 return format_response(False,"Sorry! evaluation of all courses applied for revaluation is not completed for selected student. Not able to publish result and generate memo.",{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='rev_status_report_list.html')
 
             #----------------------------------memo generation - start ----------------------------------------------------
+            else:
+                RevaluationCourse_object=RevaluationCourse.objects.filter(revaluation_application=rev_crs_obj.revaluation_application).all()
+                for revaluation_course_obj in RevaluationCourse_object:
+                    ### Create a datetime obj with given string date ###
+                    str_to_date1 = datetime.datetime.strptime(start_date,'%Y-%m-%d')
+                    # str_to_date2 = datetime.datetime.strptime(end_date,'%Y-%m-%d')
 
-            ### Create a datetime obj with given string date ###
-            str_to_date1 = datetime.datetime.strptime(start_date,'%Y-%m-%d')
-            # str_to_date2 = datetime.datetime.strptime(end_date,'%Y-%m-%d')
+                    ### Converts datetime obj to formatted string date ###
+                    # formatted_startdate = datetime.datetime.strftime(str_to_date1,'%d-%m-%Y')
+                    # formatted_enddate = datetime.datetime.strftime(str_to_date2,'%d-%m-%Y')
 
-            ### Converts datetime obj to formatted string date ###
-            # formatted_startdate = datetime.datetime.strftime(str_to_date1,'%d-%m-%Y')
-            # formatted_enddate = datetime.datetime.strftime(str_to_date2,'%d-%m-%Y')
+                    rev_crs = RevaluationCourse.objects.filter(pk = revaluation_course_obj.id).first()
 
-            rev_crs = RevaluationCourse.objects.filter(pk = rev_crs_id).first()
-
-            crs_name = rev_crs.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.name
-            crs_code = rev_crs.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.code
-            course = f"{crs_name}({crs_code})"
-
-
-            mark_status = "not changed"
-            if rev_crs.new_mark != "NA":
-                org_mark = mark_decryption(rev_crs.actual_mark)
-                new_mark = mark_decryption(rev_crs.new_mark)
-                # mark_status = f"changed from {org_mark} to {new_mark}.\n\nThe marks will be updated to candidate portal on a later date"
-                # mark_status = f"changed"
-                mark_status = f"changed from {org_mark} to {new_mark}.\n\nThe marks will be updated to candidate portal within a week."
+                    crs_name = rev_crs.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.name
+                    crs_code = rev_crs.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.code
+                    course = f"{crs_name}({crs_code})"
 
 
-            # std_det_obj = StudentDetail.objects.filter(candidate_code = rev_crs.revaluation_application.exam_registration.student_semester.student_details.candidate_code).first()
-            stud_user_obj = User.objects.filter(pk = rev_crs.revaluation_application.exam_registration.student_semester.student_details.student.user.id).first()
-
-            emailid = stud_user_obj.email
-            email_subject = f"{exam}-Revaluation of Answer Books."
-            email_content = f"Shri./Smt,\n\t{c_name} Candidate with Register Number {c_code} at the {exam} is informed that upon revaluation his/her ESA mark for {course} has {mark_status}.\n\nRegards,\nTeam SLCM."
-            # print("\nEmailID: ", emailid)
-
-            data = {'to_email':emailid,
-                    'email_body': email_content, 
-                    'email_subject': f'{email_subject}'}
-            
-        
-            memo_type_obj = MemoTypeMaster.objects.filter(code=MEMO_TYPE_CODE_REVALUATION).first() #Scrutiny
-
-            start_date_db = datetime.datetime.strftime(str_to_date1,'%Y-%m-%d')
-
-            memo_template = MemoTemplateMaster.objects.create(
-                memo_type=memo_type_obj,
-                start_date=start_date_db,
-                # end_date=end_date_db,
-                subject=email_subject,
-                content=email_content,
-                created_by = request.user,
-                comments = section_id
-            )
-
-            stud_id = User.objects.filter(username=c_code).first()
-            mem_gen_sts = MemoGenerationStatus.objects.create(
-                memo_template = memo_template,
-                user = stud_id,
-                revaluation_course=rev_crs,
-                created_by = request.user
-            )
-
-            ### Change RevaluationCourse Status ###
-            memo_gen_state = State.objects.get(label='MEMO GENERATED')
-            rev_crs.status = memo_gen_state
-            rev_crs.save()
-            
-            ### Send Mail ###
-            Util.send_email(data)
+                    mark_status = "not changed"
+                    if rev_crs.new_mark != "NA":
+                        org_mark = mark_decryption(rev_crs.actual_mark)
+                        new_mark = mark_decryption(rev_crs.new_mark)
+                        # mark_status = f"changed from {org_mark} to {new_mark}.\n\nThe marks will be updated to candidate portal on a later date"
+                        # mark_status = f"changed"
+                        mark_status = f"changed from {org_mark} to {new_mark}.\n\n"
 
 
-            #----------------------------------memo generation - end ----------------------------------------------------#
+                    # std_det_obj = StudentDetail.objects.filter(candidate_code = rev_crs.revaluation_application.exam_registration.student_semester.student_details.candidate_code).first()
+                    stud_user_obj = User.objects.filter(pk = rev_crs.revaluation_application.exam_registration.student_semester.student_details.student.user.id).first()
+
+                    emailid = stud_user_obj.email
+                    email_subject = f"{exam}-Revaluation of Answer Books."
+                    email_content = f"Shri./Smt,\n\t{c_name} Candidate with Register Number {c_code} at the {exam} is informed that upon revaluation his/her ESA mark for {course} has {mark_status}.\n\nRegards,\nTeam SLCM."
+                    # print("\nEmailID: ", emailid)
+
+                    data = {'to_email':emailid,
+                            'email_body': email_content, 
+                            'email_subject': f'{email_subject}'}
+                    
+                
+                    memo_type_obj = MemoTypeMaster.objects.filter(code=MEMO_TYPE_CODE_REVALUATION).first() #Scrutiny
+
+                    start_date_db = datetime.datetime.strftime(str_to_date1,'%Y-%m-%d')
+
+                    memo_template = MemoTemplateMaster.objects.create(
+                        memo_type=memo_type_obj,
+                        start_date=start_date_db,
+                        # end_date=end_date_db,
+                        subject=email_subject,
+                        content=email_content,
+                        created_by = request.user,
+                        comments = section_id
+                    )
+
+                    stud_id = User.objects.filter(username=c_code).first()
+                    mem_gen_sts = MemoGenerationStatus.objects.create(
+                        memo_template = memo_template,
+                        user = stud_id,
+                        revaluation_course=rev_crs,
+                        created_by = request.user
+                    )
+
+                    ### Change RevaluationCourse Status ###
+                    memo_gen_state = State.objects.get(label='MEMO GENERATED')
+                    rev_crs.status = memo_gen_state
+                    rev_crs.save()
+                    
+                    ### Send Mail ###
+                    Util.send_email(data)
+
+
+                #----------------------------------memo generation - end ----------------------------------------------------#
 
 
 
 
-            #------------------------------To Generate Result - Start ----------------------------------------------------#
+                #------------------------------To Generate Result - Start ----------------------------------------------------#
 
-            #-------------To call procedure for deleting moderation if modderation already exist - start-------------------#
+                #-------------To call procedure for deleting moderation if modderation already exist - start-------------------#
 
-            rev_crs_obj = RevaluationCourse.objects.filter(pk = rev_crs_id).first()
-            exam_reg_id= rev_crs_obj.revaluation_application.exam_registration.id
-            input_data={"exam_reg_id":exam_reg_id}
-            params = config_uat2()
-            conn = psycopg2.connect(**params)
-            cur=conn.cursor()
-            cur.execute("CALL uok.after_rev_or_secrutiny(%s)", (Json(input_data),))
-            conn.commit()
-            conn.close()
+                rev_crs_obj = RevaluationCourse.objects.filter(pk = rev_crs_id).first()
+                exam_reg_id= rev_crs_obj.revaluation_application.exam_registration.id
+                input_data={"exam_reg_id":exam_reg_id}
+                params = config_uat2()
+                conn = psycopg2.connect(**params)
+                cur=conn.cursor()
+                cur.execute("CALL uok.moderation_delete_proc(%s)", (Json(input_data),))
+                conn.commit()
+                conn.close()
 
-            #-------------To call procedure for deleting moderation if modderation already exist - end-------------------#
+                #-------------To call procedure for deleting moderation if modderation already exist - end-------------------#
 
-            #-------------To call procedure for apply moderation - start-------------------#
-            DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(id=rev_crs_obj.digital_false_no.id).last()
-            programme_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.id
-            programme_type_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_type.id
-            programme_group_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_group.id
-            programme_class_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_class.id
-            student_semester_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.student_semester.id
-            exam_obj=rev_crs_obj.revaluation_application.exam_registration.exam
-            moderation_definition_obj=ModerationDefinition.objects.filter(exam=exam_obj).first()
-            moderation_definition_id=moderation_definition_obj.id
-            moderation_status_id=ModerationStatus.objects.filter(moderation_definition=moderation_definition_obj).first().id
-            user_id = request.user.id
+                #-------------To call procedure for apply moderation - start-------------------#
+                DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(id=rev_crs_obj.digital_false_no.id).last()
+                programme_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.id
+                programme_type_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_type.id
+                programme_group_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_group.id
+                programme_class_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_class.id
+                student_semester_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.student_semester.id
+                exam_obj=rev_crs_obj.revaluation_application.exam_registration.exam
+                moderation_definition_obj=ModerationDefinition.objects.filter(exam=exam_obj).first()
+                moderation_definition_id=moderation_definition_obj.id
+                moderation_status_id=ModerationStatus.objects.filter(moderation_definition=moderation_definition_obj).first().id
+                user_id = request.user.id
 
-            moderation_id_array=[]
-            moderation_id_array.append(moderation_definition_id)
-            mod_status_id_list=[]
-            mod_status_id_list.append(moderation_status_id)
-            programme_type_list =[]
-            programme_type_list.append(programme_type_id)
-            programme_group_list = []
-            programme_group_list.append(programme_group_id)
-            programme_class_list = []
-            programme_class_list.append(programme_class_id)
-            programme_id_list = []
-            programme_id_list.append(programme_id)
-            student_semester_id_list = []
-            student_semester_id_list.append(student_semester_id)
-            effected_by_list = []
-            effected_by_list.append(user_id)
+                moderation_id_array=[]
+                moderation_id_array.append(moderation_definition_id)
+                mod_status_id_list=[]
+                mod_status_id_list.append(moderation_status_id)
+                programme_type_list =[]
+                programme_type_list.append(programme_type_id)
+                programme_group_list = []
+                programme_group_list.append(programme_group_id)
+                programme_class_list = []
+                programme_class_list.append(programme_class_id)
+                programme_id_list = []
+                programme_id_list.append(programme_id)
+                student_semester_id_list = []
+                student_semester_id_list.append(student_semester_id)
+                effected_by_list = []
+                effected_by_list.append(user_id)
 
-            input_data={"programme_type":programme_type_list,"programme_group":programme_group_list,"programme_class":programme_class_list,"programme":programme_id_list,"moderation_definition":moderation_id_array,"moderation_status":mod_status_id_list,"student_semester":student_semester_id_list,"effected_by":effected_by_list}
-            params = config_uat2()
-            conn = psycopg2.connect(**params)
-            cur = conn.cursor()
-            cur.execute("call uok.moderation_effect_proc(%s,%s)",(Json(input_data),'res'))
-            conn.commit()
-            result = cur.fetchone()
-            conn.close()
+                input_data={"programme_type":programme_type_list,"programme_group":programme_group_list,"programme_class":programme_class_list,"programme":programme_id_list,"moderation_definition":moderation_id_array,"moderation_status":mod_status_id_list,"student_semester":student_semester_id_list,"effected_by":effected_by_list}
+                params = config_uat2()
+                conn = psycopg2.connect(**params)
+                cur = conn.cursor()
+                cur.execute("call uok.moderation_effect_proc(%s,%s)",(Json(input_data),'res'))
+                conn.commit()
+                result = cur.fetchone()
+                conn.close()
 
-            print("AFTER MODERATION : ",result[0])
+                print("AFTER MODERATION : ",result[0])
 
-            #-------------To call procedure for apply moderation - end-------------------#
+                #-------------To call procedure for apply moderation - end-------------------#
 
-            #-------------To call procedure for generate result - start-------------------#
+                #-------------To call procedure for generate result - start-------------------#
 
-            result_generation_status_id=ResultGenerationStatus.objects.filter(exam=exam_obj).first().id
-            eval_type=2
-            result_generation_status_id_list = []
-            result_generation_status_id_list.append(result_generation_status_id)
-            eval_type_id_list = []
-            eval_type_id_list.append(eval_type)
+                result_generation_status_id=ResultGenerationStatus.objects.filter(exam=exam_obj).first().id
+                eval_type=2
+                result_generation_status_id_list = []
+                result_generation_status_id_list.append(result_generation_status_id)
+                eval_type_id_list = []
+                eval_type_id_list.append(eval_type)
 
-            input_data={"programme_type":programme_type_list,"programme_group":programme_group_list,"programme_class":programme_class_list,"programme":programme_id_list,"res_gen_status":result_generation_status_id_list,"student_semester":student_semester_id_list,"eval_type":eval_type_id_list}
+                input_data={"programme_type":programme_type_list,"programme_group":programme_group_list,"programme_class":programme_class_list,"programme":programme_id_list,"res_gen_status":result_generation_status_id_list,"student_semester":student_semester_id_list,"eval_type":eval_type_id_list}
 
-            params = config_uat2()
-            conn = psycopg2.connect(**params)
-            cur=conn.cursor()
-            cur.execute("call uok.result_generate_proc(%s,%s)",(Json(input_data),'res'))
-            conn.commit()
-            result = cur.fetchone()
-            conn.close()
+                params = config_uat2()
+                conn = psycopg2.connect(**params)
+                cur=conn.cursor()
+                cur.execute("call uok.result_generate_proc(%s,%s)",(Json(input_data),'res'))
+                conn.commit()
+                result = cur.fetchone()
+                conn.close()
 
-            print("AFTER RESULT GENERATION : ",result[0])
+                print("AFTER RESULT GENERATION : ",result[0])
 
-            #-------------To call procedure for generate result - end-------------------#
+                #-------------To call procedure for generate result - end-------------------#
 
 
-            #------------------------------To Generate Result - End ----------------------------------------------------#
+                #------------------------------To Generate Result - End ----------------------------------------------------#
 
-            return format_response(
-            True,
-            FETCH_SUCCESS_MSG,
-            # data =data,
-            status_code=status.HTTP_200_OK,
-            template_name='rev_status_report_list.html')
+                return format_response(
+                True,
+                FETCH_SUCCESS_MSG,
+                # data =data,
+                status_code=status.HTTP_200_OK,
+                template_name='rev_status_report_list.html')
 
         except psycopg2.Error as e:
             # Catch PostgreSQL exceptions
