@@ -653,6 +653,8 @@ PG_PGM_TITLE = "PG"
 PGM_TYPE_CODE_NEW_GEN = "16"
 PGM_TYPE_CODE_PG_REG = "20"
 
+PGM_CLASS_CODE_MBA = "205"
+
 CAMP_MASTER_SUCCESS_ADD_MSG = "Camp successfully added"
 
 CAMP_MASTER_FETCH_SUCCESS_MSG = "Camp successfully fetched"
