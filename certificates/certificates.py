@@ -17867,7 +17867,7 @@ class MarklistPortal(APIView):
                             else "EXTERNL MARK ENTRY EMPTY"
                         ),
                         "semester_marks": sem_wise_mark,
-                        "grand_total": int(grand_total+0.5) if is_final_sem else grand_total,
+                        "grand_total": int(grand_total+0.5) if is_final_sem == "True" else grand_total,
                         "generation_status": generation_status,
                         "exam_reg": exam_reg.id,
                         "verify": encrypted_message,
