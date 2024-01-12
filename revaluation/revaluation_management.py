@@ -1607,7 +1607,7 @@ class RevaluationSendMemo(ListAPIView):
             programme_class_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_class.id
             
 
-            if programme_id not in [80,81,82,83,84,85,86,87,88,89,90,91] or programme_type_id not in[8] or programme_group_id not in[3] or programme_class_id != 15:
+            if programme_id not in [80,81,82,83,84,85,86,87,88,89,90,91,23,24,21,20,22]:
                 return format_response(False,"Sorry! Not able to publish result and generate memo.",{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='rev_status_report_list.html')
 
             #----------allow result generation of b.ed students only - end-------------------------------------------------
