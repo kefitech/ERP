@@ -289,7 +289,6 @@ def dfm_obj_filter(digitfalsenum):
     if repeated_crs_list != [] :
         for std_crs in repeated_crs_list:
             fnm_obj = FalseNumberMark.objects.filter(digital_false_no__exam_registration_course__student_semester_course=std_crs).all()
-            print('\nhiiiii',fnm_obj)
             ### Creates a list of tuples --> [(falsenumber.id),(falsenumber.mark),(),(),....] ###
             ### And sorts the list in descending order of marks In case of equal marks takes obj of first exam###
             mark_list_sorted = sorted(
@@ -2151,6 +2150,8 @@ class ConsolidatedMarkListGenerate(APIView):
                     )
                     == 0
                 )
+                if prgm_class_id == 16 :
+                    finalmarkdata = [item for item in finalmarkdata if item['course_type']!=21]
                 for mrk in finalmarkdata:
                     # (f"{is_pass=}")
                     # (f"{mrk.get('externalstatus')=}")
@@ -17720,7 +17721,8 @@ class MarklistPortal(APIView):
                         )
                         == 0
                     )
-
+                    if program_class_id == 16:
+                        finalmarkdata = [item for item in finalmarkdata if item['course_type']!=21]
                     for mrk in finalmarkdata:
                         # (f"{is_pass=}")
                         # (f"{mrk.get('externalstatus')=}")
