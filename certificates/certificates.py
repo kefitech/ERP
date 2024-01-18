@@ -12910,7 +12910,7 @@ class MarklistPortal(APIView):
             
             examregs = ExamRegistration.objects.filter(
                 student_semester__student_details__student__user=user,
-                exam=exam_id,
+                exam=exam_id,status_id=13
             ).all()
             
            
@@ -17944,7 +17944,7 @@ class ConsolidatedPortal(APIView):
                             .filter(
                                 student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                                 student_semester__student_details__student__user__username=user,
-                                student_semester__colg_batch_prgm_sem__prgm_semester=prg_sem,
+                                student_semester__colg_batch_prgm_sem__prgm_semester=prg_sem,status_id=13
                             )
                             .all()
                         )
@@ -20117,7 +20117,7 @@ class ConsolidatedPortal(APIView):
                     examregs = (ExamRegistration.objects.select_related("student_semester").filter(
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     student_semester__student_details__student__user__username=user,
-                    student_semester__colg_batch_prgm_sem__prgm_semester=prg_sem).all())
+                    student_semester__colg_batch_prgm_sem__prgm_semester=prg_sem,status_id=13).all())
                 
                     for examreg in examregs:
                         exam = Examination.objects.filter(id=examreg.exam.id).first()
@@ -22206,7 +22206,7 @@ class ConsolidatedPortal(APIView):
                         .filter(
                             student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=programme,
                             student_semester__student_details__student__user=user,
-                            student_semester__colg_batch_prgm_sem__prgm_semester=prg_sem,
+                            student_semester__colg_batch_prgm_sem__prgm_semester=prg_sem,status_id=13
                         )
                         .all()
                     )
