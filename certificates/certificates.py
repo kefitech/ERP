@@ -1182,15 +1182,15 @@ class ConsolidatedMarkListGenerate(APIView):
                         else:
                             extr_value_dict["final"] += finalmark_list
                             
-                    else:
-                        finalmark_dict = {
-                            "final": finalmark_list,
-                            "course_name": cours_nme,
-                            "course_code": cours_code,
-                            "course_type": cours_type,
-                            "max_mark": ext_max_mark,
-                            "min_mark": ext_min_mark,
-                        }
+                
+                    finalmark_dict = {
+                        "final": finalmark_list,
+                        "course_name": cours_nme,
+                        "course_code": cours_code,
+                        "course_type": cours_type,
+                        "max_mark": ext_max_mark,
+                        "min_mark": ext_min_mark,
+                    }
                         # (f"{finalmark_dict=}")
                     d_f_no = FalseNumberMark.objects.filter(id=mark.id).last()
                     wth_hld = WithHeldStudentsCourse.objects.filter(
