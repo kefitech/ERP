@@ -1399,8 +1399,9 @@ MAX_CA_COURSE_PARAM_CODE=110 # 107(old) changed to 110
 
 MAX_ESA_COURSE_PARAM_CODE=109 # 108(old) changed to 109
 
+VIVA_PASS_MIN = 117
 
-
+MAX_VIVA_MARK = 118
 # ==========================================================================
 QUEST_BLUE_NOT_GENERATE = "Question paper blue print not found"
 QUEST_NOT_GENERATE = "Question paper not generated"

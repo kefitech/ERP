@@ -138,6 +138,7 @@ def mark_regen_check_update(stud_sem_list,user,check=False,update=False):
                                     
                                     if pass_min_diff < 0:
                                         pass_min_diff=0
+                                    
                                     if pass_min_diff == 0:
                                         result_status=True
                                     else:
@@ -482,10 +483,12 @@ class TeacherCoursesList(APIView):
             sem = jsondata('sem')
             acadamicyear= jsondata('acadamicyear')
             college_id=jsondata('college_id')
-          
+
             ProgrammeSemesterobj=ProgrammeSemester.objects.filter(programme_id=prg,semester_id=sem).first()
+            
+            crs_code_typlist = [206,207,208,218]
            
-            course = ProgrammeCourseSemester.objects.filter(programme_semester=ProgrammeSemesterobj,course__course_type__code__in=[206,207,208,218]).all()
+            course = ProgrammeCourseSemester.objects.filter(programme_semester=ProgrammeSemesterobj,course__course_type__code__in=crs_code_typlist).all()
             # course = ProgrammeCourseSemester.objects.filter(programme_semester=ProgrammeSemesterobj).all()
             serializer_data = TeacherCourseListSerializers(course,many=True)
          
@@ -515,11 +518,15 @@ class StudentsList(APIView):    #students list api
             college_id=request.data["college_id"]
             course_id = request.data["course_id"]
 
-            ### The courses inside the list needs additional plvf marks.
+            ### Course with different course param ###
+            viva_courses = ["BAHE 114"]
+            ### The courses inside the list needs additional plvf marks. ###
             additnl_mrk_cors_lst = ["MMCJ C16",]
+
             course_code = CourseMaster.objects.filter(pk = course_id).first().code
 
             additnl_mrk = course_code in additnl_mrk_cors_lst
+            viva_mrk = course_code in viva_courses
 
             PLVFMarkEntryStatusobj=PLVFMarkEntryStatus.objects.filter(exam_id=exam_id,colg_batch_prgm_sem_id=colg_batch_prgm_sem,programme_course_semester_id=prgm_course_sem_id).first()
             #condition check needed uncomment after execution
@@ -551,7 +558,13 @@ class StudentsList(APIView):    #students list api
             prgm_type_code = programcoursesem.programme_semester.programme.programme_type.code
 
             courseid=programcoursesem.course.id
-            CourseParametersobj=CourseParameters.objects.filter(code=MAX_ESA_COURSE_PARAM_CODE).first()
+            # CourseParametersobj=CourseParameters.objects.filter(code=MAX_ESA_COURSE_PARAM_CODE).first()
+            ### Setup 
+            
+            CourseParametersobj=CourseParameters.objects.filter(
+                code=MAX_VIVA_MARK if viva_mrk else MAX_ESA_COURSE_PARAM_CODE
+                ).first()
+
             courseparameterid=CourseParametersobj.id
             ProgrammeSemesterobj=ProgrammeSemester.objects.filter(id=programcoursesem.programme_semester.id).first()
             programid=ProgrammeSemesterobj.programme.id
@@ -605,7 +618,11 @@ class PLVFMarkEntryUpload(APIView):
         try:
             marklistt=request.data['mark_list']
 
+            ### Course with different course param ###
+            viva_courses = ["BAHE 114"]
+            ### The courses inside the list needs additional plvf marks. ###
             adtnl_intership_cors_lst = ["MMCJ C16",]
+            
 
             programme_course_semester=request.data['programme_course_semester']
             college_batch_prgm_sem=request.data['college_batch_prgm_sem']
@@ -653,7 +670,9 @@ class PLVFMarkEntryUpload(APIView):
                     programid=ProgrammeSemesterobj.programme.id
                     programtypeobj=Programme.objects.filter(id=programid).first()
                     programtype=programtypeobj.programme_type.id
-                    coursparam=CourseParameters.objects.filter(code=ESA_PASS_MINIMUM_CODE).first()
+                    coursparam=CourseParameters.objects.filter(
+                        code=VIVA_PASS_MIN if course_obj.code in viva_courses else ESA_PASS_MINIMUM_CODE
+                        ).first()
                     coursparamval=CourseParametersProgrammeType.objects.filter(course_parms=coursparam,programme_type_id=programtype).first()
                     maxMark=CourseParamsValue.objects.filter(course_parms_programme_type=coursparamval,course_id=ProgrammeCourseSemesterobj.course.id,status_id=ACTIVE_STATE).last().course_parmas_value
                     
@@ -753,6 +772,7 @@ class PLVFMarkEntryUpload(APIView):
                             examobj.save()
                 return format_response(True,PLVFMARK_ADD_SUCCESS_MSG,status_code=status.HTTP_201_CREATED,template_name='plvf_mark_entry.html')                
             else:
+                # print(f"\n{Markexsistancecheck=}")
                 return format_response(False,PLVFMARK_ALREDAY_ADD_MSG,status_code=status.HTTP_201_CREATED,template_name='plvf_mark_entry.html')
         except Exception as e:
             logger.error(e,exc_info=True)
@@ -775,12 +795,14 @@ class PLVFMarkView(APIView):
             user_designation = Group.objects.filter(user=user).all()
             desig=[]
             for i in user_designation:
-            
+
                 desig.append(i.name)
             
             flag=False
             ProgrammeSemesterobj=ProgrammeSemester.objects.filter(programme_id=prg,semester_id=sem).first()
-           
+
+            crs_code_typlist = [206,207,208,218]
+
             ProgrammeSemesterid=ProgrammeSemesterobj.id
             batchobj=Batch.objects.filter(academic_year_id=adm_id).first()
             CollegeDepartmentobj=CollegeDepartment.objects.filter(college_id=college_id).all()
@@ -815,13 +837,13 @@ class PLVFMarkView(APIView):
             studlistnew=[]
             for stud in studcours:
                 studlistnew.append(stud.id)
-            programmecoursesemester=ProgrammeCourseSemester.objects.filter(programme_semester=ProgrammeSemesterobj,course__course_type__code__in=[206,207,208,218]).order_by('course_order')
+            programmecoursesemester=ProgrammeCourseSemester.objects.filter(programme_semester=ProgrammeSemesterobj,course__course_type__code__in=crs_code_typlist).order_by('course_order')
             prg_cours_int_mark=ProjectProgrammeCourseSemesterInnternalmarkserializer(programmecoursesemester,many=True)
             
             ProgrammeSemesterid=ProgrammeSemesterobj.id
            
             
-            ProgrammeCourseSemesterobj=ProgrammeCourseSemester.objects.filter(programme_semester_id=ProgrammeSemesterid,course__course_type__code__in=[206,207,208,218]).all()
+            ProgrammeCourseSemesterobj=ProgrammeCourseSemester.objects.filter(programme_semester_id=ProgrammeSemesterid,course__course_type__code__in=crs_code_typlist).all()
             programcoursesem=len(ProgrammeCourseSemesterobj)
            
             PLVFMarkEntryStatusobj=PLVFMarkEntryStatus.objects.filter(colg_batch_prgm_sem_id__in=studentlist,programme_course_semester__in=ProgrammeCourseSemesterobj).all()
@@ -831,6 +853,7 @@ class PLVFMarkView(APIView):
             
             if programcoursesem == pvlfmark :
                 flag=True
+                
             return format_response(True,'',data={'studentmarks': plvf_mark_stud_serializer.data,'prg_cours_int_mark':prg_cours_int_mark.data,"colg_batch_prgm":CollegeBatchProgrammeobj.id,"prgm_sem_id":ProgrammeSemesterid,'desig':desig,"studlistnew":studlistnew,"flag":flag,"markregen":mark_regen,"regencount":regen_count},status_code=status.HTTP_200_OK, template_name='project_mark_list.html')
         except Exception as e:
             logger.error(e,exc_info=True)

@@ -168,6 +168,11 @@
                                         <td><p class="d-inline"><strong>&nbsp;08&nbsp;</strong>-&nbsp;Credits</p></td>
 
                                     </tr>
+                                    <tr>
+                                        <td><p class="d-inline"><strong>&nbsp;09&nbsp;</strong>-&nbsp;Viva Pass Minimum</p></td>
+                                        <td><p class="d-inline"><strong>&nbsp;10&nbsp;</strong>-&nbsp;Max Viva Mark</p></td>
+
+                                    </tr>
                                 </table>
                             </blockquote>
                         </div>
@@ -196,6 +201,8 @@
                                                 <th class="text-center">06</th>
                                                 <th class="text-center">07</th>
                                                 <th class="text-center">08</th>
+                                                <th class="text-center">09</th>
+                                                <th class="text-center">10</th>
                                                 <!-- <th>Status</th> -->
                                             </tr>
                                         </thead>
@@ -542,6 +549,8 @@
                     param6="NA"
                     param7="NA"
                     param8="NA"
+                    param9="NA"
+                    param10="NA"
                 }
                 else{
                 // for (j=0;j<res.data.pgmCrs[i].course[0].courseParam.length;j++)
@@ -702,7 +711,43 @@
 
                         } 
                     }
-                }
+           
+// -------------------------------------------------------------------------------------------------
+
+        
+                for (j=0;j<paramlength;j++)
+                    {
+                        if (res.data.pgmCrs[i].course[0].courseParam[j].code=="117")
+                    
+                        {
+                            param9=res.data.pgmCrs[i].course[0].courseParam[j].courseParamValue
+                            break;
+                        }
+                        else
+                        {
+                            param9="NA"
+
+                        } 
+                    }
+                
+// -------------------------------------------------------------------------------------------------
+
+        
+                for (j=0;j<paramlength;j++)
+                    {
+                        if (res.data.pgmCrs[i].course[0].courseParam[j].code=="118")
+                    
+                        {
+                            param10=res.data.pgmCrs[i].course[0].courseParam[j].courseParamValue
+                            break;
+                        }
+                        else
+                        {
+                            param10="NA"
+
+                        } 
+                    }
+            }
 // -------------------------------------------------------------------------------------------------
 
                 
@@ -722,6 +767,8 @@
                     '<td class="text-center">'+param6+'</td>'+
                     '<td class="text-center">'+param7+'</td>'+
                     '<td class="text-center">'+param8+'</td>'+
+                    '<td class="text-center">'+param9+'</td>'+
+                    '<td class="text-center">'+param10+'</td>'+
                     // '<td>'+pstatusbtn+'</td>'+
                     '</tr>'
 
