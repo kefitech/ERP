@@ -1274,7 +1274,7 @@ class ConsolidatedMarkListGenerate(APIView):
                         "min_mark": ext_min_mark,
                         "externalstatus": "True",
                     }
-                externalmark_list.append(finalmark_dict)
+                    externalmark_list.append(finalmark_dict)
                 digital_marks_list = []
                 falsenumbermark = FalseNumberMark.objects.filter(
                     digital_false_no_id__in=digitfalsenum
@@ -2254,6 +2254,10 @@ class ConsolidatedMarkListGenerate(APIView):
                 # #f"{is_with_hld=}")
                 # #f"{externalmark_list=}")
                 finalmarkdata.sort(key=lambda x: x.get("course_code"))
+
+                ## improvement and supply
+                if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
+                    finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
                 data = {
                     "candidate_name": fullname,
                     "candidate_code": candidate_code,

@@ -1813,7 +1813,7 @@ END CUSTOM STYLE FILE  -->
 
 
 
-
+                                var semester_col_span = (isMCA? '2':'8')
                                 if ((final_sem && (course_status == "PASSED"))) {
                                     $.each(sgpa, function (ind, sg) {
                                         sg.minMark=sg.maxMark*(0.5)
@@ -1822,7 +1822,7 @@ END CUSTOM STYLE FILE  -->
                                         candidate_cert +=
 
                                             `<tr>
-                                            <td style="border: 1px solid gray; text-align:right" class="pth" colspan="8">
+                                            <td style="border: 1px solid gray; text-align:right" class="pth" colspan=`+ semester_col_span +`>
                                                 Semester ${sg.semester}</td>
                                             <td style="border: 1px solid gray; text-align:center" class="pth">
                                                ${sg.total}</td>
