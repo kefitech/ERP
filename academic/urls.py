@@ -1,6 +1,6 @@
 from django.urls import include, path
 
-from academic import college_programme, course_mapping, student_mapping,collegebatch_programm,stafflist
+from academic import college_programme, course_mapping, student_mapping,collegebatch_programm,stafflist,attnds_view
 
 from . import (
     certificate,
@@ -322,6 +322,26 @@ urlpatterns = [
         "reset-teach",
         stafflist.ResetTeacherPassword.as_view(),
         name="reset-teach",
+    ),
+     path(
+        "attnds-dist",
+        attnds_view.AttndsDistrictList.as_view(),
+        name="attnds-dist",
+    ),
+     path(
+        "attnds-prgm",
+        attnds_view.AttndsExtProgrammeList.as_view(),
+        name="attnds-prgm",
+    ),
+     path(
+        "attnds-scheme",
+        attnds_view.AttndsExternalSchemes.as_view(),
+        name="attnds-scheme",
+    ),
+     path(
+        "attnds-views",
+        attnds_view.BulkattendanceViews.as_view(),
+        name="attnds-views",
     ),
    
 ]
