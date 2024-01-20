@@ -1827,7 +1827,13 @@
             // TODO: Integrate this signature
             $("#sign-img").attr('src', sign);
             $("#exm-code").html(exam_code);
-            var plvf_course_types = [8, 9];
+            if (data.prgmClassId == 16){
+                var plvf_course_types = [];
+            }
+            else{
+                var plvf_course_types = [8, 9];
+            }
+            
             (function () {
                 qr = new QRious({
                     element: document.getElementById("qr-img"),
@@ -1962,6 +1968,7 @@
                             
                             </tr>`
                         );
+                
                         
             }
             
@@ -2156,6 +2163,8 @@
                                     </tr>
                                        `
                 )
+
+                
             });
             
             if (intern_awarded == 0.0) {
