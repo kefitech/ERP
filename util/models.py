@@ -4043,6 +4043,7 @@ class StudentCertificateApplication(Base):
     certificate_type = models.ForeignKey(StudentCertificateTypeMaster, on_delete=models.CASCADE)
     application_number = models.CharField(max_length=100,null=True,blank=True)
     application_date = models.DateField()
+    folio_number = models.CharField(max_length=255,null=True,blank=True)
 
     class Meta:
         db_table = "pgd_std_cert_appln"
@@ -4440,3 +4441,34 @@ class ExtTeacherAllocation(Base):
     user_id = models.IntegerField()
     class Meta:
         db_table = "pgd_ext_tchr_allocation"
+
+#=========================================================================#
+
+# DFM id deletion status Starts #
+
+#=========================================================================#
+
+
+# this table is only used for dfm id deletion related pop-up messages
+
+# ie, Course cancellation , exam cancellation , Student Malpractice etc.
+
+class DfmDeletionStatus(Base): 
+
+    # dfm = models.ForeignKey(DigitalFalseNumber,on_delete=models.CASCADE)
+    dfm_id = models.IntegerField(unique=True)
+    candidate_code=models.CharField(max_length=20)
+    exam = models.ForeignKey(Examination,on_delete=models.CASCADE)
+    course = models.ForeignKey(CourseMaster,on_delete=models.CASCADE)
+    college = models.ForeignKey(AffiliatedCollege,on_delete=models.CASCADE)
+    programme = models.ForeignKey(Programme,on_delete=models.CASCADE)
+    false_number = models.CharField(max_length=1000)
+
+    class Meta:
+        db_table = "pgd_dfm_deletion_status"
+
+#=========================================================================#
+
+# DFM id deletion status Ends #
+
+#=========================================================================#
