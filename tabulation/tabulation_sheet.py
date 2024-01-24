@@ -3464,7 +3464,7 @@ class TabulationSheetPrint(ListAPIView):
                 )
             
             elif input_json["programme_class"] == ["14"]:
-                ##### new gen ug #######
+               ##### MBA #######
                 params = config_uat2()
                 conn = psycopg2.connect(**params)
                 cur = conn.cursor()
@@ -3474,16 +3474,14 @@ class TabulationSheetPrint(ListAPIView):
                 )
                 curfirst = conn.cursor("first")
                 cursecond = conn.cursor("second")
-
                 result1 = curfirst.fetchall()
+                # print(result1)
                 result2 = cursecond.fetchall()
-
-                # print(result2,'result')
                 res2 = [x[0] for x in result2]
                 res1 = [x[0] for x in result1]
 
                 student_list = []
-                splitedSize = 10
+                splitedSize = 12
                 students_splited_list = [
                     res1[x : x + splitedSize]
                     for x in range(0, len(res1), splitedSize)
@@ -3505,15 +3503,12 @@ class TabulationSheetPrint(ListAPIView):
                         stdlist = []
                         for idx, j in enumerate(i):
 
-                            # print(i['std_sem_id'])
                             coursedetails_first = [
                                 i
                                 for i in res2
                                 if j["std_sem_id"] == i["std_sem_id"]
                                 and i["courseid"] == courseids[0]
                             ]
-                            # print(courseids[1])
-                            # print(len(courseids))
                             if len(courseids) > 1:
                                 coursedetails_second = [
                                     i
@@ -3545,8 +3540,8 @@ class TabulationSheetPrint(ListAPIView):
                                     "coursecode": corsed[0]["coursecode"],
                                     "courseTypeId": "",
                                     "statusId": "",
-                                    "maxCa": corsed[0]["max_ca"],
-                                    "maxEse": corsed[0]["max_ese"],
+                                    "max_ca": corsed[0]["max_ca"],
+                                    "max_ese": corsed[0]["max_ese"],
                                     "registeredCount": "",
                                     "esaMark": corsed[0]["esa_mark"],
                                     "caMark": corsed[0]["ca_mark"],
@@ -3565,7 +3560,6 @@ class TabulationSheetPrint(ListAPIView):
                                 }
 
                                 coursedetails_first.append(defdict1)
-
                             if not coursedetails_second:
                                 if len(courseids) > 1:
                                     corsed = [
@@ -3593,8 +3587,8 @@ class TabulationSheetPrint(ListAPIView):
                                         "coursecode": corsed[0]["coursecode"],
                                         "courseTypeId": "",
                                         "statusId": "",
-                                        "maxCa": corsed[0]["max_ca"],
-                                        "maxEse": corsed[0]["max_ese"],
+                                        "max_ca": corsed[0]["max_ca"],
+                                        "max_ese": corsed[0]["max_ese"],
                                         "registeredCount": "",
                                         "esaMark": corsed[0]["esa_mark"],
                                         "caMark": corsed[0]["ca_mark"],
@@ -3659,11 +3653,8 @@ class TabulationSheetPrint(ListAPIView):
                                 dict_copy["is_last"] = False
                             stdlist.append(dict_copy)
                         student_list.append(stdlist)
-                # print('coursedetails_first',coursedetails_first)
-                # print('coursedetails_second',coursedetails_second)
-                # print('student_list',student_list)
-            
                 currentdate = datetime.now().strftime("%d/%m/%Y")
+                print(student_list,"student_list")
                 return format_response(
                     True,
                     "success",
