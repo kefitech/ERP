@@ -3388,11 +3388,19 @@ class StudentModerationMarkDeletedDataHistory(Base):
     class Meta:
         db_table = "pgd_mod_std_mrk_dltd_data_hstry"
 
+class StudentExamMapper(Base):    
+    exam_registration = models.ForeignKey(ExamRegistration,on_delete=models.CASCADE)
+    student = models.ForeignKey(StudentBase,on_delete=models.CASCADE)
+
+    class Meta:
+        db_table = "pgd_stud_exam_mapper"
+
 class StudentGraceMark(Base):    
     digital_false_no = models.ForeignKey(DigitalFalseNumber,on_delete=models.CASCADE)
     grace_type = models.ForeignKey(GraceTypeMaster ,on_delete=models.CASCADE,null=True, blank=True)
     mark = models.CharField(max_length=500)
     description = models.CharField(max_length=500)
+    student_exam = models.ForeignKey(StudentExamMapper ,on_delete=models.CASCADE,null=True, blank=True)
 
     class Meta:
         db_table = "pgd_mod_std_grace_mrk"
