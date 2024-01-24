@@ -3,11 +3,13 @@
 {% block additional_styles %}
 
 
+<link href="{% static 'plugins/flatpickr/custom-flatpickr.css' %}" rel="stylesheet" type="text/css">
+
 <!-- BEGIN PAGE LEVEL STYLES -->
-<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+<!-- <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
 <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
 <script src="https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs/qrcode.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script> -->
 
 <!-- BEGIN GLOBAL MANDATORY STYLES -->
 
@@ -18,20 +20,21 @@
 <!--  BEGIN CUSTOM STYLE FILE  -->
 <!-- <link href="assets/css/scrollspyNav.css" rel="stylesheet" type="text/css" />
 <link rel="stylesheet" type="text/css" href="plugins/jquery-step/jquery.steps.css">
-<link rel="stylesheet" type="text/css" href="assets/css/forms/theme-checkbox-radio.css">
+
 <link href="plugins/flatpickr/custom-flatpickr.css" rel="stylesheet" type="text/css">
 <link href="plugins/noUiSlider/custom-nouiSlider.css" rel="stylesheet" type="text/css">
-<link href="plugins/bootstrap-range-Slider/bootstrap-slider.css" rel="stylesheet" type="text/css">
+<link href="plugins/bootstrap-range-Slider/bootstrap-slider.css" rel="stylesheet" type="text/css"> -->
 
-BEGIN GLOBAL MANDATORY STYLES
+<link rel="stylesheet" type="text/css" href= "{% static 'assets/css/forms/theme-checkbox-radio.css' %}">
+<!-- BEGIN GLOBAL MANDATORY STYLES
 
 END GLOBAL MANDATORY STYLES
 < BEGIN THEME GLOB -->
-<!-- BEGIN PAGE LEVEL STYLES
+<!-- BEGIN PAGE LEVEL STYLES -->
 <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
 <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
 <script src="https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs/qrcode.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script> -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
 
 <!-- <style>
     #dbl {
@@ -277,7 +280,7 @@ END GLOBAL MANDATORY STYLES
                         </div>
                         <div class="col-8 mb-4 mt-1">
                             <div class="select">
-                                <select class="select-text" required id="exams">
+                                <select class="select-text" required id="admissionyear">
                                     <option value="" disabled selected></option>
                                     <!-- <option value="1">Option 1</option>
                                     <option value="2">Option 2</option>
@@ -285,9 +288,15 @@ END GLOBAL MANDATORY STYLES
                                 </select>
                                 <span class="select-highlight"></span>
                                 <span class="select-bar"></span>
-                                <label class="select-label">Examination</label>
+                                <label class="select-label">Admission Year</label>
                             </div>
                         </div>
+                    </div>
+                    <div class="n-chk mt-3 mb-2">
+                        <label class="new-control new-checkbox checkbox-primary" style="color:#555555; font-weight: 400">
+                            <input type="checkbox" class="new-control-input" id="re-print">
+                            <span class="new-control-indicator"></span>&nbsp;Re-print
+                        </label>
                     </div>
                     <div class="col-12" style="text-align: right; padding: 0px;">
                         <button class="mt-1 btn btn-danger mb-1" type="reset" id="reset">Reset</button>
@@ -295,34 +304,107 @@ END GLOBAL MANDATORY STYLES
                             onclick="check()">Submit</button>
                     </div>
                 </div>
-                <div class="row layout-top-spacing" id="dbl">
-                    <div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0">
 
-                        <div class="widget-content br-6">
-                            <div class="table-responsive mb-4 mt-3">
-                                <table id="style-3" class="table style-3" style="width:100%">
-                                    <thead>
-                                        <tr>
-                                            <th class="text-center">Sl.No.</th>
-                                            <th class="text-center">Candi.&nbsp;Code</th>
-                                            <th class="text-center">Candidate</th>
-                                            <th class="text-center">Class</th>
-                                            <th class="text-center">Actions</th>
-                                        </tr>
-                                    </thead>
+                <section id="ListSection"> 
+                    <div class="row layout-top-spacing" id="dbl">
+                        <div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0">
 
-                                    <tbody>
+                            <div class="widget-content br-6">
+                                <div class="table-responsive mb-4 mt-3">
+                                    <table id="style-1" class="table style-1" style="width:100%">
+                                        <thead>
+                                            <tr>
+                                                <th></th>
+                                                <th class="text-center">Sl.No.</th>
+                                                <th class="text-center">Candi.&nbsp;Code</th>
+                                                <th class="text-center">Candidate</th>
+                                                <th class="text-center">Class</th>
+                                                <th class="text-center">Status</th>
+                                                <th class="text-center">Actions</th>
+                                                <!-- <th class="" hidden>hidden</th> -->
+                                            </tr>
+                                        </thead>
 
-                                    </tbody>
+                                        <tbody>
 
-                                </table>
+                                        </tbody>
+
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12" id="printsect" style="text-align: center;">
+                        
+                    </div>
+
+                </section>
+
+                <!-- Begin modal RePrint Comment-->
+                <div id="RePrintModal" class="modal fade bd-example-modal-lg1" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header bg-primary">
+                                <div class="col row" style="text-align: center;">
+                                    <div class="col" style="padding: 1% 0px 1% 0px;">
+                                        <span style="margin: auto; font-size: 18px;">Degree Certificate Re-print</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-body">
+                                
+                                <div class="clipboard" style="margin: 30px 0px 20px 0px;">
+                                    <label><code>Reason for Re-print</code></label>
+                                    <textarea class="form-control" rows="4" placeholder="" id="comments"></textarea>
+                                    <div class="col-12" style="text-align: center; margin-top: 10px">
+                                        <button class="mt-2 mb-3 btn btn-danger" id="printNext" disabled>
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-alert-triangle"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                            &nbsp;Re-Print
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button class="btn btn-primary" data-dismiss="modal" id="modal_close">close</button>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="col-12" id="dblz" style="text-align: center;">
-                    <button class="btn btn-primary mt-3 mb-2" type="button" id="listPrint">Print</button>
+                <!-- End Modal -->
+                <!-- Begin modal FolioAdd-->
+                <div id="FolioAddModal" class="modal fade bd-example-modal-lg1" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header bg-primary">
+                                <div class="col row" style="text-align: center;">
+                                    <div class="col" style="padding: 1% 0px 1% 0px;">
+                                        <span style="margin: auto; font-size: 18px;">Add Folio Number</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-body">
+                                
+                                <div class="clipboard" style="margin: 30px 0px 20px 0px;">
+                                    <label><code>Folio Number</code></label>
+                                    <input id="studdet-hdn" type="text" hidden>
+                                    <input id="folioinput" type="text" class="form-control" autocomplete="off">
+                                    <div class="col-12" style="text-align: center; margin-top: 10px">
+                                        <button class="mt-2 mb-3 btn btn-danger" id="add-folio" oncli disabled>
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-alert-triangle"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                            &nbsp;Add
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button class="btn btn-primary" data-dismiss="modal" id="modal_close">close</button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
+                <!-- End Modal -->
+
+
             </div>
         </div>
     </div>
@@ -395,15 +477,17 @@ END GLOBAL MANDATORY STYLES
 
 <script src="{% static 'plugins/table/datatable/datatables.js' %}"></script>
 <script>
-    // var e;
+    // render: function (e, a, t, n) {
+    //             return '<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+    //         }
+
     c1 = $('#style-1').DataTable({
         headerCallback: function (e, a, t, n, s) {
+          
             e.getElementsByTagName("th")[0].innerHTML = '<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
         },
         columnDefs: [{
-            targets: 0, width: "30px", className: "", orderable: !1, render: function (e, a, t, n) {
-                return '<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
-            }
+            targets: 0, width: "30px", className: "", orderable: !1,
         }],
         "oLanguage": {
             "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
@@ -411,6 +495,22 @@ END GLOBAL MANDATORY STYLES
             "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
             "sSearchPlaceholder": "Search...",
             "sLengthMenu": "Results :  _MENU_",
+        },
+
+        "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
+                
+                // $('td:eq(0)', nRow);
+                $('td:eq(1)', nRow).addClass("text-center");
+                $('td:eq(2)', nRow).addClass("text-center");
+                // $('td:eq(3)', nRow).addClass("text-center");
+                $('td:eq(4)', nRow).addClass("text-center");
+                // $('td:eq(5)', nRow).addClass("text-center");
+                $('td:eq(6)', nRow).addClass("text-center");
+                // $('td:eq(7)', nRow).addClass("text-center");
+                // $('td:eq(8)', nRow).addClass("text-center");
+                // $('td:eq(9)', nRow).addClass("text-center");
+                // $('td:eq(10)', nRow).addClass("text-center");
+                // $('td:eq(6)', nRow).addClass("text-center");
         },
         "lengthMenu": [10, 20, 50, 100],
         "pageLength": 10
@@ -449,7 +549,7 @@ END GLOBAL MANDATORY STYLES
                 $('td:eq(2)', nRow).addClass("text-center");
                 $('td:eq(3)', nRow).addClass("text-center");
                 $('td:eq(4)', nRow).addClass("text-center");
-                // $('td:eq(5)', nRow).addClass("text-center");
+                $('td:eq(5)', nRow).addClass("text-center");
                 // $('td:eq(6)', nRow).addClass("text-center");
                 // $('td:eq(7)', nRow).addClass("text-center");
                 // $('td:eq(8)', nRow).addClass("text-center");
@@ -518,10 +618,18 @@ END GLOBAL MANDATORY STYLES
         $("#iconsAccordion").hide();
         // $("#style-2").dataTable().fnClearTable();
         $("#submit").prop('disabled', true)
+        $("#ListSection").css('display','none');
 
         // TEST
         // $("#submit").prop('disabled', false)
+    });
+        
 
+
+        $("#re-print").change(function(){
+            $("#ListSection").css('display','none');
+
+        })
 
         $("#prg-type").change(function () {
 
@@ -543,17 +651,15 @@ END GLOBAL MANDATORY STYLES
                             var data = res.data;
                             var prg_grps = data.programmeGroups;
 
-                            // console.log(data)
+                            
                             $("#prg-grp").empty();
                             $("#prg-grp").append('<option value="" disabled selected></option>');
-                            $("#prg-grp").append(`<option value="3">UG</option>`);
-                            // // $.each(prg_grps, function (index, prg_grp) {
 
+                            
+                            $.each(prg_grps, function (index, prg_grp) {
+                                $("#prg-grp").append(`<option value="${prg_grp.id}">${prg_grp.title}</option>`);
 
-                             
-
-                            // // }
-                            // )
+                             })
 
 
                         }
@@ -717,7 +823,6 @@ END GLOBAL MANDATORY STYLES
                             var data = res.data;
                             var semesters = data.semesters;
 
-                            console.log(data)
                             $("#semesters").empty();
                             $("#semesters").append('<option value="" disabled selected></option>');
 
@@ -742,10 +847,9 @@ END GLOBAL MANDATORY STYLES
          $("#semesters").change(function () {
 
             var prgm_sem =  $("#semesters").val()
-            console.log(prgm_sem)
 
             var token = '{{csrf_token}}';
-            var url = "{% url 'consolidated-examinations' %}?format=json";
+            var url = "{% url 'consolidated-admissionyear' %}?format=json";
             var res = $.ajax
                 ({
                     headers: { "X-CSRFToken": token },
@@ -760,32 +864,30 @@ END GLOBAL MANDATORY STYLES
 
                         if (res.success == true) {
                             var data = res.data;
-                            var examinations = data.examinations;
-
-                            // console.log(data)
-                            $("#exams").empty();
-                            $("#exams").append('<option value="" disabled selected></option>');
-
-                            $.each(examinations, function (index, examination) {
+                            var admissionyr = data.admissionyear;
 
 
-                                $("#exams").append(`<option value="${examination.id}">${examination.title}</option>`);
+                            $("#admissionyear").empty();
+                            $("#admissionyear").append('<option value="" disabled selected></option>');
+
+                            $.each(admissionyr, function (index, admn) {
+
+
+                                $("#admissionyear").append(`<option value="${admn.id}">${admn.admissionYear}</option>`);
 
                             })
 
 
                         }
-                    }
+                    },error: (res) => {console.log("ERROR: ",res)}
 
 
                 });
 
         });
 
-        $("#exams").change(function () {
+        $("#admissionyear").change(function () {
             $("#submit").prop('disabled', false)
-            
-
         });
 
         $("#reset").click(function () {
@@ -794,7 +896,7 @@ END GLOBAL MANDATORY STYLES
             $("#prgms").empty()
             $("#schemes").empty()
             $("#semesters").empty()
-            $("#exams").empty()
+            $("#admissionyear").empty()
             $("#clgs").empty()
             $("#iconsAccordion").hide();
             // $("#style-2").dataTable().fnClearTable();
@@ -809,14 +911,32 @@ END GLOBAL MANDATORY STYLES
             // $("#publish").show();
 
             var prgm = $("#prgms").val();
-            var exam = $("#exams").val();
+            var admissionyear = $("#admissionyear").val();
             var clg = $("#clgs").val();
-            var scheme = $("#schemes").val()
-            
-            // TEST
-            // prgm= 14
-            // exam= 624
-            // clg= 78
+            var scheme = $("#schemes").val();
+            var re_print = $("#re-print").prop("checked");
+
+            if(re_print==true){
+                $("#printsect").empty();
+
+                $("#printsect").append(
+                    `<button class="btn btn-primary mt-3 mb-2" type="button" id="reprint"  data-toggle="modal" data-target="#RePrintModal">Re-Print</button>`
+                )
+            }
+            else{
+                $("#printsect").empty();
+
+                $("#printsect").append(
+                    `<button class="btn btn-primary mt-3 mb-2" type="button" id="listPrint" onclick="NewTestFn()">Print</button>`
+                )
+
+            }
+
+
+            // // TEST
+            // prgm= 16
+            // admissionyear= 1
+            // clg= 85
             // scheme= 1
 
             var token = '{{csrf_token}}';
@@ -829,69 +949,68 @@ END GLOBAL MANDATORY STYLES
                     dataType: "json",
                     data: {
                         "prgm": prgm,
-                        "exam": exam,
+                        "admissionyear": admissionyear,
                         "clg": clg,
-                        "scheme": scheme
+                        "scheme": scheme,
+                        "re-print":re_print,
 
                     },
                     success: (res) => {
 
                         if(res.success == true){
+                            $("#ListSection").css('display','block');
                             var data=res.data;
                             var cert_appln=res.data.certificateApplication;
-                            console.log("Data: ",data);
-                            c3.clear().draw();
+                            c1.clear().draw();
                             
                             $.map(cert_appln,function(cert,index)
                             {
 
-                                memo_html='<a id="MemoSndBtn" class="dropdown-item" href="javascript:void(0);">No available actions</a>'
-                                // // TEST
-                                // // || rev.revStatus == "PENDING"
-                                // if (rev.revStatus == "COMPLETED"){
-                                //     memo_html = '<a id="MemoSndBtn" class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" data-target="#MemoSendModal" onclick="MemoDetails('+rev.revCrsId+')">Send Memo</a>'
-                                //     checkbx_html = '<td class="text-center"><label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-chk" id="customer-all-info" value="'+rev.revCrsId+'">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label></td>'
-                                // }else if(rev.revStatus == "MEMO GENERATED"){
-                                //     memo_html = '<a id="MemoSndBtn" class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" data-target="#MemoViewModal" onclick="MemoView('+rev.revCrsId+')">View</a>'
-                                // }else{
-                                //     memo_html='<a id="MemoSndBtn" class="dropdown-item" href="javascript:void(0);">No available actions</a>'
-                                // }
-                                
-                                
+
+                                action_html='<a class="dropdown-item" href="javascript:void(0);">No available actions</a>'
+                                checkbx_html=`<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n`+
+                                                `<input type="checkbox" class="new-control-input child-chk select-customers-info select-customers-chk" id="customer-chld-info" value="${cert.studDetId} data-studdet="${cert.studDetId}" disabled>\n`+
+                                                `<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n`+
+                                            `</label>`
+                                sts_clas = 'bg-secondary' 
+
+                                if (cert.status == "GENERATED"){
+                                    sts_clas = 'bg-success'
+                                    action_html = `<a id="Folio" class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" data-target="#FolioAddModal" onclick="FolioDet(${cert.studDetId})">Add Folio Number</a>`
+                                    
+                                    if (re_print==true){
+                                        checkbx_html=`<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n`+
+                                                    `<input type="checkbox" class="new-control-input child-chk select-customers-info select-customers-chk" id="customer-chld-info" data-studdet="${cert.studDetId}">\n`+
+                                                    `<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n`+
+                                                `</label>`
+                                    }
+                                }else if(cert.status == "PENDING") {
+                                    sts_clas = 'bg-danger' 
+                                    checkbx_html=`<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n`+
+                                                    `<input type="checkbox" class="new-control-input child-chk select-customers-info select-customers-chk" id="customer-chld-info" data-studdet="${cert.studDetId}">\n`+
+                                                    `<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n`+
+                                                `</label>`
+                                }
                                 sl_no=parseInt(index)+parseInt(1)
-                                c3.row.add({
-                                    "0":sl_no,
-                                    "1":cert.candidateCode, 
-                                    "2":cert.candidateName,
-                                    "3":cert.class,
-                                    "4":'<div class="dropdown custom-dropdown">'+
+                                var newRow = c1.row.add({
+                                    "0":checkbx_html,
+                                    "1":sl_no,
+                                    "2":cert.candidateCode, 
+                                    "3":cert.candidateName,
+                                    "4":cert.class,
+                                    "5":'<div style="display: inline-flex;"><div class="t-dot '+sts_clas+' mt-1"></div>&nbsp;' + cert.status,
+                                    "6":'<div class="dropdown custom-dropdown">'+
                                         '<a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">'
                                             +'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a>'
                                             +'<div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">'
-                                                +memo_html
+                                                +action_html
                                                 
                                             +'</div>'
-                                        +'</div>'
-                                        
+                                        +'</div>',
+                                    
                                     
                                 }).draw();
 
-                                // c3.row.add({
-                                //     "0":sl_no,
-                                //     "1":cert.cndCode, 
-                                //     "2":(cert.cndName).toUpperCase(),
-                                //     "3":cert.class,
-                                //     "4":'<div class="dropdown custom-dropdown">'+
-                                //         '<a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">'
-                                //             +'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a>'
-                                //             +'<div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">'
-                                //                 +memo_html
-                                                
-                                //             +'</div>'
-                                //         +'</div>'
-                                        
-                                    
-                                // }).draw();
                             });
 
                            
@@ -907,52 +1026,217 @@ END GLOBAL MANDATORY STYLES
 
         });
 
-$("#listPrint").on('click',function(){
-    
-    var url= "{% url 'certificate-application-list-print' %}";
 
-    var token="{{csrf_token}}";
+        document.getElementById("comments").addEventListener("keyup", function() {
+            var nameInput = document.getElementById('comments').value;
+            if (nameInput != "") {
+                $("#printNext").prop('disabled', false);
+            } else {
+                $("#printNext").prop('disabled', true);
+            }
+        });
+        document.getElementById("folioinput").addEventListener("keyup", function() {
+            var nameInput = document.getElementById('folioinput').value;
+            if (nameInput != "") {
+                $("#add-folio").prop('disabled', false);
+            } else {
+                $("#add-folio").prop('disabled', true);
+            }
+        });
 
-    var programme_id= $("#prgms").val();
-    var exam_id=$("#exams").val();
-    var scheme=$("#schemes").val();
-    var clg = $("#clgs").val();
-    var group_id =$("#prg-grp option:selected").text();
 
-    
-    data={
-        "programme_id":programme_id,
-        "examid":exam_id,
-        "scheme":scheme,
-        "clg":clg,
-        "group_id":group_id,
-    }
 
-    
-    $.ajax({
-    url: url,
-    type: 'post',
-    data: data,
-    headers: {
-         "X-CSRFToken": token
-    },
-    // dataType: 'json',
-    success: function (res) {
+        function NewTestFn(){
+            
+            var url= "{% url 'certificate-application-list-print' %}";
+            var token="{{csrf_token}}";
+            // var group_id =$("#prg-grp option:selected").text();
+            var programme_id= $("#prgms").val();
+            var admissionyear=$("#admissionyear").val();
+            var scheme=$("#schemes").val();
+            var clg = $("#clgs").val();
+            var comment = $("#comments").val();
+            var re_print = $("#re-print").prop("checked");
 
-        // var data=res.data;
-        var w = window.open("certificate-application-list-print");
+            
+            stud_det_list = $(".select-customers-chk:checked").map(function () {
+                console.log($(this).data('studdet'))
+                return $(this).data('studdet');
+            }).get().join();
+            console.log("STDDET: ", stud_det_list)
 
-        w.document.open();
-        w.document.write(res);
-        w.document.close();
+            if (stud_det_list == ""){
+                swal(
+                    'Warning!',
+                    "No students were selected.",
+                    'warning'
+                )
 
-    }
-});
-});
+                return
+            }
+            
+
+            data={
+                "programme_id":programme_id,
+                "admissionyear":admissionyear,
+                "scheme":scheme,
+                "clg":clg,
+                "stud_det_list":stud_det_list,
+                "comment":comment
+                // "group_id":group_id,
+            }
+
+            
+            $.ajax({
+            url: url,
+            type: 'post',
+            data: data,
+            headers: {
+                "X-CSRFToken": token
+            },
+            // dataType: 'json',
+            success: function (res) {
+
+                // var data=res.data;
+                var w = window.open("certificate-application-list-print");
+
+                w.document.open();
+                w.document.write(res);
+                w.document.close();
+                
+                $("#submit").click()
+            }
+        });
+        };
+
+        $("#printNext").click(function(){
+            var url= "{% url 'certificate-application-list-print' %}";
+            var token="{{csrf_token}}";
+            // var group_id =$("#prg-grp option:selected").text();
+            var programme_id= $("#prgms").val();
+            var admissionyear=$("#admissionyear").val();
+            var scheme=$("#schemes").val();
+            var clg = $("#clgs").val();
+            var comment = $("#comments").val();
+            
+            var re_print = $("#re-print").prop("checked");
+            
+            stud_det_list = $(".select-customers-chk:checked").map(function () {
+                return $(this).data('studdet');;
+            }).get().join();
+            
+            if (stud_det_list == ""){
+                swal(
+                    'Warning!',
+                    "No students were selected.",
+                    'warning'
+                )
+
+                return
+            }
+
+            data={
+                "programme_id":programme_id,
+                "admissionyear":admissionyear,
+                "scheme":scheme,
+                "clg":clg,
+                "stud_det_list":stud_det_list,
+                "comment":comment
+                // "group_id":group_id,
+            }
+
+            
+            $.ajax({
+            url: url,
+            type: 'post',
+            data: data,
+            headers: {
+                "X-CSRFToken": token
+            },
+            // dataType: 'json',
+            success: function (res) {
+                var w = window.open("certificate-application-list-print");
+
+                w.document.open();
+                w.document.write(res);
+                w.document.close();
+
+                $("#comments").val("")
+                $("#RePrintModal").modal('toggle');
+                $("#submit").click()
+                
+                
+            }
+        });
+        });
+        
+        function FolioDet(stddet){
+            $("#studdet-hdn").val(stddet);
+        }
+
+        $("#add-folio").on('click',function(){
+                var url= "{% url 'certificate-folio-entry' %}";
+                var token="{{csrf_token}}";
+                var folio_no = $("#folioinput").val()
+                var stud_det = $("#studdet-hdn").val()
+
+                data={
+                    "stud_det_id":stud_det,
+                    "folio":folio_no,
+                }
+                swal({
+                        title: 'Are you sure?',
+                        text: "You won't be able to revert this!",
+                        type: 'warning',
+                        showCancelButton: true,
+                        confirmButtonText: 'Yes, Add!',
+                        padding: '2em'
+                    }).then(function(result){
+                        if(result.value){
+                            $.ajax({
+                                url: url,
+                                type: 'post',
+                                data: data,
+                                headers: {
+                                    "X-CSRFToken": token
+                                    },
+                                // dataType: 'json',
+                                success: function (res) {
+                                    swal(
+                                        'Success!',
+                                        'Folio Number Added Successfully.',
+                                        'success'
+                                        )
+
+                                },error: (res)=> {
+                                    swal(
+                                                'Error!',
+                                                'Something went wrong.',
+                                                'error'
+                                        )
+                                }
+                                
+                            }).then(function(){
+                                $("#folioinput").val("")
+                                $("#FolioAddModal").modal('toggle');
+                                $("#submit").click()
+                            });
+                        }
+                    })
+                
+                
+                
+        });
+
+
+        // function FolioAdd(stud_det){
+            
+        // }
+
         // $(".bd-example-modal-lgsb").on('show.bs.modal', function (e) {
         //     var relatedElement = e.relatedTarget;
         //     var user = relatedElement.dataset.user;
-        //     // console.log(user_id)
+        
         //     curr_candidate = candidates.filter((obj) => obj.user == user)[0]
         //     var cand_name = curr_candidate.candidateName;
         //     var course_name = curr_candidate.courseName
@@ -963,7 +1247,7 @@ $("#listPrint").on('click',function(){
         //     var prgm_name = curr_candidate.programmeName;
         //     var prgm_class = curr_candidate.programmeClass;
         //     var grade = curr_candidate.grade;
-        //     console.log(prgm_class,'prgmmm')
+        
         //     if (prgm_class != 15){
         //         var ccpa_mark = curr_candidate.totalCcpa.toFixed(2)
         //     }
@@ -983,7 +1267,7 @@ $("#listPrint").on('click',function(){
         //     if (prgm_class == 15){
         //         $("#bed_prov").show()
         //         $('#ug_prov').hide()
-        //         console.log('beeedd')
+        
         //         msg = `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that the above candidate has passed the <b>B.Ed.</b> Degree Examination with details as shown below : 
         //         </tr>`
 
@@ -1028,7 +1312,7 @@ $("#listPrint").on('click',function(){
         //     var reader = new FileReader();
         //     reader.onload = function () {
         //         base64data = reader.result;
-        //         console.log(base64data);
+        
         //     };
         //     reader.readAsDataURL(this.files[0]);
         // });
@@ -1055,7 +1339,7 @@ $("#listPrint").on('click',function(){
         //             selectedRows.push(row);
 
         //             var stud_det = $(this).data('stud-det');
-        //             console.log(stud_det)
+        
         //             stud_det_ids.push(stud_det);
 
         //         }
@@ -1091,7 +1375,7 @@ $("#listPrint").on('click',function(){
        
         // $("#confirm_extend_button").click(function () {
 
-        //     console.log(stud_det_ids)
+        
         //     var prgm = $("#prgms").val();
         //     var token = '{{csrf_token}}';
         //     var url = "{% url 'generate-ug-provisional' %}?format=json";
@@ -1148,7 +1432,6 @@ $("#listPrint").on('click',function(){
 
 
 
-    });
+    // });
 </script>
-
 {% endblock head %}
