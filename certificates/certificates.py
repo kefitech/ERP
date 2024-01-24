@@ -120,7 +120,8 @@ from util.models import (
     WithHeldStudentsCourse,
     ResultGenerationStatus,
     SyllabusMaster,SchemeMaster,
-    RevaluationCourse,StudentDetail
+    RevaluationCourse,StudentDetail,
+    AdmissionYearMaster
 )
 from util.serializers import (
     CollegeProgrammeSerializer,
@@ -2580,6 +2581,31 @@ class FetchExams(ListAPIView):
             status_code=status.HTTP_200_OK,
             template_name="marklist_gen.html",
         )
+    
+class FetchAdmissionYear(ListAPIView):
+    def post(self, request):
+        try:
+            user = request.user
+            admissionyear_obj=AdmissionYearMaster.objects.all()
+            
+            admissionyear = [{"id":x.id,"admission_year":x.admission_year} for x in admissionyear_obj]
+
+            return format_response(
+                True,
+                FETCH_SUCCESS_MSG,
+                data={"admissionyear": admissionyear},
+                status_code=status.HTTP_200_OK,
+                template_name="marklist_gen.html",
+            )
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(
+                False,
+                BAD_GATEWAY,
+                {},
+                BAD_GATEWAY_ERROR_CODE,
+                status_code=status.HTTP_400_BAD_REQUEST,
+            )
 
 
 class ConsolidatedMarkList(APIView):

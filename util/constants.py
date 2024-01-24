@@ -1485,8 +1485,6 @@ SECOND_LEVEL = 2
 THIRD_LEVEL = 3
 PROF_ESA = 5
 
-COURSE_PARAM_TOTAL_ESA = 109
-COURSE_PARAM_ESA_PASS_MIN = 112
 # Fee Management==========================================================
 
 SUCCESS_STATUS = 22
@@ -1515,6 +1513,18 @@ MRK_PUBLISH_MSG = "Successfully published the marklist"
 MRK_GENERATE_MSG = "Successfully generated the marklist"
 
 COLLEGE_ALREADY_UPLOADED="college details are already uploaded"
+
+
+# COURSE PARAM CODES =======================
+
+MAX_CA_COURSE_PARAM_CODE=110 # 107(old) changed to 110
+MAX_ESA_COURSE_PARAM_CODE=109 # 108(old) changed to 109
+COURSE_PARAM_TOTAL_ESA = 109
+COURSE_PARAM_ESA_PASS_MIN = 112
+COURSE_PARAM_CREDIT = 116
+
+
+
 
 # for custom response
 def format_response(

@@ -911,7 +911,11 @@ class AllSemSGPASerializer(serializers.ModelSerializer):
         representation = super().to_representation(instance)
         # Convert fields from string to int
         representation['semester_id'] = int(representation['semester_id'])
-        representation["exam"]=ExamRegistration.objects.filter(student_semester__id=representation["student_semester"]).values("exam__title","exam__year","exam__month","exam__year").first()
+        exam_reg = instance.exam_reg
+        if exam_reg:    
+            representation["exam"]=ExamRegistration.objects.filter(id = exam_reg.id,student_semester__id=representation["student_semester"]).values("exam__code","exam__title","exam__year","exam__month","exam__year").first()
+        else:
+            representation["exam"]=ExamRegistration.objects.filter(student_semester__id=representation["student_semester"]).values("exam__code","exam__title","exam__year","exam__month","exam__year").first()
         # Convert other fields as needed
 
         return representation
