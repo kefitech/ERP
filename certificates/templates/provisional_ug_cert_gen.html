@@ -519,6 +519,7 @@ END GLOBAL MANDATORY STYLES
                                             </td>
                                         </tr>
                                     </table>
+
                                     <table style="margin-bottom: 10px;">
                                         <tr style="text-align: left; font-size: 13px;">
                                             <td class="space" style="visibility: hidden;">Serial No.&nbsp;:&nbsp;023
@@ -568,7 +569,39 @@ END GLOBAL MANDATORY STYLES
                                             <th class="pth" style="text-align: left;" id="bed-cand-grade">:&nbsp;A</th>
                                         </tr>
                                     </table>
-
+                                    
+                                     <!-- ---------------------- UG PROVISSIONAL CERTIFICATE ---------------------- -->
+                                     <table style="text-align: center; font-size: 16px;" id="ug_prov">
+                                        <tr>
+                                            <td class="pth" style="text-align: left;">Issued to Sri./Smt.</td>
+                                            <th class="pth" style="text-align: left; min-width: 400px !important;" id="ug-mdl-candidate"></th>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="2" class="pth1" style="text-align: left; line-height: 2;" id="ug-mdl-msg">
+                                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that the above candidate has
+                                                passed the <b>B.Ed.</b> Degree Examination with details as shown below :</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="pth" style="text-align: left;">Programme</td>
+                                            <th class="pth" style="text-align: left;" id="ug-mdl-pgm">:&nbsp;B.Ed. - English</th>
+                                        </tr>
+                                        <tr>
+                                            <td class="pth" style="text-align: left;">Month & Year of Exam</td>
+                                            <th class="pth" style="text-align: left;" id="ug-mdl-month-year">:&nbsp;October 2022</th>
+                                        </tr>
+                                        <tr>
+                                            <td class="pth" style="text-align: left;">Exam Code</td>
+                                            <th class="pth" style="text-align: left;" id="ug-mdl-exam-code">:&nbsp;16519402</th>
+                                        </tr>
+                                        <tr>
+                                            <td class="pth" style="text-align: left;">Candidate Code</td>
+                                            <th class="pth" style="text-align: left;" id="ug-mdl-cand-code">:&nbsp;16520350001</th>
+                                        </tr>
+                                        <tr>
+                                            <td class="pth" style="text-align: left;">Grade</td>
+                                            <th class="pth" style="text-align: left;" id="ug-cand-grade">:&nbsp;A</th>
+                                        </tr>
+                                    </table>
 
 
 
@@ -615,11 +648,8 @@ END GLOBAL MANDATORY STYLES
                                                 Class</th>
                                         </tr>
                                     </table> -->
-                                     <table style="text-align: center; font-size: 16px;" id="ug_prov">
-                                        <tr>
-                                            <td colspan="2" class="pth1" style="text-align: left; line-height: 2;"  id="mdl-msg">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that Sri./Smt. <b>Lorem Ipsum</b> has passed the Double Main First Degree Programme in Economics  and Media Studies (B.A.) under the Choice Based Credit and Semester (CBCS) system with candidate code <b>Lorem Ipsum</b> session <b>Lorem Ipsum</b> and obtained an overall Grade <b>Lorem Ipsum</b></td>
-                                        </tr>
-                                    </table>
+
+                                   
                                     <!-- <table style="page-break-after: always; margin-top: 300px;"> -->
                                         <table style="page-break-after: always; margin-top: 200px;">
                                             <tr>
@@ -1334,13 +1364,13 @@ END GLOBAL MANDATORY STYLES
             var prgm_class = curr_candidate.programmeClass;
             var grade = curr_candidate.grade;
             console.log(prgm_class,'prgmmm')
-            if (prgm_class != 15){
-                var ccpa_mark = curr_candidate.totalCcpa.toFixed(2)
-            }
+            // if (prgm_class != 15){
+            //     var ccpa_mark = curr_candidate.totalCcpa.toFixed(2)
+            // }
             var grade_status=curr_candidate.grade
             var verify = curr_candidate.verify;
             
-            var proced_result=curr_candidate.procedResult;
+            // var proced_result=curr_candidate.procedResult;
            
             (function () {
                     qr = new QRious({
@@ -1371,8 +1401,23 @@ END GLOBAL MANDATORY STYLES
             else {
                 $("#bed_prov").hide()
                 $('#ug_prov').show()
-                msg = `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that Sri./Smt. <b>${cand_name}</b> has passed the Double Main First Degree Programme in ${prgm_name} (${curr_candidate.prgmClass}) under the Choice Based Credit and Semester (CBCS) system with candidate code <b>${cand_code}</b> session <b>${month_year}</b> and obtained an overall Grade <b>${proced_result[0][0].ccpaGrade}</b>`
+                msg = `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that the above candidate has passed the <b>B.Ed.</b> Degree Examination with details as shown below : 
+                </tr>`
+
+                $("#ug-mdl-candidate").html(`:&nbsp;${cand_name}`)
+                $("#ug-mdl-msg").html(msg)
+                $("#ug-mdl-pgm").html(`:&nbsp;${course_name}`)
+                $("#ug-mdl-month-year").html(`:&nbsp;${month_year}`)
+                $("#ug-mdl-exam-code").html(`:&nbsp;${exam_code}`)
+                $("#ug-mdl-cand-code").html(`:&nbsp;${cand_code}`)
+                $("#ug-cand-grade").html(`:&nbsp;${grade}`)
                 $("#mdl-date-gen").html(`&nbsp;${date_gen}`)
+
+                // msg = `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that Sri./Smt. `+
+                // `<b>${cand_name}</b> has passed the Double Main First Degree Programme in ${prgm_name} (${curr_candidate.prgmClass})`+
+                // ` under the Choice Based Credit and Semester (CBCS) system with candidate code <b>${cand_code}</b> session `+
+                // `<b>${month_year}</b> and obtained an overall Grade <b>${proced_result[0][0].ccpaGrade}</b>`
+                // $("#mdl-date-gen").html(`&nbsp;${date_gen}`)
             }
            
 
@@ -1406,7 +1451,7 @@ END GLOBAL MANDATORY STYLES
 
             // Get a list of all checkboxes in the table with id "style-2"
             var checkboxes = $('#style-2').find(':checkbox');
-
+            
             // Create an empty array to hold the selected rows
             var selectedRows = [];
 
