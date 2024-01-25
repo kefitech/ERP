@@ -22155,11 +22155,8 @@ class ConsolidatedPortal(APIView):
                             
 
                         
-                            ccpa=float(bedcgpa/tcredit)
+                            ccpa=float("{:.3f}".format(round((bedcgpa/tcredit),3)))
                             bedpercentage=ccpa*10
-
-
-
                             bedpercentagegrade=find_grade_ug(prg_type,prg_grp,prg_class,ccpa)
 
                             data = {
@@ -22214,9 +22211,9 @@ class ConsolidatedPortal(APIView):
                                 # "sign": sign,
                                 "gen_date": date_gen,
                                 "course_pass": course_pass,
-                                "ccpa":"{:.3f}".format(round(ccpa,3)),
+                                "ccpa":ccpa,
                                 "totalcredit":tcredit,
-                                "bedpercentage":"{:.2f}".format(round(bedpercentage,2)),
+                                "bedpercentage":bedpercentage,
                                 "bedpercentagegrade":bedpercentagegrade,
                                 
                                
