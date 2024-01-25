@@ -71,6 +71,36 @@ def mark_decrypt(data):
     except Exception as e:
         return 0.0
 
+
+def final_pass_month_and_year(sem_list,sgpaserilizer):
+    """
+    Returns the final pass month and year with exam code
+    """
+    m_n_y_obj = datetime.datetime.min
+    for sem in sem_list:
+        temp_list = []
+        for sgpa in list(sgpaserilizer.data):
+            if sem == sgpa["semester_id"]:
+                temp_list.append(sgpa)
+        if len(temp_list) > 1:
+            temp_list = list(
+                filter(
+                lambda x : x['status'] == 48, temp_list
+            ))
+
+        month = temp_list[0]['exam']['exam__month']
+        year = temp_list[0]['exam']['exam__year']
+        
+        date_obj = datetime.datetime.strptime(f"{month} {year}","%B %Y")
+        if m_n_y_obj < date_obj:
+            m_n_y_obj = date_obj
+            exam_cd = temp_list[0]['exam']['exam__code']
+
+    mnth_n_yr = m_n_y_obj.strftime("%B %Y")
+
+    return mnth_n_yr,exam_cd
+
+
 def dfm_obj_filter(digitfalsenum):
     """
     Returns <DigitalFalseNumber objects> with distinct <StudentSemesterCourse objects> with highest mark.
@@ -177,7 +207,7 @@ def find_class(agr_total, gnd_total):
     if per >= 60.0:
         # return "FIRST CLASS"
         return "I"
-    elif per >= 59 and per <= 50:
+    elif per < 60 and per >= 50:
         # return "SECOND CLASS"
         return "II"
     else:
@@ -429,27 +459,7 @@ class CertificateApplicationPrint(ListAPIView):
                 sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
 
                 ##---------------------- Month and Year ----------------------##
-                m_n_y_obj = datetime.datetime.min
-                for sem in sem_list:
-                    temp_list = []
-                    for sgpa in list(sgpaserilizer.data):
-                        if sem == sgpa["semester_id"]:
-                            temp_list.append(sgpa)
-                    if len(temp_list) > 1:
-                        temp_list = list(
-                            filter(
-                            lambda x : x['status'] == 48, temp_list
-                        ))
-
-                    month = temp_list[0]['exam']['exam__month']
-                    year = temp_list[0]['exam']['exam__year']
-                    
-                    date_obj = datetime.datetime.strptime(f"{month} {year}","%B %Y")
-                    if m_n_y_obj < date_obj:
-                        m_n_y_obj = date_obj
-                        exam_cd = temp_list[0]['exam']['exam__code']
-        
-                mnth_n_yr = m_n_y_obj.strftime("%B %Y")
+                mnth_n_yr,exam_cd = final_pass_month_and_year(sem_list,sgpaserilizer)
 
                 ##---------------------- Class/Grade ----------------------##
                 sgpa_mark_list = sgpa_mark_filter(list(sgpaserilizer.data))
