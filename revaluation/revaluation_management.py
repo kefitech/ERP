@@ -108,7 +108,12 @@ def revaluation_application_filter(data_set,rev_type_list):
         dfm_tab = DigitalFalseNumber.objects.filter(exam_registration_course__in = ex_rg_crs )
         
         
-        rev_crs = RevaluationCourse.objects.filter(revaluation_application__revaluation_application_type__code__in=rev_type_list, digital_false_no__in = dfm_tab,digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__id__in=data_set["course_list"],digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in=data_set["camp_list"]).distinct("digital_false_no")
+        rev_crs = RevaluationCourse.objects.filter(
+                revaluation_application__revaluation_application_type__code__in=rev_type_list,
+                digital_false_no__in = dfm_tab,
+                digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__id__in=data_set["course_list"],
+                digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in=data_set["camp_list"]
+            ).distinct("digital_false_no")
         
         return rev_crs
     
@@ -240,10 +245,6 @@ class CampWiseRevaluationApplicationBundles(ListAPIView):
             
             # # TEST
             # print(f"\n{camplist=}")
-            # aodata=CampRoleAllocation.objects.filter(camp_schedule__sub_camp__id__in=[110],camp_group__group=22).distinct('camp_user')
-            # print(f"\n{aodata=}")
-            # for item in aodata:
-            #     print(item.camp_user)
             # qp = []
 
             rev_data = []
@@ -261,15 +262,20 @@ class CampWiseRevaluationApplicationBundles(ListAPIView):
                                         "total_mark":rev["total_mark"]
                                         
                                     })
+                # TEST
             #     else:
-            #         print(f"\n{rev['camp_id']=}")
-            #         qp.append(rev['bundle_code'][:6])
+            #         qp.append(rev['bundle_code'])
+
+            #         sub_camp = SubCampMaster.objects.filter(id = rev['camp_id']).first()
+            #         print(f"\nCurrentWrong: {sub_camp.name} ::: {sub_camp.id}")
+            #         chnge_cmp = SubCampMaster.objects.filter(id__in = camplist, camp=sub_camp.camp)
+            #         lst = [(x.name,x.id) for x in chnge_cmp]
+            #         print(f"ChangeTo: {lst}")
 
             # new_qp =list(unique_everseen(qp))
             # print(f"\n{new_qp=}")
-            # sorted_list = sorted(new_qp, key=lambda x: int(''.join(filter(str.isdigit, x))))
-            # print(f"\n{sorted_list=}")
 
+            
 
             sorted_data = sort_final_data(rev_data,request.data.get('order_bundle'))
             
