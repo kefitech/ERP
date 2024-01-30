@@ -511,6 +511,7 @@ def find_class_two(agr_total, gnd_total):
         return "III"
     
 def final_pass_month_and_year(sem_list,sgpaserilizer):
+    print(sgpaserilizer.data)
     m_n_y_obj = datetime.min
     for sem in sem_list:
         temp_list = []
@@ -533,6 +534,7 @@ def final_pass_month_and_year(sem_list,sgpaserilizer):
             exam_name = temp_list[0]['exam']['exam__title']
 
     mnth_n_yr = m_n_y_obj.strftime("%B %Y")
+    print(mnth_n_yr,exam_cd,exam_name)
 
     return mnth_n_yr,exam_cd,exam_name
 
@@ -1659,6 +1661,7 @@ class ConsolidatedMarkListGenerate(APIView):
                                 }
                                 # print("mark_dict_list",mark_dict_list)  
                     else:
+                        course_pass = "FAILED"
                         cgpa_status = False
 
                         sgpa = SGPA.objects.filter(
@@ -3217,10 +3220,13 @@ class ProvisionalCandidates(APIView):
 
             prgm_name = programme.name
             prg_class = programme.programme_class.title
+            prg_class_id = programme.programme_class.id
             prg_grp = programme.programme_group.title
-
-            course_name = f"{prg_class} {prgm_name}"
-
+            print(prg_class_id)
+            if prg_class_id in [14,16]:
+                course_name = f"{prgm_name}"
+            else:
+                course_name = f"{prg_class} {prgm_name}"
             if prg_grp == "PG":
                 prgm_name = "Post Graduation Degree Examination"
             else:
@@ -17555,124 +17561,146 @@ class MarklistPortal(APIView):
                     sgpa_mark = []
                     course_pass = "PASSED"
                     if current_semester == final_sem:
-                        cgpa_status = "True"
-                        mark_dict_list = {"status": cgpa_status}
+                        is_failed = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details,status_id=49).exists()
+                        if not is_failed:
 
-                        sgpa = SGPA.objects.filter(
-                            student_semester__student_details__student__user_id=candidate,
-                            student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
-                        ).all()
+                            course_pass = "PASSED"
+                            cgpa_status = "True"
+                            mark_dict_list = {"status": cgpa_status}
 
-                        sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
-                       
-                        is_final_sem = "True"
+                            sgpa = SGPA.objects.filter(
+                                student_semester__student_details__student__user_id=candidate,
+                                student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
+                            ).all()
 
-                        sgpa_mark = json.loads(json.dumps(sgpaserilizer.data))
-                        semester_data = []  # Dictionary to store semester data by semester_id
-                        filtered_courses = []
-                        for entry in sgpa_mark:
-                            semester_id = entry['semester_id']
-                            if semester_id in semester_data:
-                                filtered_courses = filter(lambda course: course['semester_id'] == semester_id, sgpa_mark)
-                                filtered_courses = list(filtered_courses)
-                                total_values = [float(item['total']) for item in filtered_courses]
-                                max_total = max(total_values)
-                                for item in filtered_courses:
-                                    item['total'] = max_total
-                            else :
-                                semester_data.append(semester_id)
-                        sgpa_mark =  list(unique_everseen(sgpa_mark, key=lambda x: x['semester_id']))
-                        failed_sgpa = list(
-                            filter(lambda x: x.get("status") != 48, sgpa_mark)
-                        )
-                        if failed_sgpa != []:
+                            sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
+                        
+                            is_final_sem = "True"
+
+                            sgpa_mark = json.loads(json.dumps(sgpaserilizer.data))
+                            semester_data = []  # Dictionary to store semester data by semester_id
+                            filtered_courses = []
+                            for entry in sgpa_mark:
+                                semester_id = entry['semester_id']
+                                if semester_id in semester_data:
+                                    filtered_courses = filter(lambda course: course['semester_id'] == semester_id, sgpa_mark)
+                                    filtered_courses = list(filtered_courses)
+                                    total_values = [float(item['total']) for item in filtered_courses]
+                                    max_total = max(total_values)
+                                    for item in filtered_courses:
+                                        item['total'] = max_total
+                                else :
+                                    semester_data.append(semester_id)
+                            sgpa_mark =  list(unique_everseen(sgpa_mark, key=lambda x: x['semester_id']))
+                            # failed_sgpa = list(
+                            #     filter(lambda x: x.get("status") != 48, sgpa_mark)
+                            # )
+                            # if failed_sgpa != []:
+                            #     course_pass = "FAILED"
+
+                            sgpa_mark.sort(key=lambda x: int(x.get("semester", 0)))
+
+                            sem_wise_courses = list(
+                                DigitalFalseNumber.objects.filter(
+                                    exam_registration_course__student_semester_course__student_semester__student_details__student__user_id=candidate,
+                                    exam_registration_course__student_semester_course__student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
+                                ).values(
+                                    course=F(
+                                        "exam_registration_course__student_semester_course__prgm_sem_course__course"
+                                    ),
+                                    semester=F(
+                                        "exam_registration_course__student_semester_course__student_semester__colg_batch_prgm_sem__prgm_semester__semester__title"
+                                    ),
+                                )
+                            )
+
+                            sem_dic = {}
+
+                            for sem_wise_course in sem_wise_courses:
+                                semester = sem_wise_course.get("semester")
+                                course = sem_wise_course.get("course")
+
+                                semester_courses = sem_dic.get(semester, [])
+
+                                semester_courses.append(course)
+                                sem_dic[semester] = semester_courses
+
+                            for key, val in sem_dic.items():
+                                crs_temp = (
+                                    CourseParamsValue.objects.filter(
+                                        course_id__in=val,
+                                        course_parms_programme_type__course_parms__title__in=[
+                                            "Internal Marks",
+                                            "External Marks",
+                                        ],
+                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                    )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        mrk_flt=Cast(
+                                            "course_parmas_value", FloatField()
+                                        )
+                                    )
+                                    .aggregate(max_mark=Sum("mrk_flt"))
+                                )
+
+                                # crs_temp["semester"] = key
+                                # ((crs_temp))
+
+                                course_temp_esa = (
+                                    CourseParamsValue.objects.filter(
+                                        course_id__in=val,
+                                        course_parms_programme_type__course_parms__title__in=[
+                                            "Course Pass Minimum",
+                                        ],
+                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                    )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        mrk_flt=Cast(
+                                            "course_parmas_value", FloatField()
+                                        )
+                                    )
+                                    .aggregate(min_mark=Sum("mrk_flt"))
+                                )
+
+                                tmp_dict = {}
+                                tmp_lst = list(
+                                    filter(
+                                        lambda x: x.get("semester") == key, sgpa_mark
+                                    )
+                                )
+                                total_awarded_mark=0
+                                for item in sgpa_mark:
+                                    total_awarded_mark += float(item['total'])
+                                if tmp_lst:
+                                    tmp_dict = tmp_lst[0]
+                                    tmp_dict["max_mark"] = crs_temp["max_mark"]
+                                    tmp_dict["min_mark"] = course_temp_esa["min_mark"]
+                                    mark_dict_list = {
+                                        "status": cgpa_status,
+                                        "sgpa_mark": sgpa_mark,
+                                    }
+                        else:
                             course_pass = "FAILED"
+                            cgpa_status = "False"
+                            is_final_sem = "True"
+                            sgpa = SGPA.objects.filter(
+                                student_semester__student_details__student__user_id=candidate,
+                                student_semester__colg_batch_prgm_sem__prgm_semester__semester_id=examsem,
+                            ).all()
+                            sgpaserilizer = SGPASerializer(sgpa, many=True)
 
-                        sgpa_mark.sort(key=lambda x: int(x.get("semester", 0)))
+                            sgpa_mark = json.loads(json.dumps(sgpaserilizer.data))
 
-                        sem_wise_courses = list(
-                            DigitalFalseNumber.objects.filter(
-                                exam_registration_course__student_semester_course__student_semester__student_details__student__user_id=candidate,
-                                exam_registration_course__student_semester_course__student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
-                            ).values(
-                                course=F(
-                                    "exam_registration_course__student_semester_course__prgm_sem_course__course"
-                                ),
-                                semester=F(
-                                    "exam_registration_course__student_semester_course__student_semester__colg_batch_prgm_sem__prgm_semester__semester__title"
-                                ),
-                            )
-                        )
-
-                        sem_dic = {}
-
-                        for sem_wise_course in sem_wise_courses:
-                            semester = sem_wise_course.get("semester")
-                            course = sem_wise_course.get("course")
-
-                            semester_courses = sem_dic.get(semester, [])
-
-                            semester_courses.append(course)
-                            sem_dic[semester] = semester_courses
-
-                        for key, val in sem_dic.items():
-                            crs_temp = (
-                                CourseParamsValue.objects.filter(
-                                    course_id__in=val,
-                                    course_parms_programme_type__course_parms__title__in=[
-                                        "Internal Marks",
-                                        "External Marks",
-                                    ],
-                                    course_parms_programme_type__programme_type_id=prgm_type_id,
-                                )
-                                .values("course__code")
-                                .order_by("course__code")
-                                .annotate(
-                                    mrk_flt=Cast(
-                                        "course_parmas_value", FloatField()
-                                    )
-                                )
-                                .aggregate(max_mark=Sum("mrk_flt"))
-                            )
-
-                            # crs_temp["semester"] = key
-                            # ((crs_temp))
-
-                            course_temp_esa = (
-                                CourseParamsValue.objects.filter(
-                                    course_id__in=val,
-                                    course_parms_programme_type__course_parms__title__in=[
-                                        "Course Pass Minimum",
-                                    ],
-                                    course_parms_programme_type__programme_type_id=prgm_type_id,
-                                )
-                                .values("course__code")
-                                .order_by("course__code")
-                                .annotate(
-                                    mrk_flt=Cast(
-                                        "course_parmas_value", FloatField()
-                                    )
-                                )
-                                .aggregate(min_mark=Sum("mrk_flt"))
-                            )
-
-                            tmp_dict = {}
-                            tmp_lst = list(
-                                filter(
-                                    lambda x: x.get("semester") == key, sgpa_mark
-                                )
-                            )
-                            total_awarded_mark=0
-                            for item in sgpa_mark:
-                                total_awarded_mark += float(item['total'])
-                            if tmp_lst:
-                                tmp_dict = tmp_lst[0]
-                                tmp_dict["max_mark"] = crs_temp["max_mark"]
-                                tmp_dict["min_mark"] = course_temp_esa["min_mark"]
-                                mark_dict_list = {
-                                    "status": cgpa_status,
-                                    "sgpa_mark": sgpa_mark,
-                                }
+                            sgpa_mark.sort(key=lambda x: int(x.get("semester", 0)))
+                            total_awarded_mark = float(sgpa_mark[0]['total'])
+                            mark_dict_list = {
+                                "status": cgpa_status,
+                                "sgpa_mark": sgpa_mark,
+                            }
                     else:
                         cgpa_status = "False"
 
@@ -23575,146 +23603,168 @@ class ConsolidatedPortal(APIView):
                     sgpa_mark = []
                     course_pass = "PASSED"
                     if current_semester == final_sem:
-                        cgpa_status = "True"
-                        mark_dict_list = {"status": cgpa_status}
+                        is_failed = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details,status_id=49).exists()
+                        if not is_failed:
+                            course_pass = "PASSED"
+                            cgpa_status = "True"
+                            mark_dict_list = {"status": cgpa_status}
 
-                        sgpa = SGPA.objects.filter(
-                            student_semester__student_details__student__user_id=candidate,
-                            student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
-                        ).all()
-
-
-                        sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
-                       
-                        is_final_sem = "True"
-
-                        sgpa_mark = json.loads(json.dumps(sgpaserilizer.data))
-                        semester_data = []  # Dictionary to store semester data by semester_id
-                        filtered_courses = []
-                        for entry in sgpa_mark:
-                            semester_id = entry['semester_id']
-                            if semester_id in semester_data:
-                                filtered_courses = filter(lambda course: course['semester_id'] == semester_id, sgpa_mark)
-                                filtered_courses = list(filtered_courses)
-                                total_values = [float(item['total']) for item in filtered_courses]
-                                max_total = max(total_values)
-                                for item in filtered_courses:
-                                    item['total'] = max_total
-                            else :
-                                semester_data.append(semester_id)
-                        sgpa_mark =  list(unique_everseen(sgpa_mark, key=lambda x: x['semester_id']))
-                        failed_sgpa = list(
-                            filter(lambda x: x.get("status") != 48, sgpa_mark)
-                        )
-                        if failed_sgpa != []:
-                            course_pass = "FAILED"
-
-                        sgpa_mark.sort(key=lambda x: int(x.get("semester", 0)))
-                        # max_totals = defaultdict(float)
-                        # for item in sgpa_mark:
-                        #     semester_id = item['semester_id']
-                        #     total = float(item['total'])
-                        #     if total > max_totals[semester_id]:
-                        #         max_totals[semester_id] = total
-                        # sgpa_mark = [item for item in sgpa_mark if float(item['total']) == max_totals[item['semester_id']]]
-                        # seen_semester_ids=set ()
-                        # new_sgpa_mark = []
-                        # for item in sgpa_mark:
-                        #     semester_id = item['semester_id']
-                        #     if semester_id not in seen_semester_ids:
-                        #         seen_semester_ids.add(semester_id)
-                        #         new_sgpa_mark.append(item)
-                     
-
-                        sem_wise_courses = list(
-                            StudentSemesterCourse.objects.filter(
+                            sgpa = SGPA.objects.filter(
                                 student_semester__student_details__student__user_id=candidate,
-                               
-                            ).values(
-                                course=F(
-                                    "prgm_sem_course__course"
-                                ),
-                                semester=F(
-                                    "student_semester__colg_batch_prgm_sem__prgm_semester__semester__title"
-                                ),
-                            )
-                        )
+                                student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
+                            ).all()
 
-                       
-                        sem_dic = {}
-                        # print(sem_wise_courses,'semse')
-                        for sem_wise_course in sem_wise_courses:
-                            semester = sem_wise_course.get("semester")
-                            course = sem_wise_course.get("course")
 
-                            semester_courses = sem_dic.get(semester, [])
+                            sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
+                        
+                            is_final_sem = "True"
 
-                            semester_courses.append(course)
-                            sem_dic[semester] = semester_courses
+                            sgpa_mark = json.loads(json.dumps(sgpaserilizer.data))
+                            semester_data = []  # Dictionary to store semester data by semester_id
+                            filtered_courses = []
+                            for entry in sgpa_mark:
+                                semester_id = entry['semester_id']
+                                if semester_id in semester_data:
+                                    filtered_courses = filter(lambda course: course['semester_id'] == semester_id, sgpa_mark)
+                                    filtered_courses = list(filtered_courses)
+                                    total_values = [float(item['total']) for item in filtered_courses]
+                                    max_total = max(total_values)
+                                    for item in filtered_courses:
+                                        item['total'] = max_total
+                                else :
+                                    semester_data.append(semester_id)
+                            sgpa_mark =  list(unique_everseen(sgpa_mark, key=lambda x: x['semester_id']))
+                            # failed_sgpa = list(
+                            #     filter(lambda x: x.get("status") != 48, sgpa_mark)
+                            # )
+                            # if failed_sgpa != []:
+                            #     course_pass = "FAILED"
 
-                        for key, val in sem_dic.items():
-                            # print(val,candidate_code,'last_')
-                            crs_temp = (
-                                CourseParamsValue.objects.filter(
-                                    course_id__in=val,
-                                    course_parms_programme_type__course_parms__title__in=[
-                                        "Internal Marks",
-                                        "External Marks",
-                                    ],
-                                    course_parms_programme_type__programme_type_id=prgm_type_id,
+                            sgpa_mark.sort(key=lambda x: int(x.get("semester", 0)))
+                            # max_totals = defaultdict(float)
+                            # for item in sgpa_mark:
+                            #     semester_id = item['semester_id']
+                            #     total = float(item['total'])
+                            #     if total > max_totals[semester_id]:
+                            #         max_totals[semester_id] = total
+                            # sgpa_mark = [item for item in sgpa_mark if float(item['total']) == max_totals[item['semester_id']]]
+                            # seen_semester_ids=set ()
+                            # new_sgpa_mark = []
+                            # for item in sgpa_mark:
+                            #     semester_id = item['semester_id']
+                            #     if semester_id not in seen_semester_ids:
+                            #         seen_semester_ids.add(semester_id)
+                            #         new_sgpa_mark.append(item)
+                        
+
+                            sem_wise_courses = list(
+                                StudentSemesterCourse.objects.filter(
+                                    student_semester__student_details__student__user_id=candidate,
+                                
+                                ).values(
+                                    course=F(
+                                        "prgm_sem_course__course"
+                                    ),
+                                    semester=F(
+                                        "student_semester__colg_batch_prgm_sem__prgm_semester__semester__title"
+                                    ),
                                 )
-                                .values("course__code")
-                                .order_by("course__code")
-                                .annotate(
-                                    mrk_flt=Cast(
-                                        "course_parmas_value", FloatField()
+                            )
+
+                        
+                            sem_dic = {}
+                            # print(sem_wise_courses,'semse')
+                            for sem_wise_course in sem_wise_courses:
+                                semester = sem_wise_course.get("semester")
+                                course = sem_wise_course.get("course")
+
+                                semester_courses = sem_dic.get(semester, [])
+
+                                semester_courses.append(course)
+                                sem_dic[semester] = semester_courses
+
+                            for key, val in sem_dic.items():
+                                # print(val,candidate_code,'last_')
+                                crs_temp = (
+                                    CourseParamsValue.objects.filter(
+                                        course_id__in=val,
+                                        course_parms_programme_type__course_parms__title__in=[
+                                            "Internal Marks",
+                                            "External Marks",
+                                        ],
+                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                    )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        mrk_flt=Cast(
+                                            "course_parmas_value", FloatField()
+                                        )
+                                    )
+                                    .aggregate(max_mark=Sum("mrk_flt"))
+                                )
+
+                                # crs_temp["semester"] = key
+                                # ((crs_temp))
+
+                                course_temp_esa = (
+                                    CourseParamsValue.objects.filter(
+                                        course_id__in=val,
+                                        course_parms_programme_type__course_parms__title__in=[
+                                            "Course Pass Minimum",
+                                        ],
+                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                    )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        mrk_flt=Cast(
+                                            "course_parmas_value", FloatField()
+                                        )
+                                    )
+                                    .aggregate(min_mark=Sum("mrk_flt"))
+                                )
+
+                                tmp_dict = {}
+                                tmp_lst = list(
+                                    filter(
+                                        lambda x: x.get("semester") == key, sgpa_mark
                                     )
                                 )
-                                .aggregate(max_mark=Sum("mrk_flt"))
-                            )
+                                # print(tmp_lst,'tmp_lst')
+                                total_awarded_mark=0
+                                for item in sgpa_mark:
+                                    total_awarded_mark += float(item['total'])
+                                if tmp_lst:
+                                    tmp_dict = tmp_lst[0]
+                                    tmp_dict["max_mark"] = crs_temp["max_mark"]
+                                    tmp_dict["min_mark"] = course_temp_esa["min_mark"]
+                                    mark_dict_list = {
+                                        "status": cgpa_status,
+                                        "sgpa_mark": sgpa_mark,
+                                    }
+                                    # print(crs_temp["max_mark"],'crstemp')
+                        else:
+                            course_pass = "FAILED"
+                            cgpa_status = "False"
+                            is_final_sem = "True"
+                            sgpa = SGPA.objects.filter(
+                                student_semester__student_details__student__user_id=candidate,
+                                student_semester__colg_batch_prgm_sem__prgm_semester__semester_id=examsem,
+                            ).all()
+                            sgpaserilizer = SGPASerializer(sgpa, many=True)
 
-                            # crs_temp["semester"] = key
-                            # ((crs_temp))
+                            sgpa_mark = json.loads(json.dumps(sgpaserilizer.data))
 
-                            course_temp_esa = (
-                                CourseParamsValue.objects.filter(
-                                    course_id__in=val,
-                                    course_parms_programme_type__course_parms__title__in=[
-                                        "Course Pass Minimum",
-                                    ],
-                                    course_parms_programme_type__programme_type_id=prgm_type_id,
-                                )
-                                .values("course__code")
-                                .order_by("course__code")
-                                .annotate(
-                                    mrk_flt=Cast(
-                                        "course_parmas_value", FloatField()
-                                    )
-                                )
-                                .aggregate(min_mark=Sum("mrk_flt"))
-                            )
-
-                            tmp_dict = {}
-                            tmp_lst = list(
-                                filter(
-                                    lambda x: x.get("semester") == key, sgpa_mark
-                                )
-                            )
-                            # print(tmp_lst,'tmp_lst')
-                            total_awarded_mark=0
-                            for item in sgpa_mark:
-                                total_awarded_mark += float(item['total'])
-                            if tmp_lst:
-                                tmp_dict = tmp_lst[0]
-                                tmp_dict["max_mark"] = crs_temp["max_mark"]
-                                tmp_dict["min_mark"] = course_temp_esa["min_mark"]
-                                mark_dict_list = {
-                                    "status": cgpa_status,
-                                    "sgpa_mark": sgpa_mark,
-                                }
-                                # print(crs_temp["max_mark"],'crstemp')
+                            sgpa_mark.sort(key=lambda x: int(x.get("semester", 0)))
+                            total_awarded_mark = float(sgpa_mark[0]['total'])
+                            mark_dict_list = {
+                                "status": cgpa_status,
+                                "sgpa_mark": sgpa_mark,
+                            }
 
                     else:
+
                         cgpa_status = "False"
 
                         sgpa = SGPA.objects.filter(
@@ -24457,7 +24507,7 @@ class ConsolidatedPortal(APIView):
                         "esa_awarded": esa_awarded,
                         "esa_max": esa_max,
                         "esa_min": esa_min,
-                        "total_awarded": total_awarded,
+                        "total_awarded": total_awarded_mark,
                         "total_max": total_max,
                         "total_min": total_min,
                         "result_status": "WITH HELD"
