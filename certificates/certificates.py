@@ -511,7 +511,6 @@ def find_class_two(agr_total, gnd_total):
         return "III"
     
 def final_pass_month_and_year(sem_list,sgpaserilizer):
-    print(sgpaserilizer.data)
     m_n_y_obj = datetime.min
     for sem in sem_list:
         temp_list = []
@@ -1478,7 +1477,6 @@ class ConsolidatedMarkListGenerate(APIView):
                 course_pass = "PASSED"
                 if current_semester == final_sem:
                     is_failed = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details,status_id=49).exists()
-                    print("is_failed",is_failed)
                     if not is_failed:
                         course_pass = "PASSED"
 
@@ -3222,7 +3220,6 @@ class ProvisionalCandidates(APIView):
             prg_class = programme.programme_class.title
             prg_class_id = programme.programme_class.id
             prg_grp = programme.programme_group.title
-            print(prg_class_id)
             if prg_class_id in [14,16]:
                 course_name = f"{prgm_name}"
             else:
@@ -3254,7 +3251,7 @@ class ProvisionalCandidates(APIView):
                 .filter(
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
-                    exam=exam
+                    exam=exam,student_semester__student_details__candidate_code="63420139002"
                 )
                 .all().order_by("student_semester__student_details__candidate_code")
             )
@@ -3266,9 +3263,8 @@ class ProvisionalCandidates(APIView):
             sem_list = [int(x.semester.title) for x in prgm_sem_objs]
 
             complete_data = []
-
+            
             for exam_reg in examregs:
-                
                 candidate = exam_reg.student_semester.student_details.student.user.id
                 usr_prfl = UserProfiles.objects.filter(
                     user_id=candidate
@@ -3278,7 +3274,6 @@ class ProvisionalCandidates(APIView):
                 else:
                     fullname = exam_reg.student_semester.student_details.student.user.get_full_name().upper()
                 candidate_code = exam_reg.student_semester.student_details.student.user.username
-
                 exmprgmsemeter = ExamProgrammeSemesterMapping.objects.get(
                     exam=exam_reg.exam
                 )
@@ -3305,10 +3300,9 @@ class ProvisionalCandidates(APIView):
                             student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
                             student_semester__student_details=stud_det,
                         ).all().order_by("exam_reg__exam__id")
-
+                        
 
                         sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
-
                         sgpa_mark_obj_list = sgpa_mark_filter(list(sgpaserilizer.data))
                         sgpa_mark_list = [float(x['total']) for x in sgpa_mark_obj_list]
                         gnd_total = sum(sgpa_mark_list)
@@ -8971,10 +8965,6 @@ class GenerateUGConsolidate(APIView):
                 #     status_id=49).exists()
                 if not is_failed :
                     if prg_class_id == 15 :
-                        print(SGPA.objects.filter(
-                            student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
-                            student_semester__student_details=stud_det,
-                        ).values("sgpa","student_semester"),candidate_code,'sgpaastudent')
                         sgpa_mrk = SGPA.objects.filter(
                             student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
                             student_semester__student_details=stud_det,
@@ -8982,16 +8972,36 @@ class GenerateUGConsolidate(APIView):
 
                         internalmark_list = []
                         internalmark_list2 = []
+
+                        examlist = ExamRegistrationCourseMapper.objects.filter(
+                        # exam_registration__in=examreg,
+                        student_semester_course__in=std_sem_crs,
+                        student_semester_course__student_semester__student_details__student__user_id=candidate,
+                        ).values_list("exam_registration__exam__id", flat=True).distinct()
+
+                        res_published = ResultPublish.objects.filter(
+                            exam_id__in=examlist, status__label="RESULT PUBLISHED"
+                        ).all()
+
+                        exm_published = [x.exam.id for x in res_published]
+
+
+
                         examregcousr = ExamRegistrationCourseMapper.objects.filter(
                         # exam_registration__in=examreg,
                         student_semester_course__in=std_sem_crs,
                         student_semester_course__student_semester__student_details__student__user_id=candidate,
                         ).distinct()
-                        digitfalsenum = set(
+
+
+
+                        digitfalsenum_raw = set(
                         DigitalFalseNumber.objects.filter(
                             exam_registration_course__in=examregcousr
                         ).values_list("id", flat=True)
                         )
+                        digitfalsenum = dfm_obj_filter(digitfalsenum_raw)
+
                         examid=ExamRegistration.objects.filter(student_semester__id__in=set(student_semester_list)).distinct()
                         for examreg in examid :
                             exam_id_list.append(examreg.exam.id)
@@ -10097,6 +10107,7 @@ class GenerateUGConsolidate(APIView):
                         is_final_sem = False
 
                         sgpa_mark = list(sgpaserilizer.data)
+                        sgpa_mark = sgpa_mark_filter(sgpa_mark)
                         sgpa_mark.sort(key=lambda x: int(x.get("semester", 0)))
                         mark_dict_list = {
                             "status": cgpa_status,
@@ -18419,7 +18430,7 @@ class MarklistPortal(APIView):
                     finalmarkdata.sort(key=lambda x: x.get("course_code"))
 
                     ## Improvement and Supplementary Course Filter ###
-                 
+   
                     data = {
                         "candidate_name": fullname,
                         "candidate_code": candidate_code,
@@ -20830,28 +20841,62 @@ class ConsolidatedPortal(APIView):
                         examprgm_id=[]
                         result_gen_status_list=[]
                         data_col_list=[]
-                        is_failed = SGPA.objects.filter(
-                            student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
-                            student_semester__student_details=stud_det,
-                            status_id=49).exists()
-                        if is_failed is False :
+
+                        # is_failed = False
+                        # failcheck=SGPA.objects.filter(
+                        #     student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
+                        #     student_semester__student_details=stud_det).all()
+                        # student_semester_ids = [item.student_semester.id for item in failcheck]
+                        # is_repeating = len(student_semester_ids) != len(set(student_semester_ids))
+                        # if is_repeating:
+                        #     sgpa_objects_with_status_48 = [item for item in failcheck if item.status_id == 48]
+                        #     if sgpa_objects_with_status_48: 
+                        #         is_failed=False
+                        #     else:
+                        #         is_failed=True
+                        # else:
+                        #     is_failed=False
+
+                        # is_failed = SGPA.objects.filter(
+                        #     student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
+                        #     student_semester__student_details=stud_det,
+                        #     status_id=49).exists()
+                        is_failed = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details,status_id=49).exists()
+                        if is_failed is False : 
                             sgpa_mrk = SGPA.objects.filter(
                                 student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
                                 student_semester__student_details=stud_det,
                             ).values_list("sgpa", flat=True)
+                            
 
                             internalmark_list = []
                             internalmark_list2 = []
+                            examlist = ExamRegistrationCourseMapper.objects.filter(
+                        # exam_registration__in=examreg,
+                            student_semester_course__in=std_sem_crs,
+                            student_semester_course__student_semester__student_details__student__user_id=candidate,
+                            ).values_list("exam_registration__exam__id", flat=True).distinct()
+
+                            res_published = ResultPublish.objects.filter(
+                                exam_id__in=examlist, status__label="RESULT PUBLISHED"
+                            ).all()
+
+                            exm_published = [x.exam.id for x in res_published]
+
+
                             examregcousr = ExamRegistrationCourseMapper.objects.filter(
                             # exam_registration__in=examreg,
                             student_semester_course__in=std_sem_crs,
                             student_semester_course__student_semester__student_details__student__user_id=candidate,
                             ).distinct()
-                            digitfalsenum = set(
+
+                            digitfalsenum_raw = set(
                             DigitalFalseNumber.objects.filter(
                                 exam_registration_course__in=examregcousr
                             ).values_list("id", flat=True)
                             )
+                            digitfalsenum = dfm_obj_filter(digitfalsenum_raw)
+
                             examid=ExamRegistration.objects.filter(student_semester__id__in=set(student_semester_list)).distinct()
                             for examreg in examid :
                                 exam_id_list.append(examreg.exam.id)
@@ -21749,7 +21794,7 @@ class ConsolidatedPortal(APIView):
                             is_final_sem = False
 
                             sgpa_mark = list(sgpaserilizer.data)
-                        
+                            sgpa_mark = sgpa_mark_filter(sgpa_mark)
                             sgpa_mark.sort(key=lambda x: int(x.get("semester", 0)))
                             mark_dict_list = {
                                 "status": cgpa_status,
@@ -22769,6 +22814,7 @@ class ConsolidatedPortal(APIView):
                             complete_data.append(data)
 
                         complete_data = list(unique_everseen(complete_data)) 
+                        print(complete_data)
                         # print("complete_data",complete_data)
                     return Response(
                        
