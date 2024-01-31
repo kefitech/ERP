@@ -262,7 +262,7 @@ class CampWiseRevaluationApplicationBundles(ListAPIView):
                                         "total_mark":rev["total_mark"]
                                         
                                     })
-                # TEST
+            #     # TEST
             #     else:
             #         qp.append(rev['bundle_code'])
 
