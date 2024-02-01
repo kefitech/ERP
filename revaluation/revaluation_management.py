@@ -1097,7 +1097,8 @@ class RevaluationStatusReport(ListAPIView):
 
             data = {
                 "revaluation_report": reval_report,
-                "courses":courses 
+                "courses":courses,
+                "usr":request.user.username   #  STATUS CHANGE - 1/2 
             }
             return format_response(
             True,
@@ -1982,3 +1983,71 @@ class RevaluationSendMultipleMemo(ListAPIView):
             logger.error(e,exc_info=True)
             return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='rev_status_report_list.html')
 
+
+#  STATUS CHANGE - 2/2 - START
+class StatusChng(ListAPIView):
+    def post(self, request):
+        try:
+
+            rev_crs_id = request.data.get("rev_crs_id")
+            prog_id = request.data.get("programme_id")
+
+            rev_crs_obj = RevaluationCourse.objects.filter(id=rev_crs_id,revaluation_application__revaluation_application_type=REV_APPLN_TYPE_REVALUATION).first()
+            if rev_crs_obj:
+                RevaluationFalseNumberMarkObjExstChk=RevaluationFalseNumberMark.objects.filter(digital_false_no=rev_crs_obj.digital_false_no).exists()
+                if (RevaluationFalseNumberMarkObjExstChk==True):
+                    RevaluationFalseNumberMarkObj=RevaluationFalseNumberMark.objects.filter(digital_false_no=rev_crs_obj.digital_false_no).first()
+                    FalseNumberMarkObj=FalseNumberMark.objects.filter(digital_false_no=rev_crs_obj.digital_false_no).first()
+
+                    org_mark = mark_decryption(FalseNumberMarkObj.mark)
+                    new_mark = mark_decryption(RevaluationFalseNumberMarkObj.mark)
+
+                    completed_state = State.objects.get(label='COMPLETED')
+
+                    if (float(org_mark)>=float(new_mark)):
+                        rev_crs_obj.status = completed_state
+                        rev_crs_obj.save()
+                    else:
+                        return format_response(
+                            False,
+                            "Sorry! You can not able to change the status. ",
+                            {},
+                            BAD_GATEWAY_ERROR_CODE,
+                            status_code=status.HTTP_400_BAD_REQUEST,
+                        )
+
+                else:
+                    return format_response(
+                        False,
+                        "Sorry! You can not able to change the status.Revaluation Mark Entry Not Started Yet ",
+                        {},
+                        BAD_GATEWAY_ERROR_CODE,
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                    )
+
+                return format_response(
+                True,
+                "Sucessfully changed status!",
+                data ={},
+                status_code=status.HTTP_200_OK,
+                template_name='rev_status_report_list.html'
+                )
+            else:
+                return format_response(
+                False,
+                BAD_GATEWAY,
+                {},
+                BAD_GATEWAY_ERROR_CODE,
+                status_code=status.HTTP_400_BAD_REQUEST,
+            )
+        except Exception as e:
+            logger.error(e, exc_info=True)
+            return format_response(
+                False,
+                BAD_GATEWAY,
+                {},
+                BAD_GATEWAY_ERROR_CODE,
+                status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+#  STATUS CHANGE - 2/2 - END

@@ -16,6 +16,7 @@ RevalMemoDetails,
 RevaluationSendMemo,
 RevaluationMemoView,
 RevaluationSendMultipleMemo,
+StatusChng, # STATUS CHANGE - 1/2
 
 )
 from .qr_check import (
@@ -50,4 +51,5 @@ urlpatterns = [
     path('qr-exam',Qrexam.as_view(),name ='qr-exam'),
     path('qr-decrypt',Decryptqrcode.as_view(),name ='qr-decrypt'),
 
+    path('stus-chng',StatusChng.as_view(),name ='stus-chng'), # STATUS CHANGE - 2/2
 ]

@@ -1177,7 +1177,14 @@ $("#submit").on('click',function(){
                 }else if(memo_view_status.includes(rev.revStatus)){
                     memo_html = '<a id="MemoSndBtn" class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" data-target="#MemoViewModal" onclick="MemoView('+rev.revCrsId+')">View</a>'
                 }else{
-                    memo_html='<a id="MemoSndBtn" class="dropdown-item" href="javascript:void(0);">No available actions</a>'
+                    // CHANGE STATUS-START - 1/2
+                     if (data.usr == "slcm"){
+                        memo_html = '<a id="MemoSndBtn" class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" onclick="ChangeStatus('+rev.revCrsId+')">Change status</a>'
+                    }
+                    else{     
+                        // CHANGE STATUS - END - 1/2           
+                        memo_html='<a id="MemoSndBtn" class="dropdown-item" href="javascript:void(0);">No available actions</a>'
+                      }
                 }
                 
                 
@@ -1242,6 +1249,51 @@ $("#submit").on('click',function(){
     
 });
 
+//STATUS CHANGE - START -2/2
+
+function ChangeStatus(rev_crs_id){
+        console.log("HEYY I AM HERE_ON CHANGE FN")
+        $('#revCourseID').val(rev_crs_id);
+        var programme_id=$("#programme").val();
+
+        var url= "{% url 'stus-chng' %}?format=json";
+        var token="{{csrf_token}}";
+        var data = {
+            "rev_crs_id":rev_crs_id,
+            "programme_id":programme_id
+        }
+        $.ajax({
+            url: url,
+            type: 'post',
+            data: data,
+            headers: {
+                 "X-CSRFToken": token
+            },
+            dataType: 'json',
+            success: function (res) {
+                swal({
+                        title: 'Done!',
+                        text: res.message,
+                        type: 'success',
+                        padding: '2em',
+                    })
+                    $("#submit").click()
+
+            },
+            error: function (res){
+                // console.log("!@#$error logged")
+                swal({
+                    "title": "Oops!",
+                    type: 'error',
+                    text: res.message,
+                    padding: '2em'
+                })
+                // location.reload();
+            }
+        });
+
+    }
+//STATUS CHANGE - END - 2/2
 
 $("#reset").on('click',function()
 {
