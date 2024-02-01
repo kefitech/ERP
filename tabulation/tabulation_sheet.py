@@ -3456,7 +3456,7 @@ class TabulationSheetPrint(ListAPIView):
                     status_code=status.HTTP_200_OK,
                     template_name="white_sheet_pro_PG_Bped.html",
                 )
-            elif input_json["programme_type"] == ["7"] and input_json["programme_group"] == ["3"]:
+            elif input_json["programme_type"][0] in ["7","12"] and input_json["programme_group"] == ["3"]:
                 ##### new gen ug #######
                 params = config_uat2()
                 conn = psycopg2.connect(**params)
