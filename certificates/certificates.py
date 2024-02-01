@@ -290,20 +290,21 @@ def dfm_obj_filter(digitfalsenum):
     if repeated_crs_list != [] :
         for std_crs in repeated_crs_list:
             fnm_obj = FalseNumberMark.objects.filter(digital_false_no__exam_registration_course__student_semester_course=std_crs).all()
+            if (len(fnm_obj)>1):
             ### Creates a list of tuples --> [(falsenumber.id),(falsenumber.mark),(),(),....] ###
             ### And sorts the list in descending order of marks In case of equal marks takes obj of first exam###
-            mark_list_sorted = sorted(
-                [(fn,mark_decrypt(fn.mark)) for fn in fnm_obj], 
-                key =lambda x : (-x[1],x[0].id)
-                )
+                
+                mark_list_sorted = sorted(
+                    [(fn,mark_decrypt(fn.mark)) for fn in fnm_obj], 
+                    key =lambda x : (-x[1],x[0].id)
+                    )
 
-            # removable_falsenumber_obj.extend([x[0] for x in mark_list_sorted[1:]])
+                # removable_falsenumber_obj.extend([x[0] for x in mark_list_sorted[1:]])
 
-            removable_dfm_obj.extend([x[0].digital_false_no.id for x in mark_list_sorted[1:]])
-    
+                removable_dfm_obj.extend([x[0].digital_false_no.id for x in mark_list_sorted[1:]])
+    # print("\n",removable_dfm_obj,"\n",len(removable_dfm_obj))
 
     finalized_list = [x for x in digitfalsenum if x not in removable_dfm_obj]
-    
     return set(finalized_list)
 
 def sgpa_mark_filter(sgpa_mark):
@@ -447,16 +448,28 @@ def find_grade_two(stud_det):
     examregcousr = ExamRegistrationCourseMapper.objects.filter(
         exam_registration__exam_id__in = exm_published, 
         student_semester_course__student_semester__student_details = stud_det
-    ).all()
+    ).exclude(Q(status_id__in=[25,26])).all()
 
     digitfalsenum_raw = set(
     DigitalFalseNumber.objects.filter(
         exam_registration_course__in=examregcousr
     ).values_list("id", flat=True)
     )
-    
     ### Compare and remove low mark dfms ###
     digitfalsenum = dfm_obj_filter(digitfalsenum_raw)
+    # print(len(digitfalsenum))
+    
+
+
+    # digitfalsenum_list=list(digitfalsenum)
+    # x=DigitalFalseNumber.objects.filter(
+    #     id__in=digitfalsenum_list
+    # ).values_list("exam_registration_course__student_semester_course__prgm_sem_course__course__code", flat=True).order_by("exam_registration_course__student_semester_course__prgm_sem_course__course__code")
+    
+    # print(x.distinct().count())
+    # for i in x:
+    #     print(i)
+    
 
     ##-------------------------- Published DFM Fetch END--------------------------##
 
@@ -465,6 +478,7 @@ def find_grade_two(stud_det):
             "digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__code",
             "credit_point"
             )
+
     
     crs_lst = [x[0] for x in grd_lst]
     tot_credit_point = sum(float(x[1]) for x in grd_lst)
@@ -3251,7 +3265,7 @@ class ProvisionalCandidates(APIView):
                 .filter(
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
-                    exam=exam,student_semester__student_details__candidate_code="63420139002"
+                    exam=exam
                 )
                 .all().order_by("student_semester__student_details__candidate_code")
             )
@@ -3698,7 +3712,7 @@ class UGMarkListGenerate(APIView):
                 .filter(
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
-                    exam=exam_id,
+                    exam=exam_id
                 )
                 .all()
                 )
@@ -4304,6 +4318,7 @@ class UGMarkListGenerate(APIView):
                             }
 
                             stud_value = studmoder_mark_dict["studexternal_mark"]
+                            print("stud_value",stud_value)
 
                             finalmark_list = float(finalmark_list) + float(
                                 stud_value
@@ -5769,7 +5784,7 @@ class UGMarkListGenerate(APIView):
                     .filter(
                         student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                         student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
-                        exam=exam_id,
+                        exam=exam_id
                     )
                     .all()
                 )
@@ -6354,7 +6369,6 @@ class UGMarkListGenerate(APIView):
                             }
                             
                             exnl_value = external_mark_dict["external_mark"]
-
                             finalmark_list = float(exnl_value)
                         
                         else:
@@ -6574,7 +6588,6 @@ class UGMarkListGenerate(APIView):
 
                     grade_list = []
                     gragdata = gradeserializer.data
-                    
                     for grd in gragdata:
                         grade_list.append(
                             {
@@ -6587,7 +6600,6 @@ class UGMarkListGenerate(APIView):
                                 "credit_point":grd['credit_point'],
                             }
                         )
-                    
                     # ================================PLVF Grade Card Fetching===========================#
                     plvf_marks_list = []
                     plvfmarks = PLVFMarkEntry.objects.filter(
@@ -7120,7 +7132,6 @@ class UGMarkListGenerate(APIView):
                                         }
                                     )
                                     coursecodeslist.add(i["course_code"])
-
                 
                     # f"{finalmarkdata=}")
                 
@@ -7193,7 +7204,6 @@ class UGMarkListGenerate(APIView):
                             crs_min_mark = 0
                             if crs_extrl_:
                                 crs_min_mark = crs_extrl_[0].get("min_mark")
-
                             if i["course_code"] not in coursecodeslist:
                                 if i["course_type"] == 13:
                                     grades = ""
@@ -7585,11 +7595,12 @@ class UGMarkListGenerate(APIView):
                             course["credit_point"] = round(gpoint * course['credits'], 2)
                             ug_grade=find_grade_ug(prg_type,prg_grp,prg_class,gpoint)
                             course["grade"]=ug_grade
+                    attnd_grade="-"
                     if program_class_id == 15 :
                         attendance_clg_wrk_days=AttendanceCollegeWorkingDays.objects.filter(attendance=AttendanceUpload.objects.filter(colg_batch_prgm__college_programm__college_department__college__id=clg_id,prgm_semester__id=prgm_sem).first()).first()
                         total_no_of_working_days=attendance_clg_wrk_days.total_no_of_working_days
                         student_attandances=AttendanceStudents.objects.filter(attendance_colg_working_day=attendance_clg_wrk_days.id,student__user__id=candidate)
-
+                        print(student_attandances)
                         for student_attandance in student_attandances :
                             no_of_days_prsnt=student_attandance.no_of_days_present
                             percentage_std = student_attandance.percentage
@@ -7996,7 +8007,7 @@ class UG_ProvisionalCandidates(APIView):
                     .filter(
                         student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                         student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
-                        exam=exam,
+                        exam=exam
                     )
                     .all()
                 )
@@ -8215,7 +8226,7 @@ class UG_ProvisionalCandidates(APIView):
                     .filter(
                         student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                         student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
-                        exam=exam,
+                        exam=exam
                     )
                     .all().order_by("student_semester__student_details__candidate_code")
                 )
@@ -8372,6 +8383,7 @@ class UG_ProvisionalCandidates(APIView):
                                 "grade":grade_class,
                                 "verify": encrypted_message,
                             }
+
                         
                             complete_data.append(data_set)
 
@@ -8991,7 +9003,7 @@ class GenerateUGConsolidate(APIView):
                         # exam_registration__in=examreg,
                         student_semester_course__in=std_sem_crs,
                         student_semester_course__student_semester__student_details__student__user_id=candidate,
-                        ).distinct()
+                        ).exclude(Q(status_id_in=[25,26])).distinct()
 
 
 
@@ -11085,7 +11097,7 @@ class GenerateUGConsolidate(APIView):
                             student_semester_course__in = std_sem_crs,
                             exam_registration__exam_id__in = exm_published, 
                             student_semester_course__student_semester__student_details__student__user_id = candidate
-                        ).all()
+                        ).exclude(Q(status_id_in=[25,26])).all()
 
 
                         digitfalsenum_raw = set(
@@ -18670,20 +18682,26 @@ class ConsolidatedPortal(APIView):
                     result_gen_status_list=[]
                     data_col_list=[]
 
-                    is_failed = False
-                    failcheck=SGPA.objects.filter(
-                        student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
-                        student_semester__student_details=stud_det).all()
-                    student_semester_ids = [item.student_semester.id for item in failcheck]
-                    is_repeating = len(student_semester_ids) != len(set(student_semester_ids))
-                    if is_repeating:
-                        sgpa_objects_with_status_48 = [item for item in failcheck if item.status_id == 48]
-                        if sgpa_objects_with_status_48: 
-                            is_failed=False
-                        else:
-                            is_failed=True
-                    else:
-                        is_failed=False
+                    # is_failed = False
+                    # failcheck=SGPA.objects.filter(
+                    #     student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
+                    #     student_semester__student_details=stud_det).all()
+                    # student_semester_ids = [item.student_semester.id for item in failcheck]
+                    # is_repeating = len(student_semester_ids) != len(set(student_semester_ids))
+                    # if is_repeating:
+                    #     sgpa_objects_with_status_48 = [item for item in failcheck if item.status_id == 48]
+                    #     if sgpa_objects_with_status_48: 
+                    #         is_failed=False
+                    #     else:
+                    #         is_failed=True
+                    # else:
+                    #     is_failed=False
+
+
+                    is_failed = StudentSemesterCourse.objects.filter(
+                            student_semester__student_details = exam_reg.student_semester.student_details, status_id = 49
+                            ).exists()
+
 
                     # is_failed = SGPA.objects.filter(
                     #     student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
@@ -20888,7 +20906,7 @@ class ConsolidatedPortal(APIView):
                             # exam_registration__in=examreg,
                             student_semester_course__in=std_sem_crs,
                             student_semester_course__student_semester__student_details__student__user_id=candidate,
-                            ).distinct()
+                            ).exclude(Q(status_id_in=[25,26])).distinct()
 
                             digitfalsenum_raw = set(
                             DigitalFalseNumber.objects.filter(
