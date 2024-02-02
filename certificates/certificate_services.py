@@ -151,7 +151,7 @@ def find_grade(stud_det):
     examregcousr = ExamRegistrationCourseMapper.objects.filter(
         exam_registration__exam_id__in = exm_published, 
         student_semester_course__student_semester__student_details = stud_det
-    ).exclude(Q(status_id_in=[25,26])).all()
+    ).exclude(Q(status_id__in=[25,26])).all()
 
     digitfalsenum_raw = set(
     DigitalFalseNumber.objects.filter(
