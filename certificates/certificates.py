@@ -9003,7 +9003,7 @@ class GenerateUGConsolidate(APIView):
                         # exam_registration__in=examreg,
                         student_semester_course__in=std_sem_crs,
                         student_semester_course__student_semester__student_details__student__user_id=candidate,
-                        ).exclude(Q(status_id_in=[25,26])).distinct()
+                        ).exclude(Q(status_id__in=[25,26])).distinct()
 
 
 
@@ -11097,7 +11097,7 @@ class GenerateUGConsolidate(APIView):
                             student_semester_course__in = std_sem_crs,
                             exam_registration__exam_id__in = exm_published, 
                             student_semester_course__student_semester__student_details__student__user_id = candidate
-                        ).exclude(Q(status_id_in=[25,26])).all()
+                        ).exclude(Q(status_id__in=[25,26])).all()
 
 
                         digitfalsenum_raw = set(
@@ -20906,7 +20906,7 @@ class ConsolidatedPortal(APIView):
                             # exam_registration__in=examreg,
                             student_semester_course__in=std_sem_crs,
                             student_semester_course__student_semester__student_details__student__user_id=candidate,
-                            ).exclude(Q(status_id_in=[25,26])).distinct()
+                            ).exclude(Q(status_id__in=[25,26])).distinct()
 
                             digitfalsenum_raw = set(
                             DigitalFalseNumber.objects.filter(
