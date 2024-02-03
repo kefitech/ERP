@@ -22776,7 +22776,7 @@ class ConsolidatedPortal(APIView):
                     )
                 examregs = ExamRegistration.objects.filter(
                     student_semester__student_details__student__user=user,
-                    exam=exam_id,
+                    exam=exam_id,status_id=13
                 ).all()
                 complete_data = []
 
@@ -22865,7 +22865,7 @@ class ConsolidatedPortal(APIView):
                         .filter(
                             student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                             student_semester__student_details__student__user=candidate,
-                            student_semester__colg_batch_prgm_sem__prgm_semester=prg_sem,
+                            student_semester__colg_batch_prgm_sem__prgm_semester=prg_sem,status_id=13
                         )
                         .all()
                     )
