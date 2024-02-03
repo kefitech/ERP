@@ -1384,6 +1384,8 @@ END CUSTOM STYLE FILE  -->
                                 var core_crs = 0
                                 var foundation = 0
                                 var open_crs = 0
+                                isAbsent=false
+                                isfinalAbsent=false
 
 
                                 var candidate_cert = `
@@ -1481,6 +1483,13 @@ END CUSTOM STYLE FILE  -->
                                 `
 
                                 $.each(results, function (index, result) {
+                                    if ((result.final)=='AB'){
+                                            isfinalAbsent=true
+                                            isAbsent=true
+                                    }
+                                    else{
+                                            isAbsent=false
+                                    }
                                     if (result.gradePoint >= 9.0){
                                         grades = "A+"
                                     }
@@ -1645,10 +1654,10 @@ END CUSTOM STYLE FILE  -->
                                             <td class="border-l">${result.credits}</td>
                                             <td class="border-l">${result.final}</td>
                                             <td class="border-l">${result.intern}</td>
-                                            <td class="border-l">${result.total}</td>
-                                            <td class="border-l">${result.gradePoint}</td>
-                                            <td class="border-l">${grades}</td>
-                                            <td class="border-l">${result.creditPoint}</td>
+                                            `+(isAbsent?`<td class="border-l">-</td>`:`<td class="border-l">${result.total}</td>`)+`
+                                            `+(isAbsent?`<td class="border-l">-</td>`:`<td class="border-l">${result.gradePoint}</td>`)+`
+                                            `+(isAbsent?`<td class="border-l">-</td>`:`<td class="border-l">${grades}</td>`)+`
+                                            `+(isAbsent?`<td class="border-l">-</td>`:`<td class="border-l">${result.creditPoint}</td>`)+`
                                         </tr>`
                                     
                                 });
@@ -1704,7 +1713,7 @@ END CUSTOM STYLE FILE  -->
                                 <th style="border: 1px solid gray; text-align:center" class="pth"></th>
                                 <th style="border: 1px solid gray; text-align:center" class="pth"></th>
                                 <th style="border: 1px solid gray; text-align:center" class="pth"></th>
-                                <th style="border: 1px solid gray; text-align:center" class="pth">${total_cp.toFixed(1)}</th>
+                                `+(isfinalAbsent?`<th style="border: 1px solid gray; text-align:center" class="pth">-</th>`:`<th style="border: 1px solid gray; text-align:center" class="pth">${total_cp.toFixed(1)}</th>`)+`
                                 
                                 </tr>`
 
@@ -1718,7 +1727,11 @@ END CUSTOM STYLE FILE  -->
                                 total_awarded = 0.0
                                 total_max = 0.0
                                 total_min = 0.0
+                                var total_cp = 0;
+                                var total_credits = 0;
+                              
                                 $.each(results_plvf, function (index, result) {
+                                   
                                     var max_intern = result.internMax
                                     if (max_intern == "-") {
                                         max_intern = 0.0
@@ -1764,7 +1777,8 @@ END CUSTOM STYLE FILE  -->
                                     if (total_awarded == 0.0) {
                                         total_awarded = "-"
                                     }
-
+                                    
+                                   
 
 
                                     candidate_cert +=
@@ -1846,7 +1860,7 @@ END CUSTOM STYLE FILE  -->
                                 <th style="border: 1px solid gray; text-align:center" class="pth"></th>
                                 <th style="border: 1px solid gray; text-align:center" class="pth"></th>
                                 <th style="border: 1px solid gray; text-align:center" class="pth"></th>
-                                <th style="border: 1px solid gray; text-align:center" class="pth">${total_cp.toFixed(1)}</th>
+                                `+(isfinalAbsent?`<th style="border: 1px solid gray; text-align:center" class="pth">-</th>`:`<th style="border: 1px solid gray; text-align:center" class="pth">${total_cp.toFixed(1)}</th>`)+`
                             </tr>
                                        `;
 
@@ -1878,15 +1892,30 @@ END CUSTOM STYLE FILE  -->
 
                                     });
                                 }
+                                
+                                isPass=false
+                                if(data.resultStatus == "PASSED"){
+                                    isPass=true
+                                }
+                                else{
+                                    isPass=false
+                                }
+
                                 candidate_cert +=
                                     `<tr>
                                         <th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="2">
                                         Result : ${data.resultStatus}</th>
-                                    <th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="2">
+
+                                        `+(isPass?`<th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="2">
                                         SCPA : ${sgpa[0].sgpa}</th>
                                     <th style="border-top: 1px solid gray; text-align:right" class="pth"
                                         colspan="9">
-                                        Grade Awarded : ${sgpa[0].grade}</th>
+                                        Grade Awarded : ${sgpa[0].grade}</th>`:`<th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="2">
+                                        SCPA : -</th>
+                                    <th style="border-top: 1px solid gray; text-align:right" class="pth"
+                                        colspan="9">
+                                        Grade Awarded : -</th>`)+`
+                                    
                                     </tr>
                                 </table>
                                      <table style="margin-top: 5px;">
