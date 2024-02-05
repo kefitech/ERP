@@ -108,7 +108,12 @@ def revaluation_application_filter(data_set,rev_type_list):
         dfm_tab = DigitalFalseNumber.objects.filter(exam_registration_course__in = ex_rg_crs )
         
         
-        rev_crs = RevaluationCourse.objects.filter(revaluation_application__revaluation_application_type__code__in=rev_type_list, digital_false_no__in = dfm_tab,digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__id__in=data_set["course_list"],digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in=data_set["camp_list"]).distinct("digital_false_no")
+        rev_crs = RevaluationCourse.objects.filter(
+                revaluation_application__revaluation_application_type__code__in=rev_type_list,
+                digital_false_no__in = dfm_tab,
+                digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__id__in=data_set["course_list"],
+                digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in=data_set["camp_list"]
+            ).distinct("digital_false_no")
         
         return rev_crs
     
@@ -240,10 +245,6 @@ class CampWiseRevaluationApplicationBundles(ListAPIView):
             
             # # TEST
             # print(f"\n{camplist=}")
-            # aodata=CampRoleAllocation.objects.filter(camp_schedule__sub_camp__id__in=[110],camp_group__group=22).distinct('camp_user')
-            # print(f"\n{aodata=}")
-            # for item in aodata:
-            #     print(item.camp_user)
             # qp = []
 
             rev_data = []
@@ -261,15 +262,20 @@ class CampWiseRevaluationApplicationBundles(ListAPIView):
                                         "total_mark":rev["total_mark"]
                                         
                                     })
+            #     # TEST
             #     else:
-            #         print(f"\n{rev['camp_id']=}")
-            #         qp.append(rev['bundle_code'][:6])
+            #         qp.append(rev['bundle_code'])
+
+            #         sub_camp = SubCampMaster.objects.filter(id = rev['camp_id']).first()
+            #         print(f"\nCurrentWrong: {sub_camp.name} ::: {sub_camp.id}")
+            #         chnge_cmp = SubCampMaster.objects.filter(id__in = camplist, camp=sub_camp.camp)
+            #         lst = [(x.name,x.id) for x in chnge_cmp]
+            #         print(f"ChangeTo: {lst}")
 
             # new_qp =list(unique_everseen(qp))
             # print(f"\n{new_qp=}")
-            # sorted_list = sorted(new_qp, key=lambda x: int(''.join(filter(str.isdigit, x))))
-            # print(f"\n{sorted_list=}")
 
+            
 
             sorted_data = sort_final_data(rev_data,request.data.get('order_bundle'))
             
@@ -1091,7 +1097,8 @@ class RevaluationStatusReport(ListAPIView):
 
             data = {
                 "revaluation_report": reval_report,
-                "courses":courses 
+                "courses":courses,
+                "usr":request.user.username   #  STATUS CHANGE - 1/2 
             }
             return format_response(
             True,
@@ -1607,7 +1614,7 @@ class RevaluationSendMemo(ListAPIView):
             programme_class_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_class.id
             
 
-            if programme_id not in [80,81,82,83,84,85,86,87,88,89,90,91,23,24,21,20,22,13,11,12]:
+            if programme_id not in [80,81,82,83,84,85,86,87,88,89,90,91,23,24,21,20,22,11,12,13]:
                 return format_response(False,"Sorry! Not able to publish result and generate memo.",{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='rev_status_report_list.html')
 
             #----------allow result generation of b.ed students only - end-------------------------------------------------
@@ -1976,3 +1983,71 @@ class RevaluationSendMultipleMemo(ListAPIView):
             logger.error(e,exc_info=True)
             return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='rev_status_report_list.html')
 
+
+#  STATUS CHANGE - 2/2 - START
+class StatusChng(ListAPIView):
+    def post(self, request):
+        try:
+
+            rev_crs_id = request.data.get("rev_crs_id")
+            prog_id = request.data.get("programme_id")
+
+            rev_crs_obj = RevaluationCourse.objects.filter(id=rev_crs_id,revaluation_application__revaluation_application_type=REV_APPLN_TYPE_REVALUATION).first()
+            if rev_crs_obj:
+                RevaluationFalseNumberMarkObjExstChk=RevaluationFalseNumberMark.objects.filter(digital_false_no=rev_crs_obj.digital_false_no).exists()
+                if (RevaluationFalseNumberMarkObjExstChk==True):
+                    RevaluationFalseNumberMarkObj=RevaluationFalseNumberMark.objects.filter(digital_false_no=rev_crs_obj.digital_false_no).first()
+                    FalseNumberMarkObj=FalseNumberMark.objects.filter(digital_false_no=rev_crs_obj.digital_false_no).first()
+
+                    org_mark = mark_decryption(FalseNumberMarkObj.mark)
+                    new_mark = mark_decryption(RevaluationFalseNumberMarkObj.mark)
+
+                    completed_state = State.objects.get(label='COMPLETED')
+
+                    if (float(org_mark)>=float(new_mark)):
+                        rev_crs_obj.status = completed_state
+                        rev_crs_obj.save()
+                    else:
+                        return format_response(
+                            False,
+                            "Sorry! You can not able to change the status. ",
+                            {},
+                            BAD_GATEWAY_ERROR_CODE,
+                            status_code=status.HTTP_400_BAD_REQUEST,
+                        )
+
+                else:
+                    return format_response(
+                        False,
+                        "Sorry! You can not able to change the status.Revaluation Mark Entry Not Started Yet ",
+                        {},
+                        BAD_GATEWAY_ERROR_CODE,
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                    )
+
+                return format_response(
+                True,
+                "Sucessfully changed status!",
+                data ={},
+                status_code=status.HTTP_200_OK,
+                template_name='rev_status_report_list.html'
+                )
+            else:
+                return format_response(
+                False,
+                BAD_GATEWAY,
+                {},
+                BAD_GATEWAY_ERROR_CODE,
+                status_code=status.HTTP_400_BAD_REQUEST,
+            )
+        except Exception as e:
+            logger.error(e, exc_info=True)
+            return format_response(
+                False,
+                BAD_GATEWAY,
+                {},
+                BAD_GATEWAY_ERROR_CODE,
+                status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+#  STATUS CHANGE - 2/2 - END
