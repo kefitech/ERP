@@ -1152,8 +1152,8 @@ class ExtendedTabulationSheetPrint(ListAPIView):
                 )
             
             ###### new gen ug green sheet print #####
-            elif input_json["programme_type"] == ["7"] and input_json["programme_group"] == ["3"]:
-
+            elif input_json["programme_type"][0] in ["7","12"] and input_json["programme_group"] == ["3"]:
+                print("HONORSSSSSSSS....................")
                 params = config_uat2()
                 conn = psycopg2.connect(**params)
                 cur = conn.cursor()
@@ -2597,6 +2597,7 @@ class ExtendedTabulationSheetPrint(ListAPIView):
                 )
 
             else:
+                print("ppppppppppppp")
                 params = config_uat2()
                 conn = psycopg2.connect(**params)
                 cur = conn.cursor()
