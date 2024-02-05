@@ -5788,18 +5788,6 @@ class UGMarkListGenerate(APIView):
                     )
                     .all()
                 )
-                #  ### DESC@@ : gets all the exam registrations of all students of that college,examination...
-                # # TEST
-                # examregs = (
-                # ExamRegistration.objects.select_related("student_semester")
-                # .filter(
-                #     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
-                #     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
-                #     exam=exam_id,
-                #     student_semester__student_details__candidate_code = "22120137003"
-                # )
-                # .all()
-                # )
 
                 complete_data = []
 
@@ -13467,6 +13455,8 @@ class MarklistPortal(APIView):
             exam_data = data_dict['exam']
             prgm_id =data_dict['prgm']
             sem_id=data_dict['sem']
+            request_type = data_dict["request_type"]
+        
             programme = Programme.objects.filter(id=prgm_id).first()
             prgm_type_id = programme.programme_type_id
             prgm_name = programme.name
@@ -13522,48 +13512,61 @@ class MarklistPortal(APIView):
                 
                
                 examreg = {exam_reg}
-                std_mrk_obj = StudentMarkList.objects.filter(
-                    exam_registration_id=exam_reg.id
-                ).first()
-               
-                if std_mrk_obj:
-                    mark_list_id = std_mrk_obj.id
-                    is_generated = True
-                else:
-                    # mark_list_id = 12
-                    # is_generated = True
-                    return format_response(
-                        False,
-                        "marklist is not published",
-                        {},
-                        status_code=status.HTTP_200_OK,
-                    )
-                verification_data = f"{mark_list_id}"
+                ##-------------------- API call from student certificate --------------------##
+                if request_type == ERP_API_TYPE_STUDENT_CERTIFICATE:
 
-                encrypted_message = f_cert.encrypt(
-                    str(verification_data).encode()
-                ).decode()
-                # #f"{std_mrk_obj=}")
-                
-                std_cert = StudentCertificateApprovalDetails.objects.filter(
-                    stud_mark_list=std_mrk_obj
-                ).first()
-                
-                # #f"{std_cert=}")
-                date_gen = rslt_sts.date.strftime("%d-%m-%Y")
-                if std_cert:
-                    sign = std_cert.appr_auth_sign.tobytes()
+                    std_mrk_obj = StudentMarkList.objects.filter(
+                        exam_registration_id=exam_reg.id
+                    ).first()
+
+                    if std_mrk_obj:
+                        if std_mrk_obj.status.label == ACTIVE:
+                            mark_list_id = std_mrk_obj.id
+                            is_generated = True
+                        else:
+                            # mark_list_id = 12
+                            # is_generated = True
+                            return format_response(False,
+                                "Marklist is not published",{},status_code=status.HTTP_200_OK,
+                            )
+                    else:
+                        return format_response(False,
+                                "Marklist is not published",{},status_code=status.HTTP_200_OK,
+                            )
+    
+                    verification_data = f"{mark_list_id}"
+
+                    encrypted_message = f_cert.encrypt(
+                        str(verification_data).encode()
+                    ).decode()
+                    # #f"{std_mrk_obj=}")
+                    
+                    std_cert = StudentCertificateApprovalDetails.objects.filter(
+                        stud_mark_list=std_mrk_obj
+                    ).first()
+                    
+                    # #f"{std_cert=}")
                     date_gen = rslt_sts.date.strftime("%d-%m-%Y")
+
+                    if std_cert:
+                        sign = std_cert.appr_auth_sign.tobytes()
+                        date_gen = rslt_sts.date.strftime("%d-%m-%Y")
+                    else:
+                        # sign = std_cert.appr_auth_sign.tobytes()
+                        # date_gen = rslt_sts.date.strftime("%d-%m-%Y")
+                        return format_response(
+                            False,
+                            "Marklist is not published.",
+                            {},
+                            status_code=status.HTTP_200_OK,
+                        )
+                    sign = sign.decode()
                 else:
-                    # sign = std_cert.appr_auth_sign.tobytes()
-                    # date_gen = rslt_sts.date.strftime("%d-%m-%Y")
-                    return format_response(
-                        False,
-                        "marklist is not published",
-                        {},
-                        status_code=status.HTTP_200_OK,
-                    )
-                sign = sign.decode()
+                    sign = ""
+                    is_generated = True
+                    encrypted_message = ""
+                    date_gen = ""
+
 
                 generation_status = "PENDING"
                 if is_generated:
@@ -13589,7 +13592,7 @@ class MarklistPortal(APIView):
                     exam_reg.student_semester.student_details.student.user.username
                 )
                 
-
+                ##----------------------------- NEWGEN UG -----------------------------##
                 if programme.programme_type_id == 7 and programme.programme_group_id == 3:
                     
                     examregcousr = ExamRegistrationCourseMapper.objects.filter(
@@ -14699,8 +14702,7 @@ class MarklistPortal(APIView):
                                         }
                                     )
                                     coursecodeslist.add(i["course_code"])
-
-                    # f"{finalmarkdata=}")
+                    
 
                     for i in internalmark_list:
                         for j in new_data:
@@ -14742,6 +14744,7 @@ class MarklistPortal(APIView):
                                     else:
                                         gradestatus = "FAIL"
 
+                                   
                                     finalmarkdata.append(
                                         {
                                             "externalstatus": i["internstatus"],
@@ -14761,6 +14764,7 @@ class MarklistPortal(APIView):
                                         }
                                     )
                                     coursecodeslist.add(i["course_code"])
+
 
                     ca_awarded = 0.0
                     ca_max = 0.0
@@ -14885,13 +14889,13 @@ class MarklistPortal(APIView):
                         externalmark_list.append(plvffinalmark_dict)
                      
                     for grade in grade_list:
-                        
                         if (grade['grade_course_type']) == '7':
                             credit_points = grade['credit_point']
                             grade_points = grade['grade_point']
-                            grade = grade['grade']
+                            # grade = grade['grade']
+                            gr_d = grade['grade']
                     for extr_mrk in externalmark_list:
-                        # f"{extr_mrk=}")
+                        
                         temp_ex = list(
                             filter(
                                 lambda x: x.get("course_code")
@@ -14901,16 +14905,17 @@ class MarklistPortal(APIView):
                         )
                         
                         if extr_mrk.get("course_type") == 7:
+
                             crs_prms_credits = CourseParamsValue.objects.filter(
                             course_id__in=courses,course__course_type__id =7,
                             course_parms_programme_type__course_parms__title="Credits",
                             course_parms_programme_type__programme_type_id=prgm_type_id,).values("course_parmas_value")
                             for crs_val in crs_prms_credits:
                                 crsval=crs_val['course_parmas_value']
-
-                               
+                        
                             
                         if temp_ex == []:
+
                             finalmarkdata.append(
                                 {
                                     "externalstatus": "True",
@@ -14936,12 +14941,11 @@ class MarklistPortal(APIView):
                                     "credits": crsval if extr_mrk.get("course_type")  == 7 else "" , # need to add here
                                     "credit_point":credit_points if extr_mrk.get("course_type")  == 7 else "",
                                     "grade_point":grade_points if extr_mrk.get("course_type")  == 7 else "",
-                                    "grade":grade if extr_mrk.get("course_type")  == 7 else "",
+                                    "grade":gr_d if extr_mrk.get("course_type")  == 7 else "",
                                     
                                  
                                 }
                             )
-                            
 
                     plvf_course_types = {8, 9, 19}
                     plvf_courses_list = list(
@@ -15043,6 +15047,7 @@ class MarklistPortal(APIView):
                         if mrk.get("total_max") == 0.0:
                             mrk["total_max"] = "-"
 
+
                     if (ca_min == 0.0) or (ca_min == 0):
                         ca_min = "-"
                     if (esa_min == 0.0) or (esa_min == 0):
@@ -15124,7 +15129,10 @@ class MarklistPortal(APIView):
 
                 
                     complete_data = list(unique_everseen(complete_data))# Remove duplicates
-                    return Response(data={"data":complete_data}, status=status.HTTP_200_OK)
+                    # return Response(data={"data":complete_data}, status=status.HTTP_200_OK)
+                    return format_response(True,FETCH_SUCCESS_MSG,data={"data":complete_data},status_code=status.HTTP_200_OK)
+                
+                ##----------------------------- Professional UG B.Ed -----------------------------##
                 elif prgm_type_id == 8 and programme.programme_group_id == 3 and program_class_id==15:
                     
                     examregcousr = ExamRegistrationCourseMapper.objects.filter(
@@ -16708,6 +16716,7 @@ class MarklistPortal(APIView):
                             course["credit_point"] = round(gpoint * course['credits'], 2)
                             ug_grade=find_grade_ug(prg_type,prg_grp,prg_class,gpoint)
                             course["grade"]=ug_grade
+                    attnd_grade = ""
                     if program_class_id == 15 :
                         std_collegeid=StudentSemester.objects.filter(student_details__candidate_code=candidate_code).first()
                         clg_id=std_collegeid.colg_batch_prgm_sem.college_batch_prgm.college_programm.college_department.college.id
@@ -16781,8 +16790,10 @@ class MarklistPortal(APIView):
                     
                     complete_data = list(unique_everseen(complete_data))
                     
-                    return Response(data={"data":complete_data}, status=status.HTTP_200_OK)
-                # -------------------------------PGSECTION--------------------------------
+                    # return Response(data={"data":complete_data}, status=status.HTTP_200_OK)
+                    return format_response(True,FETCH_SUCCESS_MSG,data={"data":complete_data},status_code=status.HTTP_200_OK)
+                
+                ##------------------------------- PGSECTION --------------------------------##
                 else:
                     
                     examregcousr = ExamRegistrationCourseMapper.objects.filter(
@@ -18405,7 +18416,9 @@ class MarklistPortal(APIView):
                     # )
                     complete_data = list(unique_everseen(complete_data))
                     print(complete_data)
-                    return Response(data={"data":complete_data}, status=status.HTTP_200_OK)
+                    # return Response(data={"data":complete_data}, status=status.HTTP_200_OK)
+                    return format_response(True,FETCH_SUCCESS_MSG,data={"data":complete_data},status_code=status.HTTP_200_OK)
+                
         except Exception as e:
             logger.error(e, exc_info=True)
            

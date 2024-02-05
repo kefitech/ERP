@@ -1523,6 +1523,10 @@ COURSE_PARAM_TOTAL_ESA = 109
 COURSE_PARAM_ESA_PASS_MIN = 112
 COURSE_PARAM_CREDIT = 116
 
+##=============================== API REQUEST TYPE ===============================##
+
+ERP_API_TYPE_STUDENT_CERTIFICATE = "Student Certificate"
+ERP_API_TYPE_STUDENT_RESULT_VIEW = "Student Result View"
 
 
 
