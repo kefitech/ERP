@@ -858,15 +858,35 @@ class SGPASerializer(serializers.ModelSerializer):
 
     total = serializers.SerializerMethodField()
 
+    
+
+    semester_id = serializers.CharField(
+        source="student_semester.colg_batch_prgm_sem.prgm_semester.semester.id",
+      
+    )
+
     class Meta:
         model = SGPA
-        fields = ["sgpa", "grade", "status", "total"]
+        fields = ["sgpa", "grade", "status", "total","semester_id","student_semester"]
         extra_kwargs = {
             "created_on": {"write_only": True},
             "updated_on": {"write_only": True},
             "created_by": {"write_only": True},
             "updated_by": {"write_only": True},
         }
+
+    def to_representation(self, instance):
+            representation = super().to_representation(instance)
+            # Convert fields from string to int
+            representation['semester_id'] = int(representation['semester_id'])
+            exam_reg = instance.exam_reg
+            if exam_reg:    
+                representation["exam"]=ExamRegistration.objects.filter(id = exam_reg.id,student_semester__id=representation["student_semester"]).values("exam__code","exam__title","exam__year","exam__month","exam__year").first()
+            else:
+                representation["exam"]=ExamRegistration.objects.filter(student_semester__id=representation["student_semester"]).values("exam__code","exam__title","exam__year","exam__month","exam__year").first()
+            # Convert other fields as needed
+
+            return representation
 
     def get_total(self, obj):
         try:
@@ -911,7 +931,11 @@ class AllSemSGPASerializer(serializers.ModelSerializer):
         representation = super().to_representation(instance)
         # Convert fields from string to int
         representation['semester_id'] = int(representation['semester_id'])
-        representation["exam"]=ExamRegistration.objects.filter(student_semester__id=representation["student_semester"]).values("exam__title","exam__year","exam__month","exam__year").first()
+        exam_reg = instance.exam_reg
+        if exam_reg:    
+            representation["exam"]=ExamRegistration.objects.filter(id = exam_reg.id,student_semester__id=representation["student_semester"]).values("exam__code","exam__title","exam__year","exam__month","exam__year").first()
+        else:
+            representation["exam"]=ExamRegistration.objects.filter(student_semester__id=representation["student_semester"]).values("exam__code","exam__title","exam__year","exam__month","exam__year").first()
         # Convert other fields as needed
 
         return representation

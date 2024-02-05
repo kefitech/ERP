@@ -46,6 +46,11 @@ urlpatterns = [
         name="consolidated-examinations",
     ),
     path(
+        "consolidated-admissionyear",
+        certificates.FetchAdmissionYear.as_view(),
+        name="consolidated-admissionyear",
+    ),
+    path(
         "generate-consolidated-marks",
         certificates.ConsolidatedMarkList.as_view(),
         name="generate-consolidated-marks",
@@ -151,7 +156,7 @@ urlpatterns = [
         bridge_course.BridgeCourseConsolidatedPublish.as_view(),
         name="bridgecourse-consolidated-publish",
     ),
-
+    ##------------------------------STUDENT CERTIFICATE SERVICES------------------------------##
     path(
         "certificate-application-list",
         certificate_services.CertificateApplicationList.as_view(),
@@ -161,6 +166,11 @@ urlpatterns = [
         "certificate-application-list-print",
         certificate_services.CertificateApplicationPrint.as_view(),
         name="certificate-application-list-print",
+    ),
+    path(
+        "certificate-folio-entry",
+        certificate_services.StudentCertificateFolioEntry.as_view(),
+        name="certificate-folio-entry",
     ),
 
 

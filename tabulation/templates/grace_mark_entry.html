@@ -738,8 +738,17 @@
                 graceType: graceType,
                 graceMark: inputValue
             }]
-
         
+            if (inputValue.toString().includes('.')) {
+                swal({
+                    title: "Oops!",
+                    type: 'error',
+                    text: "Mark Must be a whole number",
+                    padding: '2em'
+                })
+                $row.find('td:eq(-1) input[type="number"]').val(''); 
+            }
+
         $.ajax({
             headers: {
                 'Accept': 'application/json',

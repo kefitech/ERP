@@ -1581,7 +1581,7 @@ END CUSTOM STYLE FILE  -->
 
 
                                 });
-
+                                console.log("intern_awarded",typeof(intern_awarded),intern_awarded)
                                 if (intern_awarded == 0.0) {
                                     intern_awarded = "-"
                                 }
@@ -1791,12 +1791,20 @@ END CUSTOM STYLE FILE  -->
 
                                     // PRO PG MCA Changes //
                                     if (!((data.prgmClassId == 14) || (data.prgmClassId == 16))){
+                                        if (intern_awarded == "-"){
+                                            intern_awarded = "-"
+                                        }
+                                        else{
+                                            intern_awarded=(parseInt(intern_awarded)).toFixed(2)
+
+                                        }
+                                        
                                         candidate_cert += `
                                             <tr>
                                                 <th style="border: 1px solid gray; text-align:center" class="pth" colspan="2">
                                                     Group
                                                     Total</th>
-                                                <th style="border: 1px solid gray; text-align:center" class="pth">${intern_awarded.toFixed(2)}</th>
+                                                <th style="border: 1px solid gray; text-align:center" class="pth">${intern_awarded}</th>
                                                 <th style="border: 1px solid gray; text-align:center" class="pth">${intern_max}</th>
                                                 <th style="border: 1px solid gray; text-align:center" class="pth">${data.caMin}</th>
                                                 <th style="border: 1px solid gray; text-align:center" class="pth">${esa_awarded.toFixed(2)}</th>
@@ -1808,12 +1816,13 @@ END CUSTOM STYLE FILE  -->
                                             </tr>
                                         `;         
                                     }
+                                    console.log("test2")
                                 }
 
 
 
 
-
+                                var semester_col_span = (isMCA? '2':'8')
                                 if ((final_sem && (course_status == "PASSED"))) {
                                     $.each(sgpa, function (ind, sg) {
                                         sg.minMark=sg.maxMark*(0.5)
@@ -1822,7 +1831,7 @@ END CUSTOM STYLE FILE  -->
                                         candidate_cert +=
 
                                             `<tr>
-                                            <td style="border: 1px solid gray; text-align:right" class="pth" colspan="8">
+                                            <td style="border: 1px solid gray; text-align:right" class="pth" colspan=`+ semester_col_span +`>
                                                 Semester ${sg.semester}</td>
                                             <td style="border: 1px solid gray; text-align:center" class="pth">
                                                ${sg.total}</td>

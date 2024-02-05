@@ -44,9 +44,9 @@ INTEGRITY_ERROR_CODE = 1400
 
 #procedure_db='database_uat.ini'
 #procedure_db='database_uat2.ini'
-procedure_db='database_staging.ini'
+# procedure_db='database_staging.ini'
 #procedure_db='database_qa.ini'
-# procedure_db = "database_prod.ini"
+procedure_db = "database_prod.ini"
 
 # =========================================================================
 base_url = "https://examerp.keralauniversity.ac.in"
@@ -1399,8 +1399,9 @@ MAX_CA_COURSE_PARAM_CODE=110 # 107(old) changed to 110
 
 MAX_ESA_COURSE_PARAM_CODE=109 # 108(old) changed to 109
 
+VIVA_PASS_MIN = 117
 
-
+MAX_VIVA_MARK = 118
 # ==========================================================================
 QUEST_BLUE_NOT_GENERATE = "Question paper blue print not found"
 QUEST_NOT_GENERATE = "Question paper not generated"
@@ -1484,8 +1485,6 @@ SECOND_LEVEL = 2
 THIRD_LEVEL = 3
 PROF_ESA = 5
 
-COURSE_PARAM_TOTAL_ESA = 109
-COURSE_PARAM_ESA_PASS_MIN = 112
 # Fee Management==========================================================
 
 SUCCESS_STATUS = 22
@@ -1514,6 +1513,18 @@ MRK_PUBLISH_MSG = "Successfully published the marklist"
 MRK_GENERATE_MSG = "Successfully generated the marklist"
 
 COLLEGE_ALREADY_UPLOADED="college details are already uploaded"
+
+
+# COURSE PARAM CODES =======================
+
+MAX_CA_COURSE_PARAM_CODE=110 # 107(old) changed to 110
+MAX_ESA_COURSE_PARAM_CODE=109 # 108(old) changed to 109
+COURSE_PARAM_TOTAL_ESA = 109
+COURSE_PARAM_ESA_PASS_MIN = 112
+COURSE_PARAM_CREDIT = 116
+
+
+
 
 # for custom response
 def format_response(

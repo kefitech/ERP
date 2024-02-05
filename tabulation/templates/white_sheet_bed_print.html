@@ -153,7 +153,7 @@
 
                     {% for k in j.0.coursedetails %}
                 
-                    <th class="border pth" colspan="8">{{k.coursecode}}</th>
+                    <th class="border pth" colspan="10">{{k.coursecode}}</th>
                     {% endfor %}
                     
                     <th class="border pth" rowspan="3">Credits</th>   
@@ -174,7 +174,8 @@
                     {% comment %}<th class="border pth" colspan="2">Evaluation</th>{% endcomment %}
                     <th class="border pth" rowspan="2">CA</th>
                     <th class="border pth" rowspan="2">ESA</th>
-                    {% comment %}<th class="border pth" rowspan="2">Gm</th>{% endcomment %}
+                    <th class="border pth" rowspan="2">Imp</th>
+                    <th class="border pth" rowspan="2">Gm</th>
                     <th class="border pth" rowspan="2">Cr.</th>
                     <th class="border pth" rowspan="2">GP</th>
                     <th class="border pth" rowspan="2">WGP</th>
@@ -249,8 +250,8 @@
                     <td class="border-l">{{m.esa_mark}}</td>
                     {% endif %}
                     {% endif %}
-                    {% comment %}<td class="border-l">-</td>{% endcomment %}
-                    {% comment %}<td class="border-l">-</td>{% endcomment %}
+                   <td class="border-l">{{m.improvement}}</td>
+                    <td class="border-l">{{m.grace_mark}}</td>
                     <td class="border-l">{{m.course_credits}} </td>
                     {% if m.is_passed == "F"%}
                     {% if m.exam_status == "A" %}
@@ -427,7 +428,7 @@
 
                     {% for k in j.0.coursedetails %}
                 
-                    <th class="border pth" colspan="8">{{k.coursecode}}</th>
+                    <th class="border pth" colspan="10">{{k.coursecode}}</th>
                     {% endfor %}
 
 
@@ -439,7 +440,8 @@
                     {% comment %} <th class="border pth" colspan="2">Evaluation</th>{% endcomment %}
                     <th class="border pth" rowspan="2">CA</th>
                     <th class="border pth" rowspan="2">ESA</th>
-                    {% comment %} <th class="border pth" rowspan="2">Gm</th>{% endcomment %}
+                    <th class="border pth" rowspan="2">Imp</th>
+                    <th class="border pth" rowspan="2">Gm</th>
                     <th class="border pth" rowspan="2">Cr.</th>
                     <th class="border pth" rowspan="2">GP</th>
                     <th class="border pth" rowspan="2">WGP</th>
@@ -517,8 +519,8 @@
                     {% endif %}
 
                     {% endif %}
-                    {% comment %}<td class="border-l">-</td>{% endcomment %}
-                    {% comment %}<td class="border-l">-</td>{% endcomment %}
+                    <td class="border-l">{{m.improvement}}</td>
+                    <td class="border-l">{{m.grace_mark}}</td>
                     <td class="border-l">{{m.course_credits}}</td>
                     {% if m.is_passed == "F"%}
                     {% if m.exam_status == "A"  %}

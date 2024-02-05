@@ -1315,7 +1315,7 @@ class RoleAllocationApprovalSerializers(serializers.ModelSerializer):
     class Meta:
         model = CampRoleAllocation
  
-        fields = ["id","comments","updated_by","updated_on"]
+        fields = ["id","comments","updated_by","updated_on","status_id"]
        
         extra_kwargs = {
         'created_on': {'write_only': True},
@@ -8528,4 +8528,72 @@ class InformationSerializers(serializers.ModelSerializer):
         'created_by': {'write_only': True},
         'updated_by': {'write_only': True},
     
+        }
+class AttendanceStuViewSerilazer(serializers.ModelSerializer):
+    studentname = serializers.SerializerMethodField()
+    
+    status = serializers.CharField(source='status.label')
+    candidatecode = serializers.SerializerMethodField()
+    
+    class Meta:
+        model = AttendanceStudents
+        fields = ['id','stud_att_grade','status','studentname','candidatecode']
+        extra_kwargs = {
+        'created_on': {'write_only': True},
+        'updated_on': {'write_only': True},
+        'created_by': {'write_only': True},
+        'updated_by': {'write_only': True},
+        }
+    def get_candidatecode(self,obj):
+        try:
+            code = StudentDetail.objects.filter(student = obj.student).values("candidate_code").first()
+            print(f"\n{code=}")
+            if code :
+                return code.get("candidate_code")
+            else:
+                return ''
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return 'NA'
+        
+    def get_studentname(self,obj):
+        try:
+            firstname=obj.student.user.first_name
+            lasttname=obj.student.user.last_name
+            fullname=f"{firstname} {lasttname}"
+            return fullname
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return 'NA'
+    
+
+class AttendanceUploadHistorySerializer(serializers.ModelSerializer):
+     updated_by = serializers.SerializerMethodField()
+     created_by = serializers.SerializerMethodField()
+     designation = GroupSerializer(source='history_user.groups',many=True)
+     updated_on = serializers.DateTimeField(format="%d-%m-%Y %I:%M:%S %p")
+     created_on = serializers.DateTimeField(format="%d-%m-%Y %I:%M:%S %p")
+    #  course= serializers.CharField(source='programme_semester_course.course.name')
+     class Meta:
+       model =  HistoricalAttendanceUpload
+       fields = ["id","comments","created_by","created_on","designation","updated_by","updated_on"]
+     def get_updated_by(self,object):
+         user=User.objects.filter(id=object.history_user.id).first()
+         return user.get_full_name()
+     def get_created_by(self,object):
+         user=User.objects.filter(id=object.created_by.id).first()
+         return user.get_full_name()
+#=============================================
+class AffiliatedCollegeSerializer(serializers.ModelSerializer):
+    type = serializers.ReadOnlyField(default='college')
+    class Meta:
+        model = AffiliatedCollege
+        fields = ['id','name','type']
+
+        extra_kwargs = {
+        'created_on': {'write_only': True},
+        'updated_on': {'write_only': True},
+        'created_by': {'write_only': True},
+        'updated_by': {'write_only': True},
+
         }

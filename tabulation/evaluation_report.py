@@ -453,9 +453,9 @@ class Courselist(ListAPIView):
             exam=request.GET.get('exam')
             coursetype=request.GET.get('coursetype')
             if coursetype=="All":
-                examschobj=ExaminationSchedule.objects.filter(exam_id=exam)
+                examschobj=ExaminationSchedule.objects.filter(exam_id=exam,status__label=ACTIVE)            
             else:
-                examschobj=ExaminationSchedule.objects.filter(exam_id=exam,programme_semester_course__course__course_type_id=coursetype)
+                examschobj=ExaminationSchedule.objects.filter(exam_id=exam,programme_semester_course__course__course_type_id=coursetype,status__label=ACTIVE)
             exam_sch_ser=ExaminationScheduleTabulationSerailizer(examschobj,many=True)
             return format_response(True,"success",{"courses":exam_sch_ser.data},status_code=status.HTTP_200_OK,template_name="pass_percentage_analysis.html")
         except Exception as e:

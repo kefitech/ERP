@@ -608,6 +608,9 @@ class ChairmanAllocation(APIView):
                         # parent_id=chiefParent.id
                     )
                     chiefAdd.save()
+                    userobj=User.objects.filter(id=chairman).first()
+                    userobj.groups.add(16)
+
             else:
 
                 courseObj=CampScheduleCourse.objects.filter(
@@ -650,6 +653,8 @@ class ChairmanAllocation(APIView):
                         # parent_id=chiefParent.id
                     )
                     chiefAdd.save()
+                    userobj=User.objects.filter(id=ce_list[0]).first()
+                    userobj.groups.add(16)
             return format_response(
                 True,
                 CAMP_EXAMINER_ALLOCATION_SUCCESS_MSG,

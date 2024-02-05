@@ -15,7 +15,7 @@ from django.utils import timezone
 from iteration_utilities import unique_everseen  # for remove dict
 from rest_framework import status  # basically sent back status
 from rest_framework import generics, permissions
-from rest_framework.exceptions import APIException
+from rest_framework.exceptions import APIException 
 from rest_framework.generics import ListAPIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import (
@@ -279,17 +279,17 @@ class ExtendedTabulationSheetPrint(ListAPIView):
                                         "collegename": "",
                                         "candidateCode": "",
                                         "courseorder": "",
-                                        "prgmClass": corsed[0]["coursecode"],
-                                        "courseid": corsed[0]["courseid"],
-                                        "coursename": corsed[0]["coursename"],
-                                        "coursecode": corsed[0]["coursecode"],
+                                        "prgmClass": "",
+                                        "courseid": "",
+                                        "coursename": "",
+                                        "coursecode": "",
                                         "courseTypeId": "",
                                         "statusId": "",
-                                        "max_ca": corsed[0]["max_ca"],
-                                        "max_ese": corsed[0]["max_ese"],
+                                        "max_ca": "",
+                                        "max_ese": "",
                                         "registeredCount": "",
-                                        "esaMark": corsed[0]["esa_mark"],
-                                        "caMark": corsed[0]["ca_mark"],
+                                        "esaMark": "",
+                                        "caMark": "",
                                         "actualEsaMark": "",
                                         "epassmin": "",
                                         "crsPassMin": "",
@@ -1353,6 +1353,410 @@ class ExtendedTabulationSheetPrint(ListAPIView):
                     {"startdate": currentdate, "student_list": student_list},
                     status_code=status.HTTP_200_OK,
                     template_name="extended_tab_sheet_print_newgenug.html",
+                )
+            elif input_json["programme_class"] == ["14"]:
+
+                params = config_uat2()
+                conn = psycopg2.connect(**params)
+                cur = conn.cursor()
+                cur.execute(
+                    "CALL uok.extended_tab_sheet_proc(%s,%s,%s);",
+                    [Json(input_json), "first", "second"],
+                )
+                curfirst = conn.cursor("first")
+                cursecond = conn.cursor("second")
+                result1 = curfirst.fetchall()
+
+                result2 = cursecond.fetchall()
+                res2 = [x[0] for x in result2]
+                res1 = [x[0] for x in result1]
+                # print(res1)
+                # print(res2)
+                student_list = []
+                splitedSize = 10
+                students_splited_list = [
+                    res1[x : x + splitedSize]
+                    for x in range(0, len(res1), splitedSize)
+                ]
+                courselist = list({v["courseid"]: v for v in res2}.values())
+                course_splitted = [
+                    courselist[x : x + 2] for x in range(0, len(courselist), 2)
+                ]
+                # print(course_splitted)
+                course_splitted_id_list = []
+                for i in course_splitted:
+                    course_splitted_id_sub_list = []
+                    for j in i:
+                        course_splitted_id_sub_list.append(j["courseid"])
+                    course_splitted_id_list.append(course_splitted_id_sub_list)
+
+                for index, courseids in enumerate(course_splitted_id_list):
+                    for i in students_splited_list:
+                        stdlist = []
+                        for idx, j in enumerate(i):
+
+                            coursedetails_first = [
+                                i
+                                for i in res2
+                                if j["std_sem_id"] == i["std_sem_id"]
+                                and i["courseid"] == courseids[0]
+                            ]
+                            if len(courseids) > 1:
+                                coursedetails_second = [
+                                    i
+                                    for i in res2
+                                    if j["std_sem_id"] == i["std_sem_id"]
+                                    and i["courseid"] == courseids[1]
+                                ]
+                            else:
+                                coursedetails_second = []
+                            if not coursedetails_first:
+                                corsed = [
+                                    i
+                                    for i in courselist
+                                    if i["courseid"] == courseids[0]
+                                ]
+                                defdict1 = {
+                                    "stdSemId": j["std_sem_id"],
+                                    "prgmid": corsed[0]["prgmid"],
+                                    "prgmname": corsed[0]["prgmname"],
+                                    "prgmcode": corsed[0]["prgmcode"],
+                                    "collegeid": corsed[0]["collegeid"],
+                                    "collegecode": corsed[0]["collegecode"],
+                                    "collegename": corsed[0]["collegename"],
+                                    "candidateCode": "",
+                                    "courseorder": corsed[0]["coursecode"],
+                                    "prgmClass": corsed[0]["coursecode"],
+                                    "courseid": corsed[0]["courseid"],
+                                    "coursename": corsed[0]["coursename"],
+                                    "coursecode": corsed[0]["coursecode"],
+                                    "courseTypeId": "",
+                                    "statusId": "",
+                                    "max_ca": corsed[0]["max_ca"],
+                                    "max_ese": corsed[0]["max_ese"],
+                                    "registeredCount": "",
+                                    "esaMark": corsed[0]["esa_mark"],
+                                    "caMark": corsed[0]["ca_mark"],
+                                    "actualEsaMark": "",
+                                    "epassmin": "",
+                                    "crsPassMin": "",
+                                    "plvfStatus": "",
+                                    "plvfMarks": "",
+                                    "totalMark": "",
+                                    "firstEvalMark": "",
+                                    "secondEvalMark": "",
+                                    "thirdEvalMark": "",
+                                    "gp": "",
+                                    "cp": "",
+                                    "isPassed": "",
+                                }
+
+                                coursedetails_first.append(defdict1)
+                            if not coursedetails_second:
+                                if len(courseids) > 1:
+                                    corsed = [
+                                        i
+                                        for i in courselist
+                                        if i["courseid"] == courseids[1]
+                                    ]
+                                    defdict2 = {
+                                        "stdSemId": j["std_sem_id"],
+                                        "prgmid": corsed[0]["prgmid"],
+                                        "prgmname": corsed[0]["prgmname"],
+                                        "prgmcode": corsed[0]["prgmcode"],
+                                        "collegeid": corsed[0]["collegeid"],
+                                        "collegecode": corsed[0][
+                                            "collegecode"
+                                        ],
+                                        "collegename": corsed[0][
+                                            "collegename"
+                                        ],
+                                        "candidateCode": "",
+                                        "courseorder": corsed[0]["coursecode"],
+                                        "prgmClass": corsed[0]["coursecode"],
+                                        "courseid": corsed[0]["courseid"],
+                                        "coursename": corsed[0]["coursename"],
+                                        "coursecode": corsed[0]["coursecode"],
+                                        "courseTypeId": "",
+                                        "statusId": "",
+                                        "max_ca": corsed[0]["max_ca"],
+                                        "max_ese": corsed[0]["max_ese"],
+                                        "registeredCount": "",
+                                        "esaMark": corsed[0]["esa_mark"],
+                                        "caMark": corsed[0]["ca_mark"],
+                                        "actualEsaMark": "",
+                                        "epassmin": "",
+                                        "crsPassMin": "",
+                                        "plvfStatus": "",
+                                        "plvfMarks": "",
+                                        "totalMark": "",
+                                        "firstEvalMark": "",
+                                        "secondEvalMark": "",
+                                        "thirdEvalMark": "",
+                                        "gp": "",
+                                        "cp": "",
+                                        "isPassed": "",
+                                    }
+
+                                else:
+                                    defdict2 = {
+                                        "stdSemId": "",
+                                        "prgmid": "",
+                                        "prgmname": "",
+                                        "prgmcode": "",
+                                        "collegeid": "",
+                                        "collegecode": "",
+                                        "collegename": "",
+                                        "candidateCode": "",
+                                        "courseorder": "",
+                                        "prgmClass": "",
+                                        "courseid": "",
+                                        "coursename": "",
+                                        "coursecode": "",
+                                        "courseTypeId": "",
+                                        "statusId": "",
+                                        "max_ca": "",
+                                        "max_ese": "",
+                                        "registeredCount": "",
+                                        "esaMark": "",
+                                        "caMark": "",
+                                        "actualEsaMark": "",
+                                        "epassmin": "",
+                                        "crsPassMin": "",
+                                        "plvfStatus": "",
+                                        "plvfMarks": "",
+                                        "totalMark": "",
+                                        "firstEvalMark": "",
+                                        "secondEvalMark": "",
+                                        "thirdEvalMark": "",
+                                        "gp": "",
+                                        "cp": "",
+                                        "isPassed": "",
+                                    }
+
+                                coursedetails_second.append(defdict2)
+                            coursedetails = (
+                                coursedetails_first + coursedetails_second
+                            )
+                            dict_copy = dict(j)
+                            dict_copy["coursedetails"] = coursedetails
+                            if index == (len(course_splitted_id_list) - 1):
+                                dict_copy["is_last"] = True
+                            else:
+                                dict_copy["is_last"] = False
+                            stdlist.append(dict_copy)
+                            # print(stdlist)
+                        student_list.append(stdlist)
+                # print(student_list)
+                currentdate = datetime.now().strftime("%d/%m/%Y")
+                return format_response(
+                    True,
+                    "success",
+                    {"startdate": currentdate, "student_list": student_list},
+                    status_code=status.HTTP_200_OK,
+                    template_name="extended_tab_sheet_print.html",
+                )
+            elif input_json["programme_type"] == ["7"] and input_json["programme_group"] == ["4"]:
+
+                params = config_uat2()
+                conn = psycopg2.connect(**params)
+                cur = conn.cursor()
+                cur.execute(
+                    "CALL uok.extended_tab_sheet_proc(%s,%s,%s);",
+                    [Json(input_json), "first", "second"],
+                )
+                curfirst = conn.cursor("first")
+                cursecond = conn.cursor("second")
+                result1 = curfirst.fetchall()
+
+                result2 = cursecond.fetchall()
+                res2 = [x[0] for x in result2]
+                res1 = [x[0] for x in result1]
+                # print(res1)
+                # print(res2)
+                student_list = []
+                splitedSize = 10
+                students_splited_list = [
+                    res1[x : x + splitedSize]
+                    for x in range(0, len(res1), splitedSize)
+                ]
+                courselist = list({v["courseid"]: v for v in res2}.values())
+                course_splitted = [
+                    courselist[x : x + 2] for x in range(0, len(courselist), 2)
+                ]
+                # print(course_splitted)
+                course_splitted_id_list = []
+                for i in course_splitted:
+                    course_splitted_id_sub_list = []
+                    for j in i:
+                        course_splitted_id_sub_list.append(j["courseid"])
+                    course_splitted_id_list.append(course_splitted_id_sub_list)
+
+                for index, courseids in enumerate(course_splitted_id_list):
+                    for i in students_splited_list:
+                        stdlist = []
+                        for idx, j in enumerate(i):
+
+                            coursedetails_first = [
+                                i
+                                for i in res2
+                                if j["std_sem_id"] == i["std_sem_id"]
+                                and i["courseid"] == courseids[0]
+                            ]
+                            if len(courseids) > 1:
+                                coursedetails_second = [
+                                    i
+                                    for i in res2
+                                    if j["std_sem_id"] == i["std_sem_id"]
+                                    and i["courseid"] == courseids[1]
+                                ]
+                            else:
+                                coursedetails_second = []
+                            if not coursedetails_first:
+                                corsed = [
+                                    i
+                                    for i in courselist
+                                    if i["courseid"] == courseids[0]
+                                ]
+                                defdict1 = {
+                                    "stdSemId": j["std_sem_id"],
+                                    "prgmid": corsed[0]["prgmid"],
+                                    "prgmname": corsed[0]["prgmname"],
+                                    "prgmcode": corsed[0]["prgmcode"],
+                                    "collegeid": corsed[0]["collegeid"],
+                                    "collegecode": corsed[0]["collegecode"],
+                                    "collegename": corsed[0]["collegename"],
+                                    "candidateCode": "",
+                                    "courseorder": corsed[0]["coursecode"],
+                                    "prgmClass": corsed[0]["coursecode"],
+                                    "courseid": corsed[0]["courseid"],
+                                    "coursename": corsed[0]["coursename"],
+                                    "coursecode": corsed[0]["coursecode"],
+                                    "courseTypeId": "",
+                                    "statusId": "",
+                                    "max_ca": corsed[0]["max_ca"],
+                                    "max_ese": corsed[0]["max_ese"],
+                                    "registeredCount": "",
+                                    "esaMark": corsed[0]["esa_mark"],
+                                    "caMark": corsed[0]["ca_mark"],
+                                    "actualEsaMark": "",
+                                    "epassmin": "",
+                                    "crsPassMin": "",
+                                    "plvfStatus": "",
+                                    "plvfMarks": "",
+                                    "totalMark": "",
+                                    "firstEvalMark": "",
+                                    "secondEvalMark": "",
+                                    "thirdEvalMark": "",
+                                    "gp": "",
+                                    "cp": "",
+                                    "isPassed": "",
+                                }
+
+                                coursedetails_first.append(defdict1)
+                            if not coursedetails_second:
+                                if len(courseids) > 1:
+                                    corsed = [
+                                        i
+                                        for i in courselist
+                                        if i["courseid"] == courseids[1]
+                                    ]
+                                    defdict2 = {
+                                        "stdSemId": j["std_sem_id"],
+                                        "prgmid": corsed[0]["prgmid"],
+                                        "prgmname": corsed[0]["prgmname"],
+                                        "prgmcode": corsed[0]["prgmcode"],
+                                        "collegeid": corsed[0]["collegeid"],
+                                        "collegecode": corsed[0][
+                                            "collegecode"
+                                        ],
+                                        "collegename": corsed[0][
+                                            "collegename"
+                                        ],
+                                        "candidateCode": "",
+                                        "courseorder": corsed[0]["coursecode"],
+                                        "prgmClass": corsed[0]["coursecode"],
+                                        "courseid": corsed[0]["courseid"],
+                                        "coursename": corsed[0]["coursename"],
+                                        "coursecode": corsed[0]["coursecode"],
+                                        "courseTypeId": "",
+                                        "statusId": "",
+                                        "max_ca": corsed[0]["max_ca"],
+                                        "max_ese": corsed[0]["max_ese"],
+                                        "registeredCount": "",
+                                        "esaMark": corsed[0]["esa_mark"],
+                                        "caMark": corsed[0]["ca_mark"],
+                                        "actualEsaMark": "",
+                                        "epassmin": "",
+                                        "crsPassMin": "",
+                                        "plvfStatus": "",
+                                        "plvfMarks": "",
+                                        "totalMark": "",
+                                        "firstEvalMark": "",
+                                        "secondEvalMark": "",
+                                        "thirdEvalMark": "",
+                                        "gp": "",
+                                        "cp": "",
+                                        "isPassed": "",
+                                    }
+
+                                else:
+                                    defdict2 = {
+                                        "stdSemId": "",
+                                        "prgmid": "",
+                                        "prgmname": "",
+                                        "prgmcode": "",
+                                        "collegeid": "",
+                                        "collegecode": "",
+                                        "collegename": "",
+                                        "candidateCode": "",
+                                        "courseorder": "",
+                                        "prgmClass": "",
+                                        "courseid": "",
+                                        "coursename": "",
+                                        "coursecode": "",
+                                        "courseTypeId": "",
+                                        "statusId": "",
+                                        "max_ca": "",
+                                        "max_ese": "",
+                                        "registeredCount": "",
+                                        "esaMark": "",
+                                        "caMark": "",
+                                        "actualEsaMark": "",
+                                        "epassmin": "",
+                                        "crsPassMin": "",
+                                        "plvfStatus": "",
+                                        "plvfMarks": "",
+                                        "totalMark": "",
+                                        "firstEvalMark": "",
+                                        "secondEvalMark": "",
+                                        "thirdEvalMark": "",
+                                        "gp": "",
+                                        "cp": "",
+                                        "isPassed": "",
+                                    }
+
+                                coursedetails_second.append(defdict2)
+                            coursedetails = (
+                                coursedetails_first + coursedetails_second
+                            )
+                            dict_copy = dict(j)
+                            dict_copy["coursedetails"] = coursedetails
+                            if index == (len(course_splitted_id_list) - 1):
+                                dict_copy["is_last"] = True
+                            else:
+                                dict_copy["is_last"] = False
+                            stdlist.append(dict_copy)
+                            # print(stdlist)
+                        student_list.append(stdlist)
+                # print(student_list)
+                currentdate = datetime.now().strftime("%d/%m/%Y")
+                return format_response(
+                    True,
+                    "success",
+                    {"startdate": currentdate, "student_list": student_list},
+                    status_code=status.HTTP_200_OK,
+                    template_name="extended_tab_sheet_print.html",
                 )
             elif input_json["programme_type"] == ["7"] and input_json["programme_group"] == ["4"]:
 
@@ -3052,7 +3456,7 @@ class TabulationSheetPrint(ListAPIView):
                     status_code=status.HTTP_200_OK,
                     template_name="white_sheet_pro_PG_Bped.html",
                 )
-            elif input_json["programme_type"] == ["7"] and input_json["programme_group"] == ["3"]:
+            elif input_json["programme_type"][0] in ["7","12"] and input_json["programme_group"] == ["3"]:
                 ##### new gen ug #######
                 params = config_uat2()
                 conn = psycopg2.connect(**params)
@@ -3259,6 +3663,206 @@ class TabulationSheetPrint(ListAPIView):
                     {"startdate": currentdate, "student_list": student_list},
                     status_code=status.HTTP_200_OK,
                     template_name="white_sheet_newgen_ug_print.html",
+                )
+            
+            elif input_json["programme_class"] == ["14"]:
+               ##### MBA #######
+                params = config_uat2()
+                conn = psycopg2.connect(**params)
+                cur = conn.cursor()
+                cur.execute(
+                    "CALL uok.white_sheet_proc(%s,%s,%s);",
+                    [Json(input_json), "first", "second"],
+                )
+                curfirst = conn.cursor("first")
+                cursecond = conn.cursor("second")
+                result1 = curfirst.fetchall()
+                # print(result1)
+                result2 = cursecond.fetchall()
+                res2 = [x[0] for x in result2]
+                res1 = [x[0] for x in result1]
+
+                student_list = []
+                splitedSize = 12
+                students_splited_list = [
+                    res1[x : x + splitedSize]
+                    for x in range(0, len(res1), splitedSize)
+                ]
+                courselist = list({v["courseid"]: v for v in res2}.values())
+                course_splitted = [
+                    courselist[x : x + 2] for x in range(0, len(courselist), 2)
+                ]
+                # print(course_splitted)
+                course_splitted_id_list = []
+                for i in course_splitted:
+                    course_splitted_id_sub_list = []
+                    for j in i:
+                        course_splitted_id_sub_list.append(j["courseid"])
+                    course_splitted_id_list.append(course_splitted_id_sub_list)
+                # print('course_splitted_id_list',course_splitted_id_list)
+                for index, courseids in enumerate(course_splitted_id_list):
+                    for i in students_splited_list:
+                        stdlist = []
+                        for idx, j in enumerate(i):
+
+                            coursedetails_first = [
+                                i
+                                for i in res2
+                                if j["std_sem_id"] == i["std_sem_id"]
+                                and i["courseid"] == courseids[0]
+                            ]
+                            if len(courseids) > 1:
+                                coursedetails_second = [
+                                    i
+                                    for i in res2
+                                    if j["std_sem_id"] == i["std_sem_id"]
+                                    and i["courseid"] == courseids[1]
+                                ]
+                            else:
+                                coursedetails_second = []
+                            if not coursedetails_first:
+                                corsed = [
+                                    i
+                                    for i in courselist
+                                    if i["courseid"] == courseids[0]
+                                ]
+                                defdict1 = {
+                                    "stdSemId": j["std_sem_id"],
+                                    "prgmid": corsed[0]["prgmid"],
+                                    "prgmname": corsed[0]["prgmname"],
+                                    "prgmcode": corsed[0]["prgmcode"],
+                                    "collegeid": corsed[0]["collegeid"],
+                                    "collegecode": corsed[0]["collegecode"],
+                                    "collegename": corsed[0]["collegename"],
+                                    "candidateCode": "",
+                                    "courseorder": corsed[0]["coursecode"],
+                                    "prgmClass": corsed[0]["coursecode"],
+                                    "courseid": corsed[0]["courseid"],
+                                    "coursename": corsed[0]["coursename"],
+                                    "coursecode": corsed[0]["coursecode"],
+                                    "courseTypeId": "",
+                                    "statusId": "",
+                                    "max_ca": corsed[0]["max_ca"],
+                                    "max_ese": corsed[0]["max_ese"],
+                                    "registeredCount": "",
+                                    "esaMark": corsed[0]["esa_mark"],
+                                    "caMark": corsed[0]["ca_mark"],
+                                    "actualEsaMark": "",
+                                    "epassmin": "",
+                                    "crsPassMin": "",
+                                    "plvfStatus": "",
+                                    "plvfMarks": "",
+                                    "totalMark": "",
+                                    "firstEvalMark": "",
+                                    "secondEvalMark": "",
+                                    "thirdEvalMark": "",
+                                    "gp": "",
+                                    "cp": "",
+                                    "isPassed": "",
+                                }
+
+                                coursedetails_first.append(defdict1)
+                            if not coursedetails_second:
+                                if len(courseids) > 1:
+                                    corsed = [
+                                        i
+                                        for i in courselist
+                                        if i["courseid"] == courseids[1]
+                                    ]
+                                    defdict2 = {
+                                        "stdSemId": j["std_sem_id"],
+                                        "prgmid": corsed[0]["prgmid"],
+                                        "prgmname": corsed[0]["prgmname"],
+                                        "prgmcode": corsed[0]["prgmcode"],
+                                        "collegeid": corsed[0]["collegeid"],
+                                        "collegecode": corsed[0][
+                                            "collegecode"
+                                        ],
+                                        "collegename": corsed[0][
+                                            "collegename"
+                                        ],
+                                        "candidateCode": "",
+                                        "courseorder": corsed[0]["coursecode"],
+                                        "prgmClass": corsed[0]["coursecode"],
+                                        "courseid": corsed[0]["courseid"],
+                                        "coursename": corsed[0]["coursename"],
+                                        "coursecode": corsed[0]["coursecode"],
+                                        "courseTypeId": "",
+                                        "statusId": "",
+                                        "max_ca": corsed[0]["max_ca"],
+                                        "max_ese": corsed[0]["max_ese"],
+                                        "registeredCount": "",
+                                        "esaMark": corsed[0]["esa_mark"],
+                                        "caMark": corsed[0]["ca_mark"],
+                                        "actualEsaMark": "",
+                                        "epassmin": "",
+                                        "crsPassMin": "",
+                                        "plvfStatus": "",
+                                        "plvfMarks": "",
+                                        "totalMark": "",
+                                        "firstEvalMark": "",
+                                        "secondEvalMark": "",
+                                        "thirdEvalMark": "",
+                                        "gp": "",
+                                        "cp": "",
+                                        "isPassed": "",
+                                    }
+                                else:
+                                    defdict2 = {
+                                        "stdSemId": j["std_sem_id"],
+                                        "prgmid": "",
+                                        "prgmname": "",
+                                        "prgmcode": "",
+                                        "collegeid": "",
+                                        "collegecode": "",
+                                        "collegename": "",
+                                        "candidateCode": "",
+                                        "courseorder": "",
+                                        "prgmClass": "",
+                                        "courseid": "",
+                                        "coursename": "",
+                                        "coursecode": "",
+                                        "courseTypeId": "",
+                                        "statusId": "",
+                                        "maxCa": "",
+                                        "maxEse": "",
+                                        "registeredCount": "",
+                                        "esaMark": "",
+                                        "caMark": "",
+                                        "actualEsaMark": "",
+                                        "epassmin": "",
+                                        "crsPassMin": "",
+                                        "plvfStatus": "",
+                                        "plvfMarks": "",
+                                        "totalMark": "",
+                                        "firstEvalMark": "",
+                                        "secondEvalMark": "",
+                                        "thirdEvalMark": "",
+                                        "gp": "",
+                                        "cp": "",
+                                        "isPassed": "",
+                                    }
+
+                                coursedetails_second.append(defdict2)
+                            coursedetails = (
+                                coursedetails_first + coursedetails_second
+                            )
+                            dict_copy = dict(j)
+                            dict_copy["coursedetails"] = coursedetails
+                            if index == (len(course_splitted_id_list) - 1):
+                                dict_copy["is_last"] = True
+                            else:
+                                dict_copy["is_last"] = False
+                            stdlist.append(dict_copy)
+                        student_list.append(stdlist)
+                currentdate = datetime.now().strftime("%d/%m/%Y")
+                print(student_list,"student_list")
+                return format_response(
+                    True,
+                    "success",
+                    {"startdate": currentdate, "student_list": student_list},
+                    status_code=status.HTTP_200_OK,
+                    template_name="white_sheet_print.html",
                 )
 #--------------------------------B-ed----------------------------------------#
             # iff
@@ -3538,8 +4142,8 @@ class TabulationSheetPrint(ListAPIView):
                                     "coursecode": corsed[0]["coursecode"],
                                     "courseTypeId": "",
                                     "statusId": "",
-                                    "maxCa": corsed[0]["coursecode"],
-                                    "maxEse": corsed[0]["coursecode"],
+                                    "max_ca": corsed[0]["max_ca"],
+                                    "max_ese": corsed[0]["max_ese"],
                                     "registeredCount": "",
                                     "esaMark": corsed[0]["esa_mark"],
                                     "caMark": corsed[0]["ca_mark"],
@@ -3585,8 +4189,8 @@ class TabulationSheetPrint(ListAPIView):
                                         "coursecode": corsed[0]["coursecode"],
                                         "courseTypeId": "",
                                         "statusId": "",
-                                        "maxCa": corsed[0]["coursecode"],
-                                        "maxEse": corsed[0]["coursecode"],
+                                        "max_ca": corsed[0]["max_ca"],
+                                        "max_ese": corsed[0]["max_ese"],
                                         "registeredCount": "",
                                         "esaMark": corsed[0]["esa_mark"],
                                         "caMark": corsed[0]["ca_mark"],
@@ -3620,8 +4224,8 @@ class TabulationSheetPrint(ListAPIView):
                                         "coursecode": "",
                                         "courseTypeId": "",
                                         "statusId": "",
-                                        "maxCa": "",
-                                        "maxEse": "",
+                                        "max_ca": "",
+                                        "max_ese": "",
                                         "registeredCount": "",
                                         "esaMark": "",
                                         "caMark": "",
