@@ -145,11 +145,11 @@
                     <th class="border pth" rowspan="2">Candidate Code</th>
                     <th class="border pth" rowspan="2">Candidate</th>
                     {% for k in j.0.coursedetails %}
-
-
-
+                    {% if k.prgmid == 95 and k.courseid == 1438 %}
+                    <th class="border pth" colspan="12">{{k.coursecode}}</th>
+                    {% else %}
                     <th class="border pth" colspan="7">{{k.coursecode}}</th>
-
+                    {% endif %} 
                     {% endfor %}
                     <th class="border pth" rowspan="2">cr</th>
                     <th class="border pth" rowspan="2">To.Cp</th>
@@ -169,6 +169,9 @@
 
                     <th class="border pth">CA</th>
                     <th class="border pth">ESA</th>
+                    {% if k.prgmid == 95 and k.courseid == 1438 %}
+                    <th class="border pth" rowspan="1">Viva</th>
+                    {% endif %}
                     <th class="border pth">Gm</th>
                     <th class="border pth">Imp</th>
                     <th class="border pth">Mod.</th>
@@ -197,6 +200,9 @@
                             {% endif %}
                         {% else %}
                         <td class="border-l">{{m.esa_mark}}</td>
+                        {% endif %}
+                        {% if m.prgmid == 95 and m.courseid == 1438 %}
+                        <td class="border-l">{{m.plvf_marks}}</td>
                         {% endif %}
                         <td class="border-l">-</td>
                         
@@ -311,9 +317,12 @@
                     <th class="border pth" rowspan="2">Candidate Code</th>
                     <th class="border pth" rowspan="2">Candidate</th>
                     {% for k in j.0.coursedetails %}
+                    {% if k.prgmid == 95 and k.courseid == 1438 %}
+                    <th class="border pth" colspan="12">{{k.coursecode}}</th>
+                    {% else %}
 
                     <th class="border pth" colspan="7">{{k.coursecode}}</th>
-
+                    {% endif %} 
                     {% endfor %}
 
 
@@ -326,6 +335,9 @@
 
                     <th class="border pth">CA</th>
                     <th class="border pth">ESA</th>
+                    {% if k.prgmid == 95 and k.courseid == 1438 %}
+                    <th class="border pth" rowspan="1">Viva</th>
+                    {% endif %}
                     <th class="border pth">Gm</th>
                     <th class="border pth">Imp</th>
                     <th class="border pth">Mod.</th>
@@ -354,6 +366,9 @@
                             {% endif %}
                         {% else %}
                         <td class="border-l">{{m.esa_mark}}</td>
+                        {% endif %}
+                        {% if m.prgmid == 95 and m.courseid == 1438 %}
+                        <td class="border-l">{{m.plvf_marks}}</td>
                         {% endif %}
 
                         <td class="border-l">-</td>
