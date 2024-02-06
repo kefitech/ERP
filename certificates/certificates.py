@@ -531,11 +531,16 @@ def final_pass_month_and_year(sem_list,sgpaserilizer):
         for sgpa in list(sgpaserilizer.data):
             if sem == sgpa["semester_id"]:
                 temp_list.append(sgpa)
+        
+        ##------- Gets all PASSed sgpa and sorts by examcode -------##
         if len(temp_list) > 1:
-            temp_list = list(
-                filter(
-                lambda x : x['status'] == 48, temp_list
-            ))
+            temp_list = sorted(
+                list(
+                    filter(
+                    lambda x : x['status'] == 48, temp_list
+                )),
+                key=lambda y: y['exam']['exam__code']
+            )
 
         month = temp_list[0]['exam']['exam__month']
         year = temp_list[0]['exam']['exam__year']
@@ -547,7 +552,6 @@ def final_pass_month_and_year(sem_list,sgpaserilizer):
             exam_name = temp_list[0]['exam']['exam__title']
 
     mnth_n_yr = m_n_y_obj.strftime("%B %Y")
-    print(mnth_n_yr,exam_cd,exam_name)
 
     return mnth_n_yr,exam_cd,exam_name
 
@@ -3274,7 +3278,6 @@ class ProvisionalCandidates(APIView):
                     ProgrammeSemester.objects.filter(programme=prgm_id)
                     .order_by("semester_id")
                 )
-            sem_list = [int(x.semester.title) for x in prgm_sem_objs]
 
             complete_data = []
             
@@ -3399,6 +3402,11 @@ class ProvisionalCandidates(APIView):
                         ##-------------------Certificate Generation Check END-------------------##
 
                         ##-------------------Month and Year-------------------##
+
+                        sem_list = [
+                            int(x.colg_batch_prgm_sem.prgm_semester.semester.title) 
+                            for x in StudentSemester.objects.filter(student_details = stud_det)
+                        ]
                         mnth_n_yr,exm_cd,exm_nm = final_pass_month_and_year(sem_list,sgpaserilizer)
                         ##-------------------Month and Year END-------------------##
                         data_set = {
@@ -7970,7 +7978,6 @@ class UG_ProvisionalCandidates(APIView):
                     ProgrammeSemester.objects.filter(programme=prgm_id)
                     .order_by("semester_id")
                 )
-            sem_list = [int(x.semester.title) for x in prgmsem]
 
             std_cert_type = StudentCertificateTypeMaster.objects.filter(
                     name="PROVISIONAL"
@@ -8224,8 +8231,6 @@ class UG_ProvisionalCandidates(APIView):
                 )
 
                 complete_data = []
-                
-                sem_list = [int(x.semester.title) for x in prgmsem]
 
                 for exam_reg in examregs:
                     
@@ -8352,6 +8357,10 @@ class UG_ProvisionalCandidates(APIView):
                             ##-------------------Certificate Generation Check END-------------------##
 
                             ##-------------------Month and Year-------------------##
+                            sem_list = [
+                                int(x.colg_batch_prgm_sem.prgm_semester.semester.title) 
+                                for x in StudentSemester.objects.filter(student_details = stud_det)
+                            ]
                             mnth_n_yr,exm_cd,exm_nm = final_pass_month_and_year(sem_list,sgpaserilizer)
                             ##-------------------Month and Year END-------------------##
                             data_set = {

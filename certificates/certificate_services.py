@@ -82,11 +82,16 @@ def final_pass_month_and_year(sem_list,sgpaserilizer):
         for sgpa in list(sgpaserilizer.data):
             if sem == sgpa["semester_id"]:
                 temp_list.append(sgpa)
+
+        ##------- Gets all PASSed sgpa and sorts by examcode -------##
         if len(temp_list) > 1:
-            temp_list = list(
-                filter(
-                lambda x : x['status'] == 48, temp_list
-            ))
+            temp_list = sorted(
+                list(
+                    filter(
+                    lambda x : x['status'] == 48, temp_list
+                )),
+                key=lambda y: y['exam']['exam__code']
+            )
 
         month = temp_list[0]['exam']['exam__month']
         year = temp_list[0]['exam']['exam__year']
@@ -432,7 +437,6 @@ class CertificateApplicationPrint(ListAPIView):
             pgm_grp = prgm.programme_group.id
             pgm_cls_ttl = prgm.programme_class.title
             
-            sem_list = [int(x.semester.title) for x in prgmsem]
 
             cert_appln_lst = []
             for stud_det in stud_list:
@@ -459,6 +463,10 @@ class CertificateApplicationPrint(ListAPIView):
                 sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
 
                 ##---------------------- Month and Year ----------------------##
+                sem_list = [
+                            int(x.colg_batch_prgm_sem.prgm_semester.semester.title) 
+                            for x in StudentSemester.objects.filter(student_details = stud_det)
+                        ]
                 mnth_n_yr,exam_cd = final_pass_month_and_year(sem_list,sgpaserilizer)
 
                 ##---------------------- Class/Grade ----------------------##
