@@ -187,7 +187,7 @@ def find_ug_ccpa_grade(gpoints):
     elif gpoints>=3.50 and gpoints<5.00:
         grades = 'E'
     elif gpoints<3.50:
-        grades = 'D'
+        grades = 'F'
     return grades
 
 
