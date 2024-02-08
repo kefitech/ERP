@@ -5280,7 +5280,7 @@ class UGMarkListGenerate(APIView):
                     # f"{externalmark_list=}")
                     
                     for digi in digis:
-                        is_pass = False
+                        is_pass = True
                         digi_false = digi.id
                         cours_type = (
                             digi.exam_registration_course.student_semester_course.prgm_sem_course.course.course_type.id
