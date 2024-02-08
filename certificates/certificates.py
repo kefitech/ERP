@@ -13345,13 +13345,9 @@ class MarklistPortal(APIView):
                 exam=exam_id,status_id=13
             ).all()
             
-           
-
             complete_data = []
-
             student_semesters = examregs.values_list("student_semester")
             
-
             mark_list_type = MarkListTypeMaster.objects.filter(
                 name="CONSOLIDATED"
             ).first()
@@ -13364,11 +13360,12 @@ class MarklistPortal(APIView):
                 private_key = privatefile.read()
 
             f_mark = Fernet(private_key.encode())
+
             for exam_reg in examregs:
-                
-               
                 examreg = {exam_reg}
-                ##-------------------- API call from student certificate --------------------##
+
+                ##--------------------$ Check API request Type $--------------------##
+                ##------Student Certificate (Marklist)------##
                 if request_type == ERP_API_TYPE_STUDENT_CERTIFICATE:
 
                     std_mrk_obj = StudentMarkList.objects.filter(
@@ -13417,6 +13414,7 @@ class MarklistPortal(APIView):
                             status_code=status.HTTP_200_OK,
                         )
                     sign = sign.decode()
+                ##------Student Result View------##
                 else:
                     sign = ""
                     is_generated = True
@@ -13443,12 +13441,11 @@ class MarklistPortal(APIView):
                     fullname = (
                         exam_reg.student_semester.student_details.student.user.get_full_name().upper()
                     )
-                # #f"{fullname=}")
                 candidate_code = (
                     exam_reg.student_semester.student_details.student.user.username
                 )
                 
-                ##----------------------------- NEWGEN UG -----------------------------##
+                ##----------------------------- NEWGEN UG -----------------------------##@here1
                 if programme.programme_type_id == 7 and programme.programme_group_id == 3:
                     
                     examregcousr = ExamRegistrationCourseMapper.objects.filter(
@@ -14989,7 +14986,7 @@ class MarklistPortal(APIView):
                 
                 ##----------------------------- Professional UG B.Ed -----------------------------##
                 elif prgm_type_id == 8 and programme.programme_group_id == 3 and program_class_id==15:
-                    
+
                     examregcousr = ExamRegistrationCourseMapper.objects.filter(
                         exam_registration__in=examreg,
                         student_semester_course__student_semester__student_details__student__user_id=candidate,
@@ -16644,9 +16641,9 @@ class MarklistPortal(APIView):
                     # return Response(data={"data":complete_data}, status=status.HTTP_200_OK)
                     return format_response(True,FETCH_SUCCESS_MSG,data={"data":complete_data},status_code=status.HTTP_200_OK)
                 
-                ##------------------------------- PGSECTION --------------------------------##
+                ##-------------------------------Remaining UG and PG SECTION --------------------------------##@here3
                 else:
-                    
+
                     examregcousr = ExamRegistrationCourseMapper.objects.filter(
                         exam_registration__in=examreg,
                         student_semester_course__student_semester__student_details__student__user_id=candidate,
@@ -16660,6 +16657,8 @@ class MarklistPortal(APIView):
                         ).values_list("id", flat=True)
                     )
 
+
+                    ##------------------------------$ Internal Mark $------------------------------##
                     internalmark_list = []
                     internalmark_list2 = []
                     exmprgmsemeters = ExamProgrammeSemesterMapping.objects.get(
@@ -16788,11 +16787,13 @@ class MarklistPortal(APIView):
                                 "internstatus": "False",
                             }
                             internalmark_list.append(internal_mark_dict)
-
+                    ##------------------------------$ Internal Mark -END- $------------------------------##
+                    
+                    ##------------------------------$ External Mark $------------------------------##
+                    
                     externalmark_list = []
 
-                    # ==============PLVF Mark ===========================#
-                    # f"{digitfalsenum=}")
+                    #=========================== PLVF obj for Grace ===========================#
                     plvfmarkentry = PLVFMarkEntry.objects.filter(
                         digital_false_no_id__in=digitfalsenum,
                         student_semester_course__student_semester__student_details__student__user_id=candidate,
@@ -16800,9 +16801,6 @@ class MarklistPortal(APIView):
                     attended_plvf = set()
                     if not plvfmarkentry:
                         plvfmarkentry = "NA"
-
-                        ##################################
-
                     else:
                         crs_prms_value = (
                             CourseParamsValue.objects.filter(
@@ -16836,7 +16834,8 @@ class MarklistPortal(APIView):
                             plvffinalmark_list = 0
                             digi_false = plvf.digital_false_no
                             attended_plvf.add(digi_false.id)
-                            # =====================PLVF Student Grace Mark Decryptions =========================#
+
+                            #=====================PLVF Student Grace Mark Decryptions =========================#
                             studgracemark = StudentGraceMark.objects.filter(
                                 digital_false_no=digi_false
                             ).first()
@@ -16863,7 +16862,8 @@ class MarklistPortal(APIView):
                                 plvffinalmark_list = float(
                                     plvffinalmark_list
                                 ) + float(stud_grc_value)
-                            # ------------------------------PLVF Mark Decryptions--------------------------#
+
+                            #========================== PLVF Mark Decryptions ==========================#
                             cours_name = (
                                 plvf.student_semester_course.prgm_sem_course.course.title
                             )
@@ -16945,10 +16945,9 @@ class MarklistPortal(APIView):
                                     plvffinalmark_dict["externalstatus"] = "Absent"
                             externalmark_list.append(plvffinalmark_dict)
 
-                    ############################################
-
-                    ##################################
-
+                    #############################################################################
+                    
+                    #============ DFM excluding attended plvf ============#
                     digis = (
                         DigitalFalseNumber.objects.select_related(
                             "exam_registration_course__student_semester_course__prgm_sem_course__course__course_type"
@@ -16967,7 +16966,10 @@ class MarklistPortal(APIView):
                         .all()
                     )
                     is_pass = True
-                    ###########################################
+
+                    #############################################################################
+
+                    #============================== ESA ==============================#
                     falsenumark = (
                         FalseNumberMark.objects.select_related(
                             "digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__course_type"
@@ -17003,7 +17005,7 @@ class MarklistPortal(APIView):
                         )
                         .annotate(min_mark=Sum("mrk_flt"))
                     )
-                    # #f"{falsenumark=}")
+
                     attended_externals = set()
                     for mark in falsenumark:
                         attended_externals.add(mark.digital_false_no.id)
@@ -17082,7 +17084,7 @@ class MarklistPortal(APIView):
                         else:
                             external_mark_dict = {"external_mark": "NA"}
 
-                        # ==================Student Moderation Mark Decryptions=========================================#
+                        #================== Student Moderation Mark Decryptions ==================#
                         studmodemark = StudentModerationMark.objects.filter(
                             digital_false_no=digi_mark
                         ).first()
@@ -17113,7 +17115,7 @@ class MarklistPortal(APIView):
                                 stud_value
                             )
 
-                        # =====================Student Grace Mark Decryptions =========================#
+                        #===================== Student Grace Mark Decryptions =========================#
                         studgracemark = StudentGraceMark.objects.filter(
                             digital_false_no=digi_mark
                         ).first()
@@ -17143,7 +17145,7 @@ class MarklistPortal(APIView):
                                 stud_grc_value
                             )
 
-                        # ==================== plvfmarkentry ====================================#
+                        #==================== plvfmarkentry ====================#
                         plvfmarkentry = PLVFMarkEntry.objects.filter(
                             digital_false_no=digi_mark,
                             student_semester_course__student_semester__student_details__student__user_id=candidate,
@@ -17168,9 +17170,8 @@ class MarklistPortal(APIView):
                             }
 
                             plvf_value = plvf_mark_dict["plvf_mark"]
-                            finalmark_list = float(finalmark_list) + float(
-                                plvf_value
-                            )
+                            finalmark_list = float(finalmark_list) + float(plvf_value)
+                        
                         extre_vale = list(
                             filter(
                                 lambda x: x.get("course_code") == cours_code,
@@ -17178,12 +17179,21 @@ class MarklistPortal(APIView):
                             )
                         )
 
+                        ##-------- Courses with data in externalmark_list --------##
                         if extre_vale:
+                            
+                            crs_with_viva = ["BAHE 114"]
+
                             extr_value_dict = extre_vale[0]
-                            if cours_type == 7:
-                                extr_value_dict["final"]=extr_value_dict["final"]
-                            else:
-                                extr_value_dict["final"] += finalmark_list
+                            
+                            ##------- Final ESA calculation // if not course type project -------##
+                            if cours_type != 7:
+                                if cours_code in  crs_with_viva:
+                                    extr_value_dict["final"]=finalmark_list
+                                ##------- All other Course Types -------##
+                                else:
+                                    extr_value_dict["final"] += finalmark_list
+ 
                         else:
                             finalmark_dict = {
                                 "final": finalmark_list,
@@ -17193,13 +17203,13 @@ class MarklistPortal(APIView):
                                 "max_mark": ext_max_mark,
                                 "min_mark": ext_min_mark,
                             }
-                            # (f"{finalmark_dict=}")
+
                         d_f_no = FalseNumberMark.objects.filter(id=mark.id).last()
                         wth_hld = WithHeldStudentsCourse.objects.filter(
                             digital_false_no=d_f_no.digital_false_no,
                             status_id=ACTIVE_STATE,
                         )
-                        # #f"{wth_hld=}")
+
                         if wth_hld:
                             finalmark_dict["externalstatus"] = "False"
                         else:
@@ -17211,8 +17221,10 @@ class MarklistPortal(APIView):
                                 finalmark_dict["externalstatus"] = "Absent"
                         externalmark_list.append(finalmark_dict)
                         # externalmark_list.append(finalmark_dict)
-                    # -------- Grade card fetching -----------------------------------
 
+                    #================================= Grade card fetching =================================#
+                    
+                    ##---------- Grade for Un-attended Externals ----------##
                     not_attended_externals = (
                         DigitalFalseNumber.objects.select_related(
                             "exam_registration_course__student_semester_course__prgm_sem_course__course__course_type"
@@ -17277,6 +17289,11 @@ class MarklistPortal(APIView):
                         }
 
                         externalmark_list.append(finalmark_dict)
+                        
+                    ##---------- Grade for Un-attended Externals -END- ----------##
+
+
+                    ##---------- Grade for attended Externals ----------##
                     digital_marks_list = []
                     falsenumbermark = FalseNumberMark.objects.filter(
                         digital_false_no_id__in=digitfalsenum
@@ -17308,8 +17325,9 @@ class MarklistPortal(APIView):
                                 "total": grd["description"],
                             }
                         )
-
-                    # ================================PLVF Grade Card Fetching===========================#
+                    ##---------- Grade for attended Externals -END- ----------##
+                        
+                    #================================ PLVF Grade Card Fetching ================================#
                     plvf_marks_list = []
                     plvfmarks = PLVFMarkEntry.objects.filter(
                         digital_false_no__in=digitfalsenum
@@ -17342,6 +17360,7 @@ class MarklistPortal(APIView):
                             }
                         )
 
+                    
                     # StudentSemesterCourseInternalMark
                     # ------------------------------------------------------------------------------
                     # sgpa= SGPA.objects.filter(student_semester__student_details__student__user=user)
@@ -17366,6 +17385,9 @@ class MarklistPortal(APIView):
                     is_final_sem = "False"
                     sgpa_mark = []
                     course_pass = "PASSED"
+
+
+                    ##-------------------------------$ IF Final Sem $-------------------------------##
                     if current_semester == final_sem:
                         is_failed = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details,status_id=49).exists()
                         if not is_failed:
@@ -17507,6 +17529,8 @@ class MarklistPortal(APIView):
                                 "status": cgpa_status,
                                 "sgpa_mark": sgpa_mark,
                             }
+                    
+                    ##-------------------------------$ NOT Final Sem $-------------------------------##
                     else:
                         cgpa_status = "False"
 
@@ -17536,6 +17560,7 @@ class MarklistPortal(APIView):
                         "exam_month": exmprgmsemeter.exam.month,
                         "semester": current_semester,
                     }
+
                     if len(externalmark_list) > 0:
                         course_codes = set()
                         for ext in externalmark_list:
@@ -17618,6 +17643,7 @@ class MarklistPortal(APIView):
                                 external_data,
                             )
                         )
+
                         for i in grade_list:
                             for j in external_data:
                                 if i["grade_couser"] == j["coure"]:
@@ -17646,12 +17672,15 @@ class MarklistPortal(APIView):
                                                 "course_type": j["course_type"],
                                                 "gradestatus": i["grade_status"],
                                                 # "total": decrypted_message.decode(),
-                                                "total": j['total'],
+                                                "total": mark_decrypt(i["total"]), 
                                                 "grade": i["grade"],
                                                 "intern": j["intern"],
                                             }
                                         )
+
                                     course_codes.add(j["coure"])
+                                
+                                ##------ Internal only courses ------##
                                 if j["course_type"] in [13,9]:
                                     if j["coure"] not in course_codes:
                                         crs = (
@@ -17693,7 +17722,7 @@ class MarklistPortal(APIView):
                                                 "course_type": j["course_type"],
                                                 "gradestatus": "PASS",
                                                 "total": j["total"],
-                                                "grade": "",
+                                                "grade": i["grade"],
                                                 "intern": j["intern"],
                                             }
                                         )
@@ -17739,7 +17768,7 @@ class MarklistPortal(APIView):
                                 )
                             )
                         )
-                        # #f"{is_with_hld=}")
+
                         _ = list(map(lambda x: x.pop("total", -1), grade_list))
                         finalmarkdata.sort(key=lambda x: x.get("course_code"))
                         data = {
@@ -17784,10 +17813,8 @@ class MarklistPortal(APIView):
                             "course_pass": "FAILED"
                             # "apprvl_date": signed_date,
                         }
-                        # #f"{internalmark_list=}")
+
                         for inte in internalmark_list:
-                            # (f"{inte=}")
-                            # #"III")
                             external_data.append(
                                 {
                                     "externalstatus": "ABSENT",
@@ -17827,7 +17854,7 @@ class MarklistPortal(APIView):
 
                     finalmarkdata = []
                     coursecodeslist = set()
-                    # Course Pass Minimum
+
                     crs_prms_value = (
                         CourseParamsValue.objects.filter(
                             course_id__in=courses,
@@ -17841,12 +17868,11 @@ class MarklistPortal(APIView):
                         )
                         .annotate(min_mark=Sum("mrk_flt"))
                     )
-                    # (f"{internalmark_list=}")
-                    # f"{new_data=}")
+
+                    ##----------------------$ Combining Internal and External Data $----------------------##
                     for i in internalmark_list:
                         for j in new_data:
                             if i["course_code"] == j["course_code"]:
-                                # ("TTTT")
                                 crs_extrl_ = tuple(
                                     filter(
                                         lambda x: x.get("course__code")
@@ -17880,10 +17906,9 @@ class MarklistPortal(APIView):
                                     )
                                     coursecodeslist.add(i["course_code"])
 
-                    # f"{finalmarkdata=}")
-
                     for i in internalmark_list:
                         for j in new_data:
+                            
                             crs_extrl_ = tuple(
                                 filter(
                                     lambda x: x.get("course__code")
@@ -17941,6 +17966,9 @@ class MarklistPortal(APIView):
                                 )
                                 coursecodeslist.add(i["course_code"])
 
+                    ##----------------------$ Combining Internal and External -END- $----------------------##
+
+
                     ca_awarded = 0.0
                     ca_max = 0.0
                     ca_min = 0.0
@@ -17961,6 +17989,8 @@ class MarklistPortal(APIView):
                                 mrk_.get("total") != ""
                             ):
                                 total_previous += float(mrk_.get("total"))
+                    
+                    #--------------$ Processing DFMs with Unattended PLVF $--------------#
                     for digi in digis:
                         if digi.exam_registration_course.student_semester_course.prgm_sem_course.course.course_type.id in [9] or digi.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_class.id in[10,11,12,13]:
                             is_pass = True
@@ -18064,8 +18094,9 @@ class MarklistPortal(APIView):
                             if abst.status_id == 25 or abst.status_id == 26:
                                 plvffinalmark_dict["externalstatus"] = "Absent"
                         externalmark_list.append(plvffinalmark_dict)
+                    #--------------$ Processing DFMs with Unattended PLVF -END- $--------------#
+                            
                     for extr_mrk in externalmark_list:
-                        # f"{extr_mrk=}")
                         temp_ex = list(
                             filter(
                                 lambda x: x.get("course_code")
@@ -18073,6 +18104,7 @@ class MarklistPortal(APIView):
                                 finalmarkdata,
                             )
                         )
+
                         if temp_ex == []:
                             finalmarkdata.append(
                                 {
@@ -18121,6 +18153,7 @@ class MarklistPortal(APIView):
                     if program_class_id == 16:
                         finalmarkdata = [item for item in finalmarkdata if item['course_type']!=21]
 
+                    ## Improvement and Supplementary Course Filter ###
                     if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
                         finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
 
@@ -18229,8 +18262,6 @@ class MarklistPortal(APIView):
                     _ = list(map(lambda x: x.pop("total", -1), grade_list))
                     finalmarkdata.sort(key=lambda x: x.get("course_code"))
 
-                    ## Improvement and Supplementary Course Filter ###
-                    print("finalmarkdata======\n",finalmarkdata,"\n\n")
                     data = {
                         "candidate_name": fullname,
                         "candidate_code": candidate_code,
@@ -18278,13 +18309,13 @@ class MarklistPortal(APIView):
                     }
 
                     
+                    
 
                     complete_data.append(data)
 
                    
                     # )
                     complete_data = list(unique_everseen(complete_data))
-                    print(complete_data)
                     # return Response(data={"data":complete_data}, status=status.HTTP_200_OK)
                     return format_response(True,FETCH_SUCCESS_MSG,data={"data":complete_data},status_code=status.HTTP_200_OK)
                 
