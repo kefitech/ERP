@@ -4586,13 +4586,25 @@ class HallticketStudentSemesterSerializer(serializers.ModelSerializer):
         studdetails=StudentDetail.objects.filter(id=obj.student_details_id).first()
         college_id=StudentSemester.objects.values_list('colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id',flat=True).filter(student_details_id=obj.student_details_id).first()
         c_code=studdetails.candidate_code
-        admissionyear=studdetails.admission_year.admission_year
+        # admissionyear=studdetails.admission_year.admission_year
         prgm_code= c_code[0:3]
+        admisyr = int(c_code[3:5])
+        adyr = AdmissionYearMaster.objects.values('admission_year')
+        
+        admissionYear = [x['admission_year'] for x in adyr if x['admission_year']%100 == admisyr]
+        
+        if admissionYear:
+            admissionyear = admissionYear[0]
+        
         col_code=AffiliatedCollege.objects.get(id=college_id).code
         try:
             image_url=settings.BASE_FILE_PATH+'media/photo/'+str(admissionyear)+'/'+str(prgm_code)+'/'+str(col_code)+'/'+str(c_code)+'.jpg'
-            # bytess = base64.b64decode(obj.student_details.student.user.student_image.first().profile_pic)
-            # image_url = base64.b64encode(bytess).decode() 
+            # if url.exists():
+            #     image_url = url
+            # else:
+            #     image_url = settings.BASE_FILE_PATH+'media/photo/'+str(admityear)+'/'+str(prgm_code)+'/'+str(col_code)+'/'+str(c_code)+'.jpg'
+            
+
             return image_url  
         except:
             return ""
@@ -6230,8 +6242,16 @@ class ExamHallAllotmentStudentSerializerNew(serializers.ModelSerializer):
         c_code=self.get_candidate_code(object)
         stud_details_id=StudentDetail.objects.get(candidate_code=c_code).id
         college_id=StudentSemester.objects.values_list('colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id',flat=True).filter(student_details_id=stud_details_id).first()
-        admissionyear=StudentDetail.objects.values_list('admission_year__admission_year',flat=True).filter(id=stud_details_id).first()
         prgm_code= c_code[0:3]
+        admisyr = int(c_code[3:5])
+        adyr = AdmissionYearMaster.objects.values('admission_year')
+        
+        admissionYear = [x['admission_year'] for x in adyr if x['admission_year']%100 == admisyr]
+        
+        if admissionYear:
+            admissionyear = admissionYear[0]
+        # else:
+        #     admissionyear=StudentDetail.objects.values_list('admission_year__admission_year',flat=True).filter(id=stud_details_id).first()
         col_code=AffiliatedCollege.objects.get(id=college_id).code
         
         try:
@@ -6300,7 +6320,16 @@ class ExamHallAllotmentStudentSerializer(serializers.ModelSerializer):
             std_id=std.id
             college_id=StudentSemester.objects.values_list('colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id',flat=True).filter(student_details_id=std_id).first()
             col_code=AffiliatedCollege.objects.get(id=college_id).code
-            admissionyear=StudentDetail.objects.values_list('admission_year__admission_year',flat=True).filter(id=std_id).first()
+            admisyr = int(c_code[3:5])
+            adyr = AdmissionYearMaster.objects.values('admission_year')
+            
+            admissionYear = [x['admission_year'] for x in adyr if x['admission_year']%100 == admisyr]
+            
+            if admissionYear:
+                admissionyear = admissionYear[0]
+            # else:
+            #     admissionyear=StudentDetail.objects.values_list('admission_year__admission_year',flat=True).filter(id=std_id).first()
+
             image_url=settings.BASE_FILE_PATH+'media/photo/'+str(admissionyear)+'/'+str(prgm_code)+'/'+str(col_code)+'/'+str(c_code)+'.jpg'
              
             return image_url  
@@ -8215,8 +8244,16 @@ class StudentExamResultDummySerializer(serializers.ModelSerializer):
         studdetails=StudentDetail.objects.filter(id=obj.student_details_id).first()
         college_id=StudentSemester.objects.values_list('colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id',flat=True).filter(student_details_id=obj.student_details_id).first()
         c_code=studdetails.candidate_code
-        admissionyear=studdetails.admission_year.admission_year
         prgm_code= c_code[0:3]
+        admisyr = int(c_code[3:5])
+        adyr = AdmissionYearMaster.objects.values('admission_year')
+        
+        admissionYear = [x['admission_year'] for x in adyr if x['admission_year']%100 == admisyr]
+        
+        if admissionYear:
+            admissionyear = admissionYear[0]
+        # else:
+        #     admissionyear=studdetails.admission_year.admission_year
         col_code=AffiliatedCollege.objects.get(id=college_id).code
         try:
             image_url=settings.BASE_FILE_PATH+'media/photo/'+str(admissionyear)+'/'+str(prgm_code)+'/'+str(col_code)+'/'+str(c_code)+'.jpg'
