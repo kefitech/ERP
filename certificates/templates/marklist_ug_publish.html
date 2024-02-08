@@ -2965,7 +2965,7 @@ END CUSTOM STYLE FILE  -->
                                     var semester = data.semester;
                                     var month_year = data.examData.examMonth + " " + data.examData.examYear
                                     var sign = data.sign;
-                                    var plvf_course_types = [8, 9, 19];
+                                    var plvf_course_types = [];
                                     // var apprvl_date = data.apprvlDate.toString()
 
                                     results = results_total.filter((obj) => ('courseType' in obj) && ($.inArray(obj.courseType, plvf_course_types) == -1))
@@ -3148,13 +3148,13 @@ END CUSTOM STYLE FILE  -->
                                 }
                                 var word = convertDigitsToWords(data.grandTotal);
                                 mword="("+word+")"
-                                if ((data.prgmClassId == 14) || (data.prgmClassId == 16)){
+                          
                                     if (result_status=="FAILED"){
                                         console.log("")
                                         grnd_total_html = ""
                                         mword=""
                                     }
-                                }
+                                
 
                                 candidate_cert +=
                                     `<tr>

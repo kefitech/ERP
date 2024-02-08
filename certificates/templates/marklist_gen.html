@@ -2214,9 +2214,24 @@
                 intern_awarded = intern_awarded.toFixed(2)
             }
 
-            esa_min = esa_max * (0.4)
-           
+            if (esa_max == "-" ){
+                esa_min="-"
+            }
+            else{
+                esa_min = esa_max * (0.4)
+            }
+            
             total_min = total_max * 0.5
+            
+            if (total_awarded != "-") {
+                
+                total_awarded = total_awarded.toFixed(2)
+            }
+
+            
+
+
+            // total_awarded=parseFloat(total_awarded)
 
             if (results_plvf.length > 0) { 
 
@@ -2233,7 +2248,7 @@
                                             <th style="border: 1px solid gray; text-align:center" class="pth">${esa_awarded}</th>
                                             <th style="border: 1px solid gray; text-align:center" class="pth">${esa_max}</th>
                                             <th style="border: 1px solid gray; text-align:center" class="pth">${esa_min}</th>
-                                            <th style="border: 1px solid gray; text-align:center" class="pth">${total_awarded.toFixed(2)}</th>
+                                            <th style="border: 1px solid gray; text-align:center" class="pth">${total_awarded}</th>
                                             <th style="border: 1px solid gray; text-align:center" class="pth">${total_max}</th>
                                             <th style="border: 1px solid gray; text-align:center" class="pth">${total_min}</th>
                                         </tr>
