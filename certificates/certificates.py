@@ -1505,34 +1505,9 @@ class ConsolidatedMarkListGenerate(APIView):
                             student_semester__student_details__student__user_id=candidate,
                             student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
                         ).all()
-
-                        # (f"{sgpa=}")
                         sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
                         is_final_sem = True
-                        # semester_data = []
-                        # filtered_courses = []
-                        # for entry in sgpa_mark:
-                        #     semester_id = entry['semester_id']
-                        #     if semester_id in semester_data:
-                        #         filtered_courses = filter(lambda course: course['semester_id'] == semester_id, sgpa_mark)
-                        #         filtered_courses = list(filtered_courses)
-                        #         total_values = [float(item['total']) for item in filtered_courses]
-                        #         max_total = max(total_values)
-                        #         for item in filtered_courses:
-                        #             item['total'] = max_total
-                        #     else :
-                        #         semester_data.append(semester_id)
-
-
-
                         sgpa_mark = list(sgpaserilizer.data)
-                        print("sgpa_mark",sgpa_mark)
-                        # failed_sgpa = list(
-                        #     filter(lambda x: x.get("status") != 48, sgpa_mark)
-                        # )
-                        # if failed_sgpa != []:
-                        #     course_pass = "FAILED"
-
                         sgpa_mark.sort(key=lambda x: int(x.get("semester", 0)))
                         max_totals = defaultdict(float)
                         for item in sgpa_mark:
@@ -1565,48 +1540,9 @@ class ConsolidatedMarkListGenerate(APIView):
                                     ),
                                 )
                             )
-                        # studsemidlist=[]
-                        # for studsemid in sem_wise_courses:
-                        #     if studsemid["stdsemid"] not in studsemidlist:
-                        #         studsemidlist.append(studsemid["stdsemid"])
-
-                    # sem_wise_courses2 = list(
-                    #     DigitalFalseNumber.objects.filter(
-                    #         exam_registration_course__student_semester_course__student_semester__student_details__student__user_id=candidate,
-                    #         exam_registration_course__student_semester_course__student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
-                    #     ).values(
-                    #         programmesemcourse=F(
-                    #             "exam_registration_course__student_semester_course__prgm_sem_course"
-                    #         ),
-                    #         semester=F(
-                    #             "exam_registration_course__student_semester_course__student_semester__colg_batch_prgm_sem__prgm_semester__semester__title"
-                    #         ),
-                    #     )
-                    # )
-                    # print("sem_wise_courses2======",sem_wise_courses2)
-                    # syll = SyllabusMaster.objects.filter(programme__id=prgm_id).first()
-                    # # print(syll)
-                    # exampgmsem=ExamProgrammeSemesterMapping.objects.filter(scheme__id=scheme_id,programme_semester__programme__id=prgm_id).all().distinct('programme_semester__id')
-                    # pgmsemlist=[]
-                    # for pgmsem in exampgmsem:
-                    #     pgmsemlist.append(pgmsem.programme_semester.id)
-                    # sem_wise_courses2=ProgrammeCourseSemester.objects.filter(programme_semester__id__in=pgmsemlist).values('course__id','programme_semester__semester','id')
-                    # programmecrssemidlist=[]
-                    # for programmecrssemid in sem_wise_courses2:
-                    #     if programmecrssemid["id"] not in programmecrssemidlist:
-                    #         programmecrssemidlist.append(programmecrssemid["id"])
-
-            
-                        # sem_wise_courses2id=
-                        # for i in  sem_wise_courses2:
-                        #     print(i)
-
-                        # stdsemid=[241,720,11792,12635]
-                        # sem_wise_courses2id=[65,66,67,68,69,92,169,168,171,167,70,684,685,686,687,688,689,690,738,810,811,812,813,814,815,816,817,818,819,820,170]
-                        # sem_wise_courses_list=StudentSemesterCourse.objects.filter(student_semester__id__in=studsemidlist,prgm_sem_course__id__in=programmecrssemidlist).values('prgm_sem_course__programme_semester__semester__id','prgm_sem_course__course__id')
+                     
 
                         sem_dic = {}
-                        # print("sem_wise_courses",sem_wise_courses)
                         for sem_wise_course in sem_wise_courses:
 
                             semester = sem_wise_course.get("semester")
@@ -1697,7 +1633,6 @@ class ConsolidatedMarkListGenerate(APIView):
                         }
 
                 else:
-                    # print("internalmarkkkkkkkkk_list======",internalmark_list)
                     cgpa_status = False
 
                     sgpa = SGPA.objects.filter(
@@ -1749,11 +1684,8 @@ class ConsolidatedMarkListGenerate(APIView):
                                 )
                             else:
                                 
-                                # "in else")
                                 if inte["course_type"] == 13:
-                                    # print("--------------",inte["course_name"])
-                                    # f"{inte=}")
-                                    # f"{ext=}")
+                                
 
                                     crs = (
                                         CourseParamsValue.objects.filter(
@@ -1778,7 +1710,6 @@ class ConsolidatedMarkListGenerate(APIView):
                                     intern_min = "="
                                     if crs:
                                         intern_max = crs[0].get("max_mark")
-                                    # f"{intern_max=}")
                                     x = float(inte["intern"])
                                     external_data.append(
                                         {
@@ -1796,7 +1727,6 @@ class ConsolidatedMarkListGenerate(APIView):
                                     )
                     
                     graderesultstatr = []
-                    # f"{external_data=}")
                     graded_courses = set(
                         map(lambda x: x.get("grade_couser"), grade_list)
                     )
@@ -1814,10 +1744,7 @@ class ConsolidatedMarkListGenerate(APIView):
                                 if j["coure"] not in course_codes:
                                     lenth = len(i["total"]) - 1
                                     plvfmark = i["total"][2:lenth]
-                                    # print(j['total'])
-                                    # decrypted_message = f_mark.decrypt(
-                                    #     (str(plvfmark).encode())
-                                    # )
+                                    
                                     new_data.append(
                                         {
                                             "externalstatus": j[
@@ -1841,7 +1768,7 @@ class ConsolidatedMarkListGenerate(APIView):
                                         }
                                     )
                                 course_codes.add(j["coure"])
-                            if j["course_type"] == 13:
+                            if j["course_type"] in [13,9]:
                                 if j["coure"] not in course_codes:
                                     crs = (
                                         CourseParamsValue.objects.filter(
@@ -1887,13 +1814,7 @@ class ConsolidatedMarkListGenerate(APIView):
                                     )
                                 course_codes.add(j["coure"])
                         for j in ungraded_courses:
-                        # graderesultstatr.append(i["grade_status"])
-                        # if j["coure"] not in course_codes:
-                        #     lenth = len(i["total"]) - 1
-                        #     plvfmark = i["total"][2:lenth]
-                        #     decrypted_message = f_mark.decrypt(
-                        #         (str(plvfmark).encode())
-                        #     )
+                       
                         
                             if j["final"] == 0 :
                                 total_maark=0
@@ -1927,8 +1848,7 @@ class ConsolidatedMarkListGenerate(APIView):
                             )
                         )
                     )
-                    # #f"{is_with_hld=}")
-                    # print("mark_dict_list2222222222222",mark_dict_list)
+                  
                     finalmarkdata.sort(key=lambda x: x.get("course_code"))
                     data = {
                         "candidate_name": fullname,
@@ -2083,7 +2003,7 @@ class ConsolidatedMarkListGenerate(APIView):
                             crs_min_mark = crs_extrl_[0].get("min_mark")
 
                         if i["course_code"] not in coursecodeslist:
-                            if i["course_type"] == 13:
+                            if i["course_type"] in [13,9]:
                                 grades = ""
                                 gradestatus = "PASS"
                             else:
@@ -2109,25 +2029,24 @@ class ConsolidatedMarkListGenerate(APIView):
                                 else:
                                     gradestatus = "FAIL"
 
-                                finalmarkdata.append(
-                                    {
-                                        "externalstatus": i["internstatus"],
-                                        "final": "-",
-                                        "external_max": "-",
-                                        "external_min": "-",
-                                        "course_name": i["course_name"],
-                                        "course_code": i["course_code"],
-                                        "course_type": i["course_type"],
-                                        "gradestatus": gradestatus,
-                                        "total": i["intern"],
-                                        "grade": grades,
-                                        "intern": i["intern"],
-                                        "intern_max": i.get("max_mark"),
-                                        "course_min": crs_min_mark,
-                                    }
-                                )
-                                coursecodeslist.add(i["course_code"])
-
+                            finalmarkdata.append(
+                                {
+                                    "externalstatus": i["internstatus"],
+                                    "final": "-",
+                                    "external_max": "-",
+                                    "external_min": "-",
+                                    "course_name": i["course_name"],
+                                    "course_code": i["course_code"],
+                                    "course_type": i["course_type"],
+                                    "gradestatus": gradestatus,
+                                    "total": i["intern"],
+                                    "grade": grades,
+                                    "intern": i["intern"],
+                                    "intern_max": i.get("max_mark"),
+                                    "course_min": crs_min_mark,
+                                }
+                            )
+                        coursecodeslist.add(i["course_code"])
                 ca_awarded = 0.0
                 ca_max = 0.0
                 ca_min = 0.0
@@ -2154,7 +2073,10 @@ class ConsolidatedMarkListGenerate(APIView):
                 # f"{externalmark_list=}")
 
                 for digi in digis:
-                    is_pass = False
+                    if digi.exam_registration_course.student_semester_course.prgm_sem_course.course.course_type.id in [9]:
+                        is_pass = True
+                    else:
+                        is_pass = False
                     digi_false = digi.id
                     cours_type = (
                         digi.exam_registration_course.student_semester_course.prgm_sem_course.course.course_type.id
@@ -2289,7 +2211,7 @@ class ConsolidatedMarkListGenerate(APIView):
                                 "course_min": extr_mrk.get("min_mark", "-"),
                             }
                         )
-                plvf_course_types = {8, 9, 19}
+                plvf_course_types = {8, 19}
                 plvf_courses_list = list(
                     filter(
                         lambda x: x.get("course_type") in plvf_course_types,
@@ -2312,10 +2234,10 @@ class ConsolidatedMarkListGenerate(APIView):
                     finalmarkdata = [item for item in finalmarkdata if item['course_type']!=21]
                 if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
                     finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
+                # print("finalmarkdata===\n",finalmarkdata)
                 for mrk in finalmarkdata:
-                    # (f"{is_pass=}")
-                    # (f"{mrk.get('externalstatus')=}")
                     is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
+                    # print(is_pass,mrk.get("course_code"))
                     intern_ = mrk.get("intern", 0.0)
                     intern_max = mrk.get("intern_max", 0.0)
                     intern_min = mrk.get("intern_min", 0.0)
@@ -2414,9 +2336,7 @@ class ConsolidatedMarkListGenerate(APIView):
                 # #f"{is_with_hld=}")
                 # #f"{externalmark_list=}")
                 finalmarkdata.sort(key=lambda x: x.get("course_code"))
-
                 ## improvement and supply
-                
                 data = {
                     "candidate_name": fullname,
                     "candidate_code": candidate_code,
@@ -2440,20 +2360,28 @@ class ConsolidatedMarkListGenerate(APIView):
                     "total_awarded": total_awarded_mark,
                     "total_max": total_max,
                     "total_min": total_min,
-                    "result_status": "WITH HELD"
-                    if is_with_hld
-                    else "PASSED"
-                    if is_pass
-                    # TODOdn:if class PRO MCA show Failed
-                    else "FAILED"
-                    if prgm_id==92 # PRO MCA only need "PASSED" or "FAILED"
-                    else "PASSED IN PRACTICAL ONLY"
-                    if plvf_pass
-                    else (
-                        "FAILED"
-                        if (len(finalmarkdata) > 0)
-                        else "EXTERNL MARK ENTRY EMPTY"
-                    ),
+                    "result_status": 
+                    
+                    "WITH HELD" if is_with_hld
+                    else "PASSED" if is_pass 
+                    else "FAILED" if prgm_id in [92,54]
+                    else "PASSED IN PRACTICAL ONLY" if plvf_pass
+                    else ( "FAILED" if (len(finalmarkdata) > 0) else "EXTERNL MARK ENTRY EMPTY" ),
+                    
+                    # "WITH HELD"
+                    # if is_with_hld
+                    # else "PASSED"
+                    # if is_pass
+                    # # TODOdn:if class PRO MCA show Failed
+                    # else "FAILED"
+                    # if prgm_id==92 # PRO MCA only need "PASSED" or "FAILED"
+                    # else "PASSED IN PRACTICAL ONLY"
+                    # if plvf_pass
+                    # else (
+                    #     "FAILED"
+                    #     if (len(finalmarkdata) > 0)
+                    #     else "EXTERNL MARK ENTRY EMPTY"
+                    # ),
                     "semester_marks": sem_wise_mark,
                     "grand_total": int(con_grand_total+0.5)
                     if is_final_sem
@@ -3712,7 +3640,7 @@ class UGMarkListGenerate(APIView):
                     status_code=status.HTTP_200_OK,
                 )
             
-            ###--------------------------- B.Tech ---------------------------###
+            ###--------------------------- B.Tech -and LLB--------------------------###
             if program_class_id in [6,13,12,11,10]:
                 
                 examregs = (
@@ -3720,7 +3648,7 @@ class UGMarkListGenerate(APIView):
                 .filter(
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
-                    exam=exam_id
+                    exam=exam_id,status_id=13
                 )
                 .all()
                 )
@@ -4179,7 +4107,6 @@ class UGMarkListGenerate(APIView):
                     ############################################
 
                     ##################################
-
                     digis = (
                         DigitalFalseNumber.objects.select_related(
                             "exam_registration_course__student_semester_course__prgm_sem_course__course__course_type"
@@ -4326,7 +4253,6 @@ class UGMarkListGenerate(APIView):
                             }
 
                             stud_value = studmoder_mark_dict["studexternal_mark"]
-                            print("stud_value",stud_value)
 
                             finalmark_list = float(finalmark_list) + float(
                                 stud_value
@@ -4551,7 +4477,6 @@ class UGMarkListGenerate(APIView):
                         gradeserializer = GradeCardSerializer(gradecard, many=True)
 
                     plvf_gragdata = gradeserializer.data
-                    
                     for grd in plvf_gragdata:
                         grade_list.append(
                             {
@@ -4722,7 +4647,6 @@ class UGMarkListGenerate(APIView):
                         is_final_sem = False
                         
                         sgpa_mark = list(sgpaserilizer.data)
-                        
                         semester_data = []  # Dictionary to store semester data by semester_id
                         filtered_courses = []
                         # if len(sgpa_mark)>1 :
@@ -4782,12 +4706,7 @@ class UGMarkListGenerate(APIView):
                                         }
                                     )
                                 else:
-                                    # "in else")
-                                    
-                                    if inte["course_type"] == 13:
-                                        # f"{inte=}")
-                                        # f"{ext=}")
-                                        
+                                    if inte["course_type"] in [13,8]:
                                         crs_credit = (
                                             CourseParamsValue.objects.filter(
                                                 course__code=inte.get(
@@ -4829,29 +4748,7 @@ class UGMarkListGenerate(APIView):
                                             
                                         )
                                             )
-                                        
-                                    
-                                        # 
-                                        # core_thirteen = (
-                                        # CourseParamsValue.objects.filter(
-                                        #     course__code=inte.get(
-                                        #             "course_code"
-                                        #         ),
-                                        #     course_parms_programme_type__course_parms__title__in=[
-                                        #         "Credits",
-                                        #     ],
-                                        #     course_parms_programme_type__programme_type_id=prgm_type_id,
-                                        # )
-                                        # .values("course__code")
-                                        # .order_by("course__code")
-                                        # .annotate(
-                                        #     credits=Cast(
-                                        #         "course_parmas_value", FloatField()
-                                        # )
-                                        #     )
-                                        # )
-                                    
-                                        
+  
                                         intern_max = "-"
                                         intern_min = "="
                                         if crs:
@@ -4859,7 +4756,7 @@ class UGMarkListGenerate(APIView):
                                         if crs_credit:
                                             
                                             credits_l = crs[0].get("credits")
-                                      
+                                        
                                         x = float(inte["intern"])
                                         
                                         external_data.append(
@@ -4892,10 +4789,10 @@ class UGMarkListGenerate(APIView):
                             )
                         )
                         
-
                         for i in grade_list:
-                            
+                           
                             for j in external_data:
+                                
                                 
                                 if i["grade_couser"] == j["coure"]:
                                     graderesultstatr.append(i["grade_status"])
@@ -4931,27 +4828,8 @@ class UGMarkListGenerate(APIView):
                                             }
                                         )
                                     course_codes.add(j["coure"])
-                                if j["course_type"] == 13:
-                                    # creditscrs = (
-                                    #         CourseParamsValue.objects.filter(
-                                    #             # course__code=inte.get(
-                                    #             #     "course_code"
-                                    #             # ),
-                                    #             course__course_type__id=13,
-                                    #             course_parms_programme_type__course_parms__title__in=
-                                    #                 "Credits",
-                                    #             # course_parms_programme_type__programme_type_id=prgm_type_id,
-                                    #         )
-                                    #         .values("course__code")
-                                    #         .order_by("course__code")
-                                    #         .annotate(
-                                    #             credits=Cast(
-                                    #                 "course_parmas_value",
-                                    #                 FloatField(),
-                                    #             )
-                                    #         )
-                                    #         .annotate(credits=Sum("credits"))
-                                    #     )
+                                if j["course_type"] in [13]:
+                                   
                                     
                                     if j["coure"] not in course_codes:
                                         crs = (
@@ -5191,6 +5069,7 @@ class UGMarkListGenerate(APIView):
                 
                     # (f"{internalmark_list=}")
                     # f"{new_data=}")
+                  
                     for i in internalmark_list:
                         
                         for j in new_data:
@@ -5218,9 +5097,8 @@ class UGMarkListGenerate(APIView):
                                 crs_credits = 0
                                 if crs_credits_extrl_:
                                     crs_credits = crs_credits_extrl_[0].get("credits")
-
+                                
                                 if i["course_code"] not in coursecodeslist:
-                                    
                                     finalmarkdata.append(
                                         {
                                             "externalstatus": i["internstatus"],
@@ -5251,7 +5129,6 @@ class UGMarkListGenerate(APIView):
 
                 
                     # f"{finalmarkdata=}")
-                
                     for i in internalmark_list:
                         
                         for j in new_data:
@@ -5330,26 +5207,6 @@ class UGMarkListGenerate(APIView):
                                     
                                     grades = ""
                                     gradestatus = "PASS"
-                                    # finalmarkdata.append(
-                                    #     {
-                                    #         "externalstatus": i["internstatus"],
-                                    #         "final": "-",
-                                    #         "external_max": "-",
-                                    #         "external_min": "-",
-                                    #         "course_name": i["course_name"],
-                                    #         "course_code": i["course_code"],
-                                    #         "course_type": i["course_type"],
-                                    #         "gradestatus": gradestatus,
-                                    #         "total": i["intern"],
-                                    #         "grade": grades,
-                                    #         "intern": i["intern"],
-                                    #         "intern_max": i.get("max_mark"),
-                                    #         "course_min": crs_min_mark,
-                                    #         "credits":i["credits"],
-                                    #         "grade_point":j['grade_point'],
-                                    #     }
-                                    # )
-                                    # coursecodeslist.add(i["course_code"])
 
                                 else:
                                     percentage = (int(i["intern"]) / 100) * 100
@@ -5395,6 +5252,7 @@ class UGMarkListGenerate(APIView):
                                 )
                                 
                                 coursecodeslist.add(i["course_code"])
+                    
 
                     ca_awarded = 0.0
                     ca_max = 0.0
@@ -5420,7 +5278,7 @@ class UGMarkListGenerate(APIView):
                             ):
                                 total_previous += float(mrk_.get("total"))
                     # f"{externalmark_list=}")
-
+                    
                     for digi in digis:
                         is_pass = False
                         digi_false = digi.id
@@ -5438,10 +5296,6 @@ class UGMarkListGenerate(APIView):
 
                         else:
                             stud_grc_value = 0
-                            # with open("pvt_key_me.pem", "r") as privatefile:
-                            #     private_key = privatefile.read()
-
-                            # f = Fernet(private_key.encode())
 
                             lenth = len(studgracemark.mark) - 1
                             mystudgrace = studgracemark.mark[2:lenth]
@@ -5523,6 +5377,7 @@ class UGMarkListGenerate(APIView):
                         externalmark_list.append(plvffinalmark_dict)
                     # "Y")
                     # f"{externalmark_list=}")
+                    
                     for extr_mrk in externalmark_list:
                         # f"{extr_mrk=}")
                         temp_ex = list(
@@ -5533,7 +5388,7 @@ class UGMarkListGenerate(APIView):
                             )
                         )
                         if temp_ex == []:
-                         
+                             
                             finalmarkdata.append(
                                 {
                                     "externalstatus": "True",
@@ -5559,7 +5414,7 @@ class UGMarkListGenerate(APIView):
                                     "credits": extr_mrk.get("credits", "-")
                                 }
                             )
-                            
+                           
                     plvf_course_types = {8, 9, 19}
                     plvf_courses_list = list(
                         filter(
@@ -5579,10 +5434,15 @@ class UGMarkListGenerate(APIView):
                         )
                         == 0
                     )
+
+
+                     ## Improvement and Supplementary Course Filter ###
+                    
+                    if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
+                        finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
+
                     
                     for mrk in finalmarkdata:
-                        # (f"{is_pass=}")
-                        # (f"{mrk.get('externalstatus')=}")
                         is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
                         intern_ = mrk.get("intern", 0.0)
                         intern_max = mrk.get("intern_max", 0.0)
@@ -5613,11 +5473,11 @@ class UGMarkListGenerate(APIView):
                             esa_min += 0.0
                         else:
                             esa_min += mrk.get("external_min")
-
                         if mrk.get("total") == "-":
                             total_awarded += 0.0
                         else:
                             total_awarded += float(mrk.get("total", 0.0))
+
                         if mrk.get("external_max") == "-":
                             if mrk.get("intern_max") == "-":
                                 total_max += 0.0
@@ -5703,20 +5563,9 @@ class UGMarkListGenerate(APIView):
                                 course["credit_point"] = round(gpoint * course['credits'], 2)
                             ug_grade=find_grade_ug(prg_type,prg_grp,prg_class,gpoint)
                             course["grade"]=ug_grade
-                    if program_class_id == 15 :
-                        attendance_clg_wrk_days=AttendanceCollegeWorkingDays.objects.filter(attendance=AttendanceUpload.objects.filter(colg_batch_prgm__college_programm__college_department__college__id=clg_id,prgm_semester__id=prgm_sem).first()).first()
-                        total_no_of_working_days=attendance_clg_wrk_days.total_no_of_working_days
-                        student_attandances=AttendanceStudents.objects.filter(attendance_colg_working_day=attendance_clg_wrk_days.id,student__user__id=candidate)
-                        
+                    
 
-                        for student_attandance in student_attandances :
-                            no_of_days_prsnt=student_attandance.no_of_days_present
-                            percentage_std = student_attandance.percentage
-                            attnd_grade=student_attandance.stud_att_grade
-
-                    ## Improvement and Supplementary Course Filter ###
-                    if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
-                        finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
+                   
                             
                     data = {
                         "candidate_name": fullname,
@@ -5749,8 +5598,6 @@ class UGMarkListGenerate(APIView):
                         if is_with_hld
                         else "PASSED"
                         if is_pass
-                        else "PASSED IN PRACTICAL ONLY"
-                        if plvf_pass
                         else (
                             "FAILED"
                             if (len(finalmarkdata) > 0)
@@ -5785,7 +5632,7 @@ class UGMarkListGenerate(APIView):
                     template_name="marklist_ug_generate.html",
                 )
 
-                
+            #####---------------negen-ug and --bed-------------### 
             else:
                 examregs = (
                     ExamRegistration.objects.select_related("student_semester")
@@ -14711,7 +14558,8 @@ class MarklistPortal(APIView):
                                         }
                                     )
                                     coursecodeslist.add(i["course_code"])
-                    
+
+                    # f"{finalmarkdata=}")
 
                     for i in internalmark_list:
                         for j in new_data:
@@ -14753,7 +14601,6 @@ class MarklistPortal(APIView):
                                     else:
                                         gradestatus = "FAIL"
 
-                                   
                                     finalmarkdata.append(
                                         {
                                             "externalstatus": i["internstatus"],
@@ -14773,7 +14620,6 @@ class MarklistPortal(APIView):
                                         }
                                     )
                                     coursecodeslist.add(i["course_code"])
-
 
                     ca_awarded = 0.0
                     ca_max = 0.0
@@ -14898,6 +14744,7 @@ class MarklistPortal(APIView):
                         externalmark_list.append(plvffinalmark_dict)
                      
                     for grade in grade_list:
+                        
                         if (grade['grade_course_type']) == '7':
                             credit_points = grade['credit_point']
                             grade_points = grade['grade_point']
@@ -15055,7 +14902,6 @@ class MarklistPortal(APIView):
                             mrk["total_min"] = "-"
                         if mrk.get("total_max") == 0.0:
                             mrk["total_max"] = "-"
-
 
                     if (ca_min == 0.0) or (ca_min == 0):
                         ca_min = "-"
@@ -16768,17 +16614,10 @@ class MarklistPortal(APIView):
                         "total_awarded": total_awarded,
                         "total_max": total_max,
                         "total_min": total_min,
-                        "result_status": "WITH HELD"
-                        if is_with_hld
-                        else "PASSED"
-                        if is_pass
-                        else "PASSED IN PRACTICAL ONLY"
-                        if plvf_pass
-                        else (
-                            "FAILED"
-                            if (len(finalmarkdata) > 0)
-                            else "EXTERNL MARK ENTRY EMPTY"
-                        ),
+                        "result_status": "WITH HELD" if is_with_hld
+                        else "PASSED" if is_pass
+                        else "PASSED IN PRACTICAL ONLY" if plvf_pass
+                        else ("FAILED" if (len(finalmarkdata) > 0) else "EXTERNL MARK ENTRY EMPTY"),
                         "semester_marks": sem_wise_mark,
                         "grand_total": int(grand_total+0.5),
                         "generation_status": generation_status,
@@ -17125,7 +16964,6 @@ class MarklistPortal(APIView):
                         .all()
                     )
                     is_pass = True
-
                     ###########################################
                     falsenumark = (
                         FalseNumberMark.objects.select_related(
@@ -17791,7 +17629,7 @@ class MarklistPortal(APIView):
                                             }
                                         )
                                     course_codes.add(j["coure"])
-                                if j["course_type"] == 13:
+                                if j["course_type"] in [13,9]:
                                     if j["coure"] not in course_codes:
                                         crs = (
                                             CourseParamsValue.objects.filter(
@@ -17868,6 +17706,7 @@ class MarklistPortal(APIView):
                             course_codes.add(j["coure"])
 
                     else:
+                        
                         is_pass = False
                         is_with_hld = not (
                             all(
@@ -18034,7 +17873,7 @@ class MarklistPortal(APIView):
                                 crs_min_mark = crs_extrl_[0].get("min_mark")
 
                             if i["course_code"] not in coursecodeslist:
-                                if i["course_type"] == 13:
+                                if i["course_type"] in [13,9]:
                                     grades = ""
                                     gradestatus = "PASS"
                                 else:
@@ -18060,24 +17899,24 @@ class MarklistPortal(APIView):
                                     else:
                                         gradestatus = "FAIL"
 
-                                    finalmarkdata.append(
-                                        {
-                                            "externalstatus": i["internstatus"],
-                                            "final": "-",
-                                            "external_max": "-",
-                                            "external_min": "-",
-                                            "course_name": i["course_name"],
-                                            "course_code": i["course_code"],
-                                            "course_type": i.get("course_type"),
-                                            "gradestatus": gradestatus,
-                                            "total": i["intern"],
-                                            "grade": grades,
-                                            "intern": i["intern"],
-                                            "intern_max": i.get("max_mark"),
-                                            "course_min": crs_min_mark,
-                                        }
-                                    )
-                                    coursecodeslist.add(i["course_code"])
+                                finalmarkdata.append(
+                                    {
+                                        "externalstatus": i["internstatus"],
+                                        "final": "-",
+                                        "external_max": "-",
+                                        "external_min": "-",
+                                        "course_name": i["course_name"],
+                                        "course_code": i["course_code"],
+                                        "course_type": i.get("course_type"),
+                                        "gradestatus": gradestatus,
+                                        "total": i["intern"],
+                                        "grade": grades,
+                                        "intern": i["intern"],
+                                        "intern_max": i.get("max_mark"),
+                                        "course_min": crs_min_mark,
+                                    }
+                                )
+                                coursecodeslist.add(i["course_code"])
 
                     ca_awarded = 0.0
                     ca_max = 0.0
@@ -18100,7 +17939,10 @@ class MarklistPortal(APIView):
                             ):
                                 total_previous += float(mrk_.get("total"))
                     for digi in digis:
-                        is_pass = False
+                        if digi.exam_registration_course.student_semester_course.prgm_sem_course.course.course_type.id in [9] or digi.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_class.id in[10,11,12,13]:
+                            is_pass = True
+                        else:
+                            is_pass = False
                         digi_false = digi.id
                         cours_type = (
                             digi.exam_registration_course.student_semester_course.prgm_sem_course.course.course_type.id
@@ -18234,7 +18076,7 @@ class MarklistPortal(APIView):
                                 }
                             )
 
-                    plvf_course_types = {8, 9, 19}
+                    plvf_course_types = {8, 19}
                     plvf_courses_list = list(
                         filter(
                             lambda x: x.get("course_type") in plvf_course_types,
@@ -18260,6 +18102,7 @@ class MarklistPortal(APIView):
                         finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
 
                     for mrk in finalmarkdata:
+                        print(is_pass,mrk.get("gradestatus"),"\n")
                         # (f"{is_pass=}")
                         # (f"{mrk.get('externalstatus')=}")
                         is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
@@ -18364,7 +18207,7 @@ class MarklistPortal(APIView):
                     finalmarkdata.sort(key=lambda x: x.get("course_code"))
 
                     ## Improvement and Supplementary Course Filter ###
-   
+                    print("finalmarkdata======\n",finalmarkdata,"\n\n")
                     data = {
                         "candidate_name": fullname,
                         "candidate_code": candidate_code,
@@ -18392,17 +18235,11 @@ class MarklistPortal(APIView):
                         "total_awarded": total_awarded_mark,
                         "total_max": total_max,
                         "total_min": total_min,
-                        "result_status": "WITH HELD"
-                        if is_with_hld
-                        else "PASSED"
-                        if is_pass
-                        else "PASSED IN PRACTICAL ONLY"
-                        if plvf_pass
-                        else (
-                            "FAILED"
-                            if (len(finalmarkdata) > 0)
-                            else "EXTERNL MARK ENTRY EMPTY"
-                        ),
+                        "result_status": "WITH HELD" if is_with_hld 
+                        else "PASSED" if is_pass 
+                        else "FAILED" if program_class_id in (6,13,12,11,10) or prgm_id==54
+                        else "PASSED IN PRACTICAL ONLY" if plvf_pass 
+                        else("FAILED" if (len(finalmarkdata) > 0) else "EXTERNL MARK ENTRY EMPTY"),
                         "semester_marks": sem_wise_mark,
                         "grand_total": int(grand_total+0.5) if is_final_sem == "True" else grand_total,
                         "generation_status": generation_status,
