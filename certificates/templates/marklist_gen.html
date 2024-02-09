@@ -1465,14 +1465,9 @@
                             total_data = data;
                             var candidates = data.candidates;
 
-                            // //(data)
-                            // $("#exams").empty();
-                            // $("#exams").append('<option value="" disabled selected></option>');
+                           
                             $("#style-2").dataTable().fnClearTable();
                             $.each(candidates, function (index, candidate) {
-
-                                // //("TT")
-                                // //(candidate)
                                 $("#style-2").DataTable().row.add([
                                     candidate.examReg,
                                     index + 1,
@@ -1759,7 +1754,6 @@
             dataset = relatedElement.dataset;
             var user_id = dataset.user;
             candidates = total_data.candidates;
-            // data = total_data
             data = candidates.filter((obj) => obj.user == user_id)[0]
             var results_total = data.internalData;
             //("JJJ")
@@ -1879,12 +1873,11 @@
                     esa_max += result.externalMax
                 }
                 if (result.externalMin != "-") {
-                    esa_min += result.externalMin
+                   result.externalMin = result.externalMin
                 }
                 total = result.total
                 if (result.total != "-") {
                     total_awarded += parseFloat(result.total)
-                    // total = "-"
                 }
                 c_max = parseFloat(max_intern) + parseFloat(max_extern)
                 total_max += parseFloat(max_intern) + parseFloat(max_extern)
@@ -1918,7 +1911,15 @@
                             result.externalMin = result.externalMin
                         }
                         else{
-                            result.externalMin = result.externalMax * (0.4)
+                            if(result.externalMin!="-")
+                            {
+                                result.externalMin= result.externalMin
+                            }
+                            else{
+                                result.externalMin = result.externalMax * (0.4)
+                            }
+                           
+                           
                         }
                     
                     
@@ -1930,9 +1931,10 @@
                 result.courseMin=c_max*(0.5)
                 if (result.courseType==19){
                     result.externalMin="-"
+                    console.log("Helooo7")
                 }
-             /*   console.log(result.externalMin)
-                console.log(result)*/
+                console.log(result.externalMin)
+                /*console.log(result)*/
                 tbody.append(
                     `<tr>
                                         <td class="border-l">${result.courseCode}</td>
