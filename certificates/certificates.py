@@ -158,7 +158,11 @@ from util.serializers import (
 #     else:
 #         return None
 
-
+def round_to_nearest_integer(number):
+    if number - int(number) < 0.5:
+        return int(number)
+    else:
+        return int(number) + 1
 
 def mark_decrypt(data):
     try:
@@ -893,9 +897,9 @@ class ConsolidatedMarkListGenerate(APIView):
                         internal_mark_dict = {
                             "internal_mark": decrypted_message.decode()
                         }
-
-                        intrr_value = round(float(internal_mark_dict["internal_mark"]))
                         
+                        intrr_value  = round_to_nearest_integer(float(internal_mark_dict["internal_mark"]))
+                        # intrr_value = round(float(internal_mark_dict["internal_mark"]))
                         inter = float(intrr_value)
                         intrr_vale = list(
                             filter(
@@ -16747,7 +16751,7 @@ class MarklistPortal(APIView):
                                 "internal_mark": decrypted_message.decode()
                             }
 
-                            intrr_value = round(float(internal_mark_dict["internal_mark"]))
+                            intrr_value = round_to_nearest_integer(float(internal_mark_dict["internal_mark"]))
                             inter = float(intrr_value)
                             intrr_vale = list(
                                 filter(
@@ -22889,7 +22893,7 @@ class ConsolidatedPortal(APIView):
                                 "internal_mark": decrypted_message.decode()
                             }
 
-                            intrr_value = round(float(internal_mark_dict["internal_mark"]))
+                            intrr_value = round_to_nearest_integer(float(internal_mark_dict["internal_mark"]))
                             inter = float(intrr_value)
                             intrr_vale = list(
                                 filter(
