@@ -29,6 +29,9 @@
             .pth {
                 padding: 8px;
             }
+            .pth-extra{
+                padding: 8px 80px 8px;
+            }
             .inst {
                 border: none;
                 font-size: 15px;
@@ -61,7 +64,7 @@
 
             @media print {
                 @page {
-                    size: A4 portrait; /* auto is default portrait; */
+                    size: A4 landscape; /* auto is default portrait; */
                     margin: 0.4in !important;
                 }
             }
@@ -129,9 +132,9 @@
                     <th class="border pth">Faculty</th>
                     <th class="border pth">Examination</th>
                     <th class="border pth">Candidate Code</th>
-                    <th class="border pth">Name</th>
+                    <th class="border pth-extra">Name</th>
                     <th class="border pth">Gender</th>
-                    <th class="border pth">Class/Grade</th>
+                    <th class="border pth">Class <br> or <br> Grade</th>
                     <th class="border pth">Program</th>
                     <th class="border pth">Month & Year</th>
                     <th class="border pth">&nbsp;&nbsp;&nbsp;Remark&nbsp;&nbsp;&nbsp;</th>
