@@ -7963,12 +7963,15 @@ class UG_ProvisionalCandidates(APIView):
                         exam=exam
                     )
                     sem = exmprgmsemeters.programme_semester.semester.id
+                    is_failed = StudentSemesterCourse.objects.filter(
+                        student_semester__student_details = exam_reg.student_semester.student_details, status_id = 49
+                        ).exists()
 
-                    is_failed = SGPA.objects.filter(
-                        student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
-                        student_semester__student_details=stud_det,
-                        status__label="FAIL",
-                    ).exists()
+                    # is_failed = SGPA.objects.filter(
+                    #     student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
+                    #     student_semester__student_details=stud_det,
+                    #     status__label="FAIL",
+                    # ).exists()
                     examid=ExamRegistration.objects.filter(student_semester__student_details=stud_det).distinct()
                     
                     exam_id_list=[]
