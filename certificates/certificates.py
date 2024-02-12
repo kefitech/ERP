@@ -17676,7 +17676,8 @@ class MarklistPortal(APIView):
                                                 "course_type": j["course_type"],
                                                 "gradestatus": i["grade_status"],
                                                 # "total": decrypted_message.decode(),
-                                                "total": mark_decrypt(i["total"]), 
+                                                # "total": mark_decrypt(i["total"]),
+                                                "total":j["total"],
                                                 "grade": i["grade"],
                                                 "intern": j["intern"],
                                             }
