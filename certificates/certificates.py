@@ -432,11 +432,136 @@ def find_grade(gnd_total,agr_total):
         return 0
 
 
+##------------------------Grade / Class Processing Utilities------------------------##
+    
+def ug_grade_classifier(programme_details,ccpa=None):
+    """ Returns the Final Grade, 
+    Takes programme_deails < dict > and CCPA < int > as arguments \n
+    programme_details = {"programme_type":<int>,"programme_group":<int>,"programme_class":<int>}\n
+    ccpa = <float>
+    """
+
+    prg_type = programme_details.get("programme_type")
+    prg_grp  = programme_details.get("programme_group")
+    prg_class  = programme_details.get("programme_class")
+
+    ##----------------- B.Ed -----------------##
+    if prg_type == 8 and prg_grp == 3 and prg_class == 15:
+        if ccpa>=9.00 and ccpa<=10.00 :
+            grades = 'A+'
+        elif ccpa>=8.00 and ccpa<9.00:
+            grades = 'A'    
+        elif ccpa>=7.00 and ccpa<8.00:
+            grades = 'B+'
+        elif ccpa>=6.00 and ccpa<7.00:
+            grades = 'B'    
+        elif ccpa>=5.00 and ccpa<6.00:
+            grades = 'C+'
+        elif ccpa>=4.00 and ccpa<5.00:
+            grades = 'C'
+        elif ccpa<4.00:
+            grades = 'D'
+    ##----------------- B.Tech -----------------##
+    elif prg_type == 8 and prg_grp == 3 and prg_class == 6:
+        if ccpa>=10.0:
+            grades = 'S'	
+        elif ccpa>=9.0 and ccpa<10.0:
+            grades = 'A+'
+        elif ccpa>=8.5 and ccpa<9.0:
+            grades = 'A'	
+        elif ccpa>=8.0 and ccpa<8.5:
+            grades = 'B+'
+        elif ccpa>=7.5 and ccpa<8.0:
+            grades = 'B'	
+        elif ccpa>=7.0 and ccpa<7.5:
+            grades = 'C+'
+        elif ccpa>=6.5 and ccpa<7.0:
+            grades = 'C'
+        elif ccpa>=6.0 and ccpa<6.5:
+            grades = 'D'
+        elif ccpa>=5.5 and ccpa<6.0:
+            grades = 'E'
+        elif ccpa<5.5:
+            grades = 'F'
+    ##----------------- All other UG & MPES -----------------##
+    else:
+        if ccpa>=9.00 and ccpa<=10.00 :
+            grades = 'A+'
+        elif ccpa>=8.00 and ccpa<9.00:
+            grades = 'A'    
+        elif ccpa>=7.00 and ccpa<8.00:
+            grades = 'B'
+        elif ccpa>=6.00 and ccpa<7.00:
+            grades = 'C'    
+        elif ccpa>=5.00 and ccpa<6.00:
+            grades = 'D'
+        elif ccpa>=3.50 and ccpa<5.00:
+            grades = 'E'
+        elif ccpa<3.50:
+            grades = 'F'
+        else:
+            grades = '--'
+
+    return grades
+
+def find_bed_ug_ccpa(std_det):
+    """ Returns CCPA of B.ed, Takes < StudentDetails >  obj as input"""
+
+    std_sem_list = StudentSemester.objects.filter(student_details = std_det).all()
+    
+    ccpa_clc = 0.0
+    total_credit = 0.0
+    for std_sem in std_sem_list:
+
+        sgpa_obj = SGPA.objects.filter(student_semester=std_sem).all()
+        sgpa_seralizer = AllSemSGPASerializer(sgpa_obj, many=True)
+        _, sgpa_mark = sgpa_mark_filter(list(sgpa_seralizer.data))
+        
+
+        course_list = StudentSemesterCourse.objects.filter(
+            student_semester = std_sem).values_list('prgm_sem_course__course')
+
+        course_param = CourseParamsValue.objects.filter(
+                course_parms_programme_type__course_parms__code=COURSE_PARAM_CREDIT,
+                course__in=course_list
+            ).values_list("course_parmas_value").all()
+        tot_credit_per_sem=sum(float(x[0]) for x in course_param)
+
+        total_credit += tot_credit_per_sem
+        ccpa_clc += sgpa_mark[0] * tot_credit_per_sem
+
+    ccpa = float(f'{ccpa_clc/total_credit:.3f}')
+
+    return ccpa
+
+def find_ug_ccpa(digitfalsenum):
+    """Returns the CCPA.\n
+    Digital False Number list with unique student-semester-course as arguments \n
+    """
+                                       
+    grd_lst = GradeCard.objects.filter(digital_false_no__in = digitfalsenum).values_list(
+            "digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__code",
+            "credit_point"
+            )
+    
+    crs_lst = [x[0] for x in grd_lst]
+    tot_credit_point = sum(float(x[1]) for x in grd_lst)
+
+    course_param = CourseParamsValue.objects.filter(
+            course_parms_programme_type__course_parms__code=COURSE_PARAM_CREDIT,
+            course__code__in=crs_lst
+        ).values_list("course_parmas_value").all()
+    tot_credit=sum(float(x[0]) for x in course_param)
+
+    ccpa = tot_credit_point / tot_credit ## Normal CCPA
+        
+    return ccpa
 
 def find_grade_two(stud_det):
     """
         Returns the final grade of given <StudentDetail object>.
     """
+    
     ##-------------------------- Published DFM Fetch --------------------------##
 
     examlist = ExamRegistrationCourseMapper.objects.filter(
@@ -455,66 +580,45 @@ def find_grade_two(stud_det):
     ).exclude(Q(status_id__in=[25,26])).all()
 
     digitfalsenum_raw = set(
-    DigitalFalseNumber.objects.filter(
-        exam_registration_course__in=examregcousr
-    ).values_list("id", flat=True)
+        DigitalFalseNumber.objects.filter(
+            exam_registration_course__in=examregcousr
+        ).values_list("id", flat=True)
     )
+    
     ### Compare and remove low mark dfms ###
     digitfalsenum = dfm_obj_filter(digitfalsenum_raw)
-    # print(len(digitfalsenum))
-    
-
-
-    # digitfalsenum_list=list(digitfalsenum)
-    # x=DigitalFalseNumber.objects.filter(
-    #     id__in=digitfalsenum_list
-    # ).values_list("exam_registration_course__student_semester_course__prgm_sem_course__course__code", flat=True).order_by("exam_registration_course__student_semester_course__prgm_sem_course__course__code")
-    
-    # print(x.distinct().count())
-    # for i in x:
-    #     print(i)
-    
 
     ##-------------------------- Published DFM Fetch END--------------------------##
-
-    ##-------------------------- CCPA Calculation --------------------------##
-    grd_lst = GradeCard.objects.filter(digital_false_no__in = digitfalsenum).values_list(
-            "digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__code",
-            "credit_point"
-            )
-
     
-    crs_lst = [x[0] for x in grd_lst]
-    tot_credit_point = sum(float(x[1]) for x in grd_lst)
+    prgm = examregcousr.first().student_semester_course.prgm_sem_course.programme_semester.programme
 
-    course_param = CourseParamsValue.objects.filter(
-            course_parms_programme_type__course_parms__code=COURSE_PARAM_CREDIT,
-            course__code__in=crs_lst
-        ).values_list("course_parmas_value").all()
-    tot_credit=sum(float(x[0]) for x in course_param)
+    prg_type = prgm.programme_type.id
+    prg_grp = prgm.programme_group.id
+    prg_class = prgm.programme_class.id
+    
+    ##-------------------------- CCPA Calculation --------------------------##
+    
+    ##------------------Professional UG B.ed & B.tech------------------##
+    if prg_type == 8 and prg_grp == 3 and prg_class in [15,6]:
+        ccpa = find_bed_ug_ccpa(stud_det)
 
-    ccpa = tot_credit_point / tot_credit
-    ##-------------------------- CCPA Calculation END--------------------------##
-
-    ##-------------------------- Grade --------------------------##
-    if ccpa>=9.00 and ccpa<=10.00 :
-        grades = 'A+'
-    elif ccpa>=8.00 and ccpa<9.00:
-        grades = 'A'    
-    elif ccpa>=7.00 and ccpa<8.00:
-        grades = 'B'
-    elif ccpa>=6.00 and ccpa<7.00:
-        grades = 'C'    
-    elif ccpa>=5.00 and ccpa<6.00:
-        grades = 'D'
-    elif ccpa>=3.50 and ccpa<5.00:
-        grades = 'E'
-    elif ccpa<3.50:
-        grades = 'D'
+    ##------------------Other UG------------------##
     else:
-        grades = '--'
+        ccpa = find_ug_ccpa(digitfalsenum)
+    
+    
+    ##-------------------------- Grade --------------------------##
+    prgm_det = {
+        "programme_type":prg_type,
+        "programme_group":prg_grp,
+        "programme_class":prg_class,
+    }
+    
+    grades = ug_grade_classifier(programme_details=prgm_det, ccpa=ccpa)
 
     return grades
+
+
 
 def find_class_two(agr_total, gnd_total):
     per = float(gnd_total) / float(agr_total) * 100
@@ -527,7 +631,9 @@ def find_class_two(agr_total, gnd_total):
     else:
         # return "THIRD CLASS"
         return "III"
-    
+
+##------------------------Grade / Class Processing Utilities END------------------------##
+
 def final_pass_month_and_year(sem_list,sgpaserilizer):
     m_n_y_obj = datetime.min
     for sem in sem_list:
@@ -2236,8 +2342,11 @@ class ConsolidatedMarkListGenerate(APIView):
                 )
                 if prgm_class_id == 16 :
                     finalmarkdata = [item for item in finalmarkdata if item['course_type']!=21]
+                
+                ## improvement and supply
                 if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
                     finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
+
                 # print("finalmarkdata===\n",finalmarkdata)
                 for mrk in finalmarkdata:
                     is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
@@ -2340,7 +2449,7 @@ class ConsolidatedMarkListGenerate(APIView):
                 # #f"{is_with_hld=}")
                 # #f"{externalmark_list=}")
                 finalmarkdata.sort(key=lambda x: x.get("course_code"))
-                ## improvement and supply
+                
                 data = {
                     "candidate_name": fullname,
                     "candidate_code": candidate_code,
@@ -2671,7 +2780,8 @@ class FetchExams(ListAPIView):
             status_code=status.HTTP_200_OK,
             template_name="marklist_gen.html",
         )
-    
+
+
 class FetchAdmissionYear(ListAPIView):
     def post(self, request):
         try:
@@ -3574,8 +3684,8 @@ class ProvisionalCandidates(APIView):
 
 
 
-
-###############New Gen Ug Section############################
+##--------------------------$$ New Gen Ug Section $$--------------------------##
+        
 class UGMarkListGenerate(APIView):
     def get(self, request):
         try:
@@ -7545,8 +7655,6 @@ class UGMarkListGenerate(APIView):
             )
 
 
-
-
 class UGMarkListPublish(APIView):
     def get(self, request):
         try:
@@ -7628,9 +7736,6 @@ class UGMarkListPublish(APIView):
                 BAD_GATEWAY_ERROR_CODE,
                 status_code=status.HTTP_400_BAD_REQUEST,
             )
-
-
-
 
 
 class UGProvisionalGenerate(APIView):
@@ -8042,6 +8147,8 @@ class UG_ProvisionalCandidates(APIView):
                         "date_gen": date_gen,
                         "programme_name": prgm_name,
                         "programme_class":prg_class_id,
+                        "programme_type_id":programme.programme_type.id,
+                        "programme_type_name":programme.programme_type.title,
                         "prgramme_duration":prgm_dur_count,
                         "exam_code": exam_code,
                         "candidate_code": candidate_code,
@@ -8072,6 +8179,7 @@ class UG_ProvisionalCandidates(APIView):
                     template_name="generate-ug-consolidated.html",
                 )
             ################ bed  prov certificate ends here ####################
+            
             else:
 
                 examregs = (
@@ -8226,6 +8334,8 @@ class UG_ProvisionalCandidates(APIView):
                                 "generation_status": generation_status,
                                 "date_gen": date_gen, #Sem 6 publish date. ---get final?
                                 "programme_name": prgm_name,
+                                "programme_type_id":programme.programme_type.id,
+                                "programme_type_name":programme.programme_type.title,
                                 "prgramme_duration":prgm_dur_count,
                                 "exam_code": exm_cd, #s6 code ---get final?
                                 "month_year": mnth_n_yr,
@@ -8539,8 +8649,6 @@ class UG_ProvisionalCandidates(APIView):
                     BAD_GATEWAY_ERROR_CODE,
                     status_code=status.HTTP_400_BAD_REQUEST,
                 )
-
-
 
 
 class UGProvisionalPublish(APIView):
@@ -13058,6 +13166,7 @@ class GenerateUGConsolidate(APIView):
                 status_code=status.HTTP_400_BAD_REQUEST,
             )
 
+
 class UGConsolidate(APIView):
     def post(self, request):
         try:
@@ -13192,8 +13301,6 @@ class UGConsolidate(APIView):
             )
 
 
-
-
 class UGConsolidate_Publish(APIView):
     def get(self, request):
         try:
@@ -13282,29 +13389,8 @@ class UGConsolidate_Publish(APIView):
 
 
     
-
-
-
-
-
-def config_uat2(filename=procedure_db, section='postgresql'):
-    # create a parser
-    parser = ConfigParser()
-    # read config file
-    parser.read(filename)
-
-    # get section, default to postgresql
-    db = {}
-    if parser.has_section(section):
-        params = parser.items(section)
-        for param in params:
-            db[param[0]] = param[1]
-    else:
-        raise Exception('Section {0} not found in the {1} file'.format(section, filename))
-
-    return db
-
-
+##--------------------------$$ Student Portal APIs $$--------------------------##
+        
 class MarklistPortal(APIView):
 
     def get(self, request,id):
@@ -18338,7 +18424,6 @@ class MarklistPortal(APIView):
                 status_code=status.HTTP_400_BAD_REQUEST,
             )
    
-
 
 class ConsolidatedPortal(APIView):
     def get(self, request,id):
@@ -24448,5 +24533,26 @@ class ConsolidatedPortal(APIView):
                 BAD_GATEWAY_ERROR_CODE,
                 status=status.HTTP_400_BAD_REQUEST,
             )
+
+
+
+
+def config_uat2(filename=procedure_db, section='postgresql'):
+    # create a parser
+    parser = ConfigParser()
+    # read config file
+    parser.read(filename)
+
+    # get section, default to postgresql
+    db = {}
+    if parser.has_section(section):
+        params = parser.items(section)
+        for param in params:
+            db[param[0]] = param[1]
+    else:
+        raise Exception('Section {0} not found in the {1} file'.format(section, filename))
+
+    return db
+
 
 
