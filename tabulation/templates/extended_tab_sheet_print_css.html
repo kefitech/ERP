@@ -156,6 +156,8 @@
                     <th class="border pth" rowspan="2">Total Credit Points Earned</th>
                     <th class="border pth" rowspan="2">SGPA</th>
                     <!-- <th class="border pth" rowspan="2">Grade</th> -->
+                    <th class="border pth" rowspan="2">Elective Total</th>
+                    <th class="border pth" rowspan="2">Core Total</th>
                     <th class="border pth" rowspan="2">Status</th>
                     
                     
@@ -250,6 +252,19 @@
                     {% else %}
                     <td class="border-l">{{i.overall_grade}}</td>
                     {% endif %} -->
+
+                    {% if i.is_passed_count == "Failed"%}
+                    <td class="border-l">-</span></td>
+                    {% else %}
+                    <td class="border-l">{{i.elective_total}}</td>
+                    {% endif %}
+
+                    {% if i.is_passed_count == "Failed"%}
+                    <td class="border-l">-</span></td>
+                    {% else %}
+                    <td class="border-l">{{i.core_total}}</td>
+                    {% endif %}
+                    
                     <td class="border-l">{{i.is_passed_count}}</td>
 
 
