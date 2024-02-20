@@ -1603,11 +1603,12 @@ class ConsolidatedMarkListGenerate(APIView):
                 is_final_sem = False
                 sgpa_mark = []
                 course_pass = "PASSED"
+                semwisemnthandyear=[]
                 if current_semester == final_sem:
                     is_failed = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details,status_id=49).exists()
                     if not is_failed:
+                        stud_det = exam_reg.student_semester.student_details
                         course_pass = "PASSED"
-
                         cgpa_status = True
                         mark_dict_list = {"status": cgpa_status}
 
@@ -1616,6 +1617,15 @@ class ConsolidatedMarkListGenerate(APIView):
                             student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
                         ).all()
                         sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
+                        ####----------------semwise mnth and year of paassing--------
+                        sem_list = [
+                            int(x.colg_batch_prgm_sem.prgm_semester.semester.title) 
+                            for x in StudentSemester.objects.filter(student_details = stud_det)
+                        ]
+                        for i in sem_list:
+                            x,y,z=final_pass_month_and_year([i,],sgpaserilizer)
+                            semwisemnthandyear.append(x)
+                        #--------------------------------------------
                         is_final_sem = True
                         sgpa_mark = list(sgpaserilizer.data)
                         sgpa_mark.sort(key=lambda x: int(x.get("semester", 0)))
@@ -2346,8 +2356,6 @@ class ConsolidatedMarkListGenerate(APIView):
                 ## improvement and supply
                 if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
                     finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
-
-                # print("finalmarkdata===\n",finalmarkdata)
                 for mrk in finalmarkdata:
                     is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
                     # print(is_pass,mrk.get("course_code"))
@@ -2508,53 +2516,11 @@ class ConsolidatedMarkListGenerate(APIView):
                     "prgm_class":prgm_class,
                     "prgm_class_id":prgm_class_id,
                     "scheme":scheme,
+                    "semwisemnthandyear":semwisemnthandyear
                     # "apprvl_date": signed_date,
                 }
 
-                # ("UUFGGFG")
-
-                # (f"{finalmarkdata=}")
-
-                # #json.dumps(data, indent=4))
-
                 complete_data.append(data)
-
-                # return format_response(
-                #     True,
-                #     FETCH_SUCCESS_MSG,
-                #     data={
-                #         "candidate_name": request.user.get_full_name().upper(),
-                #         "candidate_code": request.user.username,
-                #         "user": request.user.id,
-                #         "programme_name": prgm_name,
-                #         "semester": current_semester,
-                #         "is_final_sem": is_final_sem,
-                #         "intern_mark": internalmark_list,
-                #         "internal_data": finalmarkdata,
-                #         "sgpa_list": mark_dict_list,
-                #         "internalmark_list2": internalmark_list2,
-                #         "exam_data": exam_datas,
-                #         "grade_list": grade_list,
-                #         "externalmark_list": externalmark_list,
-                #         "ca_awarded": ca_awarded,
-                #         "ca_max": ca_max,
-                #         "ca_min": ca_min,
-                #         "esa_awarded": esa_awarded,
-                #         "esa_max": esa_max,
-                #         "esa_min": esa_min,
-                #         "total_awarded": total_awarded,
-                #         "total_max": total_max,
-                #         "total_min": total_min,
-                #         "result_status": "PASSED" if is_pass else "FAILED",
-                #         "semester_marks": sem_wise_mark,
-                #         "grand_total": grand_total,
-                #         "verify": encrypted_message,
-                #         "sign": sign,
-                #         "apprvl_date": signed_date,
-                #     },
-                #     status_code=status.HTTP_200_OK,
-                #     template_name="mark_list_pg_#.html",
-                # )
             complete_data = list(unique_everseen(complete_data))
 
             return format_response(
@@ -16736,7 +16702,6 @@ class MarklistPortal(APIView):
                 
                 ##-------------------------------Remaining UG and PG SECTION --------------------------------##@here3
                 else:
-
                     examregcousr = ExamRegistrationCourseMapper.objects.filter(
                         exam_registration__in=examreg,
                         student_semester_course__student_semester__student_details__student__user_id=candidate,
@@ -17478,13 +17443,12 @@ class MarklistPortal(APIView):
                     is_final_sem = "False"
                     sgpa_mark = []
                     course_pass = "PASSED"
-
-
+                    semwisemnthandyear=[]
                     ##-------------------------------$ IF Final Sem $-------------------------------##
                     if current_semester == final_sem:
                         is_failed = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details,status_id=49).exists()
                         if not is_failed:
-
+                            stud_det = exam_reg.student_semester.student_details
                             course_pass = "PASSED"
                             cgpa_status = "True"
                             mark_dict_list = {"status": cgpa_status}
@@ -17495,6 +17459,16 @@ class MarklistPortal(APIView):
                             ).all()
 
                             sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
+                            ####----------------semwise mnth and year of paassing--------
+                            sem_list = [
+                            int(x.colg_batch_prgm_sem.prgm_semester.semester.title) 
+                            for x in StudentSemester.objects.filter(student_details = stud_det)
+                            
+                            ]
+                            for i in sem_list:
+                                x,y,z=final_pass_month_and_year([i,],sgpaserilizer)
+                                semwisemnthandyear.append(x)
+                        #--------------------------------------------
                         
                             is_final_sem = "True"
 
@@ -18372,6 +18346,7 @@ class MarklistPortal(APIView):
                         "sgpa_list": mark_dict_list,
                         "internalmark_list2": internalmark_list2,
                         "exam_data": exam_datas,
+                        "semwisemnthandyear":semwisemnthandyear,
                         "grade_list": grade_list,
                         "externalmark_list": externalmark_list,
                         "ca_awarded": ca_awarded,
@@ -18410,6 +18385,7 @@ class MarklistPortal(APIView):
                    
                     # )
                     complete_data = list(unique_everseen(complete_data))
+                    
                     # return Response(data={"data":complete_data}, status=status.HTTP_200_OK)
                     return format_response(True,FETCH_SUCCESS_MSG,data={"data":complete_data},status_code=status.HTTP_200_OK)
                 
@@ -23578,9 +23554,11 @@ class ConsolidatedPortal(APIView):
                     is_final_sem = "False"
                     sgpa_mark = []
                     course_pass = "PASSED"
+                    semwisemnthandyear=[]
                     if current_semester == final_sem:
                         is_failed = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details,status_id=49).exists()
                         if not is_failed:
+                            stud_det = exam_reg.student_semester.student_details
                             course_pass = "PASSED"
                             cgpa_status = "True"
                             mark_dict_list = {"status": cgpa_status}
@@ -23592,6 +23570,18 @@ class ConsolidatedPortal(APIView):
 
 
                             sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
+                            ####----------------semwise mnth and year of paassing--------
+                            sem_list = [
+                                int(x.colg_batch_prgm_sem.prgm_semester.semester.title) 
+                                for x in StudentSemester.objects.filter(student_details = stud_det)
+                            ]
+                            
+                            
+                            for i in sem_list:
+                                x,y,z=final_pass_month_and_year([i,],sgpaserilizer)
+                                semwisemnthandyear.append(x)
+                        #--------------------------------------------
+
                         
                             is_final_sem = "True"
 
@@ -24486,6 +24476,7 @@ class ConsolidatedPortal(APIView):
                         "total_awarded": total_awarded_mark,
                         "total_max": total_max,
                         "total_min": total_min,
+                        "semwisemnthandyear":semwisemnthandyear,
                         "result_status": "WITH HELD"
                         if is_with_hld
                         else "PASSED"
@@ -24507,6 +24498,7 @@ class ConsolidatedPortal(APIView):
                         "course_pass": course_pass,
                         # "apprvl_date": signed_date,
                         "print":"respGET"
+                        
                     }
 
                 

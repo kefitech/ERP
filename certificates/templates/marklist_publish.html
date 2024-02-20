@@ -1848,6 +1848,7 @@ END CUSTOM STYLE FILE  -->
 
                                 var semester_col_span = (isMCA? '2':'8')
                                 if ((final_sem && (course_status == "PASSED"))) {
+                                    i=0
                                     $.each(sgpa, function (ind, sg) {
                                         sg.minMark=sg.maxMark*(0.5)
 
@@ -1855,8 +1856,8 @@ END CUSTOM STYLE FILE  -->
                                         candidate_cert +=
 
                                             `<tr>
-                                            <td style="border: 1px solid gray; text-align:right" class="pth" colspan=`+ semester_col_span +`>
-                                                Semester ${sg.semester}</td>
+                                            <td style="border: 1px solid gray; text-align:left" class="pth" colspan=`+ semester_col_span +`>
+                                                Semester: ${sg.semester}; Result Status: Passed; Month & Year: ${data.semwisemnthandyear[i]}</td >
                                             <td style="border: 1px solid gray; text-align:center" class="pth">
                                                ${sg.total}</td>
                                             <td style="border: 1px solid gray; text-align:center" class="pth">
@@ -1864,6 +1865,8 @@ END CUSTOM STYLE FILE  -->
                                             <td style="border: 1px solid gray; text-align:center" class="pth">
                                                 ${sg.minMark}</td>
                                         </tr>`
+                                        
+                                        i=i+1
 
                                     });
                                 }
