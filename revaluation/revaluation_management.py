@@ -1571,7 +1571,7 @@ class RevalMemoDetails(ListAPIView):
             mark_status = "not changed"
             if rev_crs_obj.new_mark != "NA":
                 org_mark = mark_decryption(rev_crs_obj.actual_mark)
-                new_mark = mark_decryption(rev_crs_obj.new_mark)
+                new_mark = round_to_nearest_integer(float(mark_decryption(rev_crs_obj.new_mark)))
                 # mark_status = f"changed"
                 mark_status = f"changed from {org_mark} to {new_mark}"
 
