@@ -1622,6 +1622,7 @@ class ConsolidatedMarkListGenerate(APIView):
                             int(x.colg_batch_prgm_sem.prgm_semester.semester.title) 
                             for x in StudentSemester.objects.filter(student_details = stud_det)
                         ]
+                        sem_list.sort()
                         for i in sem_list:
                             x,y,z=final_pass_month_and_year([i,],sgpaserilizer)
                             semwisemnthandyear.append(x)
@@ -17465,6 +17466,7 @@ class MarklistPortal(APIView):
                             for x in StudentSemester.objects.filter(student_details = stud_det)
                             
                             ]
+                            sem_list.sort()
                             for i in sem_list:
                                 x,y,z=final_pass_month_and_year([i,],sgpaserilizer)
                                 semwisemnthandyear.append(x)
@@ -23576,7 +23578,7 @@ class ConsolidatedPortal(APIView):
                                 for x in StudentSemester.objects.filter(student_details = stud_det)
                             ]
                             
-                            
+                            sem_list.sort()
                             for i in sem_list:
                                 x,y,z=final_pass_month_and_year([i,],sgpaserilizer)
                                 semwisemnthandyear.append(x)
