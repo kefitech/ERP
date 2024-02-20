@@ -157,10 +157,13 @@
                     {% endfor %}
                     
                     <th class="border pth" rowspan="3">Total Credits</th>   
-                    <th class="border pth" rowspan="3">Credits Earned</th>
-                    <th class="border pth" rowspan="3">G.Tot</th>
+                    <th class="border pth" rowspan="3">Total Credit Points Earned</th>
+                    <!-- <th class="border pth" rowspan="3">G.Tot</th> -->
                     <th class="border pth" rowspan="3">SGPA</th> 
-                    <th class="border pth" rowspan="3">Grade</th>
+                    <th class="border pth" rowspan="3">Elective total</th>
+                    <th class="border pth" rowspan="3">Core total</th>
+
+                    <!-- <th class="border pth" rowspan="3">Grade</th> -->
                     <th class="border pth" rowspan="3">Status</th>
                     
                 </tr>
@@ -169,19 +172,20 @@
                     {% for k in j.0.coursedetails %}
 
                     {% comment %}<th class="border pth" colspan="2">Evaluation</th>{% endcomment %}
+                    <th class="border pth" rowspan="2">Cr.</th>
                     <th class="border pth" rowspan="2">CA</th>
                     <th class="border pth" rowspan="2">ESA</th>
+                    <th class="border pth" rowspan="2">Tot.</th>
                     {% comment %}<th class="border pth" rowspan="2">Gm</th>{% endcomment %}
-                    <th class="border pth" rowspan="2">Cr.</th>
                     <th class="border pth" rowspan="2">GP</th>
+                    <th class="border pth" rowspan="2">Grade</th>
+                    {% comment %} <th class="border pth" rowspan="2">oGrade</th> {% endcomment %}
+                    {% comment %} <th class="border pth" rowspan="2">Grade</th> {% endcomment %}
                     <th class="border pth" rowspan="2">Credits Points</th>
 
                     <!-- <th class="border pth" rowspan="2">To.Cp</th>
                     <th class="border pth" rowspan="2">Cr.</th> -->
-                    <th class="border pth" rowspan="2">Tot.</th>
-                    <th class="border pth" rowspan="2">Grade</th>
-                    {% comment %} <th class="border pth" rowspan="2">oGrade</th> {% endcomment %}
-                    {% comment %} <th class="border pth" rowspan="2">Grade</th> {% endcomment %}
+                    
                     <th class="border pth" rowspan="2">P/F</th>
                     {% endfor %}
                     
@@ -228,6 +232,7 @@
                     {% else %}
                     <td class="border-l">{{m.third_eval_mark}}</td>
                     {% endif %} {% endcomment %}
+                    <td class="border-l">{{m.course_credits}} </td>
                     <td class="border-l">{{m.ca_mark}}</td>
                     {% if m.is_passed == "F"%}
                     {% if m.exam_status == "A" %}
@@ -247,7 +252,14 @@
                     {% endif %}
                     {% comment %}<td class="border-l">-</td>{% endcomment %}
                     {% comment %}<td class="border-l">-</td>{% endcomment %}
-                    <td class="border-l">{{m.course_credits}} </td>
+
+                    {% if m.is_passed == "F"%}
+                    <td class="border-l"><span class="circleFail">{{m.total_mark}}</span></td>
+                    {% else %}
+                    <td class="border-l">{{m.total_mark}}</td>
+                    {% endif %}
+
+
                     {% if m.is_passed == "F"%}
                     {% if m.exam_status == "A" %}
                     <td class="border-l">-</td>
@@ -261,6 +273,25 @@
                     <td class="border-l">{{m.gp|floatformat:"2"}}</td>
                     {% endif %}
                     {% endif %}
+
+                    <!-- grade -->
+
+                    {% if m.is_passed == "F"%}
+                    {% if m.exam_status == "A" %}
+                    <td class="border-l">-</td>
+                    {% else %}
+                    <td class="border-l">-</td>
+                    {% endif %}
+                    {% else %}
+                    {% if m.exam_status == "A" %}
+                    <td class="border-l">-</td>
+                    {% else %}
+                    <td class="border-l">{{m.grade}}</td>
+                    {% endif %}
+                    {% endif %}
+
+
+
 
                     {% if m.is_passed == "F"%}
                     {% if m.exam_status == "A" %}
@@ -278,25 +309,9 @@
                     <!-- <td class="border-l">{{i.total_cp}}</td>
                     <td class="border-l">{{i.total_cr}}</td> -->
                     
-                    {% if m.is_passed == "F"%}
-                    <td class="border-l"><span class="circleFail">{{m.total_mark}}</span></td>
-                    {% else %}
-                    <td class="border-l">{{m.total_mark}}</td>
-                    {% endif %}
+                    
 
-                    {% if m.is_passed == "F"%}
-                    {% if m.exam_status == "A" %}
-                    <td class="border-l">-</td>
-                    {% else %}
-                    <td class="border-l">-</td>
-                    {% endif %}
-                    {% else %}
-                    {% if m.exam_status == "A" %}
-                    <td class="border-l">-</td>
-                    {% else %}
-                    <td class="border-l">{{m.grade}}</td>
-                    {% endif %}
-                    {% endif %}
+                    
                     <td class="border-l">{{m.is_passed}}</td>
                     {% endfor %}
                     <td class="border-l">{{i.total_cr}}</td>
@@ -305,20 +320,32 @@
                     {% else %}
                     <td class="border-l">{{i.total_cp|floatformat:"2"}}</td>
                     {% endif %}
-                    {% if i.is_passed_count == "Failed"%}
+                    <!-- {% if i.is_passed_count == "Failed"%}
                     <td class="border-l"><span class="circleFail">{{i.total_mark}}</span></td>
                     {% else %}
                     <td class="border-l">{{i.total_mark}}</td>
-                    {% endif %}
+                    {% endif %} -->
                     {% if i.is_passed_count == "Failed"%}
                     <td class="border-l">-</td>
                     {% else %}
                     <td class="border-l">{{i.sgpa}} </td>
                     {% endif %}
-                    {% if i.is_passed_count == "Failed"%}
+                    <!-- {% if i.is_passed_count == "Failed"%}
                     <td class="border-l">-</td>
                     {% else %}
                     <td class="border-l">{{i.overall_grade}} </td> 
+                    {% endif %} -->
+
+                    {% if i.is_passed_count == "Failed"%}
+                    <td class="border-l">-</td>
+                    {% else %}
+                    <td class="border-l">{{i.elective_total}}</td> 
+                    {% endif %}
+
+                    {% if i.is_passed_count == "Failed"%}
+                    <td class="border-l">-</td>
+                    {% else %}
+                    <td class="border-l">{{i.core_total}}</td> 
                     {% endif %}
                     <td class="border-l">{{i.is_passed_count}}</td>
                     
@@ -352,7 +379,7 @@
             </table>
             <table style="page-break-after: always;">
                 <tr>
-                    <td style="text-align: right; padding: 0px 0px 0px 0px; font-size: 15px;">Asst.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;S.O&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;A.R&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Controller of Examinations</td>
+                    <td style="text-align: right; padding: 0px 0px 0px 0px; font-size: 15px;">Asst.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;S.O&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;D.R&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Controller of Examinations</td>
                 </tr>
             </table>
             {% comment %} <table style="page-break-after: always;">
@@ -432,17 +459,18 @@
                     {% for k in j.0.coursedetails %}
 
                     {% comment %} <th class="border pth" colspan="2">Evaluation</th>{% endcomment %}
+                    <th class="border pth" rowspan="2">Cr.</th>
                     <th class="border pth" rowspan="2">CA</th>
                     <th class="border pth" rowspan="2">ESA</th>
+                    <th class="border pth" rowspan="2">Tot.</th>
                     {% comment %} <th class="border pth" rowspan="2">Gm</th>{% endcomment %}
-                    <th class="border pth" rowspan="2">Cr.</th>
                     <th class="border pth" rowspan="2">GP</th>
+                    <th class="border pth" rowspan="2">Grade</th>
                     <th class="border pth" rowspan="2">Credit Point</th>
 
                     <!-- <th class="border pth" rowspan="2">To.Cp</th>
                     <th class="border pth" rowspan="2">Cr.</th> -->
-                    <th class="border pth" rowspan="2">Tot.</th>
-                    <th class="border pth" rowspan="2">Grade</th>
+                    
                     <th class="border pth" rowspan="2">P/F</th>
 
                     {% endfor %}
@@ -491,7 +519,7 @@
                     {% else %}
                     <td class="border-l">{{m.third_eval_mark}}</td>
                     {% endif %} {% endcomment %}
-
+                    <td class="border-l">{{m.course_credits}}</td>
                     <td class="border-l">{{m.ca_mark}}</td>
                     {% if m.is_passed == "F"%}
 
@@ -514,7 +542,14 @@
                     {% endif %}
                     {% comment %}<td class="border-l">-</td>{% endcomment %}
                     {% comment %}<td class="border-l">-</td>{% endcomment %}
-                    <td class="border-l">{{m.course_credits}}</td>
+
+                    {% if m.is_passed == "F"%}
+                    <td class="border-l"><span class="circleFail">{{m.total_mark}}</span></td>
+                    {% else %}
+                    <td class="border-l">{{m.total_mark}}</td>
+                    {% endif %}
+
+
                     {% if m.is_passed == "F"%}
                     {% if m.exam_status == "A"  %}
                     <td class="border-l">-</td>
@@ -528,6 +563,24 @@
                     <td class="border-l">{{m.gp|floatformat:"2"}}</td>
                     {% endif %}
                     {% endif %}
+
+
+                    <!-- grade -->
+
+                    {% if m.is_passed == "F"%}
+                    {% if m.exam_status == "A"  %}
+                    <td class="border-l">-</td>
+                    {% else %}
+                    <td class="border-l">-</td>
+                    {% endif %}
+                    {% else %}
+                    {% if m.exam_status == "A"%}
+                    <td class="border-l">Ab</td>
+                    {% else %}
+                    <td class="border-l">{{m.grade}}</td>
+                    {% endif %}
+                    {% endif %}
+
 
                     {% if m.is_passed == "F"%}
                     {% if m.exam_status == "A"  %}
@@ -547,25 +600,8 @@
 
                     <!-- <td class="border-l">{{i.total_cr}}</td>
                     <td class="border-l">{{i.total_cp}}</td> -->
-                    {% if m.is_passed == "F"%}
-                    <td class="border-l"><span class="circleFail">{{m.total_mark}}</span></td>
-                    {% else %}
-                    <td class="border-l">{{m.total_mark}}</td>
-                    {% endif %}
-
-                    {% if m.is_passed == "F"%}
-                    {% if m.exam_status == "A"  %}
-                    <td class="border-l">-</td>
-                    {% else %}
-                    <td class="border-l">-</td>
-                    {% endif %}
-                    {% else %}
-                    {% if m.exam_status == "A"%}
-                    <td class="border-l">Ab</td>
-                    {% else %}
-                    <td class="border-l">{{m.grade}}</td>
-                    {% endif %}
-                    {% endif %}
+                    
+                    
                     <td class="border-l">{{m.is_passed}}</td>
                     {% endfor %}
                 </tr>
@@ -593,7 +629,7 @@
             </table>
             <table style="page-break-after: always;">
                 <tr>
-                    <td style="text-align: right; padding: 0px 0px 0px 0px; font-size: 15px;">Asst.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;S.O&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;A.R&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Controller of Examinations</td>
+                    <td style="text-align: right; padding: 0px 0px 0px 0px; font-size: 15px;">Asst.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;S.O&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;D.R&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Controller of Examinations</td>
                 </tr>
             </table>
             {% comment %} <table style="page-break-after: always;">

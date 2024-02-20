@@ -40,6 +40,12 @@ def mark_decrypt(data):
     decrypted_mark = f.decrypt((str(data[2:len(data)-1]).encode())).decode()
     return decrypted_mark
 
+def round_to_nearest_integer(number):
+    if number - int(number) < 0.5:
+        return int(number)
+    else:
+        return int(number) + 1
+
 class RevaluationCourseApplicationSerializer(serializers.ModelSerializer):
     
     candidate_code=serializers.CharField(source='digital_false_no.exam_registration_course.exam_registration.student_semester.student_details.candidate_code')
@@ -690,6 +696,7 @@ class RevaluationStatusReportSerializer(serializers.ModelSerializer):
     Returns evaluation level details.
     """
     cnd_code = serializers.CharField(source='revaluation_application.exam_registration.student_semester.student_details.candidate_code')
+    cnd_id = serializers.CharField(source='revaluation_application.exam_registration.student_semester.student_details.student.user.id')
     cnd_name = serializers.SerializerMethodField()
     course_num = serializers.CharField(source='digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course_num')
     course_id = serializers.CharField(source='digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.id')
@@ -707,7 +714,7 @@ class RevaluationStatusReportSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = RevaluationCourse
-        fields = ["course_id","rev_crs_id","rev_status","cnd_code","cnd_name","course_num","org_mrk","lvl1_mrk","lvl2_mrk","lvl3_mrk","course_name","course_code","camp_id","new_mrk"]
+        fields = ["course_id","rev_crs_id","rev_status","cnd_code","cnd_id","cnd_name","course_num","org_mrk","lvl1_mrk","lvl2_mrk","lvl3_mrk","course_name","course_code","camp_id","new_mrk"]
         
         extra_kwargs ={
             'created_on': {'write_only': True},
@@ -735,9 +742,9 @@ class RevaluationStatusReportSerializer(serializers.ModelSerializer):
         
     def get_new_mrk(self,obj):
         try:
-            if obj.status.id in [COMPLETED_STATE,RESULT_GENERATED]:
+            if obj.status.id in [COMPLETED_STATE,RESULT_GENERATED,INACTIVE_STATE]:
                 if obj.new_mark != "NA":
-                    mark = mark_decrypt(obj.new_mark)
+                    mark = round_to_nearest_integer(float(mark_decrypt(obj.new_mark)))
                 else:
                     mark = "No Change"
             else:

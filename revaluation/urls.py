@@ -16,6 +16,8 @@ RevalMemoDetails,
 RevaluationSendMemo,
 RevaluationMemoView,
 RevaluationSendMultipleMemo,
+StudentResultModalView,
+RevaluationResultRegenerate, # REVALUATION RESULT REGENERATE(1/2)
 StatusChng, # STATUS CHANGE - 1/2
 
 )
@@ -51,5 +53,7 @@ urlpatterns = [
     path('qr-exam',Qrexam.as_view(),name ='qr-exam'),
     path('qr-decrypt',Decryptqrcode.as_view(),name ='qr-decrypt'),
 
+    path('student-result-view',StudentResultModalView.as_view(), name='student-result-view'),
+    path('reval-rslt-regenerate',RevaluationResultRegenerate.as_view(),name ='reval-rslt-regenerate'), # REVALUATION RESULT REGENERATE(2/2)
     path('stus-chng',StatusChng.as_view(),name ='stus-chng'), # STATUS CHANGE - 2/2
 ]

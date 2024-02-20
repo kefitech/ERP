@@ -82,11 +82,16 @@ def final_pass_month_and_year(sem_list,sgpaserilizer):
         for sgpa in list(sgpaserilizer.data):
             if sem == sgpa["semester_id"]:
                 temp_list.append(sgpa)
+
+        ##------- Gets all PASSed sgpa and sorts by examcode -------##
         if len(temp_list) > 1:
-            temp_list = list(
-                filter(
-                lambda x : x['status'] == 48, temp_list
-            ))
+            temp_list = sorted(
+                list(
+                    filter(
+                    lambda x : x['status'] == 48, temp_list
+                )),
+                key=lambda y: y['exam']['exam__code']
+            )
 
         month = temp_list[0]['exam']['exam__month']
         year = temp_list[0]['exam']['exam__year']
@@ -99,7 +104,6 @@ def final_pass_month_and_year(sem_list,sgpaserilizer):
     mnth_n_yr = m_n_y_obj.strftime("%B %Y")
 
     return mnth_n_yr,exam_cd
-
 
 def dfm_obj_filter(digitfalsenum):
     """
@@ -132,10 +136,159 @@ def dfm_obj_filter(digitfalsenum):
     return set(finalized_list)
 
 
+def sgpa_mark_filter(sgpa_mark):
+    """
+    Returns SGPA list with highest mark.
+    """
+    max_totals = defaultdict(float)
+    for item in sgpa_mark:
+        semester_id = item['semester_id']
+        total = float(item['total'])
+        if total > max_totals[semester_id]:
+            max_totals[semester_id] = total
+    sgpa_mark=[item for item in sgpa_mark if float(item['total']) == max_totals[item['semester_id']]]
+
+    seen_semester_ids=set ()
+    new_sgpa_mark = []
+    sgpa = []
+    for item in sgpa_mark:
+        semester_id = item['semester_id']
+        if semester_id not in seen_semester_ids:
+            seen_semester_ids.add(semester_id)
+            new_sgpa_mark.append(float(item['total']))
+            sgpa.append(float(item['sgpa']))
+    return new_sgpa_mark, sgpa
+
+##------------------------Grade / Class Processing Utilities------------------------##
+
+def ug_grade_classifier(programme_details,ccpa=None):
+    """ Returns the Final Grade, 
+    Takes programme_deails < dict > and CCPA < int > as arguments \n
+    programme_details = {"programme_type":<int>,"programme_group":<int>,"programme_class":<int>}\n
+    ccpa = <float>
+    """
+
+    prg_type = programme_details.get("programme_type")
+    prg_grp  = programme_details.get("programme_group")
+    prg_class  = programme_details.get("programme_class")
+
+    ##----------------- B.Ed -----------------##
+    if prg_type == 8 and prg_grp == 3 and prg_class == 15:
+        if ccpa>=9.00 and ccpa<=10.00 :
+            grades = 'A+'
+        elif ccpa>=8.00 and ccpa<9.00:
+            grades = 'A'    
+        elif ccpa>=7.00 and ccpa<8.00:
+            grades = 'B+'
+        elif ccpa>=6.00 and ccpa<7.00:
+            grades = 'B'    
+        elif ccpa>=5.00 and ccpa<6.00:
+            grades = 'C+'
+        elif ccpa>=4.00 and ccpa<5.00:
+            grades = 'C'
+        elif ccpa<4.00:
+            grades = 'D'
+    ##----------------- B.Tech -----------------##
+    elif prg_type == 8 and prg_grp == 3 and prg_class == 6:
+        if ccpa>=10.0:
+            grades = 'S'	
+        elif ccpa>=9.0 and ccpa<10.0:
+            grades = 'A+'
+        elif ccpa>=8.5 and ccpa<9.0:
+            grades = 'A'	
+        elif ccpa>=8.0 and ccpa<8.5:
+            grades = 'B+'
+        elif ccpa>=7.5 and ccpa<8.0:
+            grades = 'B'	
+        elif ccpa>=7.0 and ccpa<7.5:
+            grades = 'C+'
+        elif ccpa>=6.5 and ccpa<7.0:
+            grades = 'C'
+        elif ccpa>=6.0 and ccpa<6.5:
+            grades = 'D'
+        elif ccpa>=5.5 and ccpa<6.0:
+            grades = 'E'
+        elif ccpa<5.5:
+            grades = 'F'
+    ##----------------- All other UG & MPES -----------------##
+    else:
+        if ccpa>=9.00 and ccpa<=10.00 :
+            grades = 'A+'
+        elif ccpa>=8.00 and ccpa<9.00:
+            grades = 'A'    
+        elif ccpa>=7.00 and ccpa<8.00:
+            grades = 'B'
+        elif ccpa>=6.00 and ccpa<7.00:
+            grades = 'C'    
+        elif ccpa>=5.00 and ccpa<6.00:
+            grades = 'D'
+        elif ccpa>=3.50 and ccpa<5.00:
+            grades = 'E'
+        elif ccpa<3.50:
+            grades = 'F'
+        else:
+            grades = '--'
+
+    return grades
+
+def find_bed_ug_ccpa(std_det):
+    """ Returns CCPA of B.ed, Takes < StudentDetails >  obj as input"""
+
+    std_sem_list = StudentSemester.objects.filter(student_details = std_det).all()
+    
+    ccpa_clc = 0.0
+    total_credit = 0.0
+    for std_sem in std_sem_list:
+
+        sgpa_obj = SGPA.objects.filter(student_semester=std_sem).all()
+        sgpa_seralizer = AllSemSGPASerializer(sgpa_obj, many=True)
+        _, sgpa_mark = sgpa_mark_filter(list(sgpa_seralizer.data))
+        
+
+        course_list = StudentSemesterCourse.objects.filter(
+            student_semester = std_sem).values_list('prgm_sem_course__course')
+
+        course_param = CourseParamsValue.objects.filter(
+                course_parms_programme_type__course_parms__code=COURSE_PARAM_CREDIT,
+                course__in=course_list
+            ).values_list("course_parmas_value").all()
+        tot_credit_per_sem=sum(float(x[0]) for x in course_param)
+
+        total_credit += tot_credit_per_sem
+        ccpa_clc += sgpa_mark[0] * tot_credit_per_sem
+
+    ccpa = float(f'{ccpa_clc/total_credit:.3f}')
+
+    return ccpa
+
+def find_ug_ccpa(digitfalsenum):
+    """Returns the CCPA.\n
+    Digital False Number list with unique student-semester-course as arguments \n
+    """
+                                       
+    grd_lst = GradeCard.objects.filter(digital_false_no__in = digitfalsenum).values_list(
+            "digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__code",
+            "credit_point"
+            )
+    
+    crs_lst = [x[0] for x in grd_lst]
+    tot_credit_point = sum(float(x[1]) for x in grd_lst)
+
+    course_param = CourseParamsValue.objects.filter(
+            course_parms_programme_type__course_parms__code=COURSE_PARAM_CREDIT,
+            course__code__in=crs_lst
+        ).values_list("course_parmas_value").all()
+    tot_credit=sum(float(x[0]) for x in course_param)
+
+    ccpa = tot_credit_point / tot_credit ## Normal CCPA
+        
+    return ccpa
+
 def find_grade(stud_det):
     """
         Returns the final grade of given <StudentDetail object>.
     """
+    
     ##-------------------------- Published DFM Fetch --------------------------##
 
     examlist = ExamRegistrationCourseMapper.objects.filter(
@@ -154,53 +307,45 @@ def find_grade(stud_det):
     ).exclude(Q(status_id__in=[25,26])).all()
 
     digitfalsenum_raw = set(
-    DigitalFalseNumber.objects.filter(
-        exam_registration_course__in=examregcousr
-    ).values_list("id", flat=True)
+        DigitalFalseNumber.objects.filter(
+            exam_registration_course__in=examregcousr
+        ).values_list("id", flat=True)
     )
     
     ### Compare and remove low mark dfms ###
     digitfalsenum = dfm_obj_filter(digitfalsenum_raw)
 
     ##-------------------------- Published DFM Fetch END--------------------------##
-
-    ##-------------------------- CCPA Calculation --------------------------##
-    grd_lst = GradeCard.objects.filter(digital_false_no__in = digitfalsenum).values_list(
-            "digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__code",
-            "credit_point"
-            )
     
-    crs_lst = [x[0] for x in grd_lst]
-    tot_credit_point = sum(float(x[1]) for x in grd_lst)
+    prgm = examregcousr.first().student_semester_course.prgm_sem_course.programme_semester.programme
 
-    course_param = CourseParamsValue.objects.filter(
-            course_parms_programme_type__course_parms__code=COURSE_PARAM_CREDIT,
-            course__code__in=crs_lst
-        ).values_list("course_parmas_value").all()
-    tot_credit=sum(float(x[0]) for x in course_param)
+    prg_type = prgm.programme_type.id
+    prg_grp = prgm.programme_group.id
+    prg_class = prgm.programme_class.id
+    
+    ##-------------------------- CCPA Calculation --------------------------##
+    
+    ##------------------Professional UG B.ed & B.tech------------------##
+    if prg_type == 8 and prg_grp == 3 and prg_class in [15,6]:
+        ccpa = find_bed_ug_ccpa(stud_det)
 
-    ccpa = tot_credit_point / tot_credit
-    ##-------------------------- CCPA Calculation END--------------------------##
-
-    ##-------------------------- Grade --------------------------##
-    if ccpa>=9.00 and ccpa<=10.00 :
-        grades = 'A+'
-    elif ccpa>=8.00 and ccpa<9.00:
-        grades = 'A'    
-    elif ccpa>=7.00 and ccpa<8.00:
-        grades = 'B'
-    elif ccpa>=6.00 and ccpa<7.00:
-        grades = 'C'    
-    elif ccpa>=5.00 and ccpa<6.00:
-        grades = 'D'
-    elif ccpa>=3.50 and ccpa<5.00:
-        grades = 'E'
-    elif ccpa<3.50:
-        grades = 'D'
+    ##------------------Other UG------------------##
     else:
-        grades = '--'
+        ccpa = find_ug_ccpa(digitfalsenum)
+    
+    
+    ##-------------------------- Grade --------------------------##
+    prgm_det = {
+        "programme_type":prg_type,
+        "programme_group":prg_grp,
+        "programme_class":prg_class,
+    }
+    
+    grades = ug_grade_classifier(programme_details=prgm_det, ccpa=ccpa)
 
     return grades
+
+
 
 def find_class(agr_total, gnd_total):
     per = float(gnd_total) / float(agr_total) * 100
@@ -214,27 +359,7 @@ def find_class(agr_total, gnd_total):
         # return "THIRD CLASS"
         return "III"
 
-    
-def sgpa_mark_filter(sgpa_mark):
-    """
-    Returns SGPA list with highest mark.
-    """
-    max_totals = defaultdict(float)
-    for item in sgpa_mark:
-        semester_id = item['semester_id']
-        total = float(item['total'])
-        if total > max_totals[semester_id]:
-            max_totals[semester_id] = total
-    sgpa_mark=[item for item in sgpa_mark if float(item['total']) == max_totals[item['semester_id']]]
-
-    seen_semester_ids=set ()
-    new_sgpa_mark = []
-    for item in sgpa_mark:
-        semester_id = item['semester_id']
-        if semester_id not in seen_semester_ids:
-            seen_semester_ids.add(semester_id)
-            new_sgpa_mark.append(float(item['total']))
-    return new_sgpa_mark
+##------------------------Grade / Class Processing Utilities END------------------------##
 
 class CertificateApplicationList(ListAPIView):
     def get(self, request):
@@ -348,7 +473,7 @@ class CertificateApplicationList(ListAPIView):
 
                         sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
 
-                        sgpa_mark_list = sgpa_mark_filter(list(sgpaserilizer.data))
+                        sgpa_mark_list, _ = sgpa_mark_filter(list(sgpaserilizer.data))
                         gnd_total = sum(sgpa_mark_list)
                         
                         reg_obj = (
@@ -432,7 +557,6 @@ class CertificateApplicationPrint(ListAPIView):
             pgm_grp = prgm.programme_group.id
             pgm_cls_ttl = prgm.programme_class.title
             
-            sem_list = [int(x.semester.title) for x in prgmsem]
 
             cert_appln_lst = []
             for stud_det in stud_list:
@@ -459,10 +583,14 @@ class CertificateApplicationPrint(ListAPIView):
                 sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
 
                 ##---------------------- Month and Year ----------------------##
+                sem_list = [
+                            int(x.colg_batch_prgm_sem.prgm_semester.semester.title) 
+                            for x in StudentSemester.objects.filter(student_details = stud_det)
+                        ]
                 mnth_n_yr,exam_cd = final_pass_month_and_year(sem_list,sgpaserilizer)
 
                 ##---------------------- Class/Grade ----------------------##
-                sgpa_mark_list = sgpa_mark_filter(list(sgpaserilizer.data))
+                sgpa_mark_list, _ = sgpa_mark_filter(list(sgpaserilizer.data))
                 gnd_total = sum(sgpa_mark_list)
 
                 reg_obj = (

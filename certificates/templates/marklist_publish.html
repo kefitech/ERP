@@ -1515,7 +1515,7 @@ END CUSTOM STYLE FILE  -->
                                         esa_max += result.externalMax
                                     }
                                     if (result.externalMin != "-") {
-                                        esa_min += result.externalMin
+                                        result.externalMin = result.externalMin
                                     }
                                     total = result.total
                                     if (result.total != "-") {
@@ -1546,7 +1546,13 @@ END CUSTOM STYLE FILE  -->
                                         
                                         }
                                         else{
-                                        result.externalMin = result.externalMax * (0.4)
+                                            if(result.externalMin!="-"){
+                                                result.externalMin=result.externalMin
+                                            }
+                                            else{
+                                                result.externalMin = result.externalMax * (0.4)
+                                            }
+                                        
                                         }
                                     }
                                     result.courseMin=c_max*(0.5)
@@ -1783,9 +1789,27 @@ END CUSTOM STYLE FILE  -->
                                     total_max = "-"
                                 }
 
-                                esa_min = esa_max * (0.4)
-                                total_min = total_max * 0.5
 
+                                if (esa_max == "-" ){
+                                    esa_min="-"
+                                }
+                                else{
+                                    esa_min = esa_max * (0.4)
+                                }
+
+                                
+                                total_min = total_max * 0.5
+                                
+                                if (esa_awarded != "-"){
+                                    esa_awarded=esa_awarded.toFixed(2)
+                                }
+                                else{
+                                    esa_awarded="-"
+                                }
+                                if (total_awarded != "-") {
+                
+                                    total_awarded = total_awarded.toFixed(2)
+                                }
 
                                 if (results_plvf.length > 0) {
 
@@ -1807,10 +1831,10 @@ END CUSTOM STYLE FILE  -->
                                                 <th style="border: 1px solid gray; text-align:center" class="pth">${intern_awarded}</th>
                                                 <th style="border: 1px solid gray; text-align:center" class="pth">${intern_max}</th>
                                                 <th style="border: 1px solid gray; text-align:center" class="pth">${data.caMin}</th>
-                                                <th style="border: 1px solid gray; text-align:center" class="pth">${esa_awarded.toFixed(2)}</th>
+                                                <th style="border: 1px solid gray; text-align:center" class="pth">${esa_awarded}</th>
                                                 <th style="border: 1px solid gray; text-align:center" class="pth">${esa_max}</th>
                                                 <th style="border: 1px solid gray; text-align:center" class="pth">${esa_min}</th>
-                                                <th style="border: 1px solid gray; text-align:center" class="pth">${total_awarded.toFixed(2)}</th>
+                                                <th style="border: 1px solid gray; text-align:center" class="pth">${total_awarded}</th>
                                                 <th style="border: 1px solid gray; text-align:center" class="pth">${total_max}</th>
                                                 <th style="border: 1px solid gray; text-align:center" class="pth">${total_min}</th>
                                             </tr>
@@ -1824,6 +1848,7 @@ END CUSTOM STYLE FILE  -->
 
                                 var semester_col_span = (isMCA? '2':'8')
                                 if ((final_sem && (course_status == "PASSED"))) {
+                                    i=0
                                     $.each(sgpa, function (ind, sg) {
                                         sg.minMark=sg.maxMark*(0.5)
 
@@ -1831,8 +1856,8 @@ END CUSTOM STYLE FILE  -->
                                         candidate_cert +=
 
                                             `<tr>
-                                            <td style="border: 1px solid gray; text-align:right" class="pth" colspan=`+ semester_col_span +`>
-                                                Semester ${sg.semester}</td>
+                                            <td style="border: 1px solid gray; text-align:left" class="pth" colspan=`+ semester_col_span +`>
+                                                Semester: ${sg.semester}; Result Status: Passed; Month & Year: ${data.semwisemnthandyear[i]}</td >
                                             <td style="border: 1px solid gray; text-align:center" class="pth">
                                                ${sg.total}</td>
                                             <td style="border: 1px solid gray; text-align:center" class="pth">
@@ -1840,6 +1865,8 @@ END CUSTOM STYLE FILE  -->
                                             <td style="border: 1px solid gray; text-align:center" class="pth">
                                                 ${sg.minMark}</td>
                                         </tr>`
+                                        
+                                        i=i+1
 
                                     });
                                 }

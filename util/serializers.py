@@ -4586,13 +4586,25 @@ class HallticketStudentSemesterSerializer(serializers.ModelSerializer):
         studdetails=StudentDetail.objects.filter(id=obj.student_details_id).first()
         college_id=StudentSemester.objects.values_list('colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id',flat=True).filter(student_details_id=obj.student_details_id).first()
         c_code=studdetails.candidate_code
-        admissionyear=studdetails.admission_year.admission_year
+        # admissionyear=studdetails.admission_year.admission_year
         prgm_code= c_code[0:3]
+        admisyr = int(c_code[3:5])
+        adyr = AdmissionYearMaster.objects.values('admission_year')
+        
+        admissionYear = [x['admission_year'] for x in adyr if x['admission_year']%100 == admisyr]
+        
+        if admissionYear:
+            admissionyear = admissionYear[0]
+        
         col_code=AffiliatedCollege.objects.get(id=college_id).code
         try:
             image_url=settings.BASE_FILE_PATH+'media/photo/'+str(admissionyear)+'/'+str(prgm_code)+'/'+str(col_code)+'/'+str(c_code)+'.jpg'
-            # bytess = base64.b64decode(obj.student_details.student.user.student_image.first().profile_pic)
-            # image_url = base64.b64encode(bytess).decode() 
+            # if url.exists():
+            #     image_url = url
+            # else:
+            #     image_url = settings.BASE_FILE_PATH+'media/photo/'+str(admityear)+'/'+str(prgm_code)+'/'+str(col_code)+'/'+str(c_code)+'.jpg'
+            
+
             return image_url  
         except:
             return ""
@@ -6230,8 +6242,16 @@ class ExamHallAllotmentStudentSerializerNew(serializers.ModelSerializer):
         c_code=self.get_candidate_code(object)
         stud_details_id=StudentDetail.objects.get(candidate_code=c_code).id
         college_id=StudentSemester.objects.values_list('colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id',flat=True).filter(student_details_id=stud_details_id).first()
-        admissionyear=StudentDetail.objects.values_list('admission_year__admission_year',flat=True).filter(id=stud_details_id).first()
         prgm_code= c_code[0:3]
+        admisyr = int(c_code[3:5])
+        adyr = AdmissionYearMaster.objects.values('admission_year')
+        
+        admissionYear = [x['admission_year'] for x in adyr if x['admission_year']%100 == admisyr]
+        
+        if admissionYear:
+            admissionyear = admissionYear[0]
+        # else:
+        #     admissionyear=StudentDetail.objects.values_list('admission_year__admission_year',flat=True).filter(id=stud_details_id).first()
         col_code=AffiliatedCollege.objects.get(id=college_id).code
         
         try:
@@ -6300,7 +6320,16 @@ class ExamHallAllotmentStudentSerializer(serializers.ModelSerializer):
             std_id=std.id
             college_id=StudentSemester.objects.values_list('colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id',flat=True).filter(student_details_id=std_id).first()
             col_code=AffiliatedCollege.objects.get(id=college_id).code
-            admissionyear=StudentDetail.objects.values_list('admission_year__admission_year',flat=True).filter(id=std_id).first()
+            admisyr = int(c_code[3:5])
+            adyr = AdmissionYearMaster.objects.values('admission_year')
+            
+            admissionYear = [x['admission_year'] for x in adyr if x['admission_year']%100 == admisyr]
+            
+            if admissionYear:
+                admissionyear = admissionYear[0]
+            # else:
+            #     admissionyear=StudentDetail.objects.values_list('admission_year__admission_year',flat=True).filter(id=std_id).first()
+
             image_url=settings.BASE_FILE_PATH+'media/photo/'+str(admissionyear)+'/'+str(prgm_code)+'/'+str(col_code)+'/'+str(c_code)+'.jpg'
              
             return image_url  
@@ -8215,8 +8244,16 @@ class StudentExamResultDummySerializer(serializers.ModelSerializer):
         studdetails=StudentDetail.objects.filter(id=obj.student_details_id).first()
         college_id=StudentSemester.objects.values_list('colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id',flat=True).filter(student_details_id=obj.student_details_id).first()
         c_code=studdetails.candidate_code
-        admissionyear=studdetails.admission_year.admission_year
         prgm_code= c_code[0:3]
+        admisyr = int(c_code[3:5])
+        adyr = AdmissionYearMaster.objects.values('admission_year')
+        
+        admissionYear = [x['admission_year'] for x in adyr if x['admission_year']%100 == admisyr]
+        
+        if admissionYear:
+            admissionyear = admissionYear[0]
+        # else:
+        #     admissionyear=studdetails.admission_year.admission_year
         col_code=AffiliatedCollege.objects.get(id=college_id).code
         try:
             image_url=settings.BASE_FILE_PATH+'media/photo/'+str(admissionyear)+'/'+str(prgm_code)+'/'+str(col_code)+'/'+str(c_code)+'.jpg'
@@ -8473,17 +8510,34 @@ class StudentExamResultDummySerializer(serializers.ModelSerializer):
 
 class GradeCardSerializer(serializers.ModelSerializer):
 
-    course_code=serializers.CharField(source='digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.code')
+    # course_code=serializers.CharField(source='digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.code')
+    course_code = serializers.SerializerMethodField()
+    course_type=serializers.CharField(source='digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.course_type.id')
     status=serializers.CharField(source = 'status.label')
     class Meta:
         model=GradeCard
-        fields=['grade','gpa','grade_point','status','course_code', 'description']
+        fields=['grade','gpa','grade_point','status','course_code', 'course_type', 'description']
         extra_kwargs ={
             'created_on': {'write_only': True},
             'updated_on': {'write_only': True},
             'created_by': {'write_only': True},
             'updated_by': {'write_only': True},
         }
+    
+    def get_course_code(self,obj):
+        try:
+            prgm_sem_course = obj.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course
+            if prgm_sem_course.sub_course:
+                crs_code = f"{prgm_sem_course.course.code} {prgm_sem_course.sub_course.title}"
+            else:
+                crs_code = prgm_sem_course.course.code
+            
+            return crs_code
+
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "--"
+
 
 
 class SGPASerializer(serializers.ModelSerializer):

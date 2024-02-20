@@ -727,18 +727,21 @@
 
 
     function populateYearDropdown(startYear, endYear) {
-        var dropdown = document.getElementById("yeardropdown");
-        for (var year = startYear; year <= endYear; year++) {
-            var option = document.createElement("option");
-            option.text = year;
-            dropdown.add(option);
-        }
+    var dropdown = document.getElementById("yeardropdown");
+    for (var year = startYear; year <= endYear; year++) {
+        var option = document.createElement("option");
+        option.text = year;
+        dropdown.add(option);
     }
+}
 
-    // Call the function to populate the dropdown with years
-    var currentYear = new Date().getFullYear();
-    var lastYear = 2030; 
-    populateYearDropdown(currentYear, lastYear);
+// Set the start year to 2023
+var startYear = 2023;
+var lastYear = 2030; 
+
+// Call the function to populate the dropdown with years
+populateYearDropdown(startYear, lastYear);
+
 
 </script>
 

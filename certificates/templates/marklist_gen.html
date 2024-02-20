@@ -1465,14 +1465,9 @@
                             total_data = data;
                             var candidates = data.candidates;
 
-                            // //(data)
-                            // $("#exams").empty();
-                            // $("#exams").append('<option value="" disabled selected></option>');
+                           
                             $("#style-2").dataTable().fnClearTable();
                             $.each(candidates, function (index, candidate) {
-
-                                // //("TT")
-                                // //(candidate)
                                 $("#style-2").DataTable().row.add([
                                     candidate.examReg,
                                     index + 1,
@@ -1759,7 +1754,6 @@
             dataset = relatedElement.dataset;
             var user_id = dataset.user;
             candidates = total_data.candidates;
-            // data = total_data
             data = candidates.filter((obj) => obj.user == user_id)[0]
             var results_total = data.internalData;
             //("JJJ")
@@ -1879,12 +1873,11 @@
                     esa_max += result.externalMax
                 }
                 if (result.externalMin != "-") {
-                    esa_min += result.externalMin
+                   result.externalMin = result.externalMin
                 }
                 total = result.total
                 if (result.total != "-") {
                     total_awarded += parseFloat(result.total)
-                    // total = "-"
                 }
                 c_max = parseFloat(max_intern) + parseFloat(max_extern)
                 total_max += parseFloat(max_intern) + parseFloat(max_extern)
@@ -1918,7 +1911,15 @@
                             result.externalMin = result.externalMin
                         }
                         else{
-                            result.externalMin = result.externalMax * (0.4)
+                            if(result.externalMin!="-")
+                            {
+                                result.externalMin= result.externalMin
+                            }
+                            else{
+                                result.externalMin = result.externalMax * (0.4)
+                            }
+                           
+                           
                         }
                     
                     
@@ -1930,9 +1931,10 @@
                 result.courseMin=c_max*(0.5)
                 if (result.courseType==19){
                     result.externalMin="-"
+                    console.log("Helooo7")
                 }
-             /*   console.log(result.externalMin)
-                console.log(result)*/
+                console.log(result.externalMin)
+                /*console.log(result)*/
                 tbody.append(
                     `<tr>
                                         <td class="border-l">${result.courseCode}</td>
@@ -2214,9 +2216,24 @@
                 intern_awarded = intern_awarded.toFixed(2)
             }
 
-            esa_min = esa_max * (0.4)
-           
+            if (esa_max == "-" ){
+                esa_min="-"
+            }
+            else{
+                esa_min = esa_max * (0.4)
+            }
+            
             total_min = total_max * 0.5
+            
+            if (total_awarded != "-") {
+                
+                total_awarded = total_awarded.toFixed(2)
+            }
+
+            
+
+
+            // total_awarded=parseFloat(total_awarded)
 
             if (results_plvf.length > 0) { 
 
@@ -2233,7 +2250,7 @@
                                             <th style="border: 1px solid gray; text-align:center" class="pth">${esa_awarded}</th>
                                             <th style="border: 1px solid gray; text-align:center" class="pth">${esa_max}</th>
                                             <th style="border: 1px solid gray; text-align:center" class="pth">${esa_min}</th>
-                                            <th style="border: 1px solid gray; text-align:center" class="pth">${total_awarded.toFixed(2)}</th>
+                                            <th style="border: 1px solid gray; text-align:center" class="pth">${total_awarded}</th>
                                             <th style="border: 1px solid gray; text-align:center" class="pth">${total_max}</th>
                                             <th style="border: 1px solid gray; text-align:center" class="pth">${total_min}</th>
                                         </tr>
@@ -2247,18 +2264,20 @@
             var semester_col_span = (isMCA? '2':'8')
 
             if (final_sem && (course_status == "PASSED")) {
+                i=0
                 $.each(sgpa, function (ind, sg) {
-
+                    
                     sg.minMark=sg.maxMark*(0.5)
                     tbody.append(`
                                 <tr>
-                                <td style="border: 1px solid gray; text-align:right" class="pth" colspan=`+semester_col_span+`>
-                                    Semester ${sg.semester}</td >
+                                <td style="border: 1px solid gray; text-align:left" class="pth" colspan=`+semester_col_span+`>
+                                    Semester: ${sg.semester}; Result Status: Passed; Month & Year: ${data.semwisemnthandyear[i]}</td >
                                 <td style="border: 1px solid gray; text-align:center" class="pth">${sg.total}</td>
                                 <td style="border: 1px solid gray; text-align:center" class="pth">${sg.maxMark}</td>
                                 <td style="border: 1px solid gray; text-align:center" class="pth">${sg.minMark}</td>
                             </tr >
                                 `)
+                    i=i+1
 
                 })
             }
