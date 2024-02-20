@@ -1649,7 +1649,7 @@ class RevaluationSendMemo(ListAPIView):
                     mark_status = "not changed"
                     if rev_crs.new_mark != "NA":
                         org_mark = mark_decryption(rev_crs.actual_mark)
-                        new_mark = mark_decryption(rev_crs.new_mark)
+                        new_mark = round_to_nearest_integer(float(mark_decryption(rev_crs.new_mark)))
                         # mark_status = f"changed from {org_mark} to {new_mark}.\n\nThe marks will be updated to candidate portal on a later date"
                         # mark_status = f"changed"
                         mark_status = f"changed from {org_mark} to {new_mark}.\n\n"
@@ -1860,7 +1860,7 @@ class RevaluationMemoView(ListAPIView):
             mark_status = "not changed"
             if rev_crs_obj.new_mark != "NA":
                 org_mark = mark_decryption(rev_crs_obj.actual_mark)
-                new_mark = mark_decryption(rev_crs_obj.new_mark)
+                new_mark = round_to_nearest_integer(float(mark_decryption(rev_crs_obj.new_mark)))
                 # mark_status = f"changed"
                 mark_status = f"changed from {org_mark} to {new_mark}"
 
@@ -2011,8 +2011,8 @@ class StudentResultModalView(APIView):
             request.data['request_type'] = ERP_API_TYPE_STUDENT_RESULT_VIEW
             
 
-            # other_api_url = 'http://10.20.20.105/certificates/single-student-details-marklist/'+str(user)
-            other_api_url = 'http://erp:8088/certificates/single-student-details-marklist/'+str(user)
+            other_api_url = 'http://10.20.20.105/certificates/single-student-details-marklist/'+str(user)
+            # other_api_url = 'http://erp:8088/certificates/single-student-details-marklist/'+str(user)
 
             api_key = 'a205ce2c1554fb6f3d905805c99c8078d41d5a01'
             
