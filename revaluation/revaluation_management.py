@@ -15,6 +15,8 @@ from django.db.models import F,Q
 import psycopg2
 from psycopg2.extras import Json
 from tabulation.moderation import config_uat2
+import datetime
+from django.utils import timezone
 
 
 # from util.loggings import logging
@@ -1081,6 +1083,7 @@ class RevaluationStatusReport(ListAPIView):
                         reval_report.append({
 
                                             "cnd_code":rev["cnd_code"],
+                                            "cnd_id":rev["cnd_id"],
                                             "cnd_name":rev["cnd_name"],
                                             "course_num":rev["course_num"],
                                             "org_mrk":rev["org_mrk"],
@@ -1605,7 +1608,7 @@ class RevaluationSendMemo(ListAPIView):
             
             rev_crs_obj = RevaluationCourse.objects.filter(pk = rev_crs_id).first()
 
-            #-------------allow result generation of b.ed students only - start-------------------------
+            #-------------allow result generation of selected program students only - start-------------------------
 
             DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(id=rev_crs_obj.digital_false_no.id).last()
             programme_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.id
@@ -1614,10 +1617,10 @@ class RevaluationSendMemo(ListAPIView):
             programme_class_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_class.id
             
 
-            if programme_id not in [80,81,82,83,84,85,86,87,88,89,90,91,23,24,21,20,22]:
+            if programme_id not in [80,81,82,83,84,85,86,87,88,89,90,91,23,24,21,20,22,11,12,13]:
                 return format_response(False,"Sorry! Not able to publish result and generate memo.",{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='rev_status_report_list.html')
 
-            #----------allow result generation of b.ed students only - end-------------------------------------------------
+            #----------allow result generation of selected program students only - end-------------------------------------------------
 
             RevaluationCourse_tot_cnt=RevaluationCourse.objects.filter(revaluation_application=rev_crs_obj.revaluation_application).count()
             RevaluationCourse_cmpltd_cnt=RevaluationCourse.objects.filter(revaluation_application=rev_crs_obj.revaluation_application,status_id=COMPLETED_STATE).count()
@@ -1982,6 +1985,875 @@ class RevaluationSendMultipleMemo(ListAPIView):
         except Exception as e:
             logger.error(e,exc_info=True)
             return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='rev_status_report_list.html')
+
+
+#------------------------------------Student Result Modal View - Start-------------------------------------------------------------------------------------------------------------------------------
+
+class StudentResultModalView(APIView):
+    
+    def post(self,request):
+        try:
+            # user= request.user
+            exam_data =request.data["exam_value"]
+            std_usr_id = request.data["usr_id"]
+            exam_id = Examination.objects.get(id=exam_data)
+            user=User.objects.filter(id=std_usr_id).first()  #Student User Id
+            examreg = ExamRegistration.objects.filter(student_semester__student_details__student__user=user,exam=exam_id)
+
+            prgm_grp_ttl = examreg.first().student_semester.colg_batch_prgm_sem.prgm_semester.programme.programme_group.title
+            
+
+            request.data['candidate_code']=user.username
+            request.data['exam'] = exam_id.id
+            request.data['prgm'] =  examreg.first().student_semester.colg_batch_prgm_sem.prgm_semester.programme.id
+            request.data['sem'] = request.data['semester'] 
+            
+            request.data['request_type'] = ERP_API_TYPE_STUDENT_RESULT_VIEW
+            
+
+            # other_api_url = 'http://10.20.20.105/certificates/single-student-details-marklist/'+str(user)
+            other_api_url = 'http://erp:8088/certificates/single-student-details-marklist/'+str(user)
+
+            api_key = 'a205ce2c1554fb6f3d905805c99c8078d41d5a01'
+            
+            headers = {
+                'Authorization': f'Token {api_key}',
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+                'data':json.dumps(request.data)
+            }
+
+            try:
+                response = requests.get(other_api_url, headers=headers,verify=False)
+                response.raise_for_status()  # This checks for HTTP error responses
+                api_resp=response.json()
+                api_resp_data = api_resp['data']
+                
+            except Exception as e:
+                logger.error(e,exc_info=True)
+            
+
+            prgm_type_id = examreg.first().student_semester.colg_batch_prgm_sem.prgm_semester.programme.programme_type.id
+            prgm_class_id = examreg.first().student_semester.colg_batch_prgm_sem.prgm_semester.programme.programme_class.id
+            stud_sem = StudentSemester.objects.filter(student_details__student__user=user).first()
+            
+            examregcousr= ExamRegistrationCourseMapper.objects.filter(exam_registration__in = examreg,student_semester_course__student_semester__student_details__student__user=user)
+            # .order_by('student_semester_course__prgm_sem_course__course_order')
+            spl_courses=[]
+            spl_courses1=[]
+
+            spl_courses=[i.id for i in examregcousr if i.exam_type_id==3]
+            if spl_courses==[]:
+
+                examregcousr1=examregcousr
+
+            else:
+
+                examregcousr1=spl_courses
+    
+            digitfalsenum = DigitalFalseNumber.objects.filter(exam_registration_course__in=examregcousr1)
+
+            #internal mark
+            internalmark_list=[]
+            internalmark_list2=[]
+            exmprgmsemeters= ExamProgrammeSemesterMapping.objects.get(exam=exam_id)
+            examsem=exmprgmsemeters.programme_semester.semester.id
+
+            spl_courses1=[i.student_semester_course_id for i in examregcousr if i.exam_type_id==3]
+            if spl_courses1==[]:
+
+                internalmark=StudentSemesterCourseInternalMark.objects.filter(
+                student_semester_course__student_semester__student_details__student__user=user,
+                student_semester_course__student_semester__colg_batch_prgm_sem__prgm_semester__semester_id=examsem
+            ).all().order_by('student_semester_course__prgm_sem_course__course_order')
+
+            else:
+                internalmark=StudentSemesterCourseInternalMark.objects.filter(
+                student_semester_course__student_semester__student_details__student__user=user,student_semester_course_id__in=spl_courses1,
+                student_semester_course__student_semester__colg_batch_prgm_sem__prgm_semester__semester_id=examsem
+            ).all().order_by('student_semester_course__prgm_sem_course__course_order')
+                
+            ##-----------------------------$$ Internal marks fetch $$-----------------------------##
+            sub_course_set = set()
+
+            for intern in internalmark:
+                # if intern.student_semester_course.prgm_sem_course.sub_course:
+                #     cours_name= intern.student_semester_course.prgm_sem_course.course.name + '(' + intern.student_semester_course.prgm_sem_course.sub_course.name +')'
+                #     # cours_name = intern.student_semester_course.prgm_sem_course.sub_course.title
+                #     cours_code = intern.student_semester_course.prgm_sem_course.sub_course.code
+                # else:
+                cours_name = intern.student_semester_course.prgm_sem_course.course.title
+                
+                prgm_sem_crs = intern.student_semester_course.prgm_sem_course
+                
+                if prgm_sem_crs.sub_course:
+                    cours_code = f"{prgm_sem_crs.course.code} {prgm_sem_crs.sub_course.title}"
+                    sub_course_set.add(prgm_sem_crs.course.code)
+                else:
+                    cours_code = prgm_sem_crs.course.code
+
+                cours_type = intern.student_semester_course.prgm_sem_course.course.course_type.id
+                
+                if intern:
+                    
+                    with open ("pvt_key_me.pem", "r") as privatefile:
+                        private_key = privatefile.read()
+                    
+                    f = Fernet(private_key.encode())
+                    
+                    lenth=len(intern.internal_mark) - 1
+                    myStr=intern.internal_mark[2:lenth]
+                    
+                    decrypted_message = f.decrypt((str(myStr).encode()))
+                    internal_mark_dict= {'internal_mark': decrypted_message.decode()}
+                    
+                    intrr_value =internal_mark_dict['internal_mark'] 
+                    inter = float(intrr_value)
+                    intrr_vale=list(filter(lambda x:x.get('course_code')==cours_code,internalmark_list))
+                    if intrr_vale:
+                        inter_value_dict=intrr_vale[0]
+                        inter_value_dict['inern']+=inter
+
+                    else:
+                        internalmark_list.append({"inern":inter,'course_name':cours_name,'course_code':cours_code,'course_type':cours_type,'internstatus':'True'})
+                        internalmark_list2.append({"inern":inter,'course_name':cours_name,'course_code':cours_code,'course_type':cours_type,'internstatus':'True'})
+
+                else:
+                    intrr_value= {'intrr_value': 'NA','internstatus':'False'}
+                    internalmark_list.append(internal_mark_dict)
+
+            ##-----------------------------$$ Internal marks End $$-----------------------------##
+                    
+            ##-----------------------------$$ External marks $$-----------------------------##
+            
+            externalmark_list=[]
+            studmodertatmark =[]
+            stdgracemark = []
+            #==============PLVF Mark ===========================#
+            plvfmarkentry = PLVFMarkEntry.objects.filter(digital_false_no__in=digitfalsenum,student_semester_course__student_semester__student_details__student__user=user)
+
+            if not plvfmarkentry:
+                    plvfmarkentry = 'NA'
+            else:
+                for plvf in plvfmarkentry:
+                    plvffinalmark_list = 0
+                    digi_false = plvf.digital_false_no
+
+                    #=====================PLVF Student Grace Mark Decryptions =========================#
+                    studgracemark = StudentGraceMark.objects.filter(digital_false_no=digi_false).first()
+                
+
+                    if not studgracemark:
+                        studgracemark = 'NA'
+
+                    else:
+                        stud_grc_value=0
+                        with open ("pvt_key_me.pem", "r") as privatefile:
+                            private_key = privatefile.read()
+                        
+                        f = Fernet(private_key.encode())
+                        
+                        lenth=len(studgracemark.mark) - 1
+                        mystudgrace=studgracemark.mark[2:lenth]
+                        
+                        decrypted_message = f.decrypt((str(mystudgrace).encode()))
+                        studgrace_mark_dict= {'studgrace_mark': decrypted_message.decode()}
+                        
+                        stud_grc_value =studgrace_mark_dict['studgrace_mark']
+                        plvffinalmark_list = float(plvffinalmark_list) + float(stud_grc_value)
+                    #------------------------------PLVF Mark Decryptions--------------------------#
+                    cours_name = plvf.student_semester_course.prgm_sem_course.course.title
+                    prgm_sem_crs = plvf.student_semester_course.prgm_sem_course
+
+                    if prgm_sem_crs.sub_course:
+                        cours_code = f"{prgm_sem_crs.course.code} {prgm_sem_crs.sub_course.title}"
+                        sub_course_set.add(prgm_sem_crs.course.code)
+                    else:
+                        cours_code = prgm_sem_crs.course.code
+
+                    cours_type = plvf.student_semester_course.prgm_sem_course.course.course_type.id
+
+                    plvf_value=0
+                    with open ("pvt_key_me.pem", "r") as privatefile:
+                        private_key = privatefile.read()
+                    
+                    f = Fernet(private_key.encode())
+                    
+                    lenth=len(plvf.mark) - 1
+                    plvfmark=plvf.mark[2:lenth]
+                    
+                    decrypted_message = f.decrypt((str(plvfmark).encode()))
+                    plvf_mark_dict= {'plvf_mark': decrypted_message.decode()}
+                    
+                    plvf_value =plvf_mark_dict['plvf_mark']
+                    plvffinalmark_list = float(plvffinalmark_list) + float(plvf_value)
+
+                    plvffinalmark_dict={'final':plvffinalmark_list,'course_name':cours_name,'course_code':cours_code,'course_type':cours_type}
+                    wth_hld = WithHeldStudentsCourse.objects.filter(digital_false_no=plvf.digital_false_no, status_id=ACTIVE_STATE)
+                    if wth_hld:
+                        plvffinalmark_dict['externalstatus'] = False
+                    else:
+                        plvffinalmark_dict['externalstatus'] = True
+                        abst = ExamRegistrationCourseMapper.objects.filter(
+                            student_semester_course = plvf.digital_false_no.exam_registration_course.student_semester_course
+                        ).first()
+                        if abst.status_id == 25 or abst.status_id == 26:
+                            plvffinalmark_dict['externalstatus'] = 'Absent'
+                    externalmark_list.append(plvffinalmark_dict)
+
+            ##-----------------------------$$ External marks END $$-----------------------------##
+            
+
+            ##-----------------------------$$ ESA marks $$-----------------------------##
+            falsenumark = FalseNumberMark.objects.filter(digital_false_no__in=digitfalsenum)
+            for mark in falsenumark:
+                
+                # falsemark.append(mark)
+                finalmark_list = 0
+                digi_mark = mark.digital_false_no
+
+                # if intern.student_semester_course.prgm_sem_course.sub_course:
+                #     cours_name= mark.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.name + '(' + mark.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.sub_course.name +')'
+                #     # cours_name = intern.student_semester_course.prgm_sem_course.sub_course.title
+                #     cours_code = mark.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.sub_course.code
+                # else:
+                cours_nme = mark.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.title
+
+                prgm_sem_crs = mark.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course
+                cors_code = prgm_sem_crs.course.code
+                if prgm_sem_crs.sub_course:
+                    cors_code = f"{prgm_sem_crs.course.code} {prgm_sem_crs.sub_course.title}"
+                    sub_course_set.add(prgm_sem_crs.course.code)
+                else:
+                    cors_code = prgm_sem_crs.course.code
+                
+                cours_type = mark.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.course_type.id
+
+                #==================False NumberMark Decryption=====================#
+                if mark:
+                    with open ("pvt_key_me.pem", "r") as privatefile:
+                        private_key = privatefile.read()
+                    
+                    f = Fernet(private_key.encode())
+                    
+                    #-----------------------------if revaluation mark exists, take revaluation mark instead of esa mark - start--------------------------------
+                    RevaluationCourseObj=RevaluationCourse.objects.filter(digital_false_no=mark.digital_false_no,revaluation_application__revaluation_application_type__code=REVALUATION_APPLICATION,status_id=RESULT_GENERATED).first()
+                    if RevaluationCourseObj:
+                        if (RevaluationCourseObj.new_mark != "0") and (RevaluationCourseObj.new_mark != "NA"):
+                            lenth=len(RevaluationCourseObj.new_mark) - 1
+                            mymark=RevaluationCourseObj.new_mark[2:lenth]
+                            #-----------------------------if revaluation mark exists, take revaluation mark instead of esa mark - end--------------------------------
+                        else:
+                            lenth=len(mark.mark) - 1
+                            mymark=mark.mark[2:lenth]
+                    
+                    else:
+                        lenth=len(mark.mark) - 1
+                        mymark=mark.mark[2:lenth]
+                    
+                    decrypted_message = f.decrypt((str(mymark).encode()))
+                    external_mark_dict= {'external_mark': decrypted_message.decode()}
+                    exnl_value = external_mark_dict['external_mark'] 
+                    
+                    finalmark_list=float(exnl_value)
+                else:
+                    external_mark_dict= {'external_mark': 'NA'}
+
+                #==================Student Moderation Mark Decryptions=========================================#
+                studmodemarks = StudentModerationMark.objects.filter(digital_false_no=digi_mark).all()
+                
+                if not studmodemarks:
+                    
+                    studmodemarks="NA"
+
+                else:
+                    stud_value=0
+                    for studmodemark in studmodemarks:
+                        with open ("pvt_key_me.pem", "r") as privatefile:
+                            private_key = privatefile.read()
+                        
+                        f = Fernet(private_key.encode())
+                        
+                        lenth=len(studmodemark.mark) - 1
+                        mystudmark=studmodemark.mark[2:lenth]
+                        
+                        decrypted_message = f.decrypt((str(mystudmark).encode()))
+                        studmoder_mark_dict= {'studexternal_mark': decrypted_message.decode()}
+                        
+                        stud_value =studmoder_mark_dict['studexternal_mark'] 
+
+                        finalmark_list = float(finalmark_list) + float(stud_value)
+                    
+                #=====================Student Grace Mark Decryptions =========================#
+                studgracemark = StudentGraceMark.objects.filter(digital_false_no=digi_mark).first()
+                
+
+                if not studgracemark:
+                    studgracemark = 'NA'
+
+                else:
+                    stud_grc_value=0
+                    with open ("pvt_key_me.pem", "r") as privatefile:
+                        private_key = privatefile.read()
+                    
+                    f = Fernet(private_key.encode())
+                    
+                    lenth=len(studgracemark.mark) - 1
+                    mystudgrace=studgracemark.mark[2:lenth]
+                    
+                    decrypted_message = f.decrypt((str(mystudgrace).encode()))
+                    studgrace_mark_dict= {'studgrace_mark': decrypted_message.decode()}
+                    
+                    stud_grc_value =studgrace_mark_dict['studgrace_mark']
+                    finalmark_list = float(finalmark_list) + float(stud_grc_value)
+                
+                #==================== plvfmarkentry ====================================#
+                plvfmarkentry = PLVFMarkEntry.objects.filter(digital_false_no=digi_mark,student_semester_course__student_semester__student_details__student__user=user).first()
+                if not plvfmarkentry:
+                    plvfmarkentry = 'NA'
+                else:
+                    plvf_value=0
+                    with open ("pvt_key_me.pem", "r") as privatefile:
+                        private_key = privatefile.read()
+                    
+                    f = Fernet(private_key.encode())
+                    
+                    lenth=len(plvfmarkentry.mark) - 1
+                    plvfmark=plvfmarkentry.mark[2:lenth]
+                    
+                    decrypted_message = f.decrypt((str(plvfmark).encode()))
+                    plvf_mark_dict= {'plvf_mark': decrypted_message.decode()}
+                    
+                    plvf_value =plvf_mark_dict['plvf_mark']
+                    finalmark_list = float(finalmark_list) + float(plvf_value)
+                    plvf_crs_type_code = plvfmarkentry.student_semester_course.prgm_sem_course.course.course_type.code
+                    
+                     
+                extre_vale=list(filter(lambda x:x.get('course_code')==cors_code,externalmark_list))
+                finalmark_dict = {}
+                
+                if extre_vale:
+                    extr_value_dict=extre_vale[0]
+
+                    ### PG Project/Dissertation, ESA = plvf which includes dfm + viva mark ###
+                    ### Other Courses with external mark, ESA = dfm + plvf ###
+                    if not (prgm_grp_ttl == PG_PGM and int(plvf_crs_type_code) in PROJECT_COURSE_CODE):
+                        extr_value_dict['final']=finalmark_list
+ 
+                else:
+                    finalmark_dict={'final':finalmark_list,'course_name':cours_nme,'course_code':cors_code,'course_type':cours_type}
+                
+                
+
+                d_f_no = FalseNumberMark.objects.filter(id=mark.id).last()
+                wth_hld = WithHeldStudentsCourse.objects.filter(digital_false_no=d_f_no.digital_false_no, status_id=ACTIVE_STATE)
+                
+                if finalmark_dict != {}:
+                    if wth_hld:
+                        finalmark_dict['externalstatus'] = False
+                    else:
+                        finalmark_dict['externalstatus'] = True
+
+                        abst = ExamRegistrationCourseMapper.objects.filter(
+                            student_semester_course = mark.digital_false_no.exam_registration_course.student_semester_course
+                        ).first()
+                        if abst.status_id == 25 or abst.status_id == 26:
+                            finalmark_dict['externalstatus'] = 'Absent'
+                    externalmark_list.append(finalmark_dict)
+
+            ##-----------------------------$$ ESA mark END $$-----------------------------##
+
+                    
+            ##-----------------------------$$ Grade card fetching $$-----------------------------##
+            digital_marks_list=[]
+            falsenumbermark = FalseNumberMark.objects.filter(digital_false_no__in=digitfalsenum)
+
+            for false_mark in falsenumbermark:
+                # digi_mark=false_mark.digital_false_no
+                digital_marks_list.append(false_mark.digital_false_no)
+            if falsenumbermark:
+                gradecard = GradeCard.objects.filter(digital_false_no__in=digital_marks_list)
+                gradeserializer = GradeCardSerializer(gradecard,many=True)
+            
+            else:
+                gradecard = GradeCard.objects.filter(digital_false_no__in=digitfalsenum)
+                gradeserializer = GradeCardSerializer(gradecard,many=True)
+
+            grade_list=[]
+            gragdata=gradeserializer.data
+            for grd in gragdata:
+                grade_list.append({"grade":grd['grade'], "grade_status":grd['status'],"grade_couser":grd['course_code'], "grade_course_type":grd['course_type'], "total": grd['description']})
+            
+            #================================PLVF Grade Card Fetching===========================#
+            plvf_marks_list=[]
+            plvfmarks = PLVFMarkEntry.objects.filter(digital_false_no__in=digitfalsenum)
+
+            for plvfmark in plvfmarks:
+                # digi_mark=false_mark.digital_false_no
+                plvf_marks_list.append(plvfmark.digital_false_no)
+                
+            if plvfmarks:
+                gradecard = GradeCard.objects.filter(digital_false_no__in=plvf_marks_list)
+                gradeserializer = GradeCardSerializer(gradecard,many=True)
+            else:
+                gradecard = GradeCard.objects.filter(digital_false_no__in=digitfalsenum)
+                gradeserializer = GradeCardSerializer(gradecard,many=True)
+
+            plvf_gragdata=gradeserializer.data
+            for grd in plvf_gragdata:
+                grade_list.append({"grade":grd['grade'], "grade_status":grd['status'],"grade_couser":grd['course_code'], "grade_course_type":grd['course_type'], "total": grd['description']})
+               
+            ##-----------------------------$$ Grade card END $$-----------------------------##
+
+            # ------------------------------------------------------------------------------
+            # ------------------------------------------------------------------------------
+            # StudentSemesterCourseInternalMark
+            # ------------------------------------------------------------------------------
+            # sgpa= SGPA.objects.filter(student_semester__student_details__student__user=user)
+            # ------------------------------------------------------------------------------
+            # ------------------------------------------------------------------------------
+
+
+            ##-----------------------------$$ SGPA $$-----------------------------##
+ 
+            # examprgmsem mapping to get semester
+            exmprgmsemeter= ExamProgrammeSemesterMapping.objects.get(exam=exam_id)
+            current_semester=exmprgmsemeter.programme_semester.semester.title
+            prgm_id = exmprgmsemeter.programme_semester.programme.id
+            prgmsem = ProgrammeSemester.objects.filter(programme=prgm_id).last()
+            final_sem=prgmsem.semester.title
+            
+            #condition checking current semester equal to final semester
+            if current_semester==final_sem:
+                cgpa_status=True
+            else:
+                cgpa_status=False
+            
+            sgpa= SGPA.objects.filter(
+                student_semester__student_details__student__user=user,student_semester__colg_batch_prgm_sem__prgm_semester__semester_id = examsem,
+                exam_reg__in = examreg
+                )
+            ##--- ExamRegistration value migration to SGPA table ongoing ---##
+            if not sgpa.exists():
+                sgpa= SGPA.objects.filter(
+                student_semester__student_details__student__user=user,student_semester__colg_batch_prgm_sem__prgm_semester__semester_id = examsem
+                )
+
+            sgpaserilizer =SGPASerializer(sgpa,many=True)
+
+            mark_dict_list ={"status":cgpa_status,"sgpa_mark":sgpaserilizer.data}
+
+
+            ##-----------------------------$$ SGPA END $$-----------------------------##
+
+
+            # external_data=[]
+            # new_data=[]
+            # # finalmarkdata = []
+            exam_datas = {"exam_name":exmprgmsemeter.exam.title,"exam_code":exmprgmsemeter.exam.code,"exam_year":exmprgmsemeter.exam.year,"exam_month":exmprgmsemeter.exam.month,"semester":current_semester,"programme_id":prgm_id,"programme_class":prgm_class_id}
+            f = Fernet(private_key.encode())
+
+
+
+            # ### lambda function checks if course already exists in --external_data-- list ###
+            # crs_prsnt = lambda crs_code,extr_data:any(crs_code in ele['coure'] for ele in extr_data)
+            
+            # if len(externalmark_list) > 0:
+            #     course_codes = []
+
+            #     for ext in externalmark_list:
+            #         for inte in internalmark_list:
+            #             if ext['course_code'] == inte['course_code']:
+
+            #                 x=float(ext['final'])+float(inte['inern']) 
+            #                 external_data.append({"externalstatus":ext['externalstatus'], "course_name":inte['course_name'],"total":x,"intern":inte['inern'],"final":ext['final'],"coure":inte['course_code'],"course_type":inte['course_type']})
+            #             else:
+            #                 if inte['course_type'] == 13 or inte['course_type'] == 9:
+
+            #                     if not crs_prsnt(inte['course_code'],external_data):
+                    
+            #                         x=float(inte['inern'])
+            #                         external_data.append({"externalstatus":ext['externalstatus'], "course_name":inte['course_name'],"total":x,"intern":inte['inern'],"final":'-',"coure":inte['course_code'],"course_type":inte['course_type']})
+
+            #         if ext['course_type'] == 7:
+            #             x=float(inte['inern'])
+            #             external_data.append({"externalstatus":ext['externalstatus'], "course_name":ext['course_name'],"total":ext['final'],"intern":'-',"final":ext['final'],"coure":ext['course_code'],"course_type":ext['course_type']})
+
+
+            #     graderesultstatr=[]
+            #     for i in grade_list:
+            #         for j in  external_data:
+
+            #             if i['grade_couser'] == j['coure']:
+            #                 graderesultstatr.append(i['grade_status'])
+            #                 if(j['coure'] not in course_codes):
+            #                     lenth=len(i['total']) - 1
+            #                     plvfmark=i['total'][2:lenth]
+            #                     decrypted_message = f.decrypt((str(plvfmark).encode()))
+            #                     new_data.append({"externalstatus":j['externalstatus'],'final':j['final'],'course_name':j['course_name'],'course_code':j['coure'],'course_type':j['course_type'],'gradestatus':i['grade_status'],'total':decrypted_message.decode(),'grade':i['grade'],'intern':j['intern']})
+                                 
+            #                 course_codes.append(j['coure'])
+
+            #                 ##----------Internal only ------------##
+                            
+            #                 if j['course_type'] == 13 or j['course_type'] == 9:
+            #                     if(j['coure'] not in course_codes):
+                                    
+            #                         gra_d = i['grade']
+            #                         if prgm_grp_ttl == PG_PGM and prgm_class_id != 18:
+            #                             gra_d = ''
+
+            #                         new_data.append({"externalstatus":j['externalstatus'],'final':j['final'],'course_name':j['course_name'],'course_code':j['coure'],'course_type':j['course_type'],'gradestatus':'PASS','total':j['total'],'grade':gra_d,'intern':j['intern']})
+
+            #                     course_codes.append(j['coure'])
+
+
+            #                 # else:
+            #                 #     for x in new_data:
+            #                 #         course = j['coure']
+            #                 #         if x['course_code'] == course:
+            #                 #             lenth=len(x['total']) - 1
+            #                 #             plvfmark=x['total'][2:lenth]
+            #                 #             decrypted_message = f.decrypt((str(plvfmark).encode()))
+            #                 #             x['total'] = x['total'] + decrypted_message.decode()
+            # else:
+            #     for inte in internalmark_list:
+            #         external_data.append({"externalstatus":'ABSENT', "course_name":inte['course_name'],"total":'-',"intern":inte['inern'],"final":'-',"coure":inte['course_code'],"course_type":inte['course_type']})
+            
+            #     graderesultstatr=[]
+            #     for j in  external_data:
+            #         new_data.append({"user": int(request.user.id), "externalstatus":j['externalstatus'],'final':j['final'],'course_name':j['course_name'],'course_code':j['coure'],'course_type':j['course_type'],'gradestatus':'ABSENT','total':j['total'],'grade':'ABSENT','intern':j['intern']})
+         
+            # finalmarkdata = []
+            # coursecodeslist = []
+            # for i in internalmark_list:
+            #     for j in new_data:
+            #         if i['course_code'] == j['course_code']:
+
+            #             if(i['course_code'] not in coursecodeslist):
+                            
+            #                 finalmarkdata.append({"externalstatus":i['internstatus'],'final':j['final'],'course_name':i['course_name'],'course_code':i['course_code'],'course_type':i['course_type'],'gradestatus':j['gradestatus'],'total':j['total'],'grade':j['grade'],'intern':i['inern']})
+            #                 coursecodeslist.append(i['course_code'])
+
+            # for i in externalmark_list:
+            #     for j in new_data:
+            #         if i['course_code'] == j['course_code']:
+            #             if(i['course_code'] not in coursecodeslist):
+                            
+            #                 finalmarkdata.append({"externalstatus":i['externalstatus'],'final':j['final'],'course_name':i['course_name'],'course_code':i['course_code'],'course_type':i['course_type'],'gradestatus':j['gradestatus'],'total':j['total'],'grade':j['grade'],'intern':j['intern']})
+            #                 coursecodeslist.append(i['course_code'])
+
+            # for i in internalmark_list:
+            #     for j in new_data:
+            #         if(i['course_code'] not in coursecodeslist):
+                                             
+
+            #             ### 13=>Internal Only,  9=>Field Practicum ###
+            #             if(i['course_type']==13 or i['course_type']==9):
+            #                 try:
+            #                     coursparam=CourseParameters.objects.filter(code=MAX_CA_COURSE_PARAM_CODE).first()
+            #                     coursparamval=CourseParametersProgrammeType.objects.filter(course_parms=coursparam,programme_type_id=prgm_type_id).first()
+            #                     maxMark=CourseParamsValue.objects.filter(course_parms_programme_type=coursparamval,course__code=i['course_code'],status_id=ACTIVE_STATE).last().course_parmas_value
+            #                 except Exception as e:
+            #                     logger.warning("\nCourse Param Not Available!")
+            #                     maxMark = "100"
+
+            #                 # grades = ''
+            #                 # gradestatus = "PASS"
+
+            #             ### ABSENT cases and EXCEPTIONS handler ###
+            #             else:
+            #                 maxMark = "100"
+
+            #             abst = ExamRegistrationCourseMapper.objects.filter(
+            #             student_semester_course__student_semester = stud_sem,
+            #             exam_registration__exam=exam_id,
+            #             student_semester_course__prgm_sem_course__course__code = i['course_code']
+            #             ).first()
+                        
+            #             percentage = (float(i['inern'])/ float(maxMark)) * 100
+            #             gpoints = percentage / 10
+                        
+            #             if gpoints>=9.0 :
+            #                 grades = 'A+'
+            #             if gpoints>=8.0 and gpoints<9.0:
+            #                 grades = 'A'    
+            #             if gpoints>=7.0 and gpoints<8.0:
+            #                 grades = 'B'
+            #             if gpoints>=6.0 and gpoints<7.0:
+            #                 grades = 'C'    
+            #             if gpoints>=5.0 and gpoints<6.0:
+            #                 grades = 'D'
+            #             if gpoints>=4.0 and gpoints<5.0:
+            #                 grades = 'E'
+            #             if gpoints<4.0:
+            #                 grades = 'F'
+            #             ### All PG except MPES(class=18) do not have to show grades ###
+            #             if prgm_grp_ttl == PG_PGM and prgm_class_id != 18:
+            #                 grades = ""
+
+            #             stud_status = '-'
+            #             if abst:
+            #                 if abst.status.id in [25,26]:
+            #                     stud_status = 'AB'
+                    
+            #             if percentage >= 50:
+            #                 gradestatus = "PASS"
+            #             else:
+            #                 gradestatus = "FAIL"
+
+
+            #             finalmarkdata.append({"externalstatus":i['internstatus'],'final':stud_status,'course_name':i['course_name'],'course_code':i['course_code'],'gradestatus':gradestatus,'total':i['inern'],'grade':grades,'intern':i['inern']})
+
+            #             coursecodeslist.append(i['course_code'])
+
+
+            # ##------------------------------External only courses------------------------------##
+                               
+            # extrnl_crs_list = list(unique_everseen([x["course_code"] for x in externalmark_list]))
+            # final_crs_list = list(unique_everseen([x["course_code"] for x in finalmarkdata]))
+                
+            # finaldata_check_required = (lambda extrnl_list, final_list: any(element not in final_list for element in extrnl_list))(extrnl_crs_list, final_crs_list)
+            
+            # if finaldata_check_required:
+            #     for ext in externalmark_list:
+
+            #         if ext["course_code"] not in final_crs_list:
+
+            #             ### MPES have duplicate courses for practical mark entry ### --> PatchWork
+            #             if prgm_class_id == 18:
+            #                 for fn in finalmarkdata:
+            #                     if ext["course_code"] == fn["course_code"]+ " (P)":
+            #                         # fn["final"] += ext["final"]
+            #                         fn["practical"] = ext["final"]
+                        
+            #             ### Courses with external marks only are feteched here (Particulary for PG Viva voce) ###
+            #             else:    
+            #                 grade_det = list(filter(lambda x:x.get('course_code')==ext["course_code"],plvf_gragdata))[0]
+            #                 finalmarkdata.append(
+            #                     {"externalstatus":ext['externalstatus'],
+            #                     'final':ext["final"],
+            #                     'course_name':ext['course_name'],
+            #                     'course_code':ext['course_code'],
+            #                     'gradestatus':grade_det["status"],
+            #                     'total':ext["final"],
+            #                     'grade':grade_det["grade"],
+            #                     'intern':'-'}
+            #                                     )
+                        
+            # ##------------------------------External only courses END------------------------------##
+                            
+            # ##------------------------------SubCourse Exists(B.tech) ------------------------------##
+
+            # if sub_course_set != {}:
+            #     ### Fetches all sub_courses entries of each course and merge and replace with a single entry ###
+            #     for sub_crs in sub_course_set:
+            #         ### Generator returns index of subcourses ###
+            #         crs_indx_lst = (i for i,item in enumerate(finalmarkdata) if sub_crs in item["course_code"])
+
+            #         frst_indx = next(crs_indx_lst,None)
+            #         intr_mark = finalmarkdata[frst_indx]["intern"]
+            #         fin_mark = finalmarkdata[frst_indx]["final"]
+            #         temp_dict = finalmarkdata[frst_indx]
+
+            #         for indx in crs_indx_lst:
+            #             intr_mark += finalmarkdata[indx]["intern"]
+            #             fin_mark += finalmarkdata[indx]["final"]
+                        
+            #             del finalmarkdata[indx]
+
+            #         temp_dict["course_code"] = sub_crs
+            #         temp_dict["intern"] = intr_mark
+            #         temp_dict["final"] = fin_mark
+
+            #         finalmarkdata.insert(frst_indx,temp_dict)
+
+            ##------------------------------SubCourse END ------------------------------##
+
+            
+            finalmarkdata_new = api_resp_data['data'][0]['internalData']
+
+            return format_response(True,STUDENT_RESULT_SUCCESS_MSG,data={"user":request.user.id, "intern_mark":internalmark_list, "internal_data":finalmarkdata_new,"sgpa_list":mark_dict_list, "internalmark_list2":internalmark_list2,"exam_data":exam_datas,"grade_list":grade_list,"externalmark_list":externalmark_list},status_code=status.HTTP_200_OK,template_name='student_result_view.html')
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST)  
+
+
+        # if len(externalmark_list) > 0:
+        #     course_codes = []
+        #     for ext, inte in zip(externalmark_list, internalmark_list):
+        #             if ext['course_code'] == inte['course_code']:
+        #                 x=float(ext['final'])+float(inte['inern']) 
+        #                 external_data.append({"externalstatus":ext['externalstatus'], "course_name":inte['course_name'],"total":x,"intern":inte['inern'],"final":ext['final'],"coure":inte['course_code']})
+        #             else:
+        #                 external_data.append({"externalstatus":'ABSENT', "course_name":j['course_name'],"total":'-',"intern":j['inern'],"final":j['inern'],"coure":j['course_code'] })
+            
+        #     graderesultstatr=[]
+        #     for i,j in zip(grade_list, internalmark_list):
+        #         if i['grade_couser'] == j['coure']:
+        #             graderesultstatr.append(i['grade_status'])
+        #             if(j['coure'] not in course_codes):
+        #                 lenth=len(i['total']) - 1
+        #                 plvfmark=i['total'][2:lenth]
+        #                 decrypted_message = f.decrypt((str(plvfmark).encode()))
+        #                 new_data.append({"externalstatus":j['externalstatus'],'final':j['final'],'course_name':j['course_name'],'course_code':j['coure'],'gradestatus':i['grade_status'],'total':decrypted_message.decode(),'grade':i['grade'],'intern':j['intern']})
+        #             course_codes.append(j['coure'])
+        #         else:
+        #             new_data.append({"externalstatus":'ABSENT', "course_name":j['course_name'],"total":'-',"intern":j['inern'],"final":j['inern'],"coure":j['course_code'] })
+        # else:
+        #     for inte in internalmark_list:
+        #         external_data.append({"externalstatus":'ABSENT', "course_name":inte['course_name'],"total":'-',"intern":inte['inern'],"final":'-',"coure":inte['course_code']})
+        
+        #     graderesultstatr=[]
+        #     for j in  external_data:
+        #         new_data.append({"user": int(request.user.id), "externalstatus":j['externalstatus'],'final':j['final'],'course_name':j['course_name'],'course_code':j['coure'],'gradestatus':'ABSENT','total':j['total'],'grade':'ABSENT','intern':j['intern']})
+
+#---------------------------------------------Student Result Modal View - End---------------------------------------------------------------------------------------------------------------------------------------
+
+# REVALUATION RESULT REGENERATE - START(1/1)
+
+class RevaluationResultRegenerate(ListAPIView):
+    def post(self,request):
+        try:
+            rev_crs_id = request.data.get("rev_course_id")
+            start_date = request.data.get("memo_date")
+            # end_date = request.data.get("end_date")
+            exam = request.data.get("exam")
+            c_code = request.data.get("c_code")
+            c_name = request.data.get("c_name")
+            section_id = request.data.get("section_id")
+            
+            rev_crs_obj = RevaluationCourse.objects.filter(pk = rev_crs_id).first()
+
+            #-------------allow result generation of selected program students only - start-------------------------
+
+            DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(id=rev_crs_obj.digital_false_no.id).last()
+            programme_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.id
+            programme_type_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_type.id
+            programme_group_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_group.id
+            programme_class_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_class.id
+            
+
+            if programme_id not in [80,81,82,83,84,85,86,87,88,89,90,91,23,24,21,20,22]:
+                return format_response(False,"Sorry! Not able to publish result and generate memo.",{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='rev_status_report_list.html')
+
+            #----------allow result generation of selected program students only - end-------------------------------------------------
+
+            RevaluationCourse_tot_cnt=RevaluationCourse.objects.filter(revaluation_application=rev_crs_obj.revaluation_application).count()
+            RevaluationCourse_cmpltd_cnt=RevaluationCourse.objects.filter(revaluation_application=rev_crs_obj.revaluation_application,status_id=INACTIVE_STATE).count()
+            if(RevaluationCourse_tot_cnt != RevaluationCourse_cmpltd_cnt):
+                return format_response(False,"Sorry! evaluation of all courses applied for revaluation is not completed for selected student. Not able to publish result and generate memo.",{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='rev_status_report_list.html')
+            else:
+                
+                #------------------------------To Generate Result - Start ----------------------------------------------------#
+
+                #-------------To call procedure for deleting moderation if modderation already exist - start-------------------#
+
+                rev_crs_obj = RevaluationCourse.objects.filter(pk = rev_crs_id).first()
+                exam_reg_id= rev_crs_obj.revaluation_application.exam_registration.id
+                input_data={"exam_reg_id":exam_reg_id}
+                params = config_uat2()
+                conn = psycopg2.connect(**params)
+                cur=conn.cursor()
+                cur.execute("CALL uok.rev_rslt_regen_moderation_delete_proc(%s)", (Json(input_data),))
+                conn.commit()
+                conn.close()
+
+                #-------------To call procedure for deleting moderation if modderation already exist - end-------------------#
+
+                #-------------To call procedure for apply moderation - start-------------------#
+                DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(id=rev_crs_obj.digital_false_no.id).last()
+                programme_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.id
+                programme_type_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_type.id
+                programme_group_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_group.id
+                programme_class_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_class.id
+                student_semester_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.student_semester.id
+                exam_obj=rev_crs_obj.revaluation_application.exam_registration.exam
+                moderation_definition_obj=ModerationDefinition.objects.filter(exam=exam_obj).first()
+                moderation_definition_id=moderation_definition_obj.id
+                moderation_status_id=ModerationStatus.objects.filter(moderation_definition=moderation_definition_obj).first().id
+                user_id = request.user.id
+
+                moderation_id_array=[]
+                moderation_id_array.append(moderation_definition_id)
+                mod_status_id_list=[]
+                mod_status_id_list.append(moderation_status_id)
+                programme_type_list =[]
+                programme_type_list.append(programme_type_id)
+                programme_group_list = []
+                programme_group_list.append(programme_group_id)
+                programme_class_list = []
+                programme_class_list.append(programme_class_id)
+                programme_id_list = []
+                programme_id_list.append(programme_id)
+                student_semester_id_list = []
+                student_semester_id_list.append(student_semester_id)
+                effected_by_list = []
+                effected_by_list.append(user_id)
+
+                input_data={"programme_type":programme_type_list,"programme_group":programme_group_list,"programme_class":programme_class_list,"programme":programme_id_list,"moderation_definition":moderation_id_array,"moderation_status":mod_status_id_list,"student_semester":student_semester_id_list,"effected_by":effected_by_list}
+                params = config_uat2()
+                conn = psycopg2.connect(**params)
+                cur = conn.cursor()
+                cur.execute("call uok.moderation_effect_proc(%s,%s)",(Json(input_data),'res'))
+                conn.commit()
+                result = cur.fetchone()
+                conn.close()
+
+                print("AFTER MODERATION : ",result[0])
+
+                #-------------To call procedure for apply moderation - end-------------------#
+
+                #-------------To call procedure for generate result - start-------------------#
+
+                result_generation_status_id=ResultGenerationStatus.objects.filter(exam=exam_obj).first().id
+                eval_type=2
+                result_generation_status_id_list = []
+                result_generation_status_id_list.append(result_generation_status_id)
+                eval_type_id_list = []
+                eval_type_id_list.append(eval_type)
+
+                input_data={"programme_type":programme_type_list,"programme_group":programme_group_list,"programme_class":programme_class_list,"programme":programme_id_list,"res_gen_status":result_generation_status_id_list,"student_semester":student_semester_id_list,"eval_type":eval_type_id_list}
+
+                params = config_uat2()
+                conn = psycopg2.connect(**params)
+                cur=conn.cursor()
+                cur.execute("call uok.result_generate_proc_regen_rev(%s,%s)",(Json(input_data),'res'))
+                conn.commit()
+                result = cur.fetchone()
+                conn.close()
+
+                print("AFTER RESULT REGENERATION : ",result[0])
+
+                #-------------To call procedure for generate result - end-------------------#
+
+
+                #------------------------------To Generate Result - End ----------------------------------------------------#
+
+                return format_response(
+                True,
+                FETCH_SUCCESS_MSG,
+                # data =data,
+                status_code=status.HTTP_200_OK,
+                template_name='rev_status_report_list.html')
+
+        except psycopg2.Error as e:
+            # Catch PostgreSQL exceptions
+            error_message = str(e)
+
+            if "duplicate key value violates unique constraint" in error_message:
+                return format_response(False,"Sorry! Can't able to generate result twice.",{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='rev_status_report_list.html')
+
+            else:
+                logger.error(error_message, exc_info=True)
+                return format_response(False, BAD_GATEWAY, {}, BAD_GATEWAY_ERROR_CODE, status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, template_name='rev_status_report_list.html')
+
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='rev_status_report_list.html')
+
+# REVALUATION RESULT REGENERATE - END(1/1)
 
 
 #  STATUS CHANGE - 2/2 - START

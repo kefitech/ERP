@@ -1433,6 +1433,8 @@ RESULT_ALREADY_GEN_SUCCESS_MSG = (
 )
 
 
+# ===================================Student Result View Rev==========
+STUDENT_RESULT_SUCCESS_MSG = "Student Result succesfully fetched"
 
 # GraceMark==========================================================
 

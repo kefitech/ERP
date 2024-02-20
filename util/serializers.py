@@ -8510,17 +8510,34 @@ class StudentExamResultDummySerializer(serializers.ModelSerializer):
 
 class GradeCardSerializer(serializers.ModelSerializer):
 
-    course_code=serializers.CharField(source='digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.code')
+    # course_code=serializers.CharField(source='digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.code')
+    course_code = serializers.SerializerMethodField()
+    course_type=serializers.CharField(source='digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.course_type.id')
     status=serializers.CharField(source = 'status.label')
     class Meta:
         model=GradeCard
-        fields=['grade','gpa','grade_point','status','course_code', 'description']
+        fields=['grade','gpa','grade_point','status','course_code', 'course_type', 'description']
         extra_kwargs ={
             'created_on': {'write_only': True},
             'updated_on': {'write_only': True},
             'created_by': {'write_only': True},
             'updated_by': {'write_only': True},
         }
+    
+    def get_course_code(self,obj):
+        try:
+            prgm_sem_course = obj.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course
+            if prgm_sem_course.sub_course:
+                crs_code = f"{prgm_sem_course.course.code} {prgm_sem_course.sub_course.title}"
+            else:
+                crs_code = prgm_sem_course.course.code
+            
+            return crs_code
+
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "--"
+
 
 
 class SGPASerializer(serializers.ModelSerializer):
