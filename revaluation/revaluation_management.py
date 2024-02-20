@@ -2011,8 +2011,10 @@ class StudentResultModalView(APIView):
             request.data['request_type'] = ERP_API_TYPE_STUDENT_RESULT_VIEW
             
 
-            other_api_url = 'http://10.20.20.105/certificates/single-student-details-marklist/'+str(user)
+            # other_api_url = 'http://10.20.20.105/certificates/single-student-details-marklist/'+str(user)
             # other_api_url = 'http://erp:8088/certificates/single-student-details-marklist/'+str(user)
+            other_api_url = 'http://10.20.20.142/certificates/single-student-details-marklist/'+str(user)
+
 
             api_key = 'a205ce2c1554fb6f3d905805c99c8078d41d5a01'
             
