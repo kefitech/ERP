@@ -40,6 +40,12 @@ def mark_decrypt(data):
     decrypted_mark = f.decrypt((str(data[2:len(data)-1]).encode())).decode()
     return decrypted_mark
 
+def round_to_nearest_integer(number):
+    if number - int(number) < 0.5:
+        return int(number)
+    else:
+        return int(number) + 1
+
 class RevaluationCourseApplicationSerializer(serializers.ModelSerializer):
     
     candidate_code=serializers.CharField(source='digital_false_no.exam_registration_course.exam_registration.student_semester.student_details.candidate_code')
@@ -738,7 +744,7 @@ class RevaluationStatusReportSerializer(serializers.ModelSerializer):
         try:
             if obj.status.id in [COMPLETED_STATE,RESULT_GENERATED,INACTIVE_STATE]:
                 if obj.new_mark != "NA":
-                    mark = mark_decrypt(obj.new_mark)
+                    mark = round_to_nearest_integer(float(mark_decrypt(obj.new_mark)))
                 else:
                     mark = "No Change"
             else:
