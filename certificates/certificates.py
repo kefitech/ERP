@@ -384,15 +384,23 @@ def find_grade_ug(prg_type,prg_grp,prg_class,gpoints):
 
 
 
-def find_class(agr_total, gnd_total):
+def find_class(agr_total, gnd_total,prg_class_id):
     if gnd_total !=0 and agr_total !=0 :
         per = float(gnd_total) / float(agr_total) * 100
-        if per >= 60.0:
-            return "FIRST CLASS"
-        elif per < 60 and per >= 50:
-            return "SECOND CLASS"
-        else:
-            return "THIRD CLASS"
+        if prg_class_id == 16:
+            if per >= 75.0:
+                return "FIRST CLASS WITH DISTINCTION"
+            elif per >= 60.0:
+                return "FIRST CLASS"
+            else:
+                return "SECOND CLASS"
+        else:    
+            if per >= 60.0:
+                return "FIRST CLASS"
+            elif per < 60 and per >= 50:
+                return "SECOND CLASS"
+            else:
+                return "THIRD CLASS"
     else :
         return 0
 
@@ -3350,7 +3358,7 @@ class ProvisionalCandidates(APIView):
                         if (pgm_grp == PG_PGM and pgm_cls_ttl != "MPES") or pgm_cls_ttl == "LLB":
                             if reg_obj:
                                 aggr_mark = reg_obj.parameter_value
-                                grade_class = find_class(aggr_mark, gnd_total)
+                                grade_class = find_class(aggr_mark, gnd_total,prg_class_id)
                             else:
                                 # aggr_mark = 5000
                                 return format_response(False,"Aggregate Mark Not Available",{},status_code=status.HTTP_200_OK,)
