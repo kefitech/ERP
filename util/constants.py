@@ -197,6 +197,7 @@ ACCEPTED = 62
 SUBMITTED =63
 DISPATCHED = 64
 
+RESULT_HOLD = 73
 
 COURSE_TYPE_DISSERTATION = 7
 
@@ -211,6 +212,7 @@ FAIL_STATE = "FAIL"
 
 EXAM_TYPE_SUPPLEMENTARY = "103"
 EXAM_TYPE_IMPROVEMENT = "102"
+EXAM_TYPE_REGULAR="101"
 
 # ==========================================================
 # User Management Module
