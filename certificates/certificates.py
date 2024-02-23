@@ -1301,7 +1301,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     # ==================Student Moderation Mark Decryptions=========================================#
                     studmodemark = StudentModerationMark.objects.filter(
                         digital_false_no=digi_mark
-                    ).first()
+                    ).all()
 
                     if not studmodemark:
                         studmodemark = "NA"
@@ -1313,14 +1313,14 @@ class ConsolidatedMarkListGenerate(APIView):
 
                         # f = Fernet(private_key.encode())
 
-                        lenth = len(studmodemark.mark) - 1
-                        mystudmark = studmodemark.mark[2:lenth]
+                        # lenth = len(studmodemark.mark) - 1
+                        # mystudmark = studmodemark.mark[2:lenth]
 
-                        decrypted_message = f_mark.decrypt(
-                            (str(mystudmark).encode())
-                        )
+                        # decrypted_message = f_mark.decrypt(
+                        #     (str(mystudmark).encode())
+                        # )
                         studmoder_mark_dict = {
-                            "studexternal_mark": decrypted_message.decode()
+                            "studexternal_mark": sum(mark_decrypt(mod.mark) for mod in studmodemark)
                         }
 
                         stud_value = studmoder_mark_dict["studexternal_mark"]
@@ -4103,7 +4103,7 @@ class UGMarkListGenerate(APIView):
                         # ==================Student Moderation Mark Decryptions=========================================#
                         studmodemark = StudentModerationMark.objects.filter(
                             digital_false_no=digi_mark
-                        ).first()
+                        ).all()
 
                         if not studmodemark:
                             studmodemark = "NA"
@@ -4115,14 +4115,14 @@ class UGMarkListGenerate(APIView):
 
                             # f = Fernet(private_key.encode())
 
-                            lenth = len(studmodemark.mark) - 1
-                            mystudmark = studmodemark.mark[2:lenth]
+                            # lenth = len(studmodemark.mark) - 1
+                            # mystudmark = studmodemark.mark[2:lenth]
 
-                            decrypted_message = f_mark.decrypt(
-                                (str(mystudmark).encode())
-                            )
+                            # decrypted_message = f_mark.decrypt(
+                            #     (str(mystudmark).encode())
+                            # )
                             studmoder_mark_dict = {
-                                "studexternal_mark": decrypted_message.decode()
+                                "studexternal_mark": sum(mark_decrypt(mod.mark) for mod in studmodemark)
                             }
 
                             stud_value = studmoder_mark_dict["studexternal_mark"]
@@ -6093,7 +6093,7 @@ class UGMarkListGenerate(APIView):
                         # ==================Student Moderation Mark Decryptions=========================================#
                         studmodemark = StudentModerationMark.objects.filter(
                             digital_false_no=digi_mark
-                        ).first()
+                        ).all()
 
                         if not studmodemark:
                             studmodemark = "NA"
@@ -6105,14 +6105,14 @@ class UGMarkListGenerate(APIView):
 
                             # f = Fernet(private_key.encode())
 
-                            lenth = len(studmodemark.mark) - 1
-                            mystudmark = studmodemark.mark[2:lenth]
+                            # lenth = len(studmodemark.mark) - 1
+                            # mystudmark = studmodemark.mark[2:lenth]
 
-                            decrypted_message = f_mark.decrypt(
-                                (str(mystudmark).encode())
-                            )
+                            # decrypted_message = f_mark.decrypt(
+                            #     (str(mystudmark).encode())
+                            # )
                             studmoder_mark_dict = {
-                                "studexternal_mark": decrypted_message.decode()
+                                "studexternal_mark": sum(mark_decrypt(mod.mark) for mod in studmodemark)
                             }
 
                             stud_value = studmoder_mark_dict["studexternal_mark"]
@@ -9370,7 +9370,7 @@ class GenerateUGConsolidate(APIView):
 
                             studmodemark = StudentModerationMark.objects.filter(
                                 digital_false_no=digi_mark
-                            ).first()
+                            ).all()
 
                             if not studmodemark:
                                 studmodemark = "NA"
@@ -9382,14 +9382,14 @@ class GenerateUGConsolidate(APIView):
 
                             # f = Fernet(private_key.encode())
 
-                                lenth = len(studmodemark.mark) - 1
-                                mystudmark = studmodemark.mark[2:lenth]
+                                # lenth = len(studmodemark.mark) - 1
+                                # mystudmark = studmodemark.mark[2:lenth]
 
-                                decrypted_message = f_mark.decrypt(
-                                (str(mystudmark).encode())
-                                )
+                                # decrypted_message = f_mark.decrypt(
+                                # (str(mystudmark).encode())
+                                # )
                                 studmoder_mark_dict = {
-                                    "studexternal_mark": decrypted_message.decode()
+                                    "studexternal_mark": sum(mark_decrypt(mod.mark) for mod in studmodemark)
                                 }
 
                                 stud_value = studmoder_mark_dict["studexternal_mark"]
@@ -11508,7 +11508,7 @@ class GenerateUGConsolidate(APIView):
 
                             studmodemark = StudentModerationMark.objects.filter(
                                 digital_false_no=digi_mark
-                            ).first()
+                            ).all()
 
                             if not studmodemark:
                                 studmodemark = "NA"
@@ -11520,14 +11520,14 @@ class GenerateUGConsolidate(APIView):
 
                             # f = Fernet(private_key.encode())
 
-                                lenth = len(studmodemark.mark) - 1
-                                mystudmark = studmodemark.mark[2:lenth]
+                                # lenth = len(studmodemark.mark) - 1
+                                # mystudmark = studmodemark.mark[2:lenth]
 
-                                decrypted_message = f_mark.decrypt(
-                                (str(mystudmark).encode())
-                                )
+                                # decrypted_message = f_mark.decrypt(
+                                # (str(mystudmark).encode())
+                                # )
                                 studmoder_mark_dict = {
-                                    "studexternal_mark": decrypted_message.decode()
+                                    "studexternal_mark": sum(mark_decrypt(mod.mark) for mod in studmodemark)
                                 }
 
                                 stud_value = studmoder_mark_dict["studexternal_mark"]
@@ -13712,7 +13712,7 @@ class MarklistPortal(APIView):
                         # ==================Student Moderation Mark Decryptions=========================================#
                         studmodemark = StudentModerationMark.objects.filter(
                             digital_false_no=digi_mark
-                        ).first()
+                        ).all()
 
                         if not studmodemark:
                             studmodemark = "NA"
@@ -13724,14 +13724,14 @@ class MarklistPortal(APIView):
 
                             # f = Fernet(private_key.encode())
 
-                            lenth = len(studmodemark.mark) - 1
-                            mystudmark = studmodemark.mark[2:lenth]
+                            # lenth = len(studmodemark.mark) - 1
+                            # mystudmark = studmodemark.mark[2:lenth]
 
-                            decrypted_message = f_mark.decrypt(
-                                (str(mystudmark).encode())
-                            )
+                            # decrypted_message = f_mark.decrypt(
+                            #     (str(mystudmark).encode())
+                            # )
                             studmoder_mark_dict = {
-                                "studexternal_mark": decrypted_message.decode()
+                                "studexternal_mark": sum(mark_decrypt(mod.mark) for mod in studmodemark)
                             }
 
                             stud_value = studmoder_mark_dict["studexternal_mark"]
@@ -15275,7 +15275,7 @@ class MarklistPortal(APIView):
                         # ==================Student Moderation Mark Decryptions=========================================#
                         studmodemark = StudentModerationMark.objects.filter(
                             digital_false_no=digi_mark
-                        ).first()
+                        ).all()
 
                         if not studmodemark:
                             studmodemark = "NA"
@@ -15287,14 +15287,14 @@ class MarklistPortal(APIView):
 
                             # f = Fernet(private_key.encode())
 
-                            lenth = len(studmodemark.mark) - 1
-                            mystudmark = studmodemark.mark[2:lenth]
+                            # lenth = len(studmodemark.mark) - 1
+                            # mystudmark = studmodemark.mark[2:lenth]
 
-                            decrypted_message = f_mark.decrypt(
-                                (str(mystudmark).encode())
-                            )
+                            # decrypted_message = f_mark.decrypt(
+                            #     (str(mystudmark).encode())
+                            # )
                             studmoder_mark_dict = {
-                                "studexternal_mark": decrypted_message.decode()
+                                "studexternal_mark": sum(mark_decrypt(mod.mark) for mod in studmodemark)
                             }
 
                             stud_value = studmoder_mark_dict["studexternal_mark"]
@@ -16938,7 +16938,7 @@ class MarklistPortal(APIView):
                         #================== Student Moderation Mark Decryptions ==================#
                         studmodemark = StudentModerationMark.objects.filter(
                             digital_false_no=digi_mark
-                        ).first()
+                        ).all()
 
                         if not studmodemark:
                             studmodemark = "NA"
@@ -16950,14 +16950,14 @@ class MarklistPortal(APIView):
 
                             # f = Fernet(private_key.encode())
 
-                            lenth = len(studmodemark.mark) - 1
-                            mystudmark = studmodemark.mark[2:lenth]
+                            # lenth = len(studmodemark.mark) - 1
+                            # mystudmark = studmodemark.mark[2:lenth]
 
-                            decrypted_message = f_mark.decrypt(
-                                (str(mystudmark).encode())
-                            )
+                            # decrypted_message = f_mark.decrypt(
+                            #     (str(mystudmark).encode())
+                            # )
                             studmoder_mark_dict = {
-                                "studexternal_mark": decrypted_message.decode()
+                                "studexternal_mark": sum(mark_decrypt(mod.mark) for mod in studmodemark)
                             }
 
                             stud_value = studmoder_mark_dict["studexternal_mark"]
@@ -18999,7 +18999,7 @@ class ConsolidatedPortal(APIView):
 
                             studmodemark = StudentModerationMark.objects.filter(
                                 digital_false_no=digi_mark
-                            ).first()
+                            ).all()
 
                             if not studmodemark:
                                 studmodemark = "NA"
@@ -19011,14 +19011,14 @@ class ConsolidatedPortal(APIView):
 
                             # f = Fernet(private_key.encode())
 
-                                lenth = len(studmodemark.mark) - 1
-                                mystudmark = studmodemark.mark[2:lenth]
+                                # lenth = len(studmodemark.mark) - 1
+                                # mystudmark = studmodemark.mark[2:lenth]
 
-                                decrypted_message = f_mark.decrypt(
-                                (str(mystudmark).encode())
-                                )
+                                # decrypted_message = f_mark.decrypt(
+                                # (str(mystudmark).encode())
+                                # )
                                 studmoder_mark_dict = {
-                                    "studexternal_mark": decrypted_message.decode()
+                                    "studexternal_mark": sum(mark_decrypt(mod.mark) for mod in studmodemark)
                                 }
 
                                 stud_value = studmoder_mark_dict["studexternal_mark"]
@@ -21186,7 +21186,7 @@ class ConsolidatedPortal(APIView):
 
                                 studmodemark = StudentModerationMark.objects.filter(
                                     digital_false_no=digi_mark
-                                ).first()
+                                ).all()
 
                                 if not studmodemark:
                                     studmodemark = "NA"
@@ -21198,14 +21198,14 @@ class ConsolidatedPortal(APIView):
 
                                 # f = Fernet(private_key.encode())
 
-                                    lenth = len(studmodemark.mark) - 1
-                                    mystudmark = studmodemark.mark[2:lenth]
+                                    # lenth = len(studmodemark.mark) - 1
+                                    # mystudmark = studmodemark.mark[2:lenth]
 
-                                    decrypted_message = f_mark.decrypt(
-                                    (str(mystudmark).encode())
-                                    )
+                                    # decrypted_message = f_mark.decrypt(
+                                    # (str(mystudmark).encode())
+                                    # )
                                     studmoder_mark_dict = {
-                                        "studexternal_mark": decrypted_message.decode()
+                                        "studexternal_mark": sum(mark_decrypt(mod.mark) for mod in studmodemark)
                                     }
 
                                     stud_value = studmoder_mark_dict["studexternal_mark"]
@@ -23066,7 +23066,7 @@ class ConsolidatedPortal(APIView):
                         # ==================Student Moderation Mark Decryptions=========================================#
                         studmodemark = StudentModerationMark.objects.filter(
                             digital_false_no=digi_mark
-                        ).first()
+                        ).all()
 
                         if not studmodemark:
                             studmodemark = "NA"
@@ -23078,14 +23078,14 @@ class ConsolidatedPortal(APIView):
 
                             # f = Fernet(private_key.encode())
 
-                            lenth = len(studmodemark.mark) - 1
-                            mystudmark = studmodemark.mark[2:lenth]
+                            # lenth = len(studmodemark.mark) - 1
+                            # mystudmark = studmodemark.mark[2:lenth]
 
-                            decrypted_message = f_mark.decrypt(
-                                (str(mystudmark).encode())
-                            )
+                            # decrypted_message = f_mark.decrypt(
+                            #     (str(mystudmark).encode())
+                            # )
                             studmoder_mark_dict = {
-                                "studexternal_mark": decrypted_message.decode()
+                                "studexternal_mark": sum(mark_decrypt(mod.mark) for mod in studmodemark)
                             }
 
                             stud_value = studmoder_mark_dict["studexternal_mark"]
