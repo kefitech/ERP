@@ -2282,7 +2282,7 @@ class StudentResultModalView(APIView):
                 'data':json.dumps(request.data)
             }
 
-            try:revaluation/revaluation_management.py
+            try:
                 response = requests.get(other_api_url, headers=headers,verify=False)
                 response.raise_for_status()  # This checks for HTTP error responses
                 api_resp=response.json()
@@ -2290,7 +2290,7 @@ class StudentResultModalView(APIView):
                 
             except Exception as e:
                 logger.error(e,exc_info=True)
-            revaluation/revaluation_management.py
+            
 
             prgm_type_id = examreg.first().student_semester.colg_batch_prgm_sem.prgm_semester.programme.programme_type.id
             prgm_class_id = examreg.first().student_semester.colg_batch_prgm_sem.prgm_semester.programme.programme_class.id
