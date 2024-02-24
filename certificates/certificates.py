@@ -460,7 +460,7 @@ def ug_grade_classifier(programme_details,ccpa=None):
         elif ccpa>=6.0 and ccpa<6.5:
             grades = 'D'
         elif ccpa>=5.5 and ccpa<6.0:
-            grades = 'E'
+            grades = 'P'
         elif ccpa<5.5:
             grades = 'F'
     ##----------------- All other UG & MPES -----------------##
@@ -17159,6 +17159,20 @@ class MarklistPortal(APIView):
                                         if crs:
                                             intern_max = crs[0].get("max_mark")
                                         # f"{intern_max=}")
+                                        
+                                        ##---- Grade Calculation For Internal Only ----##
+                                        percentage = (float(j["intern"]) / intern_max) * 100
+                                        gpoints = percentage / 10
+
+                                        prgm_det = {
+                                            "programme_type":prgm_type_id,
+                                            "programme_group":prgm_group_id,
+                                            "programme_class":program_class_id,
+                                        }
+
+                                        grade = ug_grade_classifier(prgm_det, gpoints)
+                                        ##---- Grade Calculation For Internal Only END ----##
+
 
                                         new_data.append(
                                             {
@@ -17174,7 +17188,7 @@ class MarklistPortal(APIView):
                                                 "course_type": j["course_type"],
                                                 "gradestatus": "PASS",
                                                 "total": j["total"],
-                                                "grade": i["grade"],
+                                                "grade": grade,
                                                 "intern": j["intern"],
                                             }
                                         )
