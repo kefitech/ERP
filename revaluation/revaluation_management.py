@@ -1577,7 +1577,7 @@ class RevalMemoDetails(ListAPIView):
                 # mark_status = f"changed"
                 
                 if rev_wth_hld_fn_status=="NO_RSLT_HOLD_DTLS_FOUND":   
-                    # mark_status = f"changed from {org_mark} to {new_mark}" 
+                    mark_status = f"changed from {org_mark} to {new_mark}" 
                     rev_rslt_hld_dtls = f"  " #WITH_HELD
                 if rev_wth_hld_fn_status=="HOLD_SUPPLEMENTARY": #WITH_HELD
                     mark_status = f"changed from {org_mark} to {new_mark}" #WITH_HELD
@@ -1888,7 +1888,7 @@ class RevaluationSendMemo(ListAPIView):
                         # mark_status = f"changed from {org_mark} to {new_mark}.\n\n"
 
                         if rev_wth_hld_fn_status=="NO_RSLT_HOLD_DTLS_FOUND":   
-                            # mark_status = f"changed from {org_mark} to {new_mark}" 
+                            mark_status = f"changed from {org_mark} to {new_mark}" 
                             rev_rslt_hld_dtls = f"  " #WITH_HELD
                         if rev_wth_hld_fn_status=="HOLD_SUPPLEMENTARY": #WITH_HELD
                             mark_status = f"changed from {org_mark} to {new_mark}" #WITH_HELD
@@ -2113,7 +2113,7 @@ class RevaluationMemoView(ListAPIView):
                 new_mark = round_to_nearest_integer(float(mark_decryption(rev_crs_obj.new_mark)))
                 # mark_status = f"changed"
                 if rev_wth_hld_fn_status=="NO_RSLT_HOLD_DTLS_FOUND": #WITH_HELD
-                    # mark_status = f"changed from {org_mark} to {new_mark}"
+                    mark_status = f"changed from {org_mark} to {new_mark}"
                     rev_rslt_hld_dtls = f"  " #WITH_HELD
                 if rev_wth_hld_fn_status=="HOLD_SUPPLEMENTARY": #WITH_HELD
                     mark_status = f"changed from {org_mark} to {new_mark}" #WITH_HELD
