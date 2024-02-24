@@ -1847,8 +1847,8 @@ class RevaluationSendMemo(ListAPIView):
             programme_group_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_group.id
             programme_class_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_class.id
             
-
-            if programme_id not in [80,81,82,83,84,85,86,87,88,89,90,91,23,24,21,20,22,11,12,13]:
+            #80,81,82,83,84,85,86,87,88,89,90,91,23,24,21,20,22,
+            if programme_id not in [11,12,13]:
                 return format_response(False,"Sorry! Not able to publish result and generate memo.",{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='rev_status_report_list.html')
 
             #----------allow result generation of selected program students only - end-------------------------------------------------
@@ -2282,7 +2282,7 @@ class StudentResultModalView(APIView):
                 'data':json.dumps(request.data)
             }
 
-            try:
+            try:revaluation/revaluation_management.py
                 response = requests.get(other_api_url, headers=headers,verify=False)
                 response.raise_for_status()  # This checks for HTTP error responses
                 api_resp=response.json()
@@ -2290,7 +2290,7 @@ class StudentResultModalView(APIView):
                 
             except Exception as e:
                 logger.error(e,exc_info=True)
-            
+            revaluation/revaluation_management.py
 
             prgm_type_id = examreg.first().student_semester.colg_batch_prgm_sem.prgm_semester.programme.programme_type.id
             prgm_class_id = examreg.first().student_semester.colg_batch_prgm_sem.prgm_semester.programme.programme_class.id
