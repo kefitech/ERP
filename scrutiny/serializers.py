@@ -287,8 +287,7 @@ class ScruitinyCourseDataSerializer(serializers.ModelSerializer):
     def get_camp_id(self,obj):
         try:
             # revaluationcourse__digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in
-            bnd_cnd_mpper = BundleCandidateMapper.objects.filter(digital_false_no= obj.digital_false_no).last()
-
+            bnd_cnd_mpper = BundleCandidateMapper.objects.filter(digital_false_no= obj.digital_false_no,status_id = DELIVERED_TO_CAMP).last()
             bndl = bnd_cnd_mpper.bundle
             bund_cmp = BundleCamp.objects.filter(bundle=bndl).last()
             return str(bund_cmp.sub_camp.id)
