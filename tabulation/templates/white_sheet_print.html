@@ -167,7 +167,6 @@
                     <th class="border pth" rowspan="2">ESA</th>
                     <th class="border pth" rowspan="2">Gm</th>
                     <th class="border pth" rowspan="2">Imp</th>
-
                     <th class="border pth" rowspan="2">Tot.</th>
                     <th class="border pth" rowspan="2">P/F</th>
 
@@ -240,8 +239,17 @@
                     <td class="border-l">{{m.esa_mark}}</td>
                     {% endif %}
 
+                    {% if m.grace_mark %}
+                    <td class="border-l">{{ m.grace_mark}}</td>
+                    {% else %}
                     <td class="border-l">-</td>
+                    {% endif %}                    
+                    
+                    {% if m.improvement %}
+                    <td class="border-l">{{ m.improvement}}</td>
+                    {% else %}
                     <td class="border-l">-</td>
+                    {% endif %}
 
                     <td class="border-l">{{m.total_mark}}</td>
                     <td class="border-l">{{m.is_passed}}</td>
@@ -410,9 +418,19 @@
                     {% else %}
                     <td class="border-l">{{m.esa_mark}}</td>
                     {% endif %}
+                    
+                    {% if m.grace_mark %}
+                    <td class="border-l">{{ m.grace_mark}}</td>
+                    {% else %}
+                    <td class="border-l">-</td>
+                    {% endif %}                    
+                    
+                    {% if m.improvement %}
+                    <td class="border-l">{{ m.improvement}}</td>
+                    {% else %}
+                    <td class="border-l">-</td>
+                    {% endif %}
 
-                    <td class="border-l">-</td>
-                    <td class="border-l">-</td>
                     <td class="border-l">{{m.total_mark}}</td>
                     <td class="border-l">{{m.is_passed}}</td>
                     {% endfor %}
