@@ -1,0 +1,840 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block additional_styles %}
+
+    <style>
+        #dbl {
+            display: none;
+        }
+       
+        #con_data {
+            display: none;
+        }
+        #dbl1 {
+			display:none;
+		}
+        #dbl2 {
+			display:none;
+		}
+        #dblnext {
+			display:none;
+		}
+        .space {
+            padding: 5px 0px;
+        }
+        .foc {
+            top: -15px !important; 
+            font-size: 14px !important;
+            transform: translateY(0) !important;
+            left: 15px !important;
+            opacity: 1 !important;
+            color: #8f12a5 !important;
+        }
+        .foci {
+            border-bottom: 2px solid #8c12a2 !important;
+        }
+        #Yes_ {
+			display:none;
+		}
+        #No_ {
+			display:none;
+		}
+    </style>
+    <style>
+        #examCode {
+            display: none;
+        }
+
+        #collegeCode {
+            display: none;
+        }
+        
+        #detailTab{
+            display: none;
+        }
+        #detailCard{
+            display: none;
+        }
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <!-- <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+    </style> -->
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+    <!-- END PAGE LEVEL STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{% static 'plugins/animate/animate.css' %}" rel="stylesheet" type="text/css" />
+    <script src="{% static 'plugins/sweetalerts/promise-polyfill.js' %}"></script>
+    <link href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'plugins/sweetalerts/sweetalert.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/components/custom-sweetalert.css' %}" rel="stylesheet" type="text/css" />
+    <!-- END THEME GLOBAL STYLES -->
+    <!-- SweetAlert CSS -->
+    <link rel="stylesheet" href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}">
+
+    <!-- jQuery (if used) -->
+   
+    {% endblock %}
+    {% block content %}
+
+<!--  BEGIN CONTENT AREA  -->
+        <!-- <div id="content" class="main-content">
+            <div class="container">
+                <div class="container"> -->
+                    <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">Demand Collection Balance</h4>
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>Demand Collection Balance</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+                        <div class="container">
+                            <div class="pl-4">
+                                <div class="col mb-4" style="margin: auto;">
+                                    <div class="filterz">
+                                        <div class="row">
+                                            <div class="col-12">
+                                                <div class="row">
+                                                    <div class="col row n-chk mt-1" style="margin: auto;">
+                                                        <label class="col new-control new-checkbox checkbox-primary">
+                                                            <input type="radio" name="qpdel" class="new-control-input"
+                                                                onclick="filterOne()" checked>
+                                                            <span class="new-control-indicator"></span>&nbsp;Filter
+                                                            1
+                                                        </label>
+                                                        <label class="col new-control new-checkbox checkbox-primary">
+                                                            <input type="radio" name="qpdel" class="new-control-input"
+                                                                onclick="filterTwo()">
+                                                            <span class="new-control-indicator"></span>&nbsp;Filter
+                                                            2
+                                                        </label>
+                                                        <label class="col new-control new-checkbox checkbox-primary">
+                                                            <input type="radio" name="qpdel" class="new-control-input"
+                                                                onclick="filterThree()">
+                                                            <span class="new-control-indicator"></span>&nbsp;Filter
+                                                            3
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                                <hr>
+                                                <div class="row form-sec">
+                                                    <div class="col-6 mb-4 mt-2" id="examCode">
+                                                        <input class="input-text" type="tel" required="required" id="examcode">
+                                                        <label>Exam Code</label>
+                                                        <div class="cover"></div>
+                                                    </div>
+                                                    <div class="col-6 mb-4 mt-2" id="collegeCode">
+                                                        <input class="input-text" type="tel" required="required" id="collegecode">
+                                                        <label>College Code</label>
+                                                        <div class="cover"></div>
+                                                    </div>
+                                                    <div class="col-6 mb-4 mt-2" id="candidateCode">
+                                                        <input class="input-text" type="tel" required="required" id="candcode">
+                                                        <label>Candidate Code</label>
+                                                        <div class="cover"></div>
+                                                    </div>
+                                                    <div class="col-6 text-right pt-2" id="filterBtns">
+                                                        <button class="mt-1 btn btn-danger mb-1"
+                                                            type="reset" id="reset">Reset</button>
+                                                        <button class="mt-1 btn btn-primary mb-1"
+                                                            type="button" onclick="check()" id="fetch">Fetch</button>
+                                                        
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row layout-top-spacing" id="dbl">
+                                        <div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0" id="detailTable">
+                                            <div class="col-12">
+                                                <div class="filterz pt-4">
+                                                    <table>
+                                                        <tr>
+                                                            <th style="padding: 3px;">Name</th>
+                                                            <td style="padding: 3px;">&nbsp;:&nbsp;</td>
+                                                            <td style="padding: 3px;" id="name"></td>
+                                                        </tr>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                            <div class="widget-content br-6">
+                                                <div class="table-responsive mb-4 mt-4" style="overflow-x: visible;">
+                                                    <table id="style-3" class="table style-3">
+                                                        <thead>
+                                                            <tr>
+                                                                <th class="text-center">Sl.No.</th>
+                                                                <th class="text-center">Purpose</th>
+                                                                <th class="text-center">Semester</th>
+                                                                <th class="text-center">Date of remittance</th>
+                                                                <th class="text-center">Demand</th>
+                                                                <th class="text-center">Amount Paid</th>
+                                                                <th class="text-center">Balance</th>
+                                                                <th class="text-center">Action</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="tab">
+                                                            
+                                                        </tbody>
+                                                        <tfoot>
+                                                            <tr>
+                                                                <td colspan="8" class="text-right">
+                                                                    <button class="btn btn-primary" onclick="printTable()" id="print">Print</button>
+                                                                </td>
+                                                            </tr>
+                                                        </tfoot>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0" id="detailTab">
+                                            <div class="col-12">
+                                                
+                                            </div>
+                                            <div class="widget-content br-6">
+                                                <div class="table-responsive mb-4 mt-4" style="overflow-x: visible;">
+                                                    <table id="style-4" class="table style-4">
+                                                        <thead>
+                                                            <tr>
+                                                                <th class="text-center">Sl.No.</th>
+                                                                <th class="text-center">Candidate Code</th>
+                                                                <th class="text-center">Name</th>
+
+                                                                <th class="text-center">Demand</th>
+                                                                <th class="text-center">Amount Paid</th>
+                                                                <th class="text-center">Remitted Date</th>
+
+                                                                <th class="text-center">Balance</th>
+                                                                <th class="text-center">Action</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="tab2">
+                                                            
+                                                        </tbody>
+                                                        <tfoot>
+                                                            <tr>
+                                                                <td colspan="8" class="text-right">
+                                                                    <button class="btn btn-primary" onclick="printTable()" id="print2">Print</button>
+                                                                </td>
+                                                            </tr>
+                                                        </tfoot>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12" id="detailCard">
+                                            <div class="filterz pt-4">
+                                                <table>
+                                                    <tr>
+                                                        <th style="padding: 3px;">Total Paid</th>
+                                                        <td style="padding: 3px;">&nbsp;:&nbsp;</td>
+                                                        <td style="padding: 3px;font-weight: bold;font-size: 16px;" id="tpaid"></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th style="padding: 3px;">Balance</th>
+                                                        <td style="padding: 3px;">&nbsp;:&nbsp;</td>
+                                                        <td style="padding: 3px;font-weight: bold;font-size: 16px;" id="balance"></td>
+                                                    </tr>
+                                                </table>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                    
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                <!-- </div>
+            </div> -->
+            <!--  END CONTENT AREA  -->
+
+        <!-- </div> -->
+        {% endblock %}
+       
+        {% block head %}
+        <script src="{%static 'assets/js/custom.js'%}"></script>
+    
+        <script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+        <script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+    
+        <script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+        <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+    
+        <!-- Modal for entering OP number and amount -->
+<div class="modal fade" id="enterOPModal" tabindex="-1" role="dialog" aria-labelledby="enterOPModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="enterOPModalLabel">Enter OP Number and Amount</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <!-- Form for entering OP number and amount -->
+                <form id="enterOPForm">
+                    <div class="form-group">
+                        <label for="opNumber">OP Number:</label>
+                        <input type="text" class="form-control" id="opNumber" name="opNumber" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" id="submit">Submit</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="enterOPModalbulk" tabindex="-1" role="dialog" aria-labelledby="enterOPModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="enterOPModalLabel">Enter OP Number and Amount</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <!-- Form for entering OP number and amount -->
+                <form id="enterOPForm">
+                    <div class="form-group">
+                        <label for="opNumber">OP Number:</label>
+                        <input type="text" class="form-control" id="opnumber" name="opNumber" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="opNumber">Candidate Code:</label>
+                        <input type="text" class="form-control" id="candi" name="candi" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="opNumber">Amount:</label>
+                        <input type="text" class="form-control" id="amounts" name="amounts" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="submit1">Submit</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+        <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    
+        <script>
+            var e;
+            c1 = $('#style-1').DataTable({
+                headerCallback: function (e, a, t, n, s) {
+                    e.getElementsByTagName("th")[0].innerHTML = '<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+                },
+                columnDefs: [{
+                    targets: 0, width: "30px", className: "", orderable: !1, render: function (e, a, t, n) {
+                        return '<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+                    }
+                }],
+                "oLanguage": {
+                    "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                    "sInfo": "Showing page _PAGE_ of _PAGES_",
+                    "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                    "sSearchPlaceholder": "Search...",
+                    "sLengthMenu": "Results :  _MENU_",
+                },
+                "lengthMenu": [5, 10, 20, 50],
+                "pageLength": 5
+            });
+
+            multiCheck(c1);
+
+            c2 = $('#style-2').DataTable({
+                headerCallback: function (e, a, t, n, s) {
+                    e.getElementsByTagName("th")[0].innerHTML = '<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+                },
+                columnDefs: [{
+                    targets: 0, width: "30px", className: "", orderable: !1, render: function (e, a, t, n) {
+                        return '<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+                    }
+                }],
+                "oLanguage": {
+                    "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                    "sInfo": "Showing page _PAGE_ of _PAGES_",
+                    "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                    "sSearchPlaceholder": "Search...",
+                    "sLengthMenu": "Results :  _MENU_",
+                },
+                "lengthMenu": [5, 10, 20, 50],
+                "pageLength": 5
+            });
+
+            multiCheck(c2);
+
+            c3 = $('#style-3').DataTable({
+                "oLanguage": {
+                    "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                    "sInfo": "Showing page _PAGE_ of _PAGES_",
+                    "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                    "sSearchPlaceholder": "Search...",
+                    "sLengthMenu": "Results :  _MENU_",
+                },
+                "stripeClasses": [],
+                "lengthMenu": [10, 20, 30, 50],
+                "pageLength": 10
+            });
+
+            multiCheck(c3);
+            c4 = $('#style-4').DataTable({
+                "oLanguage": {
+                    "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                    "sInfo": "Showing page _PAGE_ of _PAGES_",
+                    "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                    "sSearchPlaceholder": "Search...",
+                    "sLengthMenu": "Results :  _MENU_",
+                },
+                "stripeClasses": [],
+                "lengthMenu": [10, 20, 30, 50],
+                "pageLength": 10
+            });
+
+            multiCheck(c4);
+
+        </script>
+
+        <script>
+            let examCode = document.getElementById("examCode");
+            let collegeCode = document.getElementById("collegeCode");
+            let candidateCode = document.getElementById("candidateCode");
+            let detailTable = document.getElementById("detailTable");
+            let detailCard = document.getElementById("detailCard");
+            
+            let detailTab = document.getElementById("detailTab");
+
+            function filterOne() {
+                examCode.style.display = "none";
+                collegeCode.style.display = "none";
+                candidateCode.style.display = "block";
+                detailTable.style.display = "block";
+                detailCard.style.display = "none";
+                detailTab.style.display = "none";
+
+            }
+            function filterTwo() {
+                examCode.style.display = "block";
+                collegeCode.style.display = "block";
+                candidateCode.style.display = "none";
+                detailTable.style.display = "none";
+                detailCard.style.display = "block";
+                detailTab.style.display = "block";
+
+            }
+            function filterThree() {
+                examCode.style.display = "block";
+                collegeCode.style.display = "none";
+                candidateCode.style.display = "none";
+                detailTab.style.display = "block";
+                detailCard.style.display = "block";
+                detailTable.style.display = "none";
+
+            }
+
+            function check() {
+                var x = document.getElementById("dbl");
+                x.style.display = "flex";
+                
+            }
+
+        </script>
+        <!-- BEGIN THEME GLOBAL STYLE -->
+        <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+        <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+        <script>
+            $('.widget-content .warning.confirm').on('click', function () {
+                swal({
+                    title: 'Want to update?',
+                    text: "Enter OP Number",
+                    type: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Update',
+                    input: 'text',
+                    padding: '2em'
+                }).then(function (result) {
+                    if (result.value) {
+                        swal(
+                            'Updated!',
+                            'Entered OP Number Updated',
+                            'success'
+                        )
+                    }
+                })
+            })
+        </script>
+         <script>
+            $(document).ready(function () {
+                $("#fetch").click(function () {
+                    var examcode = $("#examcode").val();
+                    
+                    var candcode = $("#candcode").val();
+                    var collegecode = $("#collegecode").val();
+                    var token = '{{csrf_token}}';
+                    var url = "{% url 'dcb-views' %}?format=json";
+
+        
+                    $.ajax({
+                        headers: { "X-CSRFToken": token },
+                        type: "post",
+                        url: url,
+                        dataType: "json",
+                        data: {
+                            'examcode': examcode,
+                            'candcode': candcode,
+                            'collegecode': collegecode,
+                        },
+                        
+                        success: (res) => {
+                            
+                            if (res.success == true) {
+                                var nameValue = res.data.feeDetails[0].name;
+                                console.log("Name value:", nameValue);
+                                if (nameValue===1){
+                                    var tbody = $("#tab");
+                                    tbody.empty(); // Clear existing rows
+                                    var data = res.data;
+                                    console.log("//////",data)
+                                
+                                    var nameElement = $("#name");  // Replace "name" with the actual ID of your name element
+
+                                    // Clear existing content in the name element
+                                    nameElement.empty();
+
+                                    // Append the fullname to the name element
+                                    nameElement.append(data.feeDetails[0].fullname);  
+                                    // Assuming data is an array of objects with properties
+                                    $.each(data.feeDetails, function (index, item) {
+                                        var uniqueDropdownId = "dropdownMenuLink" + index;
+                                        tbody.append(`
+                                            <tr> 
+                                                <td class="text-center">${index + 1}</td>
+                                                <td class="text-center">${item.purpose}</td>
+                                                <td class="text-center">${item.semester}</td>
+                                                <td class="text-center">${item.remittdate}</td>
+                                                <td class="text-center">${item.demand}</td>
+                                            
+                                                <td class="text-center">${item.amnt}</td>
+                                                <td class="text-center">${item.balance}</td>
+
+                                                <td class="text-center">
+                                                    <div class="dropdown custom-dropdown">
+                                                        <a class="dropdown-toggle" href="#" role="button"
+                                                            id="${uniqueDropdownId}" data-toggle="dropdown"
+                                                            aria-haspopup="true" aria-expanded="false">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24"
+                                                                height="24" viewBox="0 0 24 24" fill="none"
+                                                                stroke="currentColor" stroke-width="2"
+                                                                stroke-linecap="round" stroke-linejoin="round"
+                                                                class="feather feather-more-horizontal">
+                                                                <circle cx="12" cy="12" r="1"></circle>
+                                                                circle cx="19" cy="12" r="1"></circle>
+                                                                <circle cx="5" cy="12" r="1"></circle>
+                                                            </svg>
+                                                        </a>
+                                                        <div class="dropdown-menu widget-content"
+                                                            aria-labelledby="${uniqueDropdownId}"
+                                                            style="will-change: transform;">
+                                                            <a class="dropdown-item warning confirm flag-action" data-action="FLAG" data-toggle="modal" data-target="#enterOPModal">Enter OP</a>
+
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        `);
+        
+                                    
+                                    });
+                                }
+                                
+                                else if (nameValue === 2 || nameValue === 3) {   
+                                    var tbody = $("#tab2");                                
+                                    tbody.empty(); // Clear existing rows
+                                    var data = res.data;
+                                    console.log("data",data)
+                                
+                                    var total= $("#tpaid");  // Replace "name" with the actual ID of your name element
+                                    console.log("Total Paid Element:", total);
+                                    var totalamt=data.totalAmount
+                                    console.log("Total amnt:", totalamt);
+                                    var tbalance= $("#balance");  // Replace "name" with the actual ID of your name element
+
+                                    // Clear existing content in the name element
+                                    total.empty();
+
+                                    // Append the fullname to the name element
+                                    total.append(data.totalAmount); 
+                                    tbalance.append(data.totalBalance); 
+
+                                    // Assuming data is an array of objects with properties
+                                    $.each(data.feeDetails, function (index, item) {
+                                        var uniqueDropdownId = "dropdownMenuLink" + index;
+                                        tbody.append(`
+                                            <tr> 
+                                                <td class="text-center">${index + 1}</td>
+                                                <td class="text-center">${item.candidatecode}</td>
+                                                <td class="text-center">${item.fullname}</td>
+                                                <td class="text-center">${item.demand}</td>
+
+                                                <td class="text-center">${item.amnt}</td>
+                                                <td class="text-center">${item.remittdate}</td>
+
+                                                <td class="text-center">${item.balance}</td>
+
+                                                <td class="text-center">
+                                                    <div class="dropdown custom-dropdown">
+                                                        <a class="dropdown-toggle" href="#" role="button"
+                                                            id="${uniqueDropdownId}" data-toggle="dropdown"
+                                                            aria-haspopup="true" aria-expanded="false">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24"
+                                                                height="24" viewBox="0 0 24 24" fill="none"
+                                                                stroke="currentColor" stroke-width="2"
+                                                                stroke-linecap="round" stroke-linejoin="round"
+                                                                class="feather feather-more-horizontal">
+                                                                <circle cx="12" cy="12" r="1"></circle>
+                                                                circle cx="19" cy="12" r="1"></circle>
+                                                                <circle cx="5" cy="12" r="1"></circle>
+                                                            </svg>
+                                                        </a>
+                                                        <div class="dropdown-menu widget-content"
+                                                            aria-labelledby="${uniqueDropdownId}"
+                                                            style="will-change: transform;">
+                                                            <a class="dropdown-item warning confirm flag-action" data-action="FLAG" data-toggle="modal" data-target="#enterOPModal">Enter OP</a>
+
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        `);
+        
+                                    
+                                    });
+                                }
+                                else {
+                                    console.log("'name' property not found or is undefined in res.data");
+                                }
+                            }
+                        }
+                    });
+                });
+            });
+        </script>
+        <script>
+            $("#submit").click(function (){
+                var opnumber = $("#opNumber").val();
+                var amount = $("#opAmount").val();
+                // Ask for confirmation before proceeding
+                if (window.confirm("Are you sure you want to submit the op details")) {
+                    var token = '{{ csrf_token }}';
+        
+                    
+                    
+                    
+                    fetch("{% url 'op-ticket' %}", {
+                        method: 'post',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': token
+                        },
+                        body: JSON.stringify({
+                            'opnumber': opnumber,
+                            'amount': amount,
+                            
+                        })
+                    }).then(function (res) { return res.json(); })
+                        .then(function (data) {
+                            
+                            if (data.success == true) {
+                                console.log("")
+                                swal({
+                                    title: 'Done!',
+                                    text: data.message,
+                                    type: 'success',
+                                    padding: '2em',
+                                })
+                            }
+                            else {
+                                Swal({
+                                    title: "Oops!",
+                                    text: "The op details you entered is wrong",
+                                    type: 'error',
+                                    padding: '2em'
+                                });
+                            }
+                        });
+                }
+            });
+        </script>
+        
+        <script>
+            $("#submit1").click(function (){
+                var opnumber = $("#opnumber").val();
+                console.log("//////",opnumber)
+                var candi = $("#candi").val();
+                console.log("//////",candi)
+
+                var amounts = $("#amounts").val();
+                console.log("//////",amounts)
+
+                var examcode = $("#examcode").val();
+                console.log("//////",examcode)
+
+                // Ask for confirmation before proceeding
+                if (window.confirm("Are you sure you want to submit the op details")) {
+                    var token = '{{ csrf_token }}';
+        
+                    
+                    
+                    
+                    fetch("{% url 'bulk-op' %}", {
+                        method: 'post',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': token
+                        },
+                        body: JSON.stringify({
+                            'opnumber': opnumber,
+                            'amounts': amounts,
+                            'candi': candi,
+                            'examcode': examcode,
+
+
+                            
+                        })
+                    }).then(function (res) { return res.json(); })
+                        .then(function (data) {
+                            
+                            if (data.success == true) {
+                                console.log("")
+                                swal({
+                                    title: 'Done!',
+                                    text: data.message,
+                                    type: 'success',
+                                    padding: '2em',
+                                })
+                            }
+                            else {
+                                Swal({
+                                    title: "Oops!",
+                                    text: "The op details you entered is wrong",
+                                    type: 'error',
+                                    padding: '2em'
+                                });
+                            }
+                        });
+                }
+            });
+        </script> 
+        <script>
+            $("#print").on('click', function () {
+                var url = "{% url 'dcb-print' %}";
+                var candcode = $("#candcode").val();
+                var token = "{{csrf_token}}";
+
+                var data = {
+                    "candcode": candcode,
+                };
+
+                $.ajax({
+                    url: url,
+                    type: 'post',
+                    data: data,
+                    headers: {
+                        "X-CSRFToken": token
+                    },
+                    // dataType: 'json',
+                    success: function (res) {
+                        console.log("Response:", res);
+
+                        // Check if 'res' is already an object
+                        if (typeof res === 'object') {
+                            res = JSON.stringify(res);
+                        }
+
+                        var w = window.open("dcb-print");
+                        w.document.open();
+                        w.document.write(res);
+                        w.document.close();
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("AJAX Request Error:", status, error);
+                    }
+                });
+            });
+        </script>
+         <script>
+            $("#print2").on('click', function () {
+                var url = "{% url 'dcb-sec-print' %}";
+                var examcode = $("#examcode").val();
+                var collegecode = $("#collegecode").val();                
+                var token = "{{csrf_token}}";
+                var data = {
+                    "examcode": examcode,
+                    "collegecode": collegecode,
+
+                };
+
+                $.ajax({
+                    url: url,
+                    type: 'post',
+                    data: data,
+                    headers: {
+                        "X-CSRFToken": token
+                    },
+                    // dataType: 'json',
+                    success: function (res) {
+                        console.log("Response:", res);
+
+                        // Check if 'res' is already an object
+                        if (typeof res === 'object') {
+                            res = JSON.stringify(res);
+                        }
+
+                        var w = window.open("dcb-sec-print");
+                        w.document.open();
+                        w.document.write(res);
+                        w.document.close();
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("AJAX Request Error:", status, error);
+                    }
+                });
+            });
+        </script>
+            <script>
+                $("#reset").click(function (){
+                    location.reload();
+                })
+            </script>
+    {% endblock %}

@@ -1,6 +1,6 @@
 from django.urls import include, path
 
-from academic import college_programme, course_mapping, student_mapping,collegebatch_programm,stafflist,attnds_view
+from academic import college_programme, course_mapping, student_mapping,collegebatch_programm,stafflist,attnds_view,dcb
 
 from . import (
     certificate,
@@ -343,5 +343,29 @@ urlpatterns = [
         attnds_view.BulkattendanceViews.as_view(),
         name="attnds-views",
     ),
-   
+    path(
+        "dcb-views",
+        dcb.Demandcost.as_view(),
+        name="dcb-views",
+    ),
+    path(
+        "op-ticket",
+        dcb.OpTicket.as_view(),
+        name="op-ticket",
+    ),
+    path(
+        "bulk-op",
+        dcb.BulkOpTicket.as_view(),
+        name="bulk-op",
+    ),
+    path(
+        "dcb-print",
+        dcb.DemandcostPrint.as_view(),
+        name="dcb-print",
+    ),
+    path(
+        "dcb-sec-print",
+        dcb.Demandcostsecprint.as_view(),
+        name="dcb-sec-print",
+    ),
 ]

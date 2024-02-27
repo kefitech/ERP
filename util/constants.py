@@ -869,6 +869,7 @@ COURSE_FETCH_SUCCESS_MSG = "Course successfully fethced"
 COURSE_NOT_FOUND = "Course not found"
 
 CAMP_FETCH_SUCCESS_MSG = "Camp successfully fethced"
+OPDETAIL_MSG="op details updated successfully"
 
 # ==============================================================================
 

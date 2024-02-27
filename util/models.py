@@ -4450,6 +4450,7 @@ class ExtTeacherAllocation(Base):
     class Meta:
         db_table = "pgd_ext_tchr_allocation"
 
+
 #=========================================================================#
 
 # DFM id deletion status Starts #
@@ -4464,6 +4465,11 @@ class ExtTeacherAllocation(Base):
 class DfmDeletionStatus(Base): 
 
     # dfm = models.ForeignKey(DigitalFalseNumber,on_delete=models.CASCADE)
+
+
+
+
+
     dfm_id = models.IntegerField(unique=True)
     candidate_code=models.CharField(max_length=20)
     exam = models.ForeignKey(Examination,on_delete=models.CASCADE)
@@ -4473,6 +4479,7 @@ class DfmDeletionStatus(Base):
     false_number = models.CharField(max_length=1000)
 
     class Meta:
+
         db_table = "pgd_dfm_deletion_status"
 
 #=========================================================================#
@@ -4490,4 +4497,9 @@ class Dcbhistory(Base):
     class Meta:
         db_table = "pgd_dcb_history_updation"
 
+<<<<<<< Updated upstream
         
+=======
+        
+
+>>>>>>> Stashed changes
