@@ -885,7 +885,7 @@ class ConsolidatedMarkListGenerate(APIView):
 
                 examregcousr = ExamRegistrationCourseMapper.objects.filter(
                     exam_registration__in=examreg,
-                    student_semester_course__student_semester__student_details__student__user_id=candidate,
+                    student_semester_course__student_semester__student_details__student__user_id=candidate,student_semester_course__prgm_sem_course__status_id=ACTIVE_STATE
                 )
 
                 # f"{examregcousr=}")
@@ -913,7 +913,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     .filter(
                         student_semester_course__student_semester__student_details__student__user_id=candidate,
                         student_semester_course__student_semester__colg_batch_prgm_sem__prgm_semester__semester_id=examsem,
-                        student_semester_course__student_semester__in=student_semesters,
+                        student_semester_course__student_semester__in=student_semesters,student_semester_course__prgm_sem_course__status_id=ACTIVE_STATE
                     )
                     .all()
                     .order_by(
@@ -16055,7 +16055,7 @@ class MarklistPortal(APIView):
                 else:
                     examregcousr = ExamRegistrationCourseMapper.objects.filter(
                         exam_registration__in=examreg,
-                        student_semester_course__student_semester__student_details__student__user_id=candidate,
+                        student_semester_course__student_semester__student_details__student__user_id=candidate,student_semester_course__prgm_sem_course__status_id=ACTIVE_STATE,
                     )
 
                     # f"{examregcousr=}")
@@ -16085,7 +16085,7 @@ class MarklistPortal(APIView):
                         .filter(
                             student_semester_course__student_semester__student_details__student__user_id=candidate,
                             student_semester_course__student_semester__colg_batch_prgm_sem__prgm_semester__semester_id=examsem,
-                            student_semester_course__student_semester__in=student_semesters,
+                            student_semester_course__student_semester__in=student_semesters,student_semester_course__prgm_sem_course__status_id=ACTIVE_STATE,
                         )
                         .all()
                         .order_by(
@@ -22232,7 +22232,7 @@ class ConsolidatedPortal(APIView):
                     )
                     examregcousr = ExamRegistrationCourseMapper.objects.filter(
                             exam_registration__in=examreg,
-                            student_semester_course__student_semester__student_details__student__user_id=candidate,
+                            student_semester_course__student_semester__student_details__student__user_id=candidate,student_semester_course__prgm_sem_course__status_id=ACTIVE_STATE,
                         )
 
                         # f"{examregcousr=}")
@@ -22262,7 +22262,7 @@ class ConsolidatedPortal(APIView):
                         .filter(
                             student_semester_course__student_semester__student_details__student__user_id=candidate,
                             student_semester_course__student_semester__colg_batch_prgm_sem__prgm_semester__semester_id=examsem,
-                            student_semester_course__student_semester__in=student_semesters,
+                            student_semester_course__student_semester__in=student_semesters,student_semester_course__prgm_sem_course__status_id=ACTIVE_STATE,
                         )
                         .all()
                         .order_by(
