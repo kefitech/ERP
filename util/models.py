@@ -4480,3 +4480,14 @@ class DfmDeletionStatus(Base):
 # DFM id deletion status Ends #
 
 #=========================================================================#
+class Dcbhistory(Base):
+    
+    candidate_code = models.CharField(max_length=200)
+    examreg_id = models.CharField(max_length=200,unique=True)
+    opnumber = models.CharField(max_length=200,unique=True)
+
+    amount = models.IntegerField()
+    class Meta:
+        db_table = "pgd_dcb_history_updation"
+
+        
