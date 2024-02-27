@@ -4496,10 +4496,4 @@ class Dcbhistory(Base):
     amount = models.IntegerField()
     class Meta:
         db_table = "pgd_dcb_history_updation"
-
-<<<<<<< Updated upstream
-        
-=======
-        
-
->>>>>>> Stashed changes
+             
