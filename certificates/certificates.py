@@ -6516,7 +6516,7 @@ class UGMarkListGenerate(APIView):
                                                 "course_code": j["coure"],
                                                 "course_type": j["course_type"],
                                                 "gradestatus": i["grade_status"],
-                                                "total": decrypted_message.decode(),
+                                                "total": j['total'],
                                                 "grade": i["grade"],
                                                 "grade_point":i['grade_point'],
                                                 "credit_point":i['credit_point'],
@@ -9543,7 +9543,7 @@ class GenerateUGConsolidate(APIView):
                                                     "course_code": j["coure"],  
                                                     "course_type": j["course_type"],
                                                     "gradestatus": i["grade_status"],
-                                                    "total": decrypted_message.decode(),
+                                                    "total": j['total'],
                                                     "grade": i["grade"],
                                                     "intern": j["intern"],
                                                     "semesters":j["semesters"],
@@ -15254,7 +15254,7 @@ class MarklistPortal(APIView):
                                                 "course_code": j["coure"],
                                                 "course_type": j["course_type"],
                                                 "gradestatus": i["grade_status"],
-                                                "total": decrypted_message.decode(),
+                                                "total": j['total'],
                                                 "grade_point": i["grade_point"],
                                                 "credit_point": i["credit_point"],
                                                 "grade": i["grade"],
@@ -20119,26 +20119,6 @@ class ConsolidatedPortal(APIView):
                         examprgm_id=[]
                         result_gen_status_list=[]
                         data_col_list=[]
-
-                        # is_failed = False
-                        # failcheck=SGPA.objects.filter(
-                        #     student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
-                        #     student_semester__student_details=stud_det).all()
-                        # student_semester_ids = [item.student_semester.id for item in failcheck]
-                        # is_repeating = len(student_semester_ids) != len(set(student_semester_ids))
-                        # if is_repeating:
-                        #     sgpa_objects_with_status_48 = [item for item in failcheck if item.status_id == 48]
-                        #     if sgpa_objects_with_status_48: 
-                        #         is_failed=False
-                        #     else:
-                        #         is_failed=True
-                        # else:
-                        #     is_failed=False
-
-                        # is_failed = SGPA.objects.filter(
-                        #     student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
-                        #     student_semester__student_details=stud_det,
-                        #     status_id=49).exists()
                         is_failed = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details,status_id=49).exists()
                         if is_failed is False : 
                             sgpa_mrk = SGPA.objects.filter(
@@ -20150,7 +20130,6 @@ class ConsolidatedPortal(APIView):
                             internalmark_list = []
                             internalmark_list2 = []
                             examlist = ExamRegistrationCourseMapper.objects.filter(
-                        # exam_registration__in=examreg,
                             student_semester_course__in=std_sem_crs,
                             student_semester_course__student_semester__student_details__student__user_id=candidate,
                             ).values_list("exam_registration__exam__id", flat=True).distinct()
@@ -20163,7 +20142,6 @@ class ConsolidatedPortal(APIView):
 
 
                             examregcousr = ExamRegistrationCourseMapper.objects.filter(
-                            # exam_registration__in=examreg,
                             student_semester_course__in=std_sem_crs,
                             student_semester_course__student_semester__student_details__student__user_id=candidate,
                             ).exclude(Q(status_id__in=[25,26])).distinct()
@@ -20180,7 +20158,6 @@ class ConsolidatedPortal(APIView):
                                 exam_id_list.append(examreg.exam.id)
                             exmprgmsemeters = ExamProgrammeSemesterMapping.objects.filter(
                                 exam__in=exam_id_list
-                            # programme_semester__semester__in=set(student_semester_list)
                             )
 
                             for exmprgmsemeter in exmprgmsemeters:
@@ -20188,29 +20165,7 @@ class ConsolidatedPortal(APIView):
                                 examprgm_id.append(exmprgmsemeter.programme_semester.programme.id)
 
                             result_gen_status=ResultGenerationStatus.objects.filter(exam__id__in=exam_id_list).distinct()
-                            # for result_gen in result_gen_status:
-                            #     result_gen_status_list.append(result_gen.id)
-                        
-                            
-                            # data_col_list.append(
-                            # {
-                            #     "programme_type" : prgm_type_id,
-                            #     "prg_code" :prg_code,
-                            #     "programme_group" : prg_grp_id,
-                            #     "programme_class" : prg_class_id,
-                            #     "programme" : programme.id,
-                            #     "res_gen_status" : result_gen_status_list,
-                            #     "candidate_code" : candidate_code
-                            # }
-                            # )
-                            # print(data_col_list,'input_data')
-                            # params = config_uat2()
-                            # conn = psycopg2.connect(**params)
-                            # cur = conn.cursor()
-                            # cur.execute(
-                            #     "CALL uok.extended_tab_sheet_proc(%s,%s,%s);",
-                            #     [Json(input_data), "first", "second"],
-                            # )
+                           
 
                             #--------------------------- Internal Marks and Parameters Fetch ---------------------------#
                             
@@ -20333,11 +20288,7 @@ class ConsolidatedPortal(APIView):
                                 semester_id = (
                                     intern.student_semester_course.prgm_sem_course.programme_semester.semester.id
                                 )
-                                # for crs_type in ProgrammeSemesterCourseType.objects.filter(programme_course_semester__programme_semester__semester__id=semester_id):
-                                #     print(semester_id,crs_type.course_type_id.id,'sem_crs')
-                                #     cours_type=crs_type.course_type_id.id
-                                # # (f"{cours_code=}")
-                                # print(cours_type,'cours_type')
+                             
                                 intrl_ = tuple(
                                     filter(
                                         lambda x: x.get("course__code") == cours_code,
@@ -20350,13 +20301,11 @@ class ConsolidatedPortal(APIView):
                                         internalmark_list,
                                     )
                                 )
-                            # f"{cours_code=}")
-                            # f"{intrl_=}")
+                           
                                 cours_type = (
                                     intern.student_semester_course.prgm_sem_course.course.course_type.id
                                 )
-                            # f"{cours_code=}")
-                            # f"{intrl_=}")
+                         
                                 max_mark = 0
                                 if intrl_:
                                     max_mark = intrl_[0].get("max_mark")
@@ -20535,15 +20484,9 @@ class ConsolidatedPortal(APIView):
 
                                     plvf_gragdata = gradeserializer.data
                                 
-                                    # for crs_type in ProgrammeSemesterCourseType.objects.filter(programme_course_semester__programme_semester__semester__id=semester_id):
-                                    #     print(semester_id,crs_type.course_type_id.id,'plvfsem_crs')
-                                    #     cours_type=crs_type.course_type_id.id
-                                    # print(cours_name,'cours_name')
+                              
                                     plvf_value = 0
-                                    # with open("pvt_key_me.pem", "r") as privatefile:
-                                    #     private_key = privatefile.read()
-
-                                    # f = Fernet(private_key.encode())
+                           
 
                                     lenth = len(plvf.mark) - 1
                                     plvfmark = plvf.mark[2:lenth]
@@ -20693,9 +20636,7 @@ class ConsolidatedPortal(APIView):
                                 semester_id = (
                                             mark.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.semester.id
                                 )
-                                # for crs_type in ProgrammeSemesterCourseType.objects.filter(programme_course_semester__programme_semester__semester__id=semester_id):
-                                #     print(semester_id,crs_type.course_type_id.id,'sem_crs')
-                                #     cours_type=crs_type.course_type_id.id
+                              
                                 extrl_ = tuple(
                                     filter(
                                         lambda x: x.get("course__code") == cours_code,
@@ -20743,10 +20684,7 @@ class ConsolidatedPortal(APIView):
                                 #------------------------------------If revaluation marks exist, Revaluation marks will be taken instead of regular marks - end ---------------------
 
                                 elif mark:
-                                    # with open("pvt_key_me.pem", "r") as privatefile:
-                                    #     private_key = privatefile.read()
-
-                                    # f = Fernet(private_key.encode())
+                                 
 
                                     lenth = len(mark.mark) - 1
                                     mymark = mark.mark[2:lenth]
@@ -20775,17 +20713,7 @@ class ConsolidatedPortal(APIView):
 
                                 else:
                                     stud_value = 0
-                                # with open("pvt_key_me.pem", "r") as privatefile:
-                                #     private_key = privatefile.read()
-
-                                # f = Fernet(private_key.encode())
-
-                                    # lenth = len(studmodemark.mark) - 1
-                                    # mystudmark = studmodemark.mark[2:lenth]
-
-                                    # decrypted_message = f_mark.decrypt(
-                                    # (str(mystudmark).encode())
-                                    # )
+                              
                                     studmoder_mark_dict = {
                                         "studexternal_mark": sum(mark_decrypt(mod.mark) for mod in studmodemark)
                                     }
@@ -20826,10 +20754,7 @@ class ConsolidatedPortal(APIView):
                                     plvfmarkentry = "NA"
                                 else:
                                     plvf_value = 0
-                                # with open("pvt_key_me.pem", "r") as privatefile:
-                                #     private_key = privatefile.read()
-
-                                # f = Fernet(private_key.encode())
+                              
 
                                     lenth = len(plvfmarkentry.mark) - 1
                                     plvfmark = plvfmarkentry.mark[2:lenth]
@@ -20925,10 +20850,7 @@ class ConsolidatedPortal(APIView):
                                 semester_id = (
                                             intern.student_semester_course.prgm_sem_course.programme_semester.semester.id
                                 )
-                                # for crs_type in ProgrammeSemesterCourseType.objects.filter(programme_course_semester__programme_semester__semester__id=semester_id):
-                                #     print(semester_id,crs_type.course_type_id.id,'not_attended_externals')
-                                #     cours_type=crs_type.course_type_id.id
-                                # print()
+                              
                                 extrl_ = tuple(
                                     filter(
                                         lambda x: x.get("course__code") == cours_code,
@@ -21215,7 +21137,7 @@ class ConsolidatedPortal(APIView):
                                                         "course_code": j["coure"],  
                                                         "course_type": j["course_type"],
                                                         "gradestatus": i["grade_status"],
-                                                        "total": decrypted_message.decode(),
+                                                        "total": j['total'],
                                                         "grade": i["grade"],
                                                         "intern": j["intern"],
                                                         "semesters":j["semesters"],
