@@ -466,11 +466,11 @@
                             </td>
                         </tr>
                         
-                        <tr>  <!--#WITH_HELD 1/9 - start -->
+                        <tr>  <!--#WITH_HELD 1/11 - start -->
                             <td style="padding-top: 15px;">
                                 <span id="rev_rslt_hld_content" class="dynamic-text"></span>
                             </td>
-                        </tr>  <!--#WITH_HELD 1/9 - end-->
+                        </tr>  <!--#WITH_HELD 1/11 - end-->
 
                     </table>
 
@@ -581,11 +581,11 @@
 
                     </table>
 
-                    <tr> <!--#WITH_HELD 2/9 - start -->
+                    <tr> <!--#WITH_HELD 2/11 - start -->
                         <td style="padding-top: 15px;">
                             <span id="rev_rslt_hld_content_vw" class="dynamic-text"></span>
                         </td>
-                    </tr> <!--#WITH_HELD 2/9 - end -->
+                    </tr> <!--#WITH_HELD 2/11 - end -->
 
                     <table style="font-size: 14px; margin-bottom: 10px; margin-top: 40px;">
                         <tr style="text-align: right !important;">
@@ -791,11 +791,11 @@
                                 <span class="onchange_content"></span>
                             </td>
                         </tr>
-                        <tr> <!--#WITH_HELD 3/9 - start -->
+                        <tr> <!--#WITH_HELD 3/11 - start -->
                             <td style="padding-top: 15px;">
-                                <span id="rev_rslt_hld_content" class="dynamic-text"></span>
+                                <span id="rev_rslt_hld_content_regen" class="dynamic-text"></span>
                             </td>
-                        </tr> <!--#WITH_HELD 3/9 - end -->
+                        </tr> <!--#WITH_HELD 3/11 - end -->
 
                     </table>
 
@@ -1727,7 +1727,7 @@
                 var qr_data = res.data.qr
                 var mark_status = res.data.markStatus
                 var course_reg = res.data.studDetails.courseName + " (" + res.data.studDetails.courseCode + ")"
-                var revRsltHldDtls = res.data.revRsltHldDtls   //#WITH_HELD 4/9
+                var revRsltHldDtls = res.data.revRsltHldDtls   //#WITH_HELD 4/11
 
                 // console.log("CC: ",candidateCode)
                 // console.log("CN: ",candidateName)
@@ -1751,7 +1751,7 @@
                 $("#c_name").text(candidateName)
                 $("#mark_status").text(mark_status)
                 $("#coursedet").text(course_reg)
-                $("#rev_rslt_hld_content").text(revRsltHldDtls)  //#WITH_HELD 5/9
+                $("#rev_rslt_hld_content").text(revRsltHldDtls)  //#WITH_HELD 5/11
 
                 if (!mark_status.includes("not changed")) {
                     $(".onchange_content").text("")
@@ -1795,7 +1795,7 @@
         var c_code = $("#c_code").text()
         var c_name = $("#c_name").text()
         var section_id = $("#section_id").text()
-        var rslt_hld_dtls_rvln = $("#rev_rslt_hld_content").text()   //#WITH_HELD 6/9
+        var rslt_hld_dtls_rvln = $("#rev_rslt_hld_content").text()   //#WITH_HELD 6/11
 
         var memo_date = memo_dt.split('-').reverse().join('-');
         // console.log("rev_course_id", rev_course_id)
@@ -1827,7 +1827,7 @@
             "c_code": c_code,
             "c_name": c_name,
             "section_id": section_id,
-            "rslt_hld_dtls_rvln":rslt_hld_dtls_rvln   //#WITH_HELD 7/9
+            "rslt_hld_dtls_rvln":rslt_hld_dtls_rvln   //#WITH_HELD 7/11
         }
         token = "{{csrf_token}}";
 
@@ -1916,7 +1916,7 @@
                 var qr_data = res.data.qr
                 var mark_status = res.data.markStatus
                 var course = res.data.course
-                var revRsltHldDtls = res.data.revRsltHldDtls   //#WITH_HELD 8/9
+                var revRsltHldDtls = res.data.revRsltHldDtls   //#WITH_HELD 8/11
 
                 $("#applcn_date").text(start_date)
                 $("#section_id_vw").text(section)
@@ -1925,7 +1925,7 @@
                 $("#c_name_vw").text(candidateName)
                 $("#mark_status_vw").text(mark_status)
                 $("#course_det_vw").text(course)
-                $("#rev_rslt_hld_content_vw").text(revRsltHldDtls)   //#WITH_HELD 9/9
+                $("#rev_rslt_hld_content_vw").text(revRsltHldDtls)   //#WITH_HELD 9/11
                 
                 if (!mark_status.includes("not changed")) {
                     $(".onchange_content").text("")
@@ -2452,6 +2452,7 @@
                 var qr_data = res.data.qr
                 var mark_status = res.data.markStatus
                 var course_reg = res.data.studDetails.courseName + " (" + res.data.studDetails.courseCode + ")"
+                var revRsltHldDtls = res.data.revRsltHldDtls   //#WITH_HELD 10/11
 
                 // console.log("CC: ",candidateCode)
                 // console.log("CN: ",candidateName)
@@ -2475,7 +2476,7 @@
                 $("#c_name_regen").text(candidateName)
                 $("#mark_status_regen").text(mark_status)
                 $("#coursedet_regen").text(course_reg)
-
+                $("#rev_rslt_hld_content_regen").text(revRsltHldDtls)  //#WITH_HELD 11/11
                 if (!mark_status.includes("not changed")) {
                     $(".onchange_content").text("")
                 }
