@@ -1431,6 +1431,7 @@
                         if (rev.revStatus == "COMPLETED") {
                             memo_html = '<a id="MemoSndBtn" class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" data-target="#MemoSendModal" onclick="MemoDetails(' + rev.revCrsId + ')">Generate Result and Send Memo</a>'
                             checkbx_html = '<td class="text-center"><label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-chk" id="customer-all-info" value="' + rev.revCrsId + '">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label></td>'
+                            result_view = '<a id="RsltViewBtn" class="dropdown-item" href="javascript:void(1);" data-toggle="modal" data-target="#ResultViewModal" onclick="myfunction(' + exam_id + ',' + rev.cndId + ')">Result View</a>'
                         } else if (memo_view_status.includes(rev.revStatus)) {
                             memo_html = '<a id="MemoSndBtn" class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" data-target="#MemoViewModal" onclick="MemoView(' + rev.revCrsId + ')">Memo View</a>'
                             result_view = '<a id="RsltViewBtn" class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target="#ResultViewModal" onclick="myfunction(' + exam_id + ',' + rev.cndId + ')">Result View</a>'
@@ -1446,6 +1447,8 @@
                         }// CHANGE STATUS - END - 1/2    & REVALUATION RESULT REGENERATE - START(2/3)  
                         else if (rev.revStatus == "INACTIVE") {
                             result_view = '<a id="MemoSndBtn" class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" data-target="#ResultRegenModal" onclick="MemoDetailsRegen(' + rev.revCrsId + ')">Regenerate Result</a>'
+                            memo_html = '<a id="RsltViewBtn" class="dropdown-item" href="javascript:void(1);" data-toggle="modal" data-target="#ResultViewModal" onclick="myfunction(' + exam_id + ',' + rev.cndId + ')">Result View</a>'
+
                         }// REVALUATION RESULT REGENERATE - END(2/3)       
                         else {
                             memo_html = '<a id="MemoSndBtn" class="dropdown-item" href="javascript:void(0);">No available actions</a>'
