@@ -2445,13 +2445,9 @@ class ConsolidatedMarkListGenerate(APIView):
                     "total_awarded": total_awarded_mark,
                     "total_max": total_max,
                     "total_min": total_min,
-                    "result_status": 
-                    
-                    "WITH HELD" if is_with_hld
-                    else "PASSED" if is_pass 
-                    else "FAILED" if prgm_id in [92,54]
-                    else "PASSED IN PRACTICAL ONLY" if plvf_pass
-                    else ( "FAILED" if (len(finalmarkdata) > 0) else "EXTERNL MARK ENTRY EMPTY" ),
+                    "result_status": "WITH HELD" if is_with_hld else
+                                     "PASSED" if is_pass else
+                                      ( "FAILED" if (len(finalmarkdata) > 0) else "EXTERNL MARK ENTRY EMPTY" ),
                     "semester_marks": sem_wise_mark,
                     "grand_total": con_grand_total
                     if is_final_sem
@@ -7330,8 +7326,8 @@ class UGMarkListGenerate(APIView):
                         if is_with_hld
                         else "PASSED"
                         if is_pass
-                        else "PASSED IN PRACTICAL ONLY"
-                        if plvf_pass
+                        # else "PASSED IN PRACTICAL ONLY"
+                        # if plvf_pass
                         else (
                             "FAILED"
                             if (len(finalmarkdata) > 0)
@@ -10322,8 +10318,8 @@ class GenerateUGConsolidate(APIView):
                             if is_with_hld
                             else "PASSED"
                             if is_pass
-                            else "PASSED IN PRACTICAL ONLY"
-                            if plvf_pass
+                            # else "PASSED IN PRACTICAL ONLY"
+                            # if plvf_pass
                             else (
                                 "FAILED"
                                 if (len(finalmarkdata) > 0)
@@ -12427,8 +12423,8 @@ class GenerateUGConsolidate(APIView):
                             if is_with_hld
                             else "PASSED"
                             if is_pass
-                            else "PASSED IN PRACTICAL ONLY"
-                            if plvf_pass
+                            # else "PASSED IN PRACTICAL ONLY"
+                            # if plvf_pass
                             else (
                                 "FAILED"
                                 if (len(finalmarkdata) > 0)
@@ -14367,8 +14363,8 @@ class MarklistPortal(APIView):
                         if is_with_hld
                         else "PASSED"
                         if is_pass
-                        else "PASSED IN PRACTICAL ONLY"
-                        if plvf_pass
+                        # else "PASSED IN PRACTICAL ONLY"
+                        # if plvf_pass
                         else (
                             "FAILED"
                             if (len(finalmarkdata) > 0)
@@ -16026,7 +16022,7 @@ class MarklistPortal(APIView):
                         "total_min": total_min,
                         "result_status": "WITH HELD" if is_with_hld
                         else "PASSED" if is_pass
-                        else "PASSED IN PRACTICAL ONLY" if plvf_pass
+                        # else "PASSED IN PRACTICAL ONLY" if plvf_pass
                         else ("FAILED" if (len(finalmarkdata) > 0) else "EXTERNL MARK ENTRY EMPTY"),
                         "semester_marks": sem_wise_mark,
                         "grand_total": int(grand_total+0.5),
@@ -17736,8 +17732,8 @@ class MarklistPortal(APIView):
                         "total_min": total_min,
                         "result_status": "WITH HELD" if is_with_hld 
                         else "PASSED" if is_pass 
-                        else "FAILED" if program_class_id in (6,13,12,11,10) or prgm_id==54
-                        else "PASSED IN PRACTICAL ONLY" if plvf_pass 
+                        # else "FAILED" if program_class_id in (6,13,12,11,10) or prgm_id==54
+                        # else "PASSED IN PRACTICAL ONLY" if plvf_pass 
                         else("FAILED" if (len(finalmarkdata) > 0) else "EXTERNL MARK ENTRY EMPTY"),
                         "semester_marks": sem_wise_mark,
                         "grand_total": con_grand_total if is_final_sem == 'True' and course_pass == "PASSED" else grand_total,
@@ -19950,12 +19946,10 @@ class ConsolidatedPortal(APIView):
                             "total_awarded": total_awarded,
                             "total_max": total_max,
                             "total_min": total_min,
-                            "result_status": "WITH HELD"
-                            if is_with_hld
-                            else "PASSED"
-                            if is_pass
-                            else "PASSED IN PRACTICAL ONLY"
-                            if plvf_pass
+                            "result_status": "WITH HELD" if is_with_hld
+                            else "PASSED" if is_pass
+                            # else "PASSED IN PRACTICAL ONLY"
+                            # if plvf_pass
                             else (
                                 "FAILED"
                                 if (len(finalmarkdata) > 0)
@@ -21988,8 +21982,8 @@ class ConsolidatedPortal(APIView):
                                 if is_with_hld
                                 else "PASSED"
                                 if is_pass
-                                else "PASSED IN PRACTICAL ONLY"
-                                if plvf_pass
+                                # else "PASSED IN PRACTICAL ONLY"
+                                # if plvf_pass
                                 else (
                                     "FAILED"
                                     if (len(finalmarkdata) > 0)
@@ -23781,8 +23775,8 @@ class ConsolidatedPortal(APIView):
                         if is_with_hld
                         else "PASSED"
                         if is_pass
-                        else "PASSED IN PRACTICAL ONLY"
-                        if plvf_pass
+                        # else "PASSED IN PRACTICAL ONLY"
+                        # if plvf_pass
                         else (
                             "FAILED"
                             if (len(finalmarkdata) > 0)
