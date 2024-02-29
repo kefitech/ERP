@@ -19966,7 +19966,8 @@ class ConsolidatedPortal(APIView):
                             "gen_date": date_gen,
                             "course_pass": course_pass,
                             # "val_status":val_status,
-                            "consolgradecard":consolgradecard
+                            "consolgradecard":consolgradecard,
+                            "datetime":datetime.now().strftime('%Y-%m-%d %H:%M'),
                             # "apprvl_date": signed_date,
                         }
                     
@@ -22003,6 +22004,7 @@ class ConsolidatedPortal(APIView):
                                 "totalcredit":tcredit,
                                 "bedpercentage":bedpercentage,
                                 "bedpercentagegrade":bedpercentagegrade,
+                                "datetime":datetime.now().strftime('%Y-%m-%d %H:%M'),
                                 
                                
                                 # "apprvl_date": signed_date,
