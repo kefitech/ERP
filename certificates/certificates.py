@@ -7804,8 +7804,7 @@ class UG_ProvisionalCandidates(APIView):
                     student_sems=SGPA.objects.filter(
                         student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
                         student_semester__student_details=stud_det,status_id=48
-                    ).values_list("student_semester", flat=True).order_by('student_semester__colg_batch_prgm_sem__prgm_semester__semester')
-                  
+                    ).values_list("student_semester", flat=True).order_by('student_semester__colg_batch_prgm_sem__prgm_semester__semester').distinct()
                     numbers = [item['sgpa'] for item in sgpa_mark_obj_list]
                     stud_semm=[str(number) for number in student_sems.values_list('student_semester', flat=True)]
                     credit=0
