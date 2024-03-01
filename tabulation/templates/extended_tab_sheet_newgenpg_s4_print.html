@@ -222,7 +222,11 @@
                         {% endif %}
 
                         <!-- GM -->
+                        {% if m.grace_mark %}
+                        <td class="border-l">{{m.grace_mark}}</span></td>
+                        {% else %}
                         <td class="border-l">-</td>
+                        {% endif %}
 
                         <!-- Total mark -->
                         {% if m.is_passed == "F"%}
@@ -417,7 +421,11 @@
                         {% endif %}
 
                         <!-- GM -->
+                        {% if m.grace_mark %}
+                        <td class="border-l">{{m.grace_mark}}</span></td>
+                        {% else %}
                         <td class="border-l">-</td>
+                        {% endif %}
 
                         <!-- Total mark -->
                         {% if m.is_passed == "F"%}
