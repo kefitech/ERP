@@ -742,7 +742,7 @@ class RevaluationStatusReportSerializer(serializers.ModelSerializer):
         
     def get_new_mrk(self,obj):
         try:
-            if obj.status.id in [COMPLETED_STATE,RESULT_GENERATED,INACTIVE_STATE]:
+            if obj.status.id in [COMPLETED_STATE,RESULT_GENERATED,RESULT_HOLD,INACTIVE_STATE]:
                 if obj.new_mark != "NA":
                     mark = round_to_nearest_integer(float(mark_decrypt(obj.new_mark)))
                 else:
