@@ -265,6 +265,14 @@
                     <!-- <td class="border-l">{{i.total_cp}}</td>
                     <td class="border-l">{{i.total_cr}}</td> -->
                     
+                    <!-- GM -->
+
+                    {% if m.grace_mark %}
+                    <td class="border-l">{{m.grace_mark}}</span></td>
+                    {% else %}
+                    <td class="border-l">-</td>
+                    {% endif %}
+
                     {% if m.is_passed == "F"%}
                     <td class="border-l"><span class="circleFail">{{m.total_mark}}</span></td>
                     {% else %}
@@ -508,7 +516,14 @@
                 <td class="border-l">-</td>
                 <!-- <td class="border-l">{{i.total_cp}}</td>
                 <td class="border-l">{{i.total_cr}}</td> -->
-                
+
+                <!-- GM -->
+                {% if m.grace_mark %}
+                <td class="border-l">{{m.grace_mark}}</span></td>
+                {% else %}
+                <td class="border-l">-</td>
+                {% endif %}
+
                 {% if m.is_passed == "F"%}
                 <td class="border-l"><span class="circleFail">{{m.total_mark}}</span></td>
                 {% else %}
