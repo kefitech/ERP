@@ -1449,7 +1449,11 @@
                             result_view = '<a id="MemoSndBtn" class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" data-target="#ResultRegenModal" onclick="MemoDetailsRegen(' + rev.revCrsId + ')">Regenerate Result</a>'
                             memo_html = '<a id="RsltViewBtn" class="dropdown-item" href="javascript:void(1);" data-toggle="modal" data-target="#ResultViewModal" onclick="myfunction(' + exam_id + ',' + rev.cndId + ')">Result View</a>'
 
-                        }// REVALUATION RESULT REGENERATE - END(2/3)       
+                        }// REVALUATION RESULT REGENERATE - END(2/3)  
+                        else if (rev.revStatus == "RESULT HOLD") {
+                            memo_html = '<a id="MemoSndBtn" class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" data-target="#MemoViewModal" onclick="MemoView(' + rev.revCrsId + ')">Memo View</a>'
+                            result_view = '<a id="RsltViewBtn" class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target="#ResultViewModal" onclick="myfunction(' + exam_id + ',' + rev.cndId + ')">Result View</a>'
+                        }     
                         else {
                             memo_html = '<a id="MemoSndBtn" class="dropdown-item" href="javascript:void(0);">No available actions</a>'
                         }
