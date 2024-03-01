@@ -105,9 +105,10 @@ class Demandcost(ListAPIView):
                     
 
                     paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
+                    if paymentregobj:
 
-                    remitted_date=paymentregobj.created_on
-                    remitt_date = remitted_date.replace(tzinfo=None).date()  # Convert to datetime.date
+                        remitted_date=paymentregobj.created_on
+                        remitt_date = remitted_date.replace(tzinfo=None).date()  # Convert to datetime.date
 
                     examregcorsobj=ExamRegistrationCourseMapper.objects.filter(exam_registration_id=examregid).all()
                     for examregcors in examregcorsobj:
@@ -173,9 +174,10 @@ class Demandcost(ListAPIView):
                     applicationfee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
 
                     examid=ExamRegistration.objects.filter(id=examregid).first().exam_id
-                    created_onobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first().created_on
-                    
-                    created_on = created_onobj.replace(tzinfo=None).date()  # Convert to datetime.date
+                    created_onobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
+                    if created_onobj:
+                        created_onobj=created_onobj.created_on
+                        created_on = created_onobj.replace(tzinfo=None).date()  # Convert to datetime.date
         
                     normalstartdate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=1).first().start_date
                     normalenddate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=1).first().end_date
@@ -204,9 +206,14 @@ class Demandcost(ListAPIView):
                     
                     if fee_consession==False:
                         paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
-                        collection_amnt=paymentregobj.amount_to_paid
+                        if paymentregobj:
+                            collection_amnt=paymentregobj.amount_to_paid
 
-                        demand=float(collection_amnt)
+                            demand=float(collection_amnt)
+                        else:
+                            collection_amnt=0
+                            demand=total_fee+fine+marklistfee+campfee+applicationfee
+
                     else:
                         demand=total_fee+fine+marklistfee+campfee+applicationfee
                         paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
@@ -252,12 +259,15 @@ class Demandcost(ListAPIView):
 
                     fee_consession=StudentBase.objects.filter(user_id=created_id).first().fee_concession_status
                     print("feeeeeeeeeee",fee_consession)
+                    print("feeeeeeeeeee",examregid)
 
                     paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
-
-                    remitted_date=paymentregobj.created_on
-                    remitt_date = remitted_date.replace(tzinfo=None).date()  # Convert to datetime.date
-
+                    if paymentregobj:
+                        remitted_date=paymentregobj.created_on
+                    
+                        
+                        remitt_date = remitted_date.replace(tzinfo=None).date()  # Convert to datetime.date
+                    
                     examregcorsobj=ExamRegistrationCourseMapper.objects.filter(exam_registration_id=examregid).all()
                     for examregcors in examregcorsobj:
 
@@ -298,9 +308,14 @@ class Demandcost(ListAPIView):
                     marklistfee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
                     fee_parameter = FeeParameters.objects.get(name='CV camp')
                     campfee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
+                    fee_parameter = FeeParameters.objects.get(name='Application')
+
+                    applicationfee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
                     examid=ExamRegistration.objects.filter(id=examregid).first().exam_id
-                    created_onobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first().created_on
-                    created_on = created_onobj.replace(tzinfo=None).date()  # Convert to datetime.date
+                    created_onobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
+                    if created_onobj:
+                        created_onobj=created_onobj.created_on
+                        created_on = created_onobj.replace(tzinfo=None).date()  # Convert to datetime.date
 
                     normalstartdate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=1).first().start_date
                     normalenddate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=1).first().end_date
@@ -333,10 +348,15 @@ class Demandcost(ListAPIView):
 
                     if fee_consession==False:
                         paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
-                        collection_amnt=paymentregobj.amount_to_paid
+                        if paymentregobj:
+                            collection_amnt=paymentregobj.amount_to_paid
 
-                        demand=float(collection_amnt)
-                        print("deeeeeeeeeee",demand)
+                            demand=float(collection_amnt)
+                            print("deeeeeeeeeee",demand)
+                        else:
+                            collection_amnt=0
+                            demand=total_fee+fine+marklistfee+campfee+applicationfee
+
                     else:
                         demand=total_fee+fine+marklistfee+campfee+applicationfee
                         print("//////demand",demand)
@@ -400,9 +420,9 @@ class Demandcost(ListAPIView):
 
                                             
                                         paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
-
-                                        remitted_date=paymentregobj.created_on
-                                        remitt_date = remitted_date.replace(tzinfo=None).date() 
+                                        if paymentregobj:
+                                            remitted_date=paymentregobj.created_on
+                                            remitt_date = remitted_date.replace(tzinfo=None).date() 
                                         examregcorsobj=ExamRegistrationCourseMapper.objects.filter(exam_registration_id=examregid).all()
                                         for examregcors in examregcorsobj:
 
@@ -443,9 +463,14 @@ class Demandcost(ListAPIView):
                                         marklistfee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
                                         fee_parameter = FeeParameters.objects.get(name='CV camp')
                                         campfee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
+                                        fee_parameter = FeeParameters.objects.get(name='Application')
+
+                                        applicationfee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
                                         examid=ExamRegistration.objects.filter(id=examregid).first().exam_id
-                                        created_onobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first().created_on
-                                        created_on = created_onobj.replace(tzinfo=None).date()  # Convert to datetime.date
+                                        created_onobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
+                                        if created_onobj:
+                                            created_onobj=created_onobj.created_on
+                                            created_on = created_onobj.replace(tzinfo=None).date()  # Convert to datetime.date
 
                                         normalstartdate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=1).first().start_date
                                         normalenddate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=1).first().end_date
@@ -478,10 +503,15 @@ class Demandcost(ListAPIView):
                     
                                         if fee_consession==False:
                                             paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
-                                            collection_amnt=paymentregobj.amount_to_paid
+                                            if paymentregobj:
+                                                collection_amnt=paymentregobj.amount_to_paid
 
-                                            demand=float(collection_amnt)
-                                            print("deeeeeeeeeee",demand)
+                                                demand=float(collection_amnt)
+                                                print("deeeeeeeeeee",demand)
+                                            else:
+                                                collection_amnt=0
+                                                demand=total_fee+fine+marklistfee+campfee+applicationfee
+
                                         else:
                                             demand=total_fee+fine+marklistfee+campfee+applicationfee
 
@@ -638,9 +668,9 @@ class DemandcostPrint(ListAPIView):
                     print("feeeeeeeeeee",fee_consession)
 
                     paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
-
-                    remitted_date=paymentregobj.created_on
-                    remitt_date = remitted_date.replace(tzinfo=None).date()  # Convert to datetime.date
+                    if paymentregobj:
+                        remitted_date=paymentregobj.created_on
+                        remitt_date = remitted_date.replace(tzinfo=None).date()  # Convert to datetime.date
 
                     examregcorsobj=ExamRegistrationCourseMapper.objects.filter(exam_registration_id=examregid).all()
                     for examregcors in examregcorsobj:
@@ -704,11 +734,15 @@ class DemandcostPrint(ListAPIView):
                     marklistfee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
                     fee_parameter = FeeParameters.objects.get(name='CV camp')
                     campfee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
+                    fee_parameter = FeeParameters.objects.get(name='Application')
+
+                    applicationfee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
                     examid=ExamRegistration.objects.filter(id=examregid).first().exam_id
-                    created_onobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first().created_on
+                    created_onobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
                     print("////////",created_onobj)
-                    
-                    created_on = created_onobj.replace(tzinfo=None).date()  # Convert to datetime.date
+                    if created_onobj:
+                        created_onobj=created_onobj.created_on
+                        created_on = created_onobj.replace(tzinfo=None).date()  # Convert to datetime.date
                     print("Separated Date:", created_on)
         
                     normalstartdate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=1).first().start_date
@@ -742,12 +776,17 @@ class DemandcostPrint(ListAPIView):
                     
                     if fee_consession==False:
                         paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
-                        collection_amnt=paymentregobj.amount_to_paid
+                        if paymentregobj:
+                            collection_amnt=paymentregobj.amount_to_paid
 
-                        demand=float(collection_amnt)
-                        print("deeeeeeeeeee",demand)
+                            demand=float(collection_amnt)
+                            print("deeeeeeeeeee",demand)
+                        else:
+                            collection_amnt=0
+                            demand=total_fee+fine+marklistfee+campfee+applicationfee
+
                     else:
-                        demand=total_fee+fine+marklistfee+campfee
+                        demand=total_fee+fine+marklistfee+campfee+applicationfee
                         print("//////demand222222222",demand)
                         paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
                         if paymentregobj:
@@ -832,9 +871,9 @@ class Demandcostsecprint(ListAPIView):
                     print("feeeeeeeeeee",fee_consession)
 
                     paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
-
-                    remitted_date=paymentregobj.created_on
-                    remitt_date = remitted_date.replace(tzinfo=None).date()  # Convert to datetime.date
+                    if paymentregobj:
+                        remitted_date=paymentregobj.created_on
+                        remitt_date = remitted_date.replace(tzinfo=None).date()  # Convert to datetime.date
 
                     examregcorsobj=ExamRegistrationCourseMapper.objects.filter(exam_registration_id=examregid).all()
                     for examregcors in examregcorsobj:
@@ -876,9 +915,14 @@ class Demandcostsecprint(ListAPIView):
                     marklistfee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
                     fee_parameter = FeeParameters.objects.get(name='CV camp')
                     campfee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
+                    fee_parameter = FeeParameters.objects.get(name='Application')
+
+                    applicationfee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
                     examid=ExamRegistration.objects.filter(id=examregid).first().exam_id
-                    created_onobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first().created_on
-                    created_on = created_onobj.replace(tzinfo=None).date()  # Convert to datetime.date
+                    created_onobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
+                    if created_onobj:
+                        created_onobj=created_onobj.created_on
+                        created_on = created_onobj.replace(tzinfo=None).date()  # Convert to datetime.date
 
                     normalstartdate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=1).first().start_date
                     normalenddate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=1).first().end_date
@@ -911,12 +955,17 @@ class Demandcostsecprint(ListAPIView):
 
                     if fee_consession==False:
                         paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
-                        collection_amnt=paymentregobj.amount_to_paid
+                        if paymentregobj:
+                            collection_amnt=paymentregobj.amount_to_paid
 
-                        demand=float(collection_amnt)
-                        print("deeeeeeeeeee",demand)
+                            demand=float(collection_amnt)
+                            print("deeeeeeeeeee",demand)
+                        else:
+                            collection_amnt=0
+                            demand=total_fee+fine+marklistfee+campfee+applicationfee
+
                     else:
-                        demand=total_fee+fine+marklistfee+campfee
+                        demand=total_fee+fine+marklistfee+campfee+applicationfee
                         print("//////demand",demand)
                         paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
                         if paymentregobj:
@@ -978,9 +1027,9 @@ class Demandcostsecprint(ListAPIView):
 
                                             
                                         paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
-
-                                        remitted_date=paymentregobj.created_on
-                                        remitt_date = remitted_date.replace(tzinfo=None).date() 
+                                        if paymentregobj:
+                                            remitted_date=paymentregobj.created_on
+                                            remitt_date = remitted_date.replace(tzinfo=None).date() 
                                         examregcorsobj=ExamRegistrationCourseMapper.objects.filter(exam_registration_id=examregid).all()
                                         for examregcors in examregcorsobj:
 
@@ -1021,9 +1070,14 @@ class Demandcostsecprint(ListAPIView):
                                         marklistfee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
                                         fee_parameter = FeeParameters.objects.get(name='CV camp')
                                         campfee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
+                                        fee_parameter = FeeParameters.objects.get(name='Application')
+
+                                        applicationfee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
                                         examid=ExamRegistration.objects.filter(id=examregid).first().exam_id
-                                        created_onobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first().created_on
-                                        created_on = created_onobj.replace(tzinfo=None).date()  # Convert to datetime.date
+                                        created_onobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
+                                        if created_onobj:
+                                            created_onobj=created_onobj.created_on
+                                            created_on = created_onobj.replace(tzinfo=None).date()  # Convert to datetime.date
 
                                         normalstartdate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=1).first().start_date
                                         normalenddate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=1).first().end_date
@@ -1056,12 +1110,17 @@ class Demandcostsecprint(ListAPIView):
                     
                                         if fee_consession==False:
                                             paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
-                                            collection_amnt=paymentregobj.amount_to_paid
+                                            if paymentregobj:
+                                                collection_amnt=paymentregobj.amount_to_paid
 
-                                            demand=float(collection_amnt)
-                                            print("deeeeeeeeeee",demand)
+                                                demand=float(collection_amnt)
+                                                print("deeeeeeeeeee",demand)
+                                            else:
+                                                collection_amnt=0
+                                                demand=total_fee+fine+marklistfee+campfee+applicationfee
+
                                         else:
-                                            demand=total_fee+fine+marklistfee+campfee
+                                            demand=total_fee+fine+marklistfee+campfee+applicationfee
 
                                             print("//////demand",demand)
                                             paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
