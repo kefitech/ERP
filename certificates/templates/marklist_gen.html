@@ -1828,11 +1828,10 @@
                 }
                 
                 result.courseMin=c_max*(0.5)
-                if (result.courseType==19){
-                    result.externalMin="-"
-                    console.log("Helooo7")
-                }
-                console.log(result.externalMin)
+                // if (result.courseType==19){
+                //     result.externalMin="-"
+                //     console.log("Helooo7")
+                // }
                 /*console.log(result)*/
                 tbody.append(
                     `<tr>
@@ -2053,12 +2052,12 @@
                                         `<td class="border-l">${result.final}</td>`
 
                                         +(isMCA? ``:`<td class="border-l">${result.externalMax}</td>
-                                        <td class="border-l">${result.externalMin}</td>`)+
+                                        <td class="border-l"> - </td>`)+
                                         
                                         `<td class="border-l">${total}</td>`
 
                                         +(isMCA? ``:`<td class="border-l">${c_max}</td>
-                                        <td class="border-l">${result.courseMin}</td>`)+
+                                        <td class="border-l"> - </td>`)+
                                         
                                         `
                                     </tr>
