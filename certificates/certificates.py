@@ -983,8 +983,7 @@ class ConsolidatedMarkListGenerate(APIView):
                         internal_mark_dict = {
                             "internal_mark": decrypted_message.decode()
                         }
-                        
-                        intrr_value  = round_to_nearest_integer(float(internal_mark_dict["internal_mark"]))
+                        intrr_value  = internal_mark_dict["internal_mark"]
                         inter = float(intrr_value)
                         intrr_vale = list(
                             filter(
@@ -1154,7 +1153,7 @@ class ConsolidatedMarkListGenerate(APIView):
                             ext_min_mark = m_extrl_[0].get("min_mark")
 
                         plvffinalmark_dict = {
-                            "final": round_to_nearest_integer(plvffinalmark_list),
+                            "final": plvffinalmark_list,
                             "course_name": cours_name,
                             "course_code": cours_code,
                             "course_type": cours_type,
@@ -1402,7 +1401,7 @@ class ConsolidatedMarkListGenerate(APIView):
                             
                 
                     finalmark_dict = {
-                        "final": round_to_nearest_integer(finalmark_list),
+                        "final": finalmark_list,
                         "course_name": cours_nme,
                         "course_code": cours_code,
                         "course_type": cours_type,
@@ -1484,7 +1483,7 @@ class ConsolidatedMarkListGenerate(APIView):
                         ext_min_mark = m_extrl_[0].get("min_mark")
                     plvf_value = 0
                     finalmark_dict = {
-                        "final": round_to_nearest_integer(finalmark_list),
+                        "final": finalmark_list,
                         "course_name": cours_nme,
                         "course_code": cours_code,
                         "course_type": cours_type,
@@ -1686,7 +1685,7 @@ class ConsolidatedMarkListGenerate(APIView):
                             total_awarded_mark=0
                             con_grand_total=0
                             for item in sgpa_mark:
-                                item['total']=round_to_nearest_integer(float(item['total']))
+                                item['total']=float(item['total'])
                                 total_awarded_mark += float(item['total'])
                             con_grand_total=total_awarded_mark
                             if tmp_lst:
@@ -14817,7 +14816,7 @@ class MarklistPortal(APIView):
                                 (str(mymark).encode())
                             )
                             external_mark_dict = {
-                                "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
+                                "external_mark": decrypted_message.decode()
                             }
                             exnl_value = external_mark_dict["external_mark"]
 
@@ -16151,7 +16150,7 @@ class MarklistPortal(APIView):
                                 "internal_mark": decrypted_message.decode()
                             }
 
-                            intrr_value = round_to_nearest_integer(float(internal_mark_dict["internal_mark"]))
+                            intrr_value = internal_mark_dict["internal_mark"]
                             inter = float(intrr_value)
                             intrr_vale = list(
                                 filter(
@@ -16326,7 +16325,7 @@ class MarklistPortal(APIView):
                                 ext_min_mark = m_extrl_[0].get("min_mark")
 
                             plvffinalmark_dict = {
-                                "final": round_to_nearest_integer(plvffinalmark_list) if prgm_group_id == 4 else plvffinalmark_list,
+                                "final": plvffinalmark_list,
                                 "course_name": cours_name,
                                 "course_code": cours_code,
                                 "course_type": cours_type,
@@ -16459,7 +16458,7 @@ class MarklistPortal(APIView):
                                 (str(mymark).encode())
                             )
                             external_mark_dict = {
-                                "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
+                                "external_mark": decrypted_message.decode()
                             }
                             exnl_value = external_mark_dict["external_mark"]
 
@@ -16600,7 +16599,7 @@ class MarklistPortal(APIView):
  
                         else:
                             finalmark_dict = {
-                                "final": round_to_nearest_integer(finalmark_list) if prgm_group_id == 4 else finalmark_list,
+                                "final": finalmark_list,
                                 "course_name": cours_nme,
                                 "course_code": cours_code,
                                 "course_type": cours_type,
@@ -16683,7 +16682,7 @@ class MarklistPortal(APIView):
                             ext_min_mark = m_extrl_[0].get("min_mark")
                         plvf_value = 0
                         finalmark_dict = {
-                            "final": round_to_nearest_integer(finalmark_list) if prgm_group_id == 4 else finalmark_list,
+                            "final": finalmark_list,
                             "course_name": cours_nme,
                             "course_code": cours_code,
                             "course_type": cours_type,
@@ -16918,7 +16917,7 @@ class MarklistPortal(APIView):
                                 total_awarded_mark=0
                                 con_grand_total=0
                                 for item in sgpa_mark:
-                                    item['total'] = round_to_nearest_integer(float(item['total']))
+                                    item['total'] = float(item['total'])
                                     total_awarded_mark += float(item['total'])
                                 con_grand_total=total_awarded_mark
                                 
@@ -20687,7 +20686,7 @@ class ConsolidatedPortal(APIView):
                                         (str(mymark).encode())
                                     )
                                     external_mark_dict = {
-                                        "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
+                                        "external_mark": decrypted_message.decode()
                                     }
                                     
                                     exnl_value = external_mark_dict["external_mark"]
@@ -22250,7 +22249,7 @@ class ConsolidatedPortal(APIView):
                                 "internal_mark": decrypted_message.decode()
                             }
 
-                            intrr_value = round_to_nearest_integer(float(internal_mark_dict["internal_mark"]))
+                            intrr_value = internal_mark_dict["internal_mark"]
                             inter = float(intrr_value)
                             intrr_vale = list(
                                 filter(
@@ -22419,7 +22418,7 @@ class ConsolidatedPortal(APIView):
                                 ext_min_mark = m_extrl_[0].get("min_mark")
 
                             plvffinalmark_dict = {
-                                "final": round_to_nearest_integer(plvffinalmark_list),
+                                "final": plvffinalmark_list,
                                 "course_name": cours_name,
                                 "course_code": cours_code,
                                 "course_type": cours_type,
@@ -22664,7 +22663,7 @@ class ConsolidatedPortal(APIView):
                                 extr_value_dict["final"] += finalmark_list
                         else:
                             finalmark_dict = {
-                                "final": round_to_nearest_integer(finalmark_list),
+                                "final": finalmark_list,
                                 "course_name": cours_nme,
                                 "course_code": cours_code,
                                 "course_type": cours_type,
@@ -22745,7 +22744,7 @@ class ConsolidatedPortal(APIView):
                             ext_min_mark = m_extrl_[0].get("min_mark")
                         plvf_value = 0
                         finalmark_dict = {
-                            "final": round_to_nearest_integer(finalmark_list),
+                            "final": finalmark_list,
                             "course_name": cours_nme,
                             "course_code": cours_code,
                             "course_type": cours_type,
@@ -22993,7 +22992,7 @@ class ConsolidatedPortal(APIView):
                                 total_awarded_mark=0
                                 con_grand_total=0
                                 for item in sgpa_mark:
-                                    item['total'] = round_to_nearest_integer(float(item['total']))
+                                    item['total'] = float(item['total'])
                                     total_awarded_mark += float(item['total'])
                                 con_grand_total=total_awarded_mark
                                 if tmp_lst:
@@ -23560,7 +23559,7 @@ class ConsolidatedPortal(APIView):
                             ext_min_mark = m_extrl_[0].get("min_mark")
 
                         plvffinalmark_dict = {
-                            "final": round_to_nearest_integer(plvffinalmark_list),
+                            "final": plvffinalmark_list,
                             "course_name": cours_name,
                             "course_code": cours_code,
                             "course_type": cours_type,
