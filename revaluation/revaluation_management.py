@@ -3218,6 +3218,151 @@ class RevaluationResultRegenerate(ListAPIView):
 # REVALUATION RESULT REGENERATE - END(1/1)
 
 
+# REVALUATION RESULT REGENERATE-WITHOUT SENDING EMAIL - START(1/1)
+
+class RevaluationResultRegenerateWithoutMemoGeneration(ListAPIView):
+    def post(self,request):
+        try:
+            rev_crs_id = request.data.get("rev_course_id")
+            start_date = request.data.get("memo_date")
+            # end_date = request.data.get("end_date")
+            exam = request.data.get("exam")
+            c_code = request.data.get("c_code")
+            c_name = request.data.get("c_name")
+            section_id = request.data.get("section_id")
+            
+            rev_crs_obj = RevaluationCourse.objects.filter(pk = rev_crs_id).first()
+
+            #-------------allow result generation of selected program students only - start-------------------------
+
+            DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(id=rev_crs_obj.digital_false_no.id).last()
+            programme_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.id
+            programme_type_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_type.id
+            programme_group_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_group.id
+            programme_class_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_class.id
+            
+
+            if programme_id not in [80,81,82,83,84,85,86,87,88,89,90,91,23,24,21,20,22]:
+                return format_response(False,"Sorry! Not able to publish result and generate memo.",{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='rev_status_report_list.html')
+
+            #----------allow result generation of selected program students only - end-------------------------------------------------
+
+            RevaluationCourse_tot_cnt=RevaluationCourse.objects.filter(revaluation_application=rev_crs_obj.revaluation_application).count()
+            RevaluationCourse_cmpltd_cnt=RevaluationCourse.objects.filter(revaluation_application=rev_crs_obj.revaluation_application,status_id=INACTIVE_STATE).count()
+            if(RevaluationCourse_tot_cnt != RevaluationCourse_cmpltd_cnt):
+                return format_response(False,"Sorry! evaluation of all courses applied for revaluation is not completed for selected student. Not able to publish result and generate memo.",{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='rev_status_report_list.html')
+            else:
+                #------------------------------To Generate Result - Start ----------------------------------------------------#
+
+                #-------------To call procedure for deleting moderation if modderation already exist - start-------------------#
+
+                rev_crs_obj = RevaluationCourse.objects.filter(pk = rev_crs_id).first()
+                exam_reg_id= rev_crs_obj.revaluation_application.exam_registration.id
+                input_data={"exam_reg_id":exam_reg_id}
+                params = config_uat2()
+                conn = psycopg2.connect(**params)
+                cur=conn.cursor()
+                cur.execute("CALL uok.rev_rslt_regen_moderation_delete_proc(%s)", (Json(input_data),))
+                conn.commit()
+                conn.close()
+
+                #-------------To call procedure for deleting moderation if modderation already exist - end-------------------#
+
+                #-------------To call procedure for apply moderation - start-------------------#
+                DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(id=rev_crs_obj.digital_false_no.id).last()
+                programme_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.id
+                programme_type_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_type.id
+                programme_group_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_group.id
+                programme_class_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_class.id
+                student_semester_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.student_semester.id
+                exam_obj=rev_crs_obj.revaluation_application.exam_registration.exam
+                moderation_definition_obj=ModerationDefinition.objects.filter(exam=exam_obj).first()
+                moderation_definition_id=moderation_definition_obj.id
+                moderation_status_id=ModerationStatus.objects.filter(moderation_definition=moderation_definition_obj).first().id
+                user_id = request.user.id
+
+                moderation_id_array=[]
+                moderation_id_array.append(moderation_definition_id)
+                mod_status_id_list=[]
+                mod_status_id_list.append(moderation_status_id)
+                programme_type_list =[]
+                programme_type_list.append(programme_type_id)
+                programme_group_list = []
+                programme_group_list.append(programme_group_id)
+                programme_class_list = []
+                programme_class_list.append(programme_class_id)
+                programme_id_list = []
+                programme_id_list.append(programme_id)
+                student_semester_id_list = []
+                student_semester_id_list.append(student_semester_id)
+                effected_by_list = []
+                effected_by_list.append(user_id)
+
+                input_data={"programme_type":programme_type_list,"programme_group":programme_group_list,"programme_class":programme_class_list,"programme":programme_id_list,"moderation_definition":moderation_id_array,"moderation_status":mod_status_id_list,"student_semester":student_semester_id_list,"effected_by":effected_by_list}
+                params = config_uat2()
+                conn = psycopg2.connect(**params)
+                cur = conn.cursor()
+                cur.execute("call uok.moderation_effect_proc(%s,%s)",(Json(input_data),'res'))
+                conn.commit()
+                result = cur.fetchone()
+                conn.close()
+
+                print("AFTER MODERATION : ",result[0])
+
+                #-------------To call procedure for apply moderation - end-------------------#
+
+                #-------------To call procedure for generate result - start-------------------#
+
+                result_generation_status_id=ResultGenerationStatus.objects.filter(exam=exam_obj).first().id
+                eval_type=2
+                result_generation_status_id_list = []
+                result_generation_status_id_list.append(result_generation_status_id)
+                eval_type_id_list = []
+                eval_type_id_list.append(eval_type)
+
+                input_data={"programme_type":programme_type_list,"programme_group":programme_group_list,"programme_class":programme_class_list,"programme":programme_id_list,"res_gen_status":result_generation_status_id_list,"student_semester":student_semester_id_list,"eval_type":eval_type_id_list}
+
+                params = config_uat2()
+                conn = psycopg2.connect(**params)
+                cur=conn.cursor()
+                cur.execute("call uok.result_generate_proc_regen_rev(%s,%s)",(Json(input_data),'res'))
+                conn.commit()
+                result = cur.fetchone()
+                conn.close()
+
+                print("AFTER RESULT REGENERATION : ",result[0])
+
+                #-------------To call procedure for generate result - end-------------------#
+
+
+                #------------------------------To Generate Result - End ----------------------------------------------------#
+
+                return format_response(
+                True,
+                FETCH_SUCCESS_MSG,
+                # data =data,
+                status_code=status.HTTP_200_OK,
+                template_name='rev_status_report_list.html')
+
+        except psycopg2.Error as e:
+            # Catch PostgreSQL exceptions
+            error_message = str(e)
+
+            if "duplicate key value violates unique constraint" in error_message:
+                return format_response(False,"Sorry! Can't able to generate result twice.",{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='rev_status_report_list.html')
+
+            else:
+                logger.error(error_message, exc_info=True)
+                return format_response(False, BAD_GATEWAY, {}, BAD_GATEWAY_ERROR_CODE, status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, template_name='rev_status_report_list.html')
+
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='rev_status_report_list.html')
+
+# REVALUATION RESULT REGENERATE-WITHOUT SENDING EMAIL - END(1/1)
+
+
 #  STATUS CHANGE - 2/2 - START
 class StatusChng(ListAPIView):
     def post(self, request):
