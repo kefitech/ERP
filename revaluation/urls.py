@@ -1,26 +1,26 @@
 from django.urls import path,include
 # from . import scrutiny_online
-from .revaluation_management import (
-CampWiseRevaluationApplication,
-CampWiseRevaluationApplicationBundles,
-CampWiseRevaluationApplicationBundlesPrint,
-RevaluationSecondLevelEligibleList,
-RevaluationSecondLevelEligibleListPrint,
-RevaluationThirdLevelEligibleList,
-RevaluationThirdLevelEligibleListPrint,
-RevaluationScrutinyList,
-RevaluationScrutinyListPrint,
-RevaluationStatusReport,
-RevaluationStatusReportPrint,
-RevalMemoDetails,
-RevaluationSendMemo,
-RevaluationMemoView,
-RevaluationSendMultipleMemo,
-StudentResultModalView,
-RevaluationResultRegenerate, # REVALUATION RESULT REGENERATE(1/2)
-StatusChng, # STATUS CHANGE - 1/2
-
-)
+# from .revaluation_management import (
+# CampWiseRevaluationApplication,
+# CampWiseRevaluationApplicationBundles,
+# CampWiseRevaluationApplicationBundlesPrint,
+# RevaluationSecondLevelEligibleList,
+# RevaluationSecondLevelEligibleListPrint,
+# RevaluationThirdLevelEligibleList,
+# RevaluationThirdLevelEligibleListPrint,
+# RevaluationScrutinyList,
+# RevaluationScrutinyListPrint,
+# RevaluationStatusReport,
+# RevaluationStatusReportPrint,
+# RevalMemoDetails,
+# RevaluationSendMemo,
+# RevaluationMemoView,
+# RevaluationSendMultipleMemo,
+# StudentResultModalView,
+# RevaluationResultRegenerate, # REVALUATION RESULT REGENERATE(1/2)
+# StatusChng, # STATUS CHANGE - 1/2
+# )
+from .revaluation_management import *
 from .qr_check import (
 Qrexam,
 Decryptqrcode,
@@ -54,6 +54,6 @@ urlpatterns = [
     path('qr-decrypt',Decryptqrcode.as_view(),name ='qr-decrypt'),
 
     path('student-result-view',StudentResultModalView.as_view(), name='student-result-view'),
-    path('reval-rslt-regenerate',RevaluationResultRegenerate.as_view(),name ='reval-rslt-regenerate'), # REVALUATION RESULT REGENERATE(2/2)
+    path('reval-rslt-regenerate',RevaluationResultRegenerateWithoutMemoGeneration.as_view(),name ='reval-rslt-regenerate'), # REVALUATION RESULT REGENERATE(2/2)
     path('stus-chng',StatusChng.as_view(),name ='stus-chng'), # STATUS CHANGE - 2/2
 ]
