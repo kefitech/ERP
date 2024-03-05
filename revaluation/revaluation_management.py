@@ -1612,10 +1612,14 @@ def resultWithHeld(Exam_reg_id,usr):        #WITH_HELD 2/9-Start
     if WithHeldStudentsObj:
         if WithHeldStudentsObj.status_id == ACTIVE_STATE:
             WithHeldStudentsObj.description = WithHeldStudentsObj.description + "& change in revaluation result"
+            WithHeldStudentsObj.updated_on=timezone.now()
+            WithHeldStudentsObj.updated_by=usr
             WithHeldStudentsObj.save()
         if WithHeldStudentsObj.status_id == PENDING_STATE:
             WithHeldStudentsObj.description = "change in revaluation result"
             WithHeldStudentsObj.status_id=ACTIVE_STATE
+            WithHeldStudentsObj.updated_on=timezone.now()
+            WithHeldStudentsObj.updated_by=usr
             WithHeldStudentsObj.save()
     else:
         WithHeldStudents(
@@ -1634,10 +1638,14 @@ def resultWithHeld(Exam_reg_id,usr):        #WITH_HELD 2/9-Start
         if WithHeldStudentsCourseObj:
             if WithHeldStudentsCourseObj.status_id == ACTIVE_STATE:
                 WithHeldStudentsCourseObj.description = WithHeldStudentsObj.description + "& change in revaluation result"
+                WithHeldStudentsCourseObj.updated_on=timezone.now()
+                WithHeldStudentsCourseObj.updated_by=usr
                 WithHeldStudentsCourseObj.save()
             if WithHeldStudentsCourseObj.status_id == PENDING_STATE:
                 WithHeldStudentsCourseObj.description = "change in revaluation result"
                 WithHeldStudentsCourseObj.status_id=ACTIVE_STATE
+                WithHeldStudentsCourseObj.updated_on=timezone.now()
+                WithHeldStudentsCourseObj.updated_by=usr
                 WithHeldStudentsCourseObj.save()
         else:
             WithHeldStudentsCourse(
