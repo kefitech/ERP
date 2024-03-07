@@ -149,7 +149,7 @@
 
                         <!-- Evaluation 3 check for PG -->
                         <!-- Check for evaluation 3 with presence of mark -->
-                        {% if scrt_data.marks_list.eval3 == "No mark" or "-" %}
+                        {% if scrt_data.marks_list.eval3 == "No mark" or scrt_data.marks_list.eval3 == "-" %}
                         <td class="border-l">{{scrt_data.bundle_code.eval2}}</td>
                         <td class="border-l">{{scrt_data.sequence_number.eval2}}</td>
                         {% else %}
