@@ -377,12 +377,9 @@ class ExamRegistrationStudentListPrint(ListAPIView):
                 cstitle=[]
                 crcname=[]
                 for cs in allcs:
-                    if cs.course.code not in cscode:
-                        cscode.append(cs.course_num)
-                    if cs.course.title not in cstitle:
-                        cstitle.append(cs.course.title)
-                    if cs.course.code not in crcname:
-                        crcname.append(cs.course.code)
+                    cscode.append(cs.course_num)
+                    cstitle.append(cs.course.title)
+                    crcname.append(cs.course.code)
                 course_data = zip(cscode, cstitle,crcname)
 
                 edata=Examination.objects.get(id=exam)
