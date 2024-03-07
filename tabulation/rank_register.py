@@ -348,6 +348,7 @@ class RankGenerateTop10(ListAPIView):
                 month_year = ExamSerializermonthyear(examObj).data    
              
                 schemesyallabus=SchemeSyllabusYear.objects.filter(syllabus__programme__id=prgm_id,scheme=scheme_id).first()
+                print(schemesyallabus.admission_year)
                 colg_batch_prgm_sem=CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm__batch__academic_year=schemesyallabus.admission_year,college_batch_prgm__college_programm__programme__id=prgm_id,prgm_semester__programme__id=prgm_id,prgm_semester__semester__id=sem_id).all()
                 colg_batch_prgm_list=[i.id for i in colg_batch_prgm_sem]
                 student_list=[]
@@ -360,14 +361,21 @@ class RankGenerateTop10(ListAPIView):
                         if with_held is False:
                             serializer_data =StudentRankSerializer(x).data
                             student_list.append(serializer_data)
-                        
-                new_student_data = sorted(student_list, key=itemgetter('mark_details'),reverse=True) 
-                for item in new_student_data:
-                    item.update( {"exam_name":month_year["title"],"exam_code":month_year["code"],"exam_year":month_year["year"],"exam_month":month_year["month"],"agr_total":schm_reg_param.parameter_value})
-                    final_class = find_class(item["agr_total"],item["mark_details"])
-                    item.update( {"class":final_class})
+                new_student_data = sorted(student_list, key=itemgetter('mark_details'),reverse=True)
+                unique_marks = sorted(list({round_to_nearest_integer(d['mark_details']) for d in new_student_data}),reverse=True)
+                rank_postion=1
+                student_list=[]
+                for unique_mark in unique_marks[:10]:
+                    for item in new_student_data:
+                        if unique_mark==round_to_nearest_integer(item['mark_details']):
+                            final_class = find_class(schm_reg_param.parameter_value,item["mark_details"])
+                            item.update( {"exam_name":month_year["title"],"exam_code":month_year["code"],"exam_year":month_year["year"],"exam_month":month_year["month"],"agr_total":schm_reg_param.parameter_value,"rank":rank_postion,"class":final_class})
+                            student_list.append(item)
+                    rank_postion+=1
+
+                return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={'ranklist':student_list},status_code=status.HTTP_200_OK,template_name='rank_generate_top10.html')
              
-                return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={'ranklist':new_student_data[:10]},status_code=status.HTTP_200_OK,template_name='rank_generate_top10.html')
+                #return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={'ranklist':new_student_data[:10]},#status_code=status.HTTP_200_OK,template_name='rank_generate_top10.html')
             else:
                 return format_response(
                     False,
@@ -385,54 +393,59 @@ class RankGenerateTop10(ListAPIView):
 class RankGenerateTop10Print(ListAPIView):
 
     def post(self, request):
-            
-            try:
-                jsondata=request.data
-                exam_id=request.data['exam_id']
-                prgm_id=request.data['prgm_id']
-                scheme_id=request.data['scheme_id']
-                sem_id=request.data['semester_id']
+        try:
+            jsondata=request.data
+            exam_id=request.data['exam_id']
+            prgm_id=request.data['prgm_id']
+            scheme_id=request.data['scheme_id']
+            sem_id=request.data['semester_id']
 
-                rslt_pblish = ResultPublish.objects.filter(
-                    exam_id=request.data['exam_id']
-                ).first()
+            rslt_pblish = ResultGenerationStatus.objects.filter(
+                exam_id=request.data['exam_id'],status_id=RESULT_GENERATED
+            ).first()
 
-                if rslt_pblish:
-                    schm_reg_param = UniversityRegulationSchemeProgrammeParams.objects.filter(regulation_scheme_pgm__programme__id=prgm_id,regulation_scheme_pgm__scheme__id=scheme_id,parameter__code='103').first()
+            if rslt_pblish:
+                schm_reg_param = UniversityRegulationSchemeProgrammeParams.objects.filter(regulation_scheme_pgm__programme__id=prgm_id,regulation_scheme_pgm__scheme__id=scheme_id,parameter__code='103').first()
 
-                  
-                    examObj=Examination.objects.filter(id=exam_id).first()
-                    month_year = ExamSerializermonthyear(examObj).data    
-                    
-                    schemesyallabus=SchemeSyllabusYear.objects.filter(syllabus__programme__id=prgm_id,scheme=scheme_id).first()
-                    colg_batch_prgm_sem=CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm__batch__academic_year=schemesyallabus.admission_year,college_batch_prgm__college_programm__programme__id=prgm_id,prgm_semester__programme__id=prgm_id,prgm_semester__semester__id=sem_id).all()
-                    colg_batch_prgm_list=[i.id for i in colg_batch_prgm_sem]
-                    student_list=[]
-                    for i in colg_batch_prgm_sem:
-                        stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem=i.id)
-                        stud_sem_list=[y.id for y in stud_sem]
-                  
-                        for x in stud_sem:
-                            with_held = WithHeldStudents.objects.filter(exam_registration__student_semester=x,status_id=ACTIVE_STATE).exists()
-                            if with_held is False:
-                                serializer_data =StudentRankSerializer(x).data
-                                student_list.append(serializer_data)
-                            
-                    new_student_data = sorted(student_list, key=itemgetter('mark_details'),reverse=True) 
+              
+                examObj=Examination.objects.filter(id=exam_id).first()
+                month_year = ExamSerializermonthyear(examObj).data    
+             
+                schemesyallabus=SchemeSyllabusYear.objects.filter(syllabus__programme__id=prgm_id,scheme=scheme_id).first()
+                print(schemesyallabus.admission_year)
+                colg_batch_prgm_sem=CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm__batch__academic_year=schemesyallabus.admission_year,college_batch_prgm__college_programm__programme__id=prgm_id,prgm_semester__programme__id=prgm_id,prgm_semester__semester__id=sem_id).all()
+                colg_batch_prgm_list=[i.id for i in colg_batch_prgm_sem]
+                student_list=[]
+                for i in colg_batch_prgm_sem:
+                    stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem=i.id)
+                    stud_sem_list=[y.id for y in stud_sem]
+              
+                    for x in stud_sem:
+                        with_held = WithHeldStudents.objects.filter(exam_registration__student_semester=x,status_id=ACTIVE_STATE).exists()
+                        if with_held is False:
+                            serializer_data =StudentRankSerializer(x).data
+                            student_list.append(serializer_data)
+                new_student_data = sorted(student_list, key=itemgetter('mark_details'),reverse=True)
+                unique_marks = sorted(list({round_to_nearest_integer(d['mark_details']) for d in new_student_data}),reverse=True)
+                rank_postion=1
+                student_list=[]
+                for unique_mark in unique_marks[:10]:
                     for item in new_student_data:
-                        item.update( {"exam_name":month_year["title"],"exam_code":month_year["code"],"exam_year":month_year["year"],"exam_month":month_year["month"],"agr_total":schm_reg_param.parameter_value})
-                        final_class = find_class(item["agr_total"],item["mark_details"])
-                        item.update( {"class":final_class})
+                        if unique_mark==round_to_nearest_integer(item['mark_details']):
+                            final_class = find_class(schm_reg_param.parameter_value,item["mark_details"])
+                            item.update( {"exam_name":month_year["title"],"exam_code":month_year["code"],"exam_year":month_year["year"],"exam_month":month_year["month"],"agr_total":schm_reg_param.parameter_value,"rank":rank_postion,"class":final_class})
+                            student_list.append(item)
+                    rank_postion+=1
                     currentdate = datetime.now().strftime("%d/%m/%Y")
-                    return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={"startdate": currentdate,'ranklist':new_student_data[:10]},status_code=status.HTTP_200_OK,template_name='rank_reg_pg_print_top10.html')
-                else:
-                    return format_response(
-                        False,
-                        RES_NOT_PUBLISH_MSG,
-                        data={},
-                        status_code=status.HTTP_201_CREATED,
-                        template_name='rank_generate_top10.html'
-                    )
-            except Exception as e: 
-                        
-                return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST,template_name='rank_generate_top10.html')
+                return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={"startdate": currentdate,'ranklist':new_student_data[:10]},status_code=status.HTTP_200_OK,template_name='rank_reg_pg_print_top10.html')
+            else:
+                return format_response(
+                    False,
+                    RES_NOT_PUBLISH_MSG,
+                    data={},
+                    status_code=status.HTTP_201_CREATED,
+                    template_name='rank_generate_top10.html'
+                )
+        except Exception as e: 
+                    
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST,template_name='rank_generate_top10.html')

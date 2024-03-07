@@ -204,8 +204,11 @@
                         {% if m.prgmid == 95 and m.courseid == 1438 %}
                         <td class="border-l">{{m.plvf_marks}}</td>
                         {% endif %}
+                        {% if m.grace_mark %}
+                        <td class="border-l">{{m.grace_mark}}</span></td>
+                        {% else %}
                         <td class="border-l">-</td>
-                        
+                        {% endif %}                        
                      
                         <td class="border-l">{{ m.improvement}}</td>
                        
@@ -371,8 +374,11 @@
                         <td class="border-l">{{m.plvf_marks}}</td>
                         {% endif %}
 
+                        {% if m.grace_mark %}
+                        <td class="border-l">{{m.grace_mark}}</span></td>
+                        {% else %}
                         <td class="border-l">-</td>
-                       
+                        {% endif %}                       
                        
                      
                         <td class="border-l">{{ m.improvement}}</td>

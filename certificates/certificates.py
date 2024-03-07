@@ -4757,19 +4757,16 @@ class UGMarkListGenerate(APIView):
                                     
 
                         for j in ungraded_courses:
-                            # graderesultstatr.append(i["grade_status"])
-                            # if j["coure"] not in course_codes:
-                            #     lenth = len(i["total"]) - 1
-                            #     plvfmark = i["total"][2:lenth]
-                            #     decrypted_message = f_mark.decrypt(
-                            #         (str(plvfmark).encode())
-                            #     )
                             
                             if j["final"] == 0 :
                                 total_maark=0
                             else :
-                                total_maark = decrypted_message.decode(),
-
+                                if j["final"] == '-':
+                                    total_maark = float(j["intern"])
+                                elif j["intern"] == '-':
+                                    total_maark = float(j["final"])
+                                else:
+                                    total_maark = float(j["intern"])+float(j["final"])
                             new_data.append(
                                 {
                                     "externalstatus": j["externalstatus"],
@@ -5292,8 +5289,6 @@ class UGMarkListGenerate(APIView):
                     
                     if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
                         finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
-
-                    
                     for mrk in finalmarkdata:
                         is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
                         intern_ = mrk.get("intern", 0.0)
@@ -8383,11 +8378,6 @@ class GenerateUGConsolidate(APIView):
                 data_col_list=[]
 
                 is_failed = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details,status_id=49).exists()
-
-                # is_failed = SGPA.objects.filter(
-                #     student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
-                #     student_semester__student_details=stud_det,
-                #     status_id=49).exists()
                 if not is_failed :
                     if prg_class_id == 15 :
                         sgpa_mrk = SGPA.objects.filter(
