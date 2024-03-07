@@ -1271,7 +1271,7 @@ class StuedSectionSerializer(serializers.ModelSerializer):
 
         user=obj.student_details.student.user
         dob = UserProfiles.objects.filter(user=user).first().date_of_birth
-        print(dob,"Case")
+        #print(dob,"Case")
         return  dob
 
     def get_photo_url(self,obj):
@@ -1279,9 +1279,7 @@ class StuedSectionSerializer(serializers.ModelSerializer):
         user=obj.student_details.student.user
         prfile=UserProfiles.objects.filter(user=user).first().profile_pic
         bytess = base64.b64decode(prfile)
-        print(bytess,"bytes")
         image_url = base64.b64encode(bytess).decode() 
-        print(image_url,"imgurl")
         return image_url  
     
     def get_address(self,obj):

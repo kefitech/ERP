@@ -259,59 +259,9 @@
                     <td class="border-l">{{m.total_mark}}</td>
                     {% endif %}
 
-
-                    {% if m.is_passed == "F"%}
-                    {% if m.exam_status == "A" %}
-                    <td class="border-l">-</td>
-                    {% else %}
-                    <td class="border-l">-</td>
-                    {% endif %}
-                    {% else %}
-                    {% if m.exam_status == "A" %}
-                    <td class="border-l">-</td>
-                    {% else %}
-                    <td class="border-l">{{m.gp|floatformat:"2"}}</td>
-                    {% endif %}
-                    {% endif %}
-
-                    <!-- grade -->
-
-                    {% if m.is_passed == "F"%}
-                    {% if m.exam_status == "A" %}
-                    <td class="border-l">-</td>
-                    {% else %}
-                    <td class="border-l">-</td>
-                    {% endif %}
-                    {% else %}
-                    {% if m.exam_status == "A" %}
-                    <td class="border-l">-</td>
-                    {% else %}
+                    <td class="border-l">{{m.gp|floatformat:"2"}}</td>            
                     <td class="border-l">{{m.grade}}</td>
-                    {% endif %}
-                    {% endif %}
-
-
-
-
-                    {% if m.is_passed == "F"%}
-                    {% if m.exam_status == "A" %}
-                    <td class="border-l">-</td>
-                    {% else %}
-                    <td class="border-l">-</td>
-                    {% endif %}
-                    {% else %}
-                    {% if m.exam_status == "A" %}
-                    <td class="border-l">-</td>
-                    {% else %}
-                    <td class="border-l">{{m.cp|floatformat:"2"}}</td>
-                    {% endif %}
-                    {% endif %}
-                    <!-- <td class="border-l">{{i.total_cp}}</td>
-                    <td class="border-l">{{i.total_cr}}</td> -->
-                    
-                    
-
-                    
+                    <td class="border-l">{{m.cp|floatformat:"2"}}</td>                    
                     <td class="border-l">{{m.is_passed}}</td>
                     {% endfor %}
                     <td class="border-l">{{i.total_cr}}</td>
@@ -549,59 +499,12 @@
                     <td class="border-l">{{m.total_mark}}</td>
                     {% endif %}
 
-
-                    {% if m.is_passed == "F"%}
-                    {% if m.exam_status == "A"  %}
-                    <td class="border-l">-</td>
-                    {% else %}
-                    <td class="border-l">-</td>
-                    {% endif %}
-                    {% else %}
-                    {% if m.exam_status == "A"%}
-                    <td class="border-l">Ab</td>
-                    {% else %}
                     <td class="border-l">{{m.gp|floatformat:"2"}}</td>
-                    {% endif %}
-                    {% endif %}
-
-
-                    <!-- grade -->
-
-                    {% if m.is_passed == "F"%}
-                    {% if m.exam_status == "A"  %}
-                    <td class="border-l">-</td>
-                    {% else %}
-                    <td class="border-l">-</td>
-                    {% endif %}
-                    {% else %}
-                    {% if m.exam_status == "A"%}
-                    <td class="border-l">Ab</td>
-                    {% else %}
+                    
                     <td class="border-l">{{m.grade}}</td>
-                    {% endif %}
-                    {% endif %}
-
-
-                    {% if m.is_passed == "F"%}
-                    {% if m.exam_status == "A"  %}
-                    <td class="border-l">-</td>
-                    {% else %}
-                    <td class="border-l">-</td>
-                    {% endif %}
-                    {% else %}
-                    {% if m.exam_status == "A"%}
-                    <td class="border-l">Ab</td>
-                    {% else %}
+                    
                     <td class="border-l">{{m.cp|floatformat:"2"}}</td>
-                    {% endif %}
-                    {% endif %}
-                    <!-- <td class="border-l">{{i.total_cp}}</td>
-                    <td class="border-l">{{i.total_cr}}</td> -->
-
-                    <!-- <td class="border-l">{{i.total_cr}}</td>
-                    <td class="border-l">{{i.total_cp}}</td> -->
-                    
-                    
+                   
                     <td class="border-l">{{m.is_passed}}</td>
                     {% endfor %}
                 </tr>

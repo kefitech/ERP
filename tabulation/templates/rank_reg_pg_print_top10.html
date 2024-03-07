@@ -121,10 +121,9 @@
 
                  {% for i in data.ranklist %}
                 <tr>
-                    <td class="border-l">{{ forloop.counter }}</td>
+                    <td class="border-l">{{i.rank}}</td>
                     <td class="border-l" style="text-align: left;">{{i.programme}}</td>
-                   
-                     <td class="border-l" style="text-align: left;"><div>{{i.candidate_code}}</div><div>{{i.student_full_name|upper}}</div><div>{{i.student_address.address_line_1|upper}}</div><div>{{i.student_address.address_line_2|upper}}</div><div>{{i.student_address.address_line_3|upper}},{{i.student_address.zip_code}}</div><div>{{i.student_address.district|upper}}</div></td>
+                    <td class="border-l" style="text-align: left;"><div>{{i.candidate_code}}</div><div>{{i.student_full_name|upper}}</div><div>{{i.student_address.address_line_1|upper}}</div><div>{{i.student_address.address_line_2|upper}}</div><div>{{i.student_address.address_line_3|upper}},{{i.student_address.zip_code}}</div><div>{{i.student_address.district|upper}}</div></td>
                     <td class="border-l"><img src="data:image;base64,{{i.student_image}}" alt="avatar" style="max-width: 75px;"></td>
                     <td class="border-l"><div>{{i.mark_details|floatformat:"0"}}</div><div>----</div><div>{{i.agr_total}}</div></td>
                     <td class="border-l" style="text-align: left;">{{i.college_name}}({{i.college_code}})</td>

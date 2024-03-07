@@ -244,8 +244,12 @@
                     {% endif %}
 
                     <td class="border-l">-</td>
+                    {% if m.grace_mark %}
+                    <td class="border-l">{{m.grace_mark}}</span></td>
+                    {% else %}
                     <td class="border-l">-</td>
-                    <!-- <td class="border-l">{{i.total_cp}}</td>
+                    {% endif %}
+                                        <!-- <td class="border-l">{{i.total_cp}}</td>
                     <td class="border-l">{{i.total_cr}}</td> -->
                     
                     {% if m.is_passed == "F"%}

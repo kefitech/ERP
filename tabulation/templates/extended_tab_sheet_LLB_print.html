@@ -207,7 +207,11 @@
                         {% else %}
                         <td class="border-l">{{m.moderation}}</td>
                         {% endif %}
+                        {% if m.grace_mark %}
+                        <td class="border-l">{{m.grace_mark}}</span></td>
+                        {% else %}
                         <td class="border-l">-</td>
+                        {% endif %}
                         <td class="border-l">{{m.total_mark}}</td>
                         <td class="border-l">{{m.is_passed}}</td>
                     {% endfor %}
@@ -362,8 +366,11 @@
                         {% else %}
                         <td class="border-l">{{m.moderation}}</td>
                         {% endif %}
+                        {% if m.grace_mark %}
+                        <td class="border-l">{{m.grace_mark}}</span></td>
+                        {% else %}
                         <td class="border-l">-</td>
-                        <td class="border-l">{{m.total_mark}}</td>
+                        {% endif %}                        <td class="border-l">{{m.total_mark}}</td>
                         <td class="border-l">{{m.is_passed}}</td>
                     {% endfor %}
 
