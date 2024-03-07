@@ -437,7 +437,7 @@ class RankGenerateTop10Print(ListAPIView):
                             student_list.append(item)
                     rank_postion+=1
                     currentdate = datetime.now().strftime("%d/%m/%Y")
-                return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={"startdate": currentdate,'ranklist':new_student_data[:10]},status_code=status.HTTP_200_OK,template_name='rank_reg_pg_print_top10.html')
+                return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={"startdate": currentdate,'ranklist':student_list},status_code=status.HTTP_200_OK,template_name='rank_reg_pg_print_top10.html')
             else:
                 return format_response(
                     False,
