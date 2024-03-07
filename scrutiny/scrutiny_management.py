@@ -1947,7 +1947,7 @@ class CampWiseScrutinyApplicationBundlesPrintMin(ListAPIView):
                     data_subset["candidate_name"] = scrt["candidate_name"]
                     data_subset["bundle_code"] = crs_det["bundle_code_list"]
                     data_subset["sequence_number"] = crs_det["sequece_number_list"]
-                    data_subset["mark"] = crs_det["marks_list"]
+                    data_subset["marks_list"] = crs_det["marks_list"]
                     data_subset["dfm"] = crs_det["digitalfalseno"]
 
                     ### Course and Camp Filter ###
