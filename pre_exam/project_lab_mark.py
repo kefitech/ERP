@@ -635,7 +635,7 @@ class PLVFMarkEntryUpload(APIView):
             prg_crs_sem_obj =ProgrammeCourseSemester.objects.filter(id=programme_course_semester).first()
             course_obj = prg_crs_sem_obj.course
             prgm_group_title = prg_crs_sem_obj.programme_semester.programme.programme_group.title
-            prgm_group_title = prg_crs_sem_obj.programme_semester.programme.programme_class.code
+            prgm_class_code = prg_crs_sem_obj.programme_semester.programme.programme_class.code
 
             if prgm_group_title == PG_PGM_TITLE and course_obj.course_type.id == COURSE_TYPE_DISSERTATION:
                 for item in marklistt:
@@ -677,7 +677,7 @@ class PLVFMarkEntryUpload(APIView):
                     maxMark=CourseParamsValue.objects.filter(course_parms_programme_type=coursparamval,course_id=ProgrammeCourseSemesterobj.course.id,status_id=ACTIVE_STATE).last().course_parmas_value
                     
                     ### PG Dissertation viva marks are added with already submited Dissertation material evaluated marks ###
-                    if prgm_group_title == PG_PGM_TITLE and prgm_group_title != PGM_CLASS_CODE_MBA:
+                    if prgm_group_title == PG_PGM_TITLE and prgm_class_code != PGM_CLASS_CODE_MBA:
                         if course_obj.course_type.id == COURSE_TYPE_DISSERTATION:
                             dfm_mark_obj = FalseNumberMark.objects.filter(digital_false_no_id = digital_false_no).first()
                             if dfm_mark_obj:
