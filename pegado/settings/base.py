@@ -52,6 +52,7 @@ SHARED_APPS = [
     "qr_code",
     "smp",
     "certificates",
+    "apiservices"
 ]
 TENANT_APPS = (
     "django.contrib.admin",
@@ -96,6 +97,7 @@ TENANT_APPS = (
     "reports",
     "std_services",
     "information",
+    "apiservices"
 )
 
 

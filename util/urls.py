@@ -88,5 +88,7 @@ urlpatterns = [
     path('student-services/',include('std_services.urls')),
     #  information
     path("information/", include("information.urls")),
+    # apiservices
+    path("apiservices/",include("apiservices.urls")),
 
 ]
