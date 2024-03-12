@@ -1032,7 +1032,7 @@ END CUSTOM STYLE FILE  -->
                             var data = res.data;
                             var prg_grps = data.programmeGroups;
 
-                            // console.log(data)
+                            // //console.log(data)
                             $("#prg-grp").empty();
                             $("#prg-grp").append('<option value="" disabled selected></option>');
                             $.each(prg_grps, function (index, prg_grp) {
@@ -1078,7 +1078,7 @@ END CUSTOM STYLE FILE  -->
                             var data = res.data;
                             var prgms = data.programmes;
 
-                            // console.log(data)
+                            // //console.log(data)
                             $("#prgms").empty();
                             $("#prgms").append('<option value="" disabled selected></option>');
                             $.each(prgms, function (index, prgm) {
@@ -1119,7 +1119,7 @@ END CUSTOM STYLE FILE  -->
                             var data = res.data;
                             var colleges = data.colleges;
 
-                            // console.log(data)
+                            // //console.log(data)
                             $("#clgs").empty();
                             $("#clgs").append('<option value="" disabled selected></option>');
                             $.each(colleges, function (index, college) {
@@ -1159,7 +1159,7 @@ END CUSTOM STYLE FILE  -->
                             var data = res.data;
                             var schemes = data.schemes;
 
-                            // console.log(data)
+                            // //console.log(data)
                             $("#schemes").empty();
                             $("#schemes").append('<option value="" disabled selected></option>');
 
@@ -1203,7 +1203,7 @@ END CUSTOM STYLE FILE  -->
                             var data = res.data;
                             var semesters = data.semesters;
 
-                            // console.log(data)
+                            // //console.log(data)
                             $("#semesters").empty();
                             $("#semesters").append('<option value="" disabled selected></option>');
 
@@ -1246,7 +1246,7 @@ END CUSTOM STYLE FILE  -->
                             var data = res.data;
                             var examinations = data.examinations;
 
-                            // console.log(data)
+                            // //console.log(data)
                             $("#exams").empty();
                             $("#exams").append('<option value="" disabled selected></option>');
 
@@ -1320,7 +1320,7 @@ END CUSTOM STYLE FILE  -->
 
                             if (candidates[0].prgmTypeId == 7 && candidates[0].prgmGroupId == 3){
                                 $.each(candidates, function (index, candidate) {
-                                // console.log(candidate)
+                                // //console.log(candidate)
 
 
                                 var data = candidate;
@@ -1331,7 +1331,7 @@ END CUSTOM STYLE FILE  -->
                                 var course_status = data.coursePass;
                                 var sgpa = data.sgpaList.sgpaMark;
                                 var verify = data.verify
-                                // console.log(results)
+                                // //console.log(results)
                                 if ((results.length == 0)) {
                                     swal("Warning!",
                                         "Marklist is not available.",
@@ -1356,7 +1356,7 @@ END CUSTOM STYLE FILE  -->
 
                                 var x = document.getElementById("dbl");
                                 x.style.display = "block";
-                                // console.log(data)
+                                // //console.log(data)
                                 var candidate_code = data.candidateCode;
                                 var candidate_name = data.candidateName;
                                 var programme_name = data.programmeName;
@@ -1645,8 +1645,8 @@ END CUSTOM STYLE FILE  -->
                                 </tr>`
                                     }
                                     else{}
-                                        /*   console.log(result.externalMin)
-                                           console.log(result)*/
+                                        /*   //console.log(result.externalMin)
+                                           //console.log(result)*/
                                     candidate_cert +=
                                         `<tr>
                                             <td class="border-l">${result.courseCode}</td>
@@ -2018,9 +2018,11 @@ END CUSTOM STYLE FILE  -->
                             })
 
                             }
+
+                            //---------------------- Btech ----------------------//
                             if (candidates[0].prgmTypeId == 8 && candidates[0].prgmGroupId == 3 && candidates[0].programClassId == 6){
                                 $.each(candidates, function (index, candidate) {
-                                // console.log(candidate)
+                                // //console.log(candidate)
 
                                 var data = candidate;
                                 var results = data.internalData;
@@ -2032,7 +2034,7 @@ END CUSTOM STYLE FILE  -->
                                 var verify = data.verify
                                 var total_wgp = 0;
                                 var total_credits = 0;
-                                // console.log(results)
+                                // //console.log(results)
                                 if ((results.length == 0)) {
                                     swal("Warning!",
                                         "Marklist is not available.",
@@ -2057,7 +2059,7 @@ END CUSTOM STYLE FILE  -->
 
                                 var x = document.getElementById("dbl");
                                 x.style.display = "block";
-                                // console.log(data)
+                                // //console.log(data)
                                 var candidate_code = data.candidateCode;
                                 var candidate_name = data.candidateName;
                                 var programme_name = data.programmeName;
@@ -2083,7 +2085,7 @@ END CUSTOM STYLE FILE  -->
                                 var community_based = 0
                                 var school_based = 0
                                 var programme_name =   data.programClass + '  '+ data.programmeName 
-                                console.log("hiii")
+                                //console.log("hiii")
                                 var qr;
                                 (function () {
                                     qr = new QRious({
@@ -2113,72 +2115,57 @@ END CUSTOM STYLE FILE  -->
                                     </tr>
                                 </table>
                                 <table style="margin-bottom: 10px;">
-                               <tr style="text-align: left; font-size: 13px;">
-                                            <td class="space" style="visibility: hidden;">Serial No.&nbsp;:&nbsp;023
-                                            </td>
-                                            <td class="space" style="text-align: right;">
-                                                Thiruvananthapuram</td>
-                                        </tr>
-                                        <tr style="text-align: left; font-size: 13px;">
-                                            <td class="space"></td>
-                                            <td class="space" style="text-align: right;" id="date-gen">${candidate.genDate}</td>
-                                        </tr>
-                                 
-                                </tr>
+                               
                             </table>
+
                                 <table style="margin-bottom: 5px;">
+                                    <tr style="text-align: left; font-size: 13px;">
+                                        <td class="space">Candidate</td>
+                                        <td class="space">:</td>
+                                        <th class="space">${candidate_name}</th>
+                                    </tr>
+                                    <tr style="text-align: left; font-size: 13px;">
+                                        <td class="space" style="width: 20%;">Candidate Code</td>
+                                        <td class="space" style="width: 3%;">:</td>
+                                        <td class="space">${candidate_code}</td>
+                                    </tr>
+
                                     <tr style="text-align: left; font-size: 13px;">
                                         <td class="space" style="width: 20%;">Programme</td>
                                         <td class="space" style="width: 3%;">:</td>
                                         <td class="space" colspan="4">${programme_name}</td>
                                     </tr>
                                     <tr style="text-align: left; font-size: 13px;">
-                                        <td class="space" style="width: 20%;">Exam Code</td>
+                                        <td class="space" style="width: 20%;">Semester</td>
                                         <td class="space" style="width: 3%;">:</td>
-                                        <td class="space" colspan="4">${data.examData.examCode}</td>
+                                        <td class="space" colspan="4">${semester}</td>
                                     </tr>
-                                    <tr style="text-align: left; font-size: 13px;">
-                                        <td class="space" style="width: 20%;">Candidate Code</td>
-                                        <td class="space" style="width: 3%;">:</td>
-                                        <td class="space">${candidate_code}</td>
-                                        <td class="space" style="text-align: right;">Semester</td>
-                                        <td class="space" style="text-align: right;">:</td>
-                                        <td class="space" style="text-align: right;">${semester}</td>
-                                    </tr>
-                                    <tr style="text-align: left; font-size: 13px;">
-                                        <td class="space">Candidate</td>
-                                        <td class="space">:</td>
-                                        <th class="space">${candidate_name}</th>
-                                        <td class="space" style="text-align: right;">Month & Year</td>
-                                        <td class="space" style="text-align: right;">:</td>
-                                        <td class="space" style="text-align: right;">${month_year}</td>
-                                    </tr>
+
                                     <tr>
-                                        <th colspan="6" style="text-align: center; font-size: 17px; padding: 10px 0px 5px;">Statement of Marks</th>
-                                    </tr>            </table>
+                                        <th colspan="6" style="text-align: center; font-size: 17px; padding: 10px 0px 5px;">Statement of Marks/Grade Card</th>
+                                    </tr> 
+                                </table>
                                                     
                                                     
                                 
                                    
-                                    <table class="border" style="text-align: center; font-size: 12px; position: relative;">
-                                    <h1 ></h1>
+                                <table class="border" style="text-align: center; font-size: 12px; position: relative;">
+                                <thead>
                                 <tr>
                                     <th class="border pth" rowspan="2">Course Code</th>
                                     <th class="border pth" rowspan="2">Course</th>
                                     <th class="border pth" rowspan="2">Credit</th>
-                                    <th class="border pth" colspan="3">Mark Awarded</th>
                                     <th class="border pth" rowspan="2">Letter Grade</th>
+                                    <th class="border pth" rowspan="2">Passed/<br>Improvement/<br>Failed</th>
+                                    <th class="border pth" rowspan="2">&nbsp;&nbsp;Month and Year&nbsp;&nbsp;</th>
                                 </tr>
-                                <tr>
-                                    <th class="border pth">SM</th>
-                                    <th class="border pth">UM</th>
-                                    <th class="border pth">Total</th>
-                                </tr>
-                               
-                               
+                                </thead>
+                                
+                                <tbody>
+
                                 `
                                 $.each(results, function (index, result) {
-                                                console.log(result)
+                                                //console.log(result)
                                                 
                                                 var max_intern = result.internMax
                                         
@@ -2186,7 +2173,7 @@ END CUSTOM STYLE FILE  -->
                                                     max_intern = 0.0
                                                 }
                                                 if (result.credits == null) {
-                                                    console.log('externam')
+                                                    //console.log('externam')
                                                     
                                                 }
                                                 var max_extern = result.externalMax;
@@ -2223,7 +2210,7 @@ END CUSTOM STYLE FILE  -->
                                                     total_max = "-"
                                                 }
                                                 if (result.courseType == 10) {
-                                                    // console.log('777')
+                                                    // //console.log('777')
                                                     result.externalMin = result.externalMax * (0.5)
                                                 }
                                                 if (result.courseType == 8) {
@@ -2238,10 +2225,9 @@ END CUSTOM STYLE FILE  -->
                                                         <td class="border-l">${result.courseCode}</td>
                                                         <td class="border-l" style="text-align: left;">${result.courseName}</td>
                                                         <td class="border-l">${result.credits}</td>
-                                                        <td class="border-l">${result.intern}</td>
-                                                        <td class="border-l">${result.final}</td>
-                                                        <td class="border-l">${result.total}</td>
                                                         <td class="border-l">${result.grade}</td>
+                                                        <td class="border-l">${result.coursePassStatus}</td>
+                                                        <td class="border-l">${result.monthAndYear}</td>
                                                     
                                                     </tr>`
                                                
@@ -2311,10 +2297,9 @@ END CUSTOM STYLE FILE  -->
                                                         <td class="border-l">${result.courseCode}</td>
                                                         <td class="border-l" style="text-align: left;">${result.courseName}</td>
                                                         <td class="border-l">${result.credits}</td>
-                                                        <td class="border-l">${result.intern}</td>
-                                                        <td class="border-l">${result.final}</td>
-                                                        <td class="border-l">${result.intern}</td>
                                                         <td class="border-l">${result.grade}</td>
+                                                        <td class="border-l">${result.coursePassStatus}</td>
+                                                        <td class="border-l">${result.monthAndYear}</td>
                                                     
                                                     </tr>`
                                                  
@@ -2322,10 +2307,10 @@ END CUSTOM STYLE FILE  -->
 
 
                                             // $.each(sgpa, function (ind, sg) {
-                                            //     console.log(sg,'sg')
+                                            //     //console.log(sg,'sg')
                                                 candidate_cert +=
                                                ` <th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="2">Semester : ${data.resultStatus}</th>
-                                                            <th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="3">Sem Total : ${sgpa[0].total}</th>
+                                                            <th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="3"></th>
                                                             <th style="border-top: 1px solid gray; text-align:right" class="pth" colspan="2">GPA : ${sgpa[0].sgpa}</th>
                                                                         
                                                                     `
@@ -2364,9 +2349,9 @@ END CUSTOM STYLE FILE  -->
                             }
                             
                             if (candidates[0].prgmTypeId == 8 && candidates[0].prgmGroupId == 3 && candidates[0].programClassId == 15){
-                                console.log('bed')
+                                //console.log('bed')
                                 $.each(candidates, function (index, candidate) {
-                                // console.log(candidate)
+                                // //console.log(candidate)
 
                                 var data = candidate;
                                 var results = data.internalData;
@@ -2378,7 +2363,7 @@ END CUSTOM STYLE FILE  -->
                                 var verify = data.verify
                                 var total_wgp = 0;
                                 var total_credits = 0;
-                                // console.log(results)
+                                // //console.log(results)
                                 if ((results.length == 0)) {
                                     swal("Warning!",
                                         "Marklist is not available.",
@@ -2403,7 +2388,7 @@ END CUSTOM STYLE FILE  -->
 
                                 var x = document.getElementById("dbl");
                                 x.style.display = "block";
-                                // console.log(data)
+                                // //console.log(data)
                                 var candidate_code = data.candidateCode;
                                 var candidate_name = data.candidateName;
                                 var programme_name = data.programmeName;
@@ -2525,11 +2510,11 @@ END CUSTOM STYLE FILE  -->
                                 $.each(results, function (index, result) {
                     var max_intern = result.internMax
                     if (result.courseType == 13){
-                        console.log('13')
-                        console.log(result.intern,'intern')
-                        console.log(result.intern * 100,'inernmul')
+                        //console.log('13')
+                        //console.log(result.intern,'intern')
+                        //console.log(result.intern * 100,'inernmul')
                         res=(((result.intern)*100)*0.10) 
-                        console.log(res)
+                        //console.log(res)
                         // result.gradePoint = (result.intern *100
 
 
@@ -2565,7 +2550,7 @@ END CUSTOM STYLE FILE  -->
                         <td class="border-l"></td>
                         </tr>`
                     }
-                    // console.log(clg_crse)
+                    // //console.log(clg_crse)
                     // else{}
                     else if(school_based_regex.test(result.courseCode) && school_based == 0 && semester!=4 )
                     {
@@ -2933,7 +2918,7 @@ END CUSTOM STYLE FILE  -->
                                     var course_status = data.coursePass;
                                     var sgpa = data.sgpaList.sgpaMark;
                                     var verify = data.verify
-                                    // console.log(results)
+                                    // //console.log(results)
                                     if ((results.length == 0)) {
                                         swal("Warning!",
                                             "Marklist is not available.",
@@ -2958,7 +2943,7 @@ END CUSTOM STYLE FILE  -->
 
                                     var x = document.getElementById("dbl");
                                     x.style.display = "block";
-                                    // console.log(data)
+                                    // //console.log(data)
                                     var candidate_code = data.candidateCode;
                                     var candidate_name = data.candidateName;
                                     var programme_name = data.programmeName;
@@ -3139,7 +3124,7 @@ END CUSTOM STYLE FILE  -->
 
                                 });
                                 grnd_total_html=`Grand Total : ${data.grandTotal}`
-                                console.log(data.grandTotal)
+                                //console.log(data.grandTotal)
                                 function convertDigitsToWords(number) {
                                     const words = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
                                     var digits = number.toString().split('').map(Number);
@@ -3150,7 +3135,7 @@ END CUSTOM STYLE FILE  -->
                                 mword="("+word+")"
                           
                                     if (result_status=="FAILED"){
-                                        console.log("")
+                                        //console.log("")
                                         grnd_total_html = ""
                                         mword=""
                                     }
@@ -3211,7 +3196,7 @@ END CUSTOM STYLE FILE  -->
 
                         var message = res.responseJSON.message
 
-                        // console.log(message)
+                        // //console.log(message)
 
                         swal(
                             'Error!',
@@ -3236,7 +3221,7 @@ END CUSTOM STYLE FILE  -->
 
             //     var x = document.getElementById("dbl");
             //     x.style.display = "block";
-            //     console.log(data)
+            //     //console.log(data)
             //     var candidate_code = data.candidateCode;
             //     var candidate_name = data.candidateName;
             //     var programme_name = data.programmeName;
@@ -3340,7 +3325,7 @@ END CUSTOM STYLE FILE  -->
             data = candidates.filter((obj) => obj.user == user_id)[0]
             var results = data.internalData;
 
-            // console.log(results)
+            // //console.log(results)
 
             var final_sem = data.isFinalSem;
             var result_status = data.resultStatus;
@@ -3369,10 +3354,10 @@ END CUSTOM STYLE FILE  -->
                 if (max_intern == "-") {
                     max_intern = 0.0
                 }
-                // console.log(results)
+                // //console.log(results)
                
-                // console.log("maxintern")
-                // console.log(max_intern)
+                // //console.log("maxintern")
+                // //console.log(max_intern)
 
                 tbody.append(
                     `<tr>

@@ -7,7 +7,7 @@ import random
 import traceback
 from datetime import datetime
 from functools import reduce
-from itertools import zip_longest
+from itertools import zip_longest, groupby
 from operator import add
 from re import T, template
 from configparser import ConfigParser
@@ -59,6 +59,36 @@ from util.serializers import *
 
 from django.utils import timezone
 
+# def dfm_obj_filter(digitfalsenum): ----- Old
+#     """
+#     Returns <DigitalFalseNumber objects> with distinct <StudentSemesterCourse objects> with highest mark.
+#     """
+
+#     dfm_obj_list = DigitalFalseNumber.objects.filter(id__in=digitfalsenum).all()
+#     stu_sm_crs_list = [x.exam_registration_course.student_semester_course for x in dfm_obj_list]
+#     crs_counts = Counter(stu_sm_crs_list)
+#     repeated_crs_list = [ele for ele,count in crs_counts.items() if count>1]
+
+#     removable_dfm_obj = []
+#     if repeated_crs_list != [] :
+#         for std_crs in repeated_crs_list:
+#             fnm_obj = FalseNumberMark.objects.filter(digital_false_no__exam_registration_course__student_semester_course=std_crs).all()
+#             ### Creates a list of tuples --> [(falsenumber.id),(falsenumber.mark),(),(),....] ###
+#             ### And sorts the list in descending order of marks In case of equal marks takes obj of first exam###
+#             mark_list_sorted = sorted(
+#                 [(fn,mark_decrypt(fn.mark)) for fn in fnm_obj], 
+#                 key =lambda x : (-x[1],x[0].id)
+#                 )
+
+#             # removable_falsenumber_obj.extend([x[0] for x in mark_list_sorted[1:]])
+
+#             removable_dfm_obj.extend([x[0].digital_false_no.id for x in mark_list_sorted[1:]])
+    
+
+#     finalized_list = [x for x in digitfalsenum if x not in removable_dfm_obj]
+    
+#     return set(finalized_list)
+
 def mark_decrypt(data):
     try:
         with open("pvt_key_me.pem", "r") as privatefile:
@@ -105,34 +135,146 @@ def final_pass_month_and_year(sem_list,sgpaserilizer):
 
     return mnth_n_yr,exam_cd
 
+
 def dfm_obj_filter(digitfalsenum):
     """
-    Returns <DigitalFalseNumber objects> with distinct <StudentSemesterCourse objects> with highest mark.
+    Returns DigitalFalseNumber objects with distinct student_semester_course with highest mark.
     """
+    dfm_raw_obj_lst = DigitalFalseNumber.objects.filter(id__in=digitfalsenum)
 
-    dfm_obj_list = DigitalFalseNumber.objects.filter(id__in=digitfalsenum).all()
-    stu_sm_crs_list = [x.exam_registration_course.student_semester_course for x in dfm_obj_list]
+    stu_sm_crs_list = [x.exam_registration_course.student_semester_course for x in dfm_raw_obj_lst]
     crs_counts = Counter(stu_sm_crs_list)
-    repeated_crs_list = [ele for ele,count in crs_counts.items() if count>1]
+    
+    repeated_course_code_list = list(
+        unique_everseen(
+            [ele.prgm_sem_course.course.code for ele,count in crs_counts.items() if count>1]
+        )
+    ) 
+    
+    ##-- Eliminates all unwanted DFMS --##
+    dfm_obj_list =list(
+        filter(
+            lambda x: (
+                (x.exam_registration_course.student_semester_course.prgm_sem_course.course.code in repeated_course_code_list)
+                and 
+                (GradeCard.objects.filter(digital_false_no = x).exists())
+            ),
+            dfm_raw_obj_lst
+        )
+    )
 
-    removable_dfm_obj = []
-    if repeated_crs_list != [] :
-        for std_crs in repeated_crs_list:
-            fnm_obj = FalseNumberMark.objects.filter(digital_false_no__exam_registration_course__student_semester_course=std_crs).all()
-            ### Creates a list of tuples --> [(falsenumber.id),(falsenumber.mark),(),(),....] ###
-            ### And sorts the list in descending order of marks In case of equal marks takes obj of first exam###
-            mark_list_sorted = sorted(
-                [(fn,mark_decrypt(fn.mark)) for fn in fnm_obj], 
-                key =lambda x : (-x[1],x[0].id)
+    if dfm_obj_list != []:
+
+        exam_data = list(
+            unique_everseen(
+                [x.exam_registration_course.exam_registration.exam.id for x in dfm_obj_list]
+            )
+        )
+
+        # course_dict = defaultdict(list)
+        removable_dfmid_lst = []
+        for crs_cd in repeated_course_code_list:
+            fin_dfm_data = []
+            for exm in exam_data:
+                dfm_tupl = list(
+                    filter(
+                        lambda x: (
+                                x.exam_registration_course.exam_registration.exam.id == exm 
+                                and
+                                x.exam_registration_course.student_semester_course.prgm_sem_course.course.code == crs_cd
+                            ),
+                        dfm_obj_list
+                    )
                 )
 
-            # removable_falsenumber_obj.extend([x[0] for x in mark_list_sorted[1:]])
+                if dfm_tupl != []:
+                    ##---- Create a list with a tuple of DigitalFalseNumber objects and total mark of that course ----##
+                    ##-- [ [(dfm1,dfm2),mark], ....] -->case for subcourse #-- OR --# [ [(dfm1,),mark], ...] -->normal case --##
+                    
+                    mark_list = []
+                    RevaluationCourseObj=RevaluationCourse.objects.filter(
+                        digital_false_no__in=dfm_tupl,
+                        revaluation_application__revaluation_application_type__code=REVALUATION_APPLICATION,
+                        status_id=RESULT_GENERATED
+                    )
 
-            removable_dfm_obj.extend([x[0].digital_false_no.id for x in mark_list_sorted[1:]])
-    
+                    ##-- All available marks fetch Revaluation, Regular, Grace, Moderation --##
+                    if RevaluationCourseObj.exists():
+                        mark_list = [
+                            float(mark_decrypt(x.new_mark) ) 
+                            for x in RevaluationCourseObj 
+                            if  x.new_mark != 0 and x.new_mark !="NA" and x.new_mark is not None
+                        ]
 
-    finalized_list = [x for x in digitfalsenum if x not in removable_dfm_obj]
-    
+                    if mark_list == []:
+                        flno_lst = [ x for x in FalseNumberMark.objects.filter(digital_false_no__in=dfm_tupl) ]
+                        mark_list = [float(mark_decrypt(x.mark) ) for x in flno_lst ]
+                    
+
+                    mark_list.extend(
+                        [mark_decrypt(grc.mark) for grc in StudentGraceMark.objects.filter(digital_false_no__in=dfm_tupl)]
+                    )
+                    mark_list.extend(
+                        [mark_decrypt(mod.mark) for mod in StudentModerationMark.objects.filter(digital_false_no__in=dfm_tupl)]
+                    )
+
+
+                    ##---- In case of ABSENT or SMP, mark_list will be empty ----##
+                    if mark_list != []:
+                        mark = sum(mark_list)
+                        data_lst = [dfm_tupl,mark]
+                        fin_dfm_data.append(data_lst)
+
+                    else:
+                        ##-- Get dfms of other exams --##
+                        dfm_tupl_temp = list(
+                            filter(
+                                lambda x: (
+                                        x.exam_registration_course.exam_registration.exam_id != exm 
+                                        and
+                                        x.exam_registration_course.student_semester_course.prgm_sem_course.course.code == crs_cd
+                                    ),
+                                dfm_obj_list
+                            )
+                        )
+
+                        ##-- DFM list groupby exam id --##
+                        dfm_tupl_temp.sort(key= lambda x : x.exam_registration_course.exam_registration.exam_id)
+
+                        dfm_tup_temp_grouped = [
+                            ([i for i in group])
+                            for _,group in groupby(
+                                dfm_tupl_temp,
+                                key=lambda x: x.exam_registration_course.exam_registration.exam
+                            )
+                        ]
+
+                        ##--- Cheks for any other DFM of this course with present status ---#
+                        if any(any(dfm.exam_registration_course.status.id == 24 for dfm in dfm_tup) for dfm_tup in dfm_tup_temp_grouped):
+                            removable_dfmid_lst.extend(dfm_tupl)
+
+                        ##--- If no DFM with present status remove all others except the first one ---#
+                        else:
+                            removable_dfmid_lst.extend(dfm for dfmtup in dfm_tupl_temp for dfm in dfmtup)
+                            break
+            
+
+            ##--- Sorts the data list with:
+            ##------ 1st Priority -> Marks
+            ##------ 2nd Priority -> lowest DigitalFalseNumber.id
+            mark_list_sorted_new = sorted(
+                fin_dfm_data,
+                key= lambda x : (-x[1],min(i.id for i in x[0]))
+            )
+            
+            removable_dfmid_lst.extend(y.id for x in mark_list_sorted_new[1:] for y in x[0])
+
+        finalized_list = [x for x in digitfalsenum if x not in removable_dfmid_lst]
+        
+    else:
+        finalized_list = digitfalsenum
+
+
     return set(finalized_list)
 
 
@@ -539,7 +681,8 @@ class CertificateApplicationList(ListAPIView):
                 status_code=status.HTTP_400_BAD_REQUEST,
                 template_name="certificate_application_list.html",
             )
-        
+
+
 class CertificateApplicationPrint(ListAPIView):
     def post(self,request):
         try:

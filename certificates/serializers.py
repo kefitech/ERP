@@ -13,6 +13,22 @@ from util.constants import *
 from util.models import *
 from cryptography.fernet import Fernet
 
+
+
+def mark_decrypt(data):
+    try:
+        with open("pvt_key_me.pem", "r") as privatefile:
+            private_key = privatefile.read()
+        f = Fernet(private_key.encode())
+        decrypted_mark = f.decrypt(
+            (str(data[2 : len(data) - 1]).encode())
+        ).decode()
+        return float(decrypted_mark)
+    except Exception as e:
+        return 0.0
+
+
+
 class AddressSerializers(serializers.ModelSerializer):
     add_id = serializers.CharField(source="id")
     district = serializers.CharField(source="district.title")
@@ -833,6 +849,8 @@ class GradeCardSerializer(serializers.ModelSerializer):
         source="digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.course_type.id"
     )
     status = serializers.CharField(source="status.label")
+    description = serializers.SerializerMethodField()
+
 
     class Meta:
         model = GradeCard
@@ -853,7 +871,12 @@ class GradeCardSerializer(serializers.ModelSerializer):
             "updated_by": {"write_only": True},
         }
 
-
+    def get_description(self,obj):
+        try:
+            return mark_decrypt(obj.description)
+        except:
+            return '-'
+        
 class SGPASerializer(serializers.ModelSerializer):
 
     total = serializers.SerializerMethodField()

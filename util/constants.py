@@ -210,6 +210,7 @@ PVC_APPROVED = "PVC APPROVED"
 PASS_STATE = "PASS"
 FAIL_STATE = "FAIL"
 
+EXAM_TYPE_REGULAR = "101"
 EXAM_TYPE_SUPPLEMENTARY = "103"
 EXAM_TYPE_IMPROVEMENT = "102"
 EXAM_TYPE_REGULAR="101"
@@ -1533,7 +1534,21 @@ COURSE_PARAM_CREDIT = 116
 ERP_API_TYPE_STUDENT_CERTIFICATE = "Student Certificate"
 ERP_API_TYPE_STUDENT_RESULT_VIEW = "Student Result View"
 
+##=============================== API REQUEST TYPE ===============================##
 
+##=============================== Programmme Class IDs ===============================##
+
+B_TECH = 6
+BCOM_LLB = 10
+BA_LLB = 11
+BBA_LLB = 12
+LLB = 13
+MBA = 14
+MCA = 16
+BPED = 17
+MPES = 18
+
+##=============================== Programmme Class IDs ===============================##
 
 # for custom response
 def format_response(
