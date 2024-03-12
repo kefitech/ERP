@@ -239,10 +239,18 @@ class CandidateView(APIView):
             dob=birthdate.strftime("%d-%m-%Y")
             
             #for candidatewise search yoa_id will be null
+            admisyr = int(c_code[3:5])
+            adyr = AdmissionYearMaster.objects.values('admission_year')
+        
+            admissionYear = [x['admission_year'] for x in adyr if x['admission_year']%100 == admisyr]
+        
+            if admissionYear:
+                admissionyear = admissionYear[0]
+
             if (yoa_id==""):
-                admissionyear=StudentDetail.objects.values_list('admission_year__admission_year',flat=True).filter(id=student_id).first()
+                admityear=StudentDetail.objects.values_list('admission_year__admission_year',flat=True).filter(id=student_id).first()
             else:
-                admissionyear=AdmissionYearMaster.objects.get(id=yoa_id).admission_year
+                admityear=AdmissionYearMaster.objects.get(id=yoa_id).admission_year
 
             desig=[LECTURE_ID]
             teach=CollegeTeacher.objects.filter(teacher__user__groups__in=desig,college_id=college_id,department_id=deptid).all().values_list('teacher_id')
@@ -255,8 +263,7 @@ class CandidateView(APIView):
             
             try:
                 img_url=settings.BASE_FILE_PATH+'media/photo/'+str(admissionyear)+'/'+str(prgm_code)+'/'+str(col_code)+'/'+str(c_code)+'.jpg'
-                # student_pic = UserProfiles.objects.get(user_id=user_id).profile_pic
-                # img_url= base64.b64encode(base64.b64decode(student_pic)).decode()  
+                 
             except:
                 img_url = ""
             
@@ -292,7 +299,7 @@ class CandidateView(APIView):
             
             
             return format_response(True,FETCH_SUCCESS_MSG,data={'fullname':fullname,'c_code':c_code, 'ccode':ccode, 'college':college,'dob':dob,
-            'year':admissionyear,'dept':dept,'pgm':pgm,'sem':sem,'caste':caste,'fees':fee_status,'gender':gendr,
+            'year':admityear,'dept':dept,'pgm':pgm,'sem':sem,'caste':caste,'fees':fee_status,'gender':gendr,
             'fname':fname,'lname':lname,'nation':nation_id,'mob':mobile,'email':email,'tutor':tutors,
             'religion':religion,'address':address,'img':img_url,'community':community,'grpper':grouppermission},
             status_code=status.HTTP_201_CREATED,template_name='student_list.html')
