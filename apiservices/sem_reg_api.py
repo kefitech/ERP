@@ -34,6 +34,7 @@ from rest_framework.exceptions import (
  ValidationError
 )
 from iteration_utilities import unique_everseen #for remove dict
+from util.loggings import logging
 logger=logging.getLogger(__name__)
 from datetime import datetime
 from .serializers import *
@@ -42,30 +43,96 @@ from .serializers import *
 class SemwiseAdmyearwiseSemesterRegistrationCount(APIView):
     permission_classes=(AllowAny,)
 
-    def get(self,request):
+    def post(self,request):
         try:
-            sem_reg_count_list=[]
-            adm_years = AdmissionYearMaster.objects.all()
-            for adm_year in adm_years:
-                prgm_groups = ProgrammeGroupMaster.objects.all()
-                for prgm_group in prgm_groups:
-                    semesters = SemesterMaster.objects.all()
-                    for semester in semesters:
-                        sem_reg_count = SemesterRegistrationStatus.objects.filter(
-            student_semester__colg_batch_prgm_sem__prgm_semester__programme__programme_group_id=prgm_group.id,
-            student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme__programme_group_id=prgm_group.id,
-            student_semester__colg_batch_prgm_sem__prgm_semester__semester_id=semester.id,
-            student_semester__student_details__admission_year_id=adm_year.id,status_id=STATE_ACTIVE).count()
-                        data_list = {
-                                        'programme_group':prgm_group.title,
-                                        'admission_year':adm_year.admission_year,
-                                        'semester':semester.title,
-                                        'sem_reg_count':sem_reg_count
-                                     }
-                        sem_reg_count_list.append(data_list)
+            jsondata=request.data
+            print(request.data)
+            programmeGroup = jsondata.get('programme_group')
+            admissionYear = jsondata.get('admission_year')
+            semester = jsondata.get('semester')
+            print(programmeGroup,"programme_group")
+            print(admissionYear,"admission_year")
+            print(semester,"semester")
+            if programmeGroup is None and admissionYear is None and semester is None:
+                sem_reg_count_list=[]
+                adm_years = AdmissionYearMaster.objects.all()
+                for adm_year in adm_years:
+                    prgm_groups = ProgrammeGroupMaster.objects.all()
+                    for prgm_group in prgm_groups:
+                        semesters = SemesterMaster.objects.all()
+                        for semester in semesters:
+                            sem_reg_count = SemesterRegistrationStatus.objects.filter(
+                student_semester__colg_batch_prgm_sem__prgm_semester__programme__programme_group_id=prgm_group.id,
+                student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme__programme_group_id=prgm_group.id,
+                student_semester__colg_batch_prgm_sem__prgm_semester__semester_id=semester.id,
+                student_semester__student_details__admission_year_id=adm_year.id,status_id=STATE_ACTIVE).count()
+                            data_list = {
+                                            'programme_group':prgm_group.title,
+                                            'admission_year':adm_year.admission_year,
+                                            'semester':semester.title,
+                                            'sem_reg_count':sem_reg_count
+                                        }
+                            sem_reg_count_list.append(data_list)
+
+            elif programmeGroup is not None and admissionYear is not None and semester is not None:
+                sem_reg_count_list=[]
+                adm_year = AdmissionYearMaster.objects.filter(admission_year=admissionYear).first()
+                prgm_group = ProgrammeGroupMaster.objects.filter(title=programmeGroup).first()
+                semester = SemesterMaster.objects.filter(title=semester).first()
+
+                sem_reg_count = SemesterRegistrationStatus.objects.filter(
+                student_semester__colg_batch_prgm_sem__prgm_semester__programme__programme_group_id=prgm_group.id,
+                student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme__programme_group_id=prgm_group.id,
+                student_semester__colg_batch_prgm_sem__prgm_semester__semester_id=semester.id,
+                student_semester__student_details__admission_year_id=adm_year.id,status_id=STATE_ACTIVE).count()
+                data_list = {
+                                'programme_group':prgm_group.title,
+                                'admission_year':adm_year.admission_year,
+                                'semester':semester.title,
+                                'sem_reg_count':sem_reg_count
+                            }
+                sem_reg_count_list.append(data_list)
+
+            elif programmeGroup is not None and admissionYear is not None:
+                sem_reg_count_list=[]
+                adm_year = AdmissionYearMaster.objects.filter(admission_year=admissionYear).first()
+                prgm_group = ProgrammeGroupMaster.objects.filter(title=programmeGroup).first()
+                semesters = SemesterMaster.objects.all()
+                for semester in semesters:
+                    sem_reg_count = SemesterRegistrationStatus.objects.filter(
+                    student_semester__colg_batch_prgm_sem__prgm_semester__programme__programme_group_id=prgm_group.id,
+                    student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme__programme_group_id=prgm_group.id,
+                    student_semester__colg_batch_prgm_sem__prgm_semester__semester_id=semester.id,
+                    student_semester__student_details__admission_year_id=adm_year.id,status_id=STATE_ACTIVE).count()
+                    data_list = {
+                                    'programme_group':prgm_group.title,
+                                    'admission_year':adm_year.admission_year,
+                                    'semester':semester.title,
+                                    'sem_reg_count':sem_reg_count
+                                }
+                    sem_reg_count_list.append(data_list)
+            elif programmeGroup is not None and semester is not None:
+                sem_reg_count_list=[]
+                semester = SemesterMaster.objects.filter(title=semester).first()
+                prgm_group = ProgrammeGroupMaster.objects.filter(title=programmeGroup).first()
+                adm_years = AdmissionYearMaster.objects.all()
+                for adm_year in adm_years:
+                    sem_reg_count = SemesterRegistrationStatus.objects.filter(
+                    student_semester__colg_batch_prgm_sem__prgm_semester__programme__programme_group_id=prgm_group.id,
+                    student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme__programme_group_id=prgm_group.id,
+                    student_semester__colg_batch_prgm_sem__prgm_semester__semester_id=semester.id,
+                    student_semester__student_details__admission_year_id=adm_year.id,status_id=STATE_ACTIVE).count()
+                    data_list = {
+                                    'programme_group':prgm_group.title,
+                                    'admission_year':adm_year.admission_year,
+                                    'semester':semester.title,
+                                    'sem_reg_count':sem_reg_count
+                                }
+                    sem_reg_count_list.append(data_list)
             return format_response(True,FETCH_SUCCESS_MSG,data={'sem_reg_count_list':sem_reg_count_list},status_code=status.HTTP_200_OK)
 
         except Exception as e:
+            logger.error(e,exc_info=True)
             return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST)
 
 @method_decorator(csrf_exempt, name='dispatch')
