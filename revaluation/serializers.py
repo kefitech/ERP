@@ -143,8 +143,9 @@ class RevaluationCourseApplicationSerializer(serializers.ModelSerializer):
             return "Err"
     def get_actual_mark(self,obj):
         try:
-            act_mark = mark_decrypt(obj.actual_mark)
-            return act_mark
+            normal_evln_mrk=FalseNumberMark.objects.filter(digital_false_no=obj.digital_false_no).first().mark
+            mark = mark_decrypt(normal_evln_mrk)
+            return mark
         except Exception as e:
             return "Act mrk"
 
@@ -538,9 +539,9 @@ class ScruitinyCourseDataSerializer(serializers.ModelSerializer):
             }
         
     def get_final_mark(self,obj):
-
-        decrypted_mark = mark_decryption(obj.actual_mark)
-        return decrypted_mark
+        normal_evln_mrk=FalseNumberMark.objects.filter(digital_false_no=obj.digital_false_no).first().mark
+        mark = mark_decrypt(normal_evln_mrk)
+        return mark
 
 
 
@@ -734,7 +735,8 @@ class RevaluationStatusReportSerializer(serializers.ModelSerializer):
         
     def get_org_mrk(self,obj):
         try:
-            mark = mark_decrypt(obj.actual_mark)
+            normal_evln_mrk=FalseNumberMark.objects.filter(digital_false_no=obj.digital_false_no).first().mark
+            mark = mark_decrypt(normal_evln_mrk)
             return mark
         except Exception as e:
             logger.error(e,exc_info=True)
@@ -1010,8 +1012,9 @@ class RevaluationScrutinyListSerializer(serializers.ModelSerializer):
             return "Err"
     def get_actual_mark(self,obj):
         try:
-            act_mark = mark_decrypt(obj.actual_mark)
-            return act_mark
+            normal_evln_mrk=FalseNumberMark.objects.filter(digital_false_no=obj.digital_false_no).first().mark
+            mark = mark_decrypt(normal_evln_mrk)
+            return mark
         except Exception as e:
             return "Act mrk"
 
