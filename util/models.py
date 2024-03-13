@@ -3767,7 +3767,7 @@ class MemoTemplateMaster(Base):
     start_date = models.DateField(null=True,blank=True)
     end_date = models.DateField(null=True,blank=True)
     subject = models.CharField(max_length=500)
-    content = models.CharField(max_length=500)
+    content = models.CharField(max_length=1000)
     
     class Meta:
         db_table = "pgd_memo_temp_mstr"
