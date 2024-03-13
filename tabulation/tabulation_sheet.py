@@ -1354,7 +1354,7 @@ class ExtendedTabulationSheetPrint(ListAPIView):
                     status_code=status.HTTP_200_OK,
                     template_name="extended_tab_sheet_print_newgenug.html",
                 )
-            elif input_json["programme_class"] == ["14"]:
+            elif input_json["programme_type"] == ["8"] and input_json["programme_class"] == ["14"]:
 
                 params = config_uat2()
                 conn = psycopg2.connect(**params)
@@ -3666,7 +3666,7 @@ class TabulationSheetPrint(ListAPIView):
                     template_name="white_sheet_newgen_ug_print.html",
                 )
             
-            elif input_json["programme_class"] == ["14"]:
+            elif input_json["programme_type"] == ["8"] and input_json["programme_class"] == ["14"]:
                ##### MBA #######
                 params = config_uat2()
                 conn = psycopg2.connect(**params)
