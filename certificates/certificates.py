@@ -5759,7 +5759,7 @@ class UGMarkListGenerate(APIView):
                     .filter(
                         student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                         student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
-                        exam=exam_id
+                        exam=exam_id,status_id=13
                     )
                     .all()
                 )
@@ -11561,23 +11561,23 @@ class GenerateUGConsolidate(APIView):
                             }
                             # print(finalmark_dict,'finalmarkdiict')
 
-                        core_credit = (
-                                CourseParamsValue.objects.filter(
-                                    course_id=cours_id,
-                                    course_parms_programme_type__course_parms__title=
-                                        "Credits",
-                                    
-                                    course_parms_programme_type__programme_type_id=prgm_type_id,
-                                )
-                                .values("course__code")
-                                .order_by("course__code")
-                                .annotate(
-                                    credits=Cast(
-                                        "course_parmas_value", FloatField()
+                            core_credit = (
+                                    CourseParamsValue.objects.filter(
+                                        course_id=cours_id,
+                                        course_parms_programme_type__course_parms__title=
+                                            "Credits",
+                                        
+                                        course_parms_programme_type__programme_type_id=prgm_type_id,
                                     )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        credits=Cast(
+                                            "course_parmas_value", FloatField()
+                                        )
+                                    )
+                                    
                                 )
-                                
-                            )
                         
 
 
@@ -12665,7 +12665,8 @@ class GenerateUGConsolidate(APIView):
                         
                         finalmarkdata.sort(key=lambda x: x.get("course_code"))
                         finalmarkdata=sorted(finalmarkdata, key=lambda x: x['semester_id'])
-                        consolgradecard = consolidated_grade_card_fetch(finalmarkdata,mark_dict_list['sgpa_mark'],prgm_name)
+                        if prgm_type_id == 7 and prg_grp_id ==3:
+                            consolgradecard = consolidated_grade_card_fetch(finalmarkdata,mark_dict_list['sgpa_mark'],prgm_name)
 
                          
                          
@@ -12675,6 +12676,8 @@ class GenerateUGConsolidate(APIView):
                             "user": candidate,
                             "programme_name": prgm_name,
                             "programme_class":prg_class,
+                            "programme_group_id":prg_grp_id,
+                            "programme_type_id":prgm_type_id,
                             "semester": current_semester,
                             "is_final_sem": is_final_sem,
                             "intern_mark": internalmark_list,
@@ -12700,8 +12703,6 @@ class GenerateUGConsolidate(APIView):
                             if is_with_hld
                             else "PASSED"
                             if is_pass
-                            # else "PASSED IN PRACTICAL ONLY"
-                            # if plvf_pass
                             else (
                                 "FAILED"
                                 if (len(finalmarkdata) > 0)
@@ -12717,27 +12718,16 @@ class GenerateUGConsolidate(APIView):
                             "sign": sign,
                             "gen_date": date_gen,
                             "course_pass": course_pass,
-                            "consolgradecard":consolgradecard,
+                            "consolgradecard":consolgradecard if prgm_type_id == 7 and prg_grp_id ==3 else "",
                             # "apprvl_date": signed_date,
                         }
-                        # print(data,'data')
-
-                        # ("UUFGGFG")
-
-                        # (f"{finalmarkdata=}")
-
-                        # #json.dumps(data, indent=4))
+                       
 
                         complete_data.append(data)
 
                     complete_data = list(unique_everseen(complete_data))
 
-            # complete_data = list(
-            #     filter(
-            #         lambda x: x.get("result_status") == "PASSED", complete_data
-            #     )
-            # )
-            # print(complete_data,'completeddd')
+         
             return format_response(
                 True,
                 FETCH_SUCCESS_MSG,
@@ -16872,8 +16862,24 @@ class MarklistPortal(APIView):
                                     crs_prms_value_esa,
                                 )
                             )
+                            #------------------------------------If revaluation marks exist, Revaluation marks will be taken instead of regular marks  - start ---------------
 
-                            if mark:
+                            RevaluationCourseObj=RevaluationCourse.objects.filter(digital_false_no=mark.digital_false_no,revaluation_application__revaluation_application_type__code=REVALUATION_APPLICATION,status_id=RESULT_GENERATED).first()
+                            if RevaluationCourseObj and RevaluationCourseObj.new_mark != 0 and RevaluationCourseObj.new_mark !="NA" and RevaluationCourseObj.new_mark is not None :
+                                lenth = len(RevaluationCourseObj.new_mark) - 1
+                                mymark = RevaluationCourseObj.new_mark[2:lenth]
+
+                                decrypted_message = f_mark.decrypt(
+                                    (str(mymark).encode())
+                                )
+                                external_mark_dict = {
+                                    "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
+                                }
+                                exnl_value = external_mark_dict["external_mark"]
+
+                                finalmark_list = float(exnl_value)
+
+                            elif mark:
                                 # with open("pvt_key_me.pem", "r") as privatefile:
                                 #     private_key = privatefile.read()
 
