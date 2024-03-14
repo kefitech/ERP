@@ -16994,7 +16994,14 @@ class MarklistPortal(APIView):
 
                             if extre_vale:
                                 extr_value_dict = extre_vale[0]
-                                extr_value_dict["final"] += finalmark_list
+                                if cours_type == 7:
+                                    extr_value_dict["final"]=extr_value_dict["final"]
+                                else:
+                                    extr_value_dict["final"] += finalmark_list
+                            
+                            # if extre_vale:
+                            #     extr_value_dict = extre_vale[0]
+                            #     extr_value_dict["final"] += finalmark_list
                             else:
                                 finalmark_dict = {
                                     "final": finalmark_list,
@@ -18350,7 +18357,7 @@ class MarklistPortal(APIView):
                                 else "EXTERNL MARK ENTRY EMPTY"
                             ),
                             "semester_marks": sem_wise_mark,
-                            "grand_total": int(grand_total+0.5)
+                            "grand_total": float(grand_total)
                             if is_final_sem
                             else grand_total,
                             "generation_status": generation_status,
