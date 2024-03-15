@@ -14720,6 +14720,29 @@ class MarklistPortal(APIView):
                     )
                     
                     for intern in internalmark:
+
+                        core_credit = (
+                                CourseParamsValue.objects.filter(
+                                    course_id=intern.student_semester_course.prgm_sem_course.course.id,
+                                    course__course_type=13,
+                                    course_parms_programme_type__course_parms__title=
+                                        "Credits",
+                                    
+                                    course_parms_programme_type__programme_type_id=prgm_type_id,
+                                )
+                                .values("course__code")
+                                .order_by("course__code")
+                                .annotate(
+                                    credits=Cast(
+                                        "course_parmas_value", FloatField()
+                                    )
+                                )
+                                
+                        )
+                        cours_cred = 0
+                        for core in core_credit:
+                            cours_cred = core['credits']
+                        
                         cours_name = (
                             intern.student_semester_course.prgm_sem_course.course.title
                         )
@@ -14768,6 +14791,10 @@ class MarklistPortal(APIView):
                                 inter_value_dict["intern"] += inter
 
                             else:
+                                for core in core_credit :
+                                    
+                                    creditt=core['credits']
+                                
                                 internalmark_list.append(
                                     {
                                         "intern": inter,
@@ -14776,6 +14803,7 @@ class MarklistPortal(APIView):
                                         "course_type": cours_type,
                                         "internstatus": "True",
                                         "max_mark": max_mark,
+                                        "credits":cours_cred
                                     }
                                 )
                                 internalmark_list2.append(
@@ -16106,7 +16134,8 @@ class MarklistPortal(APIView):
                         )
                         == 0
                     )
-                   
+                    if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
+                        finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
                     for mrk in finalmarkdata:
                         # (f"{is_pass=}")
                         # (f"{mrk.get('externalstatus')=}")
@@ -16211,8 +16240,7 @@ class MarklistPortal(APIView):
                     # #f"{externalmark_list=}")
                     _ = list(map(lambda x: x.pop("total", -1), grade_list))
                     finalmarkdata.sort(key=lambda x: x.get("course_code"))
-                    if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
-                        finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
+                  
                    
                     filtered_courses = filter(lambda course: course['course_type'] == 13, finalmarkdata)
 
