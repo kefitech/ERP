@@ -5216,10 +5216,9 @@ class UGMarkListGenerate(APIView):
                                     
                                     coursecodeslist.add(i["course_code"])
 
-                                    
+                    ##------------ Handles Courses with Internalmarks but no External marks ------------##
                     for i in internalmark_list:
                         for j in new_data:
-                            
                             if i["course_code"] != j["course_code"]:
                                 crs_extrl_ = tuple(
                                     filter(
@@ -5249,18 +5248,18 @@ class UGMarkListGenerate(APIView):
                                     finalmarkdata.append(
                                         {
                                             "externalstatus": i["internstatus"],
-                                            "final": j["final"],
+                                            "final": 0.0,
                                             "external_max": j.get("external_max"),
                                             "external_min": j.get("external_min"),
                                             "course_name": i["course_name"],
                                             "course_code": i["course_code"],
                                             "course_type": i["course_type"],
                                             "gradestatus": j["gradestatus"],
-                                            "total": j["total"],
-                                            "grade": j["grade"],
+                                            "total": i["intern"],
+                                            "grade": "ABSENT",
                                             "intern": i["intern"],
-                                            "credit_point":j['credit_point'],
-                                            "grade_point":j['grade_point'],
+                                            "credit_point":"-",
+                                            "grade_point":"-",
                                             "intern_max": i.get("max_mark")
                                             if i.get("course_type") != 13
                                             else j.get("internal_max"),
@@ -5273,7 +5272,7 @@ class UGMarkListGenerate(APIView):
                                     )
                                     
                                     coursecodeslist.add(i["course_code"])
-
+                    ##------------ Handles Courses with Internalmarks but no External marks -END- ------------##
 
                     for i in internalmark_list:
                         for j in new_data:
@@ -5727,7 +5726,7 @@ class UGMarkListGenerate(APIView):
                             else "EXTERNL MARK ENTRY EMPTY"
                         ),
                         "semester_marks": sem_wise_mark,
-                        "grand_total": int(grand_total+0.5)
+                        "grand_total": float(grand_total)
                         if is_final_sem
                         else grand_total,
                         "generation_status": generation_status,
