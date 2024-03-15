@@ -17537,9 +17537,6 @@ class MarklistPortal(APIView):
                             ##------------- Fetch Internals of Courses with ESA -END- -------------## 
 
 
-                            # NOTE: external_data will have duplicate data, to include subcourses in Btech.
-                            # TODO: Change method used to get external_data
-                            
 
                             ##------------- Fetch Grade for Courses in external_data -------------## 
                             graderesultstatr = []
@@ -17795,7 +17792,7 @@ class MarklistPortal(APIView):
                                         "intern": j["intern"],
                                     }
                                 )
-                        
+                        print(f'LLB here............')
                         finalmarkdata = []
                         coursecodeslist = set()
 
@@ -17886,10 +17883,9 @@ class MarklistPortal(APIView):
                                         
                                         coursecodeslist.add(i["course_code"])
 
-                                        
+                        ##---------- Handles Courses with Internal_mark but no External mark ----------##
                         for i in internalmark_list:
                             for j in new_data:
-                                
                                 if i["course_code"] != j["course_code"]:
                                     crs_extrl_ = tuple(
                                         filter(
@@ -17915,19 +17911,18 @@ class MarklistPortal(APIView):
 
                                     if i["course_code"] not in coursecodeslist:
                                         
-                                        
                                         finalmarkdata.append(
                                             {
                                                 "externalstatus": i["internstatus"],
-                                                "final": j["final"],
+                                                "final": 0.0,
                                                 "external_max": j.get("external_max"),
                                                 "external_min": j.get("external_min"),
                                                 "course_name": i["course_name"],
                                                 "course_code": i["course_code"],
                                                 "course_type": i["course_type"],
-                                                "gradestatus": j["gradestatus"],
-                                                "total": j["total"],
-                                                "grade": j["grade"],
+                                                "gradestatus": 'FAIL',
+                                                "total": i["intern"],
+                                                "grade": "",
                                                 "intern": i["intern"],
                                                 "credit_point":j['credit_point'],
                                                 "grade_point":j['grade_point'],
@@ -17943,8 +17938,8 @@ class MarklistPortal(APIView):
                                         )
                                         
                                         coursecodeslist.add(i["course_code"])
-
-
+                        ##---------- Handles Courses with Internal_mark but no External mark -END- ----------##
+                                        
                         for i in internalmark_list:
                             for j in new_data:
                                 crs_extrl_ = tuple(
