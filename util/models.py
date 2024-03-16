@@ -456,6 +456,7 @@ class ProgrammeSemester(Base): #mapping sem and programme tables
     programme = models.ForeignKey(Programme,on_delete=models.CASCADE,related_name="semester_list")
     semester = models.ForeignKey(SemesterMaster,on_delete=models.CASCADE)
     course_list=models.ManyToManyField(CourseMaster,through='ProgrammeCourseSemester')
+    prgm_scheme = models.ForeignKey(UniversityRegulationSchemeProgramme,on_delete=models.CASCADE,null=True,blank=True)
         
     class Meta:
         db_table = "pgd_prgm_sem_mapping"
