@@ -1398,21 +1398,34 @@ class StudentRankSerializer(serializers.ModelSerializer):
         return candidate_code
     
     def get_mark_details(self, obj):
-        StudentSemesterobj=StudentSemester.objects.filter(student_details=obj.student_details,status_id=PASSED).order_by('student_details__candidate_code')
-        stud_sem_list=[i.id for i in StudentSemesterobj]
-        student_sgpa=SGPA.objects.filter(student_semester__in=stud_sem_list)
-        sgpa_list=[]
-        total_mark=0.0
-        for y in student_sgpa:
-            sgpa_serializer=ResultSGPASerializer(y).data
-            if sgpa_serializer['status']==48:
-                total_mark=float(total_mark)+float(sgpa_serializer['totalmarks'])
-            else:
-                total_mark=0.0
-                break
-        return total_mark
-        
+        try:
+            StudentSemesterobj=StudentSemester.objects.filter(student_details=obj.student_details,status_id=PASSED).order_by('student_details__candidate_code')
+            stud_sem_list=[i.id for i in StudentSemesterobj]
 
+            sgpa_exam_reg=SGPA.objects.filter(
+                student_semester__in=stud_sem_list
+                ).values_list('exam_reg_id',flat=True)
+
+            exam_reg_list = ExamRegistrationCourseMapper.objects.filter(
+                exam_registration_id__in=sgpa_exam_reg,
+                exam_type__code=EXAM_TYPE_REGULAR
+            ).values_list('exam_registration',flat=True)
+
+            student_sgpa=SGPA.objects.filter(student_semester__in=stud_sem_list,exam_reg_id__in=exam_reg_list)
+            sgpa_list=[]
+            total_mark=0.0
+            for y in student_sgpa:
+                sgpa_serializer=ResultSGPASerializer(y).data
+                if sgpa_serializer['status']==48:
+                    total_mark=float(total_mark)+float(sgpa_serializer['totalmarks'])
+                else:
+                    total_mark=0.0
+                    break
+
+            return total_mark
+        except Exception as e:
+            logger.error(e,exc_info=True)
+   
 
 class ResultSGPASerializer(serializers.ModelSerializer):
 
