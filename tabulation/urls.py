@@ -1,5 +1,5 @@
 from django.urls import URLPattern, path,include
-from .import witheld,sectionresult,grace_mark
+from .import witheld,sectionresult,grace_mark,regenerate
 
 from .import evaluation_report,moderation,moderation_list,moderation_status,result_abstract,result_book,result_generation,tabulation_sheet,mark_regeneration,rank_register
 urlpatterns=[
@@ -125,4 +125,18 @@ urlpatterns=[
     path('revaluation-revised',tabulation_sheet.RevaluationRevisedSheet.as_view(),name='revaluation-revised'),
     path('revaluation-revised-sheet-print',tabulation_sheet.RevisedTabulationSheetPrint.as_view(),name='revaluation-revised-sheet-print'),
 
+# REGENERATION
+
+    path('result-regenerate',regenerate.Regenerate.as_view(),name='result-regenerate'),
+    path('regenerate-prg-grp',regenerate.RegenerateProgrammeGroupList.as_view(),name='regenerate-prg-grp'),
+    path('regenerate-prg-class',regenerate.RegenerateProgrammeClassList.as_view(),name='regenerate-prg-class'),
+    path('result-regenerate-programme',regenerate.programmeregenerate.as_view(),name='result-regenerate-programme'),
+    path('result-regenerate-scheme',regenerate.schemeregenerate.as_view(),name='result-regenerate-scheme'),
+    path('result-regenerate-semester',regenerate.semesterregenerate.as_view(),name='result-regenerate-semester'),
+    path('result-regenerate-exam',regenerate.ExamFetchRegenerate.as_view(),name='result-regenerate-exam'),
+    path('result-regenerate-examyear',regenerate.RegenerateExamyear.as_view(),name='result-regenerate-examyear'),
+    path('result-regenerate-college',regenerate.RegenerateCollege.as_view(),name='result-regenerate-college'),
+    path('result-regenerate-candideate',regenerate.candidateregenerate.as_view(),name='result-regenerate-candideate'),
+    path('result-regenerate-viewtable',regenerate.Regenerateview.as_view(),name='result-regenerate-viewtable'),
+    path('result-regeneration',regenerate.ResultRegeneration.as_view(),name='result-regeneration')
 ]
