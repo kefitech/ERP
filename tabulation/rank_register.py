@@ -348,7 +348,6 @@ class RankGenerateTop10(ListAPIView):
                 month_year = ExamSerializermonthyear(examObj).data    
              
                 schemesyallabus=SchemeSyllabusYear.objects.filter(syllabus__programme__id=prgm_id,scheme=scheme_id).first()
-                print(schemesyallabus.admission_year)
                 colg_batch_prgm_sem=CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm__batch__academic_year=schemesyallabus.admission_year,college_batch_prgm__college_programm__programme__id=prgm_id,prgm_semester__programme__id=prgm_id,prgm_semester__semester__id=sem_id).all()
                 colg_batch_prgm_list=[i.id for i in colg_batch_prgm_sem]
                 student_list=[]
@@ -385,7 +384,7 @@ class RankGenerateTop10(ListAPIView):
                     template_name='rank_generate_top10.html'
                 )
         except Exception as e: 
-                   
+            logger.error(e,exc_info=True)
             return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST,template_name='rank_generate_top10.html')
 
 
