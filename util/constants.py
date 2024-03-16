@@ -1680,3 +1680,10 @@ OPEN_COURSE_CODE = 204
 
 #Exam Registration Count
 STUDENTS_NOT_REGISTERED="No One is Registered"
+
+
+# regenerate
+
+COURSE_REGENERATE_SUCCESS_MSG = "Result regenerated sucessfully"
+COURSE_WITHELD_SUCCESS_MSG = "Course witheld sucessfully"
+REGENERATE_PRG_GROUP_FECTH = "Regenerate program group fetched"

@@ -1546,6 +1546,74 @@ class GraceTypeSerializer(serializers.ModelSerializer):
 
 # ===========================================================GRACE MARK SERIALIZER = END ============================================================== #
 
+class StudRegenerateSerializer(serializers.ModelSerializer):
+    
+    
+    student_id = serializers.CharField(source ='student_details.student.user.id')
+    student_name = serializers.CharField(source ='student_details.student.user.username')
+    student_full_name=serializers.SerializerMethodField()
+    mark=serializers.SerializerMethodField()
+    status=serializers.SerializerMethodField()
+    # status=serializers.CharField(source='status.label')
+    exam_reg_id=serializers.SerializerMethodField()
 
+
+    candidate_code = serializers.CharField(source ='student_details.candidate_code')
+   
+    class Meta:
+        model = StudentSemester
+        fields = ['id','student_id','student_name','candidate_code','student_full_name','mark','status','exam_reg_id']
+        extra_kwargs = {
+        'created_on': {'write_only': True},
+        'updated_on': {'write_only': True},
+        'created_by': {'write_only': True},
+        'updated_by': {'write_only': True},
+    
+        }
+            
+    def get_student_full_name(self,obj):
+        return obj.student_details.student.user.student_image.first().full_name
+    
+    def get_status(self,obj):
+        statusobj = obj.status.id
+        statusobjlabel = obj.status.label
+        sgpa_status = SGPA.objects.filter(student_semester_id=obj.id).last()
+        
+        if sgpa_status :
+            status_of_sgpa = sgpa_status.status.id
+            if statusobj == 48 and status_of_sgpa == 48:
+                status = sgpa_status.status.label
+            else:
+                status = "FAIL"
+            return status        
+            
+        else:
+            status = statusobjlabel
+            return status
+        
+
+    def get_mark(self,obj):
+
+        try:
+
+
+            marks=SGPA.objects.filter(student_semester_id=obj.id).last()
+            
+            markmark=marks.total_mark
+
+            mark=mark_decrypt(markmark)
+
+        
+            return  mark
+        except:
+            return "NA"
+    def get_exam_reg_id(self,obj):
+        exam_reg_list = []
+        exam_reg_id = ExamRegistration.objects.filter(student_semester_id = obj.id,status_id = HALLTICKET_PUBLISH_STATE)
+        for i in exam_reg_id:
+            exam_reg_list.append(i.id)
+        return exam_reg_list
+
+    
     
     
