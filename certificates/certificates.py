@@ -17581,7 +17581,7 @@ class MarklistPortal(APIView):
                             
                             for i in grade_list:
                                 for j in external_data:
-                                    x = float(j["final"]) + float(j["intern"])
+                                    # x = float(j["final"]) + float(j["intern"])
                                     if i["grade_couser"] == j["coure"]:
                                         graderesultstatr.append(i["grade_status"])
                                         if j["coure"] not in course_codes:
@@ -17607,7 +17607,7 @@ class MarklistPortal(APIView):
                                                     "course_code": j["coure"],
                                                     "course_type": j["course_type"],
                                                     "gradestatus": i["grade_status"],
-                                                    "total": x,
+                                                    "total":i['total'],
                                                     "grade": i["grade"],
                                                     "grade_point":i['grade_point'],
                                                     "credit_point":i['credit_point'],
