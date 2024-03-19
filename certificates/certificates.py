@@ -3458,7 +3458,7 @@ class ProvisionalCandidates(APIView):
 
                     is_failed = StudentSemesterCourse.objects.filter(
                         student_semester__student_details = exam_reg.student_semester.student_details, status_id = 49
-                        ).exists()
+                        ).exclude(prgm_sem_course__course__course_type__id=21).exists()
 
                     if not is_failed:
 
