@@ -61,3 +61,66 @@ class SemesterRegistrationSerializer(serializers.ModelSerializer):
     class Meta:
         model = SemesterRegistration
         fields = ['admission_year','programme_group','programme_type','programme_class','programme_code','programme_title','semester_title','start_date','end_date','created_on']
+
+
+#===========================Programme Type Master Serializers=================================================
+class ProgrammeTypeSerializers(serializers.ModelSerializer):
+    class Meta:
+        model=ProgrammeTypeMaster
+
+        fields=["id","code","title","description"]
+
+        extra_kwargs = {
+        'created_on': {'write_only': True},
+        'updated_on': {'write_only': True},
+        'created_by': {'write_only': True},
+        'updated_by': {'write_only': True},
+    
+        }
+
+#===========================Programme Group Master Serializers=======================================================
+class ProgrammeGroupSerializers(serializers.ModelSerializer):
+    class Meta:
+        model=ProgrammeGroupMaster
+
+        fields=["id","title","code","description"]
+
+        extra_kwargs = {
+        'created_on': {'write_only': True},
+        'updated_on': {'write_only': True},
+        'created_by': {'write_only': True},
+        'updated_by': {'write_only': True},
+    
+        }
+
+class ProgrammeClassSerializers(serializers.ModelSerializer):
+    class Meta:
+        model=ProgrammeClassMaster
+
+        fields=["id","title","code","description"]
+
+        extra_kwargs = {
+        'created_on': {'write_only': True},
+        'updated_on': {'write_only': True},
+        'created_by': {'write_only': True},
+        'updated_by': {'write_only': True},
+    
+        }
+
+class ProgrammesSerializers(serializers.ModelSerializer):
+    programme_class=serializers.CharField(source='programme_class.title')
+    programme_type=serializers.CharField(source='programme_type.title')
+    programme_group=serializers.CharField(source='programme_group.title')
+    status=serializers.CharField(source='status.label')
+
+    class Meta:
+        model = Programme
+        fields = ['id','title','code','programme_class','programme_type','programme_group','status']
+
+        extra_kwargs = {
+        'created_on': {'write_only': True},
+        'updated_on': {'write_only': True},
+        'created_by': {'write_only': True},
+        'updated_by': {'write_only': True},
+    
+        }

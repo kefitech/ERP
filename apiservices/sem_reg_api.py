@@ -204,16 +204,108 @@ class SemwiseAdmyearwiseSemesterRegistrationCount(APIView):
                                         'sem_reg_count':sem_reg_count
                                     }
                         sem_reg_count_list.append(data_list)
-            return format_response(True,FETCH_SUCCESS_MSG,data={'sem_reg_count_list':sem_reg_count_list},status_code=status.HTTP_200_OK)
+            return Response({'status':status.HTTP_200_OK,'data':{'sem_reg_count_list':sem_reg_count_list},'message':FETCH_SUCCESS_MSG})
 
         except Exception as e:
             logger.error(e,exc_info=True)
-            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST)
+            return Response({'status':status.HTTP_400_BAD_REQUEST,'message':BAD_GATEWAY})
 
 @method_decorator(csrf_exempt, name='dispatch')
 class SemwiseAdmyearwiseSemesterRegistrationSchedule(APIView):
     permission_classes=(AllowAny,)
 
+    def post(self,request):
+        try:
+            jsondata=request.data
+            print(request.data)
+            programme_type = jsondata.get('programme_type')
+            programme_group = jsondata.get('programme_group')
+            programme_class = jsondata.get('programme_class')
+            programme_id = jsondata.get('programme')
+            semester = jsondata.get('semester')
+            admissionYear = jsondata.get('admission_year')
+            print(programme_group,"programme_group")
+            print(admissionYear,"admission_year")
+            print(semester,"semester")
+            if programme_type is not None and programme_group is not None and programme_class is not None and semester is not None and admissionYear is not None:
+                print("all")
+                states=[ACTIVE_STATE,PENDING_STATE]
+                # adm_year = AdmissionYearMaster.objects.filter(admission_year=admissionYear).first()
+                # print("adm_year",adm_year.id)
+                semreg_obj=SemesterRegistration.objects.filter(
+                    status_id__in=states,
+                    programme_semester__programme__programme_type_id=programme_type,
+                    programme_semester__programme__programme_group_id=programme_group,
+                    programme_semester__programme__programme_class_id=programme_class,
+                    programme_semester__programme_id=programme_id,
+                    programme_semester__semester_id=semester,
+                    admission_year__admission_year=admissionYear).all().order_by('-created_on','programme_semester__programme__code')
+                print("semreg_obj",semreg_obj)
+                sem_reg_schedule_list=SemesterRegistrationScheduleListSerializer(semreg_obj,many=True)
+                return Response({'status':status.HTTP_200_OK,'message':FETCH_SUCCESS_MSG,'data':{'sem_reg_schedule_list':sem_reg_schedule_list.data}})
+            elif programme_type is not None and programme_group is not None :
+                print("all")
+                states=[ACTIVE_STATE,PENDING_STATE]
+                # adm_year = AdmissionYearMaster.objects.filter(admission_year=admissionYear).first()
+                # print("adm_year",adm_year.id)
+                semreg_obj=SemesterRegistration.objects.filter(
+                    status_id__in=states,
+                    programme_semester__programme__programme_type_id=programme_type,
+                    programme_semester__programme__programme_group_id=programme_group,
+                    programme_semester__programme__programme_class_id=programme_class,
+                    programme_semester__programme_id=programme_id,
+                    programme_semester__semester_id=semester,
+                    admission_year__admission_year=admissionYear).all().order_by('-created_on','programme_semester__programme__code')
+                print("semreg_obj",semreg_obj)
+                sem_reg_schedule_list=SemesterRegistrationScheduleListSerializer(semreg_obj,many=True)
+                return Response({'status':status.HTTP_200_OK,'message':FETCH_SUCCESS_MSG,'data':{'sem_reg_schedule_list':sem_reg_schedule_list.data}})
+            elif programme_type is not None:
+                states=[ACTIVE_STATE,PENDING_STATE]
+                semreg_obj=SemesterRegistration.objects.filter(
+                    status_id__in=states,
+                programme_semester__programme__programme_type_id=programme_type).all().order_by('-created_on','programme_semester__programme__code')
+                sem_reg_schedule_list=SemesterRegistrationScheduleListSerializer(semreg_obj,many=True)
+                return Response({'status':status.HTTP_200_OK,'message':FETCH_SUCCESS_MSG,'data':{'sem_reg_schedule_list':sem_reg_schedule_list.data}})
+            elif programme_group is not None:
+                states=[ACTIVE_STATE,PENDING_STATE]
+                semreg_obj=SemesterRegistration.objects.filter(
+                    status_id__in=states,
+                programme_semester__programme__programme_group_id=programme_group).all().order_by('-created_on','programme_semester__programme__code')
+                sem_reg_schedule_list=SemesterRegistrationScheduleListSerializer(semreg_obj,many=True)
+                return Response({'status':status.HTTP_200_OK,'message':FETCH_SUCCESS_MSG,'data':{'sem_reg_schedule_list':sem_reg_schedule_list.data}})
+            elif programme_class is not None:
+                states=[ACTIVE_STATE,PENDING_STATE]
+                semreg_obj=SemesterRegistration.objects.filter(
+                    status_id__in=states,
+                programme_semester__programme__programme_class__in=programme_class).all().order_by('-created_on','programme_semester__programme__code')
+                sem_reg_schedule_list=SemesterRegistrationScheduleListSerializer(semreg_obj,many=True)
+                return Response({'status':status.HTTP_200_OK,'message':FETCH_SUCCESS_MSG,'data':{'sem_reg_schedule_list':sem_reg_schedule_list.data}})
+            elif programme_id is not None:
+                states=[ACTIVE_STATE,PENDING_STATE]
+                semreg_obj=SemesterRegistration.objects.filter(
+                    status_id__in=states,
+                programme_semester__programme_id=programme_id).all().order_by('-created_on','programme_semester__programme__code')
+                sem_reg_schedule_list=SemesterRegistrationScheduleListSerializer(semreg_obj,many=True)
+                return Response({'status':status.HTTP_200_OK,'message':FETCH_SUCCESS_MSG,'data':{'sem_reg_schedule_list':sem_reg_schedule_list.data}})
+            elif semester is not None:
+                states=[ACTIVE_STATE,PENDING_STATE]
+                semreg_obj=SemesterRegistration.objects.filter(
+                    status_id__in=states,
+                programme_semester__semester_id=semester).all().order_by('-created_on','programme_semester__programme__code')
+                sem_reg_schedule_list=SemesterRegistrationScheduleListSerializer(semreg_obj,many=True)
+                return Response({'status':status.HTTP_200_OK,'message':FETCH_SUCCESS_MSG,'data':{'sem_reg_schedule_list':sem_reg_schedule_list.data}})
+            elif admissionYear is not None:
+                states=[ACTIVE_STATE,PENDING_STATE]
+                adm_year = AdmissionYearMaster.objects.filter(admission_year=admissionYear).first()
+                semreg_obj=SemesterRegistration.objects.filter(
+                    status_id__in=states,
+                admission_year__admission_year=admissionYear).all().order_by('-created_on','programme_semester__programme__code')
+                sem_reg_schedule_list=SemesterRegistrationScheduleListSerializer(semreg_obj,many=True)
+                return format_response(True,FETCH_SUCCESS_MSG,data={'sem_reg_schedule_list':sem_reg_schedule_list.data},status_code=status.HTTP_200_OK)
+        except Exception as e:
+            print(e,"error")
+            return Response({'status':status.HTTP_400_BAD_REQUEST,'message':BAD_GATEWAY})
+    
     def get(self,request):
         try:
             states=[ACTIVE_STATE,PENDING_STATE]
