@@ -1319,3 +1319,57 @@ class ExamResultNormalBtechPrint(ListAPIView):
         except Exception as e:
             logger.error(e,exc_info=True)
             return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+# --------------------------------------
+
+class SectionResultStudentDetails(ListAPIView):
+    def post(self,request):
+        try:
+            exam_reg = ExamRegistration.objects.filter(
+                    exam_id=request.data['exam_id'],
+                    student_semester__student_details__student__user=request.data['student_id']
+                ).first()
+            student = SectionResultSerializer(exam_reg.student_semester).data
+            # -----------------------------------------------------------------------------
+            # user= request.user
+            exam =request.data["exam_id"]
+            std_usr_id = request.data["student_id"]
+            exam_id = Examination.objects.get(id=exam)
+            user=User.objects.filter(id=std_usr_id).first()  #Student User Id
+            examreg = ExamRegistration.objects.filter(student_semester__student_details__student__user=std_usr_id,exam=exam_id)
+            # prgm_grp_ttl = examreg.first().student_semester.colg_batch_prgm_sem.prgm_semester.programme.programme_group.title
+            
+            request.data['candidate_code']=user.username
+            request.data['exam'] = exam_id.id
+            request.data['prgm'] =  examreg.first().student_semester.colg_batch_prgm_sem.prgm_semester.programme.id
+            request.data['sem'] = request.data['semester'] 
+            
+            request.data['request_type'] = ERP_API_TYPE_STUDENT_RESULT_VIEW
+            
+
+            # other_api_url = 'http://10.20.20.105/certificates/single-student-details-marklist/'+str(user)
+            other_api_url = 'http://erp:8000/certificates/single-student-details-marklist/'+str(user)
+            # other_api_url = 'http://10.20.20.142/certificates/single-student-details-marklist/'+str(user)
+
+
+            api_key = 'a205ce2c1554fb6f3d905805c99c8078d41d5a01'
+            
+            headers = {
+                'Authorization': f'Token {api_key}',
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+                'data':json.dumps(request.data)
+            }
+
+            try:
+                response = requests.get(other_api_url, headers=headers,verify=False)
+                response.raise_for_status()  # This checks for HTTP error responses
+                api_resp=response.json()
+                api_resp_data = api_resp['data']
+                print("\n DATA :",api_resp_data) 
+            except Exception as e:
+                logger.error(e,exc_info=True)
+            return format_response(True,STUDENT_RESULT_SUCCESS_MSG,data={"user":request.user.id,"mark_data":api_resp_data,"student_info":student},status_code=status.HTTP_200_OK,template_name='exam-result/section_result_view.html')
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST)  

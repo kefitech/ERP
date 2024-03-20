@@ -17581,6 +17581,12 @@ class MarklistPortal(APIView):
                             
                             for i in grade_list:
                                 for j in external_data:
+                                    if j["final"] == '-':
+                                        x = j["intern"]
+                                    elif j["intern"] =='-':
+                                        x = j["final"]
+                                    else:
+                                        x = float(j["final"]) + float(j["intern"])
                                     # x = float(j["final"]) + float(j["intern"])
                                     if i["grade_couser"] == j["coure"]:
                                         graderesultstatr.append(i["grade_status"])
