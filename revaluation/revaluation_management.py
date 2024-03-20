@@ -1566,25 +1566,26 @@ class RevalMemoDetails(ListAPIView):
 
             current_date = datetime.date.today().strftime("%d-%m-%Y")
             year = datetime.date.today().strftime("%Y")
-            rev_wth_hld_fn_status=rev_with_hld_fn(rev_crs_id,request.user) #WITH_HELD 1/9 -Start
-            print("REV_WITH_HLD_FN_STATUS  :  ",rev_wth_hld_fn_status) #WITH_HELD
+            # rev_wth_hld_fn_status=rev_with_hld_fn(rev_crs_id,request.user) #WITH_HELD 1/9 -Start
+            # print("REV_WITH_HLD_FN_STATUS  :  ",rev_wth_hld_fn_status) #WITH_HELD
             
             mark_status = "not changed"
-            rev_rslt_hld_dtls = f"  "
+            # rev_rslt_hld_dtls = f"  "   #WITH_HELD
             if rev_crs_obj.new_mark != "NA":
                 org_mark = mark_decryption(rev_crs_obj.actual_mark)
                 new_mark = round_to_nearest_integer(float(mark_decryption(rev_crs_obj.new_mark)))
                 # mark_status = f"changed"
+                mark_status = f"changed from {org_mark} to {new_mark}" 
                 
-                if rev_wth_hld_fn_status=="NO_RSLT_HOLD_DTLS_FOUND":   
-                    mark_status = f"changed from {org_mark} to {new_mark}" 
-                    rev_rslt_hld_dtls = f"  " #WITH_HELD
-                if rev_wth_hld_fn_status=="HOLD_SUPPLEMENTARY": #WITH_HELD
-                    mark_status = f"changed from {org_mark} to {new_mark}" #WITH_HELD
-                    rev_rslt_hld_dtls = f"The upcoming supplementary result will be holded and the candidate may contact the tabulation section once the result is published for releasing the result." #WITH_HELD
-                if rev_wth_hld_fn_status=="HOLD_REGULAR_REVLN_RSLT": #WITH_HELD
-                    mark_status = f"changed" #WITH_HELD
-                    rev_rslt_hld_dtls = f"The revaluation result has been holded due to the registration of supplementary exam. The candidate may contact the tabulation section for releasing the result." #WITH_HELD 1
+                # if rev_wth_hld_fn_status=="NO_RSLT_HOLD_DTLS_FOUND":   
+                #     mark_status = f"changed from {org_mark} to {new_mark}" 
+                #     rev_rslt_hld_dtls = f"  " #WITH_HELD
+                # if rev_wth_hld_fn_status=="HOLD_SUPPLEMENTARY": #WITH_HELD
+                #     mark_status = f"changed from {org_mark} to {new_mark}" #WITH_HELD
+                #     rev_rslt_hld_dtls = f"The upcoming supplementary result will be holded and the candidate may contact the tabulation section once the result is published for releasing the result." #WITH_HELD
+                # if rev_wth_hld_fn_status=="HOLD_REGULAR_REVLN_RSLT": #WITH_HELD
+                #     mark_status = f"changed" #WITH_HELD
+                #     rev_rslt_hld_dtls = f"The revaluation result has been holded due to the registration of supplementary exam. The candidate may contact the tabulation section for releasing the result." #WITH_HELD 1
 
 
             data={
@@ -1593,7 +1594,7 @@ class RevalMemoDetails(ListAPIView):
                 "curnt_date":current_date,
                 "qr":"Student Memo ID Here.",
                 "mark_status":mark_status,
-                "rev_rslt_hld_dtls":rev_rslt_hld_dtls #WITH_HELD 1/9- end
+                # "rev_rslt_hld_dtls":rev_rslt_hld_dtls #WITH_HELD 1/9- end
                 }
             return format_response(
             True,
@@ -1606,236 +1607,236 @@ class RevalMemoDetails(ListAPIView):
             logger.error(e,exc_info=True)
             return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='rev_status_report_list.html')
 
-def resultWithHeld(Exam_reg_id,usr):        #WITH_HELD 2/9-Start
-    ExamRegistrationObj=ExamRegistration.objects.filter(id=Exam_reg_id).first()
-    WithHeldStudentsObj=WithHeldStudents.objects.filter(exam_registration=ExamRegistrationObj).first()
-    if WithHeldStudentsObj:
-        if WithHeldStudentsObj.status_id == ACTIVE_STATE:
-            WithHeldStudentsObj.description = WithHeldStudentsObj.description + "& change in revaluation result"
-            WithHeldStudentsObj.updated_on=timezone.now()
-            WithHeldStudentsObj.updated_by=usr
-            WithHeldStudentsObj.save()
-        if WithHeldStudentsObj.status_id == PENDING_STATE:
-            WithHeldStudentsObj.description = "change in revaluation result"
-            WithHeldStudentsObj.status_id=ACTIVE_STATE
-            WithHeldStudentsObj.updated_on=timezone.now()
-            WithHeldStudentsObj.updated_by=usr
-            WithHeldStudentsObj.save()
-    else:
-        WithHeldStudents(
-            status_id=ACTIVE_STATE,
-            created_by=usr,
-            created_on=timezone.now(),
-            description = "change in revaluation result",
-            exam_registration = ExamRegistrationObj
-        ).save()
+# def resultWithHeld(Exam_reg_id,usr):        #WITH_HELD 2/9-Start
+#     ExamRegistrationObj=ExamRegistration.objects.filter(id=Exam_reg_id).first()
+#     WithHeldStudentsObj=WithHeldStudents.objects.filter(exam_registration=ExamRegistrationObj).first()
+#     if WithHeldStudentsObj:
+#         if WithHeldStudentsObj.status_id == ACTIVE_STATE:
+#             WithHeldStudentsObj.description = WithHeldStudentsObj.description + "& change in revaluation result"
+#             WithHeldStudentsObj.updated_on=timezone.now()
+#             WithHeldStudentsObj.updated_by=usr
+#             WithHeldStudentsObj.save()
+#         if WithHeldStudentsObj.status_id == PENDING_STATE:
+#             WithHeldStudentsObj.description = "change in revaluation result"
+#             WithHeldStudentsObj.status_id=ACTIVE_STATE
+#             WithHeldStudentsObj.updated_on=timezone.now()
+#             WithHeldStudentsObj.updated_by=usr
+#             WithHeldStudentsObj.save()
+#     else:
+#         WithHeldStudents(
+#             status_id=ACTIVE_STATE,
+#             created_by=usr,
+#             created_on=timezone.now(),
+#             description = "change in revaluation result",
+#             exam_registration = ExamRegistrationObj
+#         ).save()
 
-    ExamRegistrationCourseMapperObj=ExamRegistrationCourseMapper.objects.filter(exam_registration=ExamRegistrationObj).all()
-    WithHeldStudentsObj=WithHeldStudents.objects.filter(exam_registration=ExamRegistrationObj).first()
-    for obj in ExamRegistrationCourseMapperObj:
-        DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(exam_registration_course=obj).first()
-        WithHeldStudentsCourseObj=WithHeldStudentsCourse.objects.filter(digital_false_no=DigitalFalseNumberObj).first()
-        if WithHeldStudentsCourseObj:
-            if WithHeldStudentsCourseObj.status_id == ACTIVE_STATE:
-                WithHeldStudentsCourseObj.description = WithHeldStudentsObj.description + "& change in revaluation result"
-                WithHeldStudentsCourseObj.updated_on=timezone.now()
-                WithHeldStudentsCourseObj.updated_by=usr
-                WithHeldStudentsCourseObj.save()
-            if WithHeldStudentsCourseObj.status_id == PENDING_STATE:
-                WithHeldStudentsCourseObj.description = "change in revaluation result"
-                WithHeldStudentsCourseObj.status_id=ACTIVE_STATE
-                WithHeldStudentsCourseObj.updated_on=timezone.now()
-                WithHeldStudentsCourseObj.updated_by=usr
-                WithHeldStudentsCourseObj.save()
-        else:
-            WithHeldStudentsCourse(
-                status_id=ACTIVE_STATE,
-                created_by=usr,
-                created_on=timezone.now(),
-                description = "change in revaluation result",
-                with_held=WithHeldStudentsObj,
-                digital_false_no=DigitalFalseNumberObj
-            ).save()
+#     ExamRegistrationCourseMapperObj=ExamRegistrationCourseMapper.objects.filter(exam_registration=ExamRegistrationObj).all()
+#     WithHeldStudentsObj=WithHeldStudents.objects.filter(exam_registration=ExamRegistrationObj).first()
+#     for obj in ExamRegistrationCourseMapperObj:
+#         DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(exam_registration_course=obj).first()
+#         WithHeldStudentsCourseObj=WithHeldStudentsCourse.objects.filter(digital_false_no=DigitalFalseNumberObj).first()
+#         if WithHeldStudentsCourseObj:
+#             if WithHeldStudentsCourseObj.status_id == ACTIVE_STATE:
+#                 WithHeldStudentsCourseObj.description = WithHeldStudentsObj.description + "& change in revaluation result"
+#                 WithHeldStudentsCourseObj.updated_on=timezone.now()
+#                 WithHeldStudentsCourseObj.updated_by=usr
+#                 WithHeldStudentsCourseObj.save()
+#             if WithHeldStudentsCourseObj.status_id == PENDING_STATE:
+#                 WithHeldStudentsCourseObj.description = "change in revaluation result"
+#                 WithHeldStudentsCourseObj.status_id=ACTIVE_STATE
+#                 WithHeldStudentsCourseObj.updated_on=timezone.now()
+#                 WithHeldStudentsCourseObj.updated_by=usr
+#                 WithHeldStudentsCourseObj.save()
+#         else:
+#             WithHeldStudentsCourse(
+#                 status_id=ACTIVE_STATE,
+#                 created_by=usr,
+#                 created_on=timezone.now(),
+#                 description = "change in revaluation result",
+#                 with_held=WithHeldStudentsObj,
+#                 digital_false_no=DigitalFalseNumberObj
+#             ).save()
 
 
-def rev_with_hld_fn(rev_crs_id,usr):
-    rev_crs_obj = RevaluationCourse.objects.filter(pk = rev_crs_id).first()
-    DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(id=rev_crs_obj.digital_false_no.id).last()
-    student_semester_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.student_semester.id
-    ExamRegistrationObj=ExamRegistration.objects.filter(student_semester_id=student_semester_id).all()
-    rev_res_hld_status="TRUE"
+# def rev_with_hld_fn(rev_crs_id,usr):
+#     rev_crs_obj = RevaluationCourse.objects.filter(pk = rev_crs_id).first()
+#     DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(id=rev_crs_obj.digital_false_no.id).last()
+#     student_semester_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.student_semester.id
+#     ExamRegistrationObj=ExamRegistration.objects.filter(student_semester_id=student_semester_id).all()
+#     rev_res_hld_status="TRUE"
 
-    '''
-    # exam_type_list = [(ExamRegistrationCourseMapper.objects.filter(exam_registration=x.id).first().exam_type.code) for x in ExamRegistrationObj]
-    '''
+#     '''
+#     # exam_type_list = [(ExamRegistrationCourseMapper.objects.filter(exam_registration=x.id).first().exam_type.code) for x in ExamRegistrationObj]
+#     '''
     
-    if (ExamRegistrationObj.count()>1): #Supplymentary Applied case
+#     if (ExamRegistrationObj.count()>1): #Supplymentary Applied case
         
-        #------------supply exam result published list - start-----------
-        res_pub_sply_lst = [
-            mapper.exam_registration.id
-            for ExamRegistration in ExamRegistrationObj
-            if (mapper := ExamRegistrationCourseMapper.objects.filter(exam_registration=ExamRegistration.id).first()) and 
-            (ExamRegistrationObj.count()>1) and mapper.exam_type.code == EXAM_TYPE_SUPPLEMENTARY and
-            (ResultPublish.objects.filter(exam_id=ExamRegistration.exam.id).first()) is not None
-        ]
-        #------------supply exam result published list - end--------------
+#         #------------supply exam result published list - start-----------
+#         res_pub_sply_lst = [
+#             mapper.exam_registration.id
+#             for ExamRegistration in ExamRegistrationObj
+#             if (mapper := ExamRegistrationCourseMapper.objects.filter(exam_registration=ExamRegistration.id).first()) and 
+#             (ExamRegistrationObj.count()>1) and mapper.exam_type.code == EXAM_TYPE_SUPPLEMENTARY and
+#             (ResultPublish.objects.filter(exam_id=ExamRegistration.exam.id).first()) is not None
+#         ]
+#         #------------supply exam result published list - end--------------
        
-        rev_new_mrk_lst=[]
+#         rev_new_mrk_lst=[]
         
-        if not res_pub_sply_lst:
-            ExamRegistrationCourseMapperObj=ExamRegistrationCourseMapper.objects.filter(exam_registration=rev_crs_obj.revaluation_application.exam_registration.id).all()
+#         if not res_pub_sply_lst:
+#             ExamRegistrationCourseMapperObj=ExamRegistrationCourseMapper.objects.filter(exam_registration=rev_crs_obj.revaluation_application.exam_registration.id).all()
             
-            for obj in ExamRegistrationCourseMapperObj:
-                if obj.exam_type.code == EXAM_TYPE_REGULAR:
-                    DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(exam_registration_course=obj).first()
-                    if DigitalFalseNumberObj:
-                        DfmRevCrsExstObj = RevaluationCourse.objects.filter(digital_false_no = DigitalFalseNumberObj,revaluation_application__revaluation_application_type__code=REVALUATION_APPLICATION).first()
-                        if DfmRevCrsExstObj:
-                            if DfmRevCrsExstObj.new_mark != "NA":
-                                rev_new_mrk_lst.append(DfmRevCrsExstObj.new_mark)
-                            else:
-                                rev_new_mrk_lst.append(DfmRevCrsExstObj.new_mark)
+#             for obj in ExamRegistrationCourseMapperObj:
+#                 if obj.exam_type.code == EXAM_TYPE_REGULAR:
+#                     DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(exam_registration_course=obj).first()
+#                     if DigitalFalseNumberObj:
+#                         DfmRevCrsExstObj = RevaluationCourse.objects.filter(digital_false_no = DigitalFalseNumberObj,revaluation_application__revaluation_application_type__code=REVALUATION_APPLICATION).first()
+#                         if DfmRevCrsExstObj:
+#                             if DfmRevCrsExstObj.new_mark != "NA":
+#                                 rev_new_mrk_lst.append(DfmRevCrsExstObj.new_mark)
+#                             else:
+#                                 rev_new_mrk_lst.append(DfmRevCrsExstObj.new_mark)
             
-            if any(element != "NA" for element in rev_new_mrk_lst):
-                # for i in res_pub_sply_lst:
-                    # resultWithHeld(i,request.user)
-                rev_res_hld_status="HOLD_SUPPLEMENTARY"
+#             if any(element != "NA" for element in rev_new_mrk_lst):
+#                 # for i in res_pub_sply_lst:
+#                     # resultWithHeld(i,request.user)
+#                 rev_res_hld_status="HOLD_SUPPLEMENTARY"
 
-                # return format_response(False,"Sorry!The revaluation result is under hold due to supplementary result of the selected examination has already been published",{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='rev_status_report_list.html')
+#                 # return format_response(False,"Sorry!The revaluation result is under hold due to supplementary result of the selected examination has already been published",{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='rev_status_report_list.html')
                 
-            else:
-                rev_res_hld_status="NO_RSLT_HOLD_DTLS_FOUND"
+#             else:
+#                 rev_res_hld_status="NO_RSLT_HOLD_DTLS_FOUND"
             
-            # Write code for withheld - All supplymentary for specific student
-        else:
-            # Write code for withheld - All Revaluation for specific student
-            ExamRegistrationCourseMapperObj=ExamRegistrationCourseMapper.objects.filter(exam_registration=rev_crs_obj.revaluation_application.exam_registration.id).all()
-            for obj in ExamRegistrationCourseMapperObj:
-                DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(exam_registration_course=obj).first()
-                if DigitalFalseNumberObj:
-                    DfmRevCrsExstObj = RevaluationCourse.objects.filter(digital_false_no = DigitalFalseNumberObj,revaluation_application__revaluation_application_type__code=REVALUATION_APPLICATION).first()
-                    if DfmRevCrsExstObj:
-                        if DfmRevCrsExstObj.new_mark != "NA":
-                            rev_new_mrk_lst.append(DfmRevCrsExstObj.new_mark)
-                        else:
-                            rev_new_mrk_lst.append(DfmRevCrsExstObj.new_mark)
+#             # Write code for withheld - All supplymentary for specific student
+#         else:
+#             # Write code for withheld - All Revaluation for specific student
+#             ExamRegistrationCourseMapperObj=ExamRegistrationCourseMapper.objects.filter(exam_registration=rev_crs_obj.revaluation_application.exam_registration.id).all()
+#             for obj in ExamRegistrationCourseMapperObj:
+#                 DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(exam_registration_course=obj).first()
+#                 if DigitalFalseNumberObj:
+#                     DfmRevCrsExstObj = RevaluationCourse.objects.filter(digital_false_no = DigitalFalseNumberObj,revaluation_application__revaluation_application_type__code=REVALUATION_APPLICATION).first()
+#                     if DfmRevCrsExstObj:
+#                         if DfmRevCrsExstObj.new_mark != "NA":
+#                             rev_new_mrk_lst.append(DfmRevCrsExstObj.new_mark)
+#                         else:
+#                             rev_new_mrk_lst.append(DfmRevCrsExstObj.new_mark)
 
-            if any(element != "NA" for element in rev_new_mrk_lst):
-                for obj in ExamRegistrationCourseMapperObj:
-                    DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(exam_registration_course=obj).first()
-                    if DigitalFalseNumberObj:
-                        DfmRevCrsExstObj = RevaluationCourse.objects.filter(digital_false_no = DigitalFalseNumberObj,revaluation_application__revaluation_application_type__code=REVALUATION_APPLICATION).first()
-                        if DfmRevCrsExstObj:
-                            if ExamRegistrationCourseMapperObj.first().exam_type.code == EXAM_TYPE_REGULAR:
-                                # resultWithHeld(ExamRegistrationCourseMapperObj.first().exam_registration.id,request.user)
-                                # DfmRevCrsExstObj.status_id=RESULT_HOLD
-                                # DfmRevCrsExstObj.save()
-                                rev_res_hld_status="HOLD_REGULAR_REVLN_RSLT"
+#             if any(element != "NA" for element in rev_new_mrk_lst):
+#                 for obj in ExamRegistrationCourseMapperObj:
+#                     DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(exam_registration_course=obj).first()
+#                     if DigitalFalseNumberObj:
+#                         DfmRevCrsExstObj = RevaluationCourse.objects.filter(digital_false_no = DigitalFalseNumberObj,revaluation_application__revaluation_application_type__code=REVALUATION_APPLICATION).first()
+#                         if DfmRevCrsExstObj:
+#                             if ExamRegistrationCourseMapperObj.first().exam_type.code == EXAM_TYPE_REGULAR:
+#                                 # resultWithHeld(ExamRegistrationCourseMapperObj.first().exam_registration.id,request.user)
+#                                 # DfmRevCrsExstObj.status_id=RESULT_HOLD
+#                                 # DfmRevCrsExstObj.save()
+#                                 rev_res_hld_status="HOLD_REGULAR_REVLN_RSLT"
 
-                # return format_response(False,"Sorry!The revaluation result is under hold due to supplementary result of the selected examination has already been published",{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='rev_status_report_list.html')
+#                 # return format_response(False,"Sorry!The revaluation result is under hold due to supplementary result of the selected examination has already been published",{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='rev_status_report_list.html')
 
-            else:
-                rev_res_hld_status="NO_RSLT_HOLD_DTLS_FOUND"
-    else:
-        rev_res_hld_status="NO_RSLT_HOLD_DTLS_FOUND"
-
-
-    return rev_res_hld_status
+#             else:
+#                 rev_res_hld_status="NO_RSLT_HOLD_DTLS_FOUND"
+#     else:
+#         rev_res_hld_status="NO_RSLT_HOLD_DTLS_FOUND"
 
 
-def rev_with_hld_fn_apply(rev_crs_id,usr):
-    rev_crs_obj = RevaluationCourse.objects.filter(pk = rev_crs_id).first()
-    DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(id=rev_crs_obj.digital_false_no.id).last()
-    student_semester_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.student_semester.id
-    ExamRegistrationObj=ExamRegistration.objects.filter(student_semester_id=student_semester_id).all()
+#     return rev_res_hld_status
 
-    rev_res_hld_status="TRUE"
 
-    '''
-    # exam_type_list = [(ExamRegistrationCourseMapper.objects.filter(exam_registration=x.id).first().exam_type.code) for x in ExamRegistrationObj]
-    '''
+# def rev_with_hld_fn_apply(rev_crs_id,usr):
+#     rev_crs_obj = RevaluationCourse.objects.filter(pk = rev_crs_id).first()
+#     DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(id=rev_crs_obj.digital_false_no.id).last()
+#     student_semester_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.student_semester.id
+#     ExamRegistrationObj=ExamRegistration.objects.filter(student_semester_id=student_semester_id).all()
+
+#     rev_res_hld_status="TRUE"
+
+#     '''
+#     # exam_type_list = [(ExamRegistrationCourseMapper.objects.filter(exam_registration=x.id).first().exam_type.code) for x in ExamRegistrationObj]
+#     '''
     
-    if (ExamRegistrationObj.count()>1): #Supplymentary Applied case
-        #------------supply exam result published list - start-----------
-        res_pub_sply_lst = [
-            mapper.exam_registration.id
-            for ExamRegistration in ExamRegistrationObj
-            if (mapper := ExamRegistrationCourseMapper.objects.filter(exam_registration=ExamRegistration.id).first()) and 
-            (ExamRegistrationObj.count()>1) and mapper.exam_type.code == EXAM_TYPE_SUPPLEMENTARY and
-            (ResultPublish.objects.filter(exam_id=ExamRegistration.exam.id).first()) is not None
-        ]
+#     if (ExamRegistrationObj.count()>1): #Supplymentary Applied case
+#         #------------supply exam result published list - start-----------
+#         res_pub_sply_lst = [
+#             mapper.exam_registration.id
+#             for ExamRegistration in ExamRegistrationObj
+#             if (mapper := ExamRegistrationCourseMapper.objects.filter(exam_registration=ExamRegistration.id).first()) and 
+#             (ExamRegistrationObj.count()>1) and mapper.exam_type.code == EXAM_TYPE_SUPPLEMENTARY and
+#             (ResultPublish.objects.filter(exam_id=ExamRegistration.exam.id).first()) is not None
+#         ]
 
-        res_not_pub_sply_lst = [
-            mapper.exam_registration.id
-            for ExamRegistration in ExamRegistrationObj
-            if (mapper := ExamRegistrationCourseMapper.objects.filter(exam_registration=ExamRegistration.id).first()) and 
-            (ExamRegistrationObj.count()>1) and mapper.exam_type.code == EXAM_TYPE_SUPPLEMENTARY and
-            (ResultPublish.objects.filter(exam_id=ExamRegistration.exam.id).first()) is None
-        ]
-        #------------supply exam result published list - end--------------
+#         res_not_pub_sply_lst = [
+#             mapper.exam_registration.id
+#             for ExamRegistration in ExamRegistrationObj
+#             if (mapper := ExamRegistrationCourseMapper.objects.filter(exam_registration=ExamRegistration.id).first()) and 
+#             (ExamRegistrationObj.count()>1) and mapper.exam_type.code == EXAM_TYPE_SUPPLEMENTARY and
+#             (ResultPublish.objects.filter(exam_id=ExamRegistration.exam.id).first()) is None
+#         ]
+#         #------------supply exam result published list - end--------------
         
-        rev_new_mrk_lst=[]
-        print("RESULT PUBLISH SUPPLY LIST : ",res_pub_sply_lst)
-        print("RESULT NOT PUBLISH SUPPLY LIST : ",res_not_pub_sply_lst)
-        if not res_pub_sply_lst:
-            ExamRegistrationCourseMapperObj=ExamRegistrationCourseMapper.objects.filter(exam_registration=rev_crs_obj.revaluation_application.exam_registration.id).all()
+#         rev_new_mrk_lst=[]
+#         print("RESULT PUBLISH SUPPLY LIST : ",res_pub_sply_lst)
+#         print("RESULT NOT PUBLISH SUPPLY LIST : ",res_not_pub_sply_lst)
+#         if not res_pub_sply_lst:
+#             ExamRegistrationCourseMapperObj=ExamRegistrationCourseMapper.objects.filter(exam_registration=rev_crs_obj.revaluation_application.exam_registration.id).all()
             
-            for obj in ExamRegistrationCourseMapperObj:
-                if obj.exam_type.code == EXAM_TYPE_REGULAR:
-                    DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(exam_registration_course=obj).first()
-                    if DigitalFalseNumberObj:
-                        DfmRevCrsExstObj = RevaluationCourse.objects.filter(digital_false_no = DigitalFalseNumberObj,revaluation_application__revaluation_application_type__code=REVALUATION_APPLICATION).first()
-                        if DfmRevCrsExstObj:
-                            if DfmRevCrsExstObj.new_mark != "NA":
-                                rev_new_mrk_lst.append(DfmRevCrsExstObj.new_mark)
-                            else:
-                                rev_new_mrk_lst.append(DfmRevCrsExstObj.new_mark)
+#             for obj in ExamRegistrationCourseMapperObj:
+#                 if obj.exam_type.code == EXAM_TYPE_REGULAR:
+#                     DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(exam_registration_course=obj).first()
+#                     if DigitalFalseNumberObj:
+#                         DfmRevCrsExstObj = RevaluationCourse.objects.filter(digital_false_no = DigitalFalseNumberObj,revaluation_application__revaluation_application_type__code=REVALUATION_APPLICATION).first()
+#                         if DfmRevCrsExstObj:
+#                             if DfmRevCrsExstObj.new_mark != "NA":
+#                                 rev_new_mrk_lst.append(DfmRevCrsExstObj.new_mark)
+#                             else:
+#                                 rev_new_mrk_lst.append(DfmRevCrsExstObj.new_mark)
                     
-            if any(element != "NA" for element in rev_new_mrk_lst):
-                for i in res_not_pub_sply_lst:
-                    resultWithHeld(i,usr)
+#             if any(element != "NA" for element in rev_new_mrk_lst):
+#                 for i in res_not_pub_sply_lst:
+#                     resultWithHeld(i,usr)
 
-                rev_res_hld_status="SUCESS_HOLD_SUPPLEMENTARY"
+#                 rev_res_hld_status="SUCESS_HOLD_SUPPLEMENTARY"
 
-                # return format_response(False,"Sorry!The revaluation result is under hold due to supplementary result of the selected examination has already been published",{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='rev_status_report_list.html')
+#                 # return format_response(False,"Sorry!The revaluation result is under hold due to supplementary result of the selected examination has already been published",{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='rev_status_report_list.html')
                 
-            else:
-                rev_res_hld_status="SUCESS_NO_RSLT_HOLD_DTLS_FOUND"
+#             else:
+#                 rev_res_hld_status="SUCESS_NO_RSLT_HOLD_DTLS_FOUND"
             
-            # Write code for withheld - All supplymentary for specific student
-        else:
-            # Write code for withheld - All Revaluation for specific student
-            ExamRegistrationCourseMapperObj=ExamRegistrationCourseMapper.objects.filter(exam_registration=rev_crs_obj.revaluation_application.exam_registration.id).all()
-            for obj in ExamRegistrationCourseMapperObj:
-                DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(exam_registration_course=obj).first()
-                if DigitalFalseNumberObj:
-                    DfmRevCrsExstObj = RevaluationCourse.objects.filter(digital_false_no = DigitalFalseNumberObj,revaluation_application__revaluation_application_type__code=REVALUATION_APPLICATION).first()
-                    if DfmRevCrsExstObj:
-                        if DfmRevCrsExstObj.new_mark != "NA":
-                            rev_new_mrk_lst.append(DfmRevCrsExstObj.new_mark)
-                        else:
-                            rev_new_mrk_lst.append(DfmRevCrsExstObj.new_mark)
+#             # Write code for withheld - All supplymentary for specific student
+#         else:
+#             # Write code for withheld - All Revaluation for specific student
+#             ExamRegistrationCourseMapperObj=ExamRegistrationCourseMapper.objects.filter(exam_registration=rev_crs_obj.revaluation_application.exam_registration.id).all()
+#             for obj in ExamRegistrationCourseMapperObj:
+#                 DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(exam_registration_course=obj).first()
+#                 if DigitalFalseNumberObj:
+#                     DfmRevCrsExstObj = RevaluationCourse.objects.filter(digital_false_no = DigitalFalseNumberObj,revaluation_application__revaluation_application_type__code=REVALUATION_APPLICATION).first()
+#                     if DfmRevCrsExstObj:
+#                         if DfmRevCrsExstObj.new_mark != "NA":
+#                             rev_new_mrk_lst.append(DfmRevCrsExstObj.new_mark)
+#                         else:
+#                             rev_new_mrk_lst.append(DfmRevCrsExstObj.new_mark)
 
-            if any(element != "NA" for element in rev_new_mrk_lst):
-                for obj in ExamRegistrationCourseMapperObj:
-                    DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(exam_registration_course=obj).first()
-                    if DigitalFalseNumberObj:
-                        DfmRevCrsExstObj = RevaluationCourse.objects.filter(digital_false_no = DigitalFalseNumberObj,revaluation_application__revaluation_application_type__code=REVALUATION_APPLICATION).first()
-                        if DfmRevCrsExstObj:
-                            if ExamRegistrationCourseMapperObj.first().exam_type.code == EXAM_TYPE_REGULAR:
-                                resultWithHeld(ExamRegistrationCourseMapperObj.first().exam_registration.id,usr)
-                                DfmRevCrsExstObj.status_id=RESULT_HOLD
-                                DfmRevCrsExstObj.save()
-                                rev_res_hld_status="SUCESS_HOLD_REGULAR_REVLN_RSLT"
+#             if any(element != "NA" for element in rev_new_mrk_lst):
+#                 for obj in ExamRegistrationCourseMapperObj:
+#                     DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(exam_registration_course=obj).first()
+#                     if DigitalFalseNumberObj:
+#                         DfmRevCrsExstObj = RevaluationCourse.objects.filter(digital_false_no = DigitalFalseNumberObj,revaluation_application__revaluation_application_type__code=REVALUATION_APPLICATION).first()
+#                         if DfmRevCrsExstObj:
+#                             if ExamRegistrationCourseMapperObj.first().exam_type.code == EXAM_TYPE_REGULAR:
+#                                 resultWithHeld(ExamRegistrationCourseMapperObj.first().exam_registration.id,usr)
+#                                 DfmRevCrsExstObj.status_id=RESULT_HOLD
+#                                 DfmRevCrsExstObj.save()
+#                                 rev_res_hld_status="SUCESS_HOLD_REGULAR_REVLN_RSLT"
 
-            else:
-                rev_res_hld_status="SUCESS_NO_RSLT_HOLD_DTLS_FOUND"
-    else:
-        rev_res_hld_status="SUCESS_NO_RSLT_HOLD_DTLS_FOUND"
+#             else:
+#                 rev_res_hld_status="SUCESS_NO_RSLT_HOLD_DTLS_FOUND"
+#     else:
+#         rev_res_hld_status="SUCESS_NO_RSLT_HOLD_DTLS_FOUND"
 
 
-    return rev_res_hld_status         #WITH_HELD 2/9-End
+#     return rev_res_hld_status         #WITH_HELD 2/9-End
 
             
 class RevaluationSendMemo(ListAPIView):
@@ -1848,7 +1849,7 @@ class RevaluationSendMemo(ListAPIView):
             c_code = request.data.get("c_code")
             c_name = request.data.get("c_name")
             section_id = request.data.get("section_id")
-            rslt_hld_dtls_rvln = request.data.get("rslt_hld_dtls_rvln") #WITH_HELD 3/9 start
+            # rslt_hld_dtls_rvln = request.data.get("rslt_hld_dtls_rvln") #WITH_HELD 3/9 start
             
 
             rev_crs_obj = RevaluationCourse.objects.filter(pk = rev_crs_id).first()
@@ -1892,26 +1893,26 @@ class RevaluationSendMemo(ListAPIView):
                     crs_code = rev_crs.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.code
                     course = f"{crs_name}({crs_code})"
 
-                    rev_wth_hld_fn_status=rev_with_hld_fn(rev_crs_id,request.user) #WITH_HELD  -4/9-Start
+                    # rev_wth_hld_fn_status=rev_with_hld_fn(rev_crs_id,request.user) #WITH_HELD  -4/9-Start
 
                     mark_status = "not changed"
-                    rev_rslt_hld_dtls = f"  "
+                    # rev_rslt_hld_dtls = f"  "   #WITH_HELD
                     if rev_crs.new_mark != "NA":
                         org_mark = mark_decryption(rev_crs.actual_mark)
                         new_mark = round_to_nearest_integer(float(mark_decryption(rev_crs.new_mark)))
                         # mark_status = f"changed from {org_mark} to {new_mark}.\n\nThe marks will be updated to candidate portal on a later date"
                         # mark_status = f"changed"
-                        # mark_status = f"changed from {org_mark} to {new_mark}.\n\n"
+                        mark_status = f"changed from {org_mark} to {new_mark}.\n\n"
 
-                        if rev_wth_hld_fn_status=="NO_RSLT_HOLD_DTLS_FOUND":   
-                            mark_status = f"changed from {org_mark} to {new_mark}" 
-                            rev_rslt_hld_dtls = f"  " #WITH_HELD
-                        if rev_wth_hld_fn_status=="HOLD_SUPPLEMENTARY": #WITH_HELD
-                            mark_status = f"changed from {org_mark} to {new_mark}" #WITH_HELD
-                            rev_rslt_hld_dtls = f"The upcoming supplementary result will be holded and the candidate may contact the tabulation section once the result is published for releasing the result." #WITH_HELD
-                        if rev_wth_hld_fn_status=="HOLD_REGULAR_REVLN_RSLT": #WITH_HELD
-                            mark_status = f"changed" #WITH_HELD
-                            rev_rslt_hld_dtls = f"The revaluation result has been holded due to the registration of supplementary exam. The candidate may contact the tabulation section for releasing the result." #WITH_HELD 
+                        # if rev_wth_hld_fn_status=="NO_RSLT_HOLD_DTLS_FOUND":   
+                        #     mark_status = f"changed from {org_mark} to {new_mark}" 
+                        #     rev_rslt_hld_dtls = f"  " #WITH_HELD
+                        # if rev_wth_hld_fn_status=="HOLD_SUPPLEMENTARY": #WITH_HELD
+                        #     mark_status = f"changed from {org_mark} to {new_mark}" #WITH_HELD
+                        #     rev_rslt_hld_dtls = f"The upcoming supplementary result will be holded and the candidate may contact the tabulation section once the result is published for releasing the result." #WITH_HELD
+                        # if rev_wth_hld_fn_status=="HOLD_REGULAR_REVLN_RSLT": #WITH_HELD
+                        #     mark_status = f"changed" #WITH_HELD
+                        #     rev_rslt_hld_dtls = f"The revaluation result has been holded due to the registration of supplementary exam. The candidate may contact the tabulation section for releasing the result." #WITH_HELD 
 
 
                     # std_det_obj = StudentDetail.objects.filter(candidate_code = rev_crs.revaluation_application.exam_registration.student_semester.student_details.candidate_code).first()
@@ -1919,7 +1920,8 @@ class RevaluationSendMemo(ListAPIView):
 
                     emailid = stud_user_obj.email
                     email_subject = f"{exam}-Revaluation of Answer Books."
-                    email_content = f"Shri./Smt,\n\n\t{c_name} Candidate with Register Number {c_code} at the {exam} is informed that upon revaluation his/her ESA mark for {course} has {mark_status}. \n {rev_rslt_hld_dtls} \n\n\nRegards,\nTeam SLCM."   #WITH_HELD -4/9 - end
+                    email_content = f"Shri./Smt,\n\n\t{c_name} Candidate with Register Number {c_code} at the {exam} is informed that upon revaluation his/her ESA mark for {course} has {mark_status}.  \n\n\nRegards,\nTeam SLCM."   
+                    # email_content = f"Shri./Smt,\n\n\t{c_name} Candidate with Register Number {c_code} at the {exam} is informed that upon revaluation his/her ESA mark for {course} has {mark_status}. \n {rev_rslt_hld_dtls} \n\n\nRegards,\nTeam SLCM."   #WITH_HELD -4/9 - end
                     # print("\nEmailID: ", emailid)
 
                     data = {'to_email':emailid,
@@ -1959,106 +1961,106 @@ class RevaluationSendMemo(ListAPIView):
 
 
                 #----------------------------------memo generation - end ----------------------------------------------------#
-                #WITH_HELD - 5/9-start
-                rev_wth_hld_fn_status=rev_with_hld_fn_apply(rev_crs_id,request.user)
-                print(" rev_wth_hld_fn_status APPLY : ",rev_wth_hld_fn_status)
-                if rev_wth_hld_fn_status=="SUCESS_HOLD_REGULAR_REVLN_RSLT":
-                    return format_response(False,"Sorry!The revaluation result is under hold due to supplementary result of the selected examination & Email Sent To Student Successfully",{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='rev_status_report_list.html')
+                # #WITH_HELD - 5/9-start
+                # rev_wth_hld_fn_status=rev_with_hld_fn_apply(rev_crs_id,request.user)
+                # print(" rev_wth_hld_fn_status APPLY : ",rev_wth_hld_fn_status)
+                # if rev_wth_hld_fn_status=="SUCESS_HOLD_REGULAR_REVLN_RSLT":
+                #     return format_response(False,"Sorry!The revaluation result is under hold due to supplementary result of the selected examination & Email Sent To Student Successfully",{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='rev_status_report_list.html')
 
-                else:   #WITH_HELD 5/9 -end
-                         
-                    #------------------------------To Generate Result - Start ----------------------------------------------------#
+                # else:   #WITH_HELD 5/9 -end
+                            
+                #------------------------------To Generate Result - Start ----------------------------------------------------#
 
-                    #-------------To call procedure for deleting moderation if modderation already exist - start-------------------#
-                    comment_text = '& deleted for Revaluation res generation'
-                    rev_crs_obj = RevaluationCourse.objects.filter(pk = rev_crs_id).first()
-                    exam_reg_id= rev_crs_obj.revaluation_application.exam_registration.id
-                    input_data={"exam_reg_id":exam_reg_id}
-                    params = config_uat2()
-                    conn = psycopg2.connect(**params)
-                    cur=conn.cursor()
-                    cur.execute("CALL uok.moderation_delete_proc(%s, %s)", (Json(input_data), comment_text))
-                    # cur.execute("CALL uok.moderation_delete_proc(%s)", (Json(input_data),))
-                    conn.commit()
-                    conn.close()
+                #-------------To call procedure for deleting moderation if modderation already exist - start-------------------#
+                comment_text = '& deleted for Revaluation res generation'
+                rev_crs_obj = RevaluationCourse.objects.filter(pk = rev_crs_id).first()
+                exam_reg_id= rev_crs_obj.revaluation_application.exam_registration.id
+                input_data={"exam_reg_id":exam_reg_id}
+                params = config_uat2()
+                conn = psycopg2.connect(**params)
+                cur=conn.cursor()
+                cur.execute("CALL uok.moderation_delete_proc(%s, %s)", (Json(input_data), comment_text))
+                # cur.execute("CALL uok.moderation_delete_proc(%s)", (Json(input_data),))
+                conn.commit()
+                conn.close()
 
-                    #-------------To call procedure for deleting moderation if modderation already exist - end-------------------#
+                #-------------To call procedure for deleting moderation if modderation already exist - end-------------------#
 
-                    #-------------To call procedure for apply moderation - start-------------------#
-                    DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(id=rev_crs_obj.digital_false_no.id).last()
-                    programme_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.id
-                    programme_type_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_type.id
-                    programme_group_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_group.id
-                    programme_class_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_class.id
-                    student_semester_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.student_semester.id
-                    exam_obj=rev_crs_obj.revaluation_application.exam_registration.exam
-                    moderation_definition_obj=ModerationDefinition.objects.filter(exam=exam_obj).first()
-                    moderation_definition_id=moderation_definition_obj.id
-                    moderation_status_id=ModerationStatus.objects.filter(moderation_definition=moderation_definition_obj).first().id
-                    user_id = request.user.id
+                #-------------To call procedure for apply moderation - start-------------------#
+                DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(id=rev_crs_obj.digital_false_no.id).last()
+                programme_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.id
+                programme_type_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_type.id
+                programme_group_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_group.id
+                programme_class_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_class.id
+                student_semester_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.student_semester.id
+                exam_obj=rev_crs_obj.revaluation_application.exam_registration.exam
+                moderation_definition_obj=ModerationDefinition.objects.filter(exam=exam_obj).first()
+                moderation_definition_id=moderation_definition_obj.id
+                moderation_status_id=ModerationStatus.objects.filter(moderation_definition=moderation_definition_obj).first().id
+                user_id = request.user.id
 
-                    moderation_id_array=[]
-                    moderation_id_array.append(moderation_definition_id)
-                    mod_status_id_list=[]
-                    mod_status_id_list.append(moderation_status_id)
-                    programme_type_list =[]
-                    programme_type_list.append(programme_type_id)
-                    programme_group_list = []
-                    programme_group_list.append(programme_group_id)
-                    programme_class_list = []
-                    programme_class_list.append(programme_class_id)
-                    programme_id_list = []
-                    programme_id_list.append(programme_id)
-                    student_semester_id_list = []
-                    student_semester_id_list.append(student_semester_id)
-                    effected_by_list = []
-                    effected_by_list.append(user_id)
+                moderation_id_array=[]
+                moderation_id_array.append(moderation_definition_id)
+                mod_status_id_list=[]
+                mod_status_id_list.append(moderation_status_id)
+                programme_type_list =[]
+                programme_type_list.append(programme_type_id)
+                programme_group_list = []
+                programme_group_list.append(programme_group_id)
+                programme_class_list = []
+                programme_class_list.append(programme_class_id)
+                programme_id_list = []
+                programme_id_list.append(programme_id)
+                student_semester_id_list = []
+                student_semester_id_list.append(student_semester_id)
+                effected_by_list = []
+                effected_by_list.append(user_id)
 
-                    input_data={"programme_type":programme_type_list,"programme_group":programme_group_list,"programme_class":programme_class_list,"programme":programme_id_list,"moderation_definition":moderation_id_array,"moderation_status":mod_status_id_list,"student_semester":student_semester_id_list,"effected_by":effected_by_list}
-                    params = config_uat2()
-                    conn = psycopg2.connect(**params)
-                    cur = conn.cursor()
-                    cur.execute("call uok.moderation_effect_proc(%s,%s)",(Json(input_data),'res'))
-                    conn.commit()
-                    result = cur.fetchone()
-                    conn.close()
+                input_data={"programme_type":programme_type_list,"programme_group":programme_group_list,"programme_class":programme_class_list,"programme":programme_id_list,"moderation_definition":moderation_id_array,"moderation_status":mod_status_id_list,"student_semester":student_semester_id_list,"effected_by":effected_by_list}
+                params = config_uat2()
+                conn = psycopg2.connect(**params)
+                cur = conn.cursor()
+                cur.execute("call uok.moderation_effect_proc(%s,%s)",(Json(input_data),'res'))
+                conn.commit()
+                result = cur.fetchone()
+                conn.close()
 
-                    print("AFTER MODERATION : ",result[0])
+                print("AFTER MODERATION : ",result[0])
 
-                    #-------------To call procedure for apply moderation - end-------------------#
+                #-------------To call procedure for apply moderation - end-------------------#
 
-                    #-------------To call procedure for generate result - start-------------------#
+                #-------------To call procedure for generate result - start-------------------#
 
-                    result_generation_status_id=ResultGenerationStatus.objects.filter(exam=exam_obj).first().id
-                    eval_type=2
-                    result_generation_status_id_list = []
-                    result_generation_status_id_list.append(result_generation_status_id)
-                    eval_type_id_list = []
-                    eval_type_id_list.append(eval_type)
+                result_generation_status_id=ResultGenerationStatus.objects.filter(exam=exam_obj).first().id
+                eval_type=2
+                result_generation_status_id_list = []
+                result_generation_status_id_list.append(result_generation_status_id)
+                eval_type_id_list = []
+                eval_type_id_list.append(eval_type)
 
-                    input_data={"programme_type":programme_type_list,"programme_group":programme_group_list,"programme_class":programme_class_list,"programme":programme_id_list,"res_gen_status":result_generation_status_id_list,"student_semester":student_semester_id_list,"eval_type":eval_type_id_list}
+                input_data={"programme_type":programme_type_list,"programme_group":programme_group_list,"programme_class":programme_class_list,"programme":programme_id_list,"res_gen_status":result_generation_status_id_list,"student_semester":student_semester_id_list,"eval_type":eval_type_id_list}
 
-                    params = config_uat2()
-                    conn = psycopg2.connect(**params)
-                    cur=conn.cursor()
-                    cur.execute("call uok.result_generate_proc(%s,%s)",(Json(input_data),'res'))
-                    conn.commit()
-                    result = cur.fetchone()
-                    conn.close()
+                params = config_uat2()
+                conn = psycopg2.connect(**params)
+                cur=conn.cursor()
+                cur.execute("call uok.result_generate_proc(%s,%s)",(Json(input_data),'res'))
+                conn.commit()
+                result = cur.fetchone()
+                conn.close()
 
-                    print("AFTER RESULT GENERATION : ",result[0])
+                print("AFTER RESULT GENERATION : ",result[0])
 
-                    #-------------To call procedure for generate result - end-------------------#
+                #-------------To call procedure for generate result - end-------------------#
 
 
-                    #------------------------------To Generate Result - End ----------------------------------------------------#
+                #------------------------------To Generate Result - End ----------------------------------------------------#
 
-                    return format_response(
-                    True,
-                    FETCH_SUCCESS_MSG,
-                    # data =data,
-                    status_code=status.HTTP_200_OK,
-                    template_name='rev_status_report_list.html')
+                return format_response(
+                True,
+                FETCH_SUCCESS_MSG,
+                # data =data,
+                status_code=status.HTTP_200_OK,
+                template_name='rev_status_report_list.html')
 
         except psycopg2.Error as e:
             # Catch PostgreSQL exceptions
@@ -2121,23 +2123,25 @@ class RevaluationMemoView(ListAPIView):
 
             staff_sect = mem_temp_obj.comments
 
-            rev_wth_hld_fn_status=rev_with_hld_fn(rev_crs_id,request.user)   #WITH_HELD 6/9-start
+            # rev_wth_hld_fn_status=rev_with_hld_fn(rev_crs_id,request.user)   #WITH_HELD 6/9-start
             
             mark_status = "not changed"
-            rev_rslt_hld_dtls = f"  " #WITH_HELD
+            # rev_rslt_hld_dtls = f"  " #WITH_HELD
             if rev_crs_obj.new_mark != "NA":
                 org_mark = mark_decryption(rev_crs_obj.actual_mark)
                 new_mark = round_to_nearest_integer(float(mark_decryption(rev_crs_obj.new_mark)))
                 # mark_status = f"changed"
-                if rev_wth_hld_fn_status=="NO_RSLT_HOLD_DTLS_FOUND": #WITH_HELD
-                    mark_status = f"changed from {org_mark} to {new_mark}"
-                    rev_rslt_hld_dtls = f"  " #WITH_HELD
-                if rev_wth_hld_fn_status=="HOLD_SUPPLEMENTARY": #WITH_HELD
-                    mark_status = f"changed from {org_mark} to {new_mark}" #WITH_HELD
-                    rev_rslt_hld_dtls = f"The upcoming supplementary result will be holded and the candidate may contact the tabulation section once the result is published for releasing the result." #WITH_HELD
-                if rev_wth_hld_fn_status=="HOLD_REGULAR_REVLN_RSLT": #WITH_HELD
-                    mark_status = f"changed" #WITH_HELD
-                    rev_rslt_hld_dtls = f"The revaluation result has been holded due to the registration of supplementary exam. The candidate may contact the tabulation section for releasing the result." #WITH_HELD
+                mark_status = f"changed from {org_mark} to {new_mark}"
+
+                # if rev_wth_hld_fn_status=="NO_RSLT_HOLD_DTLS_FOUND": #WITH_HELD
+                #     mark_status = f"changed from {org_mark} to {new_mark}"
+                #     rev_rslt_hld_dtls = f"  " #WITH_HELD
+                # if rev_wth_hld_fn_status=="HOLD_SUPPLEMENTARY": #WITH_HELD
+                #     mark_status = f"changed from {org_mark} to {new_mark}" #WITH_HELD
+                #     rev_rslt_hld_dtls = f"The upcoming supplementary result will be holded and the candidate may contact the tabulation section once the result is published for releasing the result." #WITH_HELD
+                # if rev_wth_hld_fn_status=="HOLD_REGULAR_REVLN_RSLT": #WITH_HELD
+                #     mark_status = f"changed" #WITH_HELD
+                #     rev_rslt_hld_dtls = f"The revaluation result has been holded due to the registration of supplementary exam. The candidate may contact the tabulation section for releasing the result." #WITH_HELD
 
             data={
                 "stud_details":stud_details,
@@ -2147,7 +2151,7 @@ class RevaluationMemoView(ListAPIView):
                 "qr":str(encrypted_id),
                 "mark_status":mark_status,
                 "course":course,
-                "rev_rslt_hld_dtls":rev_rslt_hld_dtls  #WITH_HELD 6/9-end
+                # "rev_rslt_hld_dtls":rev_rslt_hld_dtls  #WITH_HELD 6/9-end
                 }
             
             return format_response(
@@ -3020,8 +3024,8 @@ class RevaluationResultRegenerate(ListAPIView):
             if(RevaluationCourse_tot_cnt != RevaluationCourse_cmpltd_cnt):
                 return format_response(False,"Sorry! evaluation of all courses applied for revaluation is not completed for selected student. Not able to publish result and generate memo.",{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='rev_status_report_list.html')
             else:
-                # rev_wth_hld_fn_status=rev_with_hld_fn(rev_crs_id,request.user) #WITH_HELD  -7/9-Start
-                # if rev_wth_hld_fn_status=="HOLD_REGULAR_REVLN_RSLT" or rev_wth_hld_fn_status=="HOLD_SUPPLEMENTARY": #WITH_HELD  -7/9-End
+                ## rev_wth_hld_fn_status=rev_with_hld_fn(rev_crs_id,request.user) #WITH_HELD  -7/9-Start
+                ## if rev_wth_hld_fn_status=="HOLD_REGULAR_REVLN_RSLT" or rev_wth_hld_fn_status=="HOLD_SUPPLEMENTARY": #WITH_HELD  -7/9-End
                    
                 #----------------------------------memo generation - start ---------------------------------------------------
 
@@ -3041,26 +3045,26 @@ class RevaluationResultRegenerate(ListAPIView):
                     crs_code = rev_crs.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.code
                     course = f"{crs_name}({crs_code})"
 
-                    rev_wth_hld_fn_status=rev_with_hld_fn(rev_crs_id,request.user) #WITH_HELD  -8/9-Start
+                    # rev_wth_hld_fn_status=rev_with_hld_fn(rev_crs_id,request.user) #WITH_HELD  -8/9-Start
 
                     mark_status = "not changed"
-                    rev_rslt_hld_dtls = f"  "
+                    # rev_rslt_hld_dtls = f"  "  #WITH_HELD
                     if rev_crs.new_mark != "NA":
                         org_mark = mark_decryption(rev_crs.actual_mark)
                         new_mark = round_to_nearest_integer(float(mark_decryption(rev_crs.new_mark)))
                         # mark_status = f"changed from {org_mark} to {new_mark}.\n\nThe marks will be updated to candidate portal on a later date"
                         # mark_status = f"changed"
-                        # mark_status = f"changed from {org_mark} to {new_mark}.\n\n"
+                        mark_status = f"changed from {org_mark} to {new_mark}.\n\n"
 
-                        if rev_wth_hld_fn_status=="NO_RSLT_HOLD_DTLS_FOUND":   
-                            mark_status = f"changed from {org_mark} to {new_mark}" 
-                            rev_rslt_hld_dtls = f"  " #WITH_HELD
-                        if rev_wth_hld_fn_status=="HOLD_SUPPLEMENTARY": #WITH_HELD
-                            mark_status = f"changed from {org_mark} to {new_mark}" #WITH_HELD
-                            rev_rslt_hld_dtls = f"The upcoming supplementary result will be holded and the candidate may contact the tabulation section once the result is published for releasing the result." #WITH_HELD
-                        if rev_wth_hld_fn_status=="HOLD_REGULAR_REVLN_RSLT": #WITH_HELD
-                            mark_status = f"changed" #WITH_HELD
-                            rev_rslt_hld_dtls = f"The revaluation result has been holded due to the registration of supplementary exam. The candidate may contact the tabulation section for releasing the result." #WITH_HELD 
+                        # if rev_wth_hld_fn_status=="NO_RSLT_HOLD_DTLS_FOUND":   
+                        #     mark_status = f"changed from {org_mark} to {new_mark}" 
+                        #     rev_rslt_hld_dtls = f"  " #WITH_HELD
+                        # if rev_wth_hld_fn_status=="HOLD_SUPPLEMENTARY": #WITH_HELD
+                        #     mark_status = f"changed from {org_mark} to {new_mark}" #WITH_HELD
+                        #     rev_rslt_hld_dtls = f"The upcoming supplementary result will be holded and the candidate may contact the tabulation section once the result is published for releasing the result." #WITH_HELD
+                        # if rev_wth_hld_fn_status=="HOLD_REGULAR_REVLN_RSLT": #WITH_HELD
+                        #     mark_status = f"changed" #WITH_HELD
+                        #     rev_rslt_hld_dtls = f"The revaluation result has been holded due to the registration of supplementary exam. The candidate may contact the tabulation section for releasing the result." #WITH_HELD 
 
 
                     # std_det_obj = StudentDetail.objects.filter(candidate_code = rev_crs.revaluation_application.exam_registration.student_semester.student_details.candidate_code).first()
@@ -3068,7 +3072,8 @@ class RevaluationResultRegenerate(ListAPIView):
 
                     emailid = stud_user_obj.email
                     email_subject = f"{exam}-Revaluation of Answer Books."
-                    email_content = f"Shri./Smt,\n\n\t{c_name} Candidate with Register Number {c_code} at the {exam} is informed that upon revaluation his/her ESA mark for {course} has {mark_status}. \n {rev_rslt_hld_dtls} \n\n\nRegards,\nTeam SLCM."   #WITH_HELD -8/9 - end
+                    email_content = f"Shri./Smt,\n\n\t{c_name} Candidate with Register Number {c_code} at the {exam} is informed that upon revaluation his/her ESA mark for {course} has {mark_status}.  \n\n\nRegards,\nTeam SLCM."   
+                    # email_content = f"Shri./Smt,\n\n\t{c_name} Candidate with Register Number {c_code} at the {exam} is informed that upon revaluation his/her ESA mark for {course} has {mark_status}. \n {rev_rslt_hld_dtls} \n\n\nRegards,\nTeam SLCM."   #WITH_HELD -8/9 - end
                     # print("\nEmailID: ", emailid)
 
                     data = {'to_email':emailid,
@@ -3109,103 +3114,103 @@ class RevaluationResultRegenerate(ListAPIView):
 
                 #----------------------------------memo generation - end ----------------------------------------------------#
                 #WITH_HELD - 9/9-start
-                rev_wth_hld_fn_status=rev_with_hld_fn_apply(rev_crs_id,request.user)
-                print(" rev_wth_hld_fn_status APPLY : ",rev_wth_hld_fn_status)
-                if rev_wth_hld_fn_status=="SUCESS_HOLD_REGULAR_REVLN_RSLT":
-                    return format_response(False,"Sorry!The revaluation result is under hold due to supplementary result of the selected examination & Email Sent To Student Successfully",{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='rev_status_report_list.html')
+                # rev_wth_hld_fn_status=rev_with_hld_fn_apply(rev_crs_id,request.user)
+                # print(" rev_wth_hld_fn_status APPLY : ",rev_wth_hld_fn_status)
+                # if rev_wth_hld_fn_status=="SUCESS_HOLD_REGULAR_REVLN_RSLT":
+                #     return format_response(False,"Sorry!The revaluation result is under hold due to supplementary result of the selected examination & Email Sent To Student Successfully",{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='rev_status_report_list.html')
 
-                else:   #WITH_HELD 9/9 -end
-                    #------------------------------To Generate Result - Start ----------------------------------------------------#
+                # else:   #WITH_HELD 9/9 -end
+                #------------------------------To Generate Result - Start ----------------------------------------------------#
 
-                    #-------------To call procedure for deleting moderation if modderation already exist - start-------------------#
+                #-------------To call procedure for deleting moderation if modderation already exist - start-------------------#
 
-                    rev_crs_obj = RevaluationCourse.objects.filter(pk = rev_crs_id).first()
-                    exam_reg_id= rev_crs_obj.revaluation_application.exam_registration.id
-                    input_data={"exam_reg_id":exam_reg_id}
-                    params = config_uat2()
-                    conn = psycopg2.connect(**params)
-                    cur=conn.cursor()
-                    cur.execute("CALL uok.rev_rslt_regen_moderation_delete_proc(%s)", (Json(input_data),))
-                    conn.commit()
-                    conn.close()
+                rev_crs_obj = RevaluationCourse.objects.filter(pk = rev_crs_id).first()
+                exam_reg_id= rev_crs_obj.revaluation_application.exam_registration.id
+                input_data={"exam_reg_id":exam_reg_id}
+                params = config_uat2()
+                conn = psycopg2.connect(**params)
+                cur=conn.cursor()
+                cur.execute("CALL uok.rev_rslt_regen_moderation_delete_proc(%s)", (Json(input_data),))
+                conn.commit()
+                conn.close()
 
-                    #-------------To call procedure for deleting moderation if modderation already exist - end-------------------#
+                #-------------To call procedure for deleting moderation if modderation already exist - end-------------------#
 
-                    #-------------To call procedure for apply moderation - start-------------------#
-                    DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(id=rev_crs_obj.digital_false_no.id).last()
-                    programme_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.id
-                    programme_type_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_type.id
-                    programme_group_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_group.id
-                    programme_class_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_class.id
-                    student_semester_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.student_semester.id
-                    exam_obj=rev_crs_obj.revaluation_application.exam_registration.exam
-                    moderation_definition_obj=ModerationDefinition.objects.filter(exam=exam_obj).first()
-                    moderation_definition_id=moderation_definition_obj.id
-                    moderation_status_id=ModerationStatus.objects.filter(moderation_definition=moderation_definition_obj).first().id
-                    user_id = request.user.id
+                #-------------To call procedure for apply moderation - start-------------------#
+                DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(id=rev_crs_obj.digital_false_no.id).last()
+                programme_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.id
+                programme_type_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_type.id
+                programme_group_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_group.id
+                programme_class_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_class.id
+                student_semester_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.student_semester.id
+                exam_obj=rev_crs_obj.revaluation_application.exam_registration.exam
+                moderation_definition_obj=ModerationDefinition.objects.filter(exam=exam_obj).first()
+                moderation_definition_id=moderation_definition_obj.id
+                moderation_status_id=ModerationStatus.objects.filter(moderation_definition=moderation_definition_obj).first().id
+                user_id = request.user.id
 
-                    moderation_id_array=[]
-                    moderation_id_array.append(moderation_definition_id)
-                    mod_status_id_list=[]
-                    mod_status_id_list.append(moderation_status_id)
-                    programme_type_list =[]
-                    programme_type_list.append(programme_type_id)
-                    programme_group_list = []
-                    programme_group_list.append(programme_group_id)
-                    programme_class_list = []
-                    programme_class_list.append(programme_class_id)
-                    programme_id_list = []
-                    programme_id_list.append(programme_id)
-                    student_semester_id_list = []
-                    student_semester_id_list.append(student_semester_id)
-                    effected_by_list = []
-                    effected_by_list.append(user_id)
+                moderation_id_array=[]
+                moderation_id_array.append(moderation_definition_id)
+                mod_status_id_list=[]
+                mod_status_id_list.append(moderation_status_id)
+                programme_type_list =[]
+                programme_type_list.append(programme_type_id)
+                programme_group_list = []
+                programme_group_list.append(programme_group_id)
+                programme_class_list = []
+                programme_class_list.append(programme_class_id)
+                programme_id_list = []
+                programme_id_list.append(programme_id)
+                student_semester_id_list = []
+                student_semester_id_list.append(student_semester_id)
+                effected_by_list = []
+                effected_by_list.append(user_id)
 
-                    input_data={"programme_type":programme_type_list,"programme_group":programme_group_list,"programme_class":programme_class_list,"programme":programme_id_list,"moderation_definition":moderation_id_array,"moderation_status":mod_status_id_list,"student_semester":student_semester_id_list,"effected_by":effected_by_list}
-                    params = config_uat2()
-                    conn = psycopg2.connect(**params)
-                    cur = conn.cursor()
-                    cur.execute("call uok.moderation_effect_proc(%s,%s)",(Json(input_data),'res'))
-                    conn.commit()
-                    result = cur.fetchone()
-                    conn.close()
+                input_data={"programme_type":programme_type_list,"programme_group":programme_group_list,"programme_class":programme_class_list,"programme":programme_id_list,"moderation_definition":moderation_id_array,"moderation_status":mod_status_id_list,"student_semester":student_semester_id_list,"effected_by":effected_by_list}
+                params = config_uat2()
+                conn = psycopg2.connect(**params)
+                cur = conn.cursor()
+                cur.execute("call uok.moderation_effect_proc(%s,%s)",(Json(input_data),'res'))
+                conn.commit()
+                result = cur.fetchone()
+                conn.close()
 
-                    print("AFTER MODERATION : ",result[0])
+                print("AFTER MODERATION : ",result[0])
 
-                    #-------------To call procedure for apply moderation - end-------------------#
+                #-------------To call procedure for apply moderation - end-------------------#
 
-                    #-------------To call procedure for generate result - start-------------------#
+                #-------------To call procedure for generate result - start-------------------#
 
-                    result_generation_status_id=ResultGenerationStatus.objects.filter(exam=exam_obj).first().id
-                    eval_type=2
-                    result_generation_status_id_list = []
-                    result_generation_status_id_list.append(result_generation_status_id)
-                    eval_type_id_list = []
-                    eval_type_id_list.append(eval_type)
+                result_generation_status_id=ResultGenerationStatus.objects.filter(exam=exam_obj).first().id
+                eval_type=2
+                result_generation_status_id_list = []
+                result_generation_status_id_list.append(result_generation_status_id)
+                eval_type_id_list = []
+                eval_type_id_list.append(eval_type)
 
-                    input_data={"programme_type":programme_type_list,"programme_group":programme_group_list,"programme_class":programme_class_list,"programme":programme_id_list,"res_gen_status":result_generation_status_id_list,"student_semester":student_semester_id_list,"eval_type":eval_type_id_list}
+                input_data={"programme_type":programme_type_list,"programme_group":programme_group_list,"programme_class":programme_class_list,"programme":programme_id_list,"res_gen_status":result_generation_status_id_list,"student_semester":student_semester_id_list,"eval_type":eval_type_id_list}
 
-                    params = config_uat2()
-                    conn = psycopg2.connect(**params)
-                    cur=conn.cursor()
-                    cur.execute("call uok.result_generate_proc_regen_rev(%s,%s)",(Json(input_data),'res'))
-                    conn.commit()
-                    result = cur.fetchone()
-                    conn.close()
+                params = config_uat2()
+                conn = psycopg2.connect(**params)
+                cur=conn.cursor()
+                cur.execute("call uok.result_generate_proc_regen_rev(%s,%s)",(Json(input_data),'res'))
+                conn.commit()
+                result = cur.fetchone()
+                conn.close()
 
-                    print("AFTER RESULT REGENERATION : ",result[0])
+                print("AFTER RESULT REGENERATION : ",result[0])
 
-                    #-------------To call procedure for generate result - end-------------------#
+                #-------------To call procedure for generate result - end-------------------#
 
 
-                    #------------------------------To Generate Result - End ----------------------------------------------------#
+                #------------------------------To Generate Result - End ----------------------------------------------------#
 
-                    return format_response(
-                    True,
-                    FETCH_SUCCESS_MSG,
-                    # data =data,
-                    status_code=status.HTTP_200_OK,
-                    template_name='rev_status_report_list.html')
+                return format_response(
+                True,
+                FETCH_SUCCESS_MSG,
+                # data =data,
+                status_code=status.HTTP_200_OK,
+                template_name='rev_status_report_list.html')
 
         except psycopg2.Error as e:
             # Catch PostgreSQL exceptions
