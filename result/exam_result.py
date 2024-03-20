@@ -1347,8 +1347,8 @@ class SectionResultStudentDetails(ListAPIView):
             request.data['request_type'] = ERP_API_TYPE_STUDENT_RESULT_VIEW
             
 
-            # other_api_url = 'http://10.20.20.105/certificates/single-student-details-marklist/'+str(user)
-            other_api_url = 'http://erp:8000/certificates/single-student-details-marklist/'+str(user)
+            other_api_url = 'http://10.20.20.105/certificates/single-student-details-marklist/'+str(user)
+            # other_api_url = 'http://erp:8000/certificates/single-student-details-marklist/'+str(user)
             # other_api_url = 'http://10.20.20.142/certificates/single-student-details-marklist/'+str(user)
 
 
