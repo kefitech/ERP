@@ -379,9 +379,9 @@
                                             <div class="col-12">
                                                 <div class="tot-am d-block text-right  text-dark font-l"
                                                     id="result_status_div">
-                                                    <h5 class="font-weight-bold">Result Status&nbsp;
-                                                        <span id="result_pass" class="text-success"></span>
-                                                        <span id="result_failed"></span>
+                                                    <h5 class="font-weight-bold">Result Status&nbsp;:
+                                                        <!-- <span id="result_pass" class="text-success"></span> -->
+                                                        <span id="resutl_status"></span>
                                                     </h5>
                                                     <strong id="total_data"></strong>
                                                     <p id="sgpa"></p>
@@ -397,7 +397,7 @@
                                                         <strong id="total_data">Total&nbsp;:&nbsp;</strong>
                                                         <p id="sgpa"></p>
                                                         <p>CGPA&nbsp;:&nbsp;5.7</p>  -->
-                                            <<!-- /div>
+                                            <!-- /div>
                                         </div> -->
                                     </div>
                                     <div class="modal-footer">
@@ -856,7 +856,7 @@
                                 '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>' +
                                 '</a>' +
                                 '<div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">' +
-                                '<a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="candDetails(' + res.data.studSem[i].id + ')">View</a>' + printBtn +
+                                '<a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="candDetails(' + res.data.studSem[i].studentId + ')">View</a>' + printBtn +
                                 // '<a class="dropdown-item warning confirm" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg2">Delete</a>'+
                                 '</div>' +
                                 '</div>';
@@ -883,17 +883,20 @@
                 'Accept': 'application/json',
                 'Content-Type': 'application/json', "X-CSRFToken": csrftoken
             },
-            url: "{% url 'student-exam-details' %}",
+            url: "{% url 'student-exam-details-section' %}",
             data: JSON.stringify({
                 "exam_id": $('#exam').val(),
-                "student_semester_id": stud,
-                "pgm_class": $('#pgm_class').val(),
+                "student_id": stud,
+                "pgm_class": $('#pgm').val(),
                 "semester": $('#semester').val()
             }),
             dataType: "json",
             success: renderlist
         });
         function renderlist(res) {
+            console.log("------",res.data)
+            console.log("....",res.data.markData.data[0].internalData)
+            console.log("aaaaa",res.data.markData.data[0].sgpaList.sgpaMark[0].sgpa)
             $('#table-2').empty();
             $('#stud_name').empty();
             $('#stud_pgm').empty();
@@ -909,110 +912,125 @@
             $('#address').empty();
             $('#course-list').empty();
             $("#pro_pic").empty();
-            $('#stud_name').append(res.data.studSem.studentFullName)
-            $('#stud_pgm').append(res.data.studSem.programme)
+            $('#stud_name').append(res.data.studentInfo.studentFullName)
+            $('#stud_pgm').append(res.data.studentInfo.programme)
 
 
 
-            if (res.data.studSem.studentImage) {
-                $("#pro_pic").append('<img style="width: 100px; height: 100px;" alt="avatar" src="' + res.data.studSem.studentImage + '"></img>')
+            if (res.data.studentInfo.studentImage) {
+                $("#pro_pic").append('<img style="width: 100px; height: 100px;" alt="avatar" src="' + res.data.studentInfo.studentImage + '"></img>')
             }
             else {
                 var location = "{% static 'assets/img/default-avatar-profile.jpg' %}"
                 $("#pro_pic").append('<img style="width: 100px; height: 100px;" src="' + location + '" ></img>')
             }
-            $('#stud_college').append(res.data.studSem.collegeName + " (" + res.data.studSem.collegeCode + ")")
-            $('#dateOfBirth').append(res.data.studSem.student.studProfile.dateOfBirth)
-            $('#emailAddress').append(res.data.studSem.student.email)
-            $('#phoneNum').append(res.data.studSem.student.studProfile.mobileNumber)
-            $('#gender').append(res.data.studSem.student.studProfile.gender)
-            $('#address').append(res.data.studSem.student.studProfile.address.addressLine1 + ", " + res.data.studSem.student.studProfile.address.addressLine2 + ", " + res.data.studSem.student.studProfile.address.addressLine3 + ", " + res.data.studSem.student.studProfile.address.district)
-            $('#feeConcession').append((res.data.studSem.student.feeConcessionStatus == true) ? ('Yes') : ('No'))
-            $('#religion').append(res.data.studSem.student.studProfile.caste)
-            $('#caste').append(res.data.studSem.student.studProfile.subCaste)
-            $('#community').append(res.data.studSem.student.community)
+            $('#stud_college').append(res.data.studentInfo.collegeName + " (" + res.data.studentInfo.collegeCode + ")")
+            $('#dateOfBirth').append(res.data.studentInfo.student.studProfile.dateOfBirth)
+            $('#emailAddress').append(res.data.studentInfo.student.email)
+            $('#phoneNum').append(res.data.studentInfo.student.studProfile.mobileNumber)
+            $('#gender').append(res.data.studentInfo.student.studProfile.gender)
+            $('#address').append(res.data.studentInfo.student.studProfile.address.addressLine1 + ", " + res.data.studentInfo.student.studProfile.address.addressLine2 + ", " + res.data.studentInfo.student.studProfile.address.addressLine3 + ", " + res.data.studentInfo.student.studProfile.address.district)
+            $('#feeConcession').append((res.data.studentInfo.student.feeConcessionStatus == true) ? ('Yes') : ('No'))
+            $('#religion').append(res.data.studentInfo.student.studProfile.caste)
+            $('#caste').append(res.data.studentInfo.student.studProfile.subCaste)
+            $('#community').append(res.data.studentInfo.student.community)
 
-            if (res.data.studSem.hasOwnProperty('sgpaList') == true) {
-
-                $("#table-2").append('<tr><th class="text-center">Sl.No</th><th class="text-center">Course&nbsp;Code</th><th class="text-center">Course</th><th class="text-center">CA&nbsp;Mark</th><th class="text-center">ESA&nbsp;Mark</th><th class="text-center">Total</th><th class="text-center">Grade</th><th class="text-center">Status</th></tr>')
+            if (res.data.markData) {
+                
+                $("#table-2").append('<tr><th class="text-center">Sl.No</th><th class="text-center">Course&nbsp;Code</th><th class="text-center">Course</th><th class="text-center">CA&nbsp;Mark</th><th class="text-center">ESA&nbsp;Mark</th><th class="text-center">Total</th><th class="text-center">GP</th><th class="text-center">CP</th><th class="text-center">Grade</th><th class="text-center">Status</th></tr>')
 
                 $('#total_data').empty();
                 $('#sgpa').empty();
-                cous = res.data.studSem.internalData
-                cous_external = res.data.studSem.externalData
+                cous = res.data.markData.data[0].internalData
+                
+                // cous_external = res.data.studSem.externalData
                 var sum_total = 0.0;
                 var gradetable = 0
-                var course_length = res.data.studSem.internalData.length
-                var gradestatusvalue = ''
+                var course_length = res.data.markData.data[0].internalData.length
+                var gradestatusvalue = res.data.markData.data[0].resultStatus
                 var abc = [];
                 var final_status = []
+                $('#resutl_status').html(gradestatusvalue)
+                $('#total_data').append('<strong>Total&nbsp;:&nbsp;' + res.data.markData.data[0].totalAwarded + '</strong>');
+                $('#sgpa').append('SGPA&nbsp;:&nbsp;' + res.data.markData.data[0].sgpaList.sgpaMark[0].sgpa);
 
-                for (var i = 0; i < cous.length; ++i) {
-                    final_status.push(res.data.studSem.internalData[i].gradestatus);
+                for(var i=0;i<course_length;++i){
+                    console.log("bbb",res.data.markData.data[0].internalData[i].courseCode)
+                    $("#course-list").append('<tr><td class="text-center">' + (i + 1)+ '</td><td class="text-center">' + res.data.markData.data[0].internalData[i].courseCode + '</td><td>' + res.data.markData.data[0].internalData[i].courseName + '</td><td class="text-center">' + res.data.markData.data[0].internalData[i].intern + '</td><td class="text-center">' + res.data.markData.data[0].internalData[i].final + '</td><td class="text-center">' + res.data.markData.data[0].internalData[i].total + '</td><td class="text-center">' + res.data.markData.data[0].internalData[i].gradePoint + '</td><td class="text-center">' + res.data.markData.data[0].internalData[i].creditPoint + '</td><td class="text-center">' + res.data.markData.data[0].internalData[i].grade + '</td><td class="text-center">' + res.data.markData.data[0].internalData[i].gradestatus + '</td></tr>')
+
+                    
                 }
+                
+                // for (var i = 0; i < cous.length; ++i) {
+                //     console.log("mmm",res.data.markData.data[0].internalData[i].gradestatus)
+                //     final_status.push(res.data.markData.data[0].internalData[i].gradestatus);
+                // }
 
-                var courseCode = [];
-                var j = 0
-                for (var i = 0; i < res.data.studSem.internMark[0].length; ++i) {
+                // var courseCode = [];
+                // var j = 0
 
-                    var j = i + 1;
+                // ----start comment
+                // for (var i = 0; i < res.data.markData.data[0].internMark[0].length; ++i) {
 
-                    if (res.data.studSem.internalData[0][i] != undefined) {
-                        courseCode.push(res.data.studSem.internalData[0][i].courseCode)
-                        gradetable = res.data.studSem.internalData[0][i].grade
-                        final_status.push(res.data.studSem.internalData[0][i].gradestatus);
-                        $("#course-list").append('<tr><td class="text-center">' + j + '</td><td class="text-center">' + res.data.studSem.internalData[0][i].courseCode + '</td><td>' + res.data.studSem.internalData[0][i].courseName + '</td><td class="text-center">' + res.data.studSem.internalData[0][i].intern + '</td><td class="text-center">' + res.data.studSem.internalData[0][i].final + '</td><td class="text-center">' + res.data.studSem.internalData[0][i].total + '</td><td class="text-center">' + res.data.studSem.internalData[0][i].grade + '</td><td class="text-center">' + res.data.studSem.internalData[0][i].gradestatus + '</td></tr>')
-                    }
-                    else {
-                        for (var i = 0; i < res.data.studSem.internMark[0].length; ++i) {
-                            var k = i + 1;
+                //     var j = i + 1;
 
-                            if (!(courseCode.includes(res.data.studSem.internMark[0][i].courseCode))) {
+                //     if (res.data.studSem.internalData[0][i] != undefined) {
+                //         courseCode.push(res.data.studSem.internalData[0][i].courseCode)
+                //         gradetable = res.data.studSem.internalData[0][i].grade
+                //         final_status.push(res.data.studSem.internalData[0][i].gradestatus);
+                //         $("#course-list").append('<tr><td class="text-center">' + j + '</td><td class="text-center">' + res.data.studSem.internalData[0][i].courseCode + '</td><td>' + res.data.studSem.internalData[0][i].courseName + '</td><td class="text-center">' + res.data.studSem.internalData[0][i].intern + '</td><td class="text-center">' + res.data.studSem.internalData[0][i].final + '</td><td class="text-center">' + res.data.studSem.internalData[0][i].total + '</td><td class="text-center">' + res.data.studSem.internalData[0][i].grade + '</td><td class="text-center">' + res.data.studSem.internalData[0][i].gradestatus + '</td></tr>')
+                //     }
+                //     else {
+                //         for (var i = 0; i < res.data.studSem.internMark[0].length; ++i) {
+                //             var k = i + 1;
 
-                                {% comment %} if (res.data.studSem.internalData[0][i] != undefined) {
-                                    inernsval = res.data.studSem.internalData[0][i].inern
-                                    if (inernsval == undefined) {
-                                        inerns = "-"
-                                    }
-                                }
-                                else {
-                                    inerns = "-"
-                                } {% endcomment %}
+                //             if (!(courseCode.includes(res.data.studSem.internMark[0][i].courseCode))) {
+                                // ALREADY COMMENTED
+                                // if (res.data.studSem.internalData[0][i] != undefined) {
+                                    // inernsval = res.data.studSem.internalData[0][i].inern
+                                    // if (inernsval == undefined) {
+                                        // inerns = "-"
+                                    // }
+                                // }
+                                // else {
+                                    // inerns = "-"
+                                // } 
+                                //END 
+                    //             var gpoints = res.data.studSem.internMark[0][i].inern
 
-                                var gpoints = res.data.studSem.internMark[0][i].inern
+                    //             if (gpoints > 50) {
+                    //                 gradestatus = "PASS"
+                    //             }
+                    //             else {
+                    //                 gradestatus = "FAIL"
+                    //             }
 
-                                if (gpoints > 50) {
-                                    gradestatus = "PASS"
-                                }
-                                else {
-                                    gradestatus = "FAIL"
-                                }
-
-                                if (gpoints >= 90 & gpoints < 100) {
-                                    grades = 'A+'
-                                }
-                                if (gpoints >= 80 & gpoints < 90) {
-                                    grades = 'A'
-                                }
-                                if (gpoints >= 70 & gpoints < 80) {
-                                    grades = 'B'
-                                }
-                                if (gpoints >= 60 & gpoints < 70) {
-                                    grades = 'C'
-                                }
-                                if (gpoints >= 50 & gpoints < 60) {
-                                    grades = 'D'
-                                }
-                                if (gpoints >= 40 & gpoints < 50) {
-                                    grades = 'E'
-                                }
-                                if (gpoints < 4.0) {
-                                    grades = 'F'
-                                }
-                                $("#course-list").append('<tr><td class="text-center">' + k + '</td><td class="text-center">' + res.data.studSem.internMark[0][i].courseCode + '</td><td>' + res.data.studSem.internMark[0][i].courseName + '</td><td class="text-center">' + res.data.studSem.internMark[0][i].inern + '</td><td class="text-center">-</td><td class="text-center">' + res.data.studSem.internMark[0][i].inern + '</td><td class="text-center">' + grades + '</td><td class="text-center">' + gradestatus + '</td></tr>')
-                            }
-                        }
-                    }
+                    //             if (gpoints >= 90 & gpoints < 100) {
+                    //                 grades = 'A+'
+                    //             }
+                    //             if (gpoints >= 80 & gpoints < 90) {
+                    //                 grades = 'A'
+                    //             }
+                    //             if (gpoints >= 70 & gpoints < 80) {
+                    //                 grades = 'B'
+                    //             }
+                    //             if (gpoints >= 60 & gpoints < 70) {
+                    //                 grades = 'C'
+                    //             }
+                    //             if (gpoints >= 50 & gpoints < 60) {
+                    //                 grades = 'D'
+                    //             }
+                    //             if (gpoints >= 40 & gpoints < 50) {
+                    //                 grades = 'E'
+                    //             }
+                    //             if (gpoints < 4.0) {
+                    //                 grades = 'F'
+                    //             }
+                    //             $("#course-list").append('<tr><td class="text-center">' + k + '</td><td class="text-center">' + res.data.studSem.internMark[0][i].courseCode + '</td><td>' + res.data.studSem.internMark[0][i].courseName + '</td><td class="text-center">' + res.data.studSem.internMark[0][i].inern + '</td><td class="text-center">-</td><td class="text-center">' + res.data.studSem.internMark[0][i].inern + '</td><td class="text-center">' + grades + '</td><td class="text-center">' + gradestatus + '</td></tr>')
+                    //         }
+                    //     }
+                    // }
+                    //ALREADY COMMENTED
                     // final_status.push(res.data.studSem.internMark[0][i].internstatus);  
 
                     // var stat = 'Fail';
@@ -1032,37 +1050,38 @@
                     // else{
                     //     $("#course-list").append('<tr><td class="text-center">'+j+'</td><td class="text-center">'+res.data.studSem.internMark[0][i].courseCode+'</td><td>'+res.data.studSem.internMark[0][i].courseName+'</td><td class="text-center">'+res.data.studSem.internMark[0][i].inern+'</td><td class="text-center">-</td><td class="text-center">'+res.data.studSem.internMark[0][i].inern+'</td><td class="text-center">-</td><td class="text-center">'+stat+'</td></tr>')
                     // }
-                    // }                   
+                    // }  
+                    //ALREADY END                 
                 }
+                //END OF COMMENT
+                // if (final_status.includes('FAIL')) {
+                //     gradestatusvalue = 'FAIL';
+                //     $('#result_failed').addClass('text-danger')
+                // }
+                // else if (final_status.includes('ABSENT')) {
+                //     gradestatusvalue = 'FAIL';
+                //     $('#result_failed').addClass('text-danger')
+                // }
+                // else {
+                //     gradestatusvalue = 'PASS';
+                //     $('#total_data').append('<strong>Total&nbsp;:&nbsp;' + res.data.studSem.sgpaList[0].sgpaMark[0].total + '</strong>');
+                //     if ($('#pgm_class').val() == '6') {
+                //         $('#sgpa').append('SGPA&nbsp;:&nbsp;' + res.data.studSem.sgpaList[0].sgpaMark[0].sgpa);
+                //     }
+                //     else {
+                //         $('#sgpa').append('SCPA&nbsp;:&nbsp;' + res.data.studSem.sgpaList[0].sgpaMark[0].sgpa);
+                //     }
+                //     $('#result_failed').addClass('text-success')
+                // }
 
-                if (final_status.includes('FAIL')) {
-                    gradestatusvalue = 'FAIL';
-                    $('#result_failed').addClass('text-danger')
-                }
-                else if (final_status.includes('ABSENT')) {
-                    gradestatusvalue = 'FAIL';
-                    $('#result_failed').addClass('text-danger')
-                }
-                else {
-                    gradestatusvalue = 'PASS';
-                    $('#total_data').append('<strong>Total&nbsp;:&nbsp;' + res.data.studSem.sgpaList[0].sgpaMark[0].total + '</strong>');
-                    if ($('#pgm_class').val() == '6') {
-                        $('#sgpa').append('SGPA&nbsp;:&nbsp;' + res.data.studSem.sgpaList[0].sgpaMark[0].sgpa);
-                    }
-                    else {
-                        $('#sgpa').append('SCPA&nbsp;:&nbsp;' + res.data.studSem.sgpaList[0].sgpaMark[0].sgpa);
-                    }
-                    $('#result_failed').addClass('text-success')
-                }
+                // if (abc.indexOf(false) > -1) {
+                //     gradestatusvalue = 'With Held';
+                //     $('#total_data').empty();
+                //     $('#sgpa').empty();
+                // }
 
-                if (abc.indexOf(false) > -1) {
-                    gradestatusvalue = 'With Held';
-                    $('#total_data').empty();
-                    $('#sgpa').empty();
-                }
-
-                $('#result_failed').css('visibility', 'visible')
-                $('#result_failed').html(gradestatusvalue)
+                // $('#result_failed').css('visibility', 'visible')
+                // $('#result_failed').html(gradestatusvalue)
 
                 // if(gradestatusvalue=='FAIL'){
                 //     $('#result_failed').addClass('text-danger')
@@ -1070,77 +1089,77 @@
                 // else{
                 //     $('#result_failed').addClass('text-success')
                 // }
-            }
-            else {
-                if (res.data.studSem.markDetails.externalData.length != 0) {
-                    $('#table-2').append('<tr>' +
-                        '<th class="text-center">Sl.No</th>' +
-                        '<th class="text-center">Course&nbsp;Code</th>' +
-                        '<th class="text-left">Course</th>' +
-                        '<th class="text-center">CE</th>' +
-                        '<th class="text-center">ESE</th>' +
-                        '<th class="text-center">Total</th>' +
-                        '</tr>'
-                    )
-                    var sum_total = 0;
-                    var gradestatusvalue = 'Pass';
-                    for (i = 0; i < res.data.studSem.markDetails.externalData.length; i++) {
-                        var j = i + 1;
-                        var total = '';
-                        if (res.data.studSem.markDetails.internalData.length == res.data.studSem.markDetails.externalData.length) {
-                            var intrmrk = parseFloat(res.data.studSem.markDetails.internalData[i].inern)
-                            var extmrk = parseFloat(res.data.studSem.markDetails.externalData[i].final)
-                            var total_marks = intrmrk + extmrk;
-                            // console.log('total',sum_total)
-                            sum_total += total_marks
-                        }
-                        else {
-                            total = 'Invalid Mark Details';
-                        }
+            // }
+            // else {
+            //     if (res.data.studSem.markDetails.externalData.length != 0) {
+            //         $('#table-2').append('<tr>' +
+            //             '<th class="text-center">Sl.No</th>' +
+            //             '<th class="text-center">Course&nbsp;Code</th>' +
+            //             '<th class="text-left">Course</th>' +
+            //             '<th class="text-center">CE</th>' +
+            //             '<th class="text-center">ESE</th>' +
+            //             '<th class="text-center">Total</th>' +
+            //             '</tr>'
+            //         )
+            //         var sum_total = 0;
+            //         var gradestatusvalue = 'Pass';
+            //         for (i = 0; i < res.data.studSem.markDetails.externalData.length; i++) {
+            //             var j = i + 1;
+            //             var total = '';
+            //             if (res.data.studSem.markDetails.internalData.length == res.data.studSem.markDetails.externalData.length) {
+            //                 var intrmrk = parseFloat(res.data.studSem.markDetails.internalData[i].inern)
+            //                 var extmrk = parseFloat(res.data.studSem.markDetails.externalData[i].final)
+            //                 var total_marks = intrmrk + extmrk;
+            //                 // console.log('total',sum_total)
+            //                 sum_total += total_marks
+            //             }
+            //             else {
+            //                 total = 'Invalid Mark Details';
+            //             }
 
-                        if (res.data.studSem.markDetails.externalData[i].externalstatus == true) {
-                            $('#course-list').append('<tr>' +
-                                '<td class="text-center">' + j + '</td>' +
-                                '<td class="text-center">' + res.data.studSem.markDetails.externalData[i].courseCode + '</td>' +
-                                '<td class="text-left">' + res.data.studSem.markDetails.externalData[i].courseName + '</td>' +
-                                '<td class="text-center">' + res.data.studSem.markDetails.internalData[i].inern + '</td>' +
-                                '<td class="text-center">' + res.data.studSem.markDetails.externalData[i].final + '</td>' +
-                                '<td class="text-center">' + total_marks + '</td>' +
-                                '</tr>' +
-                                '</thead>'
-                            )
-                            if (res.data.studSem.examStatus == 'Pass') {
-                                gradestatusvalue = 'Pass';
-                            }
-                            else {
-                                gradestatusvalue = 'Failed';
-                            }
-                            $('#total_data').html('<strong>Total&nbsp;:&nbsp;' + sum_total + '</strong>');
-                        }
-                        else {
-                            $('#course-list').append('<tr>' +
-                                '<td class="text-center">' + j + '</td>' +
-                                '<td class="text-center">' + res.data.studSem.markDetails.externalData[i].courseCode + '</td>' +
-                                '<td class="text-left">' + res.data.studSem.markDetails.externalData[i].courseName + '</td>' +
-                                '<td class="text-center">-</td>' +
-                                '<td class="text-center">-</td>' +
-                                '<td class="text-center">-</td>' +
-                                '</tr>' +
-                                '</thead>'
-                            )
-                            gradestatusvalue = 'With Held';
-                        }
-                    }
-                    $('#result_failed').css('visibility', 'visible')
-                    $('#result_failed').html(gradestatusvalue)
-                    if (gradestatusvalue == 'Failed') {
-                        $('#result_failed').addClass('text-danger')
-                    }
-                    else {
-                        $('#result_failed').addClass('text-success')
-                    }
-                }
-            }
+            //             if (res.data.studSem.markDetails.externalData[i].externalstatus == true) {
+            //                 $('#course-list').append('<tr>' +
+            //                     '<td class="text-center">' + j + '</td>' +
+            //                     '<td class="text-center">' + res.data.studSem.markDetails.externalData[i].courseCode + '</td>' +
+            //                     '<td class="text-left">' + res.data.studSem.markDetails.externalData[i].courseName + '</td>' +
+            //                     '<td class="text-center">' + res.data.studSem.markDetails.internalData[i].inern + '</td>' +
+            //                     '<td class="text-center">' + res.data.studSem.markDetails.externalData[i].final + '</td>' +
+            //                     '<td class="text-center">' + total_marks + '</td>' +
+            //                     '</tr>' +
+            //                     '</thead>'
+            //                 )
+            //                 if (res.data.studSem.examStatus == 'Pass') {
+            //                     gradestatusvalue = 'Pass';
+            //                 }
+            //                 else {
+            //                     gradestatusvalue = 'Failed';
+            //                 }
+            //                 $('#total_data').html('<strong>Total&nbsp;:&nbsp;' + sum_total + '</strong>');
+            //             }
+            //             else {
+            //                 $('#course-list').append('<tr>' +
+            //                     '<td class="text-center">' + j + '</td>' +
+            //                     '<td class="text-center">' + res.data.studSem.markDetails.externalData[i].courseCode + '</td>' +
+            //                     '<td class="text-left">' + res.data.studSem.markDetails.externalData[i].courseName + '</td>' +
+            //                     '<td class="text-center">-</td>' +
+            //                     '<td class="text-center">-</td>' +
+            //                     '<td class="text-center">-</td>' +
+            //                     '</tr>' +
+            //                     '</thead>'
+            //                 )
+            //                 gradestatusvalue = 'With Held';
+            //             }
+            //         }
+            //         $('#result_failed').css('visibility', 'visible')
+            //         $('#result_failed').html(gradestatusvalue)
+            //         if (gradestatusvalue == 'Failed') {
+            //             $('#result_failed').addClass('text-danger')
+            //         }
+            //         else {
+            //             $('#result_failed').addClass('text-success')
+            //         }
+            //     }
+            // }
         }
     }
 

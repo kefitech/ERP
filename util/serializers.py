@@ -8651,3 +8651,67 @@ class AffiliatedCollegeSerializer(serializers.ModelSerializer):
         'updated_by': {'write_only': True},
 
         }
+#--------------------------------------------------------------------------------------------
+
+class SectionResultSerializer(serializers.ModelSerializer):
+    student_details_id = serializers.CharField(source ='student_details.id')
+    student_id = serializers.CharField(source ='student_details.student.user.id')
+    student = StudentExamViewSerializer(read_only=True, source='student_details.student')
+    student_full_name = serializers.SerializerMethodField()
+    student_image = serializers.SerializerMethodField()
+    candidate_code = serializers.CharField(source ='student_details.candidate_code')
+    semester = serializers.CharField(source ='colg_batch_prgm_sem.prgm_semester.semester.name')
+    programme = serializers.SerializerMethodField()
+    programme_id = serializers.CharField(source ='colg_batch_prgm_sem.prgm_semester.programme.id')
+    # exam_details = examregistrationSerializer(many=True)
+    # mark_details = serializers.SerializerMethodField()
+    # exam_status = serializers.SerializerMethodField()
+    # exam_details = serializers.SerializerMethodField()
+    college_name = serializers.CharField(default='NA', source='colg_batch_prgm_sem.college_batch_prgm.college_programm.college_department.college.name')
+    college_code = serializers.CharField(default='NA', source='colg_batch_prgm_sem.college_batch_prgm.college_programm.college_department.college.code')
+
+    class Meta:
+        model = StudentSemester
+        fields = ['id','student_id','student','student_full_name','student_details_id','candidate_code','student_image',
+            'semester','programme','programme_id','college_name', 'college_code']
+
+        extra_kwargs = {
+            'created_on': {'write_only': True},
+            'updated_on': {'write_only': True},
+            'created_by': {'write_only': True},
+            'updated_by': {'write_only': True},
+        }
+
+    def get_student_image(self,obj):
+        studdetails=StudentDetail.objects.filter(id=obj.student_details_id).first()
+        college_id=StudentSemester.objects.values_list('colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id',flat=True).filter(student_details_id=obj.student_details_id).first()
+        c_code=studdetails.candidate_code
+        prgm_code= c_code[0:3]
+        admisyr = int(c_code[3:5])
+        adyr = AdmissionYearMaster.objects.values('admission_year')
+        
+        admissionYear = [x['admission_year'] for x in adyr if x['admission_year']%100 == admisyr]
+        
+        if admissionYear:
+            admissionyear = admissionYear[0]
+        # else:
+        #     admissionyear=studdetails.admission_year.admission_year
+        col_code=AffiliatedCollege.objects.get(id=college_id).code
+        try:
+            image_url=settings.BASE_FILE_PATH+'media/photo/'+str(admissionyear)+'/'+str(prgm_code)+'/'+str(col_code)+'/'+str(c_code)+'.jpg'
+            # profle = base64.b64decode(UserProfiles.objects.get(user_id=obj.student_details.student.user.id).profile_pic)
+            # image_url = base64.b64encode(profle).decode()
+            return image_url
+        except Exception as e:
+            return ''
+
+    def get_student_full_name(self,obj):
+        return UserProfiles.objects.get(user_id=obj.student_details.student.user).full_name
+
+    def get_programme(self, object):
+        programme=Programme.objects.filter(id=object.colg_batch_prgm_sem.prgm_semester.programme_id).first()
+        prg_class=programme.programme_class.title
+        prg_name=programme.name
+        prg_code=programme.code
+        return (prg_class +" "+prg_name+" "+"("+prg_code+")")
+
