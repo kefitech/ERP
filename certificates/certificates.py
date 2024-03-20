@@ -8549,7 +8549,7 @@ class GenerateUGConsolidate(APIView):
                 .filter(
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
-                    exam=exam
+                    exam=exam,status_id=13
                 )
                 .all()
             )
@@ -9538,23 +9538,23 @@ class GenerateUGConsolidate(APIView):
                                 "grade_point":plvf_gragdata[0]["grade_point"]
                             }
 
-                        core_credit = (
-                                CourseParamsValue.objects.filter(
-                                    course_id=cours_id,
-                                    course_parms_programme_type__course_parms__title=
-                                        "Credits",
-                                    
-                                    course_parms_programme_type__programme_type_id=prgm_type_id,
-                                )
-                                .values("course__code")
-                                .order_by("course__code")
-                                .annotate(
-                                    credits=Cast(
-                                        "course_parmas_value", FloatField()
+                            core_credit = (
+                                    CourseParamsValue.objects.filter(
+                                        course_id=cours_id,
+                                        course_parms_programme_type__course_parms__title=
+                                            "Credits",
+                                        
+                                        course_parms_programme_type__programme_type_id=prgm_type_id,
                                     )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        credits=Cast(
+                                            "course_parmas_value", FloatField()
+                                        )
+                                    )
+                                    
                                 )
-                                
-                            )
                         
 
 
