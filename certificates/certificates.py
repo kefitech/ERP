@@ -12988,6 +12988,7 @@ class MarklistPortal(APIView):
             prgm_name = programme.name
             prgm_group_id=programme.programme_group_id
             program_class_id=programme.programme_class_id
+            program_class_title = programme.programme_class.title
             if (program_class_id==14 or program_class_id==16):
                 schme=UniversityRegulationSchemeProgramme.objects.filter(programme__id=prgm_id).first()
                 scheme=schme.scheme.description
@@ -17734,9 +17735,9 @@ class MarklistPortal(APIView):
                                         "course_name": j["course_name"],
                                         "course_code": j["coure"],
                                         "course_type": j["course_type"],
-                                        "gradestatus": i["grade_status"],
+                                        "gradestatus": 'ABSENT',
                                         "total":total_maark,
-                                        "grade": "FAIL",
+                                        "grade": "" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" else "FAIL",
                                         "grade_point":i['grade_point'],
                                         "credits":j['credits'],
                                         "credit_point":i['credit_point'],
