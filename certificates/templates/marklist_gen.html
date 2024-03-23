@@ -732,6 +732,7 @@
                                     </table>
                                 </section> 
                                 <!-- END Mark List-->
+
                                  <!-- MCA section -->
                                 <section class="mca">
                                     <table>
@@ -1657,7 +1658,6 @@
             var results_total = data.internalData;
             //("JJJ")
             //(data)
-            console.log("dataaaaa",data)
                 
             var final_sem = data.isFinalSem;
             var result_status = data.resultStatus;
@@ -1692,9 +1692,8 @@
             var isMCA = false
             var append_string = ""
             
-            
-            // ---------------MCA---------------//
-            if ((data.prgmClassId == 14) || (data.prgmClassId == 16)){
+            // ---------------MCA---------------// MCA and MBA changes no longer needed.. To remove..
+            if (((data.prgmClassId == 14) || (data.prgmClassId == 16)) && false){
                 append_string = "-mca"
                 MCASection.style.display= "block"
                 MainSection.style.display = "none"
@@ -1717,12 +1716,13 @@
             $("#month-year"+append_string).html(month_year);
             $("#exm-code"+append_string).html(exam_code);
 
-            // TODO: Integrate this signature
             $("#sign-img").attr('src', sign);
             $("#exm-code").html(exam_code);
-            if (data.prgmClassId == 16){
+
+            if ((data.prgmClassId == 16 || data.prgmClassId == 14) && false){ //--x TO remove
                 var plvf_course_types = [];
             }
+            
             else{
                 var plvf_course_types = [8, 9];
             }
@@ -1805,7 +1805,7 @@
                     
                     }
                     else{
-                        if((data.prgmClassId == 14) || (data.prgmClassId == 16))
+                        if(((data.prgmClassId == 14) || (data.prgmClassId == 16)) && false) //--x to remove
                         {
                             result.externalMin = result.externalMin
                         }
@@ -1828,11 +1828,7 @@
                 }
                 
                 result.courseMin=c_max*(0.5)
-                // if (result.courseType==19){
-                //     result.externalMin="-"
-                //     console.log("Helooo7")
-                // }
-                /*console.log(result)*/
+
                 tbody.append(
                     `<tr>
                                         <td class="border-l">${result.courseCode}</td>
@@ -1852,7 +1848,7 @@
                                     </tr>
                                        `
                 )
-                if ((data.prgmClassId == 14) || (data.prgmClassId == 16)){
+                if (((data.prgmClassId == 14) || (data.prgmClassId == 16)) && false){ //--xToremove
               
                 tbody2.append(
                             `<tr>
@@ -1877,7 +1873,7 @@
             
             
             
-            if ((data.prgmClassId == 14) || (data.prgmClassId == 16)){
+            if (((data.prgmClassId == 14) || (data.prgmClassId == 16)) && false){ //--Toremove
               total_min=total_max/2
               tbody2.append(
                           `<tr>
@@ -2027,7 +2023,6 @@
                 if (total_awarded == 0.0) {
                     total_awarded = "-"
                 }
-                console.log("min",result.externalMin)
                 
                 // result.externalMin = result.externalMax*(0.5)
                 // PRO PG MCA Changes //
@@ -2181,10 +2176,15 @@
             }
             
             grnd_total_html=`Grand Total : ${data.grandTotal}`
-            console.log(grnd_total_html)
+
             function convertDigitsToWords(number) {
-                const words = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
-                var digits = number.toString().split('').map(Number);
+                const words = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine','Point'];
+                var digits = number.toString().split('');
+                if(digits.includes('.')){
+                    digits[digits.indexOf('.')] = '10'
+                }
+                digits = digits.map(Number)
+
                 var result = digits.map(digit => words[digit]).join(' ');
                 return result;
             }
@@ -2192,12 +2192,12 @@
             mword="("+word+")"
 
             //////// PRO PG MCA do not need grand_total for failed students ////////
-            if ((data.prgmClassId == 14) || (data.prgmClassId == 16)){
-                if (result_status=="FAILED"){
+            // if (((data.prgmClassId == 14) || (data.prgmClassId == 16))){
+            if (result_status=="FAILED"){
                 grnd_total_html = ""
                 mword=""
             }
-            }
+            // }
             
             
             tbody.append(`

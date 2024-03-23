@@ -2665,12 +2665,16 @@ class ConsolidatedMarkListGenerate(APIView):
                 complete_data.append(data)
             complete_data = list(unique_everseen(complete_data))
 
+            html_template = "marklist_gen.html"
+            if prgm_type_id.id == CSS:
+                html_template = "marklist_gen_CSS.html"
+
             return format_response(
                 True,
                 FETCH_SUCCESS_MSG,
                 data={"candidates": complete_data},
                 status_code=status.HTTP_200_OK,
-                template_name="marklist_gen.html",
+                template_name=html_template,
             )
 
         except Exception as e:
@@ -7636,14 +7640,16 @@ class UGMarkListGenerate(APIView):
 
                 complete_data = list(unique_everseen(complete_data))
                 
-                
+                html_template = "marklist_ug_generate.html"
+                if prgm_type == HONOURS:
+                    html_template = "marklist_ug_generate_Honours.html"
                 
                 return format_response(
                     True,
                     FETCH_SUCCESS_MSG,
                     data={"candidates": complete_data},
                     status_code=status.HTTP_200_OK,
-                    template_name="marklist_ug_generate.html",
+                    template_name=html_template,
                 )
 
 
@@ -12989,9 +12995,9 @@ class MarklistPortal(APIView):
             prgm_group_id=programme.programme_group_id
             program_class_id=programme.programme_class_id
             program_class_title = programme.programme_class.title
-            if (program_class_id==14 or program_class_id==16):
-                schme=UniversityRegulationSchemeProgramme.objects.filter(programme__id=prgm_id).first()
-                scheme=schme.scheme.description
+            schme=UniversityRegulationSchemeProgramme.objects.filter(programme__id=prgm_id).first()
+            scheme=schme.scheme.description
+            
             program_class=programme.programme_class.title
             exam_id = Examination.objects.filter(id=exam_data).first()
             # exam_id = Examination.objects.filter(id=exam_data).first()
@@ -18447,6 +18453,7 @@ class MarklistPortal(APIView):
                             # "sign": sign,
                             "gen_date": date_gen,
                             "course_pass": course_pass,
+                            "scheme":scheme,
                             
                             # "apprvl_date": signed_date,
                         }
@@ -18468,7 +18475,7 @@ class MarklistPortal(APIView):
                 status_code=status.HTTP_400_BAD_REQUEST,
             )
    
-
+ 
 class ConsolidatedPortal(APIView):
     def get(self, request,id):
         try:
