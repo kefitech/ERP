@@ -20,6 +20,7 @@ from django.db import connection
 # import datetime
 from django.db.models import F, FloatField, Prefetch, Q, Sum
 from django.db.models.functions import Cast
+from django.conf import settings
 
 # from util.models import *
 # from util.models import *
@@ -13065,9 +13066,9 @@ class MarklistPortal(APIView):
     
                     verification_data = f"{mark_list_id}"
 
-                    encrypted_message = f_cert.encrypt(
-                        str(verification_data).encode()
-                    ).decode()
+                    # encrypted_message = f_cert.encrypt(
+                    #     str(verification_data).encode()
+                    # ).decode()
                     
                     std_cert = StudentCertificateApprovalDetails.objects.filter(
                         stud_mark_list=std_mrk_obj
@@ -13088,6 +13089,7 @@ class MarklistPortal(APIView):
                             status_code=status.HTTP_200_OK,
                         )
                     sign = sign.decode()
+                    encrypted_message = f"{settings.BASE_FILE_PATH}verification/certificate-verification"
                 ##------Student Result View------##
                 else:
                     sign = ""
@@ -18598,12 +18600,13 @@ class ConsolidatedPortal(APIView):
                         
                     verification_data = f"{std_cert_id}"
 
-                    encrypted_message = f_cert.encrypt(
-                        str(verification_data).encode()
-                    ).decode()
-                    
+                    # encrypted_message = f_cert.encrypt(
+                    #     str(verification_data).encode()
+                    # ).decode()
+                    encrypted_message = f"{settings.BASE_FILE_PATH}verification/certificate-verification"
+
                     sign = sign.decode()
-                
+                    
                     generation_status = "PENDING"
                     if is_generated:
                         generation_status = "GENERATED"
@@ -20774,10 +20777,11 @@ class ConsolidatedPortal(APIView):
                         
                         verification_data = f"{std_cert_id}"
 
-                        encrypted_message = f_cert.encrypt(
-                            str(verification_data).encode()
-                        ).decode()
-                    
+                        # encrypted_message = f_cert.encrypt(
+                        #     str(verification_data).encode()
+                        # ).decode()
+                        encrypted_message = f"{settings.BASE_FILE_PATH}verification/certificate-verification"
+
                         sign = sign.decode()
 
                     
@@ -22796,9 +22800,10 @@ class ConsolidatedPortal(APIView):
                         )
                     verification_data = f"{mark_list_id}"
 
-                    encrypted_message = f_cert.encrypt(
-                        str(verification_data).encode()
-                    ).decode()
+                    # encrypted_message = f_cert.encrypt(
+                    #     str(verification_data).encode()
+                    # ).decode()
+                    encrypted_message = f"{settings.BASE_FILE_PATH}verification/certificate-verification"
                     # #f"{std_mrk_obj=}")
 
                     std_cert = StudentCertificateApprovalDetails.objects.filter(
