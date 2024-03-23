@@ -1543,10 +1543,19 @@ BCOM_LLB = 10
 BA_LLB = 11
 BBA_LLB = 12
 LLB = 13
+B_ED = 15
+BPED = 17
+
 MBA = 14
 MCA = 16
-BPED = 17
 MPES = 18
+
+##----- Programme Type ID -----##
+NEW_GEN = 7
+PG_REGULAR_SEM = 11
+BA_HONOURS = 12
+CSS = 5
+HONOURS = 12
 
 ##=============================== Programmme Class IDs ===============================##
 
