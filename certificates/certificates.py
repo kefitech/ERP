@@ -823,7 +823,7 @@ def find_grade_two(stud_det):
         "programme_class":prg_class,
     }
     
-    grades = ug_grade_classifier(programme_details=prgm_det, ccpa=ccpa)
+    grades = ug_grade_classifier(programme_details=prgm_det, ccpa_or_gpa=ccpa)
 
     return grades
 
