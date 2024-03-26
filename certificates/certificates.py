@@ -12379,6 +12379,16 @@ class MarklistPortal(APIView):
                     encrypted_message = f"{settings.BASE_FILE_PATH}verification/certificate-verification"
                 ##------Student Result View------##
                 else:
+
+                    ##------------ Block Student Result View ------------##
+                    if exam_id.code in ['47120103','47320103','47520103']:
+                        addmission_yr = exam_reg.student_semester.student_details.admission_year.admission_year
+                        if addmission_yr == 2021: #addmission 2021 only
+                            return format_response(False,
+                                "Try Again Later.",{},status_code=status.HTTP_200_OK,
+                            )
+                    ##------------ Block Student Result View -END- ------------##
+
                     sign = ""
                     is_generated = True
                     encrypted_message = ""
