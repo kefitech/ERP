@@ -265,14 +265,40 @@ def dfm_obj_filter(digitfalsenum):
                         [mark_decrypt(mod.mark) for mod in StudentModerationMark.objects.filter(digital_false_no__in=dfm_tupl)]
                     )
 
+                    ##---- Check course type Practical or Internal Only ----## 
+                    course_type_id = dfm_tupl[0].exam_registration_course.student_semester_course.prgm_sem_course.course.course_type.id
+                    is_practical_or_intrnal = False
 
-                    ##---- In case of ABSENT or SMP, mark_list will be empty ----##
+                    if mark_list == []:
+                        if course_type_id in [13,8]:
+                            
+                            ##---- Remove all other dfms except the last one ----##
+                            is_practical_or_intrnal = True
+                            dfm_tupl_practical_lst = list(
+                                filter(
+                                    lambda x:(
+                                        x.exam_registration_course.student_semester_course.prgm_sem_course.course.code == crs_cd
+                                    ),
+                                    dfm_obj_list
+                                )
+                            )
+
+                            if dfm_tupl_practical_lst[0] not in removable_dfmid_lst:
+                                removable_dfmid_lst.extend(dfm.id for dfm in dfm_tupl_practical_lst[:-1])
+                                
+                            # stud_sem_crs = dfm_tupl[0].exam_registration_course.student_semester_course
+                            # stud_intrnl = StudentSemesterCourseInternalMark.objects.filter(student_semester_course = stud_sem_crs).exists()
+
+                            # if stud_intrnl:
+                                
+
+                    ##---- In case of ABSENT or SMP // Practical or Internal Only 'mark_list' will be empty ----##
                     if mark_list != []:
                         mark = sum(mark_list)
                         data_lst = [dfm_tupl,mark]
                         fin_dfm_data.append(data_lst)
 
-                    else:
+                    elif not is_practical_or_intrnal:
                         ##-- Get dfms of other exams --##
                         dfm_tupl_temp = list(
                             filter(
@@ -298,11 +324,11 @@ def dfm_obj_filter(digitfalsenum):
 
                         ##--- Cheks for any other DFM of this course with present status ---#
                         if any(any(dfm.exam_registration_course.status.id == 24 for dfm in dfm_tup) for dfm_tup in dfm_tup_temp_grouped):
-                            removable_dfmid_lst.extend(dfm_tupl)
+                            removable_dfmid_lst.extend(dfm.id for dfm in dfm_tupl)
 
                         ##--- If no DFM with present status remove all others except the first one ---#
                         else:
-                            removable_dfmid_lst.extend(dfm for dfmtup in dfm_tupl_temp for dfm in dfmtup)
+                            removable_dfmid_lst.extend(dfm.id for dfmtup in dfm_tupl_temp for dfm in dfmtup)
                             break
             
 
