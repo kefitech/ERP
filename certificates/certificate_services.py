@@ -59,6 +59,9 @@ from util.serializers import *
 
 from django.utils import timezone
 
+from certificates.certificate_utilities import * 
+
+
 # def dfm_obj_filter(digitfalsenum): ----- Old
 #     """
 #     Returns <DigitalFalseNumber objects> with distinct <StudentSemesterCourse objects> with highest mark.
@@ -89,419 +92,421 @@ from django.utils import timezone
     
 #     return set(finalized_list)
 
-def mark_decrypt(data):
-    try:
-        with open("pvt_key_me.pem", "r") as privatefile:
-            private_key = privatefile.read()
-        f = Fernet(private_key.encode())
-        decrypted_mark = f.decrypt(
-            (str(data[2 : len(data) - 1]).encode())
-        ).decode()
-        return float(decrypted_mark)
-    except Exception as e:
-        return 0.0
+# def mark_decrypt(data):
+#     try:
+#         with open("pvt_key_me.pem", "r") as privatefile:
+#             private_key = privatefile.read()
+#         f = Fernet(private_key.encode())
+#         decrypted_mark = f.decrypt(
+#             (str(data[2 : len(data) - 1]).encode())
+#         ).decode()
+#         return float(decrypted_mark)
+#     except Exception as e:
+#         return 0.0
 
 
-def final_pass_month_and_year(sem_list,sgpaserilizer):
-    """
-    Returns the final pass month and year with exam code
-    """
-    m_n_y_obj = datetime.datetime.min
-    for sem in sem_list:
-        temp_list = []
-        for sgpa in list(sgpaserilizer.data):
-            if sem == sgpa["semester_id"]:
-                temp_list.append(sgpa)
+# def final_pass_month_and_year(sem_list,sgpaserilizer):
+#     """
+#     Returns the final pass month and year with exam code
+#     """
+#     m_n_y_obj = datetime.datetime.min
+#     for sem in sem_list:
+#         temp_list = []
+#         for sgpa in list(sgpaserilizer.data):
+#             if sem == sgpa["semester_id"]:
+#                 temp_list.append(sgpa)
 
-        ##------- Gets all PASSed sgpa and sorts by examcode -------##
-        if len(temp_list) > 1:
-            temp_list = sorted(
-                list(
-                    filter(
-                    lambda x : x['status'] == 48, temp_list
-                )),
-                key=lambda y: y['exam']['exam__code']
-            )
+#         ##------- Gets all PASSed sgpa and sorts by examcode -------##
+#         if len(temp_list) > 1:
+#             temp_list = sorted(
+#                 list(
+#                     filter(
+#                     lambda x : x['status'] == 48, temp_list
+#                 )),
+#                 key=lambda y: y['exam']['exam__code']
+#             )
 
-        month = temp_list[0]['exam']['exam__month']
-        year = temp_list[0]['exam']['exam__year']
+#         month = temp_list[0]['exam']['exam__month']
+#         year = temp_list[0]['exam']['exam__year']
         
-        date_obj = datetime.datetime.strptime(f"{month} {year}","%B %Y")
-        if m_n_y_obj < date_obj:
-            m_n_y_obj = date_obj
-            exam_cd = temp_list[0]['exam']['exam__code']
+#         date_obj = datetime.datetime.strptime(f"{month} {year}","%B %Y")
+#         if m_n_y_obj < date_obj:
+#             m_n_y_obj = date_obj
+#             exam_cd = temp_list[0]['exam']['exam__code']
 
-    mnth_n_yr = m_n_y_obj.strftime("%B %Y")
+#     mnth_n_yr = m_n_y_obj.strftime("%B %Y")
 
-    return mnth_n_yr,exam_cd
+#     return mnth_n_yr,exam_cd
 
 
-def dfm_obj_filter(digitfalsenum):
-    """
-    Returns DigitalFalseNumber objects with distinct student_semester_course with highest mark.
-    """
-    dfm_raw_obj_lst = DigitalFalseNumber.objects.filter(id__in=digitfalsenum)
+# def dfm_obj_filter(digitfalsenum):
+#     """
+#     Returns DigitalFalseNumber objects with distinct student_semester_course with highest mark.
+#     """
+#     dfm_raw_obj_lst = DigitalFalseNumber.objects.filter(id__in=digitfalsenum)
 
-    stu_sm_crs_list = [x.exam_registration_course.student_semester_course for x in dfm_raw_obj_lst]
-    crs_counts = Counter(stu_sm_crs_list)
+#     stu_sm_crs_list = [x.exam_registration_course.student_semester_course for x in dfm_raw_obj_lst]
+#     crs_counts = Counter(stu_sm_crs_list)
     
-    repeated_course_code_list = list(
-        unique_everseen(
-            [ele.prgm_sem_course.course.code for ele,count in crs_counts.items() if count>1]
-        )
-    ) 
+#     repeated_course_code_list = list(
+#         unique_everseen(
+#             [ele.prgm_sem_course.course.code for ele,count in crs_counts.items() if count>1]
+#         )
+#     ) 
     
-    ##-- Eliminates all unwanted DFMS --##
-    dfm_obj_list =list(
-        filter(
-            lambda x: (
-                (x.exam_registration_course.student_semester_course.prgm_sem_course.course.code in repeated_course_code_list)
-                and 
-                (GradeCard.objects.filter(digital_false_no = x).exists())
-            ),
-            dfm_raw_obj_lst
-        )
-    )
+#     ##-- Eliminates all unwanted DFMS --##
+#     dfm_obj_list =list(
+#         filter(
+#             lambda x: (
+#                 (x.exam_registration_course.student_semester_course.prgm_sem_course.course.code in repeated_course_code_list)
+#                 and 
+#                 (GradeCard.objects.filter(digital_false_no = x).exists())
+#             ),
+#             dfm_raw_obj_lst
+#         )
+#     )
 
-    if dfm_obj_list != []:
+#     if dfm_obj_list != []:
 
-        exam_data = list(
-            unique_everseen(
-                [x.exam_registration_course.exam_registration.exam.id for x in dfm_obj_list]
-            )
-        )
+#         exam_data = list(
+#             unique_everseen(
+#                 [x.exam_registration_course.exam_registration.exam.id for x in dfm_obj_list]
+#             )
+#         )
 
-        # course_dict = defaultdict(list)
-        removable_dfmid_lst = []
-        for crs_cd in repeated_course_code_list:
-            fin_dfm_data = []
-            for exm in exam_data:
-                dfm_tupl = list(
-                    filter(
-                        lambda x: (
-                                x.exam_registration_course.exam_registration.exam.id == exm 
-                                and
-                                x.exam_registration_course.student_semester_course.prgm_sem_course.course.code == crs_cd
-                            ),
-                        dfm_obj_list
-                    )
-                )
+#         # course_dict = defaultdict(list)
+#         removable_dfmid_lst = []
+#         for crs_cd in repeated_course_code_list:
+#             fin_dfm_data = []
+#             for exm in exam_data:
+#                 dfm_tupl = list(
+#                     filter(
+#                         lambda x: (
+#                                 x.exam_registration_course.exam_registration.exam.id == exm 
+#                                 and
+#                                 x.exam_registration_course.student_semester_course.prgm_sem_course.course.code == crs_cd
+#                             ),
+#                         dfm_obj_list
+#                     )
+#                 )
 
-                if dfm_tupl != []:
-                    ##---- Create a list with a tuple of DigitalFalseNumber objects and total mark of that course ----##
-                    ##-- [ [(dfm1,dfm2),mark], ....] -->case for subcourse #-- OR --# [ [(dfm1,),mark], ...] -->normal case --##
+#                 if dfm_tupl != []:
+#                     ##---- Create a list with a tuple of DigitalFalseNumber objects and total mark of that course ----##
+#                     ##-- [ [(dfm1,dfm2),mark], ....] -->case for subcourse #-- OR --# [ [(dfm1,),mark], ...] -->normal case --##
                     
-                    mark_list = []
-                    RevaluationCourseObj=RevaluationCourse.objects.filter(
-                        digital_false_no__in=dfm_tupl,
-                        revaluation_application__revaluation_application_type__code=REVALUATION_APPLICATION,
-                        status_id=RESULT_GENERATED
-                    )
+#                     mark_list = []
+#                     RevaluationCourseObj=RevaluationCourse.objects.filter(
+#                         digital_false_no__in=dfm_tupl,
+#                         revaluation_application__revaluation_application_type__code=REVALUATION_APPLICATION,
+#                         status_id=RESULT_GENERATED
+#                     )
 
-                    ##-- All available marks fetch Revaluation, Regular, Grace, Moderation --##
-                    if RevaluationCourseObj.exists():
-                        mark_list = [
-                            float(mark_decrypt(x.new_mark) ) 
-                            for x in RevaluationCourseObj 
-                            if  x.new_mark != 0 and x.new_mark !="NA" and x.new_mark is not None
-                        ]
+#                     ##-- All available marks fetch Revaluation, Regular, Grace, Moderation --##
+#                     if RevaluationCourseObj.exists():
+#                         mark_list = [
+#                             float(mark_decrypt(x.new_mark) ) 
+#                             for x in RevaluationCourseObj 
+#                             if  x.new_mark != 0 and x.new_mark !="NA" and x.new_mark is not None
+#                         ]
 
-                    if mark_list == []:
-                        flno_lst = [ x for x in FalseNumberMark.objects.filter(digital_false_no__in=dfm_tupl) ]
-                        mark_list = [float(mark_decrypt(x.mark) ) for x in flno_lst ]
+#                     if mark_list == []:
+#                         flno_lst = [ x for x in FalseNumberMark.objects.filter(digital_false_no__in=dfm_tupl) ]
+#                         mark_list = [float(mark_decrypt(x.mark) ) for x in flno_lst ]
                     
 
-                    mark_list.extend(
-                        [mark_decrypt(grc.mark) for grc in StudentGraceMark.objects.filter(digital_false_no__in=dfm_tupl)]
-                    )
-                    mark_list.extend(
-                        [mark_decrypt(mod.mark) for mod in StudentModerationMark.objects.filter(digital_false_no__in=dfm_tupl)]
-                    )
+#                     mark_list.extend(
+#                         [mark_decrypt(grc.mark) for grc in StudentGraceMark.objects.filter(digital_false_no__in=dfm_tupl)]
+#                     )
+#                     mark_list.extend(
+#                         [mark_decrypt(mod.mark) for mod in StudentModerationMark.objects.filter(digital_false_no__in=dfm_tupl)]
+#                     )
 
 
-                    ##---- In case of ABSENT or SMP, mark_list will be empty ----##
-                    if mark_list != []:
-                        mark = sum(mark_list)
-                        data_lst = [dfm_tupl,mark]
-                        fin_dfm_data.append(data_lst)
+#                     ##---- In case of ABSENT or SMP, mark_list will be empty ----##
+#                     if mark_list != []:
+#                         mark = sum(mark_list)
+#                         data_lst = [dfm_tupl,mark]
+#                         fin_dfm_data.append(data_lst)
 
-                    else:
-                        ##-- Get dfms of other exams --##
-                        dfm_tupl_temp = list(
-                            filter(
-                                lambda x: (
-                                        x.exam_registration_course.exam_registration.exam_id != exm 
-                                        and
-                                        x.exam_registration_course.student_semester_course.prgm_sem_course.course.code == crs_cd
-                                    ),
-                                dfm_obj_list
-                            )
-                        )
+#                     else:
+#                         ##-- Get dfms of other exams --##
+#                         dfm_tupl_temp = list(
+#                             filter(
+#                                 lambda x: (
+#                                         x.exam_registration_course.exam_registration.exam_id != exm 
+#                                         and
+#                                         x.exam_registration_course.student_semester_course.prgm_sem_course.course.code == crs_cd
+#                                     ),
+#                                 dfm_obj_list
+#                             )
+#                         )
 
-                        ##-- DFM list groupby exam id --##
-                        dfm_tupl_temp.sort(key= lambda x : x.exam_registration_course.exam_registration.exam_id)
+#                         ##-- DFM list groupby exam id --##
+#                         dfm_tupl_temp.sort(key= lambda x : x.exam_registration_course.exam_registration.exam_id)
 
-                        dfm_tup_temp_grouped = [
-                            ([i for i in group])
-                            for _,group in groupby(
-                                dfm_tupl_temp,
-                                key=lambda x: x.exam_registration_course.exam_registration.exam
-                            )
-                        ]
+#                         dfm_tup_temp_grouped = [
+#                             ([i for i in group])
+#                             for _,group in groupby(
+#                                 dfm_tupl_temp,
+#                                 key=lambda x: x.exam_registration_course.exam_registration.exam
+#                             )
+#                         ]
 
-                        ##--- Cheks for any other DFM of this course with present status ---#
-                        if any(any(dfm.exam_registration_course.status.id == 24 for dfm in dfm_tup) for dfm_tup in dfm_tup_temp_grouped):
-                            removable_dfmid_lst.extend(dfm_tupl)
+#                         ##--- Cheks for any other DFM of this course with present status ---#
+#                         if any(any(dfm.exam_registration_course.status.id == 24 for dfm in dfm_tup) for dfm_tup in dfm_tup_temp_grouped):
+#                             removable_dfmid_lst.extend(dfm_tupl)
 
-                        ##--- If no DFM with present status remove all others except the first one ---#
-                        else:
-                            removable_dfmid_lst.extend(dfm for dfmtup in dfm_tupl_temp for dfm in dfmtup)
-                            break
+#                         ##--- If no DFM with present status remove all others except the first one ---#
+#                         else:
+#                             removable_dfmid_lst.extend(dfm for dfmtup in dfm_tupl_temp for dfm in dfmtup)
+#                             break
             
 
-            ##--- Sorts the data list with:
-            ##------ 1st Priority -> Marks
-            ##------ 2nd Priority -> lowest DigitalFalseNumber.id
-            mark_list_sorted_new = sorted(
-                fin_dfm_data,
-                key= lambda x : (-x[1],min(i.id for i in x[0]))
-            )
+#             ##--- Sorts the data list with:
+#             ##------ 1st Priority -> Marks
+#             ##------ 2nd Priority -> lowest DigitalFalseNumber.id
+#             mark_list_sorted_new = sorted(
+#                 fin_dfm_data,
+#                 key= lambda x : (-x[1],min(i.id for i in x[0]))
+#             )
             
-            removable_dfmid_lst.extend(y.id for x in mark_list_sorted_new[1:] for y in x[0])
+#             removable_dfmid_lst.extend(y.id for x in mark_list_sorted_new[1:] for y in x[0])
 
-        finalized_list = [x for x in digitfalsenum if x not in removable_dfmid_lst]
+#         finalized_list = [x for x in digitfalsenum if x not in removable_dfmid_lst]
         
-    else:
-        finalized_list = digitfalsenum
+#     else:
+#         finalized_list = digitfalsenum
 
 
-    return set(finalized_list)
+#     return set(finalized_list)
 
 
-def sgpa_mark_filter(sgpa_mark):
-    """
-    Returns SGPA list with highest mark.
-    """
-    max_totals = defaultdict(float)
-    for item in sgpa_mark:
-        semester_id = item['semester_id']
-        total = float(item['total'])
-        if total > max_totals[semester_id]:
-            max_totals[semester_id] = total
-    sgpa_mark=[item for item in sgpa_mark if float(item['total']) == max_totals[item['semester_id']]]
+# def sgpa_mark_filter_sem_wise(sgpa_mark):
+#     """
+#     Returns the Best SGPA --> Total, sgpa of a particular sem.
+#     """
+#     max_totals = defaultdict(float)
+#     for item in sgpa_mark:
+#         semester_id = item['semester_id']
+#         total = float(item['total'])
+#         if total > max_totals[semester_id]:
+#             max_totals[semester_id] = total
+#     sgpa_mark=[item for item in sgpa_mark if float(item['total']) == max_totals[item['semester_id']]]
 
-    seen_semester_ids=set ()
-    new_sgpa_mark = []
-    sgpa = []
-    for item in sgpa_mark:
-        semester_id = item['semester_id']
-        if semester_id not in seen_semester_ids:
-            seen_semester_ids.add(semester_id)
-            new_sgpa_mark.append(float(item['total']))
-            sgpa.append(float(item['sgpa']))
-    return new_sgpa_mark, sgpa
+#     seen_semester_ids=set ()
+#     new_sgpa_mark = []
+#     sgpa = []
+#     for item in sgpa_mark:
+#         semester_id = item['semester_id']
+#         if semester_id not in seen_semester_ids:
+#             seen_semester_ids.add(semester_id)
+#             new_sgpa_mark.append(float(item['total']))
+#             sgpa.append(float(item['sgpa']))
+#     return new_sgpa_mark, sgpa
 
-##------------------------Grade / Class Processing Utilities------------------------##
+# ##------------------------Grade / Class Processing Utilities------------------------##
 
-def ug_grade_classifier(programme_details,ccpa=None):
-    """ Returns the Final Grade, 
-    Takes programme_deails < dict > and CCPA < int > as arguments \n
-    programme_details = {"programme_type":<int>,"programme_group":<int>,"programme_class":<int>}\n
-    ccpa = <float>
-    """
+# def ug_grade_classifier(programme_details,ccpa=None):
+#     """ Returns the Final Grade, 
+#     Takes programme_deails < dict > and CCPA < int > as arguments \n
+#     programme_details = {"programme_type":<int>,"programme_group":<int>,"programme_class":<int>}\n
+#     ccpa = <float>
+#     """
 
-    prg_type = programme_details.get("programme_type")
-    prg_grp  = programme_details.get("programme_group")
-    prg_class  = programme_details.get("programme_class")
+#     prg_type = programme_details.get("programme_type")
+#     prg_grp  = programme_details.get("programme_group")
+#     prg_class  = programme_details.get("programme_class")
 
-    ##----------------- B.Ed -----------------##
-    if prg_type == 8 and prg_grp == 3 and prg_class == 15:
-        if ccpa>=9.00 and ccpa<=10.00 :
-            grades = 'A+'
-        elif ccpa>=8.00 and ccpa<9.00:
-            grades = 'A'    
-        elif ccpa>=7.00 and ccpa<8.00:
-            grades = 'B+'
-        elif ccpa>=6.00 and ccpa<7.00:
-            grades = 'B'    
-        elif ccpa>=5.00 and ccpa<6.00:
-            grades = 'C+'
-        elif ccpa>=4.00 and ccpa<5.00:
-            grades = 'C'
-        elif ccpa<4.00:
-            grades = 'D'
-    ##----------------- B.Tech -----------------##
-    elif prg_type == 8 and prg_grp == 3 and prg_class == 6:
-        if ccpa>=10.0:
-            grades = 'S'	
-        elif ccpa>=9.0 and ccpa<10.0:
-            grades = 'A+'
-        elif ccpa>=8.5 and ccpa<9.0:
-            grades = 'A'	
-        elif ccpa>=8.0 and ccpa<8.5:
-            grades = 'B+'
-        elif ccpa>=7.5 and ccpa<8.0:
-            grades = 'B'	
-        elif ccpa>=7.0 and ccpa<7.5:
-            grades = 'C+'
-        elif ccpa>=6.5 and ccpa<7.0:
-            grades = 'C'
-        elif ccpa>=6.0 and ccpa<6.5:
-            grades = 'D'
-        elif ccpa>=5.5 and ccpa<6.0:
-            grades = 'E'
-        elif ccpa<5.5:
-            grades = 'F'
-    ##----------------- All other UG & MPES -----------------##
-    else:
-        if ccpa>=9.00 and ccpa<=10.00 :
-            grades = 'A+'
-        elif ccpa>=8.00 and ccpa<9.00:
-            grades = 'A'    
-        elif ccpa>=7.00 and ccpa<8.00:
-            grades = 'B'
-        elif ccpa>=6.00 and ccpa<7.00:
-            grades = 'C'    
-        elif ccpa>=5.00 and ccpa<6.00:
-            grades = 'D'
-        elif ccpa>=3.50 and ccpa<5.00:
-            grades = 'E'
-        elif ccpa<3.50:
-            grades = 'F'
-        else:
-            grades = '--'
+#     ##----------------- B.Ed -----------------##
+#     if prg_type == 8 and prg_grp == 3 and prg_class == 15:
+#         if ccpa>=9.00 and ccpa<=10.00 :
+#             grades = 'A+'
+#         elif ccpa>=8.00 and ccpa<9.00:
+#             grades = 'A'    
+#         elif ccpa>=7.00 and ccpa<8.00:
+#             grades = 'B+'
+#         elif ccpa>=6.00 and ccpa<7.00:
+#             grades = 'B'    
+#         elif ccpa>=5.00 and ccpa<6.00:
+#             grades = 'C+'
+#         elif ccpa>=4.00 and ccpa<5.00:
+#             grades = 'C'
+#         elif ccpa<4.00:
+#             grades = 'D'
+#     ##----------------- B.Tech -----------------##
+#     elif prg_type == 8 and prg_grp == 3 and prg_class == 6:
+#         if ccpa>=10.0:
+#             grades = 'S'	
+#         elif ccpa>=9.0 and ccpa<10.0:
+#             grades = 'A+'
+#         elif ccpa>=8.5 and ccpa<9.0:
+#             grades = 'A'	
+#         elif ccpa>=8.0 and ccpa<8.5:
+#             grades = 'B+'
+#         elif ccpa>=7.5 and ccpa<8.0:
+#             grades = 'B'	
+#         elif ccpa>=7.0 and ccpa<7.5:
+#             grades = 'C+'
+#         elif ccpa>=6.5 and ccpa<7.0:
+#             grades = 'C'
+#         elif ccpa>=6.0 and ccpa<6.5:
+#             grades = 'D'
+#         elif ccpa>=5.5 and ccpa<6.0:
+#             grades = 'E'
+#         elif ccpa<5.5:
+#             grades = 'F'
+#     ##----------------- All other UG & MPES -----------------##
+#     else:
+#         if ccpa>=9.00 and ccpa<=10.00 :
+#             grades = 'A+'
+#         elif ccpa>=8.00 and ccpa<9.00:
+#             grades = 'A'    
+#         elif ccpa>=7.00 and ccpa<8.00:
+#             grades = 'B'
+#         elif ccpa>=6.00 and ccpa<7.00:
+#             grades = 'C'    
+#         elif ccpa>=5.00 and ccpa<6.00:
+#             grades = 'D'
+#         elif ccpa>=3.50 and ccpa<5.00:
+#             grades = 'E'
+#         elif ccpa<3.50:
+#             grades = 'F'
+#         else:
+#             grades = '--'
 
-    return grades
+#     return grades
 
-def find_bed_ug_ccpa(std_det):
-    """ Returns CCPA of B.ed, Takes < StudentDetails >  obj as input"""
+# def find_bed_ug_ccpa(std_det):
+#     """ Returns CCPA of B.ed, Takes < StudentDetails >  obj as input"""
 
-    std_sem_list = StudentSemester.objects.filter(student_details = std_det).all()
+#     std_sem_list = StudentSemester.objects.filter(student_details = std_det).all()
     
-    ccpa_clc = 0.0
-    total_credit = 0.0
-    for std_sem in std_sem_list:
+#     ccpa_clc = 0.0
+#     total_credit = 0.0
+#     for std_sem in std_sem_list:
 
-        sgpa_obj = SGPA.objects.filter(student_semester=std_sem).all()
-        sgpa_seralizer = AllSemSGPASerializer(sgpa_obj, many=True)
-        _, sgpa_mark = sgpa_mark_filter(list(sgpa_seralizer.data))
+#         sgpa_obj = SGPA.objects.filter(student_semester=std_sem).all()
+#         sgpa_seralizer = AllSemSGPASerializer(sgpa_obj, many=True)
+#         _, sgpa_mark = sgpa_mark_filter_sem_wise(list(sgpa_seralizer.data))
         
 
-        course_list = StudentSemesterCourse.objects.filter(
-            student_semester = std_sem).values_list('prgm_sem_course__course')
+#         course_list = StudentSemesterCourse.objects.filter(
+#             student_semester = std_sem).values_list('prgm_sem_course__course')
 
-        course_param = CourseParamsValue.objects.filter(
-                course_parms_programme_type__course_parms__code=COURSE_PARAM_CREDIT,
-                course__in=course_list
-            ).values_list("course_parmas_value").all()
-        tot_credit_per_sem=sum(float(x[0]) for x in course_param)
+#         course_param = CourseParamsValue.objects.filter(
+#                 course_parms_programme_type__course_parms__code=COURSE_PARAM_CREDIT,
+#                 course__in=course_list
+#             ).values_list("course_parmas_value").all()
+#         tot_credit_per_sem=sum(float(x[0]) for x in course_param)
 
-        total_credit += tot_credit_per_sem
-        ccpa_clc += sgpa_mark[0] * tot_credit_per_sem
+#         total_credit += tot_credit_per_sem
+#         ccpa_clc += sgpa_mark[0] * tot_credit_per_sem
 
-    ccpa = float(f'{ccpa_clc/total_credit:.3f}')
+#     ccpa = float(f'{ccpa_clc/total_credit:.3f}')
 
-    return ccpa
+#     return ccpa
 
-def find_ug_ccpa(digitfalsenum):
-    """Returns the CCPA.\n
-    Digital False Number list with unique student-semester-course as arguments \n
-    """
+# def find_ug_ccpa(digitfalsenum):
+#     """Returns the CCPA.\n
+#     Digital False Number list with unique student-semester-course as arguments \n
+#     """
                                        
-    grd_lst = GradeCard.objects.filter(digital_false_no__in = digitfalsenum).values_list(
-            "digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__code",
-            "credit_point"
-            )
+#     grd_lst = GradeCard.objects.filter(digital_false_no__in = digitfalsenum).values_list(
+#             "digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__code",
+#             "credit_point"
+#             )
     
-    crs_lst = [x[0] for x in grd_lst]
-    tot_credit_point = sum(float(x[1]) for x in grd_lst)
+#     crs_lst = [x[0] for x in grd_lst]
+#     tot_credit_point = sum(float(x[1]) for x in grd_lst)
 
-    course_param = CourseParamsValue.objects.filter(
-            course_parms_programme_type__course_parms__code=COURSE_PARAM_CREDIT,
-            course__code__in=crs_lst
-        ).values_list("course_parmas_value").all()
-    tot_credit=sum(float(x[0]) for x in course_param)
+#     course_param = CourseParamsValue.objects.filter(
+#             course_parms_programme_type__course_parms__code=COURSE_PARAM_CREDIT,
+#             course__code__in=crs_lst
+#         ).values_list("course_parmas_value").all()
+#     tot_credit=sum(float(x[0]) for x in course_param)
 
-    ccpa = tot_credit_point / tot_credit ## Normal CCPA
+#     ccpa = tot_credit_point / tot_credit ## Normal CCPA
         
-    return ccpa
+#     return ccpa
 
-def find_grade(stud_det):
-    """
-        Returns the final grade of given <StudentDetail object>.
-    """
+# def find_grade_two(stud_det):
+#     """
+#         Returns the final grade of given <StudentDetail object>.
+#     """
     
-    ##-------------------------- Published DFM Fetch --------------------------##
+#     ##-------------------------- Published DFM Fetch --------------------------##
 
-    examlist = ExamRegistrationCourseMapper.objects.filter(
-        student_semester_course__student_semester__student_details=stud_det,
-    ).values_list("exam_registration__exam__id", flat=True).distinct()
+#     examlist = ExamRegistrationCourseMapper.objects.filter(
+#         student_semester_course__student_semester__student_details=stud_det,
+#     ).values_list("exam_registration__exam__id", flat=True).distinct()
 
-    res_published = ResultPublish.objects.filter(
-        exam_id__in=examlist, status__label="RESULT PUBLISHED"
-    ).all()
+#     res_published = ResultPublish.objects.filter(
+#         exam_id__in=examlist, status__label="RESULT PUBLISHED"
+#     ).all()
 
-    exm_published = [x.exam.id for x in res_published]
+#     exm_published = [x.exam.id for x in res_published]
 
-    examregcousr = ExamRegistrationCourseMapper.objects.filter(
-        exam_registration__exam_id__in = exm_published, 
-        student_semester_course__student_semester__student_details = stud_det
-    ).exclude(Q(status_id__in=[25,26])).all()
+#     examregcousr = ExamRegistrationCourseMapper.objects.filter(
+#         exam_registration__exam_id__in = exm_published, 
+#         student_semester_course__student_semester__student_details = stud_det
+#     ).exclude(Q(status_id__in=[25,26])).all()
 
-    digitfalsenum_raw = set(
-        DigitalFalseNumber.objects.filter(
-            exam_registration_course__in=examregcousr
-        ).values_list("id", flat=True)
-    )
+#     digitfalsenum_raw = set(
+#         DigitalFalseNumber.objects.filter(
+#             exam_registration_course__in=examregcousr
+#         ).values_list("id", flat=True)
+#     )
     
-    ### Compare and remove low mark dfms ###
-    digitfalsenum = dfm_obj_filter(digitfalsenum_raw)
+#     ### Compare and remove low mark dfms ###
+#     digitfalsenum = dfm_obj_filter(digitfalsenum_raw)
 
-    ##-------------------------- Published DFM Fetch END--------------------------##
+#     ##-------------------------- Published DFM Fetch END--------------------------##
     
-    prgm = examregcousr.first().student_semester_course.prgm_sem_course.programme_semester.programme
+#     prgm = examregcousr.first().student_semester_course.prgm_sem_course.programme_semester.programme
 
-    prg_type = prgm.programme_type.id
-    prg_grp = prgm.programme_group.id
-    prg_class = prgm.programme_class.id
+#     prg_type = prgm.programme_type.id
+#     prg_grp = prgm.programme_group.id
+#     prg_class = prgm.programme_class.id
     
-    ##-------------------------- CCPA Calculation --------------------------##
+#     ##-------------------------- CCPA Calculation --------------------------##
     
-    ##------------------Professional UG B.ed & B.tech------------------##
-    if prg_type == 8 and prg_grp == 3 and prg_class in [15,6]:
-        ccpa = find_bed_ug_ccpa(stud_det)
+#     ##------------------Professional UG B.ed & B.tech------------------##
+#     if prg_type == 8 and prg_grp == 3 and prg_class in [15,6]:
+#         ccpa = find_bed_ug_ccpa(stud_det)
 
-    ##------------------Other UG------------------##
-    else:
-        ccpa = find_ug_ccpa(digitfalsenum)
+#     ##------------------Other UG------------------##
+#     else:
+#         ccpa = find_ug_ccpa(digitfalsenum)
     
     
-    ##-------------------------- Grade --------------------------##
-    prgm_det = {
-        "programme_type":prg_type,
-        "programme_group":prg_grp,
-        "programme_class":prg_class,
-    }
+#     ##-------------------------- Grade --------------------------##
+#     prgm_det = {
+#         "programme_type":prg_type,
+#         "programme_group":prg_grp,
+#         "programme_class":prg_class,
+#     }
     
-    grades = ug_grade_classifier(programme_details=prgm_det, ccpa=ccpa)
+#     grades = ug_grade_classifier(programme_details=prgm_det, ccpa=ccpa)
 
-    return grades
+#     return grades
 
 
 
-def find_class(agr_total, gnd_total):
-    per = float(gnd_total) / float(agr_total) * 100
-    if per >= 60.0:
-        # return "FIRST CLASS"
-        return "I"
-    elif per < 60 and per >= 50:
-        # return "SECOND CLASS"
-        return "II"
-    else:
-        # return "THIRD CLASS"
-        return "III"
+# def find_class(agr_total, gnd_total):
+#     per = float(gnd_total) / float(agr_total) * 100
+#     if per >= 60.0:
+#         # return "FIRST CLASS"
+#         return "I"
+#     elif per < 60 and per >= 50:
+#         # return "SECOND CLASS"
+#         return "II"
+#     else:
+#         # return "THIRD CLASS"
+#         return "III"
 
-##------------------------Grade / Class Processing Utilities END------------------------##
+# ##------------------------Grade / Class Processing Utilities END------------------------##
+
+
 
 class CertificateApplicationList(ListAPIView):
     def get(self, request):
@@ -615,7 +620,7 @@ class CertificateApplicationList(ListAPIView):
 
                         sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
 
-                        sgpa_mark_list, _ = sgpa_mark_filter(list(sgpaserilizer.data))
+                        sgpa_mark_list, _ = sgpa_mark_filter_two(list(sgpaserilizer.data))
                         gnd_total = sum(sgpa_mark_list)
                         
                         reg_obj = (
@@ -733,7 +738,7 @@ class CertificateApplicationPrint(ListAPIView):
                 mnth_n_yr,exam_cd = final_pass_month_and_year(sem_list,sgpaserilizer)
 
                 ##---------------------- Class/Grade ----------------------##
-                sgpa_mark_list, _ = sgpa_mark_filter(list(sgpaserilizer.data))
+                sgpa_mark_list, _ = sgpa_mark_filter_two(list(sgpaserilizer.data))
                 gnd_total = sum(sgpa_mark_list)
 
                 reg_obj = (

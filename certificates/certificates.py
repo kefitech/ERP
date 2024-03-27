@@ -132,6 +132,8 @@ from util.serializers import (
 
 from certificates.certificate_utilities import *
 
+
+
 class ConsolidatedMarkListPublish(APIView):
     def get(self, request):
         try:
@@ -1954,8 +1956,8 @@ class ConsolidatedMarkListGenerate(APIView):
             complete_data = list(unique_everseen(complete_data))
 
             html_template = "marklist_gen.html"
-            if prgm_type_id.id == CSS:
-                html_template = "marklist_gen_CSS.html"
+            # if prgm_type_id.id == CSS:
+            #     html_template = "marklist_gen_CSS.html"
 
             return format_response(
                 True,
@@ -6929,8 +6931,8 @@ class UGMarkListGenerate(APIView):
                 complete_data = list(unique_everseen(complete_data))
                 
                 html_template = "marklist_ug_generate.html"
-                if prgm_type == HONOURS:
-                    html_template = "marklist_ug_generate_Honours.html"
+                # if prgm_type == HONOURS:
+                #     html_template = "marklist_ug_generate_Honours.html"
                 
                 return format_response(
                     True,
