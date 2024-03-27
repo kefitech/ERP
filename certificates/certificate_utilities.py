@@ -468,7 +468,31 @@ def sgpa_mark_filter(sgpa_mark):
             new_sgpa_mark.append(item)
     return new_sgpa_mark
 
-    
+
+def sgpa_mark_filter_two(sgpa_mark):
+    """
+    Returns a list of Best [SGPA total] and [sgpa points] of given SGPA s.
+    """
+    max_totals = defaultdict(float)
+    for item in sgpa_mark:
+        semester_id = item['semester_id']
+        total = float(item['total'])
+        if total > max_totals[semester_id]:
+            max_totals[semester_id] = total
+    sgpa_mark=[item for item in sgpa_mark if float(item['total']) == max_totals[item['semester_id']]]
+
+    seen_semester_ids=set ()
+    new_sgpa_mark = []
+    sgpa = []
+    for item in sgpa_mark:
+        semester_id = item['semester_id']
+        if semester_id not in seen_semester_ids:
+            seen_semester_ids.add(semester_id)
+            new_sgpa_mark.append(float(item['total']))
+            sgpa.append(float(item['sgpa']))
+    return new_sgpa_mark, sgpa
+
+
 def exam_reg_course_filter(examregcousr,finalmarkdata):
     """
     Returns only the registered course data.
@@ -686,7 +710,7 @@ def find_bed_ug_ccpa(std_det):
 
         sgpa_obj = SGPA.objects.filter(student_semester=std_sem).all()
         sgpa_seralizer = AllSemSGPASerializer(sgpa_obj, many=True)
-        _, sgpa_mark = sgpa_mark_filter(list(sgpa_seralizer.data))
+        _, sgpa_mark = sgpa_mark_filter_two(list(sgpa_seralizer.data))
         
 
         course_list = StudentSemesterCourse.objects.filter(

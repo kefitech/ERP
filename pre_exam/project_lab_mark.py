@@ -677,7 +677,7 @@ class PLVFMarkEntryUpload(APIView):
                     maxMark=CourseParamsValue.objects.filter(course_parms_programme_type=coursparamval,course_id=ProgrammeCourseSemesterobj.course.id,status_id=ACTIVE_STATE).last().course_parmas_value
                     
                     ### PG Dissertation viva marks are added with already submited Dissertation material evaluated marks ###
-                    if prgm_group_title == PG_PGM_TITLE and prgm_class_code != PGM_CLASS_CODE_MBA:
+                    if prgm_group_title == PG_PGM_TITLE and prgm_class_code not in [PGM_CLASS_CODE_MBA, PGM_CLASS_CODE_MCA]:
                         if course_obj.course_type.id == COURSE_TYPE_DISSERTATION:
                             dfm_mark_obj = FalseNumberMark.objects.filter(digital_false_no_id = digital_false_no).first()
                             if dfm_mark_obj:
