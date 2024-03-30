@@ -2780,10 +2780,10 @@ class ProvisionalCandidates(APIView):
                         )
                                             
                         pgm_grp = prgmsem.programme.programme_group.id
-                        pgm_cls_ttl = prgmsem.programme.programme_class.title
+                        pgm_cls_id = prgmsem.programme.programme_class.id
 
                         
-                        if (pgm_grp == PG_PGM and pgm_cls_ttl != "MPES") or pgm_cls_ttl == "LLB":
+                        if (pgm_grp == PG_PGM and pgm_cls_id != MPES) or pgm_cls_id in [BCOM_LLB, BA_LLB, BBA_LLB, LLB]:
                             if reg_obj:
                                 aggr_mark = reg_obj.parameter_value
                                 grade_class = find_class(aggr_mark, gnd_total,prg_class_id)
@@ -7542,13 +7542,13 @@ class UG_ProvisionalCandidates(APIView):
                             )
                                                 
                             pgm_grp = prgmsem.programme.programme_group.id
-                            pgm_cls_ttl = prgmsem.programme.programme_class.title
+                            pgm_cls_id = prgmsem.programme.programme_class.id
 
                             
-                            if (pgm_grp == PG_PGM and pgm_cls_ttl != "MPES") or pgm_cls_ttl == "LLB":
+                            if (pgm_grp == PG_PGM and pgm_cls_id != MPES) or pgm_cls_id in [BCOM_LLB, BA_LLB, BBA_LLB, LLB]:
                                 if reg_obj:
                                     aggr_mark = reg_obj.parameter_value
-                                    grade_class = find_class_two(aggr_mark, gnd_total)
+                                    grade_class = find_class(aggr_mark, gnd_total,pgm_cls_id)
                                 else:
                                     # aggr_mark = 5000
                                     return format_response(False,"Aggregate Mark Not Available",{},status_code=status.HTTP_200_OK,)

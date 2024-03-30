@@ -814,8 +814,11 @@ def find_grade_two(stud_det):
     return grades
 
 
-def find_class_two(agr_total, gnd_total):
+def find_class_two(agr_total, gnd_total, prg_class_id):
     per = float(gnd_total) / float(agr_total) * 100
+    if prg_class_id == 16:
+        if per >= 75.0:
+            return "D"
     if per >= 60.0:
         # return "FIRST CLASS"
         return "I"
