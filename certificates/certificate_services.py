@@ -735,7 +735,7 @@ class CertificateApplicationPrint(ListAPIView):
                             int(x.colg_batch_prgm_sem.prgm_semester.semester.title) 
                             for x in StudentSemester.objects.filter(student_details = stud_det)
                         ]
-                mnth_n_yr,exam_cd = final_pass_month_and_year(sem_list,sgpaserilizer)
+                mnth_n_yr,exam_cd,_ = final_pass_month_and_year(sem_list,sgpaserilizer)
 
                 ##---------------------- Class/Grade ----------------------##
                 sgpa_mark_list, _ = sgpa_mark_filter_two(list(sgpaserilizer.data))
@@ -773,7 +773,7 @@ class CertificateApplicationPrint(ListAPIView):
                     status_id  = INACTIVE_STATE if cert_appln.exists() else GENERATED,
                     stud_base = stud_det.student,
                     certificate_type = StudentCertificateTypeMaster.objects.get(code="102"),
-                    application_date = cert_appln.first().application_date if cert_appln else datetime.date.today(), 
+                    application_date = cert_appln.first().application_date if cert_appln else date.today(), 
                     comments = request.data.get("comment") if cert_appln else None,
                 )
 
