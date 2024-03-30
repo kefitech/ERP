@@ -119,6 +119,7 @@ from util.models import (
     UniversityRegulationSchemeProgrammeParams,
     UserProfiles,
     WithHeldStudentsCourse,
+    WithHeldStudents,
     ResultGenerationStatus,
     SyllabusMaster,SchemeMaster,
     RevaluationCourse,StudentDetail,
@@ -12330,9 +12331,17 @@ class MarklistPortal(APIView):
             for exam_reg in examregs:
                 examreg = {exam_reg}
 
+                ##--- Check if Result withheld ---##
+                if WithHeldStudents.objects.filter(exam_registration_id=exam_reg.id, status_id=ACTIVE_STATE).exists():
+                    return format_response(False,
+                                "Result With Held",{},status_code=status.HTTP_200_OK,
+                            ) 
+
                 ##--------------------$ Check API request Type $--------------------##
                 ##------Student Certificate (Marklist)------##
                 if request_type == ERP_API_TYPE_STUDENT_CERTIFICATE:
+                    
+                    
 
                     std_mrk_obj = StudentMarkList.objects.filter(
                         exam_registration_id=exam_reg.id
@@ -17823,6 +17832,7 @@ class ConsolidatedPortal(APIView):
             
                 for examreg in examregs:
                         exam = Examination.objects.filter(id=examreg.exam.id).first()
+                
                 last_exam_year=exam.year
                 last_exam_month=exam.month
                 
@@ -17838,7 +17848,18 @@ class ConsolidatedPortal(APIView):
                             {},
                             status_code=status.HTTP_200_OK,
                         )
+                
+                ##--- Check if any withheld exams exists ---##
+                is_with_held = WithHeldStudents.objects.filter(
+                    exam_registration__student_semester__student_details__student__user=examregs[0].student_semester.student_details.student.user,
+                    status_id=ACTIVE_STATE
+                ).exists()
 
+                if is_with_held:
+                    return format_response(False,
+                                "Result With Held",{},status_code=status.HTTP_200_OK,
+                            )
+                
                 complete_data = []
                 exam_code = exam.code
                 student_semesters = examregs.values_list("student_semester")
@@ -20015,6 +20036,15 @@ class ConsolidatedPortal(APIView):
                             status_code=status.HTTP_200_OK,
                         )
 
+                     ##--- Check if any withheld exams exists ---##
+                    is_with_held = WithHeldStudents.objects.filter(
+                        exam_registration__student_semester__student_details__student__user=examregs[0].student_semester.student_details.student.user,
+                        status_id=ACTIVE_STATE
+                    ).exists()
+                    if is_with_held:
+                        return format_response(False,
+                                    "Result With Held",{},status_code=status.HTTP_200_OK,
+                                )
                     complete_data = []
                     exam_code = exam.code
                     student_semesters = examregs.values_list("student_semester")
@@ -22019,7 +22049,7 @@ class ConsolidatedPortal(APIView):
                             complete_data.append(data)
 
                         complete_data = list(unique_everseen(complete_data)) 
-                        print(complete_data)
+                        # print(complete_data)
                         # print("complete_data",complete_data)
                     return Response(
                        
@@ -22059,6 +22089,16 @@ class ConsolidatedPortal(APIView):
                         {},
                         status_code=status.HTTP_200_OK,
                     )
+
+                ##--- Check if any withheld exams exists ---##
+                is_with_held = WithHeldStudents.objects.filter(
+                    exam_registration__student_semester__student_details__student__user=examregs[0].student_semester.student_details.student.user,
+                    status_id=ACTIVE_STATE
+                )
+                if is_with_held.exists():
+                    return format_response(False,
+                                "Result With Held",{},status_code=status.HTTP_200_OK,
+                            )
                 examregs = ExamRegistration.objects.filter(
                     student_semester__student_details__student__user=user,
                     exam=exam_id,status_id=13
@@ -23624,7 +23664,7 @@ class ConsolidatedPortal(APIView):
                                     "course_min": extr_mrk.get("min_mark", "-"),
                                 }
                             )
-                            print(finalmarkdata,'final')
+                            # print(finalmarkdata,'final')
                     plvf_course_types = {8, 9, 19}
                     plvf_courses_list = list(
                         filter(
@@ -23804,7 +23844,7 @@ class ConsolidatedPortal(APIView):
 
                 
                     complete_data.append(data)
-                    print("======",complete_data)
+                    # print("======",complete_data)
                    
                     complete_data = list(unique_everseen(complete_data))
                     return Response(
