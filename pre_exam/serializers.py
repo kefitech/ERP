@@ -312,31 +312,35 @@ class TeacherCourseListSerializers(serializers.ModelSerializer):
             return programcoursesem.course.name + '(' + programcoursesem.sub_course.name +')' + '(' + programcoursesem.course.code +')'   
            
     def get_maximum_mark(self,obj):
-
-        programcoursesem=ProgrammeCourseSemester.objects.filter(id=obj.id).first()
-        courseid=programcoursesem.course.id
-       
-       
-        CourseParametersobj=CourseParameters.objects.filter(code=MAX_ESA_COURSE_PARAM_CODE).first()
-      
-        courseparameterid=CourseParametersobj.id   
-      
-       
-        ProgrammeSemesterobj=ProgrammeSemester.objects.filter(id=obj.programme_semester.id).first()
-        programid=ProgrammeSemesterobj.programme.id
-    
-        programtypeobj=Programme.objects.filter(id=programid).first()
-       
-     
-       
-        CourseParametersProgrammeTypeobj=CourseParametersProgrammeType.objects.filter(course_parms_id=courseparameterid,programme_type_id=programtypeobj.programme_type.id).first()
+        try:
+            programcoursesem=ProgrammeCourseSemester.objects.filter(id=obj.id).first()
+            courseid=programcoursesem.course.id
         
-        course_parampgmtyp_id=CourseParametersProgrammeTypeobj.id
-        CourseParamsValueobj=CourseParamsValue.objects.filter(course_parms_programme_type_id=CourseParametersProgrammeTypeobj.id,course_id=courseid).first()
-        course_parmas_value=CourseParamsValueobj.course_parmas_value
-      
-     
-        return course_parmas_value
+        
+            CourseParametersobj=CourseParameters.objects.filter(code=MAX_ESA_COURSE_PARAM_CODE).first()
+        
+            courseparameterid=CourseParametersobj.id   
+        
+        
+            ProgrammeSemesterobj=ProgrammeSemester.objects.filter(id=obj.programme_semester.id).first()
+            programid=ProgrammeSemesterobj.programme.id
+        
+            programtypeobj=Programme.objects.filter(id=programid).first()
+        
+        
+        
+            CourseParametersProgrammeTypeobj=CourseParametersProgrammeType.objects.filter(course_parms_id=courseparameterid,programme_type_id=programtypeobj.programme_type.id).first()
+            
+            course_parampgmtyp_id=CourseParametersProgrammeTypeobj.id
+            CourseParamsValueobj=CourseParamsValue.objects.filter(course_parms_programme_type_id=CourseParametersProgrammeTypeobj.id,course_id=courseid).first()
+            course_parmas_value=CourseParamsValueobj.course_parmas_value
+        
+        
+            return course_parmas_value
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return '-'
 
 
 
