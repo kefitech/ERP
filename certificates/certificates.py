@@ -11980,7 +11980,7 @@ class GenerateUGConsolidate(APIView):
                             "internal_data": finalmarkdata,
                             "last_exam_year":last_exam_year,
                             "last_exam_month":last_exam_month,
-                            "sgpa_list": mark_dict_list,
+                            "sgpa_list": mark_dict_list if prgm_type_id == 7 and prg_grp_id ==3 else sorted(mark_dict_list['sgpa_mark'],key=lambda x:x['semester_id']),
                             "internalmark_list2": internalmark_list2,
 
                             "exam_data": sorted(exam_datas, key=lambda x: x['semester_id']),
@@ -17852,9 +17852,8 @@ class ConsolidatedPortal(APIView):
             
                 for examreg in examregs:
                         exam = Examination.objects.filter(id=examreg.exam.id).first()
-                
-                last_exam_year=exam.year
-                last_exam_month=exam.month
+                # last_exam_year=exam.year
+                # last_exam_month=exam.month
                 
                 rslt_sts = ResultPublish.objects.filter(
                         exam_id=exam, status__label="RESULT PUBLISHED"
@@ -18953,7 +18952,8 @@ class ConsolidatedPortal(APIView):
                             sgpa_mark = list(sgpaserilizer.data)
                             
                             sgpa_mark = sgpa_mark_filter(sgpa_mark)
-
+                            sem_list = [ int(x.colg_batch_prgm_sem.prgm_semester.semester.title) for x in StudentSemester.objects.filter(student_details = stud_det)]
+                            mnth_n_yr,exm_cd,exm_nm = final_pass_month_and_year(sem_list,sgpaserilizer)
                             failed_sgpa = list(
                                 filter(lambda x: x.get("status") != 48, sgpa_mark)
                             )
@@ -19682,7 +19682,7 @@ class ConsolidatedPortal(APIView):
                             is_pass = False
                             digi_false = digi.id
                             for crs_type in ProgrammeSemesterCourseType.objects.filter(programme_course_semester__programme_semester__semester__id=digi.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.semester.id):
-                                cours_type=crs_type.course_type_id.id
+                                cours_type=crs_type.course_type.id
                             # cours_type = (
                             #     digi.exam_registration_course.student_semester_course.prgm_sem_course.course.course_type.id
                             # )
@@ -19736,7 +19736,7 @@ class ConsolidatedPortal(APIView):
                                 
                                 
                                 
-                                cours_type=crs_type.course_type_id.id
+                                cours_type=crs_type.course_type.id
                         
                             plvf_value = 0
                             # with open("pvt_key_me.pem", "r") as privatefile:
@@ -19774,7 +19774,7 @@ class ConsolidatedPortal(APIView):
                                 "course_type": cours_type,
                                 "max_mark": ext_max_mark,
                                 "min_mark": ext_min_mark,
-                                "credits":plvf_credits[0]['credits'],
+                                "credits":plvf_credits[0]['credits'] if prgm_group_id == 3 and prgm_type_id==7 else "",
                                 "semesters":semesters,
                                 "semester_id":semester_id,
                                 "grade_point":plvf_gragdata[0]['grade_point'],
@@ -19967,17 +19967,23 @@ class ConsolidatedPortal(APIView):
                                 )
                             )
                         )
-                        
-                        # for final in finalmarkdata:
-                        #         print(final['semester_id'],'semester_id')
-                        # #f"{is_with_hld=}")     print(final,'finalll')
-                        
-                        # #f"{externalmark_list=}")
-                        # ProgrammeSemesterCourseType.objects,filter(course_type_id__in)
                         finalmarkdata.sort(key=lambda x: x.get("course_code"))
                         finalmarkdata=sorted(finalmarkdata, key=lambda x: x['semester_id'])
-                        consolgradecard = consolidated_grade_card_fetch(finalmarkdata,mark_dict_list['sgpa_mark'],prgm_name)
-                        
+                        if (prgm_group_id == 3 and prgm_type_id==7):
+                            consolgradecard = consolidated_grade_card_fetch(finalmarkdata,mark_dict_list['sgpa_mark'],prgm_name)
+                        if program_class in LLB_LIST:
+                            grandtotal_words = digits_to_words(str(int(grand_total)))
+                            grandtotal_max=0
+                            for i in finalmarkdata:
+                                if i["external_max"] == "-":
+                                    i["max_marks"]=i["intern_max"]
+                                elif i["intern_max"] == '-':
+                                    i["max_marks"] = i["external_max"]
+                                else:
+                                    i["max_marks"] = i["intern_max"] + i["external_max"]
+                                grandtotal_max+=i["max_marks"]
+
+
                         data = {
                             "candidate_name": fullname,
                             "candidate_code": candidate_code,
@@ -19992,9 +19998,8 @@ class ConsolidatedPortal(APIView):
                             "intern_mark": internalmark_list,
 
                             "internal_data": finalmarkdata,
-                            "last_exam_year":last_exam_year,
-                            "last_exam_month":last_exam_month,
-                            "sgpa_list": mark_dict_list,
+                            "last_exam_month":mnth_n_yr,
+                            "sgpa_list": mark_dict_list if prgm_group_id == 3 and prgm_type_id==7 else sorted(mark_dict_list['sgpa_mark'],key=lambda x:x['semester_id']),
                             "internalmark_list2": internalmark_list2,
 
                             "exam_data": sorted(exam_datas, key=lambda x: x['semester_id']),
@@ -20029,8 +20034,10 @@ class ConsolidatedPortal(APIView):
                             "gen_date": date_gen,
                             "course_pass": course_pass,
                             # "val_status":val_status,
-                            "consolgradecard":consolgradecard,
+                            "consolgradecard":consolgradecard if prgm_group_id == 3 and prgm_type_id==7 else "",
                             "datetime":datetime.now().strftime('%Y-%m-%d %H:%M'),
+                            "grandtotal_max":grandtotal_max if program_class in LLB_LIST else "",
+                            "grandtotal_words":grandtotal_words if program_class in LLB_LIST else "",
                             # "apprvl_date": signed_date,
                         }
                     

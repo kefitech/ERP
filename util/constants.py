@@ -1550,6 +1550,7 @@ BPED = 17
 MBA = 14
 MCA = 16
 MPES = 18
+LLB_LIST=[13,12,11,10]
 
 ##----- Programme Type ID -----##
 NEW_GEN = 7

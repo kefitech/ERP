@@ -64,6 +64,13 @@ from util.models import (
     AdmissionYearMaster
 )
 
+def digits_to_words(digits_str):
+    digit_words = {
+        '0': 'ZERO', '1': 'ONE', '2': 'TWO', '3': 'THREE', '4': 'FOUR',
+        '5': 'FIVE', '6': 'SIX', '7': 'SEVEN', '8': 'EIGHT', '9': 'NINE','.':'POINT'
+    }
+    words = [digit_words[digit] for digit in digits_str]
+    return ' '.join(words)
 
 
 def round_to_nearest_integer(number):
