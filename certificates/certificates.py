@@ -16924,6 +16924,53 @@ class MarklistPortal(APIView):
 
 
 
+                            ##------------- Handles Courses with external but no internal -------------## 
+                            non_internal_externals = list(
+                                filter(
+                                    lambda x: x.get('course_code') not in external_data_course_codes,
+                                    externalmark_list
+                                )
+                            )
+                            
+                            for i in non_internal_externals:
+                                crs_credit = (
+                                    CourseParamsValue.objects.filter(
+                                        course__code=i.get(
+                                            "course_code"
+                                        ),
+                                        course_parms_programme_type__course_parms__title=
+                                            "Credits",
+                                    )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        credits=Cast(
+                                            "course_parmas_value",
+                                            FloatField(),
+                                        )
+                                    )
+                                )
+                                
+                                external_data.append(
+                                    {
+                                        "externalstatus": True,
+                                        "course_name": i["course_name"],
+                                        "total": i["final"],
+                                        "intern": '-',
+                                        "intern_max": "=",
+                                        "final": i["final"],
+                                        "external_max": i["max_mark"] ,
+                                        "external_min": i["min_mark"],
+                                        "credits": crs_credit[0]["credits"],
+                                        "coure": i["course_code"],
+                                        "course_type": i["course_type"],
+                                    }
+                                )
+                                external_data_course_codes.append(i["course_code"])
+                            ##------------- Handles Courses with external but no internal -END- -------------## 
+
+
+
                             ##------------- Fetch Grade for Courses in external_data -------------## 
                             graderesultstatr = []
                             graded_courses = set(
@@ -17320,6 +17367,35 @@ class MarklistPortal(APIView):
                                         )
                                         
                                         coursecodeslist.add(i["course_code"])
+
+                                    ##==== for courses in new_data without internal marks ====##
+                                    if j['course_code'] not in coursecodeslist:
+                                        finalmarkdata.append(
+                                            {
+                                                "externalstatus": j["externalstatus"],
+                                                "final": j["final"],
+                                                "external_max": j.get("external_max"),
+                                                "external_min": j.get("external_min"),
+                                                "course_name": j["course_name"],
+                                                "course_code": j["course_code"],
+                                                "course_type": j["course_type"],
+                                                "gradestatus": j["gradestatus"],
+                                                "total": j["total"],
+                                                "grade": j["grade"],
+                                                "intern": '-',
+                                                "credit_point":j['credit_point'],
+                                                "grade_point":j['grade_point'],
+                                                "intern_max":0.0,
+                                                "course_min": crs_min_mark,
+                                                "credits": crs_credits
+                                                    if j.get("course_type") != 13
+                                                    else i.get("credits")
+
+                                            }
+                                        )
+                                        
+                                        coursecodeslist.add(j['course_code'])
+
                         ##---------- Handles Courses with Internal_mark but no External mark -END- ----------##
                                         
                         for i in internalmark_list:
