@@ -439,6 +439,7 @@ class PlvfMarkStudentSerializer(serializers.ModelSerializer):
         UserProfilesobj=UserProfiles.objects.filter(user=user).first()
         fullname=UserProfilesobj.full_name
         return fullname
+    
     def get_PLVF_marks(self,object):
         programme_semester=object.colg_batch_prgm_sem.prgm_semester
         progm_cours_sem=ProgrammeCourseSemester.objects.filter(programme_semester=programme_semester,course__course_type__code__in=[206,207,208,218]).order_by('course_order')
@@ -446,8 +447,11 @@ class PlvfMarkStudentSerializer(serializers.ModelSerializer):
         for  k in progm_cours_sem:
             studcours=StudentSemesterCourse.objects.filter(student_semester=object,prgm_sem_course=k).first()
             if studcours:
-              
-                PLVFmark=PLVFMarkEntry.objects.filter(student_semester_course=studcours).first()
+                PLVFmark=PLVFMarkEntry.objects.filter(
+                    student_semester_course=studcours,
+                    digital_false_no__exam_registration_course__exam_registration__exam = self.context.get('exam_id')
+                ).first()
+
                 # print(f"[SER]{PLVFmark=}")
                 if PLVFmark:
                     plvf_type = PLVFAddtioanMarkType.objects.get(code=PLVF_ADDITNL_TYPE_CODE_PROJECT_VIVA)
