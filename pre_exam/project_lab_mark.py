@@ -791,6 +791,9 @@ class PLVFMarkView(APIView):
             sem = jsondata('sem')
             adm_id=jsondata('adm_id')
             college_id=jsondata('college_id')
+
+            exam_id = jsondata('exam_id')
+
             user=request.user
             user_designation = Group.objects.filter(user=user).all()
             desig=[]
@@ -824,7 +827,7 @@ class PLVFMarkView(APIView):
             for i in student_semesters:
                 studsemlist.append(i)
             
-            plvf_mark_stud_serializer=PlvfMarkStudentSerializer(studsemlist,many=True)
+            plvf_mark_stud_serializer=PlvfMarkStudentSerializer(studsemlist,many=True, context={"exam_id":exam_id})
 
             prgm_group_title = ProgrammeSemesterobj.programme.programme_group.title
             if prgm_group_title == PG_PGM_TITLE:

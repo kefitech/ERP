@@ -667,7 +667,8 @@
             var prgmid = $("#prgm option:selected").val();
             var semesternumber=$("#sem option:selected").val();
             var adm_year=$("#acdm_year option:selected").val();
-        
+            var examid = $("#exam_id").val();
+
             $('#tablethbody').empty()
             $('#coursedetails').empty()
 
@@ -682,7 +683,8 @@
                         'prgm': prgmid,
                         'sem':semesternumber,
                         'adm_id':adm_year,
-                        'college_id':college
+                        'college_id':college,
+                        'exam_id':examid
                     
 
                     },
