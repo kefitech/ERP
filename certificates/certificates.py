@@ -16905,7 +16905,7 @@ class MarklistPortal(APIView):
                                                 
                                                 external_data.append(
                                                     {
-                                                        "externalstatus": True,
+                                                        "externalstatus": 'True',
                                                         "course_name": inte["course_name"],
                                                         "total": x,
                                                         "intern": inte["intern"],
@@ -16953,7 +16953,7 @@ class MarklistPortal(APIView):
                                 
                                 external_data.append(
                                     {
-                                        "externalstatus": True,
+                                        "externalstatus": 'True',
                                         "course_name": i["course_name"],
                                         "total": i["final"],
                                         "intern": '-',
@@ -17121,9 +17121,9 @@ class MarklistPortal(APIView):
                                         "gradestatus": 'ABSENT',
                                         "total":total_maark,
                                         "grade": "" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" else "FAIL",
-                                        "grade_point":i['grade_point'],
+                                        "grade_point":"" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" else i['grade_point'],
                                         "credits":j['credits'],
-                                        "credit_point":i['credit_point'],
+                                        "credit_point":"" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" else i['credit_point'],
                                         "intern": j["intern"],
                                     }
                                 )
