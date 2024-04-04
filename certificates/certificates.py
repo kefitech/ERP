@@ -16482,7 +16482,7 @@ class MarklistPortal(APIView):
                         for grd in gragdata:
                             grade_list.append(
                                 {
-                                    "grade": grd["grade"],
+                                    "grade": "" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" else grd["grade"],
                                     "grade_status": grd["status"],
                                     "grade_couser": grd["course_code"],
                                     "grade_course_type": grd["course_type"],
@@ -16517,7 +16517,7 @@ class MarklistPortal(APIView):
                         for grd in plvf_gragdata:
                             grade_list.append(
                                 {
-                                    "grade": grd["grade"],
+                                    "grade": "" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" else grd["grade"],
                                     "grade_status": grd["status"],
                                     "grade_couser": grd["course_code"],
                                     "grade_course_type": grd["course_type"],
@@ -16933,6 +16933,8 @@ class MarklistPortal(APIView):
                             )
                             
                             for i in non_internal_externals:
+                                
+                                
                                 crs_credit = (
                                     CourseParamsValue.objects.filter(
                                         course__code=i.get(
@@ -16950,6 +16952,13 @@ class MarklistPortal(APIView):
                                         )
                                     )
                                 )
+
+                                if crs_credit.exists():
+                                    course_credits = crs_credit[0]["credits"]
+                                else:
+                                    logger.warning(f"{i.get('course_code')} - Credits Not Added.")
+                                    course_credits = '-'
+                                
                                 
                                 external_data.append(
                                     {
@@ -16961,7 +16970,7 @@ class MarklistPortal(APIView):
                                         "final": i["final"],
                                         "external_max": i["max_mark"] ,
                                         "external_min": i["min_mark"],
-                                        "credits": crs_credit[0]["credits"],
+                                        "credits": course_credits,
                                         "coure": i["course_code"],
                                         "course_type": i["course_type"],
                                     }
@@ -17120,7 +17129,7 @@ class MarklistPortal(APIView):
                                         "course_type": j["course_type"],
                                         "gradestatus": 'ABSENT',
                                         "total":total_maark,
-                                        "grade": "" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" else "FAIL",
+                                        "grade": "" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" else "F",
                                         "grade_point":"" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" else i['grade_point'],
                                         "credits":j['credits'],
                                         "credit_point":"" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" else i['credit_point'],
@@ -17351,7 +17360,7 @@ class MarklistPortal(APIView):
                                                 "course_type": i["course_type"],
                                                 "gradestatus": 'FAIL',
                                                 "total": i["intern"],
-                                                "grade": "",
+                                                "grade": "" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" else "F",
                                                 "intern": i["intern"],
                                                 "credit_point":j['credit_point'],
                                                 "grade_point":j['grade_point'],
@@ -17451,7 +17460,7 @@ class MarklistPortal(APIView):
                                             "course_type": i["course_type"],
                                             "gradestatus": gradestatus,
                                             "total": i["intern"],
-                                            "grade": grades,
+                                            "grade": "" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" else grades,
                                             "intern": i["intern"],
                                             "intern_max": i.get("max_mark"),
                                             "course_min": crs_min_mark,
@@ -17783,7 +17792,7 @@ class MarklistPortal(APIView):
                                 if course['credits']:
                                     course["credit_point"] = round(gpoint * course['credits'], 2)
 
-                                course["grade"]=grade
+                                course["grade"]= "" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" else grade
 
                         ##------------------------- Individual Course Month and Year -------------------------##
                         # NOTE: At the moment for Btech only
