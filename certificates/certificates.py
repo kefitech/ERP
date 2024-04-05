@@ -1012,7 +1012,6 @@ class ConsolidatedMarkListGenerate(APIView):
                             "total": grd["description"],
                         }
                     )
-
                 # ================================PLVF Grade Card Fetching===========================#
                 plvf_marks_list = []
                 plvfmarks = PLVFMarkEntry.objects.filter(
@@ -1314,9 +1313,7 @@ class ConsolidatedMarkListGenerate(APIView):
                             if i["grade_couser"] == j["coure"]:
                                 graderesultstatr.append(i["grade_status"])
                                 if j["coure"] not in course_codes:
-                                    # lenth = len(i["total"]) - 1
-                                    # plvfmark = i["total"][2:lenth]
-                                    
+                                  
                                     new_data.append(
                                         {
                                             "externalstatus": j[
@@ -1333,7 +1330,6 @@ class ConsolidatedMarkListGenerate(APIView):
                                             "course_code": j["coure"],
                                             "course_type": j["course_type"],
                                             "gradestatus": i["grade_status"],
-                                            # "total": decrypted_message.decode(),
                                              "total": j['total'],
                                             "grade": i["grade"],
                                             "intern": j["intern"],
@@ -17004,12 +17000,7 @@ class MarklistPortal(APIView):
                                     if i["grade_couser"] == j["coure"]:
                                         graderesultstatr.append(i["grade_status"])
                                         if j["coure"] not in course_codes:
-                                            # lenth = len(i["total"]) - 1
-                                            # plvfmark = i["total"][2:lenth]
-                                            # decrypted_message = f_mark.decrypt(
-                                            #     (str(plvfmark).encode())
-                                            # )
-
+                                            
                                             new_data.append(
                                                 {
                                                     "externalstatus": j[
@@ -17111,32 +17102,31 @@ class MarklistPortal(APIView):
 
                             ##------------- Handles Courses with no grade in gradelist which has external entry -------------## 
                                         
-                            for j in ungraded_courses:
-                                if j["final"] == 0 :
-                                    total_maark=0
-                                else :
-                                    # total_maark = decrypted_message.decode()
-                                    total_maark = j["intern"]
-
-                                new_data.append(
-                                    {
-                                        "externalstatus": j["externalstatus"],
-                                        "final": j["final"],
-                                        "external_max": j.get("external_max"),
-                                        "external_min": j.get("external_min"),
-                                        "course_name": j["course_name"],
-                                        "course_code": j["coure"],
-                                        "course_type": j["course_type"],
-                                        "gradestatus": 'ABSENT',
-                                        "total":total_maark,
-                                        "grade": "" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" else "F",
-                                        "grade_point":"" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" else i['grade_point'],
-                                        "credits":j['credits'],
-                                        "credit_point":"" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" else i['credit_point'],
-                                        "intern": j["intern"],
-                                    }
-                                )
-                                course_codes.add(j["coure"])
+                                for j in ungraded_courses:
+                                    if j["final"] == 0 :
+                                        total_maark=0
+                                    else :
+                                        # total_maark = decrypted_message.decode()
+                                        total_maark = j["intern"]
+                                    new_data.append(
+                                        {
+                                            "externalstatus": j["externalstatus"],
+                                            "final": j["final"],
+                                            "external_max": j.get("external_max"),
+                                            "external_min": j.get("external_min"),
+                                            "course_name": j["course_name"],
+                                            "course_code": j["coure"],
+                                            "course_type": j["course_type"],
+                                            "gradestatus": 'ABSENT',
+                                            "total":total_maark,
+                                            "grade": "" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" else "FAIL",
+                                            "grade_point":"" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" else i['grade_point'],
+                                            "credits":j['credits'],
+                                            "credit_point":"" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" else i['credit_point'],
+                                            "intern": j["intern"],
+                                        }
+                                    )
+                                    course_codes.add(j["coure"]) 
                             ##------------- Handles Courses with no grade in gradelist -END- -------------## 
                             
                                 
