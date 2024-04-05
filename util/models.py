@@ -4497,4 +4497,15 @@ class Dcbhistory(Base):
     amount = models.IntegerField()
     class Meta:
         db_table = "pgd_dcb_history_updation"
+
+class Smpstatushistory(Base):
+    
+    candidate_code = models.CharField(max_length=200)
+    url = models.CharField(max_length=500)
+    comments= models.CharField(max_length=500)
+    bundle_code = models.CharField(max_length=200)
+    campname= models.CharField(max_length=200)
+    class Meta:
+        db_table = "pgd_smp_history_updation"
+             
              
