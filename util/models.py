@@ -3854,7 +3854,7 @@ class AnswerSheetGenType(Base):
     title = models.CharField(max_length=500)
     code = models.CharField(max_length=500)
     programme_group = models.ForeignKey(ProgrammeGroupMaster,on_delete=models.CASCADE,null=True)
-    template_file_url = models.CharField(max_length=500)
+    template_file_url = models.CharField(max_length=500,null=True)
 
     class Meta:
         db_table = "pgd_as_gen_type"
