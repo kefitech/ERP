@@ -3850,13 +3850,22 @@ class CondonationApplicationRequestDocument(Base):
     class Meta:
         db_table = "pgd_att_cond_req_doc"
 
+class AnswerSheetGenType(Base):
+    title = models.CharField(max_length=500)
+    code = models.CharField(max_length=500)
+    programme_group = models.ForeignKey(ProgrammeGroupMaster,on_delete=models.CASCADE,null=True)
+    template_file_url = models.CharField(max_length=500)
+
+    class Meta:
+        db_table = "pgd_as_gen_type"
+
 class AnswerSheetGeneration(Base): 
     order_id = models.CharField(max_length=500,null=True)
     bundle_size = models.IntegerField(null=True)
     start = models.CharField(max_length=500) 
-    end = models.CharField(max_length=500) 
-    programme_group = models.ForeignKey(ProgrammeGroupMaster,on_delete=models.CASCADE,null=True)
+    end = models.CharField(max_length=500)
     total_count = models.IntegerField()
+    answer_sheet_type = models.ForeignKey(AnswerSheetGenType,on_delete=models.CASCADE,null=True)
 
     class Meta:
         db_table = "pgd_as_gen"
