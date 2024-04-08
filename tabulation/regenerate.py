@@ -527,25 +527,44 @@ class Regenerateview(ListAPIView):
                
                 practical =  PLVFMarkEntry.objects.filter(digital_false_no = digi,student_semester_course__student_semester__id = studesem.id).first()
                 practical_mark = mark_decrypt(practical.mark) if practical else '-'
-               
-                #display practical mark in practical coloum if MPES 
+                total = GradeCard.objects.filter(digital_false_no = digi).first()
+                #display practical mark in practical coloum if MPES otherwise show it in ESA COLOUMN
+                #(inner if else - checking if student in absent,then show absent)
                 if programme_class == 18:
-                
-                    esamark = mark_decrypt(esa_mark.mark) if esa_mark else '-'
+                    if esa_mark:
+                        esamark = mark_decrypt(esa_mark.mark)
+                        totalmark = mark_decrypt(total.description) if total else '-'
+                    else:
+                        if exm.status.id == ABSENT_STATE:
+                           esamark  = 'AB'
+                           totalmark = 'AB'
+                        else:
+                            esamark = '-'
+                            totalmark = mark_decrypt(total.description) if total else '-'
+                    # esamark = mark_decrypt(esa_mark.mark) if esa_mark else '-'
                 
                 else:
+                    if esa_mark:
+                        esamark = mark_decrypt(esa_mark.mark)
+                        totalmark = mark_decrypt(total.description) if total else '-'
+                    else:
+                        if exm.status.id == ABSENT_STATE:
+                           esamark  = 'AB'
+                           totalmark = 'AB'
+                        else:
+                            esamark = mark_decrypt(practical.mark)
+                            totalmark = mark_decrypt(total.description) if total else '-'
+                    # esamark = mark_decrypt(esa_mark.mark) if esa_mark else mark_decrypt(practical.mark)
 
-               
-                    esamark = mark_decrypt(esa_mark.mark) if esa_mark else mark_decrypt(practical.mark)
-
+                # totalmark = mark_decrypt(total.description) if total else '-'
                 grace_mark = StudentGraceMark.objects.filter(digital_false_no = digi).first()
                 gracemark = mark_decrypt(grace_mark.mark) if grace_mark else '-'
                 # studmodemark = StudentModerationMark.objects.filter(digital_false_no=digi_mark).first()
                 # gradecard = GradeCard.objects.filter(digital_false_no__in=digitfalsenum)
 
 
-                total = GradeCard.objects.filter(digital_false_no = digi).first()
-                totalmark = mark_decrypt(total.description) if total else '-'
+                
+                # totalmark = mark_decrypt(total.description) if total else '-'
                 creditpoint = mark_decrypt(total.credit_point) if total else '-'
                 gradepoint = mark_decrypt(total.grade_point) if total else '-'
                 grade = total.grade if total.grade else '-'
