@@ -77,13 +77,14 @@ class ExamConfiguration(ListAPIView):
     permission_classes=[AddExam,]
     def post(self,request):
         try:
-
+            print(request.data)
             status_fetch=State.objects.filter(label='PENDING').first()
             status_id=status_fetch.id
             user =request.user
            
-                    
-
+            created_on=timezone.now()      
+            notif_date=request.data.get('notif_date')
+            attendence_lastdate=request.data.get('attendance_upload_end_date')
             prgm_query_set=Programme.objects.filter(id=request.data.get('programme')).first()
             prgm_code=prgm_query_set.code            
             scheme_query_set=SchemeMaster.objects.filter(id=request.data.get('scheme')).first()
@@ -92,8 +93,16 @@ class ExamConfiguration(ListAPIView):
             semester = ProgrammeSemester.objects.filter(id=request.data.get('programme_semester')).first()
             sem_query_set=SemesterMaster.objects.filter(id=semester.semester.id).first()
             prgm_sem=sem_query_set.title 
-            code=prgm_code+prefix+prgm_sem  
-            existance_check=Examination.objects.filter(code__icontains=code).order_by('-code').first()
+            code=prgm_code+prefix+prgm_sem 
+             
+            existance_check=Examination.objects.filter(
+                code__icontains=code,
+                prgm_sem = semester
+            ).order_by('-code').first()
+            
+            
+            
+            
             if existance_check==None:
                 code=code+"01"
             else:
@@ -102,7 +111,24 @@ class ExamConfiguration(ListAPIView):
             exam = ExaminationCreateSerializer(data=request.data,context={'request':request,"code":code,"comments":"Exam created"}) 
             if exam.is_valid(raise_exception=True):
                 exam.save()
-          
+                examid=existance_check.id
+            
+                exmprosemid=ExamProgrammeSemesterMapping.objects.filter(exam_id=examid,programme_semester_id=semester).first().id
+                examnotobj=ExaminationNotification.objects.filter(exam_prgm_sem_id=exmprosemid).first()
+                if examnotobj==None:
+                    notificationobj=ExaminationNotification(created_on=created_on,created_by_id=user,date=notif_date,status_id=ACTIVE_STATE,attendance_upload_end_date=attendence_lastdate,exam_prgm_sem_id=exmprosemid)
+                    notificationobj.save()
+                    notifid=ExaminationNotification.objects.filter(exam_prgm_sem_id=exmprosemid).first().id
+                else:
+                    notifid=examnotobj.id
+                collegebatchprgsem=CollegeBatchProgrammeSemester.objects.filter(prgm_semester=semester).all()
+                
+                collegebatchprgid=[]
+                for prgsem in collegebatchprgsem:
+                    collegebatchprgid.append(prgsem.college_batch_prgm_id)
+                for collprg in collegebatchprgid:
+                    add_attendence_dates=AttendanceUpload(colg_batch_prgm_id=collprg,prgm_semester=semester,start_date=notif_date,end_date=attendence_lastdate,created_by=user,status_id=PROCESSING,notification_id=notifid)
+                    add_attendence_dates.save()
           
             return format_response(True,EXAM_ADD_SUCCESS_MSG,{},status_code=status.HTTP_201_CREATED,template_name="exam_new.html") 
             
@@ -1401,13 +1427,16 @@ class ExtendDateAttendance(ListAPIView):
         exmprgsem = ExamProgrammeSemesterMapping.objects.filter(exam_id = examid).last()
 
         exmnotif = ExaminationNotification.objects.filter(exam_prgm_sem_id = exmprgsem.id).last()
+        
         exmnotif.date = enddate
         exmnotif.save()
         
-        attendenceupload = AttendanceUpload.objects.filter(notification_id = exmnotif.id).last()
-        
-        attendenceupload.end_date = enddate
-        attendenceupload.save()     
+        attendenceupload = AttendanceUpload.objects.filter(notification_id = exmnotif.id).all()
+        for attendenceup in attendenceupload:
+
+            attendenceup.end_date = enddate
+            attendenceup.status_id=PENDING_STATE
+            attendenceup.save()     
         
 
         return format_response(
