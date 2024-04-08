@@ -261,15 +261,17 @@ class ExamFetchRegenerate(ListAPIView):
 
         try:
             prgtype=request.data["prg"]
+            scheme = request.data["schemeid"]
             prgme=Programme.objects.get(id=int(prgtype))
             sem=request.data["sem"]
             prgsem=ProgrammeSemester.objects.filter(programme=prgme.id,semester=sem).values_list('id',flat=True)
             exm_list=list(prgsem) 
-            exam=Examination.objects.filter(prgm_sem__in=exm_list)
+            # exam=Examination.objects.filter(prgm_sem__in=exm_list)
+            exam = ExamProgrammeSemesterMapping.objects.filter(exam__prgm_sem__in =exm_list,scheme_id = scheme)
             examlist=[]
             for exm in exam:
-                examlist.append({'examname':exm.title,'examid':exm.id})
-        
+                examlist.append({'examname':exm.exam.title,'examid':exm.exam.id,'examcode' :exm.exam.code})
+                
      
     
 

@@ -618,6 +618,14 @@
 
 <script>
     $('#prgm_type').on('change', function (e) {
+        $('#prgm_group').empty();
+        $("#prgm_class").empty();
+        $("#program_list").empty();
+        $("#scheme_list").empty();
+        $("#semester_list").empty();
+        $("#exam_list").empty();
+        $("#exam_year").empty();
+        $('#view_table').empty();
         prg_typ = $('#prgm_type').val();
         var csrftoken = '{{csrf_token}}'
         var res = jQuery.ajax({
@@ -650,6 +658,13 @@
         }
     });
     $('#prgm_group').on('change', function (e) {
+        $('#view_table').empty();
+        $("#prgm_class").empty();
+        $("#program_list").empty();
+        $("#scheme_list").empty();
+        $("#semester_list").empty();
+        $("#exam_list").empty();
+        $("#exam_year").empty();
         prg_typ = $('#prgm_type').val();
         prggrp = $('#prgm_group').val();
         
@@ -685,7 +700,12 @@
         }
     });
     $("#prgm_class").change(function () {
-    
+    $('#view_table').empty(); 
+    $("#program_list").empty();
+    $("#scheme_list").empty();
+    $("#semester_list").empty();
+    $("#exam_list").empty();
+    $("#exam_year").empty();
     var prg_type = $("#prgm_type").val()
     var prg_group = $("#prgm_group").val()
     var prg_class= $("#prgm_class").val()
@@ -725,7 +745,11 @@
 
 <script>
     $("#program_list").change(function () {
-    
+    $('#view_table').empty(); 
+    $("#scheme_list").empty();
+    $("#semester_list").empty();
+    $("#exam_list").empty();
+    $("#exam_year").empty();
     var prg = $("#program_list").val()
     
  
@@ -764,7 +788,10 @@ $("#scheme_list").append('<option  value="'+res.data.schemeList[i].id+'">'+ res.
 
 <script>
     $("#scheme_list").change(function () {
-
+    $('#view_table').empty();
+    $("#semester_list").empty();
+    $("#exam_list").empty();
+    $("#exam_year").empty();
     var prg = $("#program_list").val()
     
  
@@ -821,9 +848,12 @@ $("#semester_list").append('<option  value="'+res.data.semesterList[i].id+'">'+ 
 
 <script>
     $("#semester_list").change(function () {
-
+    $('#view_table').empty(); 
+    $("#exam_list").empty();
+    $("#exam_year").empty();
     var prg_data = $("#program_list").val()
     var semester = $("#semester_list").val()
+    var scheme = $("#scheme_list").val()
  
     var csrftoken = '{{csrf_token}}'  
     var res = jQuery.ajax
@@ -834,7 +864,8 @@ $("#semester_list").append('<option  value="'+res.data.semesterList[i].id+'">'+ 
         method: "POST",
         data: { 
         prg:prg_data,
-        sem:semester
+        sem:semester,
+        schemeid:scheme
         },
         url:"{% url 'result-regenerate-exam' %}",
         dataType: "json",
@@ -845,7 +876,7 @@ $("#semester_list").append('<option  value="'+res.data.semesterList[i].id+'">'+ 
    // console.log(scheme_len)
    $("#exam_list").append('<option value="" disabled selected></option>')
    for(var i=0;i<scheme_len;++i){
-   $("#exam_list").append('<option  value="'+res.data.examList[i].examid+'">'+ res.data.examList[i].examname+'</option>')
+   $("#exam_list").append('<option  value="'+res.data.examList[i].examid+'">'+ res.data.examList[i].examname+'('+res.data.examList[i].examcode+')'+'</option>')
   //$("#program_list").append('<option  value="'+res.data.programList[i].programId+'">'+ res.data.programList[i].programe+'</option>')
 
 
@@ -859,7 +890,7 @@ $("#semester_list").append('<option  value="'+res.data.semesterList[i].id+'">'+ 
 <script>
     function clrbtn()
     {
-     
+    $("#view_table").empty()
      document.getElementById('prgm_type').value = "";
      document.getElementById('prgm_group').value = "";
      
@@ -890,7 +921,8 @@ $("#semester_list").append('<option  value="'+res.data.semesterList[i].id+'">'+ 
 
 <script>
     $("#exam_list").change(function () {
-
+    $('#view_table').empty(); 
+    $("#exam_year").empty();
   
     var exam = $("#exam_list").val()
  
@@ -930,7 +962,7 @@ $("#exam_year").append('<option  value="'+res.data.examYear[i].ide+'">'+ res.dat
 
 <script>
     $("#exam_year").change(function () {
-
+    $('#view_table').empty(); 
   
     var exam = $("#exam_list").val()
  
@@ -1174,17 +1206,17 @@ var res = jQuery.ajax
         success: function (res) {
     
    // $("#exam_list").empty()
-    
+   //sort
+    res.data.candidateDetails.sort((a, b) => a.candidateCode.localeCompare(b.candidateCode));
+
     $("#view_table").empty();
     $('#style-3').dataTable().fnClearTable();
     var  table =$('#style-3').DataTable();
     var scheme_len = res.data.candidateDetails.length
-    console.log("---------",res.data.candidateDetails)
-    console.log("THISS",res.data)
+
 
     for(var i=0;i<scheme_len;++i){
         var status = '';
-        console.log(res.data.candidateDetails[i].studStatus)
         if (res.data.candidateDetails[i].studStatus=='FAIL'){
             status = '<td><div style="display: inline-flex;"><div class="t-dot bg-warning mt-1"></div>&nbsp '+res.data.candidateDetails[i].studStatus +'</div></td>'
             tr =$('<tr class="data_raw"><td class="text-center">'+(i+1)+'</td><td>'+res.data.candidateDetails[i].candidateCode+'</td><td>'+res.data.candidateDetails[i].stuentName+'</td>'+status+'<td class="text-center"><div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a>  <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"> <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="viewbutton('+res.data.candidateDetails[i].studSemId+')">View</a></div></div></td></tr>')
@@ -1197,6 +1229,7 @@ var res = jQuery.ajax
             status = '<td><div style="display: inline-flex;"><div class="t-dot bg-success mt-1"></div>&nbsp;'+res.data.candidateDetails[i].studStatus+' </div></td>'
             tr =$('<tr class="data_raw"><td class="text-center">'+(i+1)+'</td><td>'+res.data.candidateDetails[i].candidateCode+'</td><td>'+res.data.candidateDetails[i].stuentName+'</td>'+status+'<td class="text-center"><div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a>  <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"> <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="viewbutton('+res.data.candidateDetails[i].studSemId+')">View</a></div></div></td></tr>')
             table.row.add(tr[0]).draw();
+            // table.row.add(tr[0]).order([1, 'asc']).draw(); 
         }
         // else if{
         //     status = '<td><div style="display: inline-flex;"><div class="t-dot bg-danger mt-1"></div>&nbsp; Failed</div></td>'
@@ -1248,10 +1281,8 @@ var res = jQuery.ajax
 $(document).ready(function() {
     if (res.data.programmeflag == false) {
         $("#practical_heading").hide();
-        console.log("REMOVEEEEEEEEEEEE")
     } 
     else {
-        console.log("SHOWWWWWWWWWWW")
         $("#practical_heading").show();
     }
 });
@@ -1259,10 +1290,8 @@ $(document).ready(function() {
     if (res.data.revalflag == true) {
         $("#info").show();
         $("#regenerate_button").prop("disabled", true);
-        console.log("showwww")
     } 
     else {
-        console.log("SHOWWWWWWWWWWW")
         $("#info").hide();
         $("#regenerate_button").prop("disabled", false);
     }
@@ -1271,10 +1300,8 @@ $(document).ready(function() {
     if (res.data.withheldflag == true) {
         $("#info2").show();
         $("#regenerate_button").prop("disabled", true);
-        console.log("showwww")
     }
     else {
-        console.log("SHOWWWWWWWWWWW")
         $("#info2").hide();
     }
 });
@@ -1296,7 +1323,6 @@ $('#stud_cand_code').empty();
  $("#sgpa_id").text(stud_sgpa);
  $("#grade_id").text(stud_grade);
 var sud_sem=res.data.studentSemId
-console.log("---------------------------",res.data)
 $('#stud_name').append(res.data.studentFullName)
 $('#stud_pgm').append(res.data.prgm)
 $('#stud_college').append(res.data.college)
