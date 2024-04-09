@@ -12388,16 +12388,16 @@ class MarklistPortal(APIView):
                 else:
                     
                 
-                    #------------ Block Student Result View ------------##
-                    if exam_id.code in ['59018102']:
-                        # addmission_yr = exam_reg.student_semester.student_details.admission_year.admission_year
-                        std_sem = StudentSemester.objects.filter(pk=exam_reg.student_semester.id).first()
-                        clg_code = std_sem.colg_batch_prgm_sem.college_batch_prgm.college_programm.college_department.college.code
-                        if clg_code == '142':
-                            return format_response(False,
-                                "Try Again Later.",{},status_code=status.HTTP_200_OK,
-                            )
-                    #------------ Block Student Result View -END- ------------##
+                    # ##------------ Block Student Result View ------------##
+                    # if exam_id.code in ['59018102']:
+                    #     # addmission_yr = exam_reg.student_semester.student_details.admission_year.admission_year
+                    #     std_sem = StudentSemester.objects.filter(pk=exam_reg.student_semester.id).first()
+                    #     clg_code = std_sem.colg_batch_prgm_sem.college_batch_prgm.college_programm.college_department.college.code
+                    #     if clg_code == '142':
+                    #         return format_response(False,
+                    #             "Try Again Later.",{},status_code=status.HTTP_200_OK,
+                    #         )
+                    # ##------------ Block Student Result View -END- ------------##
 
                     sign = ""
                     is_generated = True
