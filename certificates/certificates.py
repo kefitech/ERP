@@ -16854,7 +16854,7 @@ class MarklistPortal(APIView):
                                         
                                     else:
                                         if inte["course_code"] not in external_data_course_codes:
-                                            if inte["course_type"] in [13,8]:
+                                            if inte["course_type"] in [13,8,9]:
                                                 crs_credit = (
                                                     CourseParamsValue.objects.filter(
                                                         course__code=inte.get(
@@ -17030,7 +17030,7 @@ class MarklistPortal(APIView):
                                             )
                                         course_codes.add(j["coure"])
 
-                                    if j["course_type"] in [13]:
+                                    if j["course_type"] in [9,19,13,23]:
                                         if j["coure"] not in course_codes:
                                             crs = (
                                                 CourseParamsValue.objects.filter(
@@ -17721,7 +17721,10 @@ class MarklistPortal(APIView):
                                 mrk["course_min"] = "-"
 
                             if mrk.get("final") == 0.0:
-                                mrk["final"] = "AB"
+                                if mrk.get('course_type') in [9,19,13,23]:
+                                    mrk["final"] = "-"
+                                else:
+                                    mrk["final"] = "AB"
 
                             if mrk.get("external_max") == 0.0:
                                 mrk["external_max"] = "-"
