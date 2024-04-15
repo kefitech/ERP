@@ -376,7 +376,6 @@ class ConsolidatedMarkListGenerate(APIView):
                     exam_registration__in=examreg,
                     student_semester_course__student_semester__student_details__student__user_id=candidate,student_semester_course__prgm_sem_course__status_id=ACTIVE_STATE
                 )
-
                 # f"{examregcousr=}")
 
                 digitfalsenum = set(
@@ -3527,7 +3526,6 @@ class UGMarkListGenerate(APIView):
                         cours_type = (
                             mark.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.course_type.id
                         )
-
                         extrl_ = tuple(
                             filter(
                                 lambda x: x.get("course__code") == cours_code,
@@ -3746,7 +3744,10 @@ class UGMarkListGenerate(APIView):
                         .all()
                     )
                     for mark in not_attended_externals:
-                        finalmark_list = 0
+                        if mark.exam_registration_course.status_id == 26:
+                            finalmark_list = "-"
+                        else:
+                            finalmark_list = 0
                         cours_nme = (
                             mark.exam_registration_course.student_semester_course.prgm_sem_course.course.title
                         )
@@ -4078,7 +4079,12 @@ class UGMarkListGenerate(APIView):
                         for ext in externalmark_list:
                             for inte in internalmark_list:
                                 if ext["course_code"] == inte["course_code"]:
-                                    x = float(ext["final"]) + float(inte["intern"])
+                                    if inte["intern"] == '-':
+                                        x=ext["final"]
+                                    elif ext["final"] == '-':
+                                        x=inte["intern"]
+                                    else:
+                                        x = float(ext["final"]) + float(inte["intern"])
                                     external_data.append(
                                         {
 
@@ -4184,12 +4190,12 @@ class UGMarkListGenerate(APIView):
                                 if i["grade_couser"] == j["coure"]:
                                     graderesultstatr.append(i["grade_status"])
                                     if j["coure"] not in course_codes:
-                                        # lenth = len(i["total"]) - 1
-                                        # plvfmark = i["total"][2:lenth]
-                                        # decrypted_message = f_mark.decrypt(
-                                        #     (str(plvfmark).encode())
-                                        # )
-
+                                        if j["final"] == "-":
+                                            x=j["intern"]
+                                        elif j["intern"] == "-":
+                                            x=j["final"]
+                                        else:
+                                            x=float(j["final"])+float( j["intern"])
                                         new_data.append(
                                             {
                                                 "externalstatus": j[
@@ -4206,7 +4212,7 @@ class UGMarkListGenerate(APIView):
                                                 "course_code": j["coure"],
                                                 "course_type": j["course_type"],
                                                 "gradestatus": i["grade_status"],
-                                                "total": i["total"],
+                                                "total": x,
                                                 "grade": i["grade"],
                                                 "grade_point":i['grade_point'],
                                                 "credit_point":i['credit_point'],
@@ -16422,7 +16428,10 @@ class MarklistPortal(APIView):
                         )
                         finalmark_dict = {}
                         for mark in not_attended_externals:
-                            finalmark_list = 0
+                            if mark.exam_registration_course.status_id == 26:
+                                finalmark_list = "-"
+                            else:
+                                finalmark_list = 0
                             cours_nme = (
                                 mark.exam_registration_course.student_semester_course.prgm_sem_course.course.title
                             )
@@ -16815,7 +16824,12 @@ class MarklistPortal(APIView):
                                 for inte in internalmark_list:
                                     
                                     if ext["course_code"] == inte["course_code"]:
-                                        x = float(ext["final"]) + float(inte["intern"])
+                                        if ext["final"] == "-":
+                                            x = inte["intern"]
+                                        elif inte["intern"] == "-":
+                                            x = ext["final"]
+                                        else:
+                                            x = float(ext["final"]) + float(inte["intern"])
                                         #-- If course already exists with '-' as final(ESA) mark update final mark --#
                                         if inte["course_code"] in external_data_course_codes:
                                             extr_data_entry = list(
@@ -17037,7 +17051,7 @@ class MarklistPortal(APIView):
                                                     "course_code": j["coure"],
                                                     "course_type": j["course_type"],
                                                     "gradestatus": i["grade_status"],
-                                                    "total":i['total'],
+                                                    "total":x,
                                                     "grade": i["grade"],
                                                     "grade_point":i['grade_point'],
                                                     "credit_point":i['credit_point'],
