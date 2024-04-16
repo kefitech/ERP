@@ -8139,11 +8139,11 @@ class AnswerSheetHistorySerializer(serializers.ModelSerializer):
     created_by = serializers.SerializerMethodField()
     updated_on = serializers.DateTimeField(format="%d-%m-%Y %I:%M %p")
     created_on = serializers.DateTimeField(format="%d-%m-%Y %I:%M %p")
-    programme_group = serializers.SerializerMethodField()
+    ans_type = serializers.SerializerMethodField()
     
     class Meta:
         model = AnswerSheetGeneration
-        fields = ["id", "start", "end", "programme_group", "total_count", "created_by", "created_on", "updated_by", "updated_on", "order_id"]
+        fields = ["id", "start", "end", "ans_type", "total_count", "created_by", "created_on", "updated_by", "updated_on", "order_id"]
     
     def get_updated_by(self, obj):
         try:
@@ -8156,9 +8156,9 @@ class AnswerSheetHistorySerializer(serializers.ModelSerializer):
         user=User.objects.filter(id=obj.created_by_id).first()
         return user.get_full_name()
 
-    def get_programme_group(self, obj):
+    def get_ans_type(self, obj):
         try:
-            return obj.programme_group.title
+            return obj.answer_sheet_type.title
         except:
             return ''
 

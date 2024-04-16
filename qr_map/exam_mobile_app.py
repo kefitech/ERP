@@ -54,10 +54,13 @@ class AnswerSheetPrintingPage(ListAPIView):
 
     def get(self, request):
         try:
-            pgm_types = ProgrammeGroupSerializer(
-                ProgrammeGroupMaster.objects.filter(status_id=ACTIVE_STATE).order_by('title'),
-                many=True
-            ).data
+            
+            ansr_type = AnswerSheetGenType.objects.filter(status_id=ACTIVE_STATE).order_by('title').values('id','title')
+            # pgm_types = ProgrammeGroupSerializer(
+            #     ProgrammeGroupMaster.objects.filter(status_id=ACTIVE_STATE).order_by('title'),
+            #     many=True
+            # ).data
+        
             try:
                 hist_serializer = AnswerSheetHistorySerializer(
                     AnswerSheetGeneration.objects.filter(status_id=ACTIVE_STATE).order_by('-created_on'), 
@@ -66,7 +69,8 @@ class AnswerSheetPrintingPage(ListAPIView):
             except Exception as e:
                 hist_serializer = []
             data = {
-                "pgm_types": pgm_types,
+                "ans_type":ansr_type,
+                # "pgm_types": pgm_types,
                 "sheet_history": hist_serializer
             }
             return render(request, 'answer_sheet_printing.html', data)
@@ -89,21 +93,23 @@ class AnswerSheetPrintingPage(ListAPIView):
             loop_count = int(request.data['total_count'])
             sequance_start = int(request.data['seq_start'])
             sequance_end = int(request.data['seq_end'])
-            programme = request.data['pgm_type']
-            progrm = ProgrammeGroupMaster.objects.filter(id=request.data['pgm_type']).first()
+
+            # progrm = ProgrammeGroupMaster.objects.filter(id=request.data['pgm_type']).first()
+            answr_gen_typ = AnswerSheetGenType.objects.filter(id=request.data['ans_type']).first()
 
             bundle_size = int(request.data['total_count'])/int(request.data['seq_end'].lstrip('0'))
 
             answersheet = AnswerSheetGeneration()
             answersheet.start = seq_start_zfill
             answersheet.end = request.data['seq_end']
-            answersheet.programme_group = progrm
+            # answersheet.programme_group = progrm
             answersheet.total_count = int(request.data['total_count'])
             answersheet.order_id = request.data['order_id']
             answersheet.bundle_size = int(bundle_size) + 1
             answersheet.created_by_id = request.user.id
             answersheet.status_id = ACTIVE_STATE
             answersheet.comments = "Answer sheet printed"
+            answersheet.answer_sheet_type = answr_gen_typ
             answersheet.save()
 
             data = []
@@ -117,6 +123,8 @@ class AnswerSheetPrintingPage(ListAPIView):
             fernet_pvt_key = Fernet(private_key.encode())
 
             for x in range(1, loop_count+1):
+                # TODO: Change the id passed in the paper to required format..
+
                 pvt_key = uuid.uuid4()
                 pvt_key_str = str(pvt_key)
                 pvt_key_bytes = bytes(pvt_key_str, 'utf-8')
@@ -162,11 +170,12 @@ class AnswerSheetPrintingPage(ListAPIView):
                    x += 1
                    continue
 
-            if progrm.title == PG_PGM_TITLE:
-                template_name='facing_sheet/facing_sheet_pg.html'
-            else:
+            if answr_gen_typ.title == 'PG-001':
+                # template_name='facing_sheet/facing_sheet_pg.html'
+                template_name='facing_sheet/facing_sheet_print_2024_P.html'
+            elif answr_gen_typ.title == 'UG-001':
                 template_name='facing_sheet/facing_sheet_ug.html'
-                
+           
             return format_response(
                 True,
                 ANSWER_SHEET_PRINT_SUCCESS_MSG,

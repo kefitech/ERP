@@ -78,15 +78,15 @@
                             <div class="row form-sec">
                                 <div class="col-6 mb-4 mt-3">
                                     <div class="select">
-                                        <select class="select-text" name="pgm_type" required>
+                                        <select class="select-text" name="ans_type" required>
                                             <option value="" disabled selected></option>
-                                            {% for x in pgm_types %}
+                                            {% for x in ans_type %}
                                                 <option value="{{x.id}}">{{x.title}}</option>
                                             {% endfor %}
                                         </select>
                                         <span class="select-highlight"></span>
                                         <span class="select-bar"></span>
-                                        <label class="select-label">Programme Type</label>
+                                        <label class="select-label">Answer Sheet Type</label>
                                     </div>
                                 </div>
                                 <div class="col-6 mb-4 mt-3">
@@ -135,7 +135,7 @@
                                         <th>Order ID</th>
                                         <th>Start Count</th>
                                         <th>End Count</th>
-                                        <th>Programme Group</th>
+                                        <th>Answer Sheet Type</th>
                                         <th>Total Count</th>
                                     </tr> 
                                 </thead>
@@ -148,7 +148,7 @@
                                             <td>{{x.order_id}}</td>
                                             <td>{{x.start}}</td>
                                             <td>{{x.end}}</td>
-                                            <td>{{x.programme_group}}</td>
+                                            <td>{{x.ans_type}}</td>
                                             <td>{{x.total_count}}</td>
                                         </tr>
                                     {% endfor %}

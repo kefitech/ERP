@@ -1,0 +1,1019 @@
+{% load static %}
+{% load qr_code %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <style>
+            table {
+                margin: auto;
+                width: 100%;
+                border-collapse: collapse;
+            }
+            .border {
+                border: 1px solid gray;
+                text-align: center;
+            }
+            .border-l {
+                /* border-left: 1px solid gray; */
+                border: 1px solid gray;
+                padding: 2.5px 5px;
+                text-align: center;
+            }
+            .border-qr {
+                border: 1px solid gray;
+                padding: 12px 5px 7px;
+                text-align: center;
+            }
+            .pth {
+                padding: 3px 0px;
+            }
+            .inst {
+                border: none;
+                font-size: 15px;
+                text-align: left;
+                margin-top: 20px;
+                margin-bottom: 40px;
+            }
+            .inst-t {
+                padding: 7px 0px;
+            }
+            .inst-th {
+                padding: 5px 0px;
+            }
+            .space {
+                padding: 10px 0px 0px;
+            }
+            .spacez {
+                padding: 3px 0px;
+                border-bottom: 1px dashed gray;
+            }
+            .box {
+                padding: 5px;
+                border: 1px solid gray;
+                margin-top: 5px;
+            }
+            .box1 {
+                padding: 5px;
+                border: 1px solid gray;
+                margin-top: 5px;
+            }
+            .boxz {
+                padding: 10px 30px;
+                border: 1px solid gray;
+            }
+            /* Hide scrollbar for Chrome, Safari and Opera */
+            body::-webkit-scrollbar {
+            display: none;
+            width: 0;
+            height: 0;
+            background: transparent;
+            }
+
+            #rotate {
+                -moz-transform: rotate(-90.0deg);  /* FF3.5+ */
+                -o-transform: rotate(-90.0deg);  /* Opera 10.5 */
+                -webkit-transform: rotate(-90.0deg);  /* Saf3.1+, Chrome */
+                filter:  progid:DXImageTransform.Microsoft.BasicImage(rotation=0.083);  /* IE6,IE7 */
+                -ms-filter: "progid:DXImageTransform.Microsoft.BasicImage(rotation=0.083)"; /* IE8 */
+            }
+            /* Hide scrollbar for IE, Edge and Firefox */
+            html, body {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+            }
+
+            @media print {
+                @page {
+                    size: A3 landscape !important; /* auto is default A3 landscape; */
+                    margin: 0px !important;
+                }
+            }
+            #watermark1 {
+                color: gray;
+                opacity: 0.3;
+                font-size: 37pt;
+                -webkit-transform: rotate(-20deg);
+                -moz-transform: rotate(-20deg);
+                position: absolute;
+                /* width: 100%; */
+                /* height: 100%; */
+                margin: 0;
+                z-index: -1;
+                left:177px;
+                top:887px;
+            }
+            #watermark2 {
+                color: gray;
+                opacity: 0.3;
+                font-size: 37pt;
+                -webkit-transform: rotate(-20deg);
+                -moz-transform: rotate(-20deg);
+                position: absolute;
+                /* width: 100%; */
+                /* height: 100%; */
+                margin: 0;
+                z-index: -1;
+                left:153PX;
+                top:556px;
+            }
+            #watermark3 {
+                color: gray;
+                opacity: 0.3;
+                font-size: 37pt;
+                -webkit-transform: rotate(-20deg);
+                -moz-transform: rotate(-20deg);
+                position: absolute;
+                /* width: 100%; */
+                /* height: 100%; */
+                margin: 0;
+                z-index: -1;
+                left:176px;
+                top:893px;
+            }
+            .half {
+                width: 50%;
+                padding: 50px;
+                vertical-align: top;
+                position: relative;
+            }
+            .blankline {
+                padding: 16px 0px;
+                border-bottom: 1px dashed gray;
+            }
+            .inst_th_main {
+                text-align: center;
+                font-size: 16px;
+                padding-top: 30px;
+            }
+            .inst_th {
+                text-align: center;
+                font-size: 14px;
+                padding-top: 10px;
+            }
+            .inst_td {
+                text-align: left;
+                font-size: 14px;
+                vertical-align: top;
+                padding: 5px 0px;
+            }
+            .line_text {
+                overflow: hidden;
+                font-size: 9px;
+                color: gray;
+                background-color: #ffffff;
+            }
+            .line_vert {
+                color: gray;
+                -webkit-transform: rotate(-90deg);
+                -moz-transform: rotate(-90deg);
+                position: absolute;
+                left:-444px;
+                bottom  :438px;
+            }
+        </style>
+    </head>
+    <body>
+        <!-- BEGIN -->
+        {% for x in data %}
+            
+            <section class="main">
+                <table>
+                    <tr>
+                        <td class="half">
+                            <table>
+                                <tr>
+                                    <th style="text-align: left; padding-bottom: 5px; font-size: 14px;">INSTRUCTIONS</th>
+
+                                </tr>
+                                <tr>
+                                    <td style="text-align: left; vertical-align: top; font-size: 13px; height: 645px;">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Animi libero provident asperiores facilis vel perspiciatis nisi molestiae unde, error suscipit tenetur cumque sapiente accusantium, officia iusto dolor, maxime perferendis dolores? Lorem ipsum dolor sit, amet consectetur adipisicing elit. Saepe officia rerum enim rem repudiandae consectetur ea nobis cum quasi nulla hic, quae vel veniam aut tenetur. Iste ipsum nostrum libero. Lorem ipsum dolor sit amet consectetur adipisicing elit. Ipsa quasi reprehenderit cum perferendis distinctio dolorem, explicabo laudantium nisi officiis id praesentium nulla, cumque maxime eveniet in repellendus natus obcaecati quis! Lorem ipsum dolor sit amet consectetur adipisicing elit. Quo repudiandae, voluptate sed eum unde ipsam optio, deserunt veritatis, cumque sit odit voluptatibus harum aut fugiat nulla et itaque expedita iste. Lorem ipsum dolor sit amet consectetur adipisicing elit. Nam quidem iure tempore aut distinctio libero quisquam sapiente ipsam pariatur, saepe nobis, iusto deserunt sit inventore quaerat excepturi, officia nostrum sequi!</td>
+                                </tr>
+                            </table>
+                            <table style="margin: 10px 0px;">
+                                <tr>
+                                    <td style="white-space: nowrap;">-----------------------------------------------&#9986;---------------------------------------------------------------------------------</td>
+                                </tr>
+                            </table>
+                            <table class="border" style="text-align: center; font-size: 13px; margin-bottom: 0px; margin-top: 0px; position: relative;">
+                                <h1 id="watermark3">THIRD EVALUATOR</h1>
+                                <tr>
+                                    <th rowspan="4" style="padding: 1px; width: 20px;vertical-align: top;"><img src='{% qr_url_from_text x.qr_data %}' width="73px;" height="73px;"></th>
+                                    <th class="pth"></th>
+                                    <th colspan="16" style="font-size: 14px; padding: 5px 0px 0px; text-align: left;">Third Evaluator</th>
+                                </tr>
+                                <tr>
+                                    <th class="pth"></th>
+                                    <th class="pth">I</th>
+                                    <th class="pth">II</th>
+                                    <th class="pth">III</th>
+                                    <th class="pth">IV</th>
+                                    <th class="pth">V</th>
+                                    <th class="pth">VI</th>
+                                    <th class="pth">VII</th>
+                                    <th class="pth">VIII</th>
+                                    <th class="pth">IX</th>
+                                    <th class="pth">X</th>
+                                    <th class="pth">XI</th>
+                                    <th class="pth">XII</th>
+                                    <th class="pth">XIII</th>
+                                    <th class="pth">XIV</th>
+                                    <th class="pth">XV</th>
+                                    <th class="pth"></th>
+                                </tr>
+                                <tr>
+                                    <th class="border-l" style="border: none">a</th>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <th rowspan="6" style="padding: 0px 3px; width: 20px; vertical-align: top;">
+                                        <table>
+                                            <tr>
+                                                <th style="border: 1px solid gray;height: 117px;vertical-align: top;padding-top: 5px;">GRAND TOTAL</th>
+                                            </tr>
+                                        </table>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th class="border-l" style="border: none;">b</th>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <th rowspan="8" class="border-l" style="border-right: none; border-top: none;"><SPAN style="writing-mode: vertical-lr; -ms-writing-mode: tb-rl; transform: rotate(180deg);">SUB&nbsp;DIVISIONS</SPAN></th>
+                                    <th class="border-l" style="border: none;">c</th>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <th class="border-l" style="border: none;">d</th>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <th class="border-l" style="border: none;">e</th>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <th class="border-l" style="border: none;">f</th>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <th class="border-l" style="border: none;">g</th>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <th rowspan="8" style="padding: 1px; width: 20px; vertical-align: bottom;"><img src='{% qr_url_from_text x.qr_data %}' width="73px;" height="73px;"></th>
+                                </tr>
+                                <tr>
+                                    <th class="border-l" style="border: none;">h</th>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <th class="border-l" style="border: none;">i</th>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <th class="border-l" style="border: none;">j</th>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <th colspan="3" class="border-l">Bundle Code</th>
+                                    <td colspan="6"  class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <th colspan="3" class="border-l">Sequence No.</th>
+                                    <td colspan="5"  class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                </tr>
+                            </table>
+                        </td>
+                        <td class="half">
+                            <table>
+                                <tr>
+                                    <th style="text-align: left;"><img src='{% qr_url_from_text x.qr_data %}' width="73px;" height="73px;"></th>
+                                    <th style="text-align: center;"><img src="{% static 'assets/img/uok_logo.png' %}" width="73px;" height="73px;"></th>
+                                    <th style="text-align: right;"><img src='{% qr_url_from_text x.qr_data %}' width="73px;" height="73px;"></th>
+                                </tr>
+                                <tr>
+                                    <th colspan="3" style="text-align: center; font-size: 19px; padding: 5px 0px;">UNIVERSITY OF KERALA</th>
+                                </tr>
+                            </table>
+                            <table>
+                                <tr>
+                                    <td style="text-align: left; font-size: 15px;">
+                                        <!-- <code>Sl.No.&nbsp;:&nbsp;01234</code> -->
+                                    </td>
+                                    <th style="text-align: right; font-size: 13px;">Total Pages&nbsp;</th>
+                                    <th style="text-align: center; border: 1px solid gray; width: 40px; padding: 5px;">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                    <th style="text-align: center; width: 40px; font-size: 30px;">&nbsp;P1</th>
+                                </tr>
+                            </table>
+                            <table style="margin-bottom: 10px; margin-top: 0px;">
+                                <tr style="text-align: left; font-size: 13px;">
+                                    <td class="space">Name&nbsp;of&nbsp;Examination................................................................................................................................................................20...............</td>
+                                </tr>
+                                <tr style="text-align: left; font-size: 13px;">
+                                    <td class="space">Name&nbsp;of&nbsp;Course&nbsp;/&nbsp;Paper&nbsp;Name&nbsp;(as&nbsp;in&nbsp;the&nbsp;Question&nbsp;Paper)...........................................................................................................................</td>
+                                </tr>
+                            </table>
+                            <table style="margin-bottom: 10px;">
+                                <tr>
+                                    <td style="font-size: 11px; text-align: left;" colspan="2">Exam Code</td>
+                                    <td style="font-size: 11px; text-align: center;" colspan="2">Programme Code</td>
+                                    <td style="font-size: 11px; text-align: center;" colspan="2">Date of Examination</td>
+                                </tr>
+                                <tr style="height: 30px;">
+                                    <td style="font-size: 11px; text-align: left;" colspan="2">
+                                        <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                        <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                        <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                        <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                        <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                        <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                        <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                        <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                    </td>
+                                    <td style="font-size: 11px; text-align: center;" colspan="2">
+                                        <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                        <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                        <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                    </td>
+                                    <td style="font-size: 11px; text-align: center;" colspan="2" class="border"></td>
+                                </tr>
+                                <tr style="height: 30px;">
+                                    <td style="font-size: 11px;">Question Paper Code</td>
+                                    <td style="font-size: 11px;">
+                                        <span class="box1">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                    </td>
+                                    <td style="font-size: 11px;">Course Code</td>
+                                    <td style="font-size: 11px;">
+                                        <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                        <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                        <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                        <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                        <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                        <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                        <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                    </td>
+                                    <td colspan="2"></td>
+                                </tr>
+                            </table>
+                            <table>
+                                <tr>
+                                    <th class="border" style="font-size: 11px; padding: 3px;" colspan="4">(To be filled by the Camp Officials)</th>
+                                </tr>
+                                <tr>
+                                    <td class="border" style="font-size: 13px; text-align: left; padding: 3px 5px;">Bundle Code</td>
+                                    <td class="border" style="font-size: 13px; text-align: left; padding: 3px 5px;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border" style="font-size: 13px; text-align: left; padding: 3px 5px;">Sequence No.</td>
+                                    <td class="border" style="font-size: 13px; text-align: left; padding: 3px 5px;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                            </tr>
+                            </table>
+                            <table style="margin: 10px 0px;">
+                                <tr>
+                                    <td style="white-space: nowrap;">-----------------------------------------------&#9986;---------------------------------------------------------------------------------</td>
+                                </tr>
+                            </table>
+                            <table class="border" style="text-align: center; font-size: 13px; margin-bottom: 0px; margin-top: 0px; position: relative;">
+                                <h1 id="watermark2">SECOND EVALUATOR</h1>
+                                <tr>
+                                    <th rowspan="4" style="padding: 1px; width: 20px;vertical-align: top;"><img src='{% qr_url_from_text x.qr_data %}' width="73px;" height="73px;"></th>
+                                    <th class="pth"></th>
+                                    <th colspan="16" style="font-size: 14px; padding: 5px 0px 0px; text-align: left;">Second Evaluator</th>
+                                </tr>
+                                <tr>
+                                    <th class="pth"></th>
+                                    <th class="pth">I</th>
+                                    <th class="pth">II</th>
+                                    <th class="pth">III</th>
+                                    <th class="pth">IV</th>
+                                    <th class="pth">V</th>
+                                    <th class="pth">VI</th>
+                                    <th class="pth">VII</th>
+                                    <th class="pth">VIII</th>
+                                    <th class="pth">IX</th>
+                                    <th class="pth">X</th>
+                                    <th class="pth">XI</th>
+                                    <th class="pth">XII</th>
+                                    <th class="pth">XIII</th>
+                                    <th class="pth">XIV</th>
+                                    <th class="pth">XV</th>
+                                    <th class="pth"></th>
+                                </tr>
+                                <tr>
+                                    <th class="border-l" style="border: none">a</th>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <th rowspan="6" style="padding: 0px 3px; width: 20px; vertical-align: top;">
+                                        <table>
+                                            <tr>
+                                                <th style="border: 1px solid gray;height: 117px;vertical-align: top;padding-top: 5px;">GRAND TOTAL</th>
+                                            </tr>
+                                        </table>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th class="border-l" style="border: none;">b</th>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <th rowspan="8" class="border-l" style="border-right: none; border-top: none;"><SPAN style="writing-mode: vertical-lr; -ms-writing-mode: tb-rl; transform: rotate(180deg);">SUB&nbsp;DIVISIONS</SPAN></th>
+                                    <th class="border-l" style="border: none;">c</th>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <th class="border-l" style="border: none;">d</th>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <th class="border-l" style="border: none;">e</th>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <th class="border-l" style="border: none;">f</th>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <th class="border-l" style="border: none;">g</th>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <th rowspan="8" style="padding: 1px; width: 20px; vertical-align: bottom;"><img src='{% qr_url_from_text x.qr_data %}' width="73px;" height="73px;"></th>
+                                </tr>
+                                <tr>
+                                    <th class="border-l" style="border: none;">h</th>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <th class="border-l" style="border: none;">i</th>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <th class="border-l" style="border: none;">j</th>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <th colspan="3" class="border-l">Bundle Code</th>
+                                    <td colspan="6"  class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <th colspan="3" class="border-l">Sequence No.</th>
+                                    <td colspan="5"  class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                </tr>
+                            </table>
+                            <table style="margin: 10px 0px;">
+                                <tr>
+                                    <td style="white-space: nowrap;">-----------------------------------------------&#9986;---------------------------------------------------------------------------------</td>
+                                </tr>
+                            </table>
+                            <table class="border" style="text-align: center; font-size: 13px; margin-bottom: 0px; margin-top: 0px; position: relative;">
+                                <h1 id="watermark1">FIRST EVALUATOR</h1>
+                                <tr>
+                                    <th rowspan="4" style="padding: 1px; width: 20px;vertical-align: top;"><img src='{% qr_url_from_text x.qr_data %}' width="73px;" height="73px;"></th>
+                                    <th class="pth"></th>
+                                    <th colspan="16" style="font-size: 14px; padding: 5px 0px 0px; text-align: left;">First Evaluator</th>
+                                </tr>
+                                <tr>
+                                    <th class="pth"></th>
+                                    <th class="pth">I</th>
+                                    <th class="pth">II</th>
+                                    <th class="pth">III</th>
+                                    <th class="pth">IV</th>
+                                    <th class="pth">V</th>
+                                    <th class="pth">VI</th>
+                                    <th class="pth">VII</th>
+                                    <th class="pth">VIII</th>
+                                    <th class="pth">IX</th>
+                                    <th class="pth">X</th>
+                                    <th class="pth">XI</th>
+                                    <th class="pth">XII</th>
+                                    <th class="pth">XIII</th>
+                                    <th class="pth">XIV</th>
+                                    <th class="pth">XV</th>
+                                    <th class="pth"></th>
+                                </tr>
+                                <tr>
+                                    <th class="border-l" style="border: none">a</th>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <th rowspan="6" style="padding: 0px 3px; width: 20px; vertical-align: top;">
+                                        <table>
+                                            <tr>
+                                                <th style="border: 1px solid gray;height: 117px;vertical-align: top;padding-top: 5px;">GRAND TOTAL</th>
+                                            </tr>
+                                        </table>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th class="border-l" style="border: none;">b</th>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <th rowspan="8" class="border-l" style="border-right: none; border-top: none;"><SPAN style="writing-mode: vertical-lr; -ms-writing-mode: tb-rl; transform: rotate(180deg);">SUB&nbsp;DIVISIONS</SPAN></th>
+                                    <th class="border-l" style="border: none;">c</th>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <th class="border-l" style="border: none;">d</th>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <th class="border-l" style="border: none;">e</th>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <th class="border-l" style="border: none;">f</th>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <th class="border-l" style="border: none;">g</th>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <th rowspan="8" style="padding: 1px; width: 20px; vertical-align: bottom;"><img src='{% qr_url_from_text x.qr_data %}' width="73px;" height="73px;"></th>
+                                </tr>
+                                <tr>
+                                    <th class="border-l" style="border: none;">h</th>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <th class="border-l" style="border: none;">i</th>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <th class="border-l" style="border: none;">j</th>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <td class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <th colspan="3" class="border-l">Bundle Code</th>
+                                    <td colspan="6"  class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                    <th colspan="3" class="border-l">Sequence No.</th>
+                                    <td colspan="5"  class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+                <table style="page-break-before: always; page-break-after: always;">
+                    <tr>
+                        <td class="half">
+                            <table>
+                                <tr>
+                                    <th style="height: 360px;"></th>
+                                </tr>
+                            </table>
+                            <table style="margin: 10px 0px;">
+                                <tr>
+                                    <td style="white-space: nowrap;">-----------------------------------------------&#9986;---------------------------------------------------------------------------------</td>
+                                </tr>
+                            </table>
+                            <table>
+                                <tr>
+                                    <th style="text-align: center; height: 287px;"><img src='{% qr_url_from_text x.qr_data %}' width="200px;" height="200px;"></th>
+                                </tr>
+                            </table>
+                            <table style="margin: 10px 0px;">
+                                <tr>
+                                    <td style="white-space: nowrap;">-----------------------------------------------&#9986;---------------------------------------------------------------------------------</td>
+                                </tr>
+                            </table>
+                            <table>
+                                <tr>
+                                    <th style="text-align: center; height: 287px;"><img src='{% qr_url_from_text x.qr_data %}' width="200px;" height="200px;"></th>
+                                </tr>
+                            </table>
+                        </td>
+                        <td class="half">
+                            <table>
+                                <tr>
+                                    <th style="height: 690px;"></th>
+                                </tr>
+                            </table>
+                            <table style="margin: 10px 0px;">
+                                <tr>
+                                    <td style="white-space: nowrap;">-----------------------------------------------&#9986;---------------------------------------------------------------------------------</td>
+                                </tr>
+                            </table>
+                            <table>
+                                <tr>
+                                    <th style="text-align: center; height: 287px;"><img src='{% qr_url_from_text x.qr_data %}' width="200px;" height="200px;"></th>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </section>
+            
+        {% endfor %}
+        <!-- END -->
+        <script src="{% static 'assets/js/libs/jquery-3.1.1.min.js' %}"></script>
+        <script>
+            $(document).ready(function () {
+                window.print();
+            });
+        </script>
+    </body>
+</html>
