@@ -3464,15 +3464,30 @@ class ProgrammeGradeMapper(Base):
         db_table = "pgd_res_prg_grade"
 
 class GradeCard(Base):    
-    digital_false_no = models.ForeignKey(DigitalFalseNumber,on_delete=models.CASCADE)
+    digital_false_no = models.ForeignKey(DigitalFalseNumber,on_delete=models.CASCADE,db_index=True,null=True)
     credit_point = models.CharField(max_length=5000,null=True)
     grade_point = models.CharField(max_length=500,null=True)
     grade = models.CharField(max_length=500,null=True)
     gpa = models.CharField(max_length=500,null=True)
     description = models.CharField(max_length=500)
+    student_semester_course = models.ForeignKey(StudentSemesterCourse,on_delete=models.CASCADE,db_index=True,null=True)
 
     class Meta:
         db_table = "pgd_res_std_grade_card"
+
+
+class GradeCardExtention(Base):
+    grade_card = models.ForeignKey(GradeCard,on_delete=models.CASCADE,db_index=True)
+    ca_mrk = models.CharField(max_length=500,null=True)
+    ca_mrk_old = models.CharField(max_length=500,null=True)
+    esa_mrk = models.CharField(max_length=500,null=True)
+    moderation_mrk = models.CharField(max_length=500,null=True)
+    grace_mrk = models.CharField(max_length=500,null=True)
+    exam_attendee_status = StateField()
+
+    class Meta:
+        db_table = "pgd_res_std_grade_card_extn"
+
 
 class GradeCardDeletedDataHistory(Base):    
     digital_false_no = models.ForeignKey(DigitalFalseNumber,on_delete=models.CASCADE)
@@ -3874,7 +3889,7 @@ class AnswerSheetSerialNumber(Base):
     as_gen = models.ForeignKey(AnswerSheetGeneration,on_delete=models.CASCADE) 
     serial_num = models.CharField(max_length=500) 
     endorsement_number = models.CharField(max_length=500,null=True)
-    false_number = models.CharField(max_length=1000,null=True) 
+    false_number = models.CharField(max_length=1000,null=True,db_index=True) 
     
     class Meta:
         db_table = "pgd_as_gen_ser_num"
