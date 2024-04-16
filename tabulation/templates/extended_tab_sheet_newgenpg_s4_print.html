@@ -255,7 +255,7 @@
                     {% if i.final_status == "FAILED"%}
                     <td class="border-l">{{i.agr_total}}</td>
                     {% else %}
-                    <td class="border-l">{{ i.agr_total|floatformat:"0" }}</td>
+                    <td class="border-l">{{ i.agr_total }}</td>
                     {% endif %}
                     
                     <td class="border-l">{{i.final_class}}</td>
