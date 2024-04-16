@@ -375,3 +375,10 @@ FTP_TEST_FOLDER = "/storage01/data/testing/"
 BASE_FILE_PATH = "https://slcm.keralauniversity.ac.in/"
 # FTP_BASE_FOLDER = "/storage01/data/"
 FTP_TEST_FOLDER = "/storage01/data/testing/"
+
+
+# ####################################
+#     ##  QR TOOLS ##
+# ####################################
+
+SERVE_QR_CODE_IMAGE_PATH = 'qr-code-image/'

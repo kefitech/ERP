@@ -52,6 +52,8 @@ urlpatterns = [
         schema_view.with_ui("redoc", cache_timeout=0),
         name="schema-redoc",
     ),
+    #QR_CODE
+    path('', include('qr_code.urls', namespace='qr_code')),
     # captcha
     path("captcha/", include("captcha.urls")),
     # Mobile(SMP)
