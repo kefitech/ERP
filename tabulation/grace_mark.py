@@ -380,6 +380,8 @@ class GraceMarkUpload(APIView):
     
     def post(self,request):
         try:
+            active_state = State.objects.get(id=ACTIVE_STATE)
+
             graceMarkList=request.data.get("grace_mark_list")
             user=request.user
             
@@ -393,8 +395,21 @@ class GraceMarkUpload(APIView):
                 GraceTypeMasterObj=GraceTypeMaster.objects.filter(id=data.get("grace_type")).first()
                 DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(id=data.get("dfm_id")).first()
                 StudentGraceMarkLastObj=StudentGraceMark.objects.last()
+
+                exam_reg_id = DigitalFalseNumber.objects.filter(id =DigitalFalseNumberObj.id).first()
+                exam_registration_id = exam_reg_id.exam_registration_course.exam_registration
+                student_id = exam_reg_id.exam_registration_course.student_semester_course.student_semester.student_details.student
+                studmapper = StudentExamMapper.objects.filter(exam_registration=exam_registration_id,student = student_id).first()
+                # checking if there is entry in StudentExamMapper,else adding an entry
+                if studmapper:
+                    stud_mapper_id = studmapper
+                else:
+                    studexammapperobj=StudentExamMapper.objects.last()
+                    StudExamMapper=StudentExamMapper(id=int(studexammapperobj.id)+1,exam_registration=exam_registration_id,student=student_id,created_by=request.user,created_on=timezone.now(),status=active_state,comments=" ")
+                    StudExamMapper.save()
+                    stud_mapper_id = StudExamMapper
                 
-        
+                
                 StudentGraceMark(
                     id=int(StudentGraceMarkLastObj.id)+1,
                     created_on=timezone.now(),
@@ -402,7 +417,8 @@ class GraceMarkUpload(APIView):
                     created_by=user,
                     digital_false_no=DigitalFalseNumberObj,
                     grace_type=GraceTypeMasterObj,
-                    status=active).save()
+                    status=active,
+                    student_exam=stud_mapper_id).save()
                 
 
             return format_response(True,GRACE_SUCESSFULLY_UPLD_MSG,data={},status_code=status.HTTP_200_OK,template_name=None)
