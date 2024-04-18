@@ -10,6 +10,7 @@ from . import (
     univ_faculty,
     univ_programmes,
     univ_school,
+    answercount
 )
 
 urlpatterns = [
@@ -368,4 +369,8 @@ urlpatterns = [
         dcb.Demandcostsecprint.as_view(),
         name="dcb-sec-print",
     ),
+
+    path('examcode',answercount.Exam_code.as_view(),name ='examcode'),
+
+
 ]
