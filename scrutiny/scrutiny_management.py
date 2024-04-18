@@ -271,8 +271,8 @@ class MarkEntry(ListAPIView):
             result_status=False if pass_min_diff>0 else True
             encryped_mark = mark_encrpt(mark)
             mark_entry=ScrutinyMark(digital_false_no=digital_false_no,mark=encryped_mark,result_status=result_status,is_locked=False,description=SCRUTINY_MARK_UPDATED,status=pending_state,created_by=user,created_on=timezone.now())
-            scrt_mark = bulk_create_with_history(mark_entry, ScrutinyMark, batch_size=500)
-            # mark_entry.save()
+            # scrt_mark = bulk_create_with_history(mark_entry, ScrutinyMark, batch_size=500)
+            mark_entry.save()
 
             # Revaluation course status Update to Result published
             return format_response(
