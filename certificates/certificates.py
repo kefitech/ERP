@@ -5949,7 +5949,7 @@ class UGMarkListGenerate(APIView):
                     sgpaserilizer = SGPASerializer(sgpa, many=True)
                     is_final_sem = False
 
-                    sgpa_mark = list(sgpaserilizer.data)
+                    sgpa_mark = sgpa_mark_filter(list(sgpaserilizer.data))
                     sgpa_mark.sort(key=lambda x: int(x.get("semester", 0)))
                     sgpa_mark = [item for item in sgpa_mark if item['exam']['exam__code'] == exam_id.code]
                     mark_dict_list = {
@@ -13186,7 +13186,7 @@ class MarklistPortal(APIView):
                     is_final_sem = "False"
 
                     sgpa_mark = json.loads(json.dumps(sgpaserilizer.data))
-
+                    sgpa_mark = sgpa_mark_filter(sgpa_mark)
                     sgpa_mark.sort(key=lambda x: int(x.get("semester", 0)))
                     sgpa_mark = [item for item in sgpa_mark if item['exam']['exam__code'] == exam_id.code]
                     mark_dict_list = {
@@ -14771,7 +14771,7 @@ class MarklistPortal(APIView):
                     is_final_sem = "False"
 
                     sgpa_mark = json.loads(json.dumps(sgpaserilizer.data))
-
+                    sgpa_mark = sgpa_mark_filter(sgpa_mark)
                     sgpa_mark.sort(key=lambda x: int(x.get("semester", 0)))
                     sgpa_mark = [item for item in sgpa_mark if item['exam']['exam__code'] == exam_id.code]
                     mark_dict_list = {
