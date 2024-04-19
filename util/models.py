@@ -3622,6 +3622,17 @@ class ScrutinyMark(Base):
     class Meta:
         db_table = "pgd_scr_mark"
 
+class ScrutinyLevelWiseMark(Base):    
+    digital_false_no = models.ForeignKey(DigitalFalseNumber,on_delete=models.CASCADE)
+    level1_mark = models.CharField(max_length=500,default='NA')
+    level2_mark = models.CharField(max_length=500,default='NA')
+    level3_mark = models.CharField(max_length=500,default='NA')
+    description = models.CharField(max_length=500)
+    scrutiny_mark = models.ForeignKey(ScrutinyMark,on_delete=models.CASCADE)
+
+    class Meta:
+        db_table = "pgd_scr_mark_lvl_wise"
+
 
 
 #=========================================================================#
