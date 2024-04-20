@@ -891,6 +891,8 @@ $("#semester_list").append('<option  value="'+res.data.semesterList[i].id+'">'+ 
     function clrbtn()
     {
     $("#view_table").empty()
+    $('#style-2').dataTable().fnClearTable();
+    $('#style-3').dataTable().fnClearTable();
      document.getElementById('prgm_type').value = "";
      document.getElementById('prgm_group').value = "";
      
