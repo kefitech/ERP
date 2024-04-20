@@ -430,7 +430,7 @@ class Regenerateview(ListAPIView):
 
             #checking if the student is passed or failed 
             # getting sgpa,grandtotal and grade
-                
+            
             sgpa_status = SGPA.objects.filter(student_semester_id=studesem.id).last()
             stud_sgpa_status = sgpa_status.status.id  if sgpa_status else '-'
             stud_sem_status = studesem.status.id
@@ -445,69 +445,76 @@ class Regenerateview(ListAPIView):
                 
             else:
                 final_status = "FAIL"
-
-
-            #-------------To call procedure for deleting moderation if modderation already exist - start-------------------#
-
-            comment_text = '& deleted for result regeneration +'
-            input_data={"exam_reg_id":examreg.id}
-            params = config_uat2()
-            conn = psycopg2.connect(**params)
-            cur=conn.cursor()
-            cur.execute("CALL uok.moderation_delete_proc(%s, %s)", (Json(input_data), comment_text))
-            conn.commit()
-            conn.close()
-
-            #-------------To call procedure for deleting moderation if modderation already exist - end-------------------#
-
             
-            #-------------To call procedure for apply moderation - start-------------------#
-            #digitalfalseno
-            DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(exam_registration_course__exam_registration__exam__id=examid).last()
-            programme_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.id
-            programme_type_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_type.id
-            programme_group_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_group.id
-            programme_class_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_class.id
-            # student_semester_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.student_semester.id
-            student_semester_id =studesem.id
-            # ------exam_obj=rev_crs_obj.revaluation_application.exam_registration.exam
-            moderation_definition_obj=ModerationDefinition.objects.filter(exam__id=examid).first()
-            moderation_definition_id=moderation_definition_obj.id
-            moderation_status_id=ModerationStatus.objects.filter(moderation_definition=moderation_definition_obj).first().id
-            user_id = request.user.id
-            moderation_id_array=[]
-            moderation_id_array.append(moderation_definition_id)
-            mod_status_id_list=[]
-            mod_status_id_list.append(moderation_status_id)
-            programme_type_list =[]
-            programme_type_list.append(programme_type_id)
-            programme_group_list = []
-            programme_group_list.append(programme_group_id)
-            programme_class_list = []
-            programme_class_list.append(programme_class_id)
-            programme_id_list = []
-            programme_id_list.append(programme_id)
-            student_semester_id_list = []
-            student_semester_id_list.append(student_semester_id)
-            effected_by_list = []
-            effected_by_list.append(user_id)
-            input_data={"programme_type":programme_type_list,"programme_group":programme_group_list,"programme_class":programme_class_list,"programme":programme_id_list,"moderation_definition":moderation_id_array,"moderation_status":mod_status_id_list,"student_semester":student_semester_id_list,"effected_by":effected_by_list}
-            params = config_uat2()
-            conn = psycopg2.connect(**params)
-            cur = conn.cursor()
-            cur.execute("call uok.moderation_effect_proc(%s,%s)",(Json(input_data),'res'))
-            conn.commit()
-            result = cur.fetchone()
-            conn.close()
-            print("\n AFTER MODERATION : ",result[0])
-            #-------------To call procedure for apply moderation - end-------------------#
-            
-            if result is None:
-                error_message = "Moderation was not successfully applied."
-                # Return or handle the error message as needed
-                return Response({'error': error_message}, status=status.HTTP_400_BAD_REQUEST)
-            else:
-                print("\n AFTER MODERATION : ", result[0])
+            #apply moderation only if it is not withheld,not applied for scrutiny or revaluation
+            #moderationdefinitioncheck
+
+            #apply moderation only if it is not withheld,not applied for scrutiny or revaluation
+
+            if reval_flag==False and withheld_flag==False:
+                moderation_definition_obj=ModerationDefinition.objects.filter(exam__id=examid).exists()
+                if moderation_definition_obj:
+                    #-------------To call procedure for deleting moderation if modderation already exist - start-------------------#
+
+                    comment_text = '& deleted for result regeneration +'
+                    input_data={"exam_reg_id":examreg.id}
+                    params = config_uat2()
+                    conn = psycopg2.connect(**params)
+                    cur=conn.cursor()
+                    cur.execute("CALL uok.moderation_delete_proc(%s, %s)", (Json(input_data), comment_text))
+                    conn.commit()
+                    conn.close()
+
+                    #-------------To call procedure for deleting moderation if modderation already exist - end-------------------#
+
+
+                    #-------------To call procedure for apply moderation - start-------------------#
+                    #digitalfalseno
+                    DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(exam_registration_course__exam_registration__exam__id=examid).last()
+                    programme_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.id
+                    programme_type_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_type.id
+                    programme_group_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_group.id
+                    programme_class_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_class.id
+                    # student_semester_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.student_semester.id
+                    student_semester_id =studesem.id
+                    # ------exam_obj=rev_crs_obj.revaluation_application.exam_registration.exam
+                    moderation_definition_obj=ModerationDefinition.objects.filter(exam__id=examid).first()
+                    moderation_definition_id=moderation_definition_obj.id
+                    moderation_status_id=ModerationStatus.objects.filter(moderation_definition=moderation_definition_obj).first().id
+                    user_id = request.user.id
+                    moderation_id_array=[]
+                    moderation_id_array.append(moderation_definition_id)
+                    mod_status_id_list=[]
+                    mod_status_id_list.append(moderation_status_id)
+                    programme_type_list =[]
+                    programme_type_list.append(programme_type_id)
+                    programme_group_list = []
+                    programme_group_list.append(programme_group_id)
+                    programme_class_list = []
+                    programme_class_list.append(programme_class_id)
+                    programme_id_list = []
+                    programme_id_list.append(programme_id)
+                    student_semester_id_list = []
+                    student_semester_id_list.append(student_semester_id)
+                    effected_by_list = []
+                    effected_by_list.append(user_id)
+                    input_data={"programme_type":programme_type_list,"programme_group":programme_group_list,"programme_class":programme_class_list,"programme":programme_id_list,"moderation_definition":moderation_id_array,"moderation_status":mod_status_id_list,"student_semester":student_semester_id_list,"effected_by":effected_by_list}
+                    params = config_uat2()
+                    conn = psycopg2.connect(**params)
+                    cur = conn.cursor()
+                    cur.execute("call uok.moderation_effect_proc(%s,%s)",(Json(input_data),'res'))
+                    conn.commit()
+                    result = cur.fetchone()
+                    conn.close()
+                    print("\n AFTER MODERATION : ",result[0])
+                    #-------------To call procedure for apply moderation - end-------------------#
+                
+                    if result is None:
+                        error_message = "Moderation was not successfully applied."
+                        # Return or handle the error message as needed
+                        return Response({'error': error_message}, status=status.HTTP_400_BAD_REQUEST)
+                    else:
+                        print("\n AFTER MODERATION : ", result[0])
             
 
 
@@ -516,7 +523,6 @@ class Regenerateview(ListAPIView):
             #     for wis in withsutd:
             #         digifalse.append(wis.digital_false_no.id)
          
-
             for exm in examregcourse:
                 digi=DigitalFalseNumber.objects.get(exam_registration_course_id=exm.id)
                 course = exm.student_semester_course.prgm_sem_course.course.id
