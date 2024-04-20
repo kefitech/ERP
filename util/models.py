@@ -1092,9 +1092,11 @@ class SemesterRegistration(Base):
     class Meta:
         db_table = "pgd_sem_reg"
 
-class TeacherIndexCardStatus(Base):    
-    teacher = models.ForeignKey(TeacherBase,on_delete=models.CASCADE)    
-    
+class TeacherIndexCardStatus(Base):
+    date_of_join = models.DateField(null=True, blank=True)
+    date_of_relieve = models.DateField(null=True, blank=True)    
+    teacher = models.ForeignKey(TeacherBase,on_delete=models.CASCADE)
+     
     class Meta:
         db_table = "pgd_tcr_index_status"
 
