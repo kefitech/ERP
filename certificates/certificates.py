@@ -13848,8 +13848,6 @@ class MarklistPortal(APIView):
                     if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
                         finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
                     for mrk in finalmarkdata:
-                        # (f"{is_pass=}")
-                        # (f"{mrk.get('externalstatus')=}")
                         is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
                         intern_ = mrk.get("intern", 0.0)
                         intern_max = mrk.get("intern_max", 0.0)
@@ -15772,7 +15770,7 @@ class MarklistPortal(APIView):
 
                             examregcousr = ExamRegistrationCourseMapper.objects.filter(
                                 exam_registration__in=examreg,
-                                student_semester_course__student_semester__student_details__student__user_id=candidate,
+                                student_semester_course__student_semester__student_details__student__user_id=candidate,student_semester_course__prgm_sem_course__status_id=ACTIVE_STATE
                             )
 
                             digitfalsenum = set(
@@ -15800,7 +15798,7 @@ class MarklistPortal(APIView):
                             .filter(
                                 student_semester_course__student_semester__student_details__student__user_id=candidate,
                                 student_semester_course__student_semester__colg_batch_prgm_sem__prgm_semester__semester_id=examsem,
-                                student_semester_course__student_semester__in=student_semesters,
+                                student_semester_course__student_semester__in=student_semesters,student_semester_course__prgm_sem_course__status_id=ACTIVE_STATE
                             )
                             .all()
                             .order_by(
