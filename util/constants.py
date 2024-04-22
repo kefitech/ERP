@@ -1492,6 +1492,9 @@ SECOND_LEVEL = 2
 THIRD_LEVEL = 3
 PROF_ESA = 5
 
+PGM_GRP_CODE_UG = 10
+PGM_GRP_CODE_PG = 11
+
 # Fee Management==========================================================
 
 SUCCESS_STATUS = 22
