@@ -334,12 +334,12 @@
                                         </div>
                                         
                                         
-                                        <div class="row mb-4 mt-5">
+                                        <div class="row mb-4 mt-5" id="lvlmrk">
                                             <div class="pl-3 pt-2">
                                                 <label><strong>Level 1&nbsp;Mark&nbsp;:&nbsp;</strong></label>
                                             </div>
                                             <div class="col">
-                                                <input type="tel" class="form-control text-center" style="background-color: #ffffff;" id="mark-original">
+                                                <input type="tel" class="form-control text-center" style="background-color: #ffffff;" id="lvl1-mrk">
                                                 <p id="max_mark" type="hidden"></p>
                                             </div>
                                             <div class="col-1"></div>
@@ -347,14 +347,14 @@
                                                 <label><strong>Level 2&nbsp;Mark&nbsp;:&nbsp;</strong></label>
                                             </div>
                                             <div class="col">
-                                                <input type="password" class="form-control text-center" style="background-color: #ffffff;" id="mark-reentry">
+                                                <input type="tel" class="form-control text-center" style="background-color: #ffffff;" id="lvl2-mrk">
                                             </div>
                                             <div class="col-1"></div>
                                             <div class="pl-3 pt-2">
                                                 <label><strong>Level 3&nbsp;Mark&nbsp;:&nbsp;</strong></label>
                                             </div>
                                             <div class="col">
-                                                <input type="password" class="form-control text-center" style="background-color: #ffffff;" id="mark-reentry">
+                                                <input type="tel" class="form-control text-center" style="background-color: #ffffff;" id="lvl3-mrk">
                                             </div>
                                         </div>
                                         <hr>
@@ -824,8 +824,15 @@ function MarkValidation(){
                                 // console.olog("MaxMarks: ",res.data.maxMark)
                                 $("#dbl").show();
                                 // document.getElementById("dbl").style.display='block';
+                                
+                                if(res.data.pgmGrp=="UG"){
+                                    $("#lvlmrk").hide();
+                                }
                                 $("#mark-original").val('');
                                 $("#mark-reentry").val('');
+                                $("#lvl1-mrk").val('');
+                                $("#lvl2-mrk").val('');
+                                $("#lvl3-mrk").val('');
 
                                 $('#max_mark').val(res.data.maxMark)
                             }
@@ -850,7 +857,7 @@ function MarkValidation(){
 $(document).ready(function(){
     $("#consoleTextField").val('');
     $("#otp :input").css("background-color", "darkgrey");
-    $("#mark-original, #mark-reentry").on("input", function(evt) {
+    $("#mark-original, #mark-reentry, #lvl1-mrk, #lvl2-mrk, #lvl3-mrk").on("input", function(evt) {
    var self = $(this);
    self.val(self.val().replace(/[^0-9\.]/g, ''));
    if ((evt.which != 46 || self.val().indexOf('.') != -1) && (evt.which < 48 || evt.which > 57)) 
@@ -910,9 +917,29 @@ $(document).ready(function(){
         var qrdata = $("#consoleTextField").val();
         var mark=$("#mark-original").val();
         var mark_reentry=$("#mark-reentry").val();
+        var marklvl1 = $("#lvl1-mrk").val();
+        var marklvl2 = $("#lvl2-mrk").val();
+        var marklvl3 = $("#lvl3-mrk").val();
+
         var otp=""
 
-        if (qrdata.trim()=="" || qrdata.includes('ERROR'))
+        var regex = /\..*?\./;
+        
+        var lvl1mrkchk = (regex.test(marklvl1))
+        var lvl2mrkchk = (regex.test(marklvl2))
+        var lvl3mrkchk = (regex.test(marklvl3))
+        var reenttrymrk = (regex.test(mark_reentry))
+        var mrrk = (regex.test(mark))
+        if(lvl1mrkchk===true || lvl2mrkchk===true || lvl3mrkchk===true || reenttrymrk===true || mrrk===true){        
+            swal({
+                        title: "Oops!",
+                        type: 'error',
+                        text: "Please Enter a Valid Mark..",
+                        padding: '2em'
+                    })
+        }
+
+        else if (qrdata.trim()=="" || qrdata.includes('ERROR'))
         {
             $("#dbl").hide();
             const toast = swal.mixin({
@@ -967,6 +994,9 @@ $(document).ready(function(){
                         "qrdata":qrdata,
                         "mark":mark,
                         "mark_reentry":mark_reentry,
+                        "marklvl1":marklvl1,
+                        "marklvl2":marklvl2,
+                        "marklvl3":marklvl3
                         // "otp":otp
                     }
                     $.ajax({ 

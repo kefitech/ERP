@@ -196,7 +196,9 @@ class MarkEntry(ListAPIView):
             mark=request.data.get('mark')
             mark_re_entry=request.data.get("mark_reentry")
             # otp=request.data.get("otp")
-
+            lvl1_mrk = request.data.get('marklvl1')
+            lvl2_mrk = request.data.get('marklvl2')
+            lvl3_mrk = request.data.get('marklvl3')
             user=request.user
             # emailid=user.email
 
@@ -231,6 +233,7 @@ class MarkEntry(ListAPIView):
                 return format_response(False,SCRUTINY_MARK_INVALID,{},status_code=status.HTTP_200_OK)
             
             pending_state = State.objects.get(label=PENDING)
+            active_state = State.objects.get(label=ACTIVE)
 
             with open ("fernet_key.pem", "r") as hfile:
                 private_key = hfile.read()
@@ -273,6 +276,31 @@ class MarkEntry(ListAPIView):
             mark_entry=ScrutinyMark(digital_false_no=digital_false_no,mark=encryped_mark,result_status=result_status,is_locked=False,description=SCRUTINY_MARK_UPDATED,status=pending_state,created_by=user,created_on=timezone.now())
             # scrt_mark = bulk_create_with_history(mark_entry, ScrutinyMark, batch_size=500)
             mark_entry.save()
+            ScrutinyMarkObj = ScrutinyMark.objects.filter(digital_false_no=digital_false_no).first()
+            
+            if lvl1_mrk !='':
+                mark_level1=mark_encrpt(lvl1_mrk)
+            else:
+                mark_level1="NA"
+            if lvl2_mrk !='':
+                mark_level2=mark_encrpt(lvl2_mrk)
+            else:
+                mark_level2="NA"
+            if lvl3_mrk !='':
+                mark_level3=mark_encrpt(lvl3_mrk)
+            else:
+                mark_level3="NA"
+
+            ScrutinyLevelWiseMark(
+                digital_false_no = digital_false_no,
+                level1_mark = mark_level1,
+                level2_mark = mark_level2,
+                level3_mark = mark_level3,
+                scrutiny_mark = ScrutinyMarkObj,
+                created_by=user,
+                created_on=timezone.now(),
+                status=active_state
+            ).save()
 
             # Revaluation course status Update to Result published
             return format_response(
@@ -311,9 +339,29 @@ class Decryptcandidatecode(ListAPIView):
 
 
             digi=DigitalFalseNumber.objects.filter(exam_registration_course=course_id).first()
-            
+            # lvl1_mrk = lvl2_mrk = lvl3_mrk = 'NA'
+            # ExaminerFalseNumberObjFstLvl=ExaminerFalseNumber.objects.filter(digital_false_no=digi,evaluation_type_id=FIRST_LEVEL).first()
+            # ExaminerFalseNumberObjScndLvl=ExaminerFalseNumber.objects.filter(digital_false_no=digi,evaluation_type_id=SECOND_LEVEL).first()
+            # ExaminerFalseNumberObjThrdLvl=ExaminerFalseNumber.objects.filter(digital_false_no=digi,evaluation_type_id=THIRD_LEVEL).first()
+            # if ExaminerFalseNumberObjFstLvl:
+            #     ExaminerFalseNumberMarkObj=ExaminerFalseNumberMark.objects.filter(examiner_false_number=ExaminerFalseNumberObjFstLvl).first()
+            #     lvl1_mrk=mark_decrypt(ExaminerFalseNumberMarkObj.mark)
+            # if ExaminerFalseNumberObjScndLvl:
+            #     ExaminerFalseNumberMarkObj=ExaminerFalseNumberMark.objects.filter(examiner_false_number=ExaminerFalseNumberObjScndLvl).first()
+            #     lvl2_mrk=mark_decrypt(ExaminerFalseNumberMarkObj.mark)
+            # if ExaminerFalseNumberObjThrdLvl:
+            #     ExaminerFalseNumberMarkObj=ExaminerFalseNumberMark.objects.filter(examiner_false_number=ExaminerFalseNumberObjThrdLvl).first()
+            #     lvl3_mrk=mark_decrypt(ExaminerFalseNumberMarkObj.mark)
+
             ### Check User authentication For Mark Entry ###
             programme_id = digi.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.id
+            programme_grp = digi.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_group.code
+            
+            if programme_grp==PGM_GRP_CODE_UG:
+                pgm_grp = "UG"
+            else:
+                pgm_grp = "PG"
+            
             user_auth = authenticate_user(programme_id,request.user)
             ### Check if scanned programme is assigned to staff ###
             if not user_auth:
@@ -341,16 +389,16 @@ class Decryptcandidatecode(ListAPIView):
 
             rev_crs = RevaluationCourse.objects.filter(digital_false_no=digi,status__in=[SCURUTINY_MEMO_SEND,REJECTED]).exists()
             if not rev_crs:
-                return format_response(True,MEMO_NOT_GENERATED,data={'is_valid':valid},status_code=status.HTTP_201_CREATED,template_name='scrutiny_mark_entry.html')
+                return format_response(True,MEMO_NOT_GENERATED,data={'is_valid':valid,'pgm_grp':pgm_grp},status_code=status.HTTP_201_CREATED,template_name='scrutiny_mark_entry.html')
 
             if exam_reg_crs_map.status.id == SMP_STATE or exam_reg_crs_map.status.id == ABSENT_STATE:
-                return format_response(True,SCRUTINY_SMP_OR_ABSENT,data={'is_valid':valid},status_code=status.HTTP_201_CREATED,template_name='scrutiny_mark_entry.html')
+                return format_response(True,SCRUTINY_SMP_OR_ABSENT,data={'is_valid':valid,'pgm_grp':pgm_grp},status_code=status.HTTP_201_CREATED,template_name='scrutiny_mark_entry.html')
             
             if scurinty_application:
                 valid=True
-                return format_response(True,VALID_QRCODE,data={'is_valid':valid,'max_mark':max_mark},status_code=status.HTTP_201_CREATED,template_name='scrutiny_mark_entry.html')
+                return format_response(True,VALID_QRCODE,data={'is_valid':valid,'max_mark':max_mark,'pgm_grp':pgm_grp},status_code=status.HTTP_201_CREATED,template_name='scrutiny_mark_entry.html')
             else:
-                return format_response(True,SCRUTINY_NOT_APPLIED,data={'is_valid':valid},status_code=status.HTTP_201_CREATED,template_name='scrutiny_mark_entry.html')
+                return format_response(True,SCRUTINY_NOT_APPLIED,data={'is_valid':valid,'pgm_grp':pgm_grp},status_code=status.HTTP_201_CREATED,template_name='scrutiny_mark_entry.html')
             
         except Exception as e:
             logger.error(e,exc_info=True)
