@@ -419,14 +419,12 @@ class Regenerateview(ListAPIView):
             reval_obj = RevaluationApplication.objects.filter(exam_registration__student_semester__id = studesem.id).first()
             if reval_obj:
                 reval_flag = True
-
             # checking if student is withheld to avoid regenerating
 
             withheld_flag = False
             withheld_obj = WithHeldStudents.objects.filter(exam_registration__student_semester__id = studesem.id,status__id = ACTIVE_STATE).first()
             if withheld_obj:
                 withheld_flag = True
-
 
             #checking if the student is passed or failed 
             # getting sgpa,grandtotal and grade
@@ -550,26 +548,27 @@ class Regenerateview(ListAPIView):
                     # esamark = mark_decrypt(esa_mark.mark) if esa_mark else '-'
                 
                 else:
+                    #checking in Falsenomark
                     if esa_mark:
                         esamark = mark_decrypt(esa_mark.mark)
                         totalmark = mark_decrypt(total.description) if total else '-'
+                    #checking in PLVF
+                    elif practical:
+                        esamark = mark_decrypt(practical.mark)
+                        totalmark = mark_decrypt(total.description) if total else '-'
+                    elif (exm.status.id == ABSENT_STATE):
+                        esamark  = 'AB'
+                        totalmark = 'AB'
                     else:
-                        if exm.status.id == ABSENT_STATE:
-                           esamark  = 'AB'
-                           totalmark = 'AB'
-                        else:
-                            esamark = mark_decrypt(practical.mark)
-                            totalmark = mark_decrypt(total.description) if total else '-'
-                    # esamark = mark_decrypt(esa_mark.mark) if esa_mark else mark_decrypt(practical.mark)
+                        esamark = '-'
+                        totalmark = mark_decrypt(total.description) if total else '-'
+                    
+                    
 
-                # totalmark = mark_decrypt(total.description) if total else '-'
                 grace_mark = StudentGraceMark.objects.filter(digital_false_no = digi).first()
                 gracemark = mark_decrypt(grace_mark.mark) if grace_mark else '-'
                 # studmodemark = StudentModerationMark.objects.filter(digital_false_no=digi_mark).first()
                 # gradecard = GradeCard.objects.filter(digital_false_no__in=digitfalsenum)
-
-
-                
                 # totalmark = mark_decrypt(total.description) if total else '-'
                 creditpoint = mark_decrypt(total.credit_point) if total else '-'
                 gradepoint = mark_decrypt(total.grade_point) if total else '-'
@@ -587,55 +586,33 @@ class Regenerateview(ListAPIView):
 
 
 # class Withheldadd(ListAPIView):
-    
 #     def post(self,request):
-
 #         try:
-  
 #             created_by = request.user.id
-#             created_on = timezone.now()
-
-        
+#             created_on = timezone.now()    
 #             studid=request.data["sem"]
 #             examid=request.data['exam']
-#             comments=request.data["comments"]
-    
-#             comment=str(comments)
-    
-       
+#             comments=request.data["comments"] 
+#             comment=str(comments)         
 #             statusObj=State.objects.filter(label=ACTIVE).first()
-#             statusid=statusObj.id
-        
-#             liste=request.POST.getlist('list[]')
-    
+#             statusid=statusObj.id       
+#             liste=request.POST.getlist('list[]')   
 #             studesem=StudentSemester.objects.get(id=int(studid))    
-
-#             exmreg=ExamRegistration.objects.get(student_semester_id=studesem.id,exam__id=examid) 
-
-            
+#             exmreg=ExamRegistration.objects.get(student_semester_id=studesem.id,exam__id=examid)             
 #             witheld=WithHeldStudents(created_by_id=created_by,created_on=created_on,exam_registration=exmreg,description=comment,status_id=statusid)
-
 #             witheld.save()
-
-#             digi=DigitalFalseNumber.objects.filter(id__in=liste)
-        
+#             digi=DigitalFalseNumber.objects.filter(id__in=liste)       
 #             for dig in digi:
 #                 withstud=WithHeldStudentsCourse(created_by_id=created_by,created_on=created_on,with_held=witheld,digital_false_no=dig,description=comment,status_id=statusid)
-#                 withstud.save()
-
-      
+#                 withstud.save()     
 #             return format_response(True,COURSE_WITHELD_SUCCESS_MSG,data={},status_code=status.HTTP_200_OK,template_name='with_held.html')
-
 #         except Exception as e:
 #            logger.error(e,exc_info=True)
 #            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
-# class Withheldpublish(ListAPIView):
-    
+# class Withheldpublish(ListAPIView):   
 #     def post(self,request):
-
-#         try:
-  
+#         try: 
 #             created_by = request.user.id
 #             created_on = timezone.now()
 #             examid=request.data['exam']
@@ -644,18 +621,12 @@ class Regenerateview(ListAPIView):
 #                 comments=request.data["comments"]
 #             else:
 #                 comments = ''
-#             comment=str(comments)
-    
-       
+#             comment=str(comments)      
 #             statusObj=State.objects.filter(label=PENDING).first()
-#             statusid=statusObj.id
-        
-#             liste=request.POST.getlist('list[]')
-    
+#             statusid=statusObj.id       
+#             liste=request.POST.getlist('list[]')   
 #             studesem=StudentSemester.objects.get(id=int(studid))    
-
 #             exmreg=ExamRegistration.objects.get(student_semester_id=studesem.id,exam__id=examid) 
-
 #             pub_wtheld = WithHeldStudents.objects.filter(exam_registration=exmreg)
 #             for i in pub_wtheld:
 #                 i.status_id = PENDING_STATE
@@ -667,8 +638,7 @@ class Regenerateview(ListAPIView):
 #                     y.status_id = PENDING_STATE
 #                     y.updated_on = timezone.now()
 #                     y.updated_by_id = request.user.id
-#                     y.save()
-      
+#                     y.save()    
 #             return format_response(True,COURSE_WITHELD_SUCCESS_MSG,data={},status_code=status.HTTP_200_OK,template_name='with_held.html')
 
 #         except Exception as e:
