@@ -777,14 +777,18 @@ class CertificateApplicationPrint(ListAPIView):
                     comments = request.data.get("comment") if cert_appln else None,
                 )
 
-                std_cert_cre.save()
+                
 
                 fclty_prgm = FacultyProgramme.objects.filter(programme_id=prgm_id).first()
                 
+                if not fclty_prgm:
+                    return JsonResponse({"message":FEC_NOT_FOUND})
+
                 pgm_cls_nm = fclty_prgm.programme.programme_class.title
                 pgm_nm = fclty_prgm.programme.name
                 fclty_nm = fclty_prgm.faculty.short_description
 
+                std_cert_cre.save()
                 cert_appln_lst.append({
                             
                             "programme":f"{pgm_cls_nm}-{pgm_nm}",

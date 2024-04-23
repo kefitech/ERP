@@ -486,7 +486,7 @@ class TeacherCoursesList(APIView):
 
             ProgrammeSemesterobj=ProgrammeSemester.objects.filter(programme_id=prg,semester_id=sem).first()
             
-            crs_code_typlist = [206,207,208,218]
+            crs_code_typlist = [206,207,208,218,221]
            
             course = ProgrammeCourseSemester.objects.filter(programme_semester=ProgrammeSemesterobj,course__course_type__code__in=crs_code_typlist).all()
             # course = ProgrammeCourseSemester.objects.filter(programme_semester=ProgrammeSemesterobj).all()
@@ -804,7 +804,7 @@ class PLVFMarkView(APIView):
             flag=False
             ProgrammeSemesterobj=ProgrammeSemester.objects.filter(programme_id=prg,semester_id=sem).first()
 
-            crs_code_typlist = [206,207,208,218]
+            crs_code_typlist = [206,207,208,218,221]
 
             ProgrammeSemesterid=ProgrammeSemesterobj.id
             batchobj=Batch.objects.filter(academic_year_id=adm_id).first()

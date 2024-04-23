@@ -1095,15 +1095,20 @@ END GLOBAL MANDATORY STYLES
                 "X-CSRFToken": token
             },
             // dataType: 'json',
-            success: function (res) {
+            success: function (response, textStatus, xhr) {
+                swal("Warning!", response.message , "warning");
 
-                // var data=res.data;
-                var w = window.open("certificate-application-list-print");
+                var contentType = xhr.getResponseHeader("Content-Type")
 
-                w.document.open();
-                w.document.write(res);
-                w.document.close();
-                
+                if (contentType && contentType.indexOf('application/json') !== -1){
+                    swal("Warning!", response.message , "warning");
+                }
+                else{
+                    var w = window.open("certificate-application-list-print");
+                    w.document.open();
+                    w.document.write(response);
+                    w.document.close();
+                }
                 $("#submit").click()
             }
         });
@@ -1154,12 +1159,21 @@ END GLOBAL MANDATORY STYLES
                 "X-CSRFToken": token
             },
             // dataType: 'json',
-            success: function (res) {
-                var w = window.open("certificate-application-list-print");
+            success: function (response,textStatus, xhr) {
 
-                w.document.open();
-                w.document.write(res);
-                w.document.close();
+                var contentType = xhr.getResponseHeader("Content-Type")
+
+                if (contentType && contentType.indexOf('application/json') !== -1){
+                    swal("Warning!", response.message , "warning");
+                }
+                else{
+                    var w = window.open("certificate-application-list-print");
+                    w.document.open();
+                    w.document.write(response);
+                    w.document.close();
+                }
+                    
+                
 
                 $("#comments").val("")
                 $("#RePrintModal").modal('toggle');
