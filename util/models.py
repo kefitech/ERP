@@ -3063,6 +3063,8 @@ class StudentSemesterCourseInternalMark(Base):
     student_semester_course = models.ForeignKey(StudentSemesterCourse,on_delete=models.CASCADE)
     internal_mark = models.CharField(max_length=500)  
     is_locked=models.BooleanField(default=False)
+    old_internal = models.CharField(max_length=500,null=True,blank=True)
+    internal_mark_type = models.ForeignKey(ExamRegistrationTypeMaster,on_delete=models.CASCADE,null=True,blank=True)
 
     class Meta:
         db_table = "pgd_std_int_mark"
@@ -3901,7 +3903,7 @@ class AnswerSheetGeneration(Base):
 class AnswerSheetSerialNumber(Base): 
     as_gen = models.ForeignKey(AnswerSheetGeneration,on_delete=models.CASCADE) 
     serial_num = models.CharField(max_length=500) 
-    endorsement_number = models.CharField(max_length=500,null=True)
+    endorsement_number = models.CharField(max_length=500,null=True,unique=True)
     false_number = models.CharField(max_length=1000,null=True,db_index=True) 
     
     class Meta:
