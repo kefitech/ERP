@@ -802,10 +802,12 @@ class ApproveScrutiny(ListAPIView):
             ### Check if scanned programme is assigned to staff ###
             if not user_auth:
                 return format_response(False,UNAUTHORIZED_USER,{},status_code=status.HTTP_200_OK)
-            
+            verified_state = State.objects.get(id=VERIFIED_STATE)
+            active_state = State.objects.get(id=ACTIVE_STATE)
             if scr.status.label == PENDING:
                 try:
-                    scr.river.status.approve(as_user = approved_by, next_state = State.objects.get(id= VERIFIED_STATE ))
+                    # scr.river.status.approve(as_user = approved_by, next_state = State.objects.get(id= VERIFIED_STATE ))
+                    scr.status=active_state
                     scr.updated_by = approved_by
                 except Exception as e:
                     logger.error(e,exc_info=True)
@@ -813,7 +815,8 @@ class ApproveScrutiny(ListAPIView):
 
             elif scr.status.label == VERIFIED:
                 try:
-                    scr.river.status.approve(as_user = approved_by, next_state = State.objects.get(id = ACTIVE_STATE))
+                    # scr.river.status.approve(as_user = approved_by, next_state = State.objects.get(id = ACTIVE_STATE))
+                    scr.status=active_state
                     scr.updated_by = approved_by
 
                 except Exception as e:
@@ -967,7 +970,8 @@ class RejectScrutiny(ListAPIView):
             if not user_auth:
                 return format_response(False,UNAUTHORIZED_USER,{},status_code=status.HTTP_200_OK)
             
-            scr.river.status.approve(as_user = approved_by, next_state = State.objects.get(id = DELETE_STATE))
+            # scr.river.status.approve(as_user = approved_by, next_state = State.objects.get(id = DELETE_STATE))
+            scr.status = State.objects.filter(id = DELETE_STATE).first()
             scr.updated_by = approved_by
             scr.updated_on = timezone.now()
             scr.save()
