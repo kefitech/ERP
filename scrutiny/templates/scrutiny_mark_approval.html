@@ -159,8 +159,8 @@
                                                     </table>
                                                 </div>
                                                 <div class="col" style="text-align: center; margin-top: 30px">
-                                                    <button class="btn mb-4 btn-danger" id="rejectBtn">Reject</button>
-                                                    <button class="btn mb-4 btn-primary" id="approveBtn">Approve</button>
+                                                    <!-- <button class="btn mb-4 btn-danger" id="rejectBtn">Reject</button>
+                                                    <button class="btn mb-4 btn-primary" id="approveBtn">Approve</button> -->
                                                 </div>
                                                     <!-- Begin modal -->
                                                     <div class="modal fade bd-example-modal-lg1" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
@@ -377,7 +377,7 @@
                                                                 </div>
                                                                 <div class="modal-footer">
                                                                     <button type="button" class="btn" data-dismiss="modal">Close</button>
-                                                                    <button type="button" class="btn btn-primary" id="scrApprove">Approve</button>
+                                                                    <button type="button" class="btn btn-primary" id="scrApprove">Approve,Generate Result & Send Memo</button>
                                                                     <button type="button" class="btn btn-danger" id="scrReject">Reject</button>
                                                                     <input id="scrId" hidden>
                                                                 </div>
@@ -387,6 +387,117 @@
                                                     </div>
     
                                                     <!-- End modal -->
+
+
+                                                    <!-- Begin result view modal -->
+
+                                                    <div id="ResultViewModal" class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog"
+                                                    aria-labelledby="myLargeModalLabel" aria-hidden="true">
+                                                    <div class="modal-dialog modal-xl" role="document">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header bg-primary">
+                                                                <div class="col row" style="text-align: center;">
+                                                                    <div class="col" style="padding: 1% 0px 1% 0px;">
+                                                                        <span style="margin: auto; font-size: 18px;">Result View</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <!-- <div class="row">
+                                                                                <div class="col-6"><b>Semester</b>&nbsp;:&nbsp;1</div>
+                                                                                <div class="col-6"><b>Exam Month & Year</b>&nbsp;:&nbsp;March2021</div>
+                                                                                <div class="col-6 mt-2"><b>Exam Code</b>&nbsp;:&nbsp;41620101</div>
+                                                                            </div> -->
+                                                            <div class="modal-body">
+                                                                <div class="table-responsive">
+                                                                    <table class="table">
+                                                                        <tbody id="modalbody">
+                                                                            {% comment %}
+                                                                            {% for i in data.result%}
+                                                                            {% with sem_data=i.prgm_data|first%}
+                                                                            <tr>
+                                                                                <td class="text-primary">Candidate</td>
+                                                                                <td>:</td>
+                                                                                <td>{{i.exam_year}}&nbsp;{{i.exam_month}}</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Examination</td>
+                                                                                <td>:</td>
+                                                                                <td>{{i.exam_name}}&nbsp;({{i.exam_code}})</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Month & Year</td>
+                                                                                <td>:</td>
+                                                                                <td>{{i.exam_year}}&nbsp;{{i.exam_month}}</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-primary">Semester</td>
+                                                                                <td>:</td>
+                                                                                <td>{{sem_data.semname}}</td>
+                                                                            </tr>
+
+                                                                            {% endwith %}
+                                                                            {% endfor %} {% endcomment %}
+                                                                        </tbody>
+                                                                    </table>
+                                                                </div>
+                                                                <div class="table-responsive">
+                                                                    <table class="table mb-4">
+                                                                        <thead id="modal_mark_head">
+                                                                            <!-- <tr>
+                                                                                                <th class="text-center">Sl.No</th>
+                                                                                                <th class="text-center">Course&nbsp;Code</th>
+                                                                                                <th class="text-center">Course</th>
+                                                                                                <th class="text-center">CA&nbsp;Mark</th>
+                                                                                                <th class="text-center">ESA&nbsp;Mark</th>
+                                                                                                <th class="text-center">Total</th>
+                                                                                                <th class="text-center">Grade</th>
+                                                                                                <th class="text-center">Status</th>
+                                                                                                
+                                                                                            </tr> -->
+                                                                        </thead>
+                                                                        <tbody id="modal_mark">
+                                                                            <tr>
+                                                                                <!-- <td class="text-center">1</td>
+                                                                                                <td class="text-center">EN 1121</td>
+                                                                                                <td>English Language Skills</td>
+                                                                                                <td class="text-center">0</td>
+                                                                                                <td class="text-center">00.00</td>
+                                                                                                <td class="text-center">00.00</td>
+                                                                                                <td class="text-center">00.00</td>
+                                                                                                <td class="text-center">A</td>
+                                                                                                <td class="text-center">status</td>
+                                                                                                <td class="text-center">00.00</td> -->
+                                                                            </tr>
+                                                                        </tbody>
+                                                                    </table>
+                                                                </div>
+
+                                                                <div class="col-12">
+                                                                    <div class="tot-am d-block text-right  text-dark font-l" id="result_status_div">
+                                                                        <h5 class="font-weight-bold">Result Status&nbsp;:
+                                                                            <!-- <span id="result_pass" class="text-success">Passed</span> -->
+                                                                            <span id="result_failed">Failed</span>
+                                                                        </h5>
+                                                                        <strong id="total_data">Total&nbsp;:&nbsp;</strong>
+                                                                        <p id="sgpa"></p>
+                                                                        <!-- <p>CGPA&nbsp;:&nbsp;5.7</p>  -->
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <!-- <div style="padding: 0px 20px 0px 20px;">
+                                                        
+                                                                                
+                                                                                <table class="table table-hover mb-4" id="result_status">
+                                                                                    </table>
+                                                                            </div> -->
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn" data-dismiss="modal">Close</button>
+                                                                <!-- <button type="button" class="btn btn-primary">Print</button> -->
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    </div>
+                                                    <!-- End result view modal -->
                                             </div>
                                         </div>
                                     </div>
@@ -696,49 +807,40 @@
                     success: function (res) {
                         var data = res.data;
                         var scrutinyapplications = data.scrutinyApplications;
-                        
+                        var exam_id = $("#examinations").val();
 
                         $('#style-2').dataTable().fnClearTable();
                         var  table =$('#style-2').DataTable();
 
                         c3.clear().draw();
                         $.map(scrutinyapplications, function (scrappl, index) {
-                            
+      
                             
                             sl_no = parseInt(index) + parseInt(1)
                             
                             if(scrappl.status=="PENDING")
                             {
-                            tr =$('<tr><td class="text-center"><label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info" value="'+scrappl.scrid+'">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label></td><td class="text-center">' + sl_no + '</td><td class="text-center">' + scrappl.candidateCode + '</td><td class="text-center">'+ scrappl.candidate +'</td><td class="text-center">' + scrappl.collegeCode + '</td><td><div style="display: inline-flex;"><div class="t-dot bg-danger mt-1"></div>&nbsp;' + scrappl.status + '</div></td><td class="text-center"><div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a id="studenView" class="dropdown-item viewcandidateCode" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg1" data-value='+ scrappl.scrid +'>View</a><a id="apr_or_reject" class="dropdown-item candidateCode" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" data-value='+scrappl.scrid+'>Approve/Reject</a></div></div></td></tr>');
+                            tr =$('<tr><td class="text-center"><label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info" value="'+scrappl.scrid+'">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label></td><td class="text-center">' + sl_no + '</td><td class="text-center">' + scrappl.candidateCode + '</td><td class="text-center">'+ scrappl.candidate +'</td><td class="text-center">' + scrappl.collegeCode + '</td><td><div style="display: inline-flex;"><div class="t-dot bg-danger mt-1"></div>&nbsp;' + scrappl.status + '</div></td><td class="text-center"><div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a id="studenView" class="dropdown-item viewcandidateCode" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg1" data-value='+ scrappl.scrid +'>View</a><a id="apr_or_reject" class="dropdown-item candidateCode" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" data-value='+scrappl.scrid+'>Approve/Reject & Regenerate Result</a></div></div></td></tr>');
                 
-                    
 
                             table.row.add(tr[0]).draw();
                             }
                             if(scrappl.status=="VERIFIED")
                             {
-                            tr =$('<tr><td class="text-center"><label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info" value="'+scrappl.scrid+'">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label></td><td class="text-center">' + sl_no + '</td><td class="text-center">' + scrappl.candidateCode + '</td><td class="text-center">'+ scrappl.candidate +'</td><td class="text-center">' + scrappl.collegeCode + '</td><td><div style="display: inline-flex;"><div class="t-dot bg-warning mt-1"></div>&nbsp;' + scrappl.status + '</div></td><td class="text-center"><div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a id="studenView" class="dropdown-item viewcandidateCode" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg1" data-value='+ scrappl.scrid +'>View</a><a id="apr_or_reject" class="dropdown-item candidateCode" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" data-value='+scrappl.scrid+'>Approve/Reject</a></div></div></td></tr>');
-                
-                    
+                            tr =$('<tr><td class="text-center"><label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info" value="'+scrappl.scrid+'">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label></td><td class="text-center">' + sl_no + '</td><td class="text-center">' + scrappl.candidateCode + '</td><td class="text-center">'+ scrappl.candidate +'</td><td class="text-center">' + scrappl.collegeCode + '</td><td><div style="display: inline-flex;"><div class="t-dot bg-warning mt-1"></div>&nbsp;' + scrappl.status + '</div></td><td class="text-center"><div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a id="studenView" class="dropdown-item viewcandidateCode" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg1" data-value='+ scrappl.scrid +'>View</a><a id="apr_or_reject" class="dropdown-item candidateCode" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" data-value='+scrappl.scrid+'>Approve/Reject & Regenerate Result</a></div></div></td></tr>');
 
                             table.row.add(tr[0]).draw();
                             }
                             
                             if(scrappl.status=="ACTIVE")
                             {
-                            tr =$('<tr><td class="text-center"><label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info" value="'+scrappl.scrid+'" disabled>\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label></td><td class="text-center">' + sl_no + '</td><td class="text-center">' + scrappl.candidateCode + '</td><td class="text-center">'+ scrappl.candidate +'</td><td class="text-center">' + scrappl.collegeCode + '</td><td><div style="display: inline-flex;"><div class="t-dot bg-success mt-1"></div>&nbsp;' + scrappl.status + '</div></td><td class="text-center"><div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a id="studenView" class="dropdown-item viewcandidateCode" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg1" data-value='+ scrappl.scrid +' >View</a></div></div></td></tr>');
-                
-                    
+                            tr =$('<tr><td class="text-center"><label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info" value="'+scrappl.scrid+'" disabled>\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label></td><td class="text-center">' + sl_no + '</td><td class="text-center">' + scrappl.candidateCode + '</td><td class="text-center">'+ scrappl.candidate +'</td><td class="text-center">' + scrappl.collegeCode + '</td><td><div style="display: inline-flex;"><div class="t-dot bg-success mt-1"></div>&nbsp;' + scrappl.status + '</div></td><td class="text-center"><div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a id="studenView" class="dropdown-item viewcandidateCode" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg1" data-value='+ scrappl.scrid +' >View</a><a id="RsltViewBtn" class="dropdown-item candidateCode" href="javascript:void(0);" data-toggle="modal" data-target="#ResultViewModal" data-value='+scrappl.scrid+'>Result View</a></div></div></td></tr>');
 
                             table.row.add(tr[0]).draw();
+
                             }
 
-
-                            
-
                         });
-
-
 
                     }
                 });
@@ -804,9 +906,6 @@
                     document.getElementById('profile_pic').src= picsrc;
                     
                     
-
-
-
                 }
 
             });
@@ -814,8 +913,6 @@
         }
             
         })
-
-
 
 
         $(document).on('click', "#studenView", function(){
@@ -1220,6 +1317,402 @@
         $("#customer-all-select").change(function(){
             $(".select-customers-info:enabled").prop("checked", $(this).prop("checked"));
             });
+            
     </script>
+
+<script>
+    $(document).on('click', "#RsltViewBtn", function(){
+        var token = '{{csrf_token}}'
+        var exam_value = 111
+        var usr_id = 6042
+        var sem = $("#semester").val()
+        $('#result_failed').css('visibility', 'hidden')
+        // $('#result_pass').css('visibility','hidden')
+
+        var apiUrl = "{% url 'stud-result-view' %}";
+
+        var headers = {
+            'X-CSRFToken': token,
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+        };
+
+        var res = jQuery.ajax
+            ({
+                headers: headers,
+                method: "POST",
+                data: JSON.stringify({
+                    "exam_value": exam_value,
+                    "semester": sem,
+                    "usrId": usr_id
+                }),
+                url: apiUrl,
+                dataType: "json",
+                success: function (res) {
+                    $("#modal_mark_head").empty()
+                    $("#modal_mark").empty();
+                    $('#total_data').empty();
+                    $('#sgpa').empty();
+                    $('#modalbody').empty();
+                    $('#modalbody').append('<tr> <td class="text-primary">Examination</td> <td>:</td> <td>' + res.data.examData.examName + '&nbsp;(' + res.data.examData.examCode + ')</td> </tr> <tr> <td class="text-primary">Month & Year</td> <td>:</td> <td>' + res.data.examData.examMonth + '&nbsp;' + res.data.examData.examYear + '</td> </tr> <tr> <td class="text-primary">Semester</td> <td>:</td> <td>' + res.data.examData.semester + '</td> </tr>');
+                    cous = res.data.internalData
+                    cous_external = res.data.externalData
+                    var sum_total = 0.0;
+                    var gradetable = 0
+                    var course_length = res.data.internalData.length
+                    var gradestatusvalue = ''
+                    var abc = [];
+                    var final_status = []
+                    var isPass = 0;
+                    // console.log(res.data.sgpaList.sgpaMark)
+                    // console.log("DATA:",res.data)
+                    for (var i = 0; i < cous.length; ++i) {
+                        final_status.push(res.data.internalData[i].gradestatus);
+                    }
+                    // if (res.data.sgpaList.sgpaMark.status == 48)
+                    // {
+                    //     final_status.push('PASS');
+                    // }
+                    // else
+                    // {
+                    //     final_status.push('FAIL');
+
+                    // }
+                    // console.log(final_status)
+
+                    var n = 0
+                    var grand_total = 0.0
+                    var courseCode = [];
+
+                    for (var i = 0; i < res.data.internalData.length; ++i) {
+
+                        var j = i + 1;
+
+                        if (res.data.internalData[i] != undefined) {
+                            gradetable = res.data.internalData[i].grade
+                            abc.push(res.data.internalData[i].externalstatus);
+
+                            if (res.data.internalData[i].grade == '') {
+
+                                sum_total = parseFloat(res.data.internalData[i].total);
+                                var final = parseFloat(sum_total) - parseFloat(res.data.internalData[i].intern)
+                                var total = parseFloat(sum_total).toFixed(2)
+
+
+                                if (res.data.internalData[i].gradestatus == 'PASS') {
+                                    $("#modal_mark").append(
+                                        '<tr>' +
+                                        '<td class="text-center">' + (i + 1) + '</td>' +
+                                        '<td class="text-center">' + res.data.internalData[i].courseCode + '</td>' +
+                                        '<td>' + res.data.internalData[i].courseName + '</td>' +
+                                        '<td class="text-center">' + res.data.internalData[i].intern + '</td>' +
+
+                                        (('practical' in res.data.internalData[i]) ? '<td class="text-center">' + res.data.internalData[i].practical + '</td>' : '') +
+
+                                        '<td class="text-center">' + res.data.internalData[i].final + '</td>' +
+                                        '<td class="text-center">' + res.data.internalData[i].total + '</td>' +
+                                        '<td class="text-center">' + res.data.internalData[i].gradestatus + '</td>' +
+                                        '</tr>')
+                                }
+                                else if (res.data.internalData[i].gradestatus == 'FAIL') {
+                                    $("#modal_mark").append(
+                                        '<tr>' +
+                                        '<td class="text-center">' + (i + 1) + '</td>' +
+                                        '<td class="text-center">' + res.data.internalData[i].courseCode + '</td>' +
+                                        '<td>' + res.data.internalData[i].courseName + '</td>' +
+                                        '<td class="text-center">' + res.data.internalData[i].intern + '</td>' +
+
+                                        (('practical' in res.data.internalData[i]) ? '<td class="text-center">' + res.data.internalData[i].practical + '</td>' : '') +
+
+                                        '<td class="text-center">' + res.data.internalData[i].final + '</td>' +
+                                        '<td class="text-center">' + res.data.internalData[i].total + '</td>' +
+                                        '<td class="text-center">FAIL</td></tr>')
+                                }
+                                else {
+
+                                    status = res.data.internalData[i].externalstatus;
+                                    // $("#modal_mark").append('<tr><td class="text-center">'+(i+1)+'</td><td class="text-center">'+res.data.internalData[i].courseCode+'</td><td>'+res.data.internalData[i].courseName+'</td><td class="text-center">'+res.data.internalData[i].intern+'</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">'+status+'</td></tr>')
+                                }
+                            }
+
+                            else {
+
+                                if (!(courseCode.includes(res.data.internalData[i].courseCode))) {
+
+                                    if (res.data.internalData[i].gradestatus == 'PASS') {
+
+                                        sum_total = parseFloat(res.data.internalData[i].total);
+                                        var final = parseFloat(sum_total) - parseFloat(res.data.internalData[i].intern)
+
+                                        var total = parseFloat(sum_total).toFixed(2)
+
+
+                                        $("#modal_mark").append(
+                                            '<tr>' +
+                                            '<td class="text-center">' + j + '</td>' +
+                                            '<td class="text-center">' + res.data.internalData[i].courseCode + '</td>' +
+                                            '<td>' + res.data.internalData[i].courseName + '</td>' +
+                                            '<td class="text-center">' + res.data.internalData[i].intern + '</td>' +
+
+                                            (('practical' in res.data.internalData[i]) ? '<td class="text-center">' + res.data.internalData[i].practical + '</td>' : '') +
+
+                                            '<td class="text-center">' + res.data.internalData[i].final + '</td>' +
+                                            '<td class="text-center">' + res.data.internalData[i].total + '</td>' +
+                                            '<td class="text-center">' + res.data.internalData[i].grade + '</td>' +
+                                            '<td class="text-center">' + res.data.internalData[i].gradestatus + '</td>' +
+                                            '</tr>')
+
+
+                                        $('#result_failed').css('visibility', 'visible')
+                                        $('#result_failed').html(gradestatusvalue)
+                                        if (gradestatusvalue == 'Failed') {
+                                            $('#result_failed').addClass('text-danger')
+                                        }
+
+                                        else {
+                                            $('#result_failed').addClass('text-success')
+                                        }
+                                    }
+                                    else if (res.data.internalData[i].gradestatus == 'FAIL') {
+                                        $("#modal_mark").append(
+                                            '<tr>' +
+                                            '<td class="text-center">' + j + '</td>' +
+                                            '<td class="text-center">' + res.data.internalData[i].courseCode + '</td>' +
+                                            '<td>' + res.data.internalData[i].courseName + '</td>' +
+                                            '<td class="text-center">' + res.data.internalData[i].intern + '</td>' +
+
+                                            (('practical' in res.data.internalData[i]) ? '<td class="text-center">' + res.data.internalData[i].practical + '</td>' : '') +
+
+                                            '<td class="text-center">' + res.data.internalData[i].final + '</td>' +
+                                            '<td class="text-center">' + res.data.internalData[i].total + '</td>' +
+                                            '<td class="text-center">' + res.data.internalData[i].grade + '</td>' +
+                                            '<td class="text-center">FAIL</td>' +
+                                            '</tr>')
+                                    }
+                                    else if (res.data.internalData[i].gradestatus == 'ABSENT') {
+                                        $("#modal_mark").append(
+                                            '<tr>' +
+                                            '<td class="text-center">' + j + '</td>' +
+                                            '<td class="text-center">' + res.data.internalData[i].courseCode + '</td>' +
+                                            '<td>' + res.data.internalData[i].courseName + '</td>' +
+                                            '<td class="text-center">' + res.data.internalData[i].intern + '</td>' +
+
+                                            (('practical' in res.data.internalData[i]) ? '<td class="text-center">' + res.data.internalData[i].practical + '</td>' : '') +
+
+                                            '<td class="text-center">' + res.data.internalData[i].final + '</td>' +
+                                            '<td class="text-center">' + res.data.internalData[i].total + '</td>' +
+                                            '<td class="text-center">-</td>' +
+                                            '<td class="text-center">FAIL</td>' +
+                                            '</tr>')
+                                    }
+                                    else if (res.data.internalData[i].gradestatus == 'WITH HELD') {
+
+                                        $("#modal_mark").append(
+                                            '<tr>' +
+                                            '<td class="text-center">' + j + '</td>' +
+                                            '<td class="text-center">' + res.data.internalData[i].courseCode + '</td>' +
+                                            '<td>' + res.data.internalData[i].courseName + '</td>' +
+                                            '<td class="text-center">-</td>' +
+
+                                            (('practical' in res.data.internalData[i]) ? '<td class="text-center">' + res.data.internalData[i].practical + '</td>' : '') +
+
+                                            '<td class="text-center">-</td>' +
+                                            '<td class="text-center">-</td>' +
+                                            '<td class="text-center">-</td>' +
+                                            '<td class="text-center">With Held</td>' +
+                                            '</tr>')
+                                    }
+                                    else {
+                                        // status = res.data.internalData[i].externalstatus;
+                                        // $("#modal_mark").append('<tr><td class="text-center">'+j+'</td><td class="text-center">'+res.data.internalData[i].courseCode+'</td><td>'+res.data.internalData[i].courseName+'</td><td class="text-center">'+res.data.internalData[i].intern+'</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">'+status+'</td></tr>')
+                                    }
+                                    courseCode.push(res.data.internalData[i].courseCode);
+                                }
+                                else {
+                                    j = j - 1;
+                                }
+                            }
+                        }
+                        else {
+                            abc.push(res.data.internMark[i].internstatus);
+
+                            var stat = 'Fail';
+                            if (res.data.internMark[i].internstatus == 'True') {
+                                stat = 'PASS'
+                                abc.push("PASS");
+                            }
+                            else {
+                                stat = 'Fail'
+                                abc.push("FAIL");
+                            }
+                            sum_total = parseFloat(sum_total) + parseFloat(res.data.internMark[i].inern);
+
+                            if (res.data.internMark[i].courseCode == "MAT 101" || res.data.internMark[i].courseCode == "PHT 100" || res.data.internMark[i].courseCode == "EST 110" || res.data.internMark[i].courseCode == "EST 120") {
+                                $("#modal_mark").append(
+                                    '<tr>' +
+                                    '<td class="text-center">' + j + '</td>' +
+                                    '<td class="text-center">' + res.data.internMark[i].courseCode + '</td>' +
+                                    '<td>' + res.data.internMark[i].courseName + '</td>' +
+                                    '<td class="text-center">' + res.data.internMark[i].inern + '</td>' +
+
+                                    (('practical' in res.data.internalData[i]) ? '<td class="text-center">' + res.data.internalData[i].practical + '</td>' : '') +
+
+                                    '<td class="text-center">-</td>' +
+                                    '<td class="text-center">' + res.data.internMark[i].inern + '</td>' +
+                                    '<td class="text-center">-</td>' +
+                                    '<td class="text-center">ABSENT</td>' +
+                                    '</tr>')
+                            }
+                            s
+
+
+
+                            // if(res.data.user == 335){
+                            //     if(res.data.internMark[i].courseCode == 'EST 110' || res.data.internMark[i].courseCode == 'EST 120'){
+                            //         $("#modal_mark").append('<tr><td class="text-center">'+j+'</td><td class="text-center">'+res.data.internMark[i].courseCode+'</td><td>'+res.data.internMark[i].courseName+'</td><td class="text-center">'+res.data.internMark[i].inern+'</td><td class="text-center">-</td><td class="text-center">'+res.data.internMark[i].inern+'</td><td class="text-center">-</td><td class="text-center">'+FAIL+'</td></tr>')
+                            //     }
+                            //     else{
+                            //         $("#modal_mark").append('<tr><td class="text-center">'+j+'</td><td class="text-center">'+res.data.internMark[i].courseCode+'</td><td>'+res.data.internMark[i].courseName+'</td><td class="text-center">'+res.data.internMark[i].inern+'</td><td class="text-center">-</td><td class="text-center">'+res.data.internMark[i].inern+'</td><td class="text-center">-</td><td class="text-center">'+stat+'</td></tr>')
+                            //     }
+
+                            // }
+                            // else{
+
+                            // }
+                        }
+                    }
+
+                    if (final_status.includes('FAIL')) {
+                        gradestatusvalue = 'FAIL';
+                    }
+                    else if (final_status.includes('ABSENT')) {
+                        gradestatusvalue = 'FAIL';
+                    }
+                    else {
+                        gradestatusvalue = 'PASS';
+
+
+                        /* if(res.data.sgpaList.sgpaMark.length >1)
+                        {
+                            for(i=0;i<res.data.sgpaList.sgpaMark.length;i++)
+                            {
+                                if(res.data.sgpaList.sgpaMark[i].status == 48)
+                                {
+                                    grand_total = grand_total+parseFloat(res.data.sgpaList.sgpaMark[i].total)
+    
+                                }
+                                else{
+                                    isPass = 1;
+                                    gradestatusvalue='FAIL's
+                                    break;
+                                }
+                            }
+                            $('#total_data').append('<strong>Total&nbsp;:&nbsp;'+grand_total+'</strong>');
+                        }
+                        else{
+                            $('#total_data').append('<strong>Total&nbsp;:&nbsp;'+res.data.sgpaList.sgpaMark[0].total+'</strong>');
+                            if(res.data.sgpaList.sgpaMark[0].sgpa != "0.00"){
+                                if( $('#pgm_class').val() == '6'){
+                                    $('#sgpa').append('GPA&nbsp;:&nbsp;'+ res.data.sgpaList.sgpaMark[0].sgpa);
+                                }
+                                else{
+                                    $('#sgpa').append('GPA&nbsp;:&nbsp;'+ res.data.sgpaList.sgpaMark[0].sgpa);
+                                }
+                            }
+                        } */
+
+                        if (res.data.sgpaList.sgpaMark[0].sgpa != "0.00") {
+
+                            if (res.data.sgpaList.sgpaMark.length == 0) {
+                                $('#sgpa').append('GPA&nbsp;:&nbsp;' + res.data.sgpaList.sgpaMark[0].sgpa);
+                            }
+                            else {
+
+                                for (i = 0; i < res.data.sgpaList.sgpaMark.length; i++) {
+                                    if (res.data.sgpaList.sgpaMark[i].status == 48 && gradestatusvalue == 'PASS') {
+                                        $('#sgpa').append('GPA&nbsp;:&nbsp;' + res.data.sgpaList.sgpaMark[i].sgpa);
+                                        $('#total_data').append('<strong>Total&nbsp;:&nbsp;' + res.data.sgpaList.sgpaMark[i].total + '</strong>');
+
+                                        console.log(res.data.sgpaList.sgpaMark[i].sgpa);
+                                        console.log(res.data.sgpaList.sgpaMark[i].total);
+
+                                        break;
+
+                                    }
+
+                                }
+                            }
+                        }
+                        else {
+                            $('#total_data').append('<strong>Total&nbsp;:&nbsp;' + res.data.sgpaList.sgpaMark[0].total + '</strong>');
+
+                        }
+
+                    }
+
+                    if (abc.indexOf(false) > -1) {
+                        gradestatusvalue = 'With Held';
+                        $('#total_data').empty();
+                        $('#sgpa').empty();
+                    }
+
+                    $('#result_failed').css('visibility', 'visible')
+                    $('#result_failed').html(gradestatusvalue)
+                    console.log()
+                    if (gradestatusvalue == 'FAIL') {
+                        $('#result_failed').addClass('text-danger')
+                    }
+                    else {
+                        $('#result_failed').addClass('text-success')
+                    }
+
+
+                    if (res.data.internMark.length > 1) {
+                        if (gradetable == '') {
+
+                            $("#modal_mark_head").append(
+                                '<tr>' +
+                                '<th class="text-center">Sl.No</th><th class="text-center">Course&nbsp;Code</th>' +
+                                '<th class="text-center">Course</th><th class="text-center">CA&nbsp;Mark</th>' +
+                                (('practical' in res.data.internalData[0]) ? '<th class="text-center">Practical&nbsp;Mark</th>' : '') +
+                                '<th class="text-center">' + ((res.data.examData.programmeClass == 18) ? 'ESE' : 'ESA') + '&nbsp;Mark</th>' + // 18=>MPES
+                                '<th class="text-center">Total</th>' +
+                                '<th class="text-center">Status</th>' +
+                                '</tr>'
+                            )
+                        }
+                        else {
+
+                            $("#modal_mark_head").append(
+                                '<tr>' +
+                                '<th class="text-center">Sl.No</th><th class="text-center">Course&nbsp;Code</th>' +
+                                '<th class="text-center">Course</th><th class="text-center">CA&nbsp;Mark</th>' +
+                                (('practical' in res.data.internalData[0]) ? '<th class="text-center">Practical&nbsp;Mark</th>' : '') +
+                                '<th class="text-center">' + ((res.data.examData.programmeClass == 18) ? 'ESE' : 'ESA') + '&nbsp;Mark</th>' + // 18=>MPES
+                                '<th class="text-center">Total</th>' +
+                                '<th class="text-center">Grade</th>' +
+                                '<th class="text-center">Status</th>' +
+                                '</tr>'
+                            )
+                        }
+                    }
+
+                    // $('#result_status').empty();
+                    // $("#result_status").append('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;"> <td style="color: black;">Result&nbsp;Status</td><td style="color: black;" id="camp_name"></td></tr>')
+                    // $("#result_status").append('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;"> <td style="color: black;">Total&nbsp;Mark</td><td style="color: black;" id="camp_name">'+sum_total+'</td></tr>')
+                    // if(res.data.sgpaList.status==false){
+                    //     for(var m=0;m<res.data.sgpaList.sgpaMark.length;++m){
+
+                    //         var sgpa_data = res.data.sgpaList.sgpaMark[m].sgpa/course_length
+                    //         $("#result_status").append('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;"> <td style="color: black;">SGPA</td><td style="color: black;" id="camp_name">'+sgpa_data+'</td></tr>')
+                    //     }
+                    // }
+                    // else{
+                    // $("#result_status").append('<tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;"> <td style="color: black;">CGPA</td><td style="color: black;" id="camp_name"></td></tr>')
+                    // }
+                }
+            });
+        })
+</script>
 
     {% endblock %}
