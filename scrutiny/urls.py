@@ -46,6 +46,10 @@ from .onscreen_scrutiny import (
     CampWiseScrutinyOnscreenApplication,
     CampWiseOnscreenScrutinyAnswersheet
 )
+from revaluation.revaluation_management import (
+  StudentResultModalView,
+)
+from revaluation.urls import *
 
 urlpatterns = [
      
@@ -111,5 +115,5 @@ urlpatterns = [
   path('camp-wise-onscreen-scrutiny',CampWiseScrutinyOnscreenApplication.as_view(),name = 'camp-wise-onscreen-scrutiny'), 
   path('camp-wise-onscreen-scrutiny-answersheet',CampWiseOnscreenScrutinyAnswersheet.as_view(),name = 'camp-wise-onscreen-scrutiny-answersheet'),
 
- 
+  path('stud-result-view',StudentResultModalView.as_view(),name = 'stud-result-view'), 
 ]
