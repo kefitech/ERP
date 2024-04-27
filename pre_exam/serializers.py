@@ -442,7 +442,11 @@ class PlvfMarkStudentSerializer(serializers.ModelSerializer):
     
     def get_PLVF_marks(self,object):
         programme_semester=object.colg_batch_prgm_sem.prgm_semester
-        progm_cours_sem=ProgrammeCourseSemester.objects.filter(programme_semester=programme_semester,course__course_type__code__in=[206,207,208,218]).order_by('course_order')
+        progm_cours_sem=ProgrammeCourseSemester.objects.filter(
+            programme_semester=programme_semester,
+            course__course_type__code__in=[206,207,208,218,221]
+        ).order_by('course_order')
+
         PLVFmark_list=[]
         for  k in progm_cours_sem:
             studcours=StudentSemesterCourse.objects.filter(student_semester=object,prgm_sem_course=k).first()
