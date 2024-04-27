@@ -3602,7 +3602,6 @@ class UGMarkListGenerate(APIView):
 
                                 exnl_value = external_mark_dict["external_mark"]
                                 final_mark = float(exnl_value)
-                                print("FINAL MARK =",final_mark)
                         
                                 #----------------------------
                                 if scrutiny_mark >= final_mark and scrutiny_mark >= rev_mark:
@@ -3640,7 +3639,6 @@ class UGMarkListGenerate(APIView):
                         else:
                             external_mark_dict = {"external_mark": "NA"}
 
-                        print("THE FINAL MARK +++",finalmark_list)
                         #======== Student Moderation Mark Decryptions ========#
                         studmodemark = StudentModerationMark.objects.filter(
                             digital_false_no=digi_mark
