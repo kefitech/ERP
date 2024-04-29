@@ -3912,6 +3912,7 @@ class AnswerSheetSerialNumber(Base):
 class AnswerSheetDfmMapper(Base): 
     digital_false_no = models.ForeignKey(DigitalFalseNumber,on_delete=models.CASCADE) 
     answer_sheet = models.ForeignKey(AnswerSheetSerialNumber,on_delete=models.CASCADE)    
+    qp = models.ForeignKey(QuestionPaper, on_delete=models.CASCADE,default=None)
     
     class Meta:
         db_table = "pgd_digital_false_no_as_mapper"
