@@ -37,6 +37,7 @@ from .scrutiny_management import (
     CollegewisePrgcls,
     CollegeWiseScrutinyApplicationProgrammes,
     CollegeWiseScrutinyApplicationUpdate,
+    ScrutinyResultGenerateAndSendMemo,
     
     
     
@@ -69,6 +70,8 @@ urlpatterns = [
   path('approve-multiple-scrutiny',ApproveMultipleScrutiny.as_view(),name = 'approve-multiple-scrutiny'),
   path('reject-scrutiny',RejectScrutiny.as_view(),name = 'reject-scrutiny'),
   path('reject-multiple-scrutiny',RejectMultipleScrutiny.as_view(),name = 'reject-multiple-scrutiny'),
+  path('scrutiny-res-gen',ScrutinyResultGenerateAndSendMemo.as_view(),name = 'scrutiny-res-gen'),
+
  
   path('camp-wise-scrutiny',CampWiseScrutinyApplication.as_view(),name ='camp-wise-scrutiny'),
   path('camp-wise-scrutiny/programmes',CampWiseScrutinyApplicationProgrammes.as_view(),name = 'camp-wise-scrutiny-programmes'),
