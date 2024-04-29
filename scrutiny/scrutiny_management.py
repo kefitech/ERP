@@ -795,9 +795,7 @@ class ApproveScrutiny(ListAPIView):
             scrid = request.data.get('scrutinyid')
             prog_id = request.data.get("programme_id")
 
-
             scr = ScrutinyMark.objects.get(pk = scrid)
-
 
             ### Check User authentication For Mark Entry ###
             programme_id = scr.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.id
@@ -855,109 +853,12 @@ class ApproveScrutiny(ListAPIView):
                 
 
                 ### Send MEMEO ###
-                snd_mem_sts = scr_mark_memo_send(rev_crs,prog_id,approved_by,mark_change)
+                # snd_mem_sts = scr_mark_memo_send(rev_crs,prog_id,approved_by,mark_change)
 
-                if snd_mem_sts == False:
-                    return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='scrutiny_mark_approval.html')
+                # if snd_mem_sts == False:
+                #     return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='scrutiny_mark_approval.html')
                 rev_crs.save()
 
-                #------------------------------To Generate Result - Start ----------------------------------------------------#
-
-                #-------------To call procedure for deleting moderation if modderation already exist - start-------------------#
-                comment_text = '& deleted for Scrutiny res generation'
-                rev_crs_obj = rev_crs
-                exam_reg_id= rev_crs_obj.revaluation_application.exam_registration.id
-                input_data={"exam_reg_id":exam_reg_id}
-                params = config_uat2()
-                conn = psycopg2.connect(**params)
-                cur=conn.cursor()
-                cur.execute("CALL uok.moderation_delete_proc(%s, %s)", (Json(input_data), comment_text))
-                # cur.execute("CALL uok.moderation_delete_proc(%s)", (Json(input_data),))
-                conn.commit()
-                conn.close()
-
-                #-------------To call procedure for deleting moderation if modderation already exist - end-------------------#
-
-                #-------------To call procedure for apply moderation - start-------------------#
-                DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(id=rev_crs_obj.digital_false_no.id).last()
-                programme_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.id
-                programme_type_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_type.id
-                programme_group_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_group.id
-                programme_class_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_class.id
-                student_semester_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.student_semester.id
-                exam_obj=rev_crs_obj.revaluation_application.exam_registration.exam
-                moderation_definition_obj=ModerationDefinition.objects.filter(exam=exam_obj).first()
-                moderation_definition_id=moderation_definition_obj.id
-                moderation_status_id=ModerationStatus.objects.filter(moderation_definition=moderation_definition_obj).first().id
-                user_id = request.user.id
-
-
-                moderation_id_array=[]
-                moderation_id_array.append(moderation_definition_id)
-                mod_status_id_list=[]
-                mod_status_id_list.append(moderation_status_id)
-                programme_type_list =[]
-                programme_type_list.append(programme_type_id)
-                programme_group_list = []
-                programme_group_list.append(programme_group_id)
-                programme_class_list = []
-                programme_class_list.append(programme_class_id)
-                programme_id_list = []
-                programme_id_list.append(programme_id)
-                student_semester_id_list = []
-                student_semester_id_list.append(student_semester_id)
-                effected_by_list = []
-                effected_by_list.append(user_id)
-                
-                print("programme_type : ",programme_type_list)
-                print("programme_group_list : ",programme_group_list)
-                print("programme_class_list : ",programme_class_list)
-                print("programme_id_list : ",programme_id_list)
-                print("moderation_id_array : ",moderation_id_array)
-                print("mod_status_id_list : ",mod_status_id_list)
-                print("student_semester_id_list : ",student_semester_id_list)
-                print("effected_by_list : ",effected_by_list)
-
-                input_data={"programme_type":programme_type_list,"programme_group":programme_group_list,"programme_class":programme_class_list,"programme":programme_id_list,"moderation_definition":moderation_id_array,"moderation_status":mod_status_id_list,"student_semester":student_semester_id_list,"effected_by":effected_by_list}
-                params = config_uat2()
-                conn = psycopg2.connect(**params)
-                cur = conn.cursor()
-                cur.execute("call uok.moderation_effect_proc(%s,%s)",(Json(input_data),'res'))
-                conn.commit()
-                result = cur.fetchone()
-                conn.close()
-
-                print("AFTER MODERATION : ",result[0])
-
-                #-------------To call procedure for apply moderation - end-------------------#
-
-                #-------------To call procedure for generate result - start-------------------#
-
-                result_generation_status_id=ResultGenerationStatus.objects.filter(exam=exam_obj).first().id
-                eval_type=1
-                result_generation_status_id_list = []
-                result_generation_status_id_list.append(result_generation_status_id)
-                eval_type_id_list = []
-                eval_type_id_list.append(eval_type)
-
-                print("result_generation_status_id_list : ",result_generation_status_id_list)
-                
-                input_data={"programme_type":programme_type_list,"programme_group":programme_group_list,"programme_class":programme_class_list,"programme":programme_id_list,"res_gen_status":result_generation_status_id_list,"student_semester":student_semester_id_list,"eval_type":eval_type_id_list}
-
-                params = config_uat2()
-                conn = psycopg2.connect(**params)
-                cur=conn.cursor()
-                cur.execute("call uok.result_generate_proc(%s,%s)",(Json(input_data),'res'))
-                conn.commit()
-                result = cur.fetchone()
-                conn.close()
-
-                print("AFTER RESULT GENERATION : ",result[0])
-
-                #-------------To call procedure for generate result - end-------------------#
-
-
-                #------------------------------To Generate Result - End ----------------------------------------------------#
 
             return format_response(
             True,
@@ -966,6 +867,165 @@ class ApproveScrutiny(ListAPIView):
             status_code=status.HTTP_200_OK,
             template_name='scrutiny_mark_approval.html'
                         )
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='scrutiny_mark_approval.html')
+
+
+class ScrutinyResultGenerateAndSendMemo(ListAPIView):
+    def post(self,request):
+        try:
+
+            approved_by = request.user
+            scrid = request.data.get('scrutinyid')
+            prog_id = request.data.get("programme_id")
+            scr = ScrutinyMark.objects.get(pk = scrid)
+
+
+            ### Check User authentication For Mark Entry ###
+            programme_id = scr.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.id
+            user_auth = authenticate_user(programme_id,request.user)
+            ### Check if scanned programme is assigned to staff ###
+            if not user_auth:
+                return format_response(False,UNAUTHORIZED_USER,{},status_code=status.HTTP_200_OK)
+         
+            ### On scrutiny mark status is ACTIVE ###
+
+            if scr.status.label == ACTIVE:
+                rev_crs = RevaluationCourse.objects.filter(digital_false_no__false_number = scr.digital_false_no.false_number,revaluation_application__revaluation_application_type__code = REV_APPLN_TYPE_SCRUTINY ).first()
+                #-------------allow result generation of selected program students only - start-------------------------
+
+                DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(id=rev_crs.digital_false_no.id).last()
+
+                if programme_id not in [79,357,358,359,360,77,78]:
+                # if programme_id not in [10,11]:
+                    return format_response(False,"Sorry! Not able to publish result and generate memo.",{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='scrutiny_mark_approval.html')
+
+                #----------allow result generation of selected program students only - end-------------------------------------------------
+
+                RevaluationCourse_tot_cnt=RevaluationCourse.objects.filter(revaluation_application=rev_crs.revaluation_application).count()
+                RevaluationCourse_cmpltd_cnt=RevaluationCourse.objects.filter(revaluation_application=rev_crs.revaluation_application,status_id__in=[SCRUTINY_MARK_CHANGE,SCRUTINY_MARK_NO_CHANGE]).count()
+
+                if(RevaluationCourse_tot_cnt != RevaluationCourse_cmpltd_cnt):
+                    return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='scrutiny_mark_approval.html')
+
+                else:
+                    #------------------------------ Memo Generation - Start ----------------------------------------------------#
+                    
+                    RevaluationCourse_object=RevaluationCourse.objects.filter(revaluation_application=rev_crs.revaluation_application).all()
+                    for revaluation_course_obj in RevaluationCourse_object:
+                        rev_crs = RevaluationCourse.objects.filter(pk = revaluation_course_obj.id).first()
+
+                        if (rev_crs.new_mark != "NA" or rev_crs.new_mark is not None or rev_crs.new_mark != 0):
+                            mark_change = True
+                        else:
+                            mark_change = False
+                        ### Send MEMEO ###
+                        snd_mem_sts = scr_mark_memo_send(rev_crs,prog_id,approved_by,mark_change)
+
+                        if snd_mem_sts == False:
+                            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='scrutiny_mark_approval.html')
+                   
+                    #------------------------------Memo Generation - End -------------------------------------------------------#
+                    
+                    #------------------------------To Generate Result - Start ----------------------------------------------------#
+
+                    #-------------To call procedure for deleting moderation if modderation already exist - start-------------------#
+                    comment_text = '& deleted for Scrutiny res generation'
+                    rev_crs_obj = rev_crs
+                    exam_reg_id= rev_crs_obj.revaluation_application.exam_registration.id
+                    input_data={"exam_reg_id":exam_reg_id}
+                    params = config_uat2()
+                    conn = psycopg2.connect(**params)
+                    cur=conn.cursor()
+                    cur.execute("CALL uok.moderation_delete_proc(%s, %s)", (Json(input_data), comment_text))
+                    # cur.execute("CALL uok.moderation_delete_proc(%s)", (Json(input_data),))
+                    conn.commit()
+                    conn.close()
+
+                    #-------------To call procedure for deleting moderation if modderation already exist - end-------------------#
+
+                    #-------------To call procedure for apply moderation - start-------------------#
+                    DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(id=rev_crs_obj.digital_false_no.id).last()
+                    programme_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.id
+                    programme_type_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_type.id
+                    programme_group_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_group.id
+                    programme_class_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_class.id
+                    student_semester_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.student_semester.id
+                    exam_obj=rev_crs_obj.revaluation_application.exam_registration.exam
+                    moderation_definition_obj=ModerationDefinition.objects.filter(exam=exam_obj).first()
+                    moderation_definition_id=moderation_definition_obj.id
+                    moderation_status_id=ModerationStatus.objects.filter(moderation_definition=moderation_definition_obj).first().id
+                    user_id = request.user.id
+
+
+                    moderation_id_array=[]
+                    moderation_id_array.append(moderation_definition_id)
+                    mod_status_id_list=[]
+                    mod_status_id_list.append(moderation_status_id)
+                    programme_type_list =[]
+                    programme_type_list.append(programme_type_id)
+                    programme_group_list = []
+                    programme_group_list.append(programme_group_id)
+                    programme_class_list = []
+                    programme_class_list.append(programme_class_id)
+                    programme_id_list = []
+                    programme_id_list.append(programme_id)
+                    student_semester_id_list = []
+                    student_semester_id_list.append(student_semester_id)
+                    effected_by_list = []
+                    effected_by_list.append(user_id)
+                
+
+
+                    input_data={"programme_type":programme_type_list,"programme_group":programme_group_list,"programme_class":programme_class_list,"programme":programme_id_list,"moderation_definition":moderation_id_array,"moderation_status":mod_status_id_list,"student_semester":student_semester_id_list,"effected_by":effected_by_list}
+                    params = config_uat2()
+                    conn = psycopg2.connect(**params)
+                    cur = conn.cursor()
+                    cur.execute("call uok.moderation_effect_proc(%s,%s)",(Json(input_data),'res'))
+                    conn.commit()
+                    result = cur.fetchone()
+                    conn.close()
+
+                    print("AFTER MODERATION : ",result[0])
+
+                    #-------------To call procedure for apply moderation - end-------------------#
+
+                    #-------------To call procedure for generate result - start-------------------#
+
+                    result_generation_status_id=ResultGenerationStatus.objects.filter(exam=exam_obj).first().id
+                    eval_type=1
+                    result_generation_status_id_list = []
+                    result_generation_status_id_list.append(result_generation_status_id)
+                    eval_type_id_list = []
+                    eval_type_id_list.append(eval_type)
+
+                    print("result_generation_status_id_list : ",result_generation_status_id_list)
+                    
+                    input_data={"programme_type":programme_type_list,"programme_group":programme_group_list,"programme_class":programme_class_list,"programme":programme_id_list,"res_gen_status":result_generation_status_id_list,"student_semester":student_semester_id_list,"eval_type":eval_type_id_list}
+
+                    params = config_uat2()
+                    conn = psycopg2.connect(**params)
+                    cur=conn.cursor()
+                    cur.execute("call uok.result_generate_proc(%s,%s)",(Json(input_data),'res'))
+                    conn.commit()
+                    result = cur.fetchone()
+                    conn.close()
+
+                    print("AFTER RESULT GENERATION : ",result[0])
+
+                    #-------------To call procedure for generate result - end-------------------#
+
+
+                    #------------------------------To Generate Result - End ----------------------------------------------------#
+
+            return format_response(
+            True,
+            FETCH_SUCCESS_MSG,
+            data = {},
+            status_code=status.HTTP_200_OK,
+            template_name='scrutiny_mark_approval.html')
         
         except Exception as e:
             logger.error(e,exc_info=True)

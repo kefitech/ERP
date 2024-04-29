@@ -377,7 +377,7 @@
                                                                 </div>
                                                                 <div class="modal-footer">
                                                                     <button type="button" class="btn" data-dismiss="modal">Close</button>
-                                                                    <button type="button" class="btn btn-primary" id="scrApprove">Approve,Generate Result & Send Memo</button>
+                                                                    <button type="button" class="btn btn-primary" id="scrApprove">Approve</button>
                                                                     <button type="button" class="btn btn-danger" id="scrReject">Reject</button>
                                                                     <input id="scrId" hidden>
                                                                 </div>
@@ -820,21 +820,21 @@
                             
                             if(scrappl.status=="PENDING")
                             {
-                            tr =$('<tr><td class="text-center"><label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info" value="'+scrappl.scrid+'">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label></td><td class="text-center">' + sl_no + '</td><td class="text-center">' + scrappl.candidateCode + '</td><td class="text-center">'+ scrappl.candidate +'</td><td class="text-center">' + scrappl.collegeCode + '</td><td><div style="display: inline-flex;"><div class="t-dot bg-danger mt-1"></div>&nbsp;' + scrappl.status + '</div></td><td class="text-center"><div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a id="studenView" class="dropdown-item viewcandidateCode" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg1" data-value='+ scrappl.scrid +'>View</a><a id="apr_or_reject" class="dropdown-item candidateCode" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" data-value='+scrappl.scrid+'>Approve/Reject & Regenerate Result</a></div></div></td></tr>');
+                            tr =$('<tr><td class="text-center"><label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info" value="'+scrappl.scrid+'">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label></td><td class="text-center">' + sl_no + '</td><td class="text-center">' + scrappl.candidateCode + '</td><td class="text-center">'+ scrappl.candidate +'</td><td class="text-center">' + scrappl.collegeCode + '</td><td><div style="display: inline-flex;"><div class="t-dot bg-danger mt-1"></div>&nbsp;' + scrappl.status + '</div></td><td class="text-center"><div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a id="studenView" class="dropdown-item viewcandidateCode" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg1" data-value='+ scrappl.scrid +'>View</a><a id="apr_or_reject" class="dropdown-item candidateCode" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" data-value='+scrappl.scrid+'>Approve/Reject</a></div></div></td></tr>');
                 
 
                             table.row.add(tr[0]).draw();
                             }
                             if(scrappl.status=="VERIFIED")
                             {
-                            tr =$('<tr><td class="text-center"><label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info" value="'+scrappl.scrid+'">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label></td><td class="text-center">' + sl_no + '</td><td class="text-center">' + scrappl.candidateCode + '</td><td class="text-center">'+ scrappl.candidate +'</td><td class="text-center">' + scrappl.collegeCode + '</td><td><div style="display: inline-flex;"><div class="t-dot bg-warning mt-1"></div>&nbsp;' + scrappl.status + '</div></td><td class="text-center"><div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a id="studenView" class="dropdown-item viewcandidateCode" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg1" data-value='+ scrappl.scrid +'>View</a><a id="apr_or_reject" class="dropdown-item candidateCode" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" data-value='+scrappl.scrid+'>Approve/Reject & Regenerate Result</a></div></div></td></tr>');
+                            tr =$('<tr><td class="text-center"><label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info" value="'+scrappl.scrid+'">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label></td><td class="text-center">' + sl_no + '</td><td class="text-center">' + scrappl.candidateCode + '</td><td class="text-center">'+ scrappl.candidate +'</td><td class="text-center">' + scrappl.collegeCode + '</td><td><div style="display: inline-flex;"><div class="t-dot bg-warning mt-1"></div>&nbsp;' + scrappl.status + '</div></td><td class="text-center"><div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a id="studenView" class="dropdown-item viewcandidateCode" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg1" data-value='+ scrappl.scrid +'>View</a><a id="apr_or_reject" class="dropdown-item candidateCode" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" data-value='+scrappl.scrid+'>Approve/Reject</a></div></div></td></tr>');
 
                             table.row.add(tr[0]).draw();
                             }
                             
                             if(scrappl.status=="ACTIVE")
                             {
-                            tr =$('<tr><td class="text-center"><label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info" value="'+scrappl.scrid+'" disabled>\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label></td><td class="text-center">' + sl_no + '</td><td class="text-center">' + scrappl.candidateCode + '</td><td class="text-center">'+ scrappl.candidate +'</td><td class="text-center">' + scrappl.collegeCode + '</td><td><div style="display: inline-flex;"><div class="t-dot bg-success mt-1"></div>&nbsp;' + scrappl.status + '</div></td><td class="text-center"><div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a id="studenView" class="dropdown-item viewcandidateCode" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg1" data-value='+ scrappl.scrid +' >View</a><a id="RsltViewBtn" class="dropdown-item candidateCode" href="javascript:void(0);" data-toggle="modal" data-target="#ResultViewModal" data-value='+scrappl.scrid+'>Result View</a></div></div></td></tr>');
+                            tr =$('<tr><td class="text-center"><label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info" value="'+scrappl.scrid+'" disabled>\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label></td><td class="text-center">' + sl_no + '</td><td class="text-center">' + scrappl.candidateCode + '</td><td class="text-center">'+ scrappl.candidate +'</td><td class="text-center">' + scrappl.collegeCode + '</td><td><div style="display: inline-flex;"><div class="t-dot bg-success mt-1"></div>&nbsp;' + scrappl.status + '</div></td><td class="text-center"><div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a id="studenView" class="dropdown-item viewcandidateCode" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg1" data-value='+ scrappl.scrid +' >View</a><a id="RsltViewBtn" class="dropdown-item candidateCode" href="javascript:void(0);" data-toggle="modal" data-target="#ResultViewModal" data-value=' + exam_id + ',' + scrappl.cndId + '>Result View</a><a id="res_gen" class="dropdown-item candidateCode" href="javascript:void(0);" data-value='+scrappl.scrid+'>Generate Result & Send Memo</a></div></div></td></tr>');
 
                             table.row.add(tr[0]).draw();
 
@@ -913,6 +913,69 @@
         }
             
         })
+
+
+        $(document).on('click', "#res_gen", function(){
+
+            var url = "{% url 'scrutiny-res-gen' %}";
+            var token = "{{csrf_token}}";
+
+            var scrid = $(this).attr('data-value')
+            var programme_id=$("#programme").val();
+
+
+            data = {
+                "scrutinyid": scrid,
+                "programme_id":programme_id,
+            }
+
+            $.ajax({
+
+                url: url,
+                type: 'post',
+                data: data,
+                headers: {
+                    "X-CSRFToken": token
+                },
+                dataType: 'json',
+                success: function (res) {
+                    if(res.success == true){
+                        
+                        swal({
+                            title: 'Done!',
+                            text: data.message,
+                            type: 'success',
+                            padding: '2em',
+                        })
+                    }else{
+                        swal({
+                            title: 'Error!',
+                            text: res.message,
+                            type: 'error',
+                            padding: '2em',
+                        })
+
+                    }
+                    
+                    // $('.bd-example-modal-lg').modal('hide');
+                    // $("#submit").click()
+
+
+                },
+                error: function (res)
+                {
+                    swal({
+                        "title": "Oops!",
+                        type: 'error',
+                        "text": res.message,
+                        padding: '2em'
+                    })
+                // location.reload();
+            }
+
+            });
+        });
+
 
 
         $(document).on('click', "#studenView", function(){
@@ -1323,8 +1386,9 @@
 <script>
     $(document).on('click', "#RsltViewBtn", function(){
         var token = '{{csrf_token}}'
-        var exam_value = 111
-        var usr_id = 6042
+        var exam_value = $(this).data('value').split(',')[0];
+        var usr_id = $(this).data('value').split(',')[1];
+
         var sem = $("#semester").val()
         $('#result_failed').css('visibility', 'hidden')
         // $('#result_pass').css('visibility','hidden')
@@ -1364,8 +1428,7 @@
                     var abc = [];
                     var final_status = []
                     var isPass = 0;
-                    // console.log(res.data.sgpaList.sgpaMark)
-                    // console.log("DATA:",res.data)
+
                     for (var i = 0; i < cous.length; ++i) {
                         final_status.push(res.data.internalData[i].gradestatus);
                     }
