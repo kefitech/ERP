@@ -760,8 +760,50 @@ class ConsolidatedMarkListGenerate(APIView):
                     ext_min_mark = 0
                     if m_extrl_:
                         ext_min_mark = m_extrl_[0].get("min_mark")
+                    #--Scritny code-------------------------
+                    
+                    RevaluationCourseObjScrutiny=RevaluationCourse.objects.filter(digital_false_no=mark.digital_false_no,revaluation_application__revaluation_application_type__code=REV_APPLN_TYPE_SCRUTINY,status_id=RESULT_GENERATED).first()
+                    
+                    #-- If Scrutiny mark is present,greater of regular and scrutiny is taken START-------------------------
 
-                    if mark:
+                    if RevaluationCourseObjScrutiny and RevaluationCourseObjScrutiny.new_mark != 0 and RevaluationCourseObjScrutiny.new_mark !="NA" and RevaluationCourseObjScrutiny.new_mark is not None :
+                                
+                                lenth = len(RevaluationCourseObjScrutiny.new_mark) - 1
+                                mymark = RevaluationCourseObjScrutiny.new_mark[2:lenth]
+                                decrypted_message = f_mark.decrypt(
+                                    (str(mymark).encode())
+                                )
+                                external_mark_dict = {
+                                    "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
+                                }
+                                exnl_value = external_mark_dict["external_mark"]
+                                scrutiny_mark = float(exnl_value)
+                                
+                                #---esa mark------------------------------------
+
+                                lenth = len(mark.mark) - 1
+                                mymark = mark.mark[2:lenth]
+
+                                decrypted_message = f_mark.decrypt(
+                                    (str(mymark).encode())
+                                )
+                                external_mark_dict = {
+                                    "external_mark": decrypted_message.decode()
+                                }
+
+                                exnl_value = external_mark_dict["external_mark"]
+
+                                final_mark = float(exnl_value)
+                        
+                                #-------------------------------------------------
+                                if scrutiny_mark >= final_mark :
+                                    finalmark_list = scrutiny_mark
+
+                                else:
+                                    finalmark_list = final_mark
+                    #-- If Scrutiny mark is present,greater of regular and scrutiny is taken END-------------------------
+
+                    elif mark:
                         # with open("pvt_key_me.pem", "r") as privatefile:
                         #     private_key = privatefile.read()
 
@@ -3568,7 +3610,6 @@ class UGMarkListGenerate(APIView):
                             }
                             exnl_value = external_mark_dict["external_mark"]
                             rev_mark = float(exnl_value)
-                            print("REVALUATION MARK :",rev_mark)
                             finalmark_list = float(exnl_value)
                         #------------------------------------------------------------------------------------------------
                         
@@ -5657,6 +5698,10 @@ class UGMarkListGenerate(APIView):
                                 crs_prms_value_esa,
                             )
                         )
+                        #-- Scrutiny Object 
+                        
+                        RevaluationCourseObjScrutiny=RevaluationCourse.objects.filter(digital_false_no=mark.digital_false_no,revaluation_application__revaluation_application_type__code=REV_APPLN_TYPE_SCRUTINY,status_id=RESULT_GENERATED).first()
+
                         #------------------------------------If revaluation marks exist, Revaluation marks will be taken instead of regular marks  - start ---------------------
 
                         RevaluationCourseObj=RevaluationCourse.objects.filter(digital_false_no=mark.digital_false_no,revaluation_application__revaluation_application_type__code=REVALUATION_APPLICATION,status_id=RESULT_GENERATED).first()
@@ -5671,10 +5716,51 @@ class UGMarkListGenerate(APIView):
                                 "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
                             }
                             exnl_value = external_mark_dict["external_mark"]
-
+                            rev_mark = float(exnl_value)
                             finalmark_list = float(exnl_value)
                         #------------------------------------If revaluation marks exist, Revaluation marks will be taken instead of regular marks  - end ---------------------
+                        #------------------------------------If scrutiny mark exist,the greater out of revaluation,scrutiny and regular marks will be taken ------------------  
+                        
+                        elif RevaluationCourseObjScrutiny and RevaluationCourseObjScrutiny.new_mark != 0 and RevaluationCourseObjScrutiny.new_mark !="NA" and RevaluationCourseObjScrutiny.new_mark is not None :
+                                
+                                lenth = len(RevaluationCourseObjScrutiny.new_mark) - 1
+                                mymark = RevaluationCourseObjScrutiny.new_mark[2:lenth]
+                                decrypted_message = f_mark.decrypt(
+                                    (str(mymark).encode())
+                                )
+                                external_mark_dict = {
+                                    "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
+                                }
+                                exnl_value = external_mark_dict["external_mark"]
+                                scrutiny_mark = float(exnl_value)
+                                
+                                #---esa mark------------------------------------
 
+                                lenth = len(mark.mark) - 1
+                                mymark = mark.mark[2:lenth]
+
+                                decrypted_message = f_mark.decrypt(
+                                    (str(mymark).encode())
+                                )
+                                external_mark_dict = {
+                                    "external_mark": decrypted_message.decode()
+                                }
+
+                                exnl_value = external_mark_dict["external_mark"]
+                                final_mark = float(exnl_value)
+                        
+                                #----------------------------
+                                if scrutiny_mark >= final_mark and scrutiny_mark >= rev_mark:
+                                    finalmark_list = scrutiny_mark
+                                elif final_mark >= scrutiny_mark and final_mark >= rev_mark:
+                                    finalmark_list = final_mark
+                                
+                                else:
+                                    finalmark_list = rev_mark
+
+                        #------------------------------------If scrutiny mark exist,the greater out of revaluation,scrutiny and regular marks will be taken (END)------------------  
+
+                        
                         elif mark:
                             # with open("pvt_key_me.pem", "r") as privatefile:
                             #     private_key = privatefile.read()
@@ -8659,7 +8745,69 @@ class GenerateUGConsolidate(APIView):
 
                             # print(credits_extrl_,'crs_prms_value_credits')
 
-                            if mark:
+                            #-----scrutiny object-----------------------------------------------------------
+
+                            RevaluationCourseObjScrutiny=RevaluationCourse.objects.filter(digital_false_no=mark.digital_false_no,revaluation_application__revaluation_application_type__code=REV_APPLN_TYPE_SCRUTINY,status_id=RESULT_GENERATED).first()
+                            #------------------------------------If revaluation marks exist, Revaluation marks will be taken instead of regular marks  - start ---------------------
+
+                            RevaluationCourseObj=RevaluationCourse.objects.filter(digital_false_no=mark.digital_false_no,revaluation_application__revaluation_application_type__code=REVALUATION_APPLICATION,status_id=RESULT_GENERATED).first()
+                            if RevaluationCourseObj and RevaluationCourseObj.new_mark != 0 and RevaluationCourseObj.new_mark !="NA" and RevaluationCourseObj.new_mark is not None :
+                                lenth = len(RevaluationCourseObj.new_mark) - 1
+                                mymark = RevaluationCourseObj.new_mark[2:lenth]
+
+                                decrypted_message = f_mark.decrypt(
+                                    (str(mymark).encode())
+                                )
+                                external_mark_dict = {
+                                    "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
+                                }
+                                exnl_value = external_mark_dict["external_mark"]
+                                rev_mark = float(exnl_value)
+                                finalmark_list = float(exnl_value)
+
+                            #------------------------If revaluation marks exist, Revaluation marks will be taken instead of regular marks  - end ------------------------------------------------------------------------
+
+
+                            #---If scrutiny marks exist, greater of 3 marks will be taken - start--------------------------------------------------------------------------------------------
+
+                            elif RevaluationCourseObjScrutiny and RevaluationCourseObjScrutiny.new_mark != 0 and RevaluationCourseObjScrutiny.new_mark !="NA" and RevaluationCourseObjScrutiny.new_mark is not None :
+
+                                    lenth = len(RevaluationCourseObjScrutiny.new_mark) - 1
+                                    mymark = RevaluationCourseObjScrutiny.new_mark[2:lenth]
+                                    decrypted_message = f_mark.decrypt(
+                                        (str(mymark).encode())
+                                    )
+                                    external_mark_dict = {
+                                        "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
+                                    }
+                                    exnl_value = external_mark_dict["external_mark"]
+                                    scrutiny_mark = float(exnl_value)
+
+                                    #---esa mark------------------------------------
+
+                                    lenth = len(mark.mark) - 1
+                                    mymark = mark.mark[2:lenth]
+
+                                    decrypted_message = f_mark.decrypt(
+                                        (str(mymark).encode())
+                                    )
+                                    external_mark_dict = {
+                                        "external_mark": decrypted_message.decode()
+                                    }
+
+                                    exnl_value = external_mark_dict["external_mark"]
+                                    final_mark = float(exnl_value)
+
+                                    #----------------------------
+                                    if scrutiny_mark >= final_mark and scrutiny_mark >= rev_mark:
+                                        finalmark_list = scrutiny_mark
+                                    elif final_mark >= scrutiny_mark and final_mark >= rev_mark:
+                                        finalmark_list = final_mark
+                                    else:
+                                        finalmark_list = rev_mark
+                            #---If scrutiny marks exist, greater of 3 marks will be taken - end--------------------------------------------------------------------------------------------
+
+                            elif mark:
                                 # with open("pvt_key_me.pem", "r") as privatefile:
                                 #     private_key = privatefile.read()
 
@@ -12889,6 +13037,9 @@ class MarklistPortal(APIView):
                         if m_extrl_:
                             ext_min_mark = m_extrl_[0].get("min_mark")
 
+                        #-- Scrutiny Object 
+                        
+                        RevaluationCourseObjScrutiny=RevaluationCourse.objects.filter(digital_false_no=mark.digital_false_no,revaluation_application__revaluation_application_type__code=REV_APPLN_TYPE_SCRUTINY,status_id=RESULT_GENERATED).first()
                         #------------------------------------If revaluation marks exist, Revaluation marks will be taken instead of regular marks  - start ---------------------
 
                         RevaluationCourseObj=RevaluationCourse.objects.filter(digital_false_no=mark.digital_false_no,revaluation_application__revaluation_application_type__code=REVALUATION_APPLICATION,status_id=RESULT_GENERATED).first()
@@ -12904,11 +13055,49 @@ class MarklistPortal(APIView):
                                 "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
                             }
                             exnl_value = external_mark_dict["external_mark"]
-
+                            rev_mark = float(exnl_value)
                             finalmark_list = float(exnl_value)
 
                         #------------------------------------If revaluation marks exist, Revaluation marks will be taken instead of regular marks - end ---------------------
+                        
+                        #---If scrutiny marks exist, greater of 3 marks will be taken - start--------------------------------------------------------------------------------------------
 
+                        elif RevaluationCourseObjScrutiny and RevaluationCourseObjScrutiny.new_mark != 0 and RevaluationCourseObjScrutiny.new_mark !="NA" and RevaluationCourseObjScrutiny.new_mark is not None :
+                                
+                                lenth = len(RevaluationCourseObjScrutiny.new_mark) - 1
+                                mymark = RevaluationCourseObjScrutiny.new_mark[2:lenth]
+                                decrypted_message = f_mark.decrypt(
+                                    (str(mymark).encode())
+                                )
+                                external_mark_dict = {
+                                    "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
+                                }
+                                exnl_value = external_mark_dict["external_mark"]
+                                scrutiny_mark = float(exnl_value)
+                                
+                                #---esa mark------------------------------------
+
+                                lenth = len(mark.mark) - 1
+                                mymark = mark.mark[2:lenth]
+
+                                decrypted_message = f_mark.decrypt(
+                                    (str(mymark).encode())
+                                )
+                                external_mark_dict = {
+                                    "external_mark": decrypted_message.decode()
+                                }
+
+                                exnl_value = external_mark_dict["external_mark"]
+                                final_mark = float(exnl_value)
+                        
+                                #----------------------------
+                                if scrutiny_mark >= final_mark and scrutiny_mark >= rev_mark:
+                                    finalmark_list = scrutiny_mark
+                                elif final_mark >= scrutiny_mark and final_mark >= rev_mark:
+                                    finalmark_list = final_mark
+                                
+                                else:
+                                    finalmark_list = rev_mark
                         elif mark:
                             # with open("pvt_key_me.pem", "r") as privatefile:
                             #     private_key = privatefile.read()
@@ -14479,6 +14668,11 @@ class MarklistPortal(APIView):
                         if m_extrl_:
                             ext_min_mark = m_extrl_[0].get("min_mark")
 
+                        
+                        #-------Scrutiny Object -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+                        RevaluationCourseObjScrutiny=RevaluationCourse.objects.filter(digital_false_no=mark.digital_false_no,revaluation_application__revaluation_application_type__code=REV_APPLN_TYPE_SCRUTINY,status_id=RESULT_GENERATED).first()
+
                         #------------------------------------If revaluation marks exist, Revaluation marks will be taken instead of regular marks  - start ---------------------
 
                         RevaluationCourseObj=RevaluationCourse.objects.filter(digital_false_no=mark.digital_false_no,revaluation_application__revaluation_application_type__code=REVALUATION_APPLICATION,status_id=RESULT_GENERATED).first()
@@ -14494,10 +14688,51 @@ class MarklistPortal(APIView):
                                 "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
                             }
                             exnl_value = external_mark_dict["external_mark"]
-
+                            rev_mark = float(exnl_value)
                             finalmark_list = float(exnl_value)
 
                         #------------------------------------If revaluation marks exist, Revaluation marks will be taken instead of regular marks - end ---------------------
+                        #---If scrutiny marks exist, greater of 3 marks will be taken - start--------------------------------------------------------------------------------------------
+
+                        elif RevaluationCourseObjScrutiny and RevaluationCourseObjScrutiny.new_mark != 0 and RevaluationCourseObjScrutiny.new_mark !="NA" and RevaluationCourseObjScrutiny.new_mark is not None :
+                                
+                                lenth = len(RevaluationCourseObjScrutiny.new_mark) - 1
+                                mymark = RevaluationCourseObjScrutiny.new_mark[2:lenth]
+                                decrypted_message = f_mark.decrypt(
+                                    (str(mymark).encode())
+                                )
+                                external_mark_dict = {
+                                    "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
+                                }
+                                exnl_value = external_mark_dict["external_mark"]
+                                scrutiny_mark = float(exnl_value)
+                                
+                                #---esa mark------------------------------------
+
+                                lenth = len(mark.mark) - 1
+                                mymark = mark.mark[2:lenth]
+
+                                decrypted_message = f_mark.decrypt(
+                                    (str(mymark).encode())
+                                )
+                                external_mark_dict = {
+                                    "external_mark": decrypted_message.decode()
+                                }
+
+                                exnl_value = external_mark_dict["external_mark"]
+                                final_mark = float(exnl_value)
+                        
+                                #----------------------------
+                                if scrutiny_mark >= final_mark and scrutiny_mark >= rev_mark:
+                                    finalmark_list = scrutiny_mark
+                                elif final_mark >= scrutiny_mark and final_mark >= rev_mark:
+                                    finalmark_list = final_mark
+                                
+                                else:
+                                    finalmark_list = rev_mark
+
+                        #-----------------------------------------------------------------------------------------------
+                        
                         elif mark:
                             # with open("pvt_key_me.pem", "r") as privatefile:
                             #     private_key = privatefile.read()
@@ -16281,6 +16516,12 @@ class MarklistPortal(APIView):
                                     crs_prms_value_esa,
                                 )
                             )
+
+                            
+                            #----------- Scrutiny Object----------------------------------------------------------------------------
+
+                            RevaluationCourseObjScrutiny=RevaluationCourse.objects.filter(digital_false_no=mark.digital_false_no,revaluation_application__revaluation_application_type__code=REV_APPLN_TYPE_SCRUTINY,status_id=RESULT_GENERATED).first()
+
                             #------------------------------------If revaluation marks exist, Revaluation marks will be taken instead of regular marks  - start ---------------
 
                             RevaluationCourseObj=RevaluationCourse.objects.filter(digital_false_no=mark.digital_false_no,revaluation_application__revaluation_application_type__code=REVALUATION_APPLICATION,status_id=RESULT_GENERATED).first()
@@ -16295,8 +16536,50 @@ class MarklistPortal(APIView):
                                     "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
                                 }
                                 exnl_value = external_mark_dict["external_mark"]
-
+                                rev_mark = float(exnl_value)
                                 finalmark_list = float(exnl_value)
+
+                            #---If scrutiny marks exist, greater of 3 marks will be taken - start--------------------------------------------------------------------------------------------
+
+                            elif RevaluationCourseObjScrutiny and RevaluationCourseObjScrutiny.new_mark != 0 and RevaluationCourseObjScrutiny.new_mark !="NA" and RevaluationCourseObjScrutiny.new_mark is not None :
+
+                                lenth = len(RevaluationCourseObjScrutiny.new_mark) - 1
+                                mymark = RevaluationCourseObjScrutiny.new_mark[2:lenth]
+                                decrypted_message = f_mark.decrypt(
+                                    (str(mymark).encode())
+                                )
+                                external_mark_dict = {
+                                    "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
+                                }
+                                exnl_value = external_mark_dict["external_mark"]
+                                scrutiny_mark = float(exnl_value)
+                                #---esa mark------------------------------------
+                                lenth = len(mark.mark) - 1
+                                mymark = mark.mark[2:lenth]
+
+                                decrypted_message = f_mark.decrypt(
+                                    (str(mymark).encode())
+                                )
+                                external_mark_dict = {
+                                    "external_mark": decrypted_message.decode()
+                                }
+                                exnl_value = external_mark_dict["external_mark"]
+                                final_mark = float(exnl_value)
+                                #-------------------------
+                                if RevaluationCourseObj:
+                                    if scrutiny_mark >= final_mark and scrutiny_mark >= rev_mark:
+                                        finalmark_list = scrutiny_mark
+                                    elif final_mark >= scrutiny_mark and final_mark >= rev_mark:
+                                        finalmark_list = final_mark
+                                    else:
+                                        finalmark_list = rev_mark
+                                else :
+                                    if scrutiny_mark >= final_mark:
+                                        finalmark_list = scrutiny_mark
+                                    elif final_mark >= scrutiny_mark:
+                                        finalmark_list = final_mark
+
+                            #-----------------------------------------------------------------------------------------------
 
                             elif mark:
                                 # with open("pvt_key_me.pem", "r") as privatefile:
@@ -18751,7 +19034,13 @@ class ConsolidatedPortal(APIView):
                                         crs_prms_value_esa,
                                     )
                             )
-                                #------------------------------------If revaluation marks exist, Revaluation marks will be taken instead of regular marks  - start ---------------------
+
+                            
+                            # --------------- Scrutiny Object ----------------------------------------------------------------------------------------------
+
+                            RevaluationCourseObjScrutiny=RevaluationCourse.objects.filter(digital_false_no=mark.digital_false_no,revaluation_application__revaluation_application_type__code=REV_APPLN_TYPE_SCRUTINY,status_id=RESULT_GENERATED).first()
+
+                            #------------------------------------If revaluation marks exist, Revaluation marks will be taken instead of regular marks  - start ---------------------
 
                             RevaluationCourseObj=RevaluationCourse.objects.filter(digital_false_no=mark.digital_false_no,revaluation_application__revaluation_application_type__code=REVALUATION_APPLICATION,status_id=RESULT_GENERATED).first()
 
@@ -18766,10 +19055,53 @@ class ConsolidatedPortal(APIView):
                                     "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
                                 }
                                 exnl_value = external_mark_dict["external_mark"]
-
+                                rev_mark = float(exnl_value)
                                 finalmark_list = float(exnl_value)
 
                             #------------------------------------If revaluation marks exist, Revaluation marks will be taken instead of regular marks - end ---------------------
+                            #---If scrutiny marks exist, greater of 3 marks will be taken - start--------------------------------------------------------------------------------------------
+
+                            elif RevaluationCourseObjScrutiny and RevaluationCourseObjScrutiny.new_mark != 0 and RevaluationCourseObjScrutiny.new_mark !="NA" and RevaluationCourseObjScrutiny.new_mark is not None :
+                                
+                                lenth = len(RevaluationCourseObjScrutiny.new_mark) - 1
+                                mymark = RevaluationCourseObjScrutiny.new_mark[2:lenth]
+                                decrypted_message = f_mark.decrypt(
+                                    (str(mymark).encode())
+                                )
+                                external_mark_dict = {
+                                    "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
+                                }
+                                exnl_value = external_mark_dict["external_mark"]
+                                scrutiny_mark = float(exnl_value)
+                                
+                                #---esa mark------------------------------------
+
+                                lenth = len(mark.mark) - 1
+                                mymark = mark.mark[2:lenth]
+
+                                decrypted_message = f_mark.decrypt(
+                                    (str(mymark).encode())
+                                )
+                                external_mark_dict = {
+                                    "external_mark": decrypted_message.decode()
+                                }
+
+                                exnl_value = external_mark_dict["external_mark"]
+                                final_mark = float(exnl_value)
+                        
+                                #----------------------------
+                                if scrutiny_mark >= final_mark and scrutiny_mark >= rev_mark:
+                                    finalmark_list = scrutiny_mark
+                                elif final_mark >= scrutiny_mark and final_mark >= rev_mark:
+                                    finalmark_list = final_mark
+                                
+                                else:
+                                    finalmark_list = rev_mark
+
+                        #-----------------------------------------------------------------------------------------------
+
+                            
+                            
                             elif mark:
                                 # with open("pvt_key_me.pem", "r") as privatefile:
                                 #     private_key = privatefile.read()
@@ -20895,6 +21227,11 @@ class ConsolidatedPortal(APIView):
                                         )
                                 )
 
+                                
+                                #---- Scrutiny Object ---------------------------------------------------------------------------------------------
+
+                                RevaluationCourseObjScrutiny=RevaluationCourse.objects.filter(digital_false_no=mark.digital_false_no,revaluation_application__revaluation_application_type__code=REV_APPLN_TYPE_SCRUTINY,status_id=RESULT_GENERATED).first()
+
                                 #------------------------------------If revaluation marks exist, Revaluation marks will be taken instead of regular marks - start ---------------------
 
                                 RevaluationCourseObj=RevaluationCourse.objects.filter(digital_false_no=mark.digital_false_no,revaluation_application__revaluation_application_type__code=REVALUATION_APPLICATION,status_id=RESULT_GENERATED).first()
@@ -20910,14 +21247,54 @@ class ConsolidatedPortal(APIView):
                                         "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
                                     }
                                     exnl_value = external_mark_dict["external_mark"]
-
+                                    rev_mark = float(exnl_value)
                                     finalmark_list = float(exnl_value)
 
                                 #------------------------------------If revaluation marks exist, Revaluation marks will be taken instead of regular marks - end ---------------------
 
+                                #---If scrutiny marks exist, greater of 3 marks will be taken - start--------------------------------------------------------------------------------------------
+
+                                elif RevaluationCourseObjScrutiny and RevaluationCourseObjScrutiny.new_mark != 0 and RevaluationCourseObjScrutiny.new_mark !="NA" and RevaluationCourseObjScrutiny.new_mark is not None :
+                                
+                                    lenth = len(RevaluationCourseObjScrutiny.new_mark) - 1
+                                    mymark = RevaluationCourseObjScrutiny.new_mark[2:lenth]
+                                    decrypted_message = f_mark.decrypt(
+                                        (str(mymark).encode())
+                                    )
+                                    external_mark_dict = {
+                                        "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
+                                    }
+                                    exnl_value = external_mark_dict["external_mark"]
+                                    scrutiny_mark = float(exnl_value)
+
+                                    #---esa mark------------------------------------
+
+                                    lenth = len(mark.mark) - 1
+                                    mymark = mark.mark[2:lenth]
+
+                                    decrypted_message = f_mark.decrypt(
+                                        (str(mymark).encode())
+                                    )
+                                    external_mark_dict = {
+                                        "external_mark": decrypted_message.decode()
+                                    }
+
+                                    exnl_value = external_mark_dict["external_mark"]
+                                    final_mark = float(exnl_value)
+
+                                    #----------------------------
+                                    if scrutiny_mark >= final_mark and scrutiny_mark >= rev_mark:
+                                        finalmark_list = scrutiny_mark
+                                    elif final_mark >= scrutiny_mark and final_mark >= rev_mark:
+                                        finalmark_list = final_mark
+
+                                    else:
+                                        finalmark_list = rev_mark
+
+                                #-----------------------------------------------------------------------------------------------
+
                                 elif mark:
                                  
-
                                     lenth = len(mark.mark) - 1
                                     mymark = mark.mark[2:lenth]
 
@@ -22786,8 +23163,49 @@ class ConsolidatedPortal(APIView):
                         ext_min_mark = 0
                         if m_extrl_:
                             ext_min_mark = m_extrl_[0].get("min_mark")
+                        
+                        # -------- Scrutiny Object ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                        
+                        RevaluationCourseObjScrutiny=RevaluationCourse.objects.filter(digital_false_no=mark.digital_false_no,revaluation_application__revaluation_application_type__code=REV_APPLN_TYPE_SCRUTINY,status_id=RESULT_GENERATED).first()
+                        #---If scrutiny marks exist, greater of 3 marks will be taken - start--------------------------------------------------------------------------------------------
 
-                        if mark:
+                        if RevaluationCourseObjScrutiny and RevaluationCourseObjScrutiny.new_mark != 0 and RevaluationCourseObjScrutiny.new_mark !="NA" and RevaluationCourseObjScrutiny.new_mark is not None :
+                                
+                            lenth = len(RevaluationCourseObjScrutiny.new_mark) - 1
+                            mymark = RevaluationCourseObjScrutiny.new_mark[2:lenth]
+                            decrypted_message = f_mark.decrypt(
+                                (str(mymark).encode())
+                            )
+                            external_mark_dict = {
+                                "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
+                            }
+                            exnl_value = external_mark_dict["external_mark"]
+                            scrutiny_mark = float(exnl_value)
+                            
+                            #---esa mark------------------------------------
+                            lenth = len(mark.mark) - 1
+                            mymark = mark.mark[2:lenth]
+                            decrypted_message = f_mark.decrypt(
+                                (str(mymark).encode())
+                            )
+                            external_mark_dict = {
+                                "external_mark": decrypted_message.decode()
+                            }
+
+                            exnl_value = external_mark_dict["external_mark"]
+                            final_mark = float(exnl_value)
+                    
+                            #----------------------------
+                            if scrutiny_mark >= final_mark:
+                                finalmark_list = scrutiny_mark
+                            elif final_mark >= scrutiny_mark:
+                                finalmark_list = final_mark
+                            
+                            
+                        
+                        #---If scrutiny marks exist, greater of 3 marks will be taken - end--------------------------------------------------------------------------------------------
+
+                        elif mark:
                             # with open("pvt_key_me.pem", "r") as privatefile:
                             #     private_key = privatefile.read()
 
