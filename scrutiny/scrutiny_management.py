@@ -293,6 +293,8 @@ class MarkEntry(ListAPIView):
             else:
                 mark_level3="NA"
 
+
+            rev_cors = RevaluationCourse.objects.filter(digital_false_no= digital_false_no).all()
             ScrutinyLevelWiseMark(
                 digital_false_no = digital_false_no,
                 level1_mark = mark_level1,
@@ -605,6 +607,7 @@ class ScrutinyMarkApproval(ListAPIView):
             candid = []
             scrutiny_applications = []
             scrutinyobj = ScrutinyMark.objects.filter(digital_false_no__exam_registration_course__exam_registration__exam = exm_id).exclude(status__label=DELETE).all()
+            print("SCRUTINY ONJECT -----------------",scrutinyobj)
             for i in scrutinyobj:
                 candid.append(i.digital_false_no.exam_registration_course.exam_registration.student_semester.student_details.candidate_code)
 
@@ -613,17 +616,19 @@ class ScrutinyMarkApproval(ListAPIView):
 
 
             for i in scrutinyobj:
+                revcourse_obj = RevaluationCourse.objects.filter(digital_false_no=i.digital_false_no,revaluation_application__revaluation_application_type__code=REV_APPLN_TYPE_SCRUTINY).first()
+                # ,revaluation_application__revaluation_application_type = REV_APPLN_TYPE_SCRUTINY).first()
                 sc = {"candidate_code": i.digital_false_no.exam_registration_course.exam_registration.student_semester.student_details.candidate_code,
                     "cnd_id": i.digital_false_no.exam_registration_course.exam_registration.student_semester.student_details.student.user.id,
                     "candidate":i.digital_false_no.exam_registration_course.exam_registration.student_semester.student_details.student.user.first_name,
                     "college_code":i.digital_false_no.exam_registration_course.student_semester_course.student_semester.colg_batch_prgm_sem.college_batch_prgm.college_programm.college_department.college.code,
-                    "status":i.status.label,
+                    # "status":i.status.label,
+                    "status":revcourse_obj.status.label,
                     "digitalfalseno":i.digital_false_no.false_number,
                     "scrid":i.id,
 
                     }
                 scrutiny_applications.append(sc)
-
             data={
                     "scrutiny_applications":scrutiny_applications
                 }
@@ -908,7 +913,7 @@ class ScrutinyResultGenerateAndSendMemo(ListAPIView):
                 RevaluationCourse_cmpltd_cnt=RevaluationCourse.objects.filter(revaluation_application=rev_crs.revaluation_application,status_id__in=[SCRUTINY_MARK_CHANGE,SCRUTINY_MARK_NO_CHANGE]).count()
 
                 if(RevaluationCourse_tot_cnt != RevaluationCourse_cmpltd_cnt):
-                    return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='scrutiny_mark_approval.html')
+                    return format_response(False,SCRUTINY_COMPLETION_ERROR_MSG,data={},status_code=status.HTTP_200_OK, template_name='scrutiny_mark_approval.html')
 
                 else:
                     #------------------------------ Memo Generation - Start ----------------------------------------------------#
