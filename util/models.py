@@ -1092,10 +1092,20 @@ class SemesterRegistration(Base):
     class Meta:
         db_table = "pgd_sem_reg"
 
+
+class SubjectCategory(Base):
+    name = models.CharField(max_length=100)
+    code = models.CharField(max_length=50,unique=True)
+    description = models.CharField(max_length=500)
+
+    class Meta:
+        db_table = "pgd_sub_cat_mstr"
+
 class TeacherIndexCardStatus(Base):
     date_of_join = models.DateField(null=True, blank=True)
     date_of_relieve = models.DateField(null=True, blank=True)    
     teacher = models.ForeignKey(TeacherBase,on_delete=models.CASCADE)
+    subject_category = models.ForeignKey(SubjectCategory, on_delete=models.CASCADE,null=True, blank=True)
      
     class Meta:
         db_table = "pgd_tcr_index_status"
