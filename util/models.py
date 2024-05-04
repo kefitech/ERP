@@ -4557,5 +4557,21 @@ class Smpstatushistory(Base):
     campname= models.CharField(max_length=200)
     class Meta:
         db_table = "pgd_smp_history_updation"
+ ## =========================================================================#
+##                readmission start                      #
+## =========================================================================#
+class ReadmissionStudDetail(Base):
+    re_admission_yr =models.ForeignKey(AdmissionYearMaster,on_delete=models.CASCADE)
+    old_scheme=models.ForeignKey(SchemeMaster,on_delete=models.CASCADE,related_name="%(app_label)s_%(class)s_oldscheme_set",null=True,blank=True)
+    re_admitted_scheme=models.ForeignKey(SchemeMaster,on_delete=models.CASCADE,related_name="%(app_label)s_%(class)s_re_admitted_scheme_set",null=True,blank=True)
+    stud_detail_id=models.ForeignKey(StudentDetail,on_delete=models.CASCADE,null=True,blank=True)
+    colg_batch_program_sem_id=models.ForeignKey(CollegeBatchProgrammeSemester,on_delete=models.CASCADE,null=True,blank=True)
+    class Meta:
+        db_table = "pgd_readmission_stud_detail"
+## =========================================================================#
+##                  readmission end                               #
+## =========================================================================#
+
+      
              
              
