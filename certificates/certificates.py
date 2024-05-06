@@ -11209,6 +11209,8 @@ class GenerateUGConsolidate(APIView):
                             is_final_sem = True
                             sgpa_mark = list(sgpaserilizer.data)
                             sgpa_mark = sgpa_mark_filter(sgpa_mark)
+                            sem_list = [ int(x.colg_batch_prgm_sem.prgm_semester.semester.title) for x in StudentSemester.objects.filter(student_details = stud_det)]
+                            mnth_n_yr,exm_cd,exm_nm = final_pass_month_and_year(sem_list,sgpaserilizer)
                             failed_sgpa = list(
                                 filter(lambda x: x.get("status") != 48, sgpa_mark)
                             )
@@ -12192,8 +12194,7 @@ class GenerateUGConsolidate(APIView):
                             "is_final_sem": is_final_sem,
                             "intern_mark": internalmark_list,
                             "internal_data": finalmarkdata,
-                            "last_exam_year":last_exam_year,
-                            "last_exam_month":last_exam_month,
+                            "last_exam_year":mnth_n_yr,
                             "sgpa_list": mark_dict_list if prgm_type_id == 7 and prg_grp_id ==3 else sorted(mark_dict_list['sgpa_mark'],key=lambda x:x['semester_id']),
                             "internalmark_list2": internalmark_list2,
 
