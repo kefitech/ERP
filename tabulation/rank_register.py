@@ -108,20 +108,57 @@ class RankGenerateview(ListAPIView):
                 examObj=Examination.objects.filter(id=exam_id).first()
                 month_year = ExamSerializermonthyear(examObj).data    
              
-                schemesyallabus=SchemeSyllabusYear.objects.filter(syllabus__programme__id=prgm_id,scheme=scheme_id).first()
-                print(schemesyallabus.admission_year)
-                colg_batch_prgm_sem=CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm__batch__academic_year=schemesyallabus.admission_year,college_batch_prgm__college_programm__programme__id=prgm_id,prgm_semester__programme__id=prgm_id,prgm_semester__semester__id=sem_id).all()
+                # schemesyallabus=SchemeSyllabusYear.objects.filter(syllabus__programme__id=prgm_id,scheme=scheme_id).first()
+                # print(schemesyallabus.admission_year)
+                # colg_batch_prgm_sem=CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm__batch__academic_year=schemesyallabus.admission_year,college_batch_prgm__college_programm__programme__id=prgm_id,prgm_semester__programme__id=prgm_id,prgm_semester__semester__id=sem_id).all()
+                # colg_batch_prgm_list=[i.id for i in colg_batch_prgm_sem] 
+
+                schemesyallabus=SchemeSyllabusYear.objects.filter(syllabus__programme__id=prgm_id,scheme=scheme_id).all()
+                admission_year_list=[i.admission_year for i in schemesyallabus]
+                exam_adm_year = ExaminationAdmissionYear.objects.filter(exam=exam_id).all()
+                exam_adm_year_list=[i.admission_year for i in exam_adm_year]
+                print(exam_adm_year_list,"exam_adm_year_list")
+                colg_batch_prgm_sem=CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm__batch__academic_year__in=exam_adm_year_list,college_batch_prgm__college_programm__programme__id=prgm_id,prgm_semester__programme__id=prgm_id,prgm_semester__semester__id=sem_id).all()
                 colg_batch_prgm_list=[i.id for i in colg_batch_prgm_sem]
+
                 student_list=[]
-                for i in colg_batch_prgm_sem:
-                    stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem=i.id)
-                    stud_sem_list=[y.id for y in stud_sem]
-              
-                    for x in stud_sem:
-                        with_held = WithHeldStudents.objects.filter(exam_registration__student_semester=x,status_id=ACTIVE_STATE).exists()
-                        if with_held is False:
-                            serializer_data =StudentRankSerializer(x).data
-                            student_list.append(serializer_data)
+                student_details_list = []
+                stud_sem_exam_reg_list = []
+                print(colg_batch_prgm_list,"colg_batch_prgm_list")
+
+            # for i in colg_batch_prgm_sem:
+            
+                #stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem=i.id)
+                #stud_sem_list=[y.id for y in stud_sem]
+                stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem__in=colg_batch_prgm_list)
+                stud_sem_list=[y.id for y in stud_sem]
+                stud_details_list=[y.student_details for y in stud_sem]
+                print(stud_details_list,"stud_details_list")
+                for k in stud_details_list:
+                    print(k,"k")
+                    stud_semester_list=StudentSemester.objects.filter(student_details=k).all()
+                    stud_semester = [y.id for y in stud_semester_list]
+                    is_attempts = StudentSemesterCourse.objects.filter(student_semester__in=stud_semester,no_of_attempts__gt=1).all()
+                    print(len(is_attempts),"len(is_attempts)")
+                    if len(is_attempts)==0:
+                        student_details_list.append(k)
+                
+                print(student_details_list,"student_details_list")
+                student_sem=StudentSemester.objects.filter(student_details__in=student_details_list)
+                student_sem_list=[y.id for y in student_sem]
+                print(student_sem_list,"student_sem_list")
+
+                exam_reg = ExamRegistration.objects.filter(exam_id=exam_id,student_semester_id__in=student_sem_list,status_id=13).all()
+                print(exam_reg,"exam_reg")
+                stud_sem_exam_reg_list=[j.student_semester for j in exam_reg]
+                
+                print(stud_sem_exam_reg_list,"stud_sem_exam_reg_list")
+            
+                for x in stud_sem_exam_reg_list:
+                    with_held = WithHeldStudents.objects.filter(exam_registration__student_semester=x,status_id=ACTIVE_STATE).exists()
+                    if with_held is False:
+                        serializer_data =StudentRankSerializer(x).data
+                        student_list.append(serializer_data)
                 new_student_data = sorted(student_list, key=itemgetter('mark_details'),reverse=True)
                 unique_marks = sorted(list({round_to_nearest_integer(d['mark_details']) for d in new_student_data}),reverse=True)
                 rank_postion=1
@@ -269,19 +306,57 @@ class RankGeneratePrint(ListAPIView):
                     examObj=Examination.objects.filter(id=exam_id).first()
                     month_year = ExamSerializermonthyear(examObj).data    
                     
-                    schemesyallabus=SchemeSyllabusYear.objects.filter(syllabus__programme__id=prgm_id,scheme=scheme_id).first()
-                    colg_batch_prgm_sem=CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm__batch__academic_year=schemesyallabus.admission_year,college_batch_prgm__college_programm__programme__id=prgm_id,prgm_semester__programme__id=prgm_id,prgm_semester__semester__id=sem_id).all()
+                    # schemesyallabus=SchemeSyllabusYear.objects.filter(syllabus__programme__id=prgm_id,scheme=scheme_id).first()
+                    # colg_batch_prgm_sem=CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm__batch__academic_year=schemesyallabus.admission_year,college_batch_prgm__college_programm__programme__id=prgm_id,prgm_semester__programme__id=prgm_id,prgm_semester__semester__id=sem_id).all()
+                    # colg_batch_prgm_list=[i.id for i in colg_batch_prgm_sem]
+                    # student_list=[]
+                    # for i in colg_batch_prgm_sem:
+                    #     stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem=i.id)
+                    #     stud_sem_list=[y.id for y in stud_sem]
+                    schemesyallabus=SchemeSyllabusYear.objects.filter(syllabus__programme__id=prgm_id,scheme=scheme_id).all()
+                    admission_year_list=[i.admission_year for i in schemesyallabus]
+                    exam_adm_year = ExaminationAdmissionYear.objects.filter(exam=exam_id).all()
+                    exam_adm_year_list=[i.admission_year for i in exam_adm_year]
+                    print(exam_adm_year_list,"exam_adm_year_list")
+                    colg_batch_prgm_sem=CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm__batch__academic_year__in=exam_adm_year_list,college_batch_prgm__college_programm__programme__id=prgm_id,prgm_semester__programme__id=prgm_id,prgm_semester__semester__id=sem_id).all()
                     colg_batch_prgm_list=[i.id for i in colg_batch_prgm_sem]
+
                     student_list=[]
-                    for i in colg_batch_prgm_sem:
-                        stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem=i.id)
-                        stud_sem_list=[y.id for y in stud_sem]
-                  
-                        for x in stud_sem:
-                            with_held = WithHeldStudents.objects.filter(exam_registration__student_semester=x,status_id=ACTIVE_STATE).exists()
-                            if with_held is False:
-                                serializer_data =StudentRankSerializer(x).data
-                                student_list.append(serializer_data)
+                    student_details_list = []
+                    stud_sem_exam_reg_list = []
+                    print(colg_batch_prgm_list,"colg_batch_prgm_list")
+
+                # for i in colg_batch_prgm_sem:
+                
+                    #stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem=i.id)
+                    #stud_sem_list=[y.id for y in stud_sem]
+                    stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem__in=colg_batch_prgm_list)
+                    stud_sem_list=[y.id for y in stud_sem]
+                    stud_details_list=[y.student_details for y in stud_sem]
+                    print(stud_details_list,"stud_details_list")
+                    for k in stud_details_list:
+                        print(k,"k")
+                        stud_semester_list=StudentSemester.objects.filter(student_details=k).all()
+                        stud_semester = [y.id for y in stud_semester_list]
+                        is_attempts = StudentSemesterCourse.objects.filter(student_semester__in=stud_semester,no_of_attempts__gt=1).all()
+                        print(len(is_attempts),"len(is_attempts)")
+                        if len(is_attempts)==0:
+                            student_details_list.append(k)
+                    
+                    print(student_details_list,"student_details_list")
+                    student_sem=StudentSemester.objects.filter(student_details__in=student_details_list)
+                    student_sem_list=[y.id for y in student_sem]
+                    print(student_sem_list,"student_sem_list")
+                    exam_reg = ExamRegistration.objects.filter(exam_id=exam_id,student_semester_id__in=student_sem_list,status_id=13).all()
+                    print(exam_reg,"exam_reg")
+                    stud_sem_exam_reg_list=[j.student_semester for j in exam_reg]               
+                    print(stud_sem_exam_reg_list,"stud_sem_exam_reg_list")
+                    
+                    for x in stud_sem_exam_reg_list:
+                        with_held = WithHeldStudents.objects.filter(exam_registration__student_semester=x,status_id=ACTIVE_STATE).exists()
+                        if with_held is False:
+                            serializer_data =StudentRankSerializer(x).data
+                            student_list.append(serializer_data)
                     new_student_data = sorted(student_list, key=itemgetter('mark_details'),reverse=True) 
                     unique_marks = sorted(list({round_to_nearest_integer(d['mark_details']) for d in new_student_data}),reverse=True)
                     rank_postion=1
@@ -347,19 +422,57 @@ class RankGenerateTop10(ListAPIView):
                 examObj=Examination.objects.filter(id=exam_id).first()
                 month_year = ExamSerializermonthyear(examObj).data    
              
-                schemesyallabus=SchemeSyllabusYear.objects.filter(syllabus__programme__id=prgm_id,scheme=scheme_id).first()
-                colg_batch_prgm_sem=CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm__batch__academic_year=schemesyallabus.admission_year,college_batch_prgm__college_programm__programme__id=prgm_id,prgm_semester__programme__id=prgm_id,prgm_semester__semester__id=sem_id).all()
+                # schemesyallabus=SchemeSyllabusYear.objects.filter(syllabus__programme__id=prgm_id,scheme=scheme_id).first()
+                # colg_batch_prgm_sem=CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm__batch__academic_year=schemesyallabus.admission_year,college_batch_prgm__college_programm__programme__id=prgm_id,prgm_semester__programme__id=prgm_id,prgm_semester__semester__id=sem_id).all()
+                # colg_batch_prgm_list=[i.id for i in colg_batch_prgm_sem]
+                # student_list=[]
+                # for i in colg_batch_prgm_sem:
+                #     stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem=i.id)
+                #     stud_sem_list=[y.id for y in stud_sem]
+                schemesyallabus=SchemeSyllabusYear.objects.filter(syllabus__programme__id=prgm_id,scheme=scheme_id).all()
+                admission_year_list=[i.admission_year for i in schemesyallabus]
+                exam_adm_year = ExaminationAdmissionYear.objects.filter(exam=exam_id).all()
+                exam_adm_year_list=[i.admission_year for i in exam_adm_year]
+                print(exam_adm_year_list,"exam_adm_year_list")
+                colg_batch_prgm_sem=CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm__batch__academic_year__in=exam_adm_year_list,college_batch_prgm__college_programm__programme__id=prgm_id,prgm_semester__programme__id=prgm_id,prgm_semester__semester__id=sem_id).all()
                 colg_batch_prgm_list=[i.id for i in colg_batch_prgm_sem]
+
                 student_list=[]
-                for i in colg_batch_prgm_sem:
-                    stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem=i.id)
-                    stud_sem_list=[y.id for y in stud_sem]
-              
-                    for x in stud_sem:
-                        with_held = WithHeldStudents.objects.filter(exam_registration__student_semester=x,status_id=ACTIVE_STATE).exists()
-                        if with_held is False:
-                            serializer_data =StudentRankSerializer(x).data
-                            student_list.append(serializer_data)
+                student_details_list = []
+                stud_sem_exam_reg_list = []
+                print(colg_batch_prgm_list,"colg_batch_prgm_list")
+
+            # for i in colg_batch_prgm_sem:
+            
+                #stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem=i.id)
+                #stud_sem_list=[y.id for y in stud_sem]
+                stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem__in=colg_batch_prgm_list)
+                stud_sem_list=[y.id for y in stud_sem]
+                stud_details_list=[y.student_details for y in stud_sem]
+                print(stud_details_list,"stud_details_list")
+                for k in stud_details_list:
+                    print(k,"k")
+                    stud_semester_list=StudentSemester.objects.filter(student_details=k).all()
+                    stud_semester = [y.id for y in stud_semester_list]
+                    is_attempts = StudentSemesterCourse.objects.filter(student_semester__in=stud_semester,no_of_attempts__gt=1).all()
+                    print(len(is_attempts),"len(is_attempts)")
+                    if len(is_attempts)==0:
+                        student_details_list.append(k)
+                
+                print(student_details_list,"student_details_list")
+                student_sem=StudentSemester.objects.filter(student_details__in=student_details_list)
+                student_sem_list=[y.id for y in student_sem]
+                print(student_sem_list,"student_sem_list")
+                exam_reg = ExamRegistration.objects.filter(exam_id=exam_id,student_semester_id__in=student_sem_list,status_id=13).all()
+                print(exam_reg,"exam_reg")
+                stud_sem_exam_reg_list=[j.student_semester for j in exam_reg]               
+                print(stud_sem_exam_reg_list,"stud_sem_exam_reg_list")
+                
+                for x in stud_sem_exam_reg_list:
+                    with_held = WithHeldStudents.objects.filter(exam_registration__student_semester=x,status_id=ACTIVE_STATE).exists()
+                    if with_held is False:
+                        serializer_data =StudentRankSerializer(x).data
+                        student_list.append(serializer_data)
                 new_student_data = sorted(student_list, key=itemgetter('mark_details'),reverse=True)
                 unique_marks = sorted(list({round_to_nearest_integer(d['mark_details']) for d in new_student_data}),reverse=True)
                 rank_postion=1
@@ -410,20 +523,57 @@ class RankGenerateTop10Print(ListAPIView):
                 examObj=Examination.objects.filter(id=exam_id).first()
                 month_year = ExamSerializermonthyear(examObj).data    
              
-                schemesyallabus=SchemeSyllabusYear.objects.filter(syllabus__programme__id=prgm_id,scheme=scheme_id).first()
-                print(schemesyallabus.admission_year)
-                colg_batch_prgm_sem=CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm__batch__academic_year=schemesyallabus.admission_year,college_batch_prgm__college_programm__programme__id=prgm_id,prgm_semester__programme__id=prgm_id,prgm_semester__semester__id=sem_id).all()
+                # schemesyallabus=SchemeSyllabusYear.objects.filter(syllabus__programme__id=prgm_id,scheme=scheme_id).first()
+                # print(schemesyallabus.admission_year)
+                # colg_batch_prgm_sem=CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm__batch__academic_year=schemesyallabus.admission_year,college_batch_prgm__college_programm__programme__id=prgm_id,prgm_semester__programme__id=prgm_id,prgm_semester__semester__id=sem_id).all()
+                # colg_batch_prgm_list=[i.id for i in colg_batch_prgm_sem]
+                # student_list=[]
+                # for i in colg_batch_prgm_sem:
+                #     stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem=i.id)
+                #     stud_sem_list=[y.id for y in stud_sem]
+                schemesyallabus=SchemeSyllabusYear.objects.filter(syllabus__programme__id=prgm_id,scheme=scheme_id).all()
+                admission_year_list=[i.admission_year for i in schemesyallabus]
+                exam_adm_year = ExaminationAdmissionYear.objects.filter(exam=exam_id).all()
+                exam_adm_year_list=[i.admission_year for i in exam_adm_year]
+                print(exam_adm_year_list,"exam_adm_year_list")
+                colg_batch_prgm_sem=CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm__batch__academic_year__in=exam_adm_year_list,college_batch_prgm__college_programm__programme__id=prgm_id,prgm_semester__programme__id=prgm_id,prgm_semester__semester__id=sem_id).all()
                 colg_batch_prgm_list=[i.id for i in colg_batch_prgm_sem]
+
                 student_list=[]
-                for i in colg_batch_prgm_sem:
-                    stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem=i.id)
-                    stud_sem_list=[y.id for y in stud_sem]
-              
-                    for x in stud_sem:
-                        with_held = WithHeldStudents.objects.filter(exam_registration__student_semester=x,status_id=ACTIVE_STATE).exists()
-                        if with_held is False:
-                            serializer_data =StudentRankSerializer(x).data
-                            student_list.append(serializer_data)
+                student_details_list = []
+                stud_sem_exam_reg_list = []
+                print(colg_batch_prgm_list,"colg_batch_prgm_list")
+
+            # for i in colg_batch_prgm_sem:
+            
+                #stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem=i.id)
+                #stud_sem_list=[y.id for y in stud_sem]
+                stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem__in=colg_batch_prgm_list)
+                stud_sem_list=[y.id for y in stud_sem]
+                stud_details_list=[y.student_details for y in stud_sem]
+                print(stud_details_list,"stud_details_list")
+                for k in stud_details_list:
+                    print(k,"k")
+                    stud_semester_list=StudentSemester.objects.filter(student_details=k).all()
+                    stud_semester = [y.id for y in stud_semester_list]
+                    is_attempts = StudentSemesterCourse.objects.filter(student_semester__in=stud_semester,no_of_attempts__gt=1).all()
+                    print(len(is_attempts),"len(is_attempts)")
+                    if len(is_attempts)==0:
+                        student_details_list.append(k)
+                
+                print(student_details_list,"student_details_list")
+                student_sem=StudentSemester.objects.filter(student_details__in=student_details_list)
+                student_sem_list=[y.id for y in student_sem]
+                print(student_sem_list,"student_sem_list")
+                exam_reg = ExamRegistration.objects.filter(exam_id=exam_id,student_semester_id__in=student_sem_list,status_id=13).all()
+                print(exam_reg,"exam_reg")
+                stud_sem_exam_reg_list=[j.student_semester for j in exam_reg]               
+                print(stud_sem_exam_reg_list,"stud_sem_exam_reg_list")
+                for x in stud_sem:
+                    with_held = WithHeldStudents.objects.filter(exam_registration__student_semester=x,status_id=ACTIVE_STATE).exists()
+                    if with_held is False:
+                        serializer_data =StudentRankSerializer(x).data
+                        student_list.append(serializer_data)
                 new_student_data = sorted(student_list, key=itemgetter('mark_details'),reverse=True)
                 unique_marks = sorted(list({round_to_nearest_integer(d['mark_details']) for d in new_student_data}),reverse=True)
                 rank_postion=1
