@@ -293,8 +293,12 @@ class MarkEntry(ListAPIView):
             else:
                 mark_level3="NA"
 
-
-            rev_cors = RevaluationCourse.objects.filter(digital_false_no= digital_false_no).all()
+            state = State.objects.filter(label=PENDING).first()
+            rev_cors = RevaluationCourse.objects.filter(digital_false_no= digital_false_no,revaluation_application__revaluation_application_type__code=REV_APPLN_TYPE_SCRUTINY).first()
+            if rev_cors:
+                rev_cors.status = state
+                rev_cors.save()
+            
             ScrutinyLevelWiseMark(
                 digital_false_no = digital_false_no,
                 level1_mark = mark_level1,
@@ -607,7 +611,6 @@ class ScrutinyMarkApproval(ListAPIView):
             candid = []
             scrutiny_applications = []
             scrutinyobj = ScrutinyMark.objects.filter(digital_false_no__exam_registration_course__exam_registration__exam = exm_id).exclude(status__label=DELETE).all()
-            print("SCRUTINY ONJECT -----------------",scrutinyobj)
             for i in scrutinyobj:
                 candid.append(i.digital_false_no.exam_registration_course.exam_registration.student_semester.student_details.candidate_code)
 
