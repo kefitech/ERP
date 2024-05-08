@@ -4551,10 +4551,14 @@ class Dcbhistory(Base):
 class Smpstatushistory(Base):
     
     candidate_code = models.CharField(max_length=200)
-    url = models.CharField(max_length=500)
+    url = models.CharField(max_length=500,unique=True,null=True,blank=True)
     comments= models.CharField(max_length=500)
-    bundle_code = models.CharField(max_length=200)
-    campname= models.CharField(max_length=200)
+    bundle_code = models.CharField(max_length=200,null=True,blank=True)
+    campname = models.CharField(max_length=200,null=True,blank=True)
+    exam_reg_id=models.CharField(max_length=200,null=True)
+    digital_false_no= models.CharField(max_length=200,unique=True,null=True)
+
+
     class Meta:
         db_table = "pgd_smp_history_updation"
  ## =========================================================================#
