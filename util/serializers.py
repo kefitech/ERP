@@ -4596,7 +4596,8 @@ class HallticketStudentSemesterSerializer(serializers.ModelSerializer):
         if admissionYear:
             admissionyear = admissionYear[0]
         
-        col_code=AffiliatedCollege.objects.get(id=college_id).code
+        #col_code=AffiliatedCollege.objects.get(id=college_id).code
+        col_code = c_code[5:8]
         try:
             image_url=settings.BASE_FILE_PATH+'media/photo/'+str(admissionyear)+'/'+str(prgm_code)+'/'+str(col_code)+'/'+str(c_code)+'.jpg'
             # if url.exists():
