@@ -327,11 +327,11 @@ class ScrutinyEvaluationDetailsSerializer(serializers.ModelSerializer):
                           "eval3":"-"
                           }
             dfm_id = obj.digital_false_no
-            bund_cand = BundleCandidateMapper.objects.filter(digital_false_no = dfm_id, status_id__in = (ACTIVE_STATE, BUNDLE_HOLD))
+            bund_cand = BundleCandidateMapper.objects.filter(digital_false_no = dfm_id, status_id__in = (ACTIVE_STATE, BUNDLE_HOLD)).order_by('bundle_id')
             bund_list = [x.bundle.bundle_code for x in bund_cand]
 
             ### In case of PG 3rd evaluation multiple bundle codes are possible ###
-            bundle_code["eval1"]= bundle_code["eval2"] = bund_list[0]
+            bundle_code["eval1"] = bundle_code["eval2"] = bund_list[0]
 
             if len(bund_list) > 1:
                 bundle_code['eval3'] = bund_list[1]
