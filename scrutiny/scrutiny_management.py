@@ -906,7 +906,7 @@ class ScrutinyResultGenerateAndSendMemo(ListAPIView):
 
                 DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(id=rev_crs.digital_false_no.id).last()
 
-                if programme_id not in [79,357,358,359,360,77,78]:
+                if programme_id not in [79,357,358,359,360,77,78,23,24,21,20,22]:
                 # if programme_id not in [10,11]:
                     return format_response(False,"Sorry! Not able to publish result and generate memo.",{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='scrutiny_mark_approval.html')
 
