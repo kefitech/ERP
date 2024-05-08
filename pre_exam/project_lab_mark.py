@@ -77,13 +77,19 @@ def mark_encryption(mark):
     return encrypted_mark
 
 def mark_regen_check_update(stud_sem_list,user,check=False,update=False):
+    """Mark Change Check and Update for PG Dissertation."""
+
     try:
         plvf_update_list = []
         count = 0
         for stud_sem in stud_sem_list:
 
             programme_semester=stud_sem.colg_batch_prgm_sem.prgm_semester
-            progm_cours_sem_list=ProgrammeCourseSemester.objects.filter(programme_semester=programme_semester,course__course_type__code__in=[206]).order_by('course_order')
+
+            progm_cours_sem_list=ProgrammeCourseSemester.objects.filter(
+                programme_semester=programme_semester,
+                course__course_type__code__in=[206] #Course Type Dissertation
+            ).order_by('course_order')
             for prgm_crs_sem in progm_cours_sem_list:
                 
                 studcours=StudentSemesterCourse.objects.filter(student_semester=stud_sem,prgm_sem_course=prgm_crs_sem).first()
@@ -680,9 +686,16 @@ class PLVFMarkEntryUpload(APIView):
                     if prgm_group_title == PG_PGM_TITLE and prgm_class_code not in [PGM_CLASS_CODE_MBA, PGM_CLASS_CODE_MCA]:
                         if course_obj.course_type.id == COURSE_TYPE_DISSERTATION:
                             dfm_mark_obj = FalseNumberMark.objects.filter(digital_false_no_id = digital_false_no).first()
+
+                            if not dfm_mark_obj:
+                                dfm_obj = DigitalFalseNumber.objects.filter(id=digital_false_no).first()
+                                dfm_mark_obj = FalseNumberMark.objects.filter(
+                                    digital_false_no__exam_registration_course__student_semester_course = dfm_obj.exam_registration_course.student_semester_course
+                                ).first()
+                        
+
                             if dfm_mark_obj:
-                                proj_mark = mark_decryption(dfm_mark_obj.mark)
-                                PLVF_mark += float(proj_mark)
+                                PLVF_mark += float(mark_decryption(dfm_mark_obj.mark))
 
                             else:
                                 # # TEST
