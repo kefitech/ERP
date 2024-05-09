@@ -374,9 +374,24 @@ class ConsolidatedMarkListGenerate(APIView):
 
                 examregcousr = ExamRegistrationCourseMapper.objects.filter(
                     exam_registration__in=examreg,
-                    student_semester_course__student_semester__student_details__student__user_id=candidate,student_semester_course__prgm_sem_course__status_id=ACTIVE_STATE
+                    student_semester_course__student_semester__student_details__student__user_id=candidate
+                    ,student_semester_course__prgm_sem_course__status_id=ACTIVE_STATE
                 )
-                # f"{examregcousr=}")
+               
+            
+                #######  exam registration course with smp #######
+
+                examregcoursesmp =  ExamRegistrationCourseMapper.objects.filter(
+                    exam_registration__in=examreg,
+                    student_semester_course__student_semester__student_details__student__user_id=candidate
+                    ,student_semester_course__prgm_sem_course__status_id=ACTIVE_STATE,status_id=26
+                )
+                examregsmplist=[]
+                for i in examregcoursesmp:
+                   examregsmplist.append(i.student_semester_course.id)
+
+                
+                
 
                 digitfalsenum = set(
                     DigitalFalseNumber.objects.filter(
@@ -391,6 +406,8 @@ class ConsolidatedMarkListGenerate(APIView):
                 )
                 examsem = exmprgmsemeters.programme_semester.semester.id
 
+                 #####INTERNAL MARK LIST WITHOUT SMP##############
+
                 internalmark = (
                     StudentSemesterCourseInternalMark.objects.select_related(
                         "student_semester_course",
@@ -402,6 +419,26 @@ class ConsolidatedMarkListGenerate(APIView):
                         student_semester_course__student_semester__student_details__student__user_id=candidate,
                         student_semester_course__student_semester__colg_batch_prgm_sem__prgm_semester__semester_id=examsem,
                         student_semester_course__student_semester__in=student_semesters,student_semester_course__prgm_sem_course__status_id=ACTIVE_STATE
+                    )
+                    .all()
+                    .order_by(
+                        "student_semester_course__prgm_sem_course__course_order"
+                    )
+                ).exclude(student_semester_course__id__in=examregsmplist)
+
+                #####INTERNAL MARK LIST FOR SMP##############
+
+                internalmarklistsmp = (
+                    StudentSemesterCourseInternalMark.objects.select_related(
+                        "student_semester_course",
+                        "student_semester_course__prgm_sem_course",
+                        "student_semester_course__prgm_sem_course__course",
+                        "student_semester_course__prgm_sem_course__course__course_type",
+                    )
+                    .filter(
+                        student_semester_course__student_semester__student_details__student__user_id=candidate,
+                        student_semester_course__student_semester__colg_batch_prgm_sem__prgm_semester__semester_id=examsem,
+                        student_semester_course__student_semester__in=student_semesters,student_semester_course__prgm_sem_course__status_id=ACTIVE_STATE,student_semester_course__id__in=examregsmplist
                     )
                     .all()
                     .order_by(
@@ -435,6 +472,61 @@ class ConsolidatedMarkListGenerate(APIView):
                     )
                     .annotate(max_mark=Sum("mrk_flt"))
                 )
+                ####### INTERNAL MARK FOR SMP##########
+                for intern in internalmarklistsmp:
+                    cours_name = (
+                        intern.student_semester_course.prgm_sem_course.course.title
+                    )
+                    cours_code = (
+                        intern.student_semester_course.prgm_sem_course.course.code
+                    )
+                    cours_type = (
+                        intern.student_semester_course.prgm_sem_course.course.course_type.id
+                    )
+                    # (f"{cours_code=}")
+                    intrl_ = tuple(
+                        filter(
+                            lambda x: x.get("course__code") == cours_code,
+                            crs_prms_value,
+                        )
+                    )
+                    # f"{cours_code=}")
+                    # f"{intrl_=}")
+                    max_mark = 0
+                    if intrl_:
+                        max_mark = intrl_[0].get("max_mark")
+
+                    if intern:
+                            internalmark_list.append(
+                                {
+                                    "intern": "-",
+                                    "course_name": cours_name,
+                                    "course_code": cours_code,
+                                    "course_type": cours_type,
+                                    "internstatus": "True",
+                                    "max_mark": "-",
+                                }
+                            )
+                            internalmark_list2.append(
+                                {
+                                    "intern": "-",
+                                    "course_name": cours_name,
+                                    "course_code": cours_code,
+                                    "course_type": cours_type,
+                                    "internstatus": "True",
+                                    "max_mark": "-",
+                                }
+                            )
+
+                    else:
+                        intrr_value = {
+                            "intrr_value": "NA",
+                            "internstatus": "False",
+                        }
+
+
+
+                #### INTERNAL MARKS#####
 
                 for intern in internalmark:
                     cours_name = (
@@ -1616,27 +1708,33 @@ class ConsolidatedMarkListGenerate(APIView):
                                 grades = ""
                                 gradestatus = "PASS"
                             else:
-                                percentage = (int(i["intern"]) / 100) * 100
-                                gpoints = percentage / 10
-
-                                if gpoints >= 9.0:
-                                    grades = "A+"
-                                if gpoints >= 8.0 and gpoints < 9.0:
-                                    grades = "A"
-                                if gpoints >= 7.0 and gpoints < 8.0:
-                                    grades = "B"
-                                if gpoints >= 6.0 and gpoints < 7.0:
-                                    grades = "C"
-                                if gpoints >= 5.0 and gpoints < 6.0:
-                                    grades = "D"
-                                if gpoints >= 4.0 and gpoints < 5.0:
-                                    grades = "E"
-                                if gpoints < 4.0:
-                                    grades = "F"
-                                if (int(i["intern"]) / 100) * 100 >= 50:
-                                    gradestatus = "PASS"
+                                if i["intern"] == '-':
+                                    percentage=""
+                                    gpoints=""
+                                    grades=""
+                                    gradestatus ="FAIL"
                                 else:
-                                    gradestatus = "FAIL"
+                                    percentage = (int(i["intern"]) / 100) * 100
+                                    gpoints = percentage / 10
+
+                                    if gpoints >= 9.0:
+                                        grades = "A+"
+                                    if gpoints >= 8.0 and gpoints < 9.0:
+                                        grades = "A"
+                                    if gpoints >= 7.0 and gpoints < 8.0:
+                                        grades = "B"
+                                    if gpoints >= 6.0 and gpoints < 7.0:
+                                        grades = "C"
+                                    if gpoints >= 5.0 and gpoints < 6.0:
+                                        grades = "D"
+                                    if gpoints >= 4.0 and gpoints < 5.0:
+                                        grades = "E"
+                                    if gpoints < 4.0:
+                                        grades = "F"
+                                    if (int(i["intern"]) / 100) * 100 >= 50:
+                                        gradestatus = "PASS"
+                                    else:
+                                        gradestatus = "FAIL"
 
                             finalmarkdata.append(
                                 {
@@ -16056,6 +16154,19 @@ class MarklistPortal(APIView):
                                 student_semester_course__student_semester__student_details__student__user_id=candidate,student_semester_course__prgm_sem_course__status_id=ACTIVE_STATE
                             )
 
+                            #######  exam registration course with smp #######
+
+                            examregcoursesmp =  ExamRegistrationCourseMapper.objects.filter(
+                                exam_registration__in=examreg,
+                                student_semester_course__student_semester__student_details__student__user_id=candidate
+                                ,student_semester_course__prgm_sem_course__status_id=ACTIVE_STATE,status_id=26
+                            )
+                            examregsmplist=[]
+                            for i in examregcoursesmp:
+                                examregsmplist.append(i.student_semester_course.id)
+
+
+
                             digitfalsenum = set(
                                 DigitalFalseNumber.objects.filter(
                                     exam_registration_course__in=examregcousr
@@ -16071,6 +16182,8 @@ class MarklistPortal(APIView):
                         )
                         examsem = exmprgmsemeters.programme_semester.semester.id
                             
+                        #########INTERNAL MARK WITH OUT SMP#############
+                            
                         internalmark = (
                             StudentSemesterCourseInternalMark.objects.select_related(
                                 "student_semester_course",
@@ -16082,6 +16195,26 @@ class MarklistPortal(APIView):
                                 student_semester_course__student_semester__student_details__student__user_id=candidate,
                                 student_semester_course__student_semester__colg_batch_prgm_sem__prgm_semester__semester_id=examsem,
                                 student_semester_course__student_semester__in=student_semesters,student_semester_course__prgm_sem_course__status_id=ACTIVE_STATE
+                            )
+                            .all()
+                            .order_by(
+                                "student_semester_course__prgm_sem_course__course_order"
+                            )
+                        ).exclude(student_semester_course__id__in=examregsmplist)
+
+                        ##### INTERNAL MARKLIST FOR SMP
+
+                        internalmarklistsmp = (
+                            StudentSemesterCourseInternalMark.objects.select_related(
+                                "student_semester_course",
+                                "student_semester_course__prgm_sem_course",
+                                "student_semester_course__prgm_sem_course__course",
+                                "student_semester_course__prgm_sem_course__course__course_type",
+                            )
+                            .filter(
+                                student_semester_course__student_semester__student_details__student__user_id=candidate,
+                                student_semester_course__student_semester__colg_batch_prgm_sem__prgm_semester__semester_id=examsem,
+                                student_semester_course__student_semester__in=student_semesters,student_semester_course__prgm_sem_course__status_id=ACTIVE_STATE,student_semester_course__id__in=examregsmplist
                             )
                             .all()
                             .order_by(
@@ -16134,6 +16267,63 @@ class MarklistPortal(APIView):
                                     
                                 )
                         
+                        ####### INTERNAL MARK FOR SMP##########
+
+                        for intern in internalmarklistsmp:
+                            cours_name = (
+                                intern.student_semester_course.prgm_sem_course.course.title
+                            )
+                            cours_code = (
+                                intern.student_semester_course.prgm_sem_course.course.code
+                            )
+                            cours_type = (
+                                intern.student_semester_course.prgm_sem_course.course.course_type.id
+                            )
+                            # (f"{cours_code=}")
+                            intrl_ = tuple(
+                                filter(
+                                    lambda x: x.get("course__code") == cours_code,
+                                    crs_prms_value,
+                                )
+                            )
+                            # f"{cours_code=}")
+                            # f"{intrl_=}")
+                            max_mark = 0
+                            if intrl_:
+                                max_mark = intrl_[0].get("max_mark")
+
+                            if intern:
+                                    internalmark_list.append(
+                                        {
+                                            "intern": "-",
+                                            "course_name": cours_name,
+                                            "course_code": cours_code,
+                                            "course_type": cours_type,
+                                            "internstatus": "True",
+                                            "max_mark": "-",
+                                        }
+                                    )
+                                    internalmark_list2.append(
+                                        {
+                                            "intern": "-",
+                                            "course_name": cours_name,
+                                            "course_code": cours_code,
+                                            "course_type": cours_type,
+                                            "internstatus": "True",
+                                            "max_mark": "-",
+                                        }
+                                    )
+
+                            else:
+                                intrr_value = {
+                                    "intrr_value": "NA",
+                                    "internstatus": "False",
+                                }
+
+
+
+
+                        #### INTERNAL MARKS#####
                         for intern in internalmark:
                             core_credit = (
                                     CourseParamsValue.objects.filter(
@@ -16478,8 +16668,12 @@ class MarklistPortal(APIView):
 
                         attended_externals = set()
                         for mark in falsenumark:
+                            if mark.digital_false_no.exam_registration_course.status_id == 26:
+                                finalmark_list = "-"
+                            else:
+                                finalmark_list = 0
                             attended_externals.add(mark.digital_false_no.id)
-                            finalmark_list = 0
+                            
                             digi_mark = mark.digital_false_no
 
                             cours_nme = (
