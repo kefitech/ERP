@@ -1325,8 +1325,9 @@ $("#submit").on('click',function(){
                     memo_html = '<a id="MemoViewBtn" class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" data-target="#MemoViewModal" data-value='+scrappl.revCorsId+' onclick="MemoView('+scrappl.revCorsId+')" >View Memo</a>'
                                 +'<a class="dropdown-item" href='+'{% url "mark-entry" %}'+'>Mark Change</a>'
                                 // +'<a class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" data-target="#NoChangeModal" onclick="NoMarkChangeDet('+scrappl.revCorsId+')" data-id = '+scrappl.id+'>No change</a>'    
+                }else if(scrappl.revApplnStatus == "RESULT GENERATED"){
+                    sts_clas = 'bg-success'
                 }
-
                 sl_no=parseInt(index)+parseInt(1)
                 c3.row.add({
                     "0":sl_no,
