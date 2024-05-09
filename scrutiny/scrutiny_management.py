@@ -83,9 +83,10 @@ def authenticate_user(prg_id, user):
     # subsect_list = ["999","100","101","102","103","104","107","110","111","114","122","141","112",]
     subsect_list = ["100","101","102","103","104","107","110","111","114","122","141","112",]
     try:
-        stf_section = StaffSection.objects.filter(staff__user=user,sub_section__code__in = subsect_list).first()
-        user_subsect = stf_section.sub_section
-        sub_sect_prg = SubsectionProgramme.objects.filter(sub_section = user_subsect)
+        stf_section = StaffSection.objects.filter(staff__user=user,sub_section__code__in = subsect_list).all()
+        user_subsects = [stf.sub_section for stf in stf_section]
+
+        sub_sect_prg = SubsectionProgramme.objects.filter(sub_section__in=user_subsects)
         prgm_list = [x.programme.id for x in sub_sect_prg]
         if prg_id in prgm_list:
             return True
