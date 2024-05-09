@@ -1517,6 +1517,7 @@ END CUSTOM STYLE FILE  -->
                                     if (result.externalMin != "-") {
                                         result.externalMin = result.externalMin
                                     }
+                                    
                                     total = result.total
                                     if (result.total != "-") {
                                         total_awarded += parseFloat(result.total)
@@ -1555,7 +1556,19 @@ END CUSTOM STYLE FILE  -->
                                         
                                         }
                                     }
-                                    result.courseMin=c_max*(0.5)
+
+                                    if(result.total=='-'){
+                                        c_max ='-'
+                                        result.courseMin='-'
+
+                                    }
+                                    else{
+                                        result.courseMin=c_max*(0.5)
+                                    }
+                                    if (result.externalMax=='-'){
+                                        result.externalMin='-'
+                                    }
+                                   
                                     // if (result.courseType==19){
                                     //     result.externalMin="-"
                                     // }
