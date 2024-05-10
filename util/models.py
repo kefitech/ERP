@@ -480,6 +480,7 @@ class ProgrammeCourseSemester(Base): #Course semester(21)
     sub_course = models.ForeignKey(SubCourseMaster,on_delete=models.CASCADE,null=True,blank=True)
     course_num =  models.CharField(max_length=20)
     course_order = models.IntegerField()
+    scheme = models.ForeignKey(SchemeMaster,on_delete=models.CASCADE,blank=True,null=True)
    
 
     class Meta:
