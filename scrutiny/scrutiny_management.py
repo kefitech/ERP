@@ -761,7 +761,7 @@ def scr_mark_memo_send(revc, prog_id,approved_by,mark_change):
         emailid = stud_user_obj.email
         
         email_subject = f"{exam}-Scrutiny."
-        email_content = f"{mark_status}Shri./Smt,\n\t{c_name} Candidate with Register Number {c_code} at the {exam} is informed that his/her ESA mark of course {course} {mark_status}.\n\nRegards,\nTeam SLCM."
+        email_content = f"Shri./Smt,\n\t{c_name} Candidate with Register Number {c_code} at the {exam} is informed that his/her ESA mark of course {course} {mark_status}.\n\nRegards,\nTeam SLCM."
         data = {'to_email':emailid,
                 'email_body': email_content, 
                 'email_subject': f'{email_subject}'}
