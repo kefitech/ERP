@@ -61,13 +61,13 @@ class RevaluationCourseApplicationSerializer(serializers.ModelSerializer):
     course_id = serializers.CharField(source = "digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.id")
     encrypted_dfm = serializers.SerializerMethodField()
     qp_code = serializers.SerializerMethodField()
-    camp_id = serializers.SerializerMethodField()
+    camp_name = serializers.SerializerMethodField()
     dfm_id = serializers.IntegerField(source = "digital_false_no.id")
 
     class Meta:
         model = RevaluationCourse
 
-        fields = ["candidate_code","candidate_name","bundle_code","sequence_number","actual_mark","subjectmark","course","lvl1_mark","lvl2_mark","course_id","total_mark","encrypted_dfm","qp_code","camp_id","dfm_id"]
+        fields = ["candidate_code","candidate_name","bundle_code","sequence_number","actual_mark","subjectmark","course","lvl1_mark","lvl2_mark","course_id","total_mark","encrypted_dfm","qp_code","camp_name","dfm_id"]
 
         extra_kwargs ={
             'created_on': {'write_only': True},
@@ -190,14 +190,14 @@ class RevaluationCourseApplicationSerializer(serializers.ModelSerializer):
         except Exception as e:
             return "NA"
         
-    def get_camp_id(self,obj):
+    def get_camp_name(self,obj):
         try:
             # revaluationcourse__digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in
             bnd_cnd_mpper = BundleCandidateMapper.objects.filter(digital_false_no= obj.digital_false_no).last()
 
             bndl = bnd_cnd_mpper.bundle
             bund_cmp = BundleCamp.objects.filter(bundle=bndl).last()
-            return str(bund_cmp.sub_camp.id)
+            return str(bund_cmp.sub_camp.name)
         
         except Exception as e:
             logger.error(e,exc_info=True)

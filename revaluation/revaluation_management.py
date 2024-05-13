@@ -82,7 +82,10 @@ def course_camp_list_gen(course,camp_id,programme_id,semester_id):
 
             ### Fetch all camp codes if 'All' is selected in camp ###
             camplist = []
-            if camp_id == 'All':
+
+            ## Camp selection all by default ##
+            # if camp_id == 'All':
+            if True:
                 camplist = [str(camp_s.camp_schedule.sub_camp.id) for camp_s in camp_schedule_obj]
             else:
                 camplist.append(camp_id)
@@ -390,7 +393,8 @@ class CampWiseRevaluationApplicationBundlesPrint(ListAPIView):
                                             "lvl1_mark":rev["lvl1_mark"],
                                             "total_mark":rev["total_mark"],
                                             "qp_code":rev["qp_code"],
-                                            "digitalfalseno":rev["encrypted_dfm"]
+                                            "digitalfalseno":rev["encrypted_dfm"],
+                                            "camp_name":rev["camp_name"]
                                             
                                         })
                     # else:
@@ -427,6 +431,7 @@ class CampWiseRevaluationApplicationBundlesPrint(ListAPIView):
                 "group_id":group_id,
                 "type_id":type_id,
                 "class_id":class_id,
+                "camp_name":camp_name,
             }
 
             return format_response(
@@ -696,6 +701,7 @@ class RevaluationSecondLevelEligibleListPrint(ListAPIView):
                                                 "total_mark":rev["total_mark"],
                                                 "qp_code":rev["qp_code"],
                                                 "digitalfalseno":rev["encrypted_dfm"],
+                                                "camp_name":rev["camp_name"]
                                                 
                                             })
             # finalized_rev_data = []
@@ -961,6 +967,7 @@ class RevaluationThirdLevelEligibleListPrint(ListAPIView):
                                                 "total_mark":rev["total_mark"],
                                                 "qp_code":rev["qp_code"],
                                                 "digitalfalseno":rev["encrypted_dfm"],
+                                                "camp_name":rev["camp_name"]
                                                 
                                             })
             
