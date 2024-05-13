@@ -221,19 +221,16 @@
                                                     <label class="select-label">Course</label>
                                                 </div>
                                             </div>
-                                            <div class="col-4 mb-4 mt-1">
+                                            <!-- <div class="col-4 mb-4 mt-1">
                                                 <div class="select">
                                                     <select class="select-text" required id="camps">
                                                         <option value="" disabled selected></option>
-                                                        <!-- <option value="1">Option 1</option>
-                                                        <option value="2">Option 2</option>
-                                                        <option value="3">Option 3</option> -->
                                                     </select>
                                                     <span class="select-highlight"></span>
                                                     <span class="select-bar"></span>
                                                     <label class="select-label">Camp</label>
                                                 </div>
-                                            </div>
+                                            </div> -->
                                         </div>
                                         <div class="n-chk mt-3 mb-2">
                                             <label class="new-control new-checkbox checkbox-primary" style="color:#555555; font-weight: 400">
@@ -818,12 +815,12 @@ $("#courses").on('change',function(){
 });
     
 });
-$("#camps").on('change',function(){
-    check_validation();
-    $('#style-3').dataTable().fnClearTable();
-    var x = document.getElementById("dbl");
-    x.style.display = "none";
-});
+// $("#camps").on('change',function(){
+//     check_validation();
+//     $('#style-3').dataTable().fnClearTable();
+//     var x = document.getElementById("dbl");
+//     x.style.display = "none";
+// });
 $("#submit").on('click',function(){
 
     var url= "{% url 'camp-wise-revaluation-list' %}?format=json";
@@ -837,7 +834,7 @@ $("#submit").on('click',function(){
     
     data={
         "course":course,
-        "camp_schedule_id":camp_schedule_id,
+        "camp_schedule_id":"",
         "examid":exam_id,  
         "programme_id":programme_id,
         "semester_id":semester_id,
@@ -897,7 +894,7 @@ $("#reset").on('click',function()
     $("#scheme").empty();
     $("#examinations").empty();
     $("#courses").empty();
-    $("#camps").empty();
+    // $("#camps").empty();
 
  
     $('#style-3').dataTable().fnClearTable();
@@ -941,7 +938,7 @@ $("#reset").on('click',function()
         "examid":exam_id,
         "semester":semester,
         "course":course,
-        "camp":camp,
+        "camp":"",
         "scheme":scheme,
         "cou_id":cou_id,
         "sem_id":sem_id,
@@ -978,7 +975,8 @@ $("#reset").on('click',function()
 function check_validation()
 {
     var programme_id= $("#programme").val();
-    var camp_id=$("#camps").val();
+    // var camp_id=$("#camps").val();
+    var camp_id=""
     var exam_id=$("#examinations").val();
     var scheme=$("#scheme").val();
     var sem_id=$("#semester").val();
