@@ -866,7 +866,7 @@ class ConsolidatedMarkListGenerate(APIView):
                                     (str(mymark).encode())
                                 )
                                 external_mark_dict = {
-                                    "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
+                                    "external_mark": (float(decrypted_message.decode()))
                                 }
                                 exnl_value = external_mark_dict["external_mark"]
                                 scrutiny_mark = float(exnl_value)
@@ -3722,7 +3722,7 @@ class UGMarkListGenerate(APIView):
                                     (str(mymark).encode())
                                 )
                                 external_mark_dict = {
-                                    "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
+                                    "external_mark": (float(decrypted_message.decode()))
                                 }
                                 exnl_value = external_mark_dict["external_mark"]
                                 scrutiny_mark = float(exnl_value)
@@ -5827,7 +5827,7 @@ class UGMarkListGenerate(APIView):
                                     (str(mymark).encode())
                                 )
                                 external_mark_dict = {
-                                    "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
+                                    "external_mark": (float(decrypted_message.decode()))
                                 }
                                 exnl_value = external_mark_dict["external_mark"]
                                 scrutiny_mark = float(exnl_value)
@@ -8876,7 +8876,7 @@ class GenerateUGConsolidate(APIView):
                                         (str(mymark).encode())
                                     )
                                     external_mark_dict = {
-                                        "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
+                                        "external_mark": (float(decrypted_message.decode()))
                                     }
                                     exnl_value = external_mark_dict["external_mark"]
                                     scrutiny_mark = float(exnl_value)
@@ -13169,7 +13169,7 @@ class MarklistPortal(APIView):
                                     (str(mymark).encode())
                                 )
                                 external_mark_dict = {
-                                    "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
+                                    "external_mark": (float(decrypted_message.decode()))
                                 }
                                 exnl_value = external_mark_dict["external_mark"]
                                 scrutiny_mark = float(exnl_value)
@@ -14801,7 +14801,7 @@ class MarklistPortal(APIView):
                                     (str(mymark).encode())
                                 )
                                 external_mark_dict = {
-                                    "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
+                                    "external_mark": (float(decrypted_message.decode()))
                                 }
                                 exnl_value = external_mark_dict["external_mark"]
                                 scrutiny_mark = float(exnl_value)
@@ -16744,7 +16744,7 @@ class MarklistPortal(APIView):
                                     (str(mymark).encode())
                                 )
                                 external_mark_dict = {
-                                    "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
+                                    "external_mark": (float(decrypted_message.decode()))
                                 }
                                 exnl_value = external_mark_dict["external_mark"]
                                 scrutiny_mark = float(exnl_value)
@@ -19264,7 +19264,7 @@ class ConsolidatedPortal(APIView):
                                     (str(mymark).encode())
                                 )
                                 external_mark_dict = {
-                                    "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
+                                    "external_mark": (float(decrypted_message.decode()))
                                 }
                                 exnl_value = external_mark_dict["external_mark"]
                                 scrutiny_mark = float(exnl_value)
@@ -21457,7 +21457,7 @@ class ConsolidatedPortal(APIView):
                                         (str(mymark).encode())
                                     )
                                     external_mark_dict = {
-                                        "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
+                                        "external_mark": (float(decrypted_message.decode()))
                                     }
                                     exnl_value = external_mark_dict["external_mark"]
                                     scrutiny_mark = float(exnl_value)
@@ -23372,7 +23372,7 @@ class ConsolidatedPortal(APIView):
                                 (str(mymark).encode())
                             )
                             external_mark_dict = {
-                                "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
+                                "external_mark": (float(decrypted_message.decode()))
                             }
                             exnl_value = external_mark_dict["external_mark"]
                             scrutiny_mark = float(exnl_value)
