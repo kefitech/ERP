@@ -306,11 +306,11 @@ class ScrutinyEvaluationDetailsSerializer(serializers.ModelSerializer):
     sequece_number_list = serializers.SerializerMethodField()
     examiner_details_list = serializers.SerializerMethodField()
     marks_list = serializers.SerializerMethodField()
-    camp_id = serializers.SerializerMethodField()
+    camp_name = serializers.SerializerMethodField()
 
     class Meta:
         model = RevaluationCourse
-        fields = ["bundle_code_list","sequece_number_list","examiner_details_list","marks_list","camp_id"]
+        fields = ["bundle_code_list","sequece_number_list","examiner_details_list","marks_list","camp_name"]
         
         extra_kwargs ={
             'created_on': {'write_only': True},
@@ -439,14 +439,14 @@ class ScrutinyEvaluationDetailsSerializer(serializers.ModelSerializer):
             logger.error(e, exc_info=True)
             return "NA"
 
-    def get_camp_id(self,obj):
+    def get_camp_name(self,obj):
         try:
             # revaluationcourse__digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in
             bnd_cnd_mpper = BundleCandidateMapper.objects.filter(digital_false_no= obj.digital_false_no).last()
 
             bndl = bnd_cnd_mpper.bundle
             bund_cmp = BundleCamp.objects.filter(bundle=bndl).last()
-            return str(bund_cmp.sub_camp.id)
+            return str(bund_cmp.sub_camp.name)
         
         except Exception as e:
             logger.error(e,exc_info=True)

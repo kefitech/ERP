@@ -28,6 +28,7 @@ from django.utils import timezone
 import psycopg2
 from psycopg2.extras import Json
 from tabulation.moderation import config_uat2
+import pytz
 
 from django.db.models import Q, Prefetch
 from random import randint
@@ -115,7 +116,8 @@ def course_camp_list_gen(course,camp_id,programme_id,semester_id):
 
             ### Fetch all camp codes if 'All' is selected in camp ###
             camplist = []
-            if camp_id == 'All':
+            # if camp_id == 'All':
+            if True:
                 camplist = [str(camp_s.camp_schedule.sub_camp.id) for camp_s in camp_schedule_obj]
             else:
                 camplist.append(camp_id)
@@ -145,8 +147,30 @@ def scrutiny_application_filter(data_set):
         rev_crs = RevaluationCourse.objects.filter(revaluation_application__revaluation_application_type__code='03', digital_false_no__in = dfm_tab,digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__id__in=data_set["course_list"],digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in=data_set["camp_list"])
 
         rev_appln_lst = [x.revaluation_application.id for x in rev_crs]
+
         rev_appliction = RevaluationApplication.objects.filter(id__in=rev_appln_lst)
-        # print(f"\n{len(rev_appliction)}")
+
+
+        # This section of code is required for fixing an issue at the time being ###
+        revalupayed_lst = []
+        set_date_reval = datetime.datetime.strptime('2024-05-13 00:00:00', '%Y-%m-%d %H:%M:%S').replace(tzinfo=pytz.UTC)
+        for rev in rev_appliction:
+            if rev.created_on >= set_date_reval:
+                revalupayed=RevaluationPaymentStatus.objects.filter(
+                    revaluation_application_id=rev,
+                    status__label="SUCCESS"
+                ).first()
+                if revalupayed:
+                    revalupayed_lst.append(revalupayed.revaluation_application.id)
+            else:
+                revalupayed_lst.append(rev.id)
+
+        # revalupayed_lst=RevaluationPaymentStatus.objects.filter(
+        #     revaluation_application_id__in=rev_appln_lst,
+        #     status__label="SUCCESS"
+        # ).values_list('revaluation_application_id',flat=True)
+
+        rev_appliction = RevaluationApplication.objects.filter(id__in=revalupayed_lst)
         return rev_appliction
     
     except Exception as e:
@@ -2171,6 +2195,8 @@ class CampWiseScrutinyApplicationBundlesPrintMin(ListAPIView):
                     data_subset["sequence_number"] = crs_det["sequece_number_list"]
                     data_subset["marks_list"] = crs_det["marks_list"]
                     data_subset["dfm"] = crs_det["digitalfalseno"]
+                    data_subset["camp_name"] = crs_det["camp_name"]
+
 
                     ### Course and Camp Filter ###
                     # if crs_det["course_id"] in coursecodelist and crs_det["camp_id"] in camplist:

@@ -17,7 +17,7 @@ from psycopg2.extras import Json
 from tabulation.moderation import config_uat2
 import datetime
 from django.utils import timezone
-
+import pytz
 
 # from util.loggings import logging
 # logger=logging.getLogger(__name__)
@@ -108,17 +108,39 @@ def revaluation_application_filter(data_set,rev_type_list):
     try:
         exam=Examination.objects.filter(id=data_set["exam_id"]).first()
 
-        ex_rg = ExamRegistration.objects.filter(exam=exam,student_semester__colg_batch_prgm_sem__prgm_semester__programme__id = data_set["programme_id"], student_semester__colg_batch_prgm_sem__prgm_semester__semester__id = data_set["semester_id"] )
+        ex_rg = ExamRegistration.objects.filter(
+            exam=exam,
+            student_semester__colg_batch_prgm_sem__prgm_semester__programme__id = data_set["programme_id"],
+            student_semester__colg_batch_prgm_sem__prgm_semester__semester__id = data_set["semester_id"]
+        )
         ex_rg_crs = ExamRegistrationCourseMapper.objects.filter(exam_registration__in = ex_rg)
         dfm_tab = DigitalFalseNumber.objects.filter(exam_registration_course__in = ex_rg_crs )
         
+        rev_appln = RevaluationApplication.objects.filter(
+            exam_registration__in=ex_rg
+        )
+
+        ## This section of code is required for fixing an issue at the time being ###
+        revalupayed_lst = []
+        set_date_reval = datetime.datetime.strptime('2024-05-13 00:00:00', '%Y-%m-%d %H:%M:%S').replace(tzinfo=pytz.UTC)
+        for rev in rev_appln:
+            if rev.created_on >= set_date_reval:
+                revalupayed=RevaluationPaymentStatus.objects.filter(
+                    revaluation_application_id=rev,
+                    status__label="SUCCESS"
+                ).first()
+                if revalupayed:
+                    revalupayed_lst.append(revalupayed.revaluation_application.id)
+            else:
+                revalupayed_lst.append(rev.id)
         
         rev_crs = RevaluationCourse.objects.filter(
-                revaluation_application__revaluation_application_type__code__in=rev_type_list,
-                digital_false_no__in = dfm_tab,
-                digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__id__in=data_set["course_list"],
-                digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in=data_set["camp_list"]
-            ).distinct("digital_false_no")
+            revaluation_application_id__in = list(unique_everseen(revalupayed_lst)),
+            revaluation_application__revaluation_application_type__code__in=rev_type_list,
+            digital_false_no__in = dfm_tab,
+            digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__id__in=data_set["course_list"],
+            digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in=data_set["camp_list"]
+        ).distinct("digital_false_no")
         
         return rev_crs
     
