@@ -1705,12 +1705,15 @@ class ScrutinySendMemo(ListAPIView):
             formatted_enddate = datetime.datetime.strftime(str_to_date2,'%d-%m-%Y')
 
             rev_crs = RevaluationCourse.objects.filter(pk = rev_crs_id).first()
+            course_name = rev_crs.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.name
+            course_code = rev_crs.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.code
+   
             # std_det_obj = StudentDetail.objects.filter(candidate_code = rev_crs.revaluation_application.exam_registration.student_semester.student_details.candidate_code).first()
             stud_user_obj = User.objects.filter(pk = rev_crs.revaluation_application.exam_registration.student_semester.student_details.student.user.id).first()
 
             emailid = stud_user_obj.email
             email_subject = f"{exam}-Scrutiny of Answer Books."
-            email_content = f"Shri./Smt,\n\t{c_name} Candidate with Register Number {c_code} at the {exam} is informed that if he/she desires to identify his/her answer papers, he/she is directed to report to the Controller of Examinations during Office hours on any working day before {formatted_enddate}.\n\nRegards,\nTeam SLCM."
+            email_content = f"Shri./Smt,\n\t{c_name} Candidate with Register Number {c_code} at the {exam} is informed that if he/she desires to identify his/her answer papers for {course_code}({course_name}), he/she is directed to report to the University during Office hours on any working day before {formatted_enddate}.\n\nRegards,\nTeam SLCM."
 
             # print(f"{emailid=}")
             data = {'to_email':emailid,
