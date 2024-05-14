@@ -869,7 +869,13 @@ class PLVFMarkView(APIView):
             
             if programcoursesem == pvlfmark :
                 flag=True
-                
+
+            # NOTE: As scheme selection is not implemented the above condition is not met thus preventing
+            ## approval.
+            ## TODO: Change after scheme selection is implemented.
+            if pvlfmark>=1:
+                flag=True
+
             return format_response(True,'',data={'studentmarks': plvf_mark_stud_serializer.data,'prg_cours_int_mark':prg_cours_int_mark.data,"colg_batch_prgm":CollegeBatchProgrammeobj.id,"prgm_sem_id":ProgrammeSemesterid,'desig':desig,"studlistnew":studlistnew,"flag":flag,"markregen":mark_regen,"regencount":regen_count},status_code=status.HTTP_200_OK, template_name='project_mark_list.html')
         except Exception as e:
             logger.error(e,exc_info=True)
