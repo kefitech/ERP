@@ -1489,6 +1489,7 @@ SCRUTINY_STATUS_MEMO = "101"
 SCURUTINY_MEMO_SEND = 58
 MEMO_NOT_GENERATED = "Memo not yet generated."
 
+SCRUTINY_COMPLETION_ERROR_MSG = "Sorry! evaluation of all courses applied for scrutiny is not completed for selected student. Not able to publish result and generate memo."
 
 NO_MARK_ENTRY = "No mark"
 FIRST_LEVEL = 1
