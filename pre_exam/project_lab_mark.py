@@ -656,7 +656,11 @@ class PLVFMarkEntryUpload(APIView):
             # return format_response(False,"Project Test Break.",status_code=status.HTTP_201_CREATED,template_name=None)
 
             newinternallist=[]
-            Markexsistancecheck=PLVFMarkEntryStatus.objects.filter(programme_course_semester_id=programme_course_semester,colg_batch_prgm_sem_id=college_batch_prgm_sem).first()
+            Markexsistancecheck=PLVFMarkEntryStatus.objects.filter(
+                programme_course_semester_id=programme_course_semester,
+                colg_batch_prgm_sem_id=college_batch_prgm_sem,
+                exam_id=exam_id
+            ).first()
 
             if not Markexsistancecheck :                
                 for j in marklist:
