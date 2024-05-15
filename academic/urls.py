@@ -370,7 +370,12 @@ urlpatterns = [
         name="dcb-sec-print",
     ),
 
-    path('examcode',answercount.Exam_code.as_view(),name ='examcode'),
+    path('Bundle-Count-Exam-code',answercount.Exam_code.as_view(),name ='BundleCountExamcode'),
+    path('Bundle-Count-PrgmType',answercount.BundleCountPrgmType.as_view(),name ='BundleCountPrgmType'),
+    path('Bundle-Count-PrgmGroup',answercount.BundleCountPrgmGroup.as_view(),name ='BundleCountPrgmGroup'),
+    path('Bundle-Count-Prgm-Schemes', answercount.BundleCountPrgmSchemes.as_view(), name='BundleCountPrgmSchemes'),
+    path('Bundle-Count-Examinations', answercount.BundleCountExaminations.as_view(), name='BundleCountExaminations'),
+
 
 
 ]

@@ -191,6 +191,8 @@
                                                                 <th class="text-center">Sl.No.</th>
                                                                 <th class="text-center">Purpose</th>
                                                                 <th class="text-center">Semester</th>
+                                                                <th class="text-center">Examcode</th>
+
                                                                 <th class="text-center">Date of remittance</th>
                                                                 <th class="text-center">Demand</th>
                                                                 <th class="text-center">Amount Paid</th>
@@ -295,7 +297,7 @@
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="enterOPModalLabel">Enter OP Number and Amount</h5>
+                <h5 class="modal-title" id="enterOPModalLabel">Enter OP Number</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -307,7 +309,10 @@
                         <label for="opNumber">OP Number:</label>
                         <input type="text" class="form-control" id="opNumber" name="opNumber" required>
                     </div>
-                    
+                    <div class="form-group">
+                        <label for="opNumber">Exam Code:</label>
+                        <input type="text" class="form-control" id="exm" name="exm" required>
+                    </div>
                     <button type="submit" class="btn btn-primary" id="submit">Submit</button>
                 </form>
             </div>
@@ -540,6 +545,8 @@
                                                 <td class="text-center">${index + 1}</td>
                                                 <td class="text-center">${item.purpose}</td>
                                                 <td class="text-center">${item.semester}</td>
+                                                <td class="text-center">${item.examcode}</td>
+
                                                 <td class="text-center">${item.remittdate}</td>
                                                 <td class="text-center">${item.demand}</td>
                                             
@@ -651,7 +658,8 @@
         <script>
             $("#submit").click(function (){
                 var opnumber = $("#opNumber").val();
-                var amount = $("#opAmount").val();
+                var exmcode=$("#exm").val();
+                console.log("nnnnnnn",opnumber)
                 // Ask for confirmation before proceeding
                 if (window.confirm("Are you sure you want to submit the op details")) {
                     var token = '{{ csrf_token }}';
@@ -668,7 +676,9 @@
                         },
                         body: JSON.stringify({
                             'opnumber': opnumber,
-                            'amount': amount,
+                            'exmcode': exmcode,
+
+                            
                             
                         })
                     }).then(function (res) { return res.json(); })
@@ -678,7 +688,7 @@
                                 console.log("")
                                 swal({
                                     title: 'Done!',
-                                    text: data.message,
+                                    text: "Successfully updated the op details",
                                     type: 'success',
                                     padding: '2em',
                                 })
@@ -696,7 +706,7 @@
             });
         </script>
         
-        <script>
+        <!-- <script>
             $("#submit1").click(function (){
                 var opnumber = $("#opnumber").val();
                 console.log("//////",opnumber)
@@ -754,8 +764,8 @@
                             }
                         });
                 }
-            });
-        </script> 
+            }); -->
+        <!-- </script>  -->
         <script>
             $("#print").on('click', function () {
                 var url = "{% url 'dcb-print' %}";

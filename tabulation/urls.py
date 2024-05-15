@@ -1,7 +1,7 @@
 from django.urls import URLPattern, path,include
 from .import witheld,sectionresult,grace_mark,regenerate
 
-from .import evaluation_report,moderation,moderation_list,moderation_status,result_abstract,result_book,result_generation,tabulation_sheet,mark_regeneration,rank_register
+from .import evaluation_report,moderation,moderation_list,moderation_status,result_abstract,result_book,result_generation,tabulation_sheet,mark_regeneration,rank_register,smp_report,cancellation
 urlpatterns=[
 
     path('evaluation-report', evaluation_report.ProgrammeClassList.as_view(), name='evaluation-report'),
@@ -124,6 +124,12 @@ urlpatterns=[
     path('consolidated-tabulation-sheet-print',tabulation_sheet.ConsolidatedTabulationSheetPrint.as_view(),name='consolidated-tabulation-sheet-print'),
     path('revaluation-revised',tabulation_sheet.RevaluationRevisedSheet.as_view(),name='revaluation-revised'),
     path('revaluation-revised-sheet-print',tabulation_sheet.RevisedTabulationSheetPrint.as_view(),name='revaluation-revised-sheet-print'),
+    path('smp-report',smp_report.SmpReport.as_view(),name='smp-report'),
+    path('smp-release',smp_report.SmpRelease.as_view(),name='smp-release'),
+
+    path('course-cancellation',cancellation.Cancellation.as_view(),name='course-cancellation'),
+    path('paper-cancellation',cancellation.PaperCancellation.as_view(),name='paper-cancellation'),
+
 
 # REGENERATION
 

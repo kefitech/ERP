@@ -8,25 +8,105 @@ from util.models import *
 from util.pagination import *
 from util.serializers import *
 from .serializers import *
+from iteration_utilities import unique_everseen
 
 
-
-class Exam_code(ListAPIView):
-    def get(self, request):
+class BundleCountPrgmType(ListAPIView):
+    def get(self,request):
         try:
+           
+            pgm_type=ExamRegCountPrgmTypeSerializers(Programme.objects.filter(status_id=ACTIVE_STATE).all(), 
+                many = True
+            ).data
+            pgm_type  = list(unique_everseen(pgm_type))
+            exclude_titles = {"CSS(PG)", "CBCS(PG)", "CBCS(UG)"}
+            # Filter out dictionaries with specific titles
+            pgm_type_filtered = [item for item in pgm_type if item['title'] not in exclude_titles]
             return format_response(
-                True,
-                "success",
-                status_code=status.HTTP_201_CREATED,
+                True, 
+                'success', 
+                data = {
+                    'pgm_type':pgm_type_filtered
+                },
+                status_code=status.HTTP_200_OK,
                 template_name="exam_code.html",
             )
         except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='exam_code.html')    
+class BundleCountPrgmGroup(ListAPIView):
+    def post(self,request):
+        try:
+            pgm_typ_id=request.data.get('programme_type_id')
+            pgm_grp_id=request.data.get('programme_group_id')
+            programme_obj=Programme.objects.filter(programme_type_id=pgm_typ_id,programme_group_id=pgm_grp_id).order_by('code').all()
+            programmes=ExamRegCountPrgmGroupSerializer(programme_obj,many=True).data
+            data={
+                "pgm_classes":programmes,
+            }
             return format_response(
-                False,
-                BAD_GATEWAY,
-                BAD_GATEWAY_ERROR_CODE,
-                status_code=status.HTTP_400_BAD_REQUEST,
+            True,
+            FETCH_SUCCESS_MSG,
+            data =data,
+            status_code=status.HTTP_200_OK,
+            template_name='exam_code.html'
             )
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='exam_code.html')
+class BundleCountPrgmSchemes(ListAPIView):
+    def post(self,request):
+        try:
+            
+            pgm_id=request.data.get('programme_id')
+           
+            scheme_obj=UniversityRegulationSchemeProgramme.objects.filter(programme_id=pgm_id).all()
+            schemes=UniversityRegulationSchemeProgrammeNewSerializer(scheme_obj,many=True).data
+            programme_semester_obj=ProgrammeSemester.objects.filter(programme_id=pgm_id).all()
+            semesters=ProgrammeSemesterSerializer(programme_semester_obj,many=True).data
+          
+            data={
+                "schemes":schemes,
+                "semesters":semesters
+            }
+           
+            return format_response(
+            True,
+            FETCH_SUCCESS_MSG,
+            data =data,
+            status_code=status.HTTP_200_OK,
+            template_name='exam_code.html'
+        )
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='exam_code.html')
+class BundleCountExaminations(ListAPIView):
+    def post(self,request):
+        try:
+            pgm_id=request.data.get('prg_id')
+            scheme_id=request.data.get('scheme_id')
+            sem_id=request.data.get('semester_id')
+
+            exam_programme_semester_mapping_obj=ExamProgrammeSemesterMapping.objects.filter(programme_semester__programme_id=pgm_id,programme_semester__semester_id=sem_id,scheme_id=scheme_id,exam__status=ACTIVE_STATE).all()
+            exams=CampExmExamRegCountPrgmSemSerializer(exam_programme_semester_mapping_obj,many=True).data
+
+
+            data={
+                "exams":exams
+            }
+            return format_response(
+            True,
+            FETCH_SUCCESS_MSG,
+            data =data,
+            status_code=status.HTTP_200_OK,
+            template_name='exam_code.html'
+        )
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='exam_code.html')
+        
+class Exam_code(ListAPIView):
     def post(self,request):
         try:
             exam_code = request.data['examcode']
@@ -97,6 +177,7 @@ class Exam_code(ListAPIView):
                 'bundledata': bundle_data_list,
                 'collegedetail': college_info,
             }
+            
             return format_response(
                 True,
                 BUNDLE_FETCH_SUCCESS_MSG,
