@@ -4,6 +4,7 @@ import logging
 import traceback
 from datetime import datetime
 from re import template
+from datetime import timedelta
 
 
 import cryptography
@@ -174,6 +175,7 @@ class Demandcost(ListAPIView):
                     applicationfee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
 
                     examid=ExamRegistration.objects.filter(id=examregid).first().exam_id
+                    examcode=Examination.objects.filter(id=examid).first().code
                     created_onobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
                     if created_onobj:
                         created_onobj=created_onobj.created_on
@@ -215,12 +217,31 @@ class Demandcost(ListAPIView):
                             demand=total_fee+fine+marklistfee+campfee+applicationfee
 
                     else:
-                        demand=total_fee+fine+marklistfee+campfee+applicationfee
+                        
+
+                        examtype=ExamRegistrationCourseMapper.objects.filter(exam_registration_id=examregid).first().exam_type_id
+
+                        if examtype==1:
+                            created_on=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first().created_on
+
+                            exam_id=ExamRegistration.objects.filter(id=examregid).first().exam_id
+
+                            examreg_id=ExamRegistration.objects.filter(exam_id=exam_id).all()
+
+                            demandobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id__in=examreg_id,status_id=SUCCESS_STATE).first()
+                            demand=demandobj.amount_to_paid
+
+                           
+
+                        else:
+
+                            demand=total_fee+fine+marklistfee+campfee+applicationfee 
                         paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
                         if paymentregobj:
                             amount1=paymentregobj.amount_to_paid
                             if float(amount1)!=0:
                                 collection_amnt=paymentregobj.amount_to_paid
+                                demand=collection_amnt
                             else:
                                 dcbhistoryobj=Dcbhistory.objects.filter(examreg_id=examregid,status_id=ACTIVE_STATE).first()
                                 if dcbhistoryobj:
@@ -229,7 +250,7 @@ class Demandcost(ListAPIView):
                                     collection_amnt=0
 
                     balance=float(demand)-float(collection_amnt)     
-                    b_list = {"fullname":fullname,"amnt":float(collection_amnt),"demand":demand,"semester":semid,"purpose":purpose,"remittdate":remitt_date,"balance":balance,"name":1}
+                    b_list = {"fullname":fullname,"amnt":float(collection_amnt),"demand":demand,"semester":semid,"examcode":examcode,"purpose":purpose,"remittdate":remitt_date,"balance":balance,"name":1}
                     
 
                     fee_details.append(b_list)
@@ -358,13 +379,23 @@ class Demandcost(ListAPIView):
                             demand=total_fee+fine+marklistfee+campfee+applicationfee
 
                     else:
-                        demand=total_fee+fine+marklistfee+campfee+applicationfee
-                        print("//////demand",demand)
+                        examtype=ExamRegistrationCourseMapper.objects.filter(exam_registration_id=examregid).first().exam_type_id
+                        if examtype==1:
+                            created_on=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first().created_on
+
+                            exam_id=ExamRegistration.objects.filter(id=examregid).first().exam_id
+                            examreg_id=ExamRegistration.objects.filter(exam_id=exam_id).all()
+
+                            demand=ExamRegistrationPaymentType.objects.filter(exam_registration_id__in=examreg_id,status_id=SUCCESS_STATE).first().amount_to_paid
+                        else:
+
+                            demand=total_fee+fine+marklistfee+campfee+applicationfee                        
                         paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
                         if paymentregobj:
                             amount1=paymentregobj.amount_to_paid
                             if float(amount1)!=0.00:
                                 collection_amnt=paymentregobj.amount_to_paid
+                                demand=collection_amnt
                             else:
                                 dcbhistoryobj=Dcbhistory.objects.filter(examreg_id=examregid,status_id=ACTIVE_STATE).first()
                                 if dcbhistoryobj:
@@ -513,7 +544,17 @@ class Demandcost(ListAPIView):
                                                 demand=total_fee+fine+marklistfee+campfee+applicationfee
 
                                         else:
-                                            demand=total_fee+fine+marklistfee+campfee+applicationfee
+                                            examtype=ExamRegistrationCourseMapper.objects.filter(exam_registration_id=examregid).first().exam_type_id
+                                            if examtype==1:
+                                                created_on=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first().created_on
+
+                                                exam_id=ExamRegistration.objects.filter(id=examregid).first().exam_id
+                                                examreg_id=ExamRegistration.objects.filter(exam_id=exam_id).all()
+
+                                                demand=ExamRegistrationPaymentType.objects.filter(exam_registration_id__in=examreg_id,status_id=SUCCESS_STATE).first().amount_to_paid
+                                            else:
+
+                                                demand=total_fee+fine+marklistfee+campfee+applicationfee
 
                                             print("//////demand",demand)
                                             paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
@@ -521,6 +562,7 @@ class Demandcost(ListAPIView):
                                                 amount1=paymentregobj.amount_to_paid
                                                 if float(amount1)!=0.00:
                                                    collection_amnt=paymentregobj.amount_to_paid
+                                                   demand=collection_amnt
                                                 else:
                                                     dcbhistoryobj=Dcbhistory.objects.filter(examreg_id=examregid,status_id=ACTIVE_STATE).first()
                                                     if dcbhistoryobj:
@@ -565,15 +607,26 @@ class Demandcost(ListAPIView):
 class OpTicket(APIView):
     def post(self, request):
         try:
-            opnumber = request.POST.get("opnumber")
-            
+            opnumber = request.data.get("opnumber")
+            examcode= request.data.get("exmcode")
             created_by = request.user
-           
-            print("1111111111",opnumber)
+            
+            examid=Examination.objects.filter(code=str(examcode)).first().id
             kucashobj= kucash_receipt_master.objects.filter(rcpt_num=str(opnumber)).first()
-            examregid=kucashobj.exam_registration_id
+            
+            print("1111111111",opnumber)
+
             candidatecode=kucashobj.candidate_code
             amount=kucashobj.amount
+
+            created_by_id=User.objects.filter(username=str(candidatecode)).first().id
+            examregid=ExamRegistration.objects.filter(created_by_id=created_by_id,exam_id=examid).first().id
+            kucashobj.exam_registration_id=examregid
+            kucashobj.save()
+
+
+
+
             dcbhistoryobj=Dcbhistory(created_by=created_by,candidate_code=candidatecode,examreg_id=examregid,amount=amount,status_id=ACTIVE_STATE,opnumber=opnumber)
             dcbhistoryobj.save()
             return format_response(
@@ -786,13 +839,29 @@ class DemandcostPrint(ListAPIView):
                             demand=total_fee+fine+marklistfee+campfee+applicationfee
 
                     else:
-                        demand=total_fee+fine+marklistfee+campfee+applicationfee
-                        print("//////demand222222222",demand)
+                        examtype=ExamRegistrationCourseMapper.objects.filter(exam_registration_id=examregid).first().exam_type_id
+
+                        if examtype==1:
+                            created_on=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first().created_on
+
+                            exam_id=ExamRegistration.objects.filter(id=examregid).first().exam_id
+
+                            examreg_id=ExamRegistration.objects.filter(exam_id=exam_id).all()
+
+                            demandobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id__in=examreg_id,status_id=SUCCESS_STATE).first()
+                            demand=demandobj.amount_to_paid
+
+                           
+
+                        else:
+
+                            demand=total_fee+fine+marklistfee+campfee+applicationfee  
                         paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
                         if paymentregobj:
                             amount1=paymentregobj.amount_to_paid
                             if float(amount1)!=0.00:
                                 collection_amnt=paymentregobj.amount_to_paid
+                                demand=collection_amnt
                             else:
                                 dcbhistoryobj=Dcbhistory.objects.filter(examreg_id=examregid,status_id=ACTIVE_STATE).first()
                                 if dcbhistoryobj:
@@ -965,8 +1034,23 @@ class Demandcostsecprint(ListAPIView):
                             demand=total_fee+fine+marklistfee+campfee+applicationfee
 
                     else:
-                        demand=total_fee+fine+marklistfee+campfee+applicationfee
-                        print("//////demand",demand)
+                        examtype=ExamRegistrationCourseMapper.objects.filter(exam_registration_id=examregid).first().exam_type_id
+
+                        if examtype==1:
+                            created_on=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first().created_on
+
+                            exam_id=ExamRegistration.objects.filter(id=examregid).first().exam_id
+
+                            examreg_id=ExamRegistration.objects.filter(exam_id=exam_id).all()
+
+                            demandobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id__in=examreg_id,status_id=SUCCESS_STATE).first()
+                            demand=demandobj.amount_to_paid
+
+                           
+
+                        else:
+
+                            demand=total_fee+fine+marklistfee+campfee+applicationfee     
                         paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
                         if paymentregobj:
                             amount1=paymentregobj.amount_to_paid
@@ -1120,9 +1204,23 @@ class Demandcostsecprint(ListAPIView):
                                                 demand=total_fee+fine+marklistfee+campfee+applicationfee
 
                                         else:
-                                            demand=total_fee+fine+marklistfee+campfee+applicationfee
+                                            examtype=ExamRegistrationCourseMapper.objects.filter(exam_registration_id=examregid).first().exam_type_id
 
-                                            print("//////demand",demand)
+                                            if examtype==1:
+                                                created_on=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first().created_on
+
+                                                exam_id=ExamRegistration.objects.filter(id=examregid).first().exam_id
+
+                                                examreg_id=ExamRegistration.objects.filter(exam_id=exam_id).all()
+
+                                                demandobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id__in=examreg_id,status_id=SUCCESS_STATE).first()
+                                                demand=demandobj.amount_to_paid
+
+                           
+
+                                            else:
+
+                                                demand=total_fee+fine+marklistfee+campfee+applicationfee     
                                             paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
                                             if paymentregobj:
                                                 amount1=paymentregobj.amount_to_paid

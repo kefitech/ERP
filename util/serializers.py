@@ -8715,4 +8715,18 @@ class SectionResultSerializer(serializers.ModelSerializer):
         prg_name=programme.name
         prg_code=programme.code
         return (prg_class +" "+prg_name+" "+"("+prg_code+")")
+class CoursecodeSerializers(serializers.ModelSerializer):
+    class Meta:
+        model=CourseMaster
+
+        fields=["id","title","code"]
+
+        extra_kwargs = {
+        'created_on': {'write_only': True},
+        'updated_on': {'write_only': True},
+        'created_by': {'write_only': True},
+        'updated_by': {'write_only': True},
+    
+        }
+
 

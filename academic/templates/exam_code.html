@@ -106,54 +106,101 @@
                             <div class="pl-4">
                                 <div class="col mb-4" style="margin: auto;">
                                     <div class="filterz">
-                                        <!-- <form> -->
-                                            <div class="row">
-                                                <div class="col-12">
-                                                    <!-- <div class="row">
-                                                        <div class="col row n-chk mt-1"style="margin: auto;">
-                                                            <label class="col new-control new-checkbox checkbox-primary">
-                                                                <input type="radio" name="qpdel" class="new-control-input" onclick="filterOne()" checked>
-                                                                <span class="new-control-indicator"></span>&nbsp;Filter 1
-                                                            </label>
-                                                            <label class="col new-control new-checkbox checkbox-primary">
-                                                                <input type="radio" name="qpdel" class="new-control-input" onclick="filterTwo()">
-                                                                <span class="new-control-indicator"></span>&nbsp;Filter 2
-                                                            </label>
-                                                            <label class="col new-control new-checkbox checkbox-primary">
-                                                                <input type="radio" name="qpdel" class="new-control-input" onclick="filterThree()">
-                                                                <span class="new-control-indicator"></span>&nbsp;Filter 3
-                                                            </label>
-                                                        </div>
-                                                    </div><hr> -->
-                                                    <div class="row form-sec">
-                                                        <div class="col-4 mb-4 mt-2" id="examCode">
-                                                            <input class="input-text" type="tel" required="required" id="examcode">
-                                                            <label>Exam code</label>
-                                                            <!-- <div class="cover"></div> -->
-                                                        </div>
-                                                        <!-- <div class="col-4 mb-4 mt-2" id="courseCode">
-                                                            <input class="input-text" type="tel" required="required" id="coursecode">
-                                                            <label>Course Code</label>
-                                                            <div class="cover"></div>
-                                                        </div>
-                                                        <div class="col-4 mb-4 mt-2" id="candidateCode">
-                                                            <input class="input-text" type="tel" required="required" id="candcode">
-                                                            <label>Candidate Code</label>
-                                                            <div class="cover"></div>
-                                                        </div> -->
-                                                        <!-- <div class="col-4 mb-4 mt-2" id="bundleCode">
-                                                            <input class="input-text" type="tel" required="required" id="bunid">
-                                                            <label>Bundle Code</label>
-                                                            <div class="cover"></div>
-                                                        </div> -->
+                                        <form>
+                                            <div class="row form-sec">
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" required id="prgtypegp">
+                                                            <option value="" disabled selected></option>
+                                                            <p>{{data}}</p>
+                                                            {% for pgm_grp in data.pgm_type %}
+                                                            <option value="{{ pgm_grp.type_id }} | {{ pgm_grp.group_id }}">{{ pgm_grp.title }}</option>
+                                                            <!-- <option value="2">Option 2</option>
+                                                            <option value="3">Option 3</option> -->
+                                                            {% endfor %}
+                                                            <!-- <option value="1">Option 1</option>
+                                                            <option value="2">Option 2</option>
+                                                            <option value="3">Option 3</option> -->
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Programme Type</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" required  id="programmes">
+                                                            <option value="" disabled selected></option>                                                     
+          
+                                                            <!-- <option value="1">Option 1</option>
+                                                            <option value="2">Option 2</option>
+                                                            <option value="3">Option 3</option> -->
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Programme</label>
+                                                    </div>
+                                                </div>
+                                                <!-- <div class="col-6 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" required>
+                                                            <option value="" disabled selected></option>
+                                                            <option value="1">Option 1</option>
+                                                            <option value="2">Option 2</option>
+                                                            <option value="3">Option 3</option>
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Programme</label>
+                                                    </div>
+                                                </div> -->
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" required id="Scheme">
+                                                            <!-- <option value="" disabled selected></option>
+                                                            <option value="1">Option 1</option>
+                                                            <option value="2">Option 2</option>
+                                                            <option value="3">Option 3</option> -->
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Scheme</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" required id="Semester">
+                                                            <!-- <option value="" disabled selected></option>
+                                                            <option value="1">Option 1</option>
+                                                            <option value="2">Option 2</option>
+                                                            <option value="3">Option 3</option> -->
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Semester</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-8 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" required id="Examination">
+                                                            <option value="" disabled selected></option>
+                                                            <!-- <option value="1">Option 1</option>
+                                                            <option value="2">Option 2</option>
+                                                            <option value="3">Option 3</option> -->
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Examination</label>
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-12 text-right" id="filterBtns">
+                                            <div class="col-12" style="text-align: right; padding: 0px;">
                                                 <button class="mt-1 btn btn-danger mb-1" type="reset" id="reset">Reset</button>
-                                                <button class="mt-1 btn btn-primary mb-1" id="fetch">Fetch</button>
+
+                                                <!-- <button class="mt-1 btn btn-danger mb-1" type="reset" id="reset">Reset</button> -->
+                                                <button class="mt-1 btn btn-primary mb-1" type="button" id="submit_button">Submit</button>
                                             </div>
-                                        <!-- </form> -->
+                                        </form>
                                     </div>
                                     <div class="row layout-top-spacing">
                                         <div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0">
@@ -186,9 +233,7 @@
                         </div>
                     </div>
         
-                
-            
-            <!--  END CONTENT AREA  -->
+                <!--  END CONTENT AREA  -->
         
         
         {% endblock %}
@@ -299,10 +344,120 @@
         $("#reset").click(function (){
             location.reload();
         });
-        $("#fetch").click(function() {
-            var examcode = $("#examcode").val();
+        $("#prgtypegp").change(function (e) {
+            e.preventDefault(); 
+            $("#programmes").empty()
+            $("#Scheme").empty()
+            $("#Semester").empty()
+            $("#Examination").empty()
+            $("#submit_button").prop('disabled', true);
+            var programme_group_id = $("#prgtypegp option:selected").val();
+            var programme_group_ids = programme_group_id.split(/\s*\|\s*/);
+            var programme_type_id = parseInt(programme_group_ids[0]);
+            var programme_group_id = parseInt(programme_group_ids[1]);
+            var token = '{{csrf_token}}';
+            var res = jQuery.ajax
+            ({
+                type:"POST",
+                url:"{% url 'BundleCountPrgmGroup' %}?format=json",
+                dataType:"json",
+                headers: { "X-CSRFToken": token },
+
+                data:{
+                    "programme_type_id":programme_type_id,
+                    "programme_group_id":programme_group_id
+
+                    
+                },
+                success:renderlist
+            
+            });
+            function renderlist(res) {
+            
+                var sem_code_len = res.data.pgmClasses.length
+                $("#programmes").append('<option value="" disabled selected></option>')
+                for (var i = 0; i < sem_code_len; ++i) {
+                    $("#programmes").append('<option  value="' + res.data.pgmClasses[i].programmeId + '">' + res.data.pgmClasses[i].title + '</option>')
+                }
+            }
+        });
+        $("#programmes").change(function (e) {
+                e.preventDefault(); 
+            
+                $("#Scheme").empty()
+                $("#Semester").empty()
+                $("#Examination").empty() 
+                $("#submit_button").prop('disabled', true);
+       
+            var programme_id = $("#programmes option:selected").val();
+            // var programme_class_id =programme_id.split(/\s*\|\s*/);
+            // var programme_class_id =parseInt(programme_group_ids[0]);
+            var token = '{{csrf_token}}';
+            var res = jQuery.ajax({
+              type:"POST",
+              url:"{% url 'BundleCountPrgmSchemes' %}?format=json",
+              dataType:"json",
+              headers: { "X-CSRFToken": token },
+              data:{
+                  "programme_id":programme_id,
+                },
+              success:renderlist
+            });
+            function renderlist(res) {
+          
+                var scheme_code_len = res.data.schemes.length
+                var sem_code_len= res.data.semesters.length
+                $("#scheme").empty();
+                $("#Scheme").append('<option value="" disabled selected></option>')
+                for (var i = 0; i < scheme_code_len; ++i) {
+                    $("#Scheme").append('<option  value="' + res.data.schemes[i].id + '">' + res.data.schemes[i].name + '</option>')
+                }
+                $("#semester").empty();
+                $("#Semester").append('<option value="" disabled selected></option>')
+                for (var i = 0; i < sem_code_len; ++i) {
+                    $("#Semester").append('<option  value="' + res.data.semesters[i].semId + '">' + res.data.semesters[i].semTitle + '</option>')
+                }
+            }
+        });
+        $("#Semester").change(function (e) {
+            e.preventDefault(); 
+            $("#Examination").empty()
+            $("#submit_button").prop('disabled',true);
+            var semester_id = $("#Semester option:selected").val();
+            var prg_id = $("#programmes option:selected").val(); 
+            var scheme_id = $("#Scheme option:selected").val();
+            var token = '{{csrf_token}}';
+            var res = jQuery.ajax({
+                type:"POST",
+                url:"{% url 'BundleCountExaminations' %}?format=json",
+                dataType:"json",
+                headers: { "X-CSRFToken": token },
+                data:{
+                    "semester_id":semester_id,
+                    "prg_id":prg_id,
+                    "scheme_id":scheme_id,
+                },
+                    success:renderlist
+                
+            });
+          function renderlist(res) {
+           
+                var scheme_code_len = res.data.exams.length
+            
+                $("#Examination").append('<option value="" disabled selected></option>')
+                for (var i = 0; i < scheme_code_len; ++i) {
+                    $("#Examination").append('<option  value="' + res.data.exams[i].examCode + '">' + res.data.exams[i].examTitle + '</option>')
+                }
+            }
+        });
+        $("#Examination").on('change', function () {
+            $("#submit_button").prop('disabled',false);  
+        });
+        $("#submit_button").click(function() {
+            var examcode = $("#Examination option:selected").val();
+            // var examcode = $("#examcode").val();
             var token = '{{csrf_token}}'; 
-            var urlsb = "{% url 'examcode' %}?format=json";
+            var urlsb = "{% url 'BundleCountExamcode' %}?format=json";
             $.ajax({
                 headers: { "X-CSRFToken": token },
                 type: "POST",
