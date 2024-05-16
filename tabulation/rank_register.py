@@ -160,12 +160,14 @@ class RankGenerateview(ListAPIView):
                         serializer_data =StudentRankSerializer(x).data
                         student_list.append(serializer_data)
                 new_student_data = sorted(student_list, key=itemgetter('mark_details'),reverse=True)
-                unique_marks = sorted(list({round_to_nearest_integer(d['mark_details']) for d in new_student_data}),reverse=True)
+                #unique_marks = sorted(list({round_to_nearest_integer(d['mark_details']) for d in new_student_data}),reverse=True)
+                unique_marks = sorted(list({d['mark_details'] for d in new_student_data}),reverse=True)
                 rank_postion=1
                 student_list=[]
                 for unique_mark in unique_marks[:3]:
                     for item in new_student_data:
-                        if unique_mark==round_to_nearest_integer(item['mark_details']):
+                        #if unique_mark==round_to_nearest_integer(item['mark_details']):
+                        if unique_mark==item['mark_details']:
                             final_class = find_class(schm_reg_param.parameter_value,item["mark_details"])
                             item.update( {"exam_name":month_year["title"],"exam_code":month_year["code"],"exam_year":month_year["year"],"exam_month":month_year["month"],"agr_total":schm_reg_param.parameter_value,"rank":rank_postion,"class":final_class})
                             student_list.append(item)
@@ -358,12 +360,14 @@ class RankGeneratePrint(ListAPIView):
                             serializer_data =StudentRankSerializer(x).data
                             student_list.append(serializer_data)
                     new_student_data = sorted(student_list, key=itemgetter('mark_details'),reverse=True) 
-                    unique_marks = sorted(list({round_to_nearest_integer(d['mark_details']) for d in new_student_data}),reverse=True)
+                    #unique_marks = sorted(list({round_to_nearest_integer(d['mark_details']) for d in new_student_data}),reverse=True)
+                    unique_marks = sorted(list({d['mark_details'] for d in new_student_data}),reverse=True)
                     rank_postion=1
                     student_list=[]
                     for unique_mark in unique_marks[:3]:
                         for item in new_student_data:
-                            if unique_mark==round_to_nearest_integer(item['mark_details']):
+                            #if unique_mark==round_to_nearest_integer(item['mark_details']):
+                            if unique_mark==item['mark_details']:
                                 final_class = find_class(schm_reg_param.parameter_value,item["mark_details"])
                                 item.update( {"exam_name":month_year["title"],"exam_code":month_year["code"],"exam_year":month_year["year"],"exam_month":month_year["month"],"agr_total":schm_reg_param.parameter_value,"rank":rank_postion,"class":final_class})
                                 student_list.append(item)
@@ -474,12 +478,15 @@ class RankGenerateTop10(ListAPIView):
                         serializer_data =StudentRankSerializer(x).data
                         student_list.append(serializer_data)
                 new_student_data = sorted(student_list, key=itemgetter('mark_details'),reverse=True)
-                unique_marks = sorted(list({round_to_nearest_integer(d['mark_details']) for d in new_student_data}),reverse=True)
+                #unique_marks = sorted(list({round_to_nearest_integer(d['mark_details']) for d in new_student_data}),reverse=True)
+                unique_marks = sorted(list({d['mark_details'] for d in new_student_data}),reverse=True)
+
                 rank_postion=1
                 student_list=[]
                 for unique_mark in unique_marks[:10]:
                     for item in new_student_data:
-                        if unique_mark==round_to_nearest_integer(item['mark_details']):
+                        #if unique_mark==round_to_nearest_integer(item['mark_details']):
+                        if unique_mark==item['mark_details']:
                             final_class = find_class(schm_reg_param.parameter_value,item["mark_details"])
                             item.update( {"exam_name":month_year["title"],"exam_code":month_year["code"],"exam_year":month_year["year"],"exam_month":month_year["month"],"agr_total":schm_reg_param.parameter_value,"rank":rank_postion,"class":final_class})
                             student_list.append(item)
@@ -575,12 +582,15 @@ class RankGenerateTop10Print(ListAPIView):
                         serializer_data =StudentRankSerializer(x).data
                         student_list.append(serializer_data)
                 new_student_data = sorted(student_list, key=itemgetter('mark_details'),reverse=True)
-                unique_marks = sorted(list({round_to_nearest_integer(d['mark_details']) for d in new_student_data}),reverse=True)
+                #unique_marks = sorted(list({round_to_nearest_integer(d['mark_details']) for d in new_student_data}),reverse=True)
+                unique_marks = sorted(list({d['mark_details'] for d in new_student_data}),reverse=True)
+
                 rank_postion=1
                 student_list=[]
                 for unique_mark in unique_marks[:10]:
                     for item in new_student_data:
-                        if unique_mark==round_to_nearest_integer(item['mark_details']):
+                        #if unique_mark==round_to_nearest_integer(item['mark_details']):
+                        if unique_mark==item['mark_details']:
                             final_class = find_class(schm_reg_param.parameter_value,item["mark_details"])
                             item.update( {"exam_name":month_year["title"],"exam_code":month_year["code"],"exam_year":month_year["year"],"exam_month":month_year["month"],"agr_total":schm_reg_param.parameter_value,"rank":rank_postion,"class":final_class})
                             student_list.append(item)
