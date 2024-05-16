@@ -16116,6 +16116,7 @@ class MarklistPortal(APIView):
 
                         ##------------------ B.Tech - Don't Consider exminations, Need all Courses Together ------------------##
                         ##@Btech
+                        examregsmplist=[]
                         if program_class_id in [B_TECH, ] and request_type == ERP_API_TYPE_STUDENT_CERTIFICATE:
                             
                             semester_id = exam_reg.student_semester.colg_batch_prgm_sem.prgm_semester.semester.id
@@ -16161,7 +16162,7 @@ class MarklistPortal(APIView):
                                 student_semester_course__student_semester__student_details__student__user_id=candidate
                                 ,student_semester_course__prgm_sem_course__status_id=ACTIVE_STATE,status_id=26
                             )
-                            examregsmplist=[]
+                            
                             for i in examregcoursesmp:
                                 examregsmplist.append(i.student_semester_course.id)
 
