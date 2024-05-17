@@ -16152,7 +16152,8 @@ class MarklistPortal(APIView):
 
                             examregcousr = ExamRegistrationCourseMapper.objects.filter(
                                 exam_registration__in=examreg,
-                                student_semester_course__student_semester__student_details__student__user_id=candidate,student_semester_course__prgm_sem_course__status_id=ACTIVE_STATE
+                                student_semester_course__student_semester__student_details__student__user_id=candidate
+                                ,student_semester_course__prgm_sem_course__status_id__in=ACTIVE_AND_CLOSED
                             )
 
                             #######  exam registration course with smp #######
@@ -16160,7 +16161,7 @@ class MarklistPortal(APIView):
                             examregcoursesmp =  ExamRegistrationCourseMapper.objects.filter(
                                 exam_registration__in=examreg,
                                 student_semester_course__student_semester__student_details__student__user_id=candidate
-                                ,student_semester_course__prgm_sem_course__status_id=ACTIVE_STATE,status_id=26
+                                ,student_semester_course__prgm_sem_course__status_id__in=ACTIVE_AND_CLOSED,status_id=26
                             )
                             
                             for i in examregcoursesmp:
@@ -16195,7 +16196,7 @@ class MarklistPortal(APIView):
                             .filter(
                                 student_semester_course__student_semester__student_details__student__user_id=candidate,
                                 student_semester_course__student_semester__colg_batch_prgm_sem__prgm_semester__semester_id=examsem,
-                                student_semester_course__student_semester__in=student_semesters,student_semester_course__prgm_sem_course__status_id=ACTIVE_STATE
+                                student_semester_course__student_semester__in=student_semesters,student_semester_course__prgm_sem_course__status_id__in=ACTIVE_AND_CLOSED
                             )
                             .all()
                             .order_by(
@@ -16883,7 +16884,7 @@ class MarklistPortal(APIView):
 
                             if extre_vale:
                                 extr_value_dict = extre_vale[0]
-                                if cours_type == 7:
+                                if (cours_type == 7) or ((prgm_type_id==CSS) and (cours_type in CORE_ELECTIVE_PRACTICAL)):
                                     extr_value_dict["final"]=extr_value_dict["final"]
                                 else:
                                     extr_value_dict["final"] += finalmark_list
@@ -17353,7 +17354,8 @@ class MarklistPortal(APIView):
                                         elif inte["intern"] == "-":
                                             x = ext["final"]
                                         else:
-                                            x = float(ext["final"]) + float(inte["intern"])
+                                            x = "{:.2f}".format(float(ext["final"]) + float(inte["intern"]))
+                                            
                                         #-- If course already exists with '-' as final(ESA) mark update final mark --#
                                         if inte["course_code"] in external_data_course_codes:
                                             extr_data_entry = list(
@@ -17553,7 +17555,7 @@ class MarklistPortal(APIView):
                                     elif j["intern"] =='-':
                                         x = j["final"]
                                     else:
-                                        x = float(j["final"]) + float(j["intern"])
+                                        x =  "{:.2f}".format(float(j["final"]) + float(j["intern"]))
                                     # x = float(j["final"]) + float(j["intern"])
                                     if i["grade_couser"] == j["coure"]:
                                         graderesultstatr.append(i["grade_status"])
