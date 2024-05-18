@@ -1369,7 +1369,12 @@ class ConsolidatedMarkListGenerate(APIView):
                     for ext in externalmark_list:
                         for inte in internalmark_list:
                             if ext["course_code"] == inte["course_code"]:
-                                x = float(ext["final"]) + float(inte["intern"])
+                                if ext["final"] == '-':
+                                    x = float(inte["intern"])
+                                elif inte["intern"] == '-':
+                                    x = float(ext["final"])
+                                else:
+                                    x = float(ext["final"]) + float(inte["intern"])
                                 external_data.append(
                                     {
                                         "externalstatus": ext[
@@ -16155,6 +16160,8 @@ class MarklistPortal(APIView):
                                 student_semester_course__student_semester__student_details__student__user_id=candidate
                                 ,student_semester_course__prgm_sem_course__status_id__in=ACTIVE_AND_CLOSED
                             )
+                            for i in examregcousr:
+                                print(i.student_semester_course.prgm_sem_course.status_id,"|",i.student_semester_course.prgm_sem_course.id)
 
                             #######  exam registration course with smp #######
 
