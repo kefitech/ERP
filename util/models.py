@@ -1080,6 +1080,7 @@ class TeachersKinsfolk(Base):
 class CollegeProgrammeCourseTeacher(Base):
     colg_batch_cors = models.ForeignKey(CollegeProgrammeCourse,on_delete=models.CASCADE)
     teacher_prgm = models.ForeignKey(CollegeTeacherProgramme,on_delete=models.CASCADE)
+    academic_year = models.ForeignKey(AdmissionYearMaster,on_delete=models.CASCADE,blank=True, null=True)
 
     class Meta:
         db_table = "pgd_colg_prgm_cors_tchr"
