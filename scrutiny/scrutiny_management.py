@@ -82,7 +82,7 @@ def authenticate_user(prg_id, user):
     # Note: Below are the sub_section codes of --
         # "SUPR","EG XI","EG XI A","EG XI B","EG XI C","EG III","ES X","EG I A","EG I B","EE II B","EG II","ES III","EE II C"
     # subsect_list = ["999","100","101","102","103","104","107","110","111","114","122","141","112",]
-    subsect_list = ["100","101","102","103","104","107","110","111","114","122","141","112",]
+    subsect_list = ["100","101","102","103","104","107","110","111","114","122","141","112","121"]
     try:
         stf_section = StaffSection.objects.filter(staff__user=user,sub_section__code__in = subsect_list).all()
         user_subsects = [stf.sub_section for stf in stf_section]
