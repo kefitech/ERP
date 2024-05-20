@@ -725,7 +725,7 @@ class CandidateScrutinyView(ListAPIView):
                     "gender":userprofiles.gender.name,
                     "religion":f"{userprofiles.caste.religion.name})" if userprofiles.caste else "NA",
                     "caste":f"{userprofiles.caste.name})" if userprofiles.caste else "NA",
-                    "community":i.digital_false_no.exam_registration_course.exam_registration.student_semester.student_details.student.community.name,
+                    "community":i.digital_false_no.exam_registration_course.exam_registration.student_semester.student_details.student.community.name if i.digital_false_no.exam_registration_course.exam_registration.student_semester.student_details.student.community else "NA",
                     "feecocessionstatus":i.digital_false_no.exam_registration_course.exam_registration.student_semester.student_details.student.fee_concession_status,
                     # "subcaste":userprofiles.sub_caste.name,
                     "address":useraddress.address_line_1,
