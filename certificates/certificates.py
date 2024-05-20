@@ -14778,9 +14778,8 @@ class MarklistPortal(APIView):
                         RevaluationCourseObjScrutiny=RevaluationCourse.objects.filter(digital_false_no=mark.digital_false_no,revaluation_application__revaluation_application_type__code=REV_APPLN_TYPE_SCRUTINY,status_id=RESULT_GENERATED).first()
 
                         #------------------------------------If revaluation marks exist, Revaluation marks will be taken instead of regular marks  - start ---------------------
-
-                        RevaluationCourseObj=RevaluationCourse.objects.filter(digital_false_no=mark.digital_false_no,revaluation_application__revaluation_application_type__code=REVALUATION_APPLICATION,status_id=RESULT_GENERATED).first()
-
+                        rev_mark = 0 
+                        RevaluationCourseObj=RevaluationCourse.objects.filter(digital_false_no=mark.digital_false_no,revaluation_application__revaluation_application_type_id=REVALUATION_APPLICATION,status_id=RESULT_GENERATED).first()
                         if RevaluationCourseObj and RevaluationCourseObj.new_mark != 0 and RevaluationCourseObj.new_mark !="NA" and RevaluationCourseObj.new_mark is not None :
                             lenth = len(RevaluationCourseObj.new_mark) - 1
                             mymark = RevaluationCourseObj.new_mark[2:lenth]
