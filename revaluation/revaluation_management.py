@@ -133,7 +133,7 @@ def revaluation_application_filter(data_set,rev_type_list):
                     revalupayed_lst.append(revalupayed.revaluation_application.id)
             else:
                 revalupayed_lst.append(rev.id)
-        
+        print("CAMPPPPPPPPPPPPPPPPPP:",data_set["camp_list"])
         rev_crs = RevaluationCourse.objects.filter(
             revaluation_application_id__in = list(unique_everseen(revalupayed_lst)),
             revaluation_application__revaluation_application_type__code__in=rev_type_list,
