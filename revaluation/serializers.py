@@ -736,7 +736,16 @@ class RevaluationStatusReportSerializer(serializers.ModelSerializer):
     def get_org_mrk(self,obj):
         try:
             normal_evln_mrk=FalseNumberMark.objects.filter(digital_false_no=obj.digital_false_no).first().mark
-            mark = mark_decrypt(normal_evln_mrk)
+            normal_mark = mark_decrypt(normal_evln_mrk)
+            scrutiny_obj = RevaluationCourse.objects.filter(digital_false_no=obj.digital_false_no,revaluation_application__revaluation_application_type__code = REV_APPLN_TYPE_SCRUTINY).first()
+            if scrutiny_obj and scrutiny_obj.new_mark != 0 and scrutiny_obj.new_mark !="NA" and scrutiny_obj.new_mark is not None :
+                scrutiny_mark = mark_decrypt(scrutiny_obj.new_mark)
+                if scrutiny_mark >= normal_mark:
+                    mark = scrutiny_mark
+                else:
+                    mark = normal_mark
+            else:
+                mark = normal_mark
             return mark
         except Exception as e:
             logger.error(e,exc_info=True)
