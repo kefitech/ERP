@@ -414,13 +414,17 @@ class Regenerateview(ListAPIView):
             digifalse=[]
 
             # checking if student has applied for revaluation or scrutiny to avoid regenerating
-            
+            sts_list = [RESULT_GENERATED,COMPLETED_STATE,SCRUTINY_MARK_NO_CHANGE]
             reval_flag = False
             reval_obj = RevaluationApplication.objects.filter(exam_registration__student_semester__id = studesem.id).first()
+            reval_course_obj = RevaluationCourse.objects.filter(revaluation_application__exam_registration__student_semester__id = studesem.id,status__id__in = sts_list).first()
+
             if reval_obj:
                 reval_flag = True
-            # checking if student is withheld to avoid regenerating
+                if reval_course_obj:
+                    reval_flag = False
 
+            # checking if student is withheld to avoid regenerating
             withheld_flag = False
             withheld_obj = WithHeldStudents.objects.filter(exam_registration__student_semester__id = studesem.id,status__id = ACTIVE_STATE).first()
             if withheld_obj:
