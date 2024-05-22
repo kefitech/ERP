@@ -54,112 +54,142 @@ from mfa.models import User_Keys
 logger = logging.getLogger(__name__)
 
 
-class UserRegistration(APIView):
+
+
+class UserCreation(APIView):
 
     def get(self,request):
-        # print("*****","get","******")
 
         try:
             user=request.user
-            user_designation = Group.objects.filter(user=user).first()
-            desig = str(user_designation)
 
             gender=UserGenderMaster.objects.all()
             section=SubsectionMaster.objects.all()
-            salut=SalutationMaster.objects.exclude(name='Not Available')
-
-            #designation=Group.objects.exclude(Q(id__lte=9)| Q(id=12)| Q(Q(id__gte=16) & Q(id__lte=24))|Q(id=27)|Q(id=28))#use name instead ofid
-            designation=Group.objects.filter(Q(name='Deputy Registrar') | Q(name='Assistant Registrar') | Q(name='Joint Registrar') |
-                                             Q(name='Section Officer') | Q(name='Assistant Section Officer') |  Q(name='SDC') | Q(name='SMP') | 
-                                             Q(name='Messenger') | Q(name='Section Officer (M&C)') | Q(name='Section Officer (Tabulation)') |
-                                             Q(name='Section Officer (M&C III)') | Q(name='Receiver'))
-
-            return render(request,'user_profile_create.html',{'Gen':gender,'Sec':section,'Sal':salut,'Desig':designation})
+            designations = Group.objects.filter(
+                name__in=['Deputy Registrar', 'Assistant Registrar', 'Joint Registrar',
+                        'Section Officer', 'Assistant Section Officer', 'SDC', 'SMP',
+                        'Messenger', 'Section Officer (M&C)', 'Section Officer (Tabulation)',
+                        'Section Officer (M&C III)', 'Receiver']
+            )
+            return render(request,'user_create.html',{'Gen':gender,'Sec':section,'Desig':designations})
         except Exception as e:
             logger.error(e,exc_info=True)
-            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST,template_name='user_profile_create.html')
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST,template_name='user_create.html')
     
-    @transaction.atomic
+
     def post(self,request):
 
-        #print("*******","POST","******")
-        
         try:
-            
             user = request.user
             created_by = user
             created_by_id=user.id
-            #print("************POST********")
-            salutation=request.data["sal"]
+
+            ex=request.data
+
+
             first_name=request.data["first_name"]
-            print("fname=",first_name)
+         
             last_name=request.data["last_name"]
             email=request.data["email"]
             employee_id=request.data["eid"]
             mob=request.data["mobile_number"]
             gender=request.data["gender_id"]
-            subsection_id=request.data["sect"]
+   
             desig=request.data['desig']
-            #print("Groupid=",desig)
+
+            sub_id=request.data["sect"]
+
+
             fullname=first_name+' '+last_name
             username=employee_id
-            # usrobj=User(username=username,first_name=fname,last_name=lname,email=email)
-            # usrobj.save()
-            # request.data.update({'created_by_id':created_by_id,'full_name':fullname,'mobile_number':mob,'gender_id':gender})
             
             request.data.update({'username':username})
+
             userslzr=SlzrUser(data=request.data)
             profile=SlzrProfile(data=request.data)
-            #print(profile)
-
+            
+            
             if userslzr.is_valid(raise_exception=True):
                 if profile.is_valid(raise_exception=True):
-                    new_user=userslzr.save()                    #inserting data to auth_user
+                    new_user=userslzr.save()                   
                     user_name=new_user.username 
                     user_id=new_user.id
-                    # if user_id!='':
-                    #     messages.success(request,"%s was succesfully created",user_id)
-                    # print("userid=",user_id)
-                    comments=fullname+'_'+str(user_id)+'_'+user_name        #fullname+user_id+employee_id
-                    profile.save(comments=comments,created_by_id=created_by_id,user=new_user,full_name=fullname,mobile_number=mob,gender_id=gender)#inserting data to pgd_profl
-                # userprofile=UserProfiles.objects.filter(user_id=user_id).first()
-                # userprofile_id= userprofile.id
-                # useraddress=UserAddress(user_profile_id=userprofile_id,address_type_id=1,country_id=1,created_by_id=created_by_id)
-                # useraddress.save()                                  #inserting data to pgd_addr ........required fields needer
-                
-                user_designation=Group.objects.get(id=desig)
 
-                new_user.groups.add(user_designation)               #inserting data to auth_user_group !! new_user uses SlzrUser
-                password = User.objects.make_random_password(length=10)
-                staffpassword = User.objects.get(username=user_name)
-                #print(staffpassword)*
-                staffpassword.set_password(password)
-                staffpassword.save()
-                # print("userid=",user_id)
-                sect=SubsectionMaster.objects.values_list('section_id',flat=True).get(id=subsection_id) #getting section id
-                
-                section_data =SectionMaster.objects.filter(id=sect).first()
-                section_id = section_data.id
-                subsection = SubsectionMaster.objects.filter(id=subsection_id).first()
-                # print("*************\n",subsection)
-                staff_comments=comments+'Section_id'+str(section_id)
-                staff = StaffBase(comments=staff_comments,user_id=user_id,employee_code=user_name,salutation_id=salutation,created_by=created_by,status=State.objects.get(label='ACTIVE'))
-                
-                user_designation = Group.objects.get(id=desig)
-                #self.send_mailer(user_id,password,request)
-                staff.save()                # inserting data to pgd_staff_base
-                staff_data=StaffBase.objects.filter(user_id=user_id).first()
-                staff_id=staff_data.id
-                #print("Sec_id",section_id,"***","Staff_id",staff_id)
-                staff_sect_comments= staff_comments+'_'+str(staff_id)
-                staffsection = StaffSection(comments=staff_sect_comments,sub_section=subsection,staff=staff,created_by=created_by,status=State.objects.get(label='ACTIVE'))
-                staffsection.save()         #inserting data to pgd_staff_sect
-                
-            #return render(request,'user_profile_create.html')
-            return format_response(True,USER_REG_MSG,status_code=status.HTTP_201_CREATED,template_name='user_profile_create.html')
+                    profile.save(created_by_id=created_by_id,user=new_user,full_name=fullname,mobile_number=mob,gender_id=gender)
+                    
+                    user_designation=Group.objects.get(id=desig)
+                    new_user.groups.add(user_designation)
+
+
+
+                    # password -------
+
+
+        
+                    staff_user = User.objects.get(username=user_name)
+                    new_password = "Staff@1234"
+
+                    # Set the password
+                    staff_user.set_password(new_password)
+                    staff_user.save()
+
+                    c=staff_user.check_password(new_password)
+                    if c:
+                        print("Password is correct!")
+                    else:
+                        print("Password is incorrect.")
+
+
+                    sections=[]
+                    for i in sub_id:
+    
+                        subsection = SubsectionMaster.objects.get(id=i)
+                        sections.append(subsection.name)
+
+
+
+                    sub_section=[]        
+                    for i in sub_id:
+
+                        section_data =SubsectionMaster.objects.filter(id=i).first()
+                        section_id = section_data.id
+                        sub_section.append(section_id)
+
+         
+
+
+
+                    staff = StaffBase(user_id=user_id,
+                                      employee_code=user_name,
+                                      created_by=created_by,
+                                      status=State.objects.get(label='ACTIVE')
+                                      )
+
+                    staff.save()  
+
+                    staff_data=StaffBase.objects.filter(user_id=user_id).first()
+                    staff_id=staff_data.id
+
+
+
+                    for i in sub_section:
+                        subsection = SubsectionMaster.objects.get(id=i)
+                        staffsection = StaffSection(sub_section=subsection,
+                                                    staff=staff,
+                                                    created_by=created_by,
+                                                    status=State.objects.get(label='ACTIVE'))
+                        staffsection.save()       
+
+                    
+                    
+
+
+            return format_response(True,USER_REG_MSG,status_code=status.HTTP_201_CREATED,template_name='user_create.html')
         except Exception as e:
             logger.error(e,exc_info=True)
-            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST,template_name='user_profile_create.html')
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST,template_name='user_create.html')
+
+
 
 
 class CheckEmail(APIView):
@@ -169,9 +199,9 @@ class CheckEmail(APIView):
         
         if User.objects.filter(email=email).exists():
             
-            return format_response(True,EMAIL_EXIST_MSG,data={"emai_exit":True},status_code=status.HTTP_201_CREATED,template_name='user_profile_create.html')
+            return format_response(True,EMAIL_EXIST_MSG,data={"emai_exit":True},status_code=status.HTTP_201_CREATED,template_name='user_create.html')
         else:
-            return format_response(True,EMAIL_NOTEXIST_MSG,data={"emai_exit":False},status_code=status.HTTP_201_CREATED,template_name='user_profile_create.html')
+            return format_response(True,EMAIL_NOTEXIST_MSG,data={"emai_exit":False},status_code=status.HTTP_201_CREATED,template_name='user_create.html')
                    
 
 class CheckMobile(APIView):
@@ -181,9 +211,11 @@ class CheckMobile(APIView):
         print(mobile)
         if UserProfiles.objects.filter(mobile_number=mobile).exists():
             
-            return  format_response(True,MOBILE_EXIST_MSG,data={"mob_exit":True},status_code=status.HTTP_201_CREATED,template_name='user_profile_create.html')
+            return  format_response(True,MOBILE_EXIST_MSG,data={"mob_exit":True},status_code=status.HTTP_201_CREATED,template_name='user_create.html')
         else:
-            return format_response(True,MOBILE_NOTEXIST_MSG,data={"mob_exit":False},status_code=status.HTTP_201_CREATED,template_name='user_profile_create.html')
+            return format_response(True,MOBILE_NOTEXIST_MSG,data={"mob_exit":False},status_code=status.HTTP_201_CREATED,template_name='user_create.html')
+
+
 
 class CheckEmployee_id(APIView):
     def get(self,request):
@@ -193,6 +225,8 @@ class CheckEmployee_id(APIView):
         print("eid ",emp_id)
         if User.objects.filter(username=emp_id).exists():
             print("ss")
-            return  format_response(True,EMP_EXIST_MSG,data={"emp_exit":True},status_code=status.HTTP_201_CREATED,template_name='user_profile_create.html')
+            return  format_response(True,EMP_EXIST_MSG,data={"emp_exit":True},status_code=status.HTTP_201_CREATED,template_name='user_create.html')
         else:
-            return format_response(True,EMP_NOTEXIST_MSG,data={"emp_exit":False},status_code=status.HTTP_201_CREATED,template_name='user_profile_create.html')
+            return format_response(True,EMP_NOTEXIST_MSG,data={"emp_exit":False},status_code=status.HTTP_201_CREATED,template_name='user_create.html')
+        
+

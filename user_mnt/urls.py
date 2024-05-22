@@ -24,7 +24,7 @@ urlpatterns = [
          name='password-reset-complete'),
 
      #User Registration
-    path('user_mnt/userregister',user_reg.UserRegistration.as_view(),name='userregister'),
+    # path('user_mnt/userregister',user_reg.UserRegistration.as_view(),name='userregister'),
 
     # Student List
     path('student_list',student_list.StudentReport.as_view(),name='student_list'),
@@ -38,18 +38,25 @@ urlpatterns = [
 
 
     #staff list
-    path('stafflist',user_list.UserRegistration.as_view(),name='userlist'),
+    path('stafflist',user_list.UserList.as_view(),name='userlist'),
     #subuser list
     path('subview',user_list.Subsectionview.as_view(),name='subview'),
     #user view
     path('userview',user_list.UserDisplay.as_view(),name='userview'),
     #update view
     path ('editview',user_list.EditDisplay.as_view(),name='editview'),
+
+    path("des",user_list.Designation.as_view(),name="designation"),
+
+
     path('updateview',user_list.UpdateDisplay.as_view(),name='updateview'),
     #delete view
     path ('delview',user_list.DeleteDisplay.as_view(),name='delview'),
     #deactivate view
     path('deactview',user_list.DeactivateDisplay.as_view(),name='deactview'),
+
+
+    path('activate',user_list.UserActivate.as_view(),name="activate"),
     #student search
     path('findstudent',find_student.ViewStudent.as_view(),name='studsearch'),
     #edit student
@@ -99,4 +106,34 @@ urlpatterns = [
     path('schemes-lists/',Schemeslists.as_view(),name = 'schemes-lists'),
     
     path('semester-lists/',SemesterLists.as_view(),name = 'semester-lists'),
+    
+
+
+    path('user_mnt/user_creation/',user_reg.UserCreation.as_view(),name="user-reg"),
+
+    
+
+    path("transfer",user_list.StaffSectionChange.as_view(),name="staff-transfer"),
+
+    path('usertransfer',user_list.TransferView.as_view(),name="user-transfer"),
+
+    path('transferSection',user_list.TransferSection.as_view(),name="remove-section"),
+
+    
+
+    path("addsection",user_list.AddNewSection.as_view(),name="add-section"),
+
+    path('addsubsection',user_list.SubsectionAdd.as_view(),name="add-subsection"),
+
+    path('subsection/programAdd',user_list.SubsectionProgramm.as_view(),name="subprogram"),
+
+    path('progrmme',user_list.GetProgramme.as_view(),name="get-pg"),
+
+    path('subsection/programRemove',user_list.SubsectionProgramRemove.as_view(),name="sub-prg-remove"),
+
+    path('subprgm',user_list.SubsecPrgm.as_view(),name="get-subprgm"),
+
+    path('resetpassw',user_list.ResetPassword.as_view(),name="reset-password")
+
+    
 ]

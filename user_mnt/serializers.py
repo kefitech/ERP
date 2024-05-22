@@ -636,3 +636,27 @@ class CourseByBeneficiarySerializers(serializers.ModelSerializer):
             return  addr.address_line_1+" ,"+addr.address_line_2+" ,"+addr.address_line_3+" ,"+addr.district+" ,"+addr.zip_code
         except Exception as e:
             return "NA"
+
+
+
+class ProgrammeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Programme
+        fields = ['id', 'name']
+
+
+class ProgrammeMasterSerializers(serializers.ModelSerializer):
+    
+    class Meta:
+        model=Programme
+        fields=["id","title","code"]
+
+        extra_kwargs = {
+        'created_on': {'write_only': True},
+        'updated_on': {'write_only': True},
+        'created_by': {'write_only': True},
+        'updated_by': {'write_only': True},
+    
+        }
+
+

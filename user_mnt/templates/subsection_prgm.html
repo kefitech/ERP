@@ -1,0 +1,611 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block additional_styles %}
+<!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM STYLES -->
+
+<!-- END PAGE LEVEL PLUGINS/CUSTOM STYLES -->
+<link rel="stylesheet" href="path/to/font-awesome/css/font-awesome.min.css" type="image/x-icon">
+<style>
+    #formValidate .wizard>.content {
+        min-height: 25em;
+    }
+
+    #example-vertical.wizard>.content {
+        min-height: 24.5em;
+    }
+
+    #dbl {
+        display: flex;
+    }
+
+    .clipboard {
+        background-color: #f1f2f3;
+        padding: 20px;
+        border-radius: 6px;
+    }
+
+    .history {
+        color: crimson;
+        font-weight: 800;
+        font-size: 14px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        text-align: center;
+    }
+</style>
+<style>
+    .pointer {
+        cursor: pointer;
+    }
+</style>
+<!--  END CUSTOM STYLE FILE  -->
+<!--  END CUSTOM STYLE FILE  -->
+<style>
+    input[type=date]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=date]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+
+    input[type=month]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=month]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+
+    .bootstrap-select:not([class*=col-]):not([class*=form-control]):not(.input-group-btn) {
+        width: 100% !important;
+    }
+</style>
+<!-- BEGIN PAGE LEVEL STYLES -->
+<!-- BEGIN PAGE LEVEL STYLES -->
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/bootstrap-select/bootstrap-select.min.css' %}">
+<!-- END PAGE LEVEL STYLES -->
+<!-- BEGIN THEME GLOBAL STYLES -->
+<link href="{% static 'plugins/animate/animate.css' %}" rel="stylesheet" type="text/css" />
+<script src="{% static 'plugins/sweetalerts/promise-polyfill.js' %}"></script>
+<link href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}" rel="stylesheet" type="text/css" />
+<link href="{% static 'plugins/sweetalerts/sweetalert.css' %}" rel="stylesheet" type="text/css" />
+<link href="{% static 'assets/css/components/custom-sweetalert.css' %}" rel="stylesheet" type="text/css" />
+<!-- END THEME GLOBAL STYLES -->
+{% endblock additional_styles %}
+
+{% block content %}
+
+
+<!--  BEGIN CONTENT AREA  -->
+
+
+<div class="row layout-top-spacing" id="cancel-row">
+    <div class="d-flex justify-content-between w-100">
+        <div id="date_time_picker" class=" layout-top-spacing">
+            <div class="seperator-header mx-3">
+                <h4 class="">Subsection Programme</h4>
+            </div>
+        </div>
+        <div>
+            <nav class="breadcrumb-one" aria-label="breadcrumb">
+                <ol class="breadcrumb bg-white mt-3">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page"><span>Subsection Programme</span>
+                    </li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="pl-4">
+
+            <form name="dform" id="filterform" method="POST" action="{% url 'exam-list' %}" novalidate>
+                {% csrf_token %}
+                <div class="col mb-4" style="margin: auto;">
+                    <div class="row">
+                        <div class="col">
+                        </div>
+                    </div>
+
+                    <div class="filterz">
+                        <div class="row form-sec">
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" id="sec" name = "sec" required>
+                                        <option value="" disabled selected></option>
+                                        
+                                        {% for x in sec%}
+                                        <option value="{{x.id}}">{{x.name}}</option>
+                                            {% endfor %}
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Section</label>
+                                </div>
+                            </div>
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" id="subsec" required>
+                                        <option value="" disabled selected></option>
+                                        
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Sub Section</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row form-sec">
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" name="search" id="prgm_type" required>
+                                        <option value="" disabled selected></option>
+                                        {% for typ in ptype %}
+                                        <option value="{{typ.id}}">{{typ.title}}</option>
+                                        {% endfor %}
+
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Programme Type</label>
+                                </div>
+                            </div>
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" name="search" id="prgm_group" required>
+                                        <option value="" disabled selected></option>
+                                        {% for i in pgrp %}
+                                        <option value="{{i.id}}">{{i.title}}</option>
+                                        {% endfor %}
+                                       
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Programme Group</label>
+                                </div>
+                            </div>
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" name="search" id="prgm_class" required>
+                                        <option value="" disabled selected></option>
+                                        {% for i in pclass %}
+                                        <option value="{{i.id}}">{{i.title}}</option>
+                                        {% endfor %}
+                                       
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Programme Class</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row form-sec">
+                            <div class="col-5 mb-4 mt-2">
+                                <div class="select">
+                                    <select class="select-text " id="prgm_list" name="search" required>
+                                        <option value="" disabled selected></option>
+                                        
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Programme</label>
+                                </div>
+
+            
+                            </div>
+                            <div class="col-3 mb-4 mt-2">
+                                <input class="input-text" type="text" required="required" name="Txtfname" id="desc">
+                                <label>Description</label>
+                                <div class="cover"></div>
+                            </div>
+                            
+                            
+                        </div>
+                        
+                        <div class="col-12" style="text-align: right; padding: 0px;">
+                            <button class="btn btn-danger mt-1 mb-1" type="reset" id="clrBtn" onclick="reset()">Reset</button>
+                            <button class="btn btn-primary mt-1 mb-1 submitbutton" type="button" onclick="F()">Submit</button>
+                        </div>
+                    </div>
+                   
+                   
+
+
+                </div>
+
+            
+        </div>
+    </div>
+
+    <!-- Begin modal -->
+   
+</div>
+
+<!-- END MAIN CONTAINER -->
+
+
+<!--  END CONTENT AREA  -->
+
+{% endblock content %}
+
+{% block head %}
+
+
+<script src="{%static 'assets/js/custom.js'%}"></script>
+<!-- END GLOBAL MANDATORY SCRIPTS -->
+<!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
+
+<script>
+
+    // Check browser support
+    if (typeof (Storage) !== "undefined") {
+        // Store   
+        sessionStorage.setItem("Token", "{{data.token}}");
+        document.getElementById("result").innerHTML = sessionStorage.getItem("Token");
+    } else {
+        document.getElementById("result").innerHTML = "Sorry, your browser does not support Web Storage...";
+    }
+</script>
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+<script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+<script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+
+<script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+<script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+
+<script>
+    function check() {
+        var x = document.getElementById("dbl");
+        x.style.display = "flex";
+    }
+</script>
+
+<script>
+    $(function () {
+        $('[data-toggle="tooltip"]').tooltip()
+    })
+</script>
+
+<script src="{% static 'plugins/table/datatable/datatables.js' %}"></script>
+<script>
+    $('#zero-config').DataTable({
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+            "sLengthMenu": "Results :  _MENU_",
+        },
+        "stripeClasses": [],
+        "lengthMenu": [7, 10, 20, 50],
+        "pageLength": 50
+    });
+    $('#zero-configs').DataTable({
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+            "sLengthMenu": "Results :  _MENU_",
+        },
+        "stripeClasses": [],
+        "lengthMenu": [7, 10, 20, 50],
+        "pageLength": 50
+    });
+    $('#zero-configss').DataTable({
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+            "sLengthMenu": "Results :  _MENU_",
+        },
+        "stripeClasses": [],
+        "lengthMenu": [7, 10, 20, 50],
+        "pageLength": 50
+    });
+</script>
+<!-- END PAGE LEVEL SCRIPTS -->
+<!-- BEGIN THEME GLOBAL STYLE -->
+<script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+<script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+<!-- END THEME GLOBAL STYLE -->
+
+
+
+
+
+
+
+
+
+
+
+
+<script>
+    $(document).ready(function () {
+        $(".revert_button").click(function () {
+
+            var token = '{{csrf_token}}'
+            var cal_id = $("#calid").val()
+            var comment = $("#comment").val()
+            var sate = "REVERT"
+
+
+
+            blockUI();
+            fetch("{% url 'exam-approve-new' %}", {
+                method: 'post',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json', "X-CSRFToken": token
+                },
+                body: JSON.stringify({
+                    "exam_id": cal_id,
+                    "comments": comment,
+                    "next_status": sate
+                })
+            }).then(function (res) { return res.json(); })
+                .then(function (data) {
+                    unblockUI();
+                    if (data.success == true) {
+
+                        swal({
+                            title: 'Done!',
+                            text: data.message,
+                            type: 'success',
+                            padding: '2em',
+
+
+                        }).then(() => {
+                            location.reload();
+                        });
+                        //   location.reload();
+                    }
+                    else {
+                        Swal({
+                            "title": "Oops!",
+                            type: 'error',
+                            "text": data.message,
+
+                            padding: '2em'
+                        }
+
+                        )
+                    }
+
+                });
+
+
+
+        });
+    })
+
+
+</script>
+
+
+
+<!-- subsection  -->
+<script>
+
+$("#sec").change(function(){
+    $("#subsec").empty()
+    $('#style-3').dataTable().fnClearTable();
+
+
+    var sec_id = $('#sec').val()
+
+    console.log(sec_id)
+   
+    var res=jQuery.ajax({
+        url:"{% url 'subview' %}",
+        type:'GET',
+        dataType:'json',
+        data:{
+            'section_id':sec_id,
+            
+
+        },
+    success:renderlist,
+    });
+    function renderlist(res){
+        $.each(res.data.secId,function(j,value){
+            $("#subsec").append('<option value="' + value.id + '">' + value.name + '</option>');
+        })
+    }
+})
+
+</script>
+
+
+
+
+
+
+
+<script>
+
+
+$("#prgm_class").change(function(){
+    $("#prgm_list").empty()
+    $('#style-3').dataTable().fnClearTable();
+
+    var prgm_typ = $('#prgm_type').val()
+    var prgm_grp = $('#prgm_group').val()
+    var prgm_class = $('#prgm_class').val()
+
+    
+    
+    console.log(prgm_typ)
+    console.log(prgm_grp)
+    console.log(prgm_class)
+   
+    var res=jQuery.ajax({
+        url:"{% url 'get-pg' %}",
+        type:'GET',
+        dataType:'json',
+        data:{
+           'ptype':prgm_typ,
+           'pgp':prgm_grp,
+           'pcls':prgm_class
+            
+
+        },
+    success:renderlist,
+    });
+    function renderlist(res){
+        $("#prgm_list").empty()
+        $.each(res.data.pg,function(j,value){
+            $("#prgm_list").append('<option value="' + value.id + '">' + value.title +" - "+ value.code + '</option>');
+        })
+        console.log("success")
+        console.log(res.pg)
+    }
+})
+
+
+    
+</script>
+
+
+
+
+
+
+
+
+
+<script>
+
+function F() {
+    
+           
+            var subsec_id=document.getElementById("subsec").value;
+            
+            var prgm=document.getElementById("prgm_list").value;
+            var desc=document.getElementById("desc").value;
+   
+            
+            console.log(subsec_id)
+            
+            console.log(prgm)
+            console.log(desc)
+
+                
+            var csrftoken = '{{csrf_token}}'  
+
+            
+            var res = jQuery.ajax
+                ({
+                    headers: { 'X-CSRFToken': csrftoken , 'Content-Type':'application/json'},
+                    method: "POST",
+                    data: JSON.stringify({ 
+                        
+                        "subid":subsec_id,
+                        "pgid":prgm,
+                        "desc":desc
+            
+                       }),
+                    url:"{% url 'subprogram' %}?format=json",
+                    dataType: "json",
+                    //gets model data here
+
+                    success: function (res) {
+                        console.log(res.message)
+                        if(res.success==true) {
+                            swal({
+                                title: 'Done!',
+                                text: "Sucessfully Added",
+                                type: 'success',
+                                padding: '2em',
+    
+    
+                            }).then(() => {
+                                    window.location.reload(true);
+                                    //location.href=location.href
+                            });
+                        }
+                        else {
+                            swal({
+                                "title": "Oops!",
+                                type: 'error',
+                                "text": data.message,
+                                 padding: '2em'
+                            }
+    
+                        )}
+                    
+                     },
+                    //if fails 
+                    error: function(err){
+                        //alert("fffff")
+                        console.log(err)    
+                }
+                });
+                
+                }
+
+
+</script>
+
+<script>
+
+function reset(){
+
+$("#sec").val('');
+$("#subsec").empty();
+
+
+
+$("#prgm_type").val('');
+$("#prgm_group").val('');
+$("#prgm_class").val('');
+$("#prgm_list").val('');
+$("#desc").val('');
+
+
+    }
+
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script>
+    $("#clrBtn").click(function () {
+      
+       $('.date-class').attr('type', 'text');
+
+       $('.date-class').attr('type', 'text');
+
+      
+
+    });
+</script>
+
+
+
+
+
+
+
+<script src="{% static 'plugins/bootstrap-select/bootstrap-select.min.js' %}"></script>
+{% endblock head %}
