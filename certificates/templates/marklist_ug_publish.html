@@ -1907,10 +1907,10 @@ END CUSTOM STYLE FILE  -->
                                         Result : ${data.resultStatus}</th>
 
                                         `+(isPass?`<th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="2">
-                                        SCPA : ${sgpa[0].sgpa}</th>
+                                        SCPA : ${sgpa[0] && sgpa[0].sgpa ? sgpa[0].sgpa : '-'}</th>
                                     <th style="border-top: 1px solid gray; text-align:right" class="pth"
                                         colspan="9">
-                                        Grade Awarded : ${sgpa[0].grade}</th>`:`<th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="2">
+                                        Grade Awarded : ${sgpa[0] && sgpa[0].grade ? sgpa[0].grade : '-'}</th>`:`<th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="2">
                                         SCPA : -</th>
                                     <th style="border-top: 1px solid gray; text-align:right" class="pth"
                                         colspan="9">
