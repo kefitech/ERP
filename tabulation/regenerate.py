@@ -426,7 +426,7 @@ class Regenerateview(ListAPIView):
 
             # checking if student is withheld to avoid regenerating
             withheld_flag = False
-            withheld_obj = WithHeldStudents.objects.filter(exam_registration__student_semester__id = studesem.id,status__id = ACTIVE_STATE).first()
+            withheld_obj = WithHeldStudents.objects.filter(exam_registration__student_semester__id = studesem.id,status__id = ACTIVE_STATE,exam_registration_id = examreg.id).first()
             if withheld_obj:
                 withheld_flag = True
 
