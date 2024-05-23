@@ -2240,375 +2240,381 @@
                         
                         
 
+                        }
+                        
                     }
-                    
-                }
-                if (result.externalMax == "-") {
+                    else{
+
+                    }
+                    if (result.externalMax == "-") {
                     result.externalMin = "-"
-                }
-                if (result.total == "-")
-                {
-                    c_max ="-"
-                    result.courseMin="-"
-                }
-                else{
-                    result.courseMin=c_max*(0.5)
+                        }
+                        if (result.total == "-")
+                        {
+                            c_max ="-"
+                            result.courseMin="-"
+                        }
+                        else{
+                            result.courseMin=c_max*(0.5)
+                        }
 
-                tbody.append(
-                    `<tr>
-                                        <td class="border-l">${result.courseCode}</td>
-                                        <td class="border-l" style="text-align: left;">${result.courseName}</td>
-                                        <td class="border-l">${result.intern}</td>
-                                        `+(isMCA? ``:`<td class="border-l">${result.internMax}</td>
-                                        <td class="border-l">-</td>`)+
-                                        `<td class="border-l">${result.final}</td>`
-                                        +(isMCA? ``:`<td class="border-l">${result.externalMax}</td>
-                                        <td class="border-l">${result.externalMin}</td>`)+
-                                        `<td class="border-l">${result.total}</td>`
+                    
 
-                                        +(isMCA? ``:`<td class="border-l">${c_max}</td>
-                                        <td class="border-l">${result.courseMin}</td>`)+
+                    tbody.append(
+                        `<tr>
+                                            <td class="border-l">${result.courseCode}</td>
+                                            <td class="border-l" style="text-align: left;">${result.courseName}</td>
+                                            <td class="border-l">${result.intern}</td>
+                                            `+(isMCA? ``:`<td class="border-l">${result.internMax}</td>
+                                            <td class="border-l">-</td>`)+
+                                            `<td class="border-l">${result.final}</td>`
+                                            +(isMCA? ``:`<td class="border-l">${result.externalMax}</td>
+                                            <td class="border-l">${result.externalMin}</td>`)+
+                                            `<td class="border-l">${result.total}</td>`
+
+                                            +(isMCA? ``:`<td class="border-l">${c_max}</td>
+                                            <td class="border-l">${result.courseMin}</td>`)+
+                                            `
+
+                                        </tr>
                                         `
-
-                                    </tr>
-                                       `
-                )
-                if (((data.prgmClassId == 14) || (data.prgmClassId == 16)) && false){ //--xToremove
-              
+                    )
+                    if (((data.prgmClassId == 14) || (data.prgmClassId == 16)) && false){ //--xToremove
+                
+                    tbody2.append(
+                                `<tr>
+                                    <td class="border-l">${result.courseCode}</td>
+                                        <td class="border-l" style="text-align: left;">${result.courseName}</td>
+                                        <td class="border-l">${result.internMax}</td>
+                                        <td class="border-l">${"0.0"}</td>
+                                        <td class="border-l">${result.externalMax}</td>
+                                        <td class="border-l">${result.externalMin}</td>
+                                        <td class="border-l">${c_max}</td>
+                                        <td class="border-l">${result.courseMin}</td>
+                                        
+                                
+                                </tr>`
+                            );
+                    
+                            
+                }
+                
+                });
+                
+                
+                
+                
+                if (((data.prgmClassId == 14) || (data.prgmClassId == 16)) && false){ //--Toremove
+                total_min=total_max/2
                 tbody2.append(
                             `<tr>
-                                <td class="border-l">${result.courseCode}</td>
-                                    <td class="border-l" style="text-align: left;">${result.courseName}</td>
-                                    <td class="border-l">${result.internMax}</td>
-                                    <td class="border-l">${"0.0"}</td>
-                                    <td class="border-l">${result.externalMax}</td>
-                                    <td class="border-l">${result.externalMin}</td>
-                                    <td class="border-l">${c_max}</td>
-                                    <td class="border-l">${result.courseMin}</td>
+                                <td class="border-l border pth"></td>
+                                    <td class="border-l border pth" style="text-align: right;">Total</td>
+                                    <td class="border-l border pth"></td>
+                                    <td class="border-l border pth"></td>
+                                    <td class="border-l border pth"></td>
+                                    <td class="border-l border pth"></td>
+                                    <td class="border-l border pth">${total_max}</td>
+                                    <td class="border-l border pth">${total_min}</td>
                                     
                             
                             </tr>`
                         );
-                
                         
             }
-            
-            });
-            
-            
-            
-            
-            if (((data.prgmClassId == 14) || (data.prgmClassId == 16)) && false){ //--Toremove
-              total_min=total_max/2
-              tbody2.append(
-                          `<tr>
-                              <td class="border-l border pth"></td>
-                                  <td class="border-l border pth" style="text-align: right;">Total</td>
-                                  <td class="border-l border pth"></td>
-                                  <td class="border-l border pth"></td>
-                                  <td class="border-l border pth"></td>
-                                  <td class="border-l border pth"></td>
-                                  <td class="border-l border pth">${total_max}</td>
-                                  <td class="border-l border pth">${total_min}</td>
-                                  
-                          
-                          </tr>`
-                      );
-                      
-          }
 
-            
-            
+                
+                
 
-            if (intern_awarded == 0.0) {
-                intern_awarded = "-"
-            }
-            if (intern_max == 0.0) {
-                intern_max = "-"
-            }
-            if (esa_min == 0.0) {
-                esa_min = "-"
-            }
-            if (total_min == 0.0) {
-                total_min = "-"
-            }
-            if (esa_awarded == 0.0) {
-                esa_awarded = "-"
-            }
-            if (esa_max == 0.0) {
-                esa_max = "-"
-            }
-            if (esa_min == 0.0) {
-                esa_min = "-"
-            }
-            if (esa_awarded == 0.0) {
-                esa_awarded = "-"
-            }
-            if (esa_max == 0.0) {
-                esa_max = "-"
-            }
-            if (esa_min == 0.0) {
-                esa_min = "-"
-            }
-            esa_min = esa_max * (0.5)
-            // total_awarded = max_intern + max_extern
-            if (total_awarded == 0) {
-                total_awarded = "-"
-            }
-            else if (intern_awarded != "-") {
-                intern_awarded = intern_awarded.toFixed(2)
-            }
-            else if (esa_awarded != "-") {
-             
-                esa_awarded = esa_awarded.toFixed(2)
-            }
-            else if (total_awarded != "-") {
-                total_awarded = total_awarded.toFixed(2)
-            }
-            total_min = total_max * (0.5)
-
-            // PRO PG MCA Changes //
-
-
-            if (!((data.prgmClassId == 14) || (data.prgmClassId == 16)) ){
-         
-            tbody.append(`
-                            <tr>
-                                            <th style="border: 1px solid gray; text-align:center" class="pth" colspan="2">
-                                                Group
-                                                Total</th>
-                                            <th style="border: 1px solid gray; text-align:center" class="pth">${intern_awarded}</th>
-                                            <th style="border: 1px solid gray; text-align:center" class="pth">${intern_max}</th>
-                                            <th style="border: 1px solid gray; text-align:center" class="pth">${data.caMin}</th>
-                                            <th style="border: 1px solid gray; text-align:center" class="pth">${esa_awarded}</th>
-                                            <th style="border: 1px solid gray; text-align:center" class="pth">${esa_max}</th>
-                                            <th style="border: 1px solid gray; text-align:center" class="pth">-</th>
-                                            <th style="border: 1px solid gray; text-align:center" class="pth">${total_awarded}</th>
-                                            <th style="border: 1px solid gray; text-align:center" class="pth">${total_max}</th>
-                                            <th style="border: 1px solid gray; text-align:center" class="pth">${total_min}</th>
-                                        </tr>
-                                       `);
-            }
-
-
-            intern_awarded = 0.0
-            intern_max = 0.0
-            esa_awarded = 0.0
-            esa_max = 0.0
-            esa_min = 0.0
-            total_awarded = 0.0
-            total_max = 0.0
-            total_min = 0.0
-
-
-            $.each(results_plvf, function (index, result) {
-                var max_intern = result.internMax
-                if (max_intern == "-") {
-                    max_intern = 0.0
+                if (intern_awarded == 0.0) {
+                    intern_awarded = "-"
                 }
-                var max_extern = result.externalMax;
-                if (max_extern == "-") {
-                    max_extern = 0.0
+                if (intern_max == 0.0) {
+                    intern_max = "-"
+                }
+                if (esa_min == 0.0) {
+                    esa_min = "-"
+                }
+                if (total_min == 0.0) {
+                    total_min = "-"
+                }
+                if (esa_awarded == 0.0) {
+                    esa_awarded = "-"
+                }
+                if (esa_max == 0.0) {
+                    esa_max = "-"
+                }
+                if (esa_min == 0.0) {
+                    esa_min = "-"
+                }
+                if (esa_awarded == 0.0) {
+                    esa_awarded = "-"
+                }
+                if (esa_max == 0.0) {
+                    esa_max = "-"
+                }
+                if (esa_min == 0.0) {
+                    esa_min = "-"
+                }
+                esa_min = esa_max * (0.5)
+                // total_awarded = max_intern + max_extern
+                if (total_awarded == 0) {
+                    total_awarded = "-"
+                }
+                else if (intern_awarded != "-") {
+                    intern_awarded = intern_awarded.toFixed(2)
+                }
+                else if (esa_awarded != "-") {
+                
+                    esa_awarded = esa_awarded.toFixed(2)
+                }
+                else if (total_awarded != "-") {
+                    total_awarded = total_awarded.toFixed(2)
+                }
+                total_min = total_max * (0.5)
+
+                // PRO PG MCA Changes //
+
+
+                if (!((data.prgmClassId == 14) || (data.prgmClassId == 16)) ){
+            
+                tbody.append(`
+                                <tr>
+                                                <th style="border: 1px solid gray; text-align:center" class="pth" colspan="2">
+                                                    Group
+                                                    Total</th>
+                                                <th style="border: 1px solid gray; text-align:center" class="pth">${intern_awarded}</th>
+                                                <th style="border: 1px solid gray; text-align:center" class="pth">${intern_max}</th>
+                                                <th style="border: 1px solid gray; text-align:center" class="pth">${data.caMin}</th>
+                                                <th style="border: 1px solid gray; text-align:center" class="pth">${esa_awarded}</th>
+                                                <th style="border: 1px solid gray; text-align:center" class="pth">${esa_max}</th>
+                                                <th style="border: 1px solid gray; text-align:center" class="pth">-</th>
+                                                <th style="border: 1px solid gray; text-align:center" class="pth">${total_awarded}</th>
+                                                <th style="border: 1px solid gray; text-align:center" class="pth">${total_max}</th>
+                                                <th style="border: 1px solid gray; text-align:center" class="pth">${total_min}</th>
+                                            </tr>
+                                        `);
                 }
 
-                if (result.intern != "-") {
-                    intern_awarded += result.intern
-                }
-                if (result.internMax != "-") {
-                    intern_max += result.internMax
-                }
-                if (!isNaN(result.final) && isFinite(result.final)) {
-                    esa_awarded += result.final
-                }
-                if (result.externalMax != "-") {
+
+                intern_awarded = 0.0
+                intern_max = 0.0
+                esa_awarded = 0.0
+                esa_max = 0.0
+                esa_min = 0.0
+                total_awarded = 0.0
+                total_max = 0.0
+                total_min = 0.0
+
+
+                $.each(results_plvf, function (index, result) {
+                    var max_intern = result.internMax
+                    if (max_intern == "-") {
+                        max_intern = 0.0
+                    }
+                    var max_extern = result.externalMax;
+                    if (max_extern == "-") {
+                        max_extern = 0.0
+                    }
+
+                    if (result.intern != "-") {
+                        intern_awarded += result.intern
+                    }
+                    if (result.internMax != "-") {
+                        intern_max += result.internMax
+                    }
+                    if (!isNaN(result.final) && isFinite(result.final)) {
+                        esa_awarded += result.final
+                    }
+                    if (result.externalMax != "-") {
+                        
+                        esa_max += result.externalMax
+                    }
+                    if (result.externalMin != "-") {
+                        esa_min += result.externalMin
+                    }
+                    total = result.total
+                    if (result.total != "-") {
+                        total_awarded += parseFloat(result.total)
+                        // total = "-"
+                    }
+                    c_max = parseFloat(max_intern) + parseFloat(max_extern)
+                    total_max += parseFloat(max_intern) + parseFloat(max_extern)
+                    if (result.courseMin != "-") {
+                        total_min += result.courseMin
+                    }
+                    if (c_max == 0.0) {
+                        c_max = "-"
+                    }
+
+
+                    if (total_max == 0.0) {
+                        total_max = "-"
+                    }
+                    if (total_awarded == 0.0) {
+                        total_awarded = "-"
+                    }
                     
-                    esa_max += result.externalMax
+                    // result.externalMin = result.externalMax*(0.5)
+                    // PRO PG MCA Changes //
+                    if (data.prgmClass == "MCA" || "MBA"){
+                        // result.externalMin = result.externalMax*(0.4)
+                        // result.courseMin = c_max*(0.5)
+                    }else{
+                        
+                        result.externalMin = "-"
+                        result.courseMin = "-"
+                    }
+                    // TODO: If programme type MCA dont show some of these data
+                    tbody.append(
+                        `<tr>
+                                            <td class="border-l">${result.courseCode}</td>
+                                            <td class="border-l" style="text-align: left;">${result.courseName}</td>
+                                            <td class="border-l">${result.intern}</td>`
+
+                                            +(isMCA? ``:`<td class="border-l">${result.internMax}</td>
+                                            <td class="border-l">-</td>`)+
+
+                                            `<td class="border-l">${result.final}</td>`
+
+                                            +(isMCA? ``:`<td class="border-l">${result.externalMax}</td>
+                                            <td class="border-l"> - </td>`)+
+                                            
+                                            `<td class="border-l">${total}</td>`
+
+                                            +(isMCA? ``:`<td class="border-l">${c_max}</td>
+                                            <td class="border-l"> - </td>`)+
+                                            
+                                            `
+                                        </tr>
+                                        `
+                    )
+
+                    
+                });
+                
+                if (intern_awarded == 0.0) {
+                    intern_awarded = "-"
                 }
-                if (result.externalMin != "-") {
-                    esa_min += result.externalMin
+                if (intern_max == 0.0) {
+                    intern_max = "-"
                 }
-                total = result.total
-                if (result.total != "-") {
-                    total_awarded += parseFloat(result.total)
-                    // total = "-"
-                }
-                c_max = parseFloat(max_intern) + parseFloat(max_extern)
-                total_max += parseFloat(max_intern) + parseFloat(max_extern)
-                if (result.courseMin != "-") {
-                    total_min += result.courseMin
-                }
-                if (c_max == 0.0) {
-                    c_max = "-"
+                if (esa_min == 0.0) {
+                    esa_min = "-"
                 }
 
-
-                if (total_max == 0.0) {
-                    total_max = "-"
+                if (total_min == 0.0) {
+                    total_min = "-"
                 }
-                if (total_awarded == 0.0) {
+                if (esa_awarded == 0.0) {
+                    esa_awarded = "-"
+                }
+                if (esa_max == 0.0) {
+                    esa_max = "-"
+                }
+                if (esa_min == 0.0) {
+                    esa_min = "-"
+                }
+                if (esa_awarded == 0.0) {
+                    esa_awarded = "-"
+                }
+                if (esa_awarded != "-") {
+                    esa_awarded = esa_awarded.toFixed(2)
+                }
+                if (esa_max == 0.0) {
+                    esa_max = "-"
+                }
+                if (esa_min == 0.0) {
+                    esa_min = "-"
+                }
+
+                // total_awarded = max_intern + max_extern
+                if (total_awarded == 0) {
                     total_awarded = "-"
                 }
                 
-                // result.externalMin = result.externalMax*(0.5)
-                // PRO PG MCA Changes //
-                if (data.prgmClass == "MCA" || "MBA"){
-                    // result.externalMin = result.externalMax*(0.4)
-                    // result.courseMin = c_max*(0.5)
-                }else{
-                    
-                    result.externalMin = "-"
-                    result.courseMin = "-"
+                if (total_max == 0) {
+                    total_max = "-"
                 }
-                // TODO: If programme type MCA dont show some of these data
-                tbody.append(
-                    `<tr>
-                                        <td class="border-l">${result.courseCode}</td>
-                                        <td class="border-l" style="text-align: left;">${result.courseName}</td>
-                                        <td class="border-l">${result.intern}</td>`
+                else if (intern_awarded != "-") {
+                    intern_awarded = intern_awarded.toFixed(2)
+                }
 
-                                        +(isMCA? ``:`<td class="border-l">${result.internMax}</td>
-                                        <td class="border-l">-</td>`)+
-
-                                        `<td class="border-l">${result.final}</td>`
-
-                                        +(isMCA? ``:`<td class="border-l">${result.externalMax}</td>
-                                        <td class="border-l"> - </td>`)+
-                                        
-                                        `<td class="border-l">${total}</td>`
-
-                                        +(isMCA? ``:`<td class="border-l">${c_max}</td>
-                                        <td class="border-l"> - </td>`)+
-                                        
-                                        `
-                                    </tr>
-                                       `
-                )
+                if (esa_max == "-" ){
+                    esa_min="-"
+                }
+                else{
+                    esa_min = esa_max * (0.4)
+                }
+                
+                total_min = total_max * 0.5
+                
+                if (total_awarded != "-") {
+                    
+                    total_awarded = total_awarded.toFixed(2)
+                }
 
                 
-            });
-            
-            if (intern_awarded == 0.0) {
-                intern_awarded = "-"
-            }
-            if (intern_max == 0.0) {
-                intern_max = "-"
-            }
-            if (esa_min == 0.0) {
-                esa_min = "-"
-            }
-
-            if (total_min == 0.0) {
-                total_min = "-"
-            }
-            if (esa_awarded == 0.0) {
-                esa_awarded = "-"
-            }
-            if (esa_max == 0.0) {
-                esa_max = "-"
-            }
-            if (esa_min == 0.0) {
-                esa_min = "-"
-            }
-            if (esa_awarded == 0.0) {
-                esa_awarded = "-"
-            }
-            if (esa_awarded != "-") {
-                esa_awarded = esa_awarded.toFixed(2)
-            }
-            if (esa_max == 0.0) {
-                esa_max = "-"
-            }
-            if (esa_min == 0.0) {
-                esa_min = "-"
-            }
-
-            // total_awarded = max_intern + max_extern
-            if (total_awarded == 0) {
-                total_awarded = "-"
-            }
-            
-            if (total_max == 0) {
-                total_max = "-"
-            }
-            else if (intern_awarded != "-") {
-                intern_awarded = intern_awarded.toFixed(2)
-            }
-
-            if (esa_max == "-" ){
-                esa_min="-"
-            }
-            else{
-                esa_min = esa_max * (0.4)
-            }
-            
-            total_min = total_max * 0.5
-            
-            if (total_awarded != "-") {
-                
-                total_awarded = total_awarded.toFixed(2)
-            }
-
-            
 
 
-            // total_awarded=parseFloat(total_awarded)
+                // total_awarded=parseFloat(total_awarded)
 
                 if (results_plvf.length > 0) { 
 
-            // PRO PG MCA Changes //
-            if (!((data.prgmClassId == 14) || (data.prgmClassId == 16)) ){
-                tbody.append(`
-                            <tr>
-                                            <th style="border: 1px solid gray; text-align:center" class="pth" colspan="2">
-                                                Group
-                                                Total</th>
-                                            <th style="border: 1px solid gray; text-align:center" class="pth">${intern_awarded}</th>
-                                            <th style="border: 1px solid gray; text-align:center" class="pth">${intern_max}</th>
-                                            <th style="border: 1px solid gray; text-align:center" class="pth">${data.caMin}</th>
-                                            <th style="border: 1px solid gray; text-align:center" class="pth">${esa_awarded}</th>
-                                            <th style="border: 1px solid gray; text-align:center" class="pth">${esa_max}</th>
-                                            <th style="border: 1px solid gray; text-align:center" class="pth">${esa_min}</th>
-                                            <th style="border: 1px solid gray; text-align:center" class="pth">${total_awarded}</th>
-                                            <th style="border: 1px solid gray; text-align:center" class="pth">${total_max}</th>
-                                            <th style="border: 1px solid gray; text-align:center" class="pth">${total_min}</th>
-                                        </tr>
-                                       `);
-            }
-
-
-            }
-
-            
-            var semester_col_span = (isMCA? '2':'8')
-
-            if (final_sem && (course_status == "PASSED")) {
-                i=0
-                $.each(sgpa, function (ind, sg) {
-                    
-                    sg.minMark=sg.maxMark*(0.5)
+                // PRO PG MCA Changes //
+                if (!((data.prgmClassId == 14) || (data.prgmClassId == 16)) ){
                     tbody.append(`
                                 <tr>
-                                <td style="border: 1px solid gray; text-align:left" class="pth" colspan=`+semester_col_span+`>
-                                    Semester: ${sg.semester}; Result Status: Passed; Month & Year: ${data.semwisemnthandyear[i]}</td >
-                                <td style="border: 1px solid gray; text-align:center" class="pth">${sg.total}</td>
-                                <td style="border: 1px solid gray; text-align:center" class="pth">${sg.maxMark}</td>
-                                <td style="border: 1px solid gray; text-align:center" class="pth">${sg.minMark}</td>
-                            </tr >
-                                `)
-                    i=i+1
-
-                })
-            }
-            
-            grnd_total_html=`Grand Total : ${data.grandTotal}`
-
-            function convertDigitsToWords(number) {
-                const words = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine','Point'];
-                var digits = number.toString().split('');
-                if(digits.includes('.')){
-                    digits[digits.indexOf('.')] = '10'
+                                                <th style="border: 1px solid gray; text-align:center" class="pth" colspan="2">
+                                                    Group
+                                                    Total</th>
+                                                <th style="border: 1px solid gray; text-align:center" class="pth">${intern_awarded}</th>
+                                                <th style="border: 1px solid gray; text-align:center" class="pth">${intern_max}</th>
+                                                <th style="border: 1px solid gray; text-align:center" class="pth">${data.caMin}</th>
+                                                <th style="border: 1px solid gray; text-align:center" class="pth">${esa_awarded}</th>
+                                                <th style="border: 1px solid gray; text-align:center" class="pth">${esa_max}</th>
+                                                <th style="border: 1px solid gray; text-align:center" class="pth">${esa_min}</th>
+                                                <th style="border: 1px solid gray; text-align:center" class="pth">${total_awarded}</th>
+                                                <th style="border: 1px solid gray; text-align:center" class="pth">${total_max}</th>
+                                                <th style="border: 1px solid gray; text-align:center" class="pth">${total_min}</th>
+                                            </tr>
+                                        `);
                 }
-                digits = digits.map(Number)
+
+
+                }
+
+                
+                var semester_col_span = (isMCA? '2':'8')
+
+                if (final_sem && (course_status == "PASSED")) {
+                    i=0
+                    $.each(sgpa, function (ind, sg) {
+                        
+                        sg.minMark=sg.maxMark*(0.5)
+                        tbody.append(`
+                                    <tr>
+                                    <td style="border: 1px solid gray; text-align:left" class="pth" colspan=`+semester_col_span+`>
+                                        Semester: ${sg.semester}; Result Status: Passed; Month & Year: ${data.semwisemnthandyear[i]}</td >
+                                    <td style="border: 1px solid gray; text-align:center" class="pth">${sg.total}</td>
+                                    <td style="border: 1px solid gray; text-align:center" class="pth">${sg.maxMark}</td>
+                                    <td style="border: 1px solid gray; text-align:center" class="pth">${sg.minMark}</td>
+                                </tr >
+                                    `)
+                        i=i+1
+
+                    })
+                }
+                
+                grnd_total_html=`Grand Total : ${data.grandTotal}`
+
+                function convertDigitsToWords(number) {
+                    const words = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine','Point'];
+                    var digits = number.toString().split('');
+                    if(digits.includes('.')){
+                        digits[digits.indexOf('.')] = '10'
+                    }
+                    digits = digits.map(Number)
 
                     var result = digits.map(digit => words[digit]).join(' ');
                     return result;
@@ -2616,38 +2622,43 @@
                 var word = convertDigitsToWords(data.grandTotal);
                 mword="("+word+")"
 
-            //////// PRO PG MCA do not need grand_total for failed students ////////
-            // if (((data.prgmClassId == 14) || (data.prgmClassId == 16))){
-            if (result_status=="FAILED"){
-                grnd_total_html = ""
-                mword=""
-            }
-            // }
-            
-            
-            tbody.append(`
-                            <tr>
-                                <th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="2">
-                                    Result : ${data.resultStatus}</th>
-                                    <th style="border-top: 1px solid gray; text-align:right" class="pth"
-                                    colspan="9">
-                                    ${grnd_total_html}</th>
-                            </tr>
-                        `);
-
-            if ((data.prgmClassId == 14) || (data.prgmClassId == 16)){
+                //////// PRO PG MCA do not need grand_total for failed students ////////
+                // if (((data.prgmClassId == 14) || (data.prgmClassId == 16))){
+                if (result_status=="FAILED"){
+                    grnd_total_html = ""
+                    mword=""
+                }
+                // }
+                
                 
                 tbody.append(`
-                            <tr>
-                                <td style="text-align:left" class="pth" colspan="2">
-                                    </td>
-                                    <td style="text-align:right"
-                                    colspan="9">
-                                    ${mword}</td>
-                            </tr>
-                        `);
-            
+                                <tr>
+                                    <th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="2">
+                                        Result : ${data.resultStatus}</th>
+                                        <th style="border-top: 1px solid gray; text-align:right" class="pth"
+                                        colspan="9">
+                                        ${grnd_total_html}</th>
+                                </tr>
+                            `);
+
+                if ((data.prgmClassId == 14) || (data.prgmClassId == 16)){
+                    
+                    tbody.append(`
+                                <tr>
+                                    <td style="text-align:left" class="pth" colspan="2">
+                                        </td>
+                                        <td style="text-align:right"
+                                        colspan="9">
+                                        ${mword}</td>
+                                </tr>
+                            `);
+                
+                }
             }
+            // ------------OTHER CERTIFICATE--- END-----------------------
+
+
+            
             
 
         });
