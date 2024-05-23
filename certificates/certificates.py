@@ -270,6 +270,7 @@ class ConsolidatedMarkListGenerate(APIView):
             scheme_id = request.data.get("schme")
             schme=SchemeMaster.objects.get(id=scheme_id)
             scheme=schme.description
+            scheme_name = schme.name
             programme = Programme.objects.filter(id=prgm_id).first()
             prgm_class=programme.programme_class.title
             prgm_type_id = programme.programme_type
@@ -1142,6 +1143,8 @@ class ConsolidatedMarkListGenerate(APIView):
                             "grade_status": grd["status"],
                             "grade_couser": grd["course_code"],
                             "grade_course_type": grd["course_type"],
+                            "grade_point":grd["grade_point"] if prgm_class_id == PGM_CLASS_CODE_MPES else "",
+                            "credit_point":grd["credit_point"] if prgm_class_id == PGM_CLASS_CODE_MPES else "",
                             "total": grd["description"],
                         }
                     )
@@ -1275,9 +1278,7 @@ class ConsolidatedMarkListGenerate(APIView):
                                 .aggregate(max_mark=Sum("mrk_flt"))
                             )
 
-                            # crs_temp["semester"] = key
-                            # ((crs_temp))
-
+              
                             course_temp_esa = (
                                 CourseParamsValue.objects.filter(
                                     course_id__in=val,
@@ -1296,6 +1297,28 @@ class ConsolidatedMarkListGenerate(APIView):
                                 .aggregate(min_mark=Sum("mrk_flt"))
                             )
 
+                            ############# CREDITS FOR MPES #################
+                            if prgm_class_id == PGM_CLASS_CODE_MPES :
+                                course_temp_credits = (
+                                    CourseParamsValue.objects.filter(
+                                        course_id__in=val,
+                                        course_parms_programme_type__course_parms__title__in=[
+                                            "Credits",
+                                        ],
+                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                    )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        mrk_flt=Cast(
+                                            "course_parmas_value", FloatField()
+                                        )
+                                    )
+                                    .aggregate(credits=Sum("mrk_flt"))
+                                )
+
+                            ############## CREDITS FOR MPES ##############
+
                             tmp_dict = {}
                             tmp_lst = list(
                                 filter(
@@ -1313,10 +1336,16 @@ class ConsolidatedMarkListGenerate(APIView):
                                 tmp_dict = tmp_lst[0]
                                 tmp_dict["max_mark"] = crs_temp["max_mark"]
                                 tmp_dict["min_mark"] = course_temp_esa["min_mark"]
+                                tmp_dict["credits"] = course_temp_credits["credits"] if prgm_class_id == PGM_CLASS_CODE_MPES else ""
                                 mark_dict_list = {
                                     "status": cgpa_status,
                                     "sgpa_mark": sgpa_mark,
                                 }
+                        ######### MPES CREDIT POINT AND CREDITS #####
+                        if prgm_class_id == PGM_CLASS_CODE_MPES :
+                            for sgpa in mark_dict_list['sgpa_mark']:
+                                sgpa["credit_points"]=((float(sgpa['credits']))*(float(sgpa['sgpa'])))
+                        ######### MPES CREDIT POINT AND CREDITS #####
                     else:
                         course_pass = "FAILED"
                         cgpa_status = False
@@ -1354,6 +1383,7 @@ class ConsolidatedMarkListGenerate(APIView):
                         "status": cgpa_status,
                         "sgpa_mark": sgpa_mark,
                     }
+                
                 external_data = []
                 new_data = []
                 finalmarkdata = []
@@ -1445,7 +1475,6 @@ class ConsolidatedMarkListGenerate(APIView):
                             external_data,
                         )
                     )
-
                     for i in grade_list:
                         for j in external_data:
                             if i["grade_couser"] == j["coure"]:
@@ -1468,9 +1497,12 @@ class ConsolidatedMarkListGenerate(APIView):
                                             "course_code": j["coure"],
                                             "course_type": j["course_type"],
                                             "gradestatus": i["grade_status"],
-                                             "total": j['total'],
+                                            "total": j['total'] if prgm_class_id != PGM_CLASS_CODE_MPES else i["total"],
+                                            "grade_point":i["grade_point"] if prgm_class_id == PGM_CLASS_CODE_MPES else "",
+                                            "credit_point":i["credit_point"] if prgm_class_id == PGM_CLASS_CODE_MPES else "",
                                             "grade": i["grade"],
                                             "intern": j["intern"],
+                                            "intern_max":j["intern_max"],
                                         }
                                     )
                                 course_codes.add(j["coure"])
@@ -1513,7 +1545,9 @@ class ConsolidatedMarkListGenerate(APIView):
                                             "course_code": j["coure"],
                                             "course_type": j["course_type"],
                                             "gradestatus": "PASS",
-                                            "total": j["total"],
+                                            "total": j['total'] if prgm_class_id != PGM_CLASS_CODE_MPES else i["total"],
+                                            "grade_point":i["grade_point"] if prgm_class_id == PGM_CLASS_CODE_MPES else "",
+                                            "credit_point":i["credit_point"] if prgm_class_id == PGM_CLASS_CODE_MPES else "",
                                             "grade": "",
                                             "intern": j["intern"],
                                         }
@@ -1537,7 +1571,9 @@ class ConsolidatedMarkListGenerate(APIView):
                                     "course_code": j["coure"],
                                     "course_type": j["course_type"],
                                     "gradestatus": i["grade_status"],
-                                    "total":total_maark,
+                                    "total":total_maark if prgm_class_id != PGM_CLASS_CODE_MPES else i["total"],
+                                    "grade_point":i["grade_point"] if prgm_class_id == PGM_CLASS_CODE_MPES else "",
+                                    "credit_point":i["credit_point"] if prgm_class_id == PGM_CLASS_CODE_MPES else "",
                                     "grade": "FAIL",
                                     "intern": j["intern"],
                                 }
@@ -1658,7 +1694,6 @@ class ConsolidatedMarkListGenerate(APIView):
                 for i in internalmark_list:
                     for j in new_data:
                         if i["course_code"] == j["course_code"]:
-                            # ("TTTT")
                             crs_extrl_ = tuple(
                                 filter(
                                     lambda x: x.get("course__code")
@@ -1683,6 +1718,8 @@ class ConsolidatedMarkListGenerate(APIView):
                                         "gradestatus": j["gradestatus"],
                                         "total": j["total"],
                                         "grade": j["grade"],
+                                        "grade_point":j["grade_point"] if prgm_class_id == PGM_CLASS_CODE_MPES else "",
+                                        "credit_point":j["credit_point"] if prgm_class_id == PGM_CLASS_CODE_MPES else "",
                                         "intern": i["intern"],
                                         "intern_max": i.get("max_mark")
                                         if i.get("course_type") != 13
@@ -1783,7 +1820,6 @@ class ConsolidatedMarkListGenerate(APIView):
                         ):
                             total_previous += float(mrk_.get("total"))
                 # f"{externalmark_list=}")
-
                 for digi in digis:
                     if digi.exam_registration_course.student_semester_course.prgm_sem_course.course.course_type.id in [9]:
                         is_pass = True
@@ -1948,6 +1984,7 @@ class ConsolidatedMarkListGenerate(APIView):
                 ## improvement and supply
                 if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
                     finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
+            
                 for mrk in finalmarkdata:
                     is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
                     # print(is_pass,mrk.get("course_code"))
@@ -2048,8 +2085,10 @@ class ConsolidatedMarkListGenerate(APIView):
                 )
                 # #f"{is_with_hld=}")
                 # #f"{externalmark_list=}")
+
                 finalmarkdata.sort(key=lambda x: x.get("course_code"))
-                
+                if prgm_class_id == PGM_CLASS_CODE_MPES:
+                    finalmarkdata = mpescoursefinallist(finalmarkdata,prgm_type_id)
                 data = {
                     "candidate_name": fullname,
                     "candidate_code": candidate_code,
@@ -2089,7 +2128,8 @@ class ConsolidatedMarkListGenerate(APIView):
                     "prgm_class":prgm_class,
                     "prgm_class_id":prgm_class_id,
                     "scheme":scheme,
-                    "semwisemnthandyear":semwisemnthandyear
+                    "semwisemnthandyear":semwisemnthandyear,
+                    "scheme_name":scheme_name
                     # "apprvl_date": signed_date,
                 }
 
@@ -12606,8 +12646,9 @@ class MarklistPortal(APIView):
             program_class_title = programme.programme_class.title
             schme=UniversityRegulationSchemeProgramme.objects.filter(programme__id=prgm_id).first()
             scheme=schme.scheme.description
-            
+            scheme_name = schme.scheme.name
             program_class=programme.programme_class.title
+            prgm_class_id = programme.programme_class.id
             exam_id = Examination.objects.filter(id=exam_data).first()
             # exam_id = Examination.objects.filter(id=exam_data).first()
             
@@ -13163,45 +13204,7 @@ class MarklistPortal(APIView):
                             finalmark_list = float(exnl_value)
 
                         #------------------------------------If revaluation marks exist, Revaluation marks will be taken instead of regular marks - end ---------------------
-                        
-                        #---If scrutiny marks exist, greater of 3 marks will be taken - start--------------------------------------------------------------------------------------------
 
-                        elif RevaluationCourseObjScrutiny and RevaluationCourseObjScrutiny.new_mark != 0 and RevaluationCourseObjScrutiny.new_mark !="NA" and RevaluationCourseObjScrutiny.new_mark is not None :
-                                
-                                lenth = len(RevaluationCourseObjScrutiny.new_mark) - 1
-                                mymark = RevaluationCourseObjScrutiny.new_mark[2:lenth]
-                                decrypted_message = f_mark.decrypt(
-                                    (str(mymark).encode())
-                                )
-                                external_mark_dict = {
-                                    "external_mark": (float(decrypted_message.decode()))
-                                }
-                                exnl_value = external_mark_dict["external_mark"]
-                                scrutiny_mark = float(exnl_value)
-                                
-                                #---esa mark------------------------------------
-
-                                lenth = len(mark.mark) - 1
-                                mymark = mark.mark[2:lenth]
-
-                                decrypted_message = f_mark.decrypt(
-                                    (str(mymark).encode())
-                                )
-                                external_mark_dict = {
-                                    "external_mark": decrypted_message.decode()
-                                }
-
-                                exnl_value = external_mark_dict["external_mark"]
-                                final_mark = float(exnl_value)
-                        
-                                #----------------------------
-                                if scrutiny_mark >= final_mark and scrutiny_mark >= rev_mark:
-                                    finalmark_list = scrutiny_mark
-                                elif final_mark >= scrutiny_mark and final_mark >= rev_mark:
-                                    finalmark_list = final_mark
-                                
-                                else:
-                                    finalmark_list = rev_mark
                         elif mark:
                             # with open("pvt_key_me.pem", "r") as privatefile:
                             #     private_key = privatefile.read()
@@ -14795,47 +14798,6 @@ class MarklistPortal(APIView):
                             finalmark_list = float(exnl_value)
 
                         #------------------------------------If revaluation marks exist, Revaluation marks will be taken instead of regular marks - end ---------------------
-                        #---If scrutiny marks exist, greater of 3 marks will be taken - start--------------------------------------------------------------------------------------------
-
-                        elif RevaluationCourseObjScrutiny and RevaluationCourseObjScrutiny.new_mark != 0 and RevaluationCourseObjScrutiny.new_mark !="NA" and RevaluationCourseObjScrutiny.new_mark is not None :
-                                
-                                lenth = len(RevaluationCourseObjScrutiny.new_mark) - 1
-                                mymark = RevaluationCourseObjScrutiny.new_mark[2:lenth]
-                                decrypted_message = f_mark.decrypt(
-                                    (str(mymark).encode())
-                                )
-                                external_mark_dict = {
-                                    "external_mark": (float(decrypted_message.decode()))
-                                }
-                                exnl_value = external_mark_dict["external_mark"]
-                                scrutiny_mark = float(exnl_value)
-                                
-                                #---esa mark------------------------------------
-
-                                lenth = len(mark.mark) - 1
-                                mymark = mark.mark[2:lenth]
-
-                                decrypted_message = f_mark.decrypt(
-                                    (str(mymark).encode())
-                                )
-                                external_mark_dict = {
-                                    "external_mark": decrypted_message.decode()
-                                }
-
-                                exnl_value = external_mark_dict["external_mark"]
-                                final_mark = float(exnl_value)
-                        
-                                #----------------------------
-                                if scrutiny_mark >= final_mark and scrutiny_mark >= rev_mark:
-                                    finalmark_list = scrutiny_mark
-                                elif final_mark >= scrutiny_mark and final_mark >= rev_mark:
-                                    finalmark_list = final_mark
-                                
-                                else:
-                                    finalmark_list = rev_mark
-
-                        #-----------------------------------------------------------------------------------------------
-                        
                         elif mark:
                             # with open("pvt_key_me.pem", "r") as privatefile:
                             #     private_key = privatefile.read()
@@ -17248,6 +17210,11 @@ class MarklistPortal(APIView):
                                             "status": cgpa_status,
                                             "sgpa_mark": sgpa_mark,
                                         }
+                                ######### MPES CREDIT POINT AND CREDITS #####
+                                if prgm_class_id == PGM_CLASS_CODE_MPES :
+                                    for sgpa in mark_dict_list['sgpa_mark']:
+                                        sgpa["credit_points"]=((float(sgpa['credits']))*(float(sgpa['sgpa'])))
+                                ######### MPES CREDIT POINT AND CREDITS #####
                             else:
                                 cgpa_status = 'False'
                                 is_final_sem = 'False'
@@ -17583,12 +17550,13 @@ class MarklistPortal(APIView):
                                                     "course_code": j["coure"],
                                                     "course_type": j["course_type"],
                                                     "gradestatus": i["grade_status"],
-                                                    "total":x,
+                                                    "total":x if prgm_class_id != PGM_CLASS_CODE_MPES else i["total"],
                                                     "grade": i["grade"],
                                                     "grade_point":i['grade_point'],
                                                     "credit_point":i['credit_point'],
                                                     "intern": j["intern"],
-                                                    "credits":j["credits"]
+                                                    "credits":j["credits"],
+                                                    "intern_max":j["intern_max"],
                                                 }
                                             )
                                         course_codes.add(j["coure"])
@@ -17654,7 +17622,7 @@ class MarklistPortal(APIView):
                                                     "course_code": j["coure"],
                                                     "course_type": j["course_type"],
                                                     "gradestatus": "PASS",
-                                                    "total": j["total"],
+                                                    "total": j["total"] if prgm_class_id != PGM_CLASS_CODE_MPES else i["total"],
                                                     "grade": "",
                                                     "grade_point":i['grade_point'],
                                                     "intern": j["intern"],
@@ -17684,7 +17652,7 @@ class MarklistPortal(APIView):
                                             "course_code": j["coure"],
                                             "course_type": j["course_type"],
                                             "gradestatus": 'ABSENT',
-                                            "total":total_maark,
+                                            "total":total_maark if prgm_class_id != PGM_CLASS_CODE_MPES else i["total"],
                                             "grade": "" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" else "FAIL",
                                             "grade_point":"" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" else i['grade_point'],
                                             "credits":j['credits'],
@@ -18380,6 +18348,16 @@ class MarklistPortal(APIView):
                                 crs_data["course_pass_status"] = crs_pass_status
 
                         ##------------------------- Individual Course Month and Year -END- -------------------------##
+
+
+
+                        ##-------------------------MPES combaining practical and theory---START----------------------##
+
+                        if program_class_id == PGM_CLASS_CODE_MPES :
+                            finalmarkdata = mpescoursefinallist(finalmarkdata,prgm_type_id)
+
+                        ##------------------------MPES combaining practical and theory----END------------------------##
+
                         data = {
                             "candidate_name": fullname,
                             "candidate_code": candidate_code,
@@ -18390,7 +18368,7 @@ class MarklistPortal(APIView):
                             "program_class":program_class,
                             "programme_name": prgm_name,
                             "semester": current_semester,
-                            "is_final_sem": is_final_sem, 
+                            "is_final_sem": is_final_sem,  
                             "intern_mark": internalmark_list,
                             "internal_data": finalmarkdata,
                             "sgpa_list": mark_dict_list,
@@ -18428,6 +18406,7 @@ class MarklistPortal(APIView):
                             "gen_date": date_gen,
                             "course_pass": course_pass,
                             "scheme":scheme,
+                            "scheme_name":scheme_name,
                             
                             # "apprvl_date": signed_date,
                         }
@@ -18467,16 +18446,16 @@ class ConsolidatedPortal(APIView):
             # clg_id = request.data.get("clg")
             # schm_id = request.data.get("scheme")
             programme = Programme.objects.filter(id=prgm_id).first()
-            
+            schme=UniversityRegulationSchemeProgramme.objects.filter(programme__id=prgm_id).first()
+            scheme_name = schme.scheme.name
             prgm_name = programme.name
             prg_class_name = programme.programme_class.title
             prgm_group_id = programme.programme_group.id
-            
-           
             prg_code=programme.code
             prgm_dur_count=programme.programme_duration_count
             prgm_type_id = programme.programme_type.id
             program_class= programme.programme_class.id
+
 
             #---------------------------- New-Gen UG ----------------------------#
             if prgm_group_id == 3 and prgm_type_id==7 :
@@ -23655,6 +23634,8 @@ class ConsolidatedPortal(APIView):
                                 "grade_couser": grd["course_code"],
                                 "grade_course_type": grd["course_type"],
                                 "total": grd["description"],
+                                "grade_point":grd["grade_point"] if program_class == PGM_CLASS_CODE_MPES else "",
+                                "credit_point":grd["credit_point"] if program_class == PGM_CLASS_CODE_MPES else "",
                             }
                         )
 
@@ -23852,6 +23833,28 @@ class ConsolidatedPortal(APIView):
                                     )
                                     .aggregate(min_mark=Sum("mrk_flt"))
                                 )
+                                ############# CREDITS FOR MPES #################
+                                if prgm_class_id == PGM_CLASS_CODE_MPES :
+                                    course_temp_credits = (
+                                        CourseParamsValue.objects.filter(
+                                            course_id__in=val,
+                                            course_parms_programme_type__course_parms__title__in=[
+                                                "Credits",
+                                            ],
+                                            course_parms_programme_type__programme_type_id=prgm_type_id,
+                                        )
+                                        .values("course__code")
+                                        .order_by("course__code")
+                                        .annotate(
+                                            mrk_flt=Cast(
+                                                "course_parmas_value", FloatField()
+                                            )
+                                        )
+                                        .aggregate(credits=Sum("mrk_flt"))
+                                    )
+
+                                ############## CREDITS FOR MPES ##############
+
 
                                 tmp_dict = {}
                                 tmp_lst = list(
@@ -23870,11 +23873,17 @@ class ConsolidatedPortal(APIView):
                                     tmp_dict = tmp_lst[0]
                                     tmp_dict["max_mark"] = crs_temp["max_mark"]
                                     tmp_dict["min_mark"] = course_temp_esa["min_mark"]
+                                    tmp_dict["credits"] = course_temp_credits["credits"] if program_class == PGM_CLASS_CODE_MPES else ""
                                     mark_dict_list = {
                                         "status": cgpa_status,
                                         "sgpa_mark": sgpa_mark,
                                     }
                                     # print(crs_temp["max_mark"],'crstemp')
+                            ######### MPES CREDIT POINT AND CREDITS #####
+                            if prgm_class_id == PGM_CLASS_CODE_MPES :
+                                for sgpa in mark_dict_list['sgpa_mark']:
+                                    sgpa["credit_points"]=((float(sgpa['credits']))*(float(sgpa['sgpa'])))
+                            ######### MPES CREDIT POINT AND CREDITS #####
                         else:
                             course_pass = "FAILED"
                             cgpa_status = "False"
@@ -24035,14 +24044,16 @@ class ConsolidatedPortal(APIView):
                                                 "course_code": j["coure"],
                                                 "course_type": j["course_type"],
                                                 "gradestatus": i["grade_status"],
-                                                "total":j['total'],
-                                                # "total": decrypted_message.decode(),
+                                                "total":j['total'] if program_class != PGM_CLASS_CODE_MPES else i["total"],
                                                 "grade": i["grade"],
                                                 "intern": j["intern"],
+                                                "grade_point":i["grade_point"] if program_class == PGM_CLASS_CODE_MPES else "",
+                                                "credit_point":i["credit_point"] if program_class == PGM_CLASS_CODE_MPES else "",
+                                                "intern_max":j["intern_max"],
                                             }
                                         )
                                     course_codes.add(j["coure"])
-                                if j["course_type"] == 13:
+                                if j["course_type"] == [13,9]:
                                     if j["coure"] not in course_codes:
                                         crs = (
                                             CourseParamsValue.objects.filter(
@@ -24082,9 +24093,11 @@ class ConsolidatedPortal(APIView):
                                                 "course_code": j["coure"],
                                                 "course_type": j["course_type"],
                                                 "gradestatus": "PASS",
-                                                "total": j["total"],
+                                                "total": j["total"] if program_class != PGM_CLASS_CODE_MPES else i["total"],
                                                 "grade": "",
                                                 "intern": j["intern"],
+                                                "grade_point":i["grade_point"] if program_class == PGM_CLASS_CODE_MPES else "",
+                                                "credit_point":i["credit_point"] if program_class == PGM_CLASS_CODE_MPES else "",
                                             }
                                         )
                                     course_codes.add(j["coure"])
@@ -24113,9 +24126,11 @@ class ConsolidatedPortal(APIView):
                                     "course_code": j["coure"],
                                     "course_type": j["course_type"],
                                     "gradestatus": i["grade_status"],
-                                    "total": total_maark,
+                                    "total": total_maark if programe_class != PGM_CLASS_CODE_MPES else i["total"],
                                     "grade": "FAIL",
                                     "intern": j["intern"],
+                                    "grade_point":i["grade_point"] if programe_class == PGM_CLASS_CODE_MPES else "",
+                                    "credit_point":i["credit_point"] if programe_class == PGM_CLASS_CODE_MPES else "",
                                 }
                             )
                             course_codes.add(j["coure"])
@@ -24262,6 +24277,8 @@ class ConsolidatedPortal(APIView):
                                             "gradestatus": j["gradestatus"],
                                             "total": j["total"],
                                             "grade": j["grade"],
+                                            "grade_point":j["grade_point"] if program_class == PGM_CLASS_CODE_MPES else "",
+                                            "credit_point":j["credit_point"] if program_class == PGM_CLASS_CODE_MPES else "",
                                             "intern": i["intern"],
                                             "intern_max": i.get("max_mark")
                                             if i.get("course_type") != 13
@@ -24613,7 +24630,8 @@ class ConsolidatedPortal(APIView):
                     # #f"{externalmark_list=}")
                     _ = list(map(lambda x: x.pop("total", -1), grade_list))
                     finalmarkdata.sort(key=lambda x: x.get("course_code"))
-                    
+                    if program_class == PGM_CLASS_CODE_MPES:
+                        finalmarkdata = mpescoursefinallist(finalmarkdata,prgm_type_id)
                     data = {
                         "candidate_name": fullname,
                         "candidate_code": candidate_code,
@@ -24661,6 +24679,7 @@ class ConsolidatedPortal(APIView):
                         # "sign": sign,
                         "gen_date": date_gen,
                         "course_pass": course_pass,
+                        "scheme_name":scheme_name,
                         # "apprvl_date": signed_date,
                         "print":"respGET"
                         
@@ -24690,7 +24709,6 @@ class ConsolidatedPortal(APIView):
                 BAD_GATEWAY_ERROR_CODE,
                 status=status.HTTP_400_BAD_REQUEST,
             )
-
 
 
 

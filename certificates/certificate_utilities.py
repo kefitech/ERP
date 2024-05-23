@@ -4,6 +4,7 @@ from collections import defaultdict, Counter
 from itertools import zip_longest, groupby
 from datetime import datetime
 from django.db.models import F, FloatField, Prefetch, Q, Sum
+from django.db.models.functions import Cast
 
 from util.constants import  *
 
@@ -843,4 +844,98 @@ def find_class_two(agr_total, gnd_total, prg_class_id):
             return "III"
 
 ##------------------------Grade / Class Processing Utilities -END- ------------------------##
+
+
+
+
+##------------------------MPES certificate compaining practical and core---START-----------##
+
+def mpescoursefinallist(finalmarkdata,prgm_type_id):
+
+    for mrk in finalmarkdata:
+        course_code = ''
+        course_code = mrk["course_code"]
+        credit = (
+                    CourseParamsValue.objects.filter(
+                        course__code = course_code,
+                        course_parms_programme_type__course_parms__title="Credits",
+                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                    )
+                    .values("course__code")
+                    .order_by("course__code")
+                    .annotate(
+                        credits=Cast(
+                            "course_parmas_value", FloatField()
+                        )
+                    )
+                    
+                )
+        max_mark = (
+                    CourseParamsValue.objects.filter(
+                        course__code = course_code,
+                        course_parms_programme_type__course_parms__title="External Marks",
+                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                    )
+                    .values("course__code")
+                    .order_by("course__code")
+                    .annotate(
+                        max_mark=Cast(
+                            "course_parmas_value", FloatField()
+                        )
+                    )
+        )
+                    
+        
+        max_mark_list=[item['max_mark'] for item in max_mark]
+        credits_list = [item['credits'] for item in credit]
+        mrk["credits"]=credits_list[0]
+        mrk["external_max"]=max_mark_list[0]
+
+    # Create a dictionary to store (P) course data temporarily
+    p_courses = {}
+    # Iterate through the courses data
+    for course in finalmarkdata:
+        # Check if the course code has "(P)" suffix
+        if "(P)" in course['course_code']:
+            # Extract the course code without "(P)"
+            course_code_without_p = course['course_code'].replace(" (P)", "")
+            # Add or update the (P) course data
+            if course_code_without_p not in p_courses:
+
+                p_courses[course_code_without_p] = {'practical_mark': course['final'], 'p_credit': course['credits'],'practical_max':course['external_max']}
+            else:
+                p_courses[course_code_without_p]['practical_mark'] = course['final']
+                p_courses[course_code_without_p]['p_credit'] += course['credits']
+                p_courses[course_code_without_p]['practical_max'] += course['external_max']
+
+    # Iterate through the courses data again to update non-(P) courses
+    for course in finalmarkdata:
+        # Check if the course code does not have "(P)" suffix
+        if "(P)" not in course['course_code']:
+            # Update the non-(P) course data if there is corresponding (P) course data
+            if course['course_code'] in p_courses:
+                course['practical_mark'] = p_courses[course['course_code']]['practical_mark']
+                course['credits'] += p_courses[course['course_code']]['p_credit']
+                course['practical_max'] = p_courses[course['course_code']]['practical_max']
+
+    # Remove the query set with the course code containing "(P)"
+    finalmarkdata = [course for course in finalmarkdata if "(P)" not in course['course_code']]
+    for i in finalmarkdata:
+        if (i['final'] == 'AB') or (i['final'] =='-'): 
+            pass
+        else:
+            i['final']=round_to_nearest_integer(float(i['final']))
+        i['intern']=round_to_nearest_integer(float(i['intern']))
+        if (i['practical_mark'] == 'AB') or (i['practical_mark'] =='-'):
+            pass
+        else: 
+            i['practical_mark']=round_to_nearest_integer(float(i['practical_mark']))
+        i['grade_point']="{:.1f}".format(float(i['grade_point']))
+        i['credit_point']="{:.1f}".format(float(i['credit_point']))
+    return finalmarkdata
+
+
+##------------------------MPES certificate compaining practical and core---END-------------##
+
+
 
