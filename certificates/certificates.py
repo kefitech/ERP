@@ -18448,6 +18448,7 @@ class ConsolidatedPortal(APIView):
             programme = Programme.objects.filter(id=prgm_id).first()
             schme=UniversityRegulationSchemeProgramme.objects.filter(programme__id=prgm_id).first()
             scheme_name = schme.scheme.name
+            scheme_name_title =  schme.scheme.description
             prgm_name = programme.name
             prg_class_name = programme.programme_class.title
             prgm_group_id = programme.programme_group.id
@@ -18455,6 +18456,7 @@ class ConsolidatedPortal(APIView):
             prgm_dur_count=programme.programme_duration_count
             prgm_type_id = programme.programme_type.id
             program_class= programme.programme_class.id
+            prgm_class_id = programme.programme_class.id
 
 
             #---------------------------- New-Gen UG ----------------------------#
@@ -24679,7 +24681,7 @@ class ConsolidatedPortal(APIView):
                         # "sign": sign,
                         "gen_date": date_gen,
                         "course_pass": course_pass,
-                        "scheme_name":scheme_name,
+                        "scheme_name":scheme_name if program_class == PGM_CLASS_CODE_MPES else scheme_name_title,
                         # "apprvl_date": signed_date,
                         "print":"respGET"
                         
