@@ -351,6 +351,7 @@ class WitheldCollege(ListAPIView):
 
 
 
+
 class Withheldview(ListAPIView):
 
     def post(self,request):
@@ -393,9 +394,8 @@ class Withheldview(ListAPIView):
            logger.error(e,exc_info=True)
            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
-
 class Withheldadd(ListAPIView):
-    
+
     def post(self,request):
 
         try:
@@ -420,16 +420,35 @@ class Withheldadd(ListAPIView):
 
             exmreg=ExamRegistration.objects.get(student_semester_id=studesem.id,exam__id=examid) 
 
+            witheld_exist=WithHeldStudents.objects.filter(exam_registration=exmreg)
+
+            if witheld_exist:
+                for witheld_exist in witheld_exist:
+                    witheld_exist.status_id=statusid
+                    witheld_exist.description=comment
+                    witheld_exist.updated_on=timezone.now()
+                    witheld_exist.updated_by_id=request.user.id
+                    witheld_exist.save()
+                    
+                    crs_exist=WithHeldStudentsCourse.objects.filter(with_held=witheld_exist)
+                    for crs_exist in crs_exist:
+                        crs_exist.status_id=statusid
+                        crs_exist.description=comment
+                        crs_exist.updated_on=timezone.now()
+                        crs_exist.updated_by_id=request.user.id
+                        crs_exist.save()
+
+            else:
+    
+                witheld=WithHeldStudents(created_by_id=created_by,created_on=created_on,exam_registration=exmreg,description=comment,status_id=statusid)
+
+                witheld.save()
+
+                digi=DigitalFalseNumber.objects.filter(id__in=liste)
             
-            witheld=WithHeldStudents(created_by_id=created_by,created_on=created_on,exam_registration=exmreg,description=comment,status_id=statusid)
-
-            witheld.save()
-
-            digi=DigitalFalseNumber.objects.filter(id__in=liste)
-        
-            for dig in digi:
-                withstud=WithHeldStudentsCourse(created_by_id=created_by,created_on=created_on,with_held=witheld,digital_false_no=dig,description=comment,status_id=statusid)
-                withstud.save()
+                for dig in digi:
+                    withstud=WithHeldStudentsCourse(created_by_id=created_by,created_on=created_on,with_held=witheld,digital_false_no=dig,description=comment,status_id=statusid)
+                    withstud.save()
 
       
             return format_response(True,COURSE_WITHELD_SUCCESS_MSG,data={},status_code=status.HTTP_200_OK,template_name='with_held.html')
