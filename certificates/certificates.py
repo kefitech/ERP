@@ -24055,7 +24055,7 @@ class ConsolidatedPortal(APIView):
                                             }
                                         )
                                     course_codes.add(j["coure"])
-                                if j["course_type"] == [13,9]:
+                                if j["course_type"] in [13,9]:
                                     if j["coure"] not in course_codes:
                                         crs = (
                                             CourseParamsValue.objects.filter(
@@ -24117,7 +24117,7 @@ class ConsolidatedPortal(APIView):
                             if j["final"] == 0:
                                 total_maark = 0
                             else:
-                                total_maark = (i["total"],)
+                                total_maark = i["total"]
                             new_data.append(
                                 {
                                     "externalstatus": j["externalstatus"],
@@ -24128,11 +24128,11 @@ class ConsolidatedPortal(APIView):
                                     "course_code": j["coure"],
                                     "course_type": j["course_type"],
                                     "gradestatus": i["grade_status"],
-                                    "total": total_maark if programe_class != PGM_CLASS_CODE_MPES else i["total"],
+                                    "total": total_maark if program_class != PGM_CLASS_CODE_MPES else i["total"],
                                     "grade": "FAIL",
                                     "intern": j["intern"],
-                                    "grade_point":i["grade_point"] if programe_class == PGM_CLASS_CODE_MPES else "",
-                                    "credit_point":i["credit_point"] if programe_class == PGM_CLASS_CODE_MPES else "",
+                                    "grade_point":i["grade_point"] if program_class == PGM_CLASS_CODE_MPES else "",
+                                    "credit_point":i["credit_point"] if program_class == PGM_CLASS_CODE_MPES else "",
                                 }
                             )
                             course_codes.add(j["coure"])
@@ -24538,7 +24538,7 @@ class ConsolidatedPortal(APIView):
                         intern_min = mrk.get("intern_min", 0.0)
                         if intern_ != "-":
                             ca_awarded += intern_
-                        if intern_max != "-":
+                        if intern_max != "-" and intern_max :
                             # intern_max)
                             ca_max += intern_max
                         if intern_min != "-":
