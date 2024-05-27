@@ -147,7 +147,7 @@ class HallticketView(APIView):
                             
                             htl_data = "true"
                             
-                            return format_response(True,HALLTICKET_FETCH_SUCCESS_MSG,data={"exam_code":exm_code.code,"student_details":serialized_data.data,"general_instrns":general_instrns.data,"prgmwise_instrns":prgmwise_instrns.data,"htl_data":htl_data},status_code=status.HTTP_201_CREATED,template_name='admit_card.html')
+                            return format_response(True,HALLTICKET_FETCH_SUCCESS_MSG,data={"exam_code":exm_code.code,"monthandyear":f"{exm_code.month} {exm_code.year}","student_details":serialized_data.data,"general_instrns":general_instrns.data,"prgmwise_instrns":prgmwise_instrns.data,"htl_data":htl_data},status_code=status.HTTP_201_CREATED,template_name='admit_card.html')
 
                         else:
                             exclude_list=hallticket_template_data[0].split(',')
@@ -406,7 +406,7 @@ class ExamCenterMapping(ListAPIView):
             for exam in exam_map:
                 exam_id = exam.exam.id
                 exam_id_list.append(exam_id)
-            exam_data = Examination.objects.filter(id__in=exam_id_list,status=ACTIVE_STATE).all()
+            exam_data = Examination.objects.filter(id__in=exam_id_list,status=ACTIVE_STATE).all().order_by('code')
             exam_code = ExaminationSerializer(exam_data,many=True)
             
             # exam_code = ExamCenterMappingSerializer(exam,many=True)

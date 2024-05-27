@@ -4449,9 +4449,11 @@ class examregistrationSerializer(serializers.ModelSerializer):
     # registered_courses = examregistrationcourseSerializer(many=True)
     exam_center_id = ExamCenterSerializer(many=True)
     registered_courses = serializers.SerializerMethodField()
+    qr_data = serializers.SerializerMethodField()
+
     class Meta:
         model=ExamRegistration
-        fields=["id","exam","student_semester_id","month","exam_center_id","exam_id","exam_title","exam_code","exam_type","exam_type_id","registered_courses"]   
+        fields=["id","exam","student_semester_id","month","exam_center_id","exam_id","exam_title","exam_code","exam_type","exam_type_id","registered_courses", "qr_data"]   
 
     extra_kwargs ={
             'created_on': {'write_only': True},
@@ -4551,7 +4553,15 @@ class examregistrationSerializer(serializers.ModelSerializer):
             prgm_sem_cour_final = ProgrammeCourseSemester.objects.filter(id__in=course_id,course__in=course_data).order_by("course_order")
             prgm_sem_cour_serl = examregistrationcourseSerializer(prgm_sem_cour_final,many=True, context={"exam_id": self.context['exam_id']})
             return prgm_sem_cour_serl.data
-       
+    
+    def get_qr_data(self,obj):
+        with open ("fernet_key.pem", "r") as privatefile:
+            private_key = privatefile.read()
+        fernet_pvt_key = Fernet(private_key.encode())
+        pvt_key_bytes = bytes(str(obj.id), 'utf-8')
+        qr_data = fernet_pvt_key.encrypt(pvt_key_bytes)
+        return str(qr_data)
+
 
 class HallticketStudentSemesterSerializer(serializers.ModelSerializer):
     qr_code = serializers.CharField(source ='student_details.qr_code_url')
