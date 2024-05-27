@@ -133,7 +133,9 @@ urlpatterns = [
 
     path('subprgm',user_list.SubsecPrgm.as_view(),name="get-subprgm"),
 
-    path('resetpassw',user_list.ResetPassword.as_view(),name="reset-password")
+    path('resetpassw',user_list.ResetPassword.as_view(),name="reset-password"),
+
+   
 
     
 ]

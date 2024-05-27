@@ -85,14 +85,35 @@ class UserList(APIView):
 
     def post(self, request):
         try:
-            section_id = request.data['section']
-            subsection_id = request.data['subsection_id']
-            user_name = StaffSection.objects.filter(sub_section__section__id=section_id,sub_section_id=subsection_id,status_id__in=[ACTIVE_STATE,INACTIVE_STATE])
-            user_list = SectionSerializer(user_name, many=True).data
-            user_list.sort(key=lambda x: x.get("name"))
+            chc=request.data['checkbox']
+
+            if not chc:
+                section_id = request.data['section']
+                subsection_id = request.data['subsection_id']
+                user_name = StaffSection.objects.filter(sub_section__section__id=section_id,sub_section_id=subsection_id,status_id__in=[ACTIVE_STATE,INACTIVE_STATE])
+                user_list = SectionSerializer(user_name, many=True).data
+                user_list.sort(key=lambda x: x.get("name"))
+
+                
+                return format_response(True, STAFF_REG_FETCH_MSG, data={'userlist': user_list}, status_code=status.HTTP_201_CREATED, template_name='user_list.html')
+            else:
+                
+                user_name = StaffSection.objects.all()
+                user_list = SectionSerializer(user_name, many=True).data
+                user_list.sort(key=lambda x: x.get("name"))
+
+                    
+                return format_response(True, STAFF_REG_FETCH_MSG, data={'userlist': user_list}, status_code=status.HTTP_201_CREATED, template_name='user_list.html')
+            
+
+
+       
+          
 
             
-            return format_response(True, STAFF_REG_FETCH_MSG, data={'userlist': user_list}, status_code=status.HTTP_201_CREATED, template_name='user_list.html')
+            
+
+           
 
             
         except Exception as e:
