@@ -1709,3 +1709,6 @@ STUDENTS_NOT_REGISTERED="No One is Registered"
 COURSE_REGENERATE_SUCCESS_MSG = "Result regenerated sucessfully"
 COURSE_WITHELD_SUCCESS_MSG = "Course witheld sucessfully"
 REGENERATE_PRG_GROUP_FECTH = "Regenerate program group fetched"
+
+##--- Old Student QR Regular Expression Pattern ---##
+OLD_STUD_QR_RE_PATTERN = r'\d+\|[A-Z] \d{4}'

@@ -11,7 +11,7 @@ from django.contrib.auth.models import User
 import json
 from util.constants import *
 from rest_framework import generics
-import datetime
+# import datetime
 from django.utils import timezone
 from django.db.models import Q
 from rest_framework.exceptions import APIException
@@ -39,7 +39,7 @@ logger=logging.getLogger(__name__)
 from django.contrib.auth import authenticate,login , logout
 from rest_framework.permissions import AllowAny ,IsAuthenticated 
 import base64 
-from datetime import datetime as dt
+from datetime import datetime as dt, date
 from cachetools import cached, LRUCache, TTLCache
 from random import randint
 from django.core.mail import EmailMessage
@@ -48,6 +48,53 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_exempt
 import uuid
 from cryptography.fernet import Fernet
+
+import ast
+
+def answer_sheet_qr_decrypt(base64val):
+    """Returns decrypted QR data"""
+
+    with open ("fernet_key.pem", "r") as hfile:
+        private_key = hfile.read()
+        
+    f = Fernet(private_key)
+    
+    try:
+        myStr=ast.literal_eval(str(base64val))
+
+    except Exception as x:
+        logger.error(x,exc_info=True)
+        return None
+
+    decrypted_message = f.decrypt(myStr)
+    message=decrypted_message.decode()
+    return message
+
+
+def qr_validator_api_call(encrypted_qr_data):
+    """ Returns API response of given encrypted_qr_data """
+
+    stripped_string = encrypted_qr_data.lstrip("b'").rstrip("'")
+    other_api_url = 'http://10.20.20.142/qr_map/answer-sheet/qr-valdtr'
+    # other_api_url = 'http://erp:8888/qr_map/answer-sheet/qr-valdtr'
+    api_key = settings.SUPER_USER_API_KEY
+    
+    headers = {
+        'Authorization': f'Token {api_key}',
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+    }
+
+    try:
+        response = requests.get(other_api_url, data=stripped_string, headers=headers, verify=False)
+        response.raise_for_status()  # Checks for HTTP error responses
+        api_resp=response.json()
+
+        return api_resp
+
+    except Exception as e:
+        logger.error(e,exc_info=True)
+        return {"success":False, "message":api_resp["message"], "data":{"valid":False,}}
 
 
 class AnswerSheetPrintingPage(ListAPIView):
@@ -119,23 +166,54 @@ class AnswerSheetPrintingPage(ListAPIView):
 
             with open ("fernet_key.pem", "r") as privatefile:
                 private_key = privatefile.read()
-            
             fernet_pvt_key = Fernet(private_key.encode())
 
-            for x in range(1, loop_count+1):
-                # TODO: Change the id passed in the paper to required format..
 
-                pvt_key = uuid.uuid4()
-                pvt_key_str = str(pvt_key)
+            datetostring = dt.today().strftime('%d%m%y')
+            # print(f"{datetostring=}")
+
+            # NOTE: To get the printer number from usergroup categry or 
+            # NOTE: If auth_user group is type PRINTING1 prntr = 01 elseif PRINTING2 prntr_no = 02
+            # NOTE: On the assumption that only one printerExists.
+            prntr_no = "01"
+            
+
+            sheet_serial_no_tst = AnswerSheetSerialNumber.objects.filter(
+                created_on__date=date.today(),
+                # created_by= Said-user--Printer-Number..
+                status_id=ACTIVE_STATE
+            ).last()
+
+            prev_ppr_no = 0
+            if sheet_serial_no_tst:
+                prev_ppr_no = int(sheet_serial_no_tst.endorsement_number[-5:])
+                if prev_ppr_no + loop_count > 99999:
+                    # NOTE: This limits the total print per day
+                    # return ERROR
+                    pass
+
+            for x in range(1, loop_count+1):
+                
+                prev_ppr_no += 1
+                ppr_no_fill = str(prev_ppr_no).zfill(5)
+                # print(f'{ppr_no_fill=}')
+                endorsement_number = f"P{prntr_no}{datetostring}{ppr_no_fill}"
+                # print(f"{endorsement_number=}")
+
+
+                # pvt_key = uuid.uuid4() 
+                # pvt_key_str = str(pvt_key) + "|" + endorsement_number
+
+                pvt_key_str = endorsement_number
                 pvt_key_bytes = bytes(pvt_key_str, 'utf-8')
                 qr_data = fernet_pvt_key.encrypt(pvt_key_bytes)
-                
+
                 answer_sheet_exist = AnswerSheetSerialNumber.objects.filter(false_number=qr_data).first()
                 if not answer_sheet_exist:
                     data_two = {}
                     data_two['no'] = x
                     data_two['seq_no'] = str(seq).zfill(len(zfill_count)+1)
-                    data_two['qr_data'] = qr_data
+                    data_two['qr_data'] = str(qr_data)
 
                     data.append(data_two)
                     if y >= sequance_end:
@@ -145,16 +223,17 @@ class AnswerSheetPrintingPage(ListAPIView):
                         seq += 1
                         y += 1
 
-                    sheet_serial_no = AnswerSheetSerialNumber.objects.filter(status_id=ACTIVE_STATE).last()
+                    # sheet_serial_no = AnswerSheetSerialNumber.objects.filter(status_id=ACTIVE_STATE).last()
 
                     answersheetsingle = AnswerSheetSerialNumber()
                     answersheetsingle.as_gen = answersheet
                     answersheetsingle.serial_num = data_two['seq_no']
                     answersheetsingle.false_number = qr_data
-                    if sheet_serial_no:
-                        answersheetsingle.endorsement_number = int(sheet_serial_no.endorsement_number) + 1
-                    else:
-                        answersheetsingle.endorsement_number = 1
+                    # if sheet_serial_no:
+                    #     answersheetsingle.endorsement_number = int(sheet_serial_no.endorsement_number) + 1
+                    # else:
+                    #     answersheetsingle.endorsement_number = 1
+                    answersheetsingle.endorsement_number = endorsement_number
                     answersheetsingle.created_by_id = request.user.id
                     answersheetsingle.status_id = ACTIVE_STATE
                     answersheetsingle.comments = "Answer sheet printed"
@@ -170,6 +249,7 @@ class AnswerSheetPrintingPage(ListAPIView):
                    x += 1
                    continue
 
+            # NOTE: This section of code can be reduced by using template_file_url in AnswerSheetGenType 
             if answr_gen_typ.title == 'PG-001':
                 # template_name='facing_sheet/facing_sheet_pg.html'
                 template_name='facing_sheet/facing_sheet_print_2024_P.html'
@@ -341,4 +421,72 @@ class AnswerSheetBundleVerificationView(ListAPIView):
                 {"user_data":None},
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 template_name='bundle_verification.html'
+            )
+        
+class AnswerSheetQRCodeValidator(ListAPIView):
+    """ Returns a <dict> of ExamRegistrationCourseMapper_id --exam_reg_crs_id-- and QP code --qp_code--\n 
+        from given New AnswerSheet QR encrypted data. """
+
+    def get(self,request):
+        try:
+            # print("Request.Body : ",request.body)
+            qr_det = answer_sheet_qr_decrypt(str(request.body))
+            
+            
+            if qr_det is None:
+                return format_response(
+                        True,
+                        INVALID_QRCODE,
+                        {"valid":False},
+                        BAD_GATEWAY_ERROR_CODE,
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                    )
+
+            endorsment_no = qr_det
+
+            answr_sheet_dfm = AnswerSheetDfmMapper.objects.filter(
+                answer_sheet__endorsement_number = endorsment_no
+            )
+
+            # NOTE: This Table needs to be created in the longrun inorder to access old data.
+            # NOTE: This is done to reduce db lookup latency for latest entries.
+            answr_sheet_dfm_backup = False
+
+            ##-------- Check Primary Table for Entry --------##
+            if answr_sheet_dfm.exists():
+                existing_as_dfm_obj = answr_sheet_dfm.first()
+            ##-------- Check Secondary Table for Entry --------##
+            # NOTE: This Table needs to be created in the longrun inorder to access old data.
+            # elif answr_sheet_dfm_backup.exists():
+            elif answr_sheet_dfm_backup:
+                existing_as_dfm_obj = answr_sheet_dfm_backup.first()
+            else:
+                return format_response(
+                    True,
+                    "Student Mapping Not Found.",
+                    {"valid":False},
+                    BAD_GATEWAY_ERROR_CODE,
+                    status_code=status.HTTP_200_OK,
+                )
+            # print(f'\n\n{existing_as_dfm_obj=}')
+            # print(f'{endorsment_no=}')
+
+            exam_reg_crs = existing_as_dfm_obj.digital_false_no.exam_registration_course
+            qp_code = existing_as_dfm_obj.qp.qp_code
+
+            data = {
+                "exam_reg_crs_id": exam_reg_crs.id,
+                "qp_code": qp_code
+            }
+
+            return format_response(True,FETCH_SUCCESS_MSG,data={"data":data,"valid":True},status_code=status.HTTP_200_OK)
+
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(
+                False,
+                BAD_GATEWAY,
+                {},
+                BAD_GATEWAY_ERROR_CODE,
+                status_code=status.HTTP_400_BAD_REQUEST,
             )

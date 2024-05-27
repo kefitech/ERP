@@ -60,7 +60,8 @@ from .serializers import (
 
     )
 logger=logging.getLogger(__name__)
-
+import re
+from qr_map.exam_mobile_app import qr_validator_api_call
 from river.models import State
 import base64
 from django.db.models import Count
@@ -364,11 +365,22 @@ class Decryptcandidatecode(ListAPIView):
             except Exception as x:
                 logger.error(x,exc_info=True)
                 return format_response(True,INVALID_QRCODE,data={'is_valid':False},status_code=status.HTTP_201_CREATED,template_name='scrutiny_mark_entry.html')
-
-
             decrypted_message = f.decrypt(myStr)
             message=decrypted_message.decode()
-            course_id = message.split("|")[0] #This is exam reg course id
+
+
+            ###--- QR Validation and Data Fetch. ---###
+            if re.match(OLD_STUD_QR_RE_PATTERN, message):
+                course_id = message.split("|")[0]
+            else:
+                qr_validator_resp = qr_validator_api_call(base64val)
+
+                if qr_validator_resp["data"]["valid"] == True:
+                    course_id = qr_validator_resp["data"]["data"]["examRegCrsId"]
+                    qp_code = qr_validator_resp["data"]["data"]["qpCode"]
+                else:
+                    return format_response(False, qr_validator_resp["message"], {}, status_code=status.HTTP_200_OK) 
+            ###--- QR Validation and Data Fetch. -END- ---###
 
 
             digi=DigitalFalseNumber.objects.filter(exam_registration_course=course_id).first()

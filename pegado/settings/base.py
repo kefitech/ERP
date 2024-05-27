@@ -382,3 +382,6 @@ FTP_TEST_FOLDER = "/storage01/data/testing/"
 # ####################################
 
 SERVE_QR_CODE_IMAGE_PATH = 'qr-code-image/'
+
+##--------- KEYS ---------##
+SUPER_USER_API_KEY = 'a205ce2c1554fb6f3d905805c99c8078d41d5a01'

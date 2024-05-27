@@ -5,6 +5,9 @@ import traceback
 from datetime import date, datetime
 from re import template
 
+import re
+from qr_map.exam_mobile_app import qr_validator_api_call
+
 import cryptography
 from django.contrib import auth, messages
 from django.contrib.auth.models import User
@@ -106,10 +109,24 @@ class Decryptqrcode(ListAPIView):
             
             message = decrypted_message.decode()
 
-            course_id = message.split("|")
+
+            # course_id = message.split("|")
             
+            ###--- QR Validation and Data Fetch. ---###
+            if re.match(OLD_STUD_QR_RE_PATTERN, message):
+                course_id = message.split("|")[0]
+            else:
+                qr_validator_resp = qr_validator_api_call(base64val)
+
+                if qr_validator_resp["data"]["valid"] == True:
+                    course_id = qr_validator_resp["data"]["data"]["examRegCrsId"]
+                    qp_code = qr_validator_resp["data"]["data"]["qpCode"]
+                else:
+                    return format_response(False, qr_validator_resp["message"], {}, status_code=status.HTTP_200_OK) 
+            ###--- QR Validation and Data Fetch. -END- ---###
+
             digi = DigitalFalseNumber.objects.filter(
-                exam_registration_course=course_id[0]
+                exam_registration_course=course_id
             ).first()
             
            

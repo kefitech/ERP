@@ -535,10 +535,48 @@
                         var table_data = "course_table_" + i
                         var qrcode_id =  "qrcode" + i
 
-                        $("#sectiom_id").append('<table><tr><th style="text-align: center;"><img src="{% static 'assets/img/uok_logo.png' %}" width="75px;" height="75px;"></th></tr><tr><th style="text-align: center; font-size: 19px;">UNIVERSITY OF KERALA</th></tr><tr style="text-align: center; font-size: 11px;"><td style="width: auto;">(Established&nbsp;by&nbsp;Kerala&nbsp;State&nbsp;Legislature&nbsp;by&nbsp;Notification&nbsp;No.&nbsp;3431/LEG.C1/85/Law&nbsp;dt.&nbsp;17.4.1985)</td></tr></table>')
+                        $("#sectiom_id").append(`<table><tr><th style="text-align: center;"><img src="{% static 'assets/img/uok_logo.png' %}" width="75px;" height="75px;"></th></tr><tr><th style="text-align: center; font-size: 19px;">UNIVERSITY OF KERALA</th></tr><tr style="text-align: center; font-size: 11px;"><td style="width: auto;">(Established&nbsp;by&nbsp;Kerala&nbsp;State&nbsp;Legislature&nbsp;by&nbsp;Notification&nbsp;No.&nbsp;3431/LEG.C1/85/Law&nbsp;dt.&nbsp;17.4.1985)</td></tr></table>`)
 
-                        $("#sectiom_id").append('<table style="margin-bottom: 10px;"><tr><th colspan="4" style="text-align: center; font-size: 19px; padding: 20px 0px;">ADMIT CARD</th></tr><tr style="text-align: left; font-size: 15px;"><th style="width: 20%;">Candidate Code</th><th style="width: 3%;">:</th><th style="">' + stud[i].candidateCode + '</th><td rowspan="6" style="text-align: right; vertical-align: top;"><div id="'+ qrcode_id +'"></div></td></tr><tr style="text-align: left; font-size: 15px;"><td style="">Name of Candidate</td><td style="">:</td><td style="text-transform:uppercase !important;">' + stud[i].studentFullName + '</td> </tr><tr style="text-align: left; font-size: 15px;"><td>Programme</td> <td>:</td><td>' + stud[i].programme + '</td></tr><tr style="text-align: left; font-size: 15px;"><td>Semester</td><td>:</td><td>' + stud[i].semester + '</td> </tr><tr style="text-align: left; font-size: 15px;"><td style="">Exam Code</td><td style="">:</td><td style="">' + data.data.examCode + '</td></tr><tr style="text-align: left; font-size: 15px;"><td>Exam Centre</td><td>:</td><td>' + stud[i].examregister[0].examCenterId[0].center + '</td></tr></table>')
-                        $('#'+qrcode_id+'').qrcode({width: 74,height: 74,text: stud[i].candidateCode} );
+                        $("#sectiom_id").append(
+                            `<table style="margin-bottom: 10px;">
+                                <tr><th colspan="4" style="text-align: center; font-size: 19px; padding: 20px 0px;">ADMIT CARD</th></tr>
+                                <tr style="text-align: left; font-size: 15px;">
+                                    <th style="width: 20%;">Candidate Code</th>
+                                    <th style="width: 3%;">:</th><th style="">` + stud[i].candidateCode + `</th>
+                                        <td rowspan="6" style="text-align: right; vertical-align: top;">
+                                            <div id="`+ qrcode_id +`"></div>
+                                        </td>
+                                </tr>
+                                <tr style="text-align: left; font-size: 15px;">
+                                    <td style="">Name of Candidate</td>
+                                    <td style="">:</td>
+                                    <td style="text-transform:uppercase !important;">` + stud[i].studentFullName + `</td>
+                                </tr>
+                                <tr style="text-align: left; font-size: 15px;">
+                                    <td>Programme</td> <td>:</td>
+                                    <td>` + stud[i].programme + `</td>
+                                </tr>
+                                <tr style="text-align: left; font-size: 15px;">
+                                    <td>Month and Year</td> <td>:</td>
+                                    <td>` + data.data.monthandyear + `</td>
+                                </tr>
+                                <tr style="text-align: left; font-size: 15px;">
+                                    <td>Semester</td><td>:</td>
+                                    <td>` + stud[i].semester + `</td>
+                                </tr>
+                                <tr style="text-align: left; font-size: 15px;">
+                                    <td style="">Exam Code</td>
+                                    <td style="">:</td>
+                                    <td style="">` + data.data.examCode + `</td>
+                                </tr>
+                                <tr style="text-align: left; font-size: 15px;">
+                                    <td>Exam Centre</td>
+                                    <td>:</td>
+                                    <td>` + stud[i].examregister[0].examCenterId[0].center + `</td>
+                                </tr>
+                            </table>`
+                        )
+                        $('#'+qrcode_id+'').qrcode({width: 74,height: 74,text: stud[i].examregister[0].qrData} );
 
                         $("#sectiom_id").append('<table class="border course_table" id="' + table_data + '" style="text-align: center; font-size: 13px;"><tr><th class="border pth">Sl.No</th><th class="border pth">Course Code</th><th class="border pth">Course</th><th class="border pth">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Date&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th><th class="border pth">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Time&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th></tr></table>')
 
@@ -572,7 +610,7 @@
                         }
                         else{
 
-                            pro_pic = '<img src="{% static 'assets/img/default-avatar-profile.jpg' %}" style="border: 1px solid #000;" width="123px;" height="132px;" >'
+                            pro_pic = `<img src="{% static 'assets/img/default-avatar-profile.jpg' %}" style="border: 1px solid #000;" width="123px;" height="132px;" >`
 
                         }
 
