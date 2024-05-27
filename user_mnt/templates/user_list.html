@@ -143,6 +143,15 @@
                             </div>
                         </div>
                     </div>
+                    <div class="row form-sec">
+                        <div class="col-4 mt-4 d-flex align-items-center">
+                            
+                            <label  style="font-size: 1.25rem;">List All Staffs</label>
+                            <input type="checkbox" id="listAll" name="listAll" style="transform: scale(1.5); margin-left: 50px;">
+                        </div>
+
+                    </div>
+
                     <div class="col-12" style="text-align: right; padding: 0px;">
                         <button class="mt-1 btn btn-danger mb-1" onclick="resetbutton()" type="reset">Reset</button>
                         <button class="mt-1 btn btn-primary mb-1" onclick="display()"type="button">Submit</button>
@@ -497,6 +506,14 @@
     function display(){
         section = $('#sec').val();
         var subsec_id = $('#subsec').val()
+
+        var listAll = $('#listAll').is(':checked'); 
+        console.log(listAll)
+
+        var url = listAll ? "{% url 'userlist' %}" : "{% url 'userlist' %}";
+        console.log(url)
+        var data = listAll ? {"checkbox":listAll} : { "section": section, "subsection_id": subsec_id,"checkbox":false };
+
         var csrftoken = '{{csrf_token}}'
 
         var res = jQuery.ajax({
@@ -505,13 +522,15 @@
                 'Accept': 'application/json',
                 'Content-Type': 'application/json', "X-CSRFToken": csrftoken
             },
-            url: "{% url 'userlist' %}",
-            data: JSON.stringify({
-                "section": section,
-                "subsection_id":subsec_id,
+            // url: "{% url 'userlist' %}",
+            // data: JSON.stringify({
+            //     "section": section,
+            //     "subsection_id":subsec_id,
                 
                 
-            }),
+            // }),
+
+            data: JSON.stringify(data),
 
             dataType: "json",
             success: renderlist
@@ -614,35 +633,43 @@ if (res.data.userstatus === true) {
             
         });
         function renderlist(res) {
-        $("#fname").val(res.data.fname)
-        $("#lname").val(res.data.lname)
-        $("#design").val(res.data.edes)
+    // Set the values of the input fields
+    $("#fname").val(res.data.fname);
+    $("#lname").val(res.data.lname);
+    $("#design").val(res.data.edes);
 
-            console.log(res.data.edes)
+    console.log(res.data.edes);
 
+    $("#emplcode").val(res.data.empl);
+    $("#eemail").val(res.data.emai);
+    $("#emob").val(res.data.mobi);
 
-        $("#emplcode").val(res.data.empl)
-        $("#eemail").val(res.data.emai)
-        $("#emob").val(res.data.mobi)
+    // Parse the designations from the response
+    var designations = JSON.parse(res.data.des);
 
-        var designations = JSON.parse(res.data.des);
+    // Clear existing dropdown options
+    $("#cbdesig").empty();
 
-// Clear existing dropdown options
-$("#cbdesig").empty();
-
-// Insert the default value as the first option
-$("#cbdesig").append('<option value="' + res.data.edes[0][0] + '">' + res.data.edes[0][1] + '</option>');
-
-// Populate dropdown with options from 'designations'
-designations.forEach(function(designation) {
-    // Skip adding the default value again
-    if (designation.fields.name !== res.data.edes) {
-        $("#cbdesig").append('<option value="' + designation.pk + '">' + designation.fields.name + '</option>');
+    // Insert the default value as the first option
+    if (res.data.edes.length > 0) {
+        $("#cbdesig").append('<option value="' + res.data.edes[0][0] + '">' + res.data.edes[0][1] + '</option>');
+    } else {
+        // If no existing designation, add a placeholder option
+        $("#cbdesig").append('<option value=""></option>');
     }
-});
+
+    // Populate dropdown with options from 'designations'
+    designations.forEach(function(designation) {
+        // Skip adding the default value again
+        if (res.data.edes.length === 0 || designation.fields.name !== res.data.edes[0][1]) {
+            $("#cbdesig").append('<option value="' + designation.pk + '">' + designation.fields.name + '</option>');
+        }
+    });
+
+    // Set emplcode as readonly
+    $("#emplcode").attr('readonly', true);
 }
-        
-        $("#emplcode").attr('readonly',true)
+
         
 
     })
@@ -1203,6 +1230,9 @@ function Activate(){
     function resetbutton(){
     document.getElementById('sec').value=''
     document.getElementById('subsec').value=''
+    document.getElementById('listAll').checked = false;
+    
+
     $('#style-3').dataTable().fnClearTable();
 
      };
