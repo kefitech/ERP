@@ -7153,7 +7153,9 @@ class UGMarkListGenerate(APIView):
                             course["grade"]=ug_grade
                     attnd_grade="-"
                     if program_class_id == 15 :
-                        attendance_clg_wrk_days=AttendanceCollegeWorkingDays.objects.filter(attendance=AttendanceUpload.objects.filter(colg_batch_prgm__college_programm__college_department__college__id=clg_id,prgm_semester__id=prgm_sem).first()).first()
+                        colg_batch_prgm_stud = exam_reg.student_semester.colg_batch_prgm_sem.college_batch_prgm
+                        attendance_upload = AttendanceUpload.objects.filter(colg_batch_prgm__college_programm__college_department__college__id=clg_id,prgm_semester__id=prgm_sem,colg_batch_prgm=colg_batch_prgm_stud).first()
+                        attendance_clg_wrk_days = AttendanceCollegeWorkingDays.objects.filter(attendance=attendance_upload).first()
                         total_no_of_working_days=attendance_clg_wrk_days.total_no_of_working_days
                         student_attandances=AttendanceStudents.objects.filter(attendance_colg_working_day=attendance_clg_wrk_days.id,student__user__id=candidate)
                         for student_attandance in student_attandances :
