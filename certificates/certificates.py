@@ -2116,7 +2116,7 @@ class ConsolidatedMarkListGenerate(APIView):
                                      "PASSED" if is_pass else
                                       ( "FAILED" if (len(finalmarkdata) > 0) else "EXTERNL MARK ENTRY EMPTY" ),
                     "semester_marks": sem_wise_mark,
-                    "grand_total": con_grand_total
+                    "grand_total": float("{:.2f}".format(con_grand_total))
                     if is_final_sem
                     else grand_total,
                     "generation_status": generation_status,
@@ -18399,7 +18399,7 @@ class MarklistPortal(APIView):
                                 else "EXTERNL MARK ENTRY EMPTY"
                             ),
                             "semester_marks": sem_wise_mark,
-                            "grand_total": float(grand_total)
+                            "grand_total": float("{:.2f}".format(grand_total))
                             if is_final_sem
                             else grand_total,
                             "generation_status": generation_status,
@@ -24677,7 +24677,7 @@ class ConsolidatedPortal(APIView):
                             else "EXTERNL MARK ENTRY EMPTY"
                         ),
                         "semester_marks": sem_wise_mark,
-                        "grand_total": grand_total,
+                        "grand_total": float("{:.2f}".format(grand_total)),
                         "generation_status": generation_status,
                         "exam_reg": exam_reg.id,
                         "verify": encrypted_message,
