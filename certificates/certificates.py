@@ -13206,7 +13206,39 @@ class MarklistPortal(APIView):
                             finalmark_list = float(exnl_value)
 
                         #------------------------------------If revaluation marks exist, Revaluation marks will be taken instead of regular marks - end ---------------------
+                        #---If scrutiny marks exist, greater of 3 marks will be taken - start--------------------------------------------------------------------------------------------
 
+                        elif RevaluationCourseObjScrutiny and RevaluationCourseObjScrutiny.new_mark != 0 and RevaluationCourseObjScrutiny.new_mark !="NA" and RevaluationCourseObjScrutiny.new_mark is not None :
+                                lenth = len(RevaluationCourseObjScrutiny.new_mark) - 1
+                                mymark = RevaluationCourseObjScrutiny.new_mark[2:lenth]
+                                decrypted_message = f_mark.decrypt(
+                                    (str(mymark).encode())
+                                )
+                                external_mark_dict = {
+                                    "external_mark": (float(decrypted_message.decode()))
+                                }
+                                exnl_value = external_mark_dict["external_mark"]
+                                scrutiny_mark = float(exnl_value)
+                                #---esa mark------------------------------------
+                                lenth = len(mark.mark) - 1
+                                mymark = mark.mark[2:lenth]
+                                
+                                decrypted_message = f_mark.decrypt(
+                                    (str(mymark).encode())
+                                )
+                                external_mark_dict = {
+                                    "external_mark": decrypted_message.decode()
+                                }
+                                exnl_value = external_mark_dict["external_mark"]
+                                final_mark = float(exnl_value)
+                                #----------------------------
+                                if scrutiny_mark >= final_mark and scrutiny_mark >= rev_mark:
+                                    finalmark_list = scrutiny_mark
+                                elif final_mark >= scrutiny_mark and final_mark >= rev_mark:
+                                    finalmark_list = final_mark
+                                else:
+                                    finalmark_list = rev_mark
+                            #---If scrutiny marks exist, greater of 3 marks will be taken - end--------------------------------------------------------------------------------------------
                         elif mark:
                             # with open("pvt_key_me.pem", "r") as privatefile:
                             #     private_key = privatefile.read()
@@ -14800,6 +14832,39 @@ class MarklistPortal(APIView):
                             finalmark_list = float(exnl_value)
 
                         #------------------------------------If revaluation marks exist, Revaluation marks will be taken instead of regular marks - end ---------------------
+                        #---If scrutiny marks exist, greater of 3 marks will be taken - start--------------------------------------------------------------------------------------------
+
+                        elif RevaluationCourseObjScrutiny and RevaluationCourseObjScrutiny.new_mark != 0 and RevaluationCourseObjScrutiny.new_mark !="NA" and RevaluationCourseObjScrutiny.new_mark is not None :
+                                lenth = len(RevaluationCourseObjScrutiny.new_mark) - 1
+                                mymark = RevaluationCourseObjScrutiny.new_mark[2:lenth]
+                                decrypted_message = f_mark.decrypt(
+                                    (str(mymark).encode())
+                                )
+                                external_mark_dict = {
+                                    "external_mark": (float(decrypted_message.decode()))
+                                }
+                                exnl_value = external_mark_dict["external_mark"]
+                                scrutiny_mark = float(exnl_value)
+                                #---esa mark------------------------------------
+                                lenth = len(mark.mark) - 1
+                                mymark = mark.mark[2:lenth]
+                                decrypted_message = f_mark.decrypt(
+                                    (str(mymark).encode())
+                                )
+                                external_mark_dict = {
+                                    "external_mark": decrypted_message.decode()
+                                }
+                                exnl_value = external_mark_dict["external_mark"]
+                                final_mark = float(exnl_value)
+                                #----------------------------
+                                if scrutiny_mark >= final_mark and scrutiny_mark >= rev_mark:
+                                    finalmark_list = scrutiny_mark
+                                elif final_mark >= scrutiny_mark and final_mark >= rev_mark:
+                                    finalmark_list = final_mark
+                                else:
+                                    finalmark_list = rev_mark
+                        #---If scrutiny marks exist, greater of 3 marks will be taken - end--------------------------------------------------------------------------------------------
+                        
                         elif mark:
                             # with open("pvt_key_me.pem", "r") as privatefile:
                             #     private_key = privatefile.read()
