@@ -659,6 +659,7 @@ PERMANENT = "Permanent"
 
 UG_PGM = 3
 PG_PGM = 4
+OTHER = 5
 
 UG_PGM_TITLE = "UG"
 PG_PGM_TITLE = "PG"
