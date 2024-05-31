@@ -3500,6 +3500,11 @@ class GradeCardExtention(Base):
     moderation_mrk = models.CharField(max_length=500,null=True)
     grace_mrk = models.CharField(max_length=500,null=True)
     exam_attendee_status = StateField()
+    digital_false_no = models.ForeignKey(DigitalFalseNumber,on_delete=models.CASCADE,null=True,blank=True)
+    student_semester_course = models.ForeignKey(StudentSemesterCourse,on_delete=models.CASCADE,null=True,blank=True)
+    exam_registration = models.ForeignKey(ExamRegistration,on_delete=models.CASCADE,null=True,blank=True)
+    revaluation_mark = models.CharField(max_length=500,null=True)
+    scrunity_mark = models.CharField(max_length=500,null=True)
 
     class Meta:
         db_table = "pgd_res_std_grade_card_extn"
