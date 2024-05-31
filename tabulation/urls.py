@@ -78,6 +78,7 @@ urlpatterns=[
     path('result-witheld-viewtable',witheld.Withheldview.as_view(),name='result-witheld-viewtable'),
     path('result-witheld-witheldadd',witheld.Withheldadd.as_view(),name='result-witheld-witheldadd'),
     path('result-publish-witheld' ,witheld.Withheldpublish.as_view(),name='result-publish-witheld'),
+    path('result-witheld-witheldlist',witheld.Withheldlist.as_view(),name='result-witheld-witheldlist'),
 
     path('result-section',sectionresult.Sectionresult.as_view(),name='result-section'),
     path('result-section-exam',sectionresult.ExamFetch.as_view(),name='result-section-exam'),
