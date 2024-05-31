@@ -422,6 +422,9 @@ class Withheldadd(ListAPIView):
 
             witheld_exist=WithHeldStudents.objects.filter(exam_registration=exmreg)
 
+# -------->The condition is put to add new entry for witheld for new withheld and to avoid creating new entries for already existing withheld students<-----
+            
+            #checking if student withheld entry already exists.If already exists updating the table
             if witheld_exist:
                 for witheld_exist in witheld_exist:
                     witheld_exist.status_id=statusid
@@ -429,15 +432,26 @@ class Withheldadd(ListAPIView):
                     witheld_exist.updated_on=timezone.now()
                     witheld_exist.updated_by_id=request.user.id
                     witheld_exist.save()
-                    
-                    crs_exist=WithHeldStudentsCourse.objects.filter(with_held=witheld_exist)
-                    for crs_exist in crs_exist:
-                        crs_exist.status_id=statusid
-                        crs_exist.description=comment
-                        crs_exist.updated_on=timezone.now()
-                        crs_exist.updated_by_id=request.user.id
-                        crs_exist.save()
 
+                    crs_exist=WithHeldStudentsCourse.objects.filter(with_held=witheld_exist)
+                    digi=DigitalFalseNumber.objects.filter(id__in=liste)
+                
+#If course already exist then update the existing entry in WithHeldStudentsCourse
+#else creating new entry for subject in the WithHeldStudentsCourse table
+                    
+                    for i in digi:
+                        if crs_exist.filter(digital_false_no=i).exists():
+                            withstud=crs_exist.get(digital_false_no=i)
+                            withstud.status_id=statusid
+                            withstud.description=comment
+                            withstud.updated_on=timezone.now()
+                            withstud.updated_by_id=request.user.id
+                            withstud.save()
+                        else:
+                            withstud=WithHeldStudentsCourse(created_by_id=created_by,created_on=created_on,with_held=witheld_exist,digital_false_no=i,description=comment,status_id=statusid)
+                            withstud.save()
+
+            #If Withheld entry does not exists creating new entry
             else:
     
                 witheld=WithHeldStudents(created_by_id=created_by,created_on=created_on,exam_registration=exmreg,description=comment,status_id=statusid)
@@ -497,6 +511,37 @@ class Withheldpublish(ListAPIView):
                     y.save()
       
             return format_response(True,COURSE_WITHELD_SUCCESS_MSG,data={},status_code=status.HTTP_200_OK,template_name='with_held.html')
+
+        except Exception as e:
+           logger.error(e,exc_info=True)
+           return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+#To list the subjects in publish section 
+class Withheldlist(ListAPIView):
+
+    def post(self,request):
+
+        try:
+  
+            studid=request.data["sem"]
+            examid=request.data['exam']
+    
+     
+            studesem=StudentSemester.objects.get(id=int(studid))    
+
+            exmreg=ExamRegistration.objects.get(student_semester_id=studesem.id,exam__id=examid) 
+
+            witheld_exist=WithHeldStudents.objects.get(exam_registration=exmreg)
+
+            comment=witheld_exist.description
+            courses=WithHeldStudentsCourse.objects.filter(with_held=witheld_exist).select_related('digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course').order_by('id')
+            
+            crslist=[{'coursecode':i.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.code ,
+                    'coursename':i.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.name} 
+                    for i in courses]
+                          
+      
+            return format_response(True,COURSE_WITHELD_SUCCESS_MSG,data={'crslist':crslist,'comment':comment},status_code=status.HTTP_200_OK,template_name='with_held.html')
 
         except Exception as e:
            logger.error(e,exc_info=True)
