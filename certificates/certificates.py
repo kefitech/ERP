@@ -2822,7 +2822,7 @@ class ProvisionalPublish(APIView):
                 stud_detail__id__in=stud_det_ids,
                 status__label=PENDING,
             ).update(
-                status=active_status, updated_by=user, comments="PUBLISHED"
+                status=active_status, updated_by=user,updated_on = timezone.now(),comments="PUBLISHED"
             )
 
             # f"{s=}")
@@ -3019,11 +3019,16 @@ class ProvisionalCandidates(APIView):
                         sign = sign.decode()
 
                         generation_status = "PENDING"
+                        publish_date = '-'
                         if is_generated:
                             generation_status = "GENERATED"
+                            publish_date = '-'
                             if std_cert_obj.status.label == ACTIVE:
                                 generation_status = "PUBLISHED"
-                        
+                                if std_cert_obj.updated_on:
+                                    publish_date = std_cert_obj.updated_on.strftime("%d-%m-%Y")
+                                else:
+                                    publish_date = std_cert_obj.created_on.strftime("%d-%m-%Y")
                         ##-------------------Certificate Generation Check END-------------------##
 
                         ##-------------------Month and Year-------------------##
@@ -3053,7 +3058,9 @@ class ProvisionalCandidates(APIView):
                             # "proced_result":result, ## X ##
                             "sign": sign,
                             "acc_class":grade_class,
+                            "publish_date":publish_date,
                             "verify": encrypted_message,
+
                         }
                     
                         complete_data.append(data_set)

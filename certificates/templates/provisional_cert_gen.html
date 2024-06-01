@@ -539,11 +539,6 @@
                                                 2020</th>
                                         </tr>
                                         <tr>
-                                            <td class="pth" style="text-align: left;">Exam Code</td>
-                                            <th class="pth" style="text-align: left;" id="mdl-exam-code">
-                                                :&nbsp;47313003</th>
-                                        </tr>
-                                        <tr>
                                             <td class="pth" style="text-align: left;">Candidate Code
                                             </td>
                                             <th class="pth" style="text-align: left;" id="mdl-cand-code">
@@ -1253,20 +1248,16 @@
             var month_year = curr_candidate.monthYear;
             var exam_code = curr_candidate.examCode
             var cand_code = curr_candidate.candidateCode;
-            var date_gen = curr_candidate.dateGen
+            var date_gen = curr_candidate.publishDate
             var acc_class = curr_candidate.accClass
             var prgm_name = curr_candidate.programmeName;
 
             msg = `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that the above candidate has passed the <b>${prgm_name}</b > (Semester System) with details as shown below.
             `
             $("#mdl-candidate").html(`:&nbsp;${cand_name}`)
-
-
-
             $("#mdl-msg").html(msg)
             $("#mdl-course").html(`:&nbsp;${course_name}`)
             $("#mdl-month-year").html(`:&nbsp;${month_year}`)
-            $("#mdl-exam-code").html(`:&nbsp;${exam_code}`)
             $("#mdl-cand-code").html(`:&nbsp;${cand_code}`)
             $("#mdl-date-gen").html(`&nbsp;${date_gen}`)
             $("#mdl-class").html(`:&nbsp;${acc_class}`)
