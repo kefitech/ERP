@@ -165,6 +165,8 @@
 
                     <th class="border pth">CA</th>
                     <th class="border pth">ESA</th>
+                    <th class="border pth">Rev.</th>
+                    <th class="border pth">Srun.</th>
                     <th class="border pth">Mod.</th>
                     <th class="border pth">Grace</th>
                     <th class="border pth">Tot.</th>
@@ -201,7 +203,16 @@
                             {% endif %}
 
                         {% endif %}
-
+                        {% if m.revaluation_mark %}
+                        <td class="border-l">{{m.revaluation_mark}}</span></td>
+                        {% else %}
+                        <td class="border-l">-</td>
+                        {% endif %}
+                        {% if m.scrunity_mark %}
+                        <td class="border-l">{{m.scrunity_mark}}</span></td>
+                        {% else %}
+                        <td class="border-l">-</td>
+                        {% endif %}
                         {% if m.moderation == 0%}
                         <td class="border-l">-</td>
                         {% else %}
@@ -325,6 +336,8 @@
 
                     <th class="border pth">CA</th>
                     <th class="border pth">ESA</th>
+                    <th class="border pth">Rev.</th>
+                    <th class="border pth">Srun.</th>
                     <th class="border pth">Mod.</th>
                     <th class="border pth">Grace</th>
                     <th class="border pth">Tot.</th>
@@ -360,6 +373,16 @@
                             <td class="border-l">{{m.esa_mark}}</td>
                             {% endif %}
 
+                        {% endif %}
+                        {% if m.revaluation_mark %}
+                        <td class="border-l">{{m.revaluation_mark}}</span></td>
+                        {% else %}
+                        <td class="border-l">-</td>
+                        {% endif %}
+                        {% if m.scrunity_mark %}
+                        <td class="border-l">{{m.scrunity_mark}}</span></td>
+                        {% else %}
+                        <td class="border-l">-</td>
                         {% endif %}
                         {% if m.moderation == 0%}
                         <td class="border-l">-</td>
