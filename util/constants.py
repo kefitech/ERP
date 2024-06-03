@@ -270,6 +270,7 @@ EMAIL_NOTEXIT_MSG = "Email doesnot exist"
 
 # campschedule date extension
 EXTEND_SUCCESS_MSG="Date Extented Successfully"
+PUSH_DOWN_MSG="Push Down To The Lecture Level"
 # student list
 
 STUDENT_LIST_FETCH_MSG = "Student list feteched successfully"
@@ -889,7 +890,7 @@ OPDETAIL_MSG="op details updated successfully"
 
 # Deputy Chairman constant
 
-
+INTERNALMARK_UPDATE="Internal Mark Updated Successfully"
 DEPUTY_CHAIRMAN = "Deputy Chairman"
 
 DEPUTY_CHAIRMAN_FETCH_SUCCESS_MSG = "Deputy chairman successfully fetched"

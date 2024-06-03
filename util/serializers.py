@@ -8739,4 +8739,67 @@ class CoursecodeSerializers(serializers.ModelSerializer):
     
         }
 
+class TeacherProgramCourseListSerializers(serializers.ModelSerializer):
+        # course_name=serializers.SerializerMethodField()
+    subcourse=serializers.SerializerMethodField()
+    course_name=serializers.SerializerMethodField()
+    
+    course_id=serializers.CharField(source='course.id')
+    maximum_mark=serializers.SerializerMethodField()
+    class Meta:
+        model = ProgrammeCourseSemester
+        fields = ["id","course_name","course_id","subcourse","programme_semester_id","maximum_mark"]
+        extra_kwargs = {
+        'created_on': {'write_only': True},
+        'updated_on': {'write_only': True},
+        'created_by': {'write_only': True},
+        'updated_by': {'write_only': True},
+        }
+    def get_subcourse(self,obj):
+        programcoursesem=ProgrammeCourseSemester.objects.filter(id=obj.id).first()
+       
+        if  not programcoursesem.sub_course:
+            return ''
+        else:
+            return programcoursesem.sub_course.id
 
+    def get_course_name(self,obj):
+        programcoursesem=ProgrammeCourseSemester.objects.filter(id=obj.id).first()
+
+        if  not programcoursesem.sub_course:
+            return programcoursesem.course.name + '(' + programcoursesem.course.code +')'
+        else:
+            return programcoursesem.course.name + '(' + programcoursesem.course.code +')' +  '(' + programcoursesem.sub_course.name +')'
+
+    def get_maximum_mark(self,obj):
+
+        programcoursesem=ProgrammeCourseSemester.objects.filter(id=obj.id).first()
+    
+        courseid=programcoursesem.course.id
+
+        
+
+        CourseParametersobj=CourseParameters.objects.filter(code=MAX_CA_COURSE_PARAM_CODE).first()
+        
+        courseparameterid=CourseParametersobj.id
+
+
+        ProgrammeSemesterobj=ProgrammeSemester.objects.filter(id=obj.programme_semester.id).first()
+        
+        programid=ProgrammeSemesterobj.programme.id
+
+        programtypeobj=Programme.objects.filter(id=programid).first()
+        
+        CourseParametersProgrammeTypeobj=CourseParametersProgrammeType.objects.filter(course_parms_id=courseparameterid,programme_type_id=programtypeobj.programme_type.id).first()
+        
+        course_parampgmtyp_id=CourseParametersProgrammeTypeobj.id
+        # TODO:Do not check courseparam value for courses that do not need it.
+        ### CA mark not needed for Viva courses ###
+        try:
+            CourseParamsValueobj=CourseParamsValue.objects.filter(course_parms_programme_type=CourseParametersProgrammeTypeobj,course_id=courseid).first()
+            course_parmas_value=CourseParamsValueobj.course_parmas_value
+        except:
+            print(f"\n### Course Param Value Not Found- Course:{courseid} ###")
+            course_parmas_value = None
+
+        return course_parmas_value
