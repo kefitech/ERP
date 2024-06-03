@@ -9336,6 +9336,8 @@ class GenerateUGConsolidate(APIView):
 
                         sgpa_mark = list(sgpaserilizer.data)
                         sgpa_mark = sgpa_mark_filter(sgpa_mark)
+                        sem_list = [ int(x.colg_batch_prgm_sem.prgm_semester.semester.title) for x in StudentSemester.objects.filter(student_details = stud_det)]
+                        mnth_n_yr,exm_cd,exm_nm = final_pass_month_and_year(sem_list,sgpaserilizer)
                         sgpa_mark.sort(key=lambda x: int(x.get("semester", 0)))
                         mark_dict_list = {
                             "status": cgpa_status,
@@ -10223,6 +10225,7 @@ class GenerateUGConsolidate(APIView):
                             grade = attendgradelist[i + 1]
                             data_dict = {'semester_id': semester_id, 'attendgrade': grade}
                             reformatted_data.append(data_dict)
+                        
                         data = {
                             "candidate_name": fullname,
                             "candidate_code": candidate_code,
@@ -10236,8 +10239,7 @@ class GenerateUGConsolidate(APIView):
                             "intern_mark": internalmark_list,
                             # "res_abs":res_abs,
                             "internal_data": sorted(finalmarkdata, key=lambda x: x['semester_id']),
-                            "last_exam_year":last_exam_year,
-                            "last_exam_month":last_exam_month,
+                            "final_month_year":mnth_n_yr,
                             "sgpa_list": mark_dict_list,
                             "internalmark_list2": internalmark_list2,
 
@@ -21868,6 +21870,8 @@ class ConsolidatedPortal(APIView):
 
                             sgpa_mark = list(sgpaserilizer.data)
                             sgpa_mark = sgpa_mark_filter(sgpa_mark)
+                            sem_list = [ int(x.colg_batch_prgm_sem.prgm_semester.semester.title) for x in StudentSemester.objects.filter(student_details = stud_det)]
+                            mnth_n_yr,exm_cd,exm_nm = final_pass_month_and_year(sem_list,sgpaserilizer)
                             sgpa_mark.sort(key=lambda x: int(x.get("semester", 0)))
                             mark_dict_list = {
                                 "status": cgpa_status,
@@ -22838,6 +22842,7 @@ class ConsolidatedPortal(APIView):
                                 "internal_data": finalmarkdata,
                                 "last_exam_year":last_exam_year,
                                 "last_exam_month":last_exam_month,
+                                "final_month_year":mnth_n_yr,
                                 "sgpa_list": mark_dict_list,
                                 "internalmark_list2": internalmark_list2,
 

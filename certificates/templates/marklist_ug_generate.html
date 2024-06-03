@@ -2540,7 +2540,6 @@
                 $("#bed_grade_id").hide();
                 $("#bed_grade_det").hide();
                 $("#bed_sem_per").hide();
-
                 var tbody = $("#preview-bed");
                 tbody.empty();
                 results = results_total.filter((obj) => ('courseType' in obj) && ($.inArray(obj.courseType, plvf_course_types) == -1))
@@ -2667,23 +2666,34 @@
                    
                     
                 });
+                console.log(sgpa.length)
+                if (sgpa.length==0){
+                    sgpaa=' - '
+                    grade=' - '
+                    total_wgp =' '
+                    grandTotal=' '
+
+                }
+                else if (sgpa.length!=0){
+                    if (data.sgpaList.sgpaMark[0].status==48){
+                        
+                        sgpaa=data.sgpaList.sgpaMark[0].sgpa
+                        grade=data.sgpaList.sgpaMark[0].grade
+                        total_wgp = total_wgp.toFixed(2)
+                        grandTotal = data.grandTotal.toFixed(2)
+
+                    }
+                    else{
+
+                        sgpaa=' - '
+                        grade=' - '
+                        total_wgp =' '
+                        grandTotal=' '
+
+                    }
+                }
 
                 
-            if (data.sgpaList.sgpaMark[0].status==49){
-                sgpaa=' - '
-                grade=' - '
-                total_wgp =' '
-                grandTotal=' '
-            }
-            else if (data.sgpaList.sgpaMark[0].status==48){
-                sgpaa=data.sgpaList.sgpaMark[0].sgpa
-                grade=data.sgpaList.sgpaMark[0].grade
-                total_wgp = total_wgp.toFixed(2)
-                grandTotal = data.grandTotal.toFixed(2)
-
-            }
-            else
-            {}
              tbody.append(
                    `<tr>
                              <td class="border-l" style="border-top: 1px solid gray;"></td>
