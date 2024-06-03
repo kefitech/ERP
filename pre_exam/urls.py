@@ -17,7 +17,7 @@ from .import college_exam_reg_approval_count
 from .import semester_reg_report
 from .import project_lab_mark
 from .import question_paper
-
+from .import ca_datextension
 
 urlpatterns = [
     
@@ -347,7 +347,15 @@ urlpatterns = [
     path('quest-paper-colleges',question_paper.QuestionPaperColleges.as_view(), name='quest-paper-colleges'),
     path('quest-paper-uploading',question_paper.QuestionPaperUploading.as_view(), name='quest-paper-uploading'),
 
- 
+  #============================Question Paper Upload===============================================================#
+    path('ca-date-dist',ca_datextension.CadateDistrictList.as_view(), name='ca-date-dist'),
+    path('ca-date-prgm',ca_datextension.CadateTeacherProgramList.as_view(), name='ca-date-prgm'),
+    path('ca-date-adm',ca_datextension.cadatePrgmwiseSchemeSyllabusList.as_view(), name='ca-date-adm'),
+    path('ca-date-sem',ca_datextension.CadateTeacherprogramSemesterList.as_view(), name='ca-date-sem'),
+    path('ca-date-fetch',ca_datextension.CamarkEndate.as_view(), name='ca-date-fetch'),
+    path('ca-date-submit',ca_datextension.CadatemarkDateExtension.as_view(), name='ca-date-submit'),
+    path('ca-push-down',ca_datextension.PushDown.as_view(), name='ca-push-down'),
+
 ]
 
 

@@ -1,7 +1,7 @@
 from django.urls import URLPattern, path,include
 from .import witheld,sectionresult,grace_mark,regenerate
 
-from .import evaluation_report,moderation,moderation_list,moderation_status,result_abstract,result_book,result_generation,tabulation_sheet,mark_regeneration,rank_register,smp_report,cancellation
+from .import evaluation_report,moderation,moderation_list,moderation_status,result_abstract,result_book,result_generation,tabulation_sheet,mark_regeneration,rank_register,smp_report,cancellation,casupplementary,camarkedit
 urlpatterns=[
 
     path('evaluation-report', evaluation_report.ProgrammeClassList.as_view(), name='evaluation-report'),
@@ -145,5 +145,23 @@ urlpatterns=[
     path('result-regenerate-college',regenerate.RegenerateCollege.as_view(),name='result-regenerate-college'),
     path('result-regenerate-candideate',regenerate.candidateregenerate.as_view(),name='result-regenerate-candideate'),
     path('result-regenerate-viewtable',regenerate.Regenerateview.as_view(),name='result-regenerate-viewtable'),
-    path('result-regeneration',regenerate.ResultRegeneration.as_view(),name='result-regeneration')
+    path('result-regeneration',regenerate.ResultRegeneration.as_view(),name='result-regeneration'),
+
+
+#CA SUPPLEMENTARY
+    path('ca-supplement-scheme',casupplementary.CaSupplementaryscheme.as_view(),name='ca-supplement-scheme'),
+    path('ca-supplement-sem',casupplementary.Casupplesem.as_view(),name='ca-supplement-sem'),
+    path('ca-supplement-course',casupplementary.CasuppleCourseList.as_view(),name='ca-supplement-course'),
+    path('ca-supplement-markview',casupplementary.CasupplenternalMarkView.as_view(),name='ca-supplement-markview'),
+    path('ca-supplement-markeditview',casupplementary.CasuppleInternalMarkEditView.as_view(),name='ca-supplement-markeditview'),
+    path('ca-supplement-markedit',casupplementary.CasuppleInternalMarkEdit.as_view(),name='ca-supplement-markedit'),
+#CA EDIT
+    path('ca-edit-scheme',camarkedit.Caeditscheme.as_view(),name='ca-edit-scheme'),
+    path('ca-edit-sem',camarkedit.Caeditsem.as_view(),name='ca-edit-sem'),
+    path('ca-edit-course',camarkedit.CaeditCourseList.as_view(),name='ca-edit-course'),
+    path('ca-edit-markview',camarkedit.CaeditinternalMarkView.as_view(),name='ca-edit-markview'),
+    path('ca-edit-markeditview',camarkedit.CaeditInternalMarkEditView.as_view(),name='ca-edit-markeditview'),
+    path('ca-edit-markedit',camarkedit.CaeditInternalMarkEdit.as_view(),name='ca-edit-markedit')
+
+
 ]

@@ -3012,9 +3012,16 @@ class ExamRegistrationPaymentType(Base):
     slug = models.SlugField(max_length=100,null=True,blank=True)
 
     def save(self, *args, **kwargs):
-            if not self.slug:
-                self.slug = slugify(self.name)
-            return super().save(*args, **kwargs)
+        if not self.slug:
+            # Use payment_type to generate slug (example)
+            if self.payment_type:
+                self.slug = slugify(self.payment_type.name)  # Assuming PaymentTypeMaster has a 'name' attribute
+            else:
+                # Fallback to generating slug from exam_registration
+                self.slug = slugify(self.exam_registration.name)  # Assuming ExamRegistration has a 'name' attribute
+
+        return super().save(*args, **kwargs)
+
 
     class Meta:
         db_table = "pgd_pymt_exam_reg"
@@ -4578,6 +4585,7 @@ class Smpstatushistory(Base):
 
     class Meta:
         db_table = "pgd_smp_history_updation"
+
  ## =========================================================================#
 ##                readmission start                      #
 ## =========================================================================#
@@ -4602,6 +4610,12 @@ class CadateExtension(Base):
     class Meta:
         db_table = "pgd_ca_date_extension"
 
-      
-             
-             
+class CadateExtension(Base):
+    
+    colgbatch_semid = models.CharField(max_length=200)
+   
+    end_date = models.CharField(max_length=200,null=True,blank=True)
+    
+
+    class Meta:
+        db_table = "pgd_ca_date_extension"
