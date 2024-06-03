@@ -1574,6 +1574,8 @@ PG_REGULAR_SEM = 11
 BA_HONOURS = 12
 CSS = 5
 HONOURS = 12
+PROFESSIONAL = 8
+FYUGP = 13
 
 ##=============================== Programmme Class IDs ===============================##
 

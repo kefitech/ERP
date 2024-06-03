@@ -434,7 +434,16 @@ class AdmissionYearMaster(Base): #Admission_year_master(11)
             return super().save(*args, **kwargs)
     class Meta:
         db_table = "pgd_admis_yr_mstr"
-     
+
+class CourseTermMaster(Base):
+
+    code = models.CharField(max_length=50,unique=True)
+    name = models.CharField(max_length=50,unique=True)
+    title = models.CharField(max_length=100,unique=True)
+    description = models.CharField(max_length=500)
+
+    class Meta:
+        db_table = "pgd_cors_term_mstr"
 
 
 class SemesterMaster(Base): #semester Master(30) semester changed to semester
@@ -1139,11 +1148,12 @@ class TeacherSemesterRegistrationStatus(Base):
         db_table = "pgd_tchr_sem_reg_status"
 
 class TeacherSemesterRegistrationLastDate(Base):    
-    academic_year = models.ForeignKey(AdmissionYearMaster,on_delete=models.CASCADE) 
-    term = models.CharField(max_length=50)
+    academic_year = models.ForeignKey(AdmissionYearMaster,on_delete=models.CASCADE)
     start_date = models.DateField()
     end_date = models.DateField()
     description = models.CharField(max_length=500)
+    programme = models.ForeignKey(Programme,on_delete=models.CASCADE,null=True,blank=True)
+    term = models.ForeignKey(CourseTermMaster,on_delete=models.CASCADE,null=True,blank=True)
     
     class Meta:
         db_table = "pgd_tchr_sem_reg_date"
