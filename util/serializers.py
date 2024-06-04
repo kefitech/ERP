@@ -8285,7 +8285,8 @@ class StudentExamResultDummySerializer(serializers.ModelSerializer):
         return (prg_class +" "+prg_name+" "+"("+prg_code+")")
 
     def get_exam_status(self, obj):
-        dig_status = DigitalFalseNumber.objects.filter(exam_registration_course__student_semester_course__student_semester_id=obj.id).values_list('id')
+        examreg = ExamRegistration.objects.filter(student_semester_id=obj.id).first()
+        dig_status = DigitalFalseNumber.objects.filter(exam_registration_course__student_semester_course__student_semester_id=obj.id,exam_registration_course__exam_registration = examreg).values_list('id')
         gradecard = GradeCard.objects.filter(digital_false_no__in=dig_status)
         pass_state = State.objects.filter(label=PASS_STATE).first().id
         status_li = []
