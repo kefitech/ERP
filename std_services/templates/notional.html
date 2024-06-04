@@ -112,14 +112,14 @@
   <div class="d-flex justify-content-between w-100">
     <div id="date_time_picker" class=" layout-top-spacing">
       <div class="seperator-header mx-3">
-        <h4 class="">Student List</h4>
+        <h4 class="">Notional Registration</h4>
       </div>
     </div>
     <div>
       <nav class="breadcrumb-one" aria-label="breadcrumb">
         <ol class="breadcrumb bg-white mt-3">
           <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
-          <li class="breadcrumb-item active" aria-current="page"><span>Student List</span>
+          <li class="breadcrumb-item active" aria-current="page"><span>Notional Registration</span>
           </li>
         </ol>
       </nav>
@@ -799,7 +799,7 @@
         var maxmark = res.data.maxmark;
         var stuname = res.data.studentname;
         $('#stu_name').text(stuname)
-
+        //  hello
 
 
         for (i = 0; i < courses.length; i++) {
@@ -841,16 +841,13 @@
 <script>
   $('#checkbox').on('click', function () {
     var row = $(this).closest('tr');
-    console.log(row)
     if ($(this).is(':checked')) {
       // Checkbox is checked, make the internal marks field mandatory
-      console.log('yes')
       row.find('.internalmarks').prop('required', true);
 
     } else {
       // Checkbox is unchecked, make the internal marks field optional
       row.find('.internalmarks').prop('required', false);
-      console.log('no')
     }
   });
 
@@ -965,7 +962,7 @@
         $('#stu_name1').text(studentname)
 
         for (i = 0; i < courses.length; i++) {
-
+          // hello
           student_details1.innerHTML += `
             <tr class="table_row">
                 <td class="text-center">` + courses[i].code + `</td>
@@ -1295,6 +1292,15 @@
       var candid = $('#candid').val();
       var sem = $('#sem_num').val();
       inputdata = []
+      // hello
+      $('#viewtable2 input[type="checkbox"]:checked').each(function () {
+        var $row = $(this).closest('tr');
+        var input_dict = {
+          "courseid": $row.find("#coursecode").text().trim(),
+          "coursename": $row.find("#crsname").text().trim(),
+        };
+        inputdata.push(input_dict);
+      });
 
       $('#student_details1 input[type="checkbox"]:checked').each(function () {
         var $row = $(this).closest('tr');

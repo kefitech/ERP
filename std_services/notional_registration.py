@@ -246,7 +246,7 @@ class NotionalSemesterCoursesFetch(APIView):
 
 
 #API for semester registration and semester course registration for notional registration
-class NotionalSemesterRegistration(ListAPIView):
+class NotionalSemesterRegistration(APIView):
     def get(self,request):
         return format_response(
             True,
@@ -294,7 +294,8 @@ class NotionalSemesterRegistration(ListAPIView):
             semreg=StudentSemester.objects.get(                    
                     student_details=studet,
                     colg_batch_prgm_sem=cbps,)
-                
+            semreg.updated_on=timezone.now()
+            semreg.updated_by=request.user 
             semreg.status_id=FAIL
             semreg.save()
                     
@@ -454,19 +455,31 @@ class NotionalExamRegistration(APIView):
 
             )
             
-            #encrypting marks & saving it both, in model and historicalmodel together
-
-            regcmark=[]
-            for i in crsidmark:
-                reg_cmark=StudentSemesterCourseInternalMark(
-                    student_semester_course_id=i['courseid'],
-                    internal_mark=mark_encryption(i['cmark']),
-                    created_on=timezone.now(),
-                    created_by=request.user)
-                regcmark.append(reg_cmark)
             
-            regcmarkbulk= bulk_create_with_history(regcmark, StudentSemesterCourseInternalMark , batch_size=500)
+            #encrypting marks & saving it both, in model and historicalmodel together.
+            #If marks already exist updating it ,else creating new entry
 
+            regmark=[]            
+
+            for i in crsidmark:
+        
+                cmark=StudentSemesterCourseInternalMark.objects.filter(student_semester_course_id=i['courseid'])
+                if cmark:
+                    for cmark in cmark:
+                        cmark.student_semester_course_id=i['courseid']
+                        cmark.internal_mark=mark_encryption(i['cmark'])
+                        cmark.updated_on=timezone.now()
+                        cmark.updated_by=request.user
+                        cmark.save()
+                else:
+                    reg_c_mark=StudentSemesterCourseInternalMark(
+                        student_semester_course_id=i['courseid'],
+                        internal_mark=mark_encryption(i['cmark']),
+                        created_on=timezone.now(),
+                        created_by=request.user)
+                    regmark.append(reg_c_mark)
+            if regmark:
+                regcmarkbulk= bulk_create_with_history(regmark, StudentSemesterCourseInternalMark , batch_size=500)
 
             #registering semester in exam registration
             exam_code=Examination.objects.get(code=examcode)
@@ -491,6 +504,7 @@ class NotionalExamRegistration(APIView):
 
             #Taking data needed for digital false number encryption registration
             reg_date_string = datetime.now().strftime("%Y%m%d%H%M%S")
+              
 
             student_semesters = StudentSemester.objects.filter(student_details__candidate_code=candid).last()
             student_programme = student_semesters.colg_batch_prgm_sem.college_batch_prgm.college_programm.programme

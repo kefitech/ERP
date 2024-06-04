@@ -516,7 +516,7 @@ class Withheldpublish(ListAPIView):
            logger.error(e,exc_info=True)
            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
-#To list the subjects in publish section 
+#To list the subjects selected as withheld to display in publish section 
 class Withheldlist(ListAPIView):
 
     def post(self,request):
@@ -534,7 +534,9 @@ class Withheldlist(ListAPIView):
             witheld_exist=WithHeldStudents.objects.get(exam_registration=exmreg)
 
             comment=witheld_exist.description
-            courses=WithHeldStudentsCourse.objects.filter(with_held=witheld_exist).select_related('digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course').order_by('id')
+            
+            
+            courses=WithHeldStudentsCourse.objects.filter(with_held=witheld_exist,status_id=1).select_related('digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course').order_by('digital_false_no')
             
             crslist=[{'coursecode':i.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.code ,
                     'coursename':i.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.name} 
