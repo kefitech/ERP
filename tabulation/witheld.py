@@ -480,7 +480,7 @@ class Withheldpublish(ListAPIView):
             created_by = request.user.id
             created_on = timezone.now()
             examid=request.data['exam']
-            studid=request.data["sem"]
+            studid=request.data['sem']            
             if 'comments' in request.data:
                 comments=request.data["comments"]
             else:
@@ -522,29 +522,44 @@ class Withheldlist(ListAPIView):
     def post(self,request):
 
         try:
-  
+                            
             studid=request.data["sem"]
             examid=request.data['exam']
-    
-     
+            studentsem=int(studid)
             studesem=StudentSemester.objects.get(id=int(studid))    
 
-            exmreg=ExamRegistration.objects.get(student_semester_id=studesem.id,exam__id=examid) 
+            examreg=ExamRegistration.objects.get(student_semester_id=studesem.id,exam__id=examid)
 
-            witheld_exist=WithHeldStudents.objects.get(exam_registration=exmreg)
+            #To select reason for withheld to be displayed on publish section
+            witheld_exist=WithHeldStudents.objects.get(exam_registration=examreg)
 
             comment=witheld_exist.description
-            
-            
-            courses=WithHeldStudentsCourse.objects.filter(with_held=witheld_exist,status_id=1).select_related('digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course').order_by('digital_false_no')
-            
-            crslist=[{'coursecode':i.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.code ,
-                    'coursename':i.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.name} 
-                    for i in courses]
-                          
-      
-            return format_response(True,COURSE_WITHELD_SUCCESS_MSG,data={'crslist':crslist,'comment':comment},status_code=status.HTTP_200_OK,template_name='with_held.html')
 
+            examregcourse=ExamRegistrationCourseMapper.objects.filter(exam_registration_id=examreg.id)
+        
+            courselist=[]
+            digifalse=[]
+            witheldid=WithHeldStudents.objects.filter(exam_registration_id=examreg.id)
+
+            for wit in witheldid:
+                withsutd=WithHeldStudentsCourse.objects.filter(with_held_id=wit.id)
+                for wis in withsutd:
+                    digifalse.append(wis.digital_false_no.id)
+            for exm in examregcourse:
+                digi=DigitalFalseNumber.objects.get(exam_registration_course_id=exm.id)
+                
+
+                if digi.id in digifalse:
+                
+
+                    courselist.append({'code':exm.student_semester_course.prgm_sem_course.course.code,'title':exm.student_semester_course.prgm_sem_course.course.title,'digi':digi.id,'status':True})
+                
+                else:
+         
+                    courselist.append({'code':exm.student_semester_course.prgm_sem_course.course.code,'title':exm.student_semester_course.prgm_sem_course.course.title,'digi':digi.id,'status':False})
+            return format_response(True,WITHELD_COLLEGE_FECTH,data={"student_sem_id":studentsem,"course_list":courselist,'comment':comment},status_code=status.HTTP_200_OK,template_name='with_held.html')
+        
         except Exception as e:
            logger.error(e,exc_info=True)
            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
