@@ -140,17 +140,30 @@
                                                         <label>Candidate Code</label>
                                                         <div class="cover"></div>
                                                     </div>
-                                                    <div class="col-12 mb-4 mt-2" id="commnt">
+                                                    <div class="col-6 mb-4 mt-2" id="candidatename">
+                                                        <div class="cover"></div>
+                                                    </div>
+                                                    <div class="col-6 mb-4 mt-2" id="commnt">
                                                         <textarea class="input-text" id="comment" rows="4" placeholder="Enter your comment"></textarea>
                                                         <label>Comment</label>
                                                         <div class="cover"></div>
                                                     </div>
-                                                    <div class="col-6 text-right pt-2" id="filterBtns">
-                                                        <button class="mt-1 btn btn-danger mb-1"
-                                                            type="reset" id="reset">Reset</button>
-                                                        <button class="mt-1 btn btn-primary mb-1"
-                                                            type="button" onclick="check()" id="fetch">Fetch</button>
-                                                        
+                                                    <div class="col-6" style="display: flex; align-items: center;justify-content: space-between;margin-left: -15em;" id="cancellationstuderequestsmp">
+                                                        <!-- Cancellation Due To Student Request-->
+                                                        <div class="col-3" style="display: flex; align-items: center;white-space: nowrap;">
+                                                            <span>Cancellation Due To Student Request</span>
+                                                            <input type="checkbox" id="CancellationStudentRequest"  style="margin-left: 1em;">
+                                                        </div>
+                                                        <!-- Cancellation Due To SMP-->
+                                                        <div class="col-3" style="display: flex; align-items: center;white-space: nowrap;">
+                                                            <span>Cancellation Due To SMP</span>
+                                                            <input type="checkbox" id="CancellationSMP" style="margin-left: 1em;">
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <div class="col-12 text-right pt-2" id="filterBtns" style="display: flex; justify-content: flex-end;">
+                                                        <button class="mt-1 btn btn-danger mb-1" type="reset" id="reset">Reset</button>
+                                                        <button class="mt-1 btn btn-primary mb-1" type="button" onclick="check()" id="fetch">Fetch</button>
                                                     </div>
                                                 </div>
                                             </div>
@@ -295,18 +308,12 @@
 
         <script>
             let examCode = document.getElementById("examCode");
-            console.log("examCode//////////////////examcode_to_find",examCode)
             let semester = document.getElementById("sem");
-            console.log("sem////////////////",semester)
             let candidateCode = document.getElementById("candCode");
-            console.log("candidateCode////////////////",candidateCode)
             let detailTable = document.getElementById("style-3");
-            console.log("detailTable////////////////",detailTable)
             let commentes = document.getElementById("commnt");
-            console.log("commentes////////////////",commentes)
-
-
-
+            let checkboxcancellation=document.getElementById("cancellationstuderequestsmp");
+            $("#fetch").prop('disabled', true);
 
             function filterOne() {
                 examCode.style.display = "block";
@@ -314,6 +321,8 @@
                 candidateCode.style.display = "block";
                 detailTable.style.display = "block";
                 commentes.style.display="block";
+                checkboxcancellation.style.display="inline-block";
+
             }
             function filterTwo() {
                 examCode.style.display = "none";
@@ -321,6 +330,7 @@
                 semester.style.display = "none";
                 detailTable.style.display = "none";
                 commentes.style.display="block";
+                checkboxcancellation.style.display="none";
 
             }
             
@@ -329,8 +339,58 @@
                 x.style.display = "flex";
                 
             }
+            $('#candcode').change(function() {
+                candidate_code=$('#candcode').val();
+                console.log("candidate_code////////",candidate_code)
+                var url = "{% url 'stud-namefetch' %}?format=json";
+                var token = '{{csrf_token}}';
 
+                $.ajax({
+                    headers: { "X-CSRFToken": token },
+                    type: "post",
+                    url: url,
+                    dataType: "json",
+                    data: {
+                        'candcode': candidate_code,
+                    },
+                    success: (res) => {
+                        console.log(res.data)
+                        let candidatename = document.getElementById("candidatename");
+                        var nameElement = document.createElement("div");
+                        nameElement.textContent = "Student Name: " + res.data.studname;
+                        candidatename.appendChild(nameElement);
+                    }
+                });
+            });
+            
+            $('#comment').change(function(){
+                $("#fetch").prop('disabled', false);
+            });
+            
+            
         </script>
+        <script>
+            $(document).ready(function() {
+                // Event listener for #schemeNotChanged checkbox
+                $("#CancellationStudentRequest").on("change", function() {
+                    // If #schemeNotChanged is checked, uncheck #schemeChanged
+                    if ($(this).is(":checked")) {
+                        $("#CancellationSMP").prop("checked", false);
+                        $("#fetch").prop('disabled', false);
+                    }
+                });
+                // Event listener for #schemeChanged checkbox
+                $("#CancellationSMP").on("change", function() {
+                    // If #schemeChanged is checked, uncheck #schemeNotChanged
+                    if ($(this).is(":checked")) {
+                        $("#CancellationStudentRequest").prop("checked", false);
+                        $("#fetch").prop('disabled', false);
+                    }
+                });
+
+            });
+        </script>
+        
         <!-- BEGIN THEME GLOBAL STYLE -->
         <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
         <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
@@ -368,7 +428,6 @@
             var semester = $("#semester").val();
             var token = '{{csrf_token}}';
             var url = "{% url 'course-cancellation' %}?format=json";
-            console.log("candcode////////'''''''////////-------/////////=====////////",candcode)
             $.ajax({
                 headers: { "X-CSRFToken": token },
                 type: "post",
@@ -383,7 +442,6 @@
                 success: (res) => {
 
                     if (res.success == true) {
-                        console.log("res.data////////////++++++////////////",res.data)
                         var nameValue = res.data.name;
                         console.log("Name value:", nameValue);
                         if (nameValue === 1) {
@@ -398,8 +456,6 @@
                                 padding: '2em',
                             })
                         }
-
-
                         else if (nameValue === 2) {
                             var tbody = $("#tab");
                             tbody.empty(); // Clear existing rows
@@ -435,14 +491,12 @@
                             // Handle "Select All" checkbox functionality
                             $('#selectAllCheckbox').change(function () {
                                 var isChecked = $(this).prop('checked');
-                                console.log("isChecked//////////----///////",isChecked)
                                 // Select or unselect all record checkboxes
                                 $('.recordCheckbox').prop('checked', isChecked);
                                  // If you need to set the action name based on "Select All" status
                                 if (isChecked) {
                                     // All checkboxes are selected; action is 'examCancellation'
                                     actionName='examCancellation'
-                                    console.log("actionName///+++++++======++++++///inside-examCancellation",actionName)
                                 } 
                             });
                         }
@@ -456,11 +510,15 @@
     });
 </script>
 <script>
+    var studereqstsmp
   $(document).ready(function () {
     $('#sub').on('click', function () {
-        console.log("'actionName':actionName???????/////???????",actionName)
         var selectedCourseid = [];
-
+        if($("#CancellationStudentRequest").is(':checked')){
+            studereqstsmp="cancellationstudreqst"
+        }else{
+            studereqstsmp="cancellationsmp"
+        }
         // Loop through each checkbox with class 'recordCheckbox'
         $('.recordCheckbox').each(function () {
             if ($(this).prop('checked')) {
@@ -474,9 +532,6 @@
 
         // Join the course codes into a comma-separated string for the AJAX request
         var courseCodesString = selectedCourseid.join(',');
-        console.log("Selected data to be sentiddddddddddddddd:", { courseCodes: courseCodesString });
-        console.log("???????????????????????",courseCodesString)
-
         if (selectedCourseid.length > 0) {
             // Continue with your disposal logic here
             var examCode = $("#examcode").val();
@@ -496,16 +551,22 @@
                     'examcode': examCode,
                     'candcode': candCode,
                     'comment':comment,
-                    'actionname':actionName
+                    'actionname':actionName,
+                    'studereqstsmp':studereqstsmp
                 }),
                 success: function (uploadRes) {
-                    console.log("Upload Response:", uploadRes);
                     if (uploadRes.success) {
                         swal({
                             title: 'Done!',
                             text: uploadRes.message,
                             type: 'success',
                             padding: '2em'
+                        }).then((result) => {
+                            console.log('result///-==-=-=-=-=///',result)
+                            if (result) {
+                                // Reload the window
+                                window.location.reload();
+                            }
                         });
                     } else {
                         // Handle unsuccessful response from the server
@@ -524,11 +585,9 @@
     });
 });
 </script>
-
-            
-            <script>
-                $("#reset").click(function (){
-                        location.reload();
-                })
-            </script>
+<script>
+    $("#reset").click(function (){
+        location.reload();
+    })
+</script>
     {% endblock %}

@@ -9,7 +9,7 @@ from .import assigndeputy
 from .import assignexaminer
 from .import examiners_pool
 from .import camp_wise_tchr_count
-from .import campschd_extension
+from .import campschd_extension,bundledetails
 urlpatterns = [
     
     path('camp-master-mgmt',camp.CampMasterManagement.as_view(),name='camp-master'),
@@ -206,5 +206,11 @@ urlpatterns = [
     path('camp-scedule-extend', campschd_extension.SubCampschdlList.as_view(), name='camp-scedule-extend'),
     path('camp-scedule-endate', campschd_extension.CampschdEndate.as_view(), name='camp-scedule-endate'),
     path('date-extension', campschd_extension.DateExtension.as_view(), name='date-extension'),
+############################url for bundledetails##########################################   
+    path('bundle-details', bundledetails.BundleDetails.as_view(), name="Bundle-Details"),
+    path('decrypted-bundle-details', bundledetails.DecryptedBundleDetails.as_view(), name="decrypted-bundle-details"),
+
+
+
 ]
 
