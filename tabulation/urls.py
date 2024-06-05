@@ -130,7 +130,7 @@ urlpatterns=[
 
     path('course-cancellation',cancellation.Cancellation.as_view(),name='course-cancellation'),
     path('paper-cancellation',cancellation.PaperCancellation.as_view(),name='paper-cancellation'),
-
+    path('stud-namefetch',cancellation.StudNameFetch.as_view(),name='stud-namefetch'),
 
 # REGENERATION
 

@@ -65,29 +65,16 @@ class Cancellation(ListAPIView):
             )
     def post(self, request):
         try:
-            
-            
             examcode = request.POST.get("examcode")
-            
             comments=request.POST.get("comment")
             candidatecode = request.POST.get("candcode")
-
             semester= request.POST.get("semester")
-            
-
-            
             created_by=request.user
             created_on=timezone.now
-            
-
-               
-            
             if candidatecode is not None and examcode == "" and semester == "":
-                
                 createdid=User.objects.filter(username=str(candidatecode)).first().id
                 examregid=ExamRegistration.objects.filter(created_by_id=createdid).all()
                 for examreg in examregid:
-
                     examid=examreg.id
                     examreg.status_id=DELETE_STATE
                     examreg.save()
@@ -99,15 +86,12 @@ class Cancellation(ListAPIView):
                     if kucashid:
                         kucashid.status_id=DELETE_STATE
                         kucashid.save()
-                    
-                    exampaytypeid=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examreg.id).first()
+                    print("examreg.idexamreg.idexamreg.idexamreg.id",examreg.id)
+                    exampaytypeid=ExamRegistrationPaymentType.objects.filter(exam_registration=examreg).first()
                     if exampaytypeid:
-                        exampaytypeid.status_id=DELETE_STATE
-                        exampaytypeid.save()
+                        print("kkkkkkkkkkkkkkkkkkkkk")
+                        ExamRegistrationPaymentType.objects.filter(id=exampaytypeid.id).update(status_id=DELETE_STATE)
                     examregcorsobj=ExamRegistrationCourseMapper.objects.filter(exam_registration_id=examreg.id).all()
-                
-                
-
                     for examregcors in examregcorsobj:
                         userid=User.objects.filter(username=candidatecode).first()
                         userid.is_active=False
@@ -174,8 +158,6 @@ class Cancellation(ListAPIView):
                                     examinermark.save()
                                     dfmark.status_id=DELETE_STATE
                                     dfmark.save()
-
-  
                                     resultpublishcheckobj=ResultPublish.objects.filter(exam_id=examid).first()
                                     if resultpublishcheckobj:
                                         SGPA.objects.filter(exam_reg_id=examregid).update(status_id=DELETE_STATE)
@@ -196,40 +178,29 @@ class Cancellation(ListAPIView):
 
                 
             elif candidatecode and examcode and semester:
-                
                 createdid=User.objects.filter(username=str(candidatecode)).first().id
-                
                 examid=Examination.objects.filter(code=str(examcode)).first().id
-                
                 examregid=ExamRegistration.objects.filter(exam_id=examid,created_by_id=createdid).first().id
-                
                 examregcorsobj=ExamRegistrationCourseMapper.objects.filter(exam_registration_id=examregid).all()
-                
                 
                 studsem=[]
                 for examregcors in examregcorsobj:
                     studsemobj=examregcors.student_semester_course_id
                        
                     studsem.append(studsemobj)
-                
                 studsemcorsemobj=StudentSemesterCourse.objects.filter(id__in=studsem).all()
-                
                 stud_sem_course_id=[]  
                 for studsemcors in studsemcorsemobj:
                     prgmsemcorsid=studsemcors.prgm_sem_course_id
                     stud_sem_course_id.append(prgmsemcorsid)
 
                 prgcorsobj=ProgrammeCourseSemester.objects.filter(id__in=stud_sem_course_id).all()
-                print("ProgrammeCourseSemester////////",prgcorsobj)
                 prog_course_sem_id=[]
                 for progcourssem in prgcorsobj:
                     prgmcorssemid=progcourssem.course_id
                     prog_course_sem_id.append(prgmcorssemid)
                 corsname=CourseMaster.objects.filter(id__in=prog_course_sem_id).all()
-                
                 course_detail = CoursecodeSerializers(corsname,many=True).data
-                
-                
                     # corscode=CourseMaster.objects.filter(id=corsid).first().code
                     # print("CourseMaster??????//////???//",CourseMaster)
                     # cors=f"{corsname} ({corscode})"
@@ -256,13 +227,34 @@ class Cancellation(ListAPIView):
                 BAD_GATEWAY_ERROR_CODE,
                 status_code=status.HTTP_400_BAD_REQUEST,
             )
-        
+class StudNameFetch(APIView):
+    def post(self, request):
+        try:
+            candidate_code=request.data['candcode']
+            studetalobj = StudentDetail.objects.filter(candidate_code=candidate_code).first()
+            stud_full_name = f"{studetalobj.student.user.first_name} {studetalobj.student.user.last_name}"
+            return format_response(
+                    True,
+                    BUNDLE_FETCH_SUCCESS_MSG,
+                    data={"studname":stud_full_name},
+                    status_code=status.HTTP_200_OK,
+                    template_name='cancellation.html',
+                )
+        except Exception as e:
+            logger.error(e, exc_info=True)
+            return format_response(
+                False,
+                BAD_GATEWAY,
+                {},
+                BAD_GATEWAY_ERROR_CODE,
+                status_code=status.HTTP_400_BAD_REQUEST,
+            )
 
 class PaperCancellation(APIView):
    def post(self, request):
     try:
-        
         candidatecode = request.data.get("candcode")
+        cancellatonstudreqstsmp=request.data.get("studereqstsmp")
         comments=request.POST.get("comment")
         exam_cancel = request.data.get('actionname')
         examcode = request.data.get("examcode")
@@ -273,24 +265,17 @@ class PaperCancellation(APIView):
         if course_codes_string:
             # Split the comma-separated string into a list of course codes
             course_codes_list = [code.strip() for code in course_codes_string.split(',') if code.strip()]
-
-       
             for coursecodes in course_codes_list:
-               
-                
                 prg_code = examcode[0:3]
-            
                 sem_id = examcode[5]
                 college_code = candidatecode[5:8]
                 courseid = CourseMaster.objects.filter(id=coursecodes).first().id
-
                 prg_id = Programme.objects.filter(code=str(prg_code)).first()
                 prg_semid = ProgrammeSemester.objects.filter(programme_id=prg_id.id, semester_id=sem_id).first()
                 candid = User.objects.filter(username=str(candidatecode)).first()
                 prgcors_semid = ProgrammeCourseSemester.objects.filter(programme_semester_id=prg_semid.id, course_id=courseid).first()
                 collid = AffiliatedCollege.objects.filter(code=str(college_code)).first()
                 colprgobj = CollegeProgramme.objects.filter(programme_id=prg_id.id).all()
-
                 deptid = []
                 for colprg in colprgobj:
                     colldeptid = colprg.college_department_id
@@ -298,47 +283,38 @@ class PaperCancellation(APIView):
                     if dept_id:
                         deptid.append(dept_id.id)
                         
-
-          
                 colprgid = CollegeProgramme.objects.filter(college_department_id__in=deptid, programme_id=prg_id.id).first()
-
                 studid = StudentDetail.objects.filter(candidate_code=str(candidatecode)).first()
-
                 batchid = studid.admission_year_id
-
                 colbatchid = CollegeBatchProgramme.objects.filter(college_programm_id=colprgid.id, batch_id=batchid).first()
-
                 colbatchsemid = CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm_id=colbatchid.id, prgm_semester_id=prg_semid.id).first()
-
                 stdcolprgsemid = StudentSemester.objects.filter(colg_batch_prgm_sem_id=colbatchsemid.id, student_details_id=studid.id).first()
                 stdcolprgsemid.status_id=DELETE_STATE
                 stdcolprgsemid.save()
 
                 examid = Examination.objects.filter(code=str(examcode)).first()
-
                 examregid = ExamRegistration.objects.filter(exam_id=examid.id, created_by_id=candid.id).first()
-
-
                 stdcolprgsemcorsid = StudentSemesterCourse.objects.filter(student_semester_id=stdcolprgsemid.id, prgm_sem_course_id=prgcors_semid.id).first()
-
                 stdcolprgsemcorsid.status_id=DELETE_STATE
                 stdcolprgsemcorsid.save()
                 intmark=StudentSemesterCourseInternalMark.objects.filter(student_semester_course_id=stdcolprgsemcorsid.id).first()
-
                 if intmark:
                     intmark.status_id=DELETE_STATE
                     intmark.save()
                 examregcorsid = ExamRegistrationCourseMapper.objects.filter(exam_registration_id=examregid.id, student_semester_course_id=stdcolprgsemcorsid.id).first()
-
-                examregcorsid.status_id = DELETE_STATE
-                examregcorsid.save()
+                if cancellatonstudreqstsmp == "cancellationstudreqst":
+                    examregcorsid.status_id = CANCELLATION_BY_STUDENT
+                    examregcorsid.save()
+                    print("cancellationstudreqst")
+                elif cancellatonstudreqstsmp == "cancellationsmp":
+                    examregcorsid.status_id = SMP_STATE
+                    examregcorsid.save()
+                    print("cancellationsmp")
                 digino = DigitalFalseNumber.objects.filter(exam_registration_course_id=examregcorsid.id).first()
-
                 falsenum = digino.false_number
                 digino.status_id = DELETE_STATE
                 digino.save()
                 dfmdeleobj = DfmDeletionStatus.objects.filter(dfm_id=digino.id, candidate_code=candidatecode).first()
-
                 if dfmdeleobj is None:
                     dfmdelestatus = DfmDeletionStatus(
                         created_by=created_by,
@@ -359,42 +335,30 @@ class PaperCancellation(APIView):
                     bundid.status_id = DELETE_STATE
                     bundid.save()
                     bunexaminer = ExaminerFalseNumber.objects.filter(digital_false_no=digino.id).all()
-
-
                     for bunexam in bunexaminer:
                         bunexam.status_id = DELETE_STATE
-
                         exnmark = ExaminerFalseNumberMark.objects.filter(examiner_false_number_id=bunexam.id).first()
-
                         if exnmark:
                             exnmark.status_id = DELETE_STATE
                             exnmark.save()
                             dfmark = FalseNumberMark.objects.filter(digital_false_no_id=digino.id).first()
-
                             dfmark.status_id = DELETE_STATE
                             dfmark.save()
                             plvfmark=PLVFMarkEntry.objects.filter(digital_false_no_id=digino.id).first()
-
                             if plvfmark:
                                 plvfmark.status_id=DELETE_STATE
                                 plvfmark.save()
                             resultpublishcheckobj=ResultPublish.objects.filter(exam_id=examid.id).first()
-
                             if resultpublishcheckobj:
                                 SGPA.objects.filter(exam_reg_id=examregid).update(status_id=DELETE_STATE)
-
                                 GradeCard.objects.filter(digital_false_no_id=digino.id).update(status_id=DELETE_STATE)
                             modexdef=ModerationDefinition.objects.filter(exam_id=examid.id).first()
                             if modexdef:
                                 modertinapplycheckobj=ModerationStatus.objects.filter(moderation_definition_id=modexdef.id).first()
-
                                 if modertinapplycheckobj:
                                     StudentModerationMark.objects.filter(digital_false_no_id=digino.id).update(status_id=DELETE_STATE)
-
                                     StudentModerationMarkDeletedDataHistory.objects.filter(digital_false_no_id=digino.id).update(status_id=DELETE_STATE)
-
             if  exam_cancel:
-
                 examcancellation=ExamRegistration.objects.filter(exam=examid.id,created_by=candid.id).first()
                 examcancellation.status_id=DELETE_STATE
                 examcancellation.save()
