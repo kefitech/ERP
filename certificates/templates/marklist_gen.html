@@ -2368,7 +2368,9 @@
                 
                     esa_awarded = esa_awarded.toFixed(2)
                 }
-                else if (total_awarded != "-") {
+                else{}
+                
+                if (total_awarded != "-") {
                     total_awarded = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(total_awarded);
                 }
                 total_min = total_max * (0.5)
