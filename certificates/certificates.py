@@ -12334,7 +12334,81 @@ class GenerateUGConsolidate(APIView):
                         if prgm_type_id == 7 and prg_grp_id ==3:
                             consolgradecard = consolidated_grade_card_fetch(finalmarkdata,mark_dict_list['sgpa_mark'],prgm_name)
 
-                         
+                        
+                        if prg_class_id in [B_TECH]:
+
+                            for crs_data in finalmarkdata:
+                                stud_sem_crs = StudentSemesterCourse.objects.filter(
+                                    student_semester__colg_batch_prgm_sem__prgm_semester__semester_id=crs_data['semester_id'],
+                                    prgm_sem_course__course__code=crs_data["course_code"]
+                                )
+
+                                crs_wise_dfm_id = [
+                                    x for x in digitfalsenum if DigitalFalseNumber.objects.filter(
+                                        id=x,
+                                        exam_registration_course__student_semester_course__prgm_sem_course__course__code=crs_data["course_code"]
+                                    ).exists()
+                                ]
+
+                                crs_mnth_n_yr, crs_pass_status = course_wise_month_n_yr(crs_wise_dfm_id, stud_sem_crs)
+                                crs_data["month_and_year"] = crs_mnth_n_yr
+                                crs_data["course_pass_status"] = crs_pass_status
+
+                            gradecard_ser = GradeCardSerializer(grade_card, many=True).data
+
+                           
+                            for gradecard in gradecard_ser:
+                                    course_code = gradecard['course_code']
+                                    new_grade = gradecard['grade']
+                                    for finalmark in finalmarkdata:
+                                        if finalmark['course_code'] == course_code:
+                                            finalmark['grade'] = new_grade
+                                            break   
+
+                            
+                            for i in finalmarkdata:
+                                    if i["course_type"] == 13:
+                                        crs = CourseParamsValue.objects.filter(
+                                            course__code=i.get("course_code"),
+                                            course_parms_programme_type__course_parms__title="Internal Marks",
+                                            course_parms_programme_type__programme_type_id=prgm_type_id,
+                                        ).values("course__code").order_by("course__code").annotate(
+                                            mrk_flt=Cast("course_parmas_value", FloatField())
+                                        ).annotate(max_mark=Sum("mrk_flt"))
+
+                                        i['intern_max'] = crs[0].get("max_mark") if crs else "-"
+
+
+                            filtered_courses = [course for course in finalmarkdata if course['course_type'] == 13]
+                            
+                            for course in filtered_courses:
+                                
+                                if course['grade'] == "":
+                                    prgm_det = {
+                                        "programme_type": prgm_type_id,
+                                        "programme_group": prg_grp_id,
+                                        "programme_class": prg_class_id,
+                                    }
+                                    percentage = (float(course["intern"]) / course["intern_max"]) * 100
+                                    
+                                    if prg_class_id in [B_TECH]:
+                                        gpoint = find_gpa_btech(percentage)
+                                    else:
+                                        gpoint = percentage / 10
+                                    
+                                    grade = ug_grade_classifier(prgm_det, gpoint)
+                                    course["grade_point"] = gpoint
+                                    course['credits'] = 3
+                                    
+                                    if course['credits']:
+                                        course["credit_point"] = round(gpoint * course['credits'], 2)
+                                    
+                                    course["grade"] = grade
+
+                                elif course['credits'] in ["", None, 0.0]:
+                                    course['credits'] = 3
+
+
                          
                         data = {
                             "candidate_name": fullname,
@@ -18537,7 +18611,7 @@ class ConsolidatedPortal(APIView):
 
 
             #---------------------------- New-Gen UG ----------------------------#
-            if prgm_group_id == 3 and prgm_type_id==7 :
+            if (prgm_group_id == 3 and prgm_type_id==7) or (program_class in [B_TECH]):
                 prg_sem = ProgrammeSemester.objects.filter(
                             programme=programme
                         ).last()
@@ -20734,7 +20808,83 @@ class ConsolidatedPortal(APIView):
                                     i["max_marks"] = i["intern_max"] + i["external_max"]
                                 grandtotal_max+=i["max_marks"]
 
+                        if prg_class_id in [B_TECH]:
 
+                            for crs_data in finalmarkdata:
+                                stud_sem_crs = StudentSemesterCourse.objects.filter(
+                                    student_semester__colg_batch_prgm_sem__prgm_semester__semester_id=crs_data['semester_id'],
+                                    prgm_sem_course__course__code=crs_data["course_code"]
+                                )
+
+                                crs_wise_dfm_id = [
+                                    x for x in digitfalsenum if DigitalFalseNumber.objects.filter(
+                                        id=x,
+                                        exam_registration_course__student_semester_course__prgm_sem_course__course__code=crs_data["course_code"]
+                                    ).exists()
+                                ]
+
+                                crs_mnth_n_yr, crs_pass_status = course_wise_month_n_yr(crs_wise_dfm_id, stud_sem_crs)
+                                crs_data["month_and_year"] = crs_mnth_n_yr
+                                crs_data["course_pass_status"] = crs_pass_status
+
+                            gradecard_ser = GradeCardSerializer(grade_card, many=True).data
+
+                           
+                            for gradecard in gradecard_ser:
+                                    course_code = gradecard['course_code']
+                                    new_grade = gradecard['grade']
+                                    for finalmark in finalmarkdata:
+                                        if finalmark['course_code'] == course_code:
+                                            finalmark['grade'] = new_grade
+                                            break   
+
+                            
+                            for i in finalmarkdata:
+                                    if i["course_type"] == 13:
+                                        crs = CourseParamsValue.objects.filter(
+                                            course__code=i.get("course_code"),
+                                            course_parms_programme_type__course_parms__title="Internal Marks",
+                                            course_parms_programme_type__programme_type_id=prgm_type_id,
+                                        ).values("course__code").order_by("course__code").annotate(
+                                            mrk_flt=Cast("course_parmas_value", FloatField())
+                                        ).annotate(max_mark=Sum("mrk_flt"))
+
+                                        i['intern_max'] = crs[0].get("max_mark") if crs else "-"
+
+
+                            filtered_courses = [course for course in finalmarkdata if course['course_type'] == 13]
+                            
+                            for course in filtered_courses:
+                                
+                                if course['grade'] == "":
+                                    prgm_det = {
+                                        "programme_type": prgm_type_id,
+                                        "programme_group": prg_grp_id,
+                                        "programme_class": prg_class_id,
+                                    }
+                                    percentage = (float(course["intern"]) / course["intern_max"]) * 100
+                                    
+                                    if prg_class_id in [B_TECH]:
+                                        gpoint = find_gpa_btech(percentage)
+                                    else:
+                                        gpoint = percentage / 10
+                                    
+                                    grade = ug_grade_classifier(prgm_det, gpoint)
+                                    course["grade_point"] = gpoint
+                                    course['credits'] = 3
+                                    
+                                    if course['credits']:
+                                        course["credit_point"] = round(gpoint * course['credits'], 2)
+                                    
+                                    course["grade"] = grade
+
+                                elif course['credits'] in ["", None, 0.0]:
+                                    course['credits'] = 3
+
+
+                 
+
+                 
                         data = {
                             "candidate_name": fullname,
                             "candidate_code": candidate_code,

@@ -91,7 +91,7 @@
     }
 
     .border-new{
-        border-top:1px solid gray
+        border-top:1px solid gray;
         padding: 5px 3px;
         text-align: center;
     }
@@ -1124,6 +1124,105 @@
             </tr>
         </table>
     </section>
+    <section class = "btech_consolidated">
+        <table>
+            <tr>
+            <th style="text-align: left; width: 25% !important;"><img
+                    src="{% static 'assets/img/qr.png' %}" width="75px;" height="75px;"
+                    alt="QR not available. Please generate the marklist" id="qr-img">
+            </th>
+            <th style="text-align: center; width: 50% !important;">
+                <img src="{% static 'assets/img/uok_logo.png' %}" width="75px;"
+                    height="75px;">
+            </th>
+            <th style="text-align: right; width: 25% !important;"></th>
+        </tr>
+        <tr>
+            <th colspan="3" style="text-align: center; font-size: 17px; padding: 5px 0px;">UNIVERSITY OF KERALA</th>
+        </tr>
+        <tr style="text-align: center; font-size:10px;">
+            <td colspan="3" style="width: auto; padding: 0px 0px 5px 0px;">
+                Re-accredited&nbsp;by&nbsp;NAAC&nbsp;with&nbsp;A++&nbsp;GRADE</td>
+        </tr>
+        </table>
+        <table style="margin-bottom: 0px;">
+        <!-- <tr style="text-align: left; font-size: 13px;">
+                <td class="space"><code>Serial No.&nbsp;:&nbsp;023</code></td>
+                <td class="space" style="text-align: right;"><code>Thiruvananthapuram</code></td>
+        </tr> -->
+        <tr style="text-align: left; font-size: 13px;">
+            <td class="space"></td>
+            <td class="space" style="text-align: right;" id="btech-date-gen">
+            </td>
+        </tr>
+        </table>
+        <table style="margin-bottom: 10px;">
+        <tr style="text-align: center; font-size: 14px;">
+            <th colspan="6" class="space" style="padding: 0px 10px 0px;">MEMORANDUM</th>
+        </tr>
+        <tr style="text-align: left; font-size: 12px;">
+            <td class="space">Name</td>
+            <td class="space">:</td>
+            <th class="space" id="btech-cand-name-ug">--NAME--</th>
+            <td class="space" style="text-align: right;">Candidate Code</td>
+            <td class="space" style="text-align: right;">:</td>
+            <td class="space" style="text-align: right;" id="btech-cand-code-ug">--CODE--</td>
+        </tr>
+        <tr style="text-align: left; font-size: 12px;">
+            <td class="space" style="width: 20%;">Programme</td>
+            <td class="space" style="width: 3%;">:</td>
+            <td class="space" id="btech-prgm-name-ug">--PROGRAME--</td>
+            <td class="space" style="text-align: right;">Month & Year</td>
+            <td class="space" style="text-align: right;">:</td>
+            <td class="space" style="text-align: right;" id="btech-month-year-ug">--MNTHYEAR--</td>
+        </tr>
+        <tr>
+            <th colspan="6" style="text-align: center; font-size: 14px; padding: 10px 0px 0px;">CONSOLIDATED
+                STATEMENT OF GRADES</th>
+        </tr>
+        </table>
+        <table class="border" style="text-align: center; font-size: 11px; position: relative;">
+            <h1 id="watermark">UNIVERSITY OF KERALA</h1>
+            <tr>
+                <th class="border">COURSE CODE</th>
+                <th class="border">COURSE</th>
+                <th class="border">CREDITS</th>
+                <th class="border">GRADE</th>
+                <th class="border">MONTH & YEAR OF EXAMINATION</th>
+                
+            </tr>
+            
+            <tbody id="btech-preview-sem-one">
+            </tbody>
+            
+        </table>
+        <!-- <table style="margin-top: 5px; font-size: 10px;">
+            <tr><td >ESA-End Semester Assessment,CA-Continuous Assessment,</td></tr>
+            <tr><td>For in a Semester:Minimum 50% marks in each subject.</td></tr>
+            <tr><td>For Complete Pass in all Semesters with not less than in each subject.</td></tr>
+        </table> -->
+        
+    
+        <table style="margin-top: 10px;">
+            <tr>
+                <td class="space" style="text-align: left; font-size: 12px;">&nbsp;</td>
+                <td style="text-align: right; font-size: 12px;" rowspan="3"><img src="{% static 'assets/img/CEsigngreen.png' %}" width="150px;"height="60px;" alt="controller's signature" id="sign-img"></td>
+            </tr>
+            <td style="text-align: right; font-size: 13px;" rowspan="3">
+            
+            </td>
+            <tr>
+                <td class="space" style="text-align: left; font-size: 12px;">&nbsp;</td>
+            </tr>
+            <tr>
+                <td class="space" style="text-align: left; font-size: 12px;">&nbsp;</td>
+            </tr>
+            <tr>
+                <td class="space" style="text-align: left; font-size: 13px;"></td>
+                <td style="text-align: right; font-size: 12px;">Controller of Examinations</td>
+            </tr>
+        </table>
+    </section>
         <!-- END CONSOLIDATED CERTIFICATE-->
     </div>
     <div class="modal-footer">
@@ -1968,6 +2067,7 @@
         var mainSection = document.querySelector(".main");
         var pgSection = document.querySelector(".bed_section");
         var llbSection = document.querySelector(".llb_consolidated");
+        var btechSection = document.querySelector(".btech_consolidated");
 
         if (data.programmeClassId == 15){
 
@@ -1987,6 +2087,7 @@
             var programme_name = data.programmeClassName+' '+data.programmeName + ' ('+ data.programmeCode + ')  '
             mainSection.style.display = "none";
             llbSection.style.display="none";
+            btechSection.style.display="none";
             $("#cand-code-bed").html(candidate_code);
             $("#cand-name-bed").html(candidate_name);
             $('#pgm-bed').html(programme_name)
@@ -2371,7 +2472,7 @@
         {
             pgSection.style.display = "none";
             llbSection.style.display="none";
-     
+            btechSection.style.display="none";
 
             gradecarddata=data.consolgradecard
             var programme_title = ' Double Main First Degree Programme under Choice Based Credit and Semester (CBCS) System ';
@@ -2637,11 +2738,58 @@
         
     }
         
+        else if (data.programmeClassId == 6){
+
+            pgSection.style.display = "none";
+            mainSection.style.display = "none";
+            llbSection.style.display="none";
+
+            $("#btech-cand-code-ug").html(candidate_code);
+            $("#btech-cand-name-ug").html(candidate_name);
+            $("#btech-prgm-name-ug").html(programme_name);
+
+            $('#btech-date-gen').html(apprvl_date);
+
+            var tbody = $("#btech-preview-sem-one");
+            tbody.empty();
+
+            var sgpa_data=data.sgpaList;
+            var semlist = []; 
+
+            $.each(sgpa_data, function (index, sgpa) {
+            semlist.push(sgpa.semesterId);
+            tbody.append(`<tr >
+                        <th class="border pth" colspan="12" style="text-align: center;">
+                            Semester ${sgpa.semesterId} - ${sgpa.sgpa}  </th>
+                        </tr>`);
+            results = results_total.filter((obj) => ('semesterId' in obj) && ($.inArray(obj.semesterId, semlist) !== -1))
+            $.each(results, function (index, result) {
+                tbody.append(`<tr>
+                    <td class="border-l">${result.courseCode}</td>
+                    <td class="border-l" style="text-align: left;">${result.courseName}</td>
+                    <td class="border-l">${result.credits}</td>
+                    <td class="border-l">${result.grade}</td>
+                    <td class="border-l">${result.monthAndYear}</td>
+                
+                    </tr>`);
+            });
+
+
+            semlist.pop()
+
+
+
+
+            });
+
+
+            }
         else
 
         {
             pgSection.style.display = "none";
             mainSection.style.display = "none";
+            btechSection.style.display="none";
             var programme_name = data.programmeClass +" - "+data.programmeName
             $("#llb-cand-code-ug").html(candidate_code);
             $("#llb-cand-name-ug").html(candidate_name);
