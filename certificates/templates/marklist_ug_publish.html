@@ -2062,7 +2062,7 @@ END CUSTOM STYLE FILE  -->
                                 var semester = data.semester;
                                 var month_year = data.examData.examMonth + " " + data.examData.examYear
                                 var sign = data.sign;
-                                var plvf_course_types = [8, 9, 19];
+                                var plvf_course_types = [];
                                 // var apprvl_date = data.apprvlDate.toString()
 
                                 results = results_total.filter((obj) => ('courseType' in obj) && ($.inArray(obj.courseType, plvf_course_types) == -1))
