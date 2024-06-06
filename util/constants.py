@@ -1725,3 +1725,8 @@ REGENERATE_PRG_GROUP_FECTH = "Regenerate program group fetched"
 
 ##--- Old Student QR Regular Expression Pattern ---##
 OLD_STUD_QR_RE_PATTERN = r'\d+\|[A-Z] \d{4}'
+
+
+####==================================================TEACHER COURSE ALLOCATION================================================####
+
+TEACHER_COURSE_ALLOCATION_DATES_ASSIGNED = "Successfully assigned Teacher Course Allocation dates!"

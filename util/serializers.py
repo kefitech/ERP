@@ -2758,7 +2758,7 @@ class ProgrammeSerializers(serializers.ModelSerializer):
     class Meta:
         
         model=Programme
-        fields=["programme_id","title","code"]
+        fields=["programme_id","title","code","status"]
 
         extra_kwargs = {
         'created_on': {'write_only': True},
