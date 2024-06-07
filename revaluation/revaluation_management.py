@@ -2308,7 +2308,6 @@ class StudentResultModalView(APIView):
 
             prgm_grp_ttl = examreg.first().student_semester.colg_batch_prgm_sem.prgm_semester.programme.programme_group.title
             
-
             request.data['candidate_code']=user.username
             request.data['exam'] = exam_id.id
             request.data['prgm'] =  examreg.first().student_semester.colg_batch_prgm_sem.prgm_semester.programme.id
@@ -2316,11 +2315,9 @@ class StudentResultModalView(APIView):
             
             request.data['request_type'] = ERP_API_TYPE_STUDENT_RESULT_VIEW
             
-
             other_api_url = 'http://10.20.20.105/certificates/single-student-details-marklist/'+str(user)
-            # other_api_url = 'http://erp:8088/certificates/single-student-details-marklist/'+str(user)
+            # other_api_url = 'http://erp:8000/certificates/single-student-details-marklist/'+str(user)
             # other_api_url = 'http://10.20.20.142/certificates/single-student-details-marklist/'+str(user)
-
 
             api_key = 'a205ce2c1554fb6f3d905805c99c8078d41d5a01'
             

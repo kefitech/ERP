@@ -50,8 +50,11 @@ from django.core.exceptions import PermissionDenied
 from rest_framework import permissions
 from django.http import HttpResponseForbidden
 import pytz
-
-
+from django.shortcuts import redirect
+from django.urls import reverse
+from django.http import HttpRequest
+import requests
+ 
 
 
 
@@ -278,54 +281,79 @@ class StudentMarkViewListing(APIView):
                     StudentDetails["programme"] = ExamRegistrationObj.student_semester.colg_batch_prgm_sem.prgm_semester.programme.name
 
                     ExamRegistrationCourseMapperObj=ExamRegistrationCourseMapper.objects.filter(exam_registration=ExamRegistrationObj).all()
-
+                    dfm_crs_mpr={}
                     for ExmRegstrCrsMprObj in ExamRegistrationCourseMapperObj:
-                        courseDetail={}
-                        courseDetail["id"] = ExmRegstrCrsMprObj.student_semester_course.prgm_sem_course.course.id
-                        courseDetail["course_name"] = ExmRegstrCrsMprObj.student_semester_course.prgm_sem_course.course.name
-                        courseDetail["code"] = ExmRegstrCrsMprObj.student_semester_course.prgm_sem_course.course.code
-
-                        studentMarkViewListingData.append(courseDetail)
-
                         DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(exam_registration_course_id=ExmRegstrCrsMprObj).first()
-                        courseDetail["DfmId"] = DigitalFalseNumberObj.id
+                        dfm_crs_mpr[ExmRegstrCrsMprObj.student_semester_course.prgm_sem_course.course.id]=DigitalFalseNumberObj.id
+                        # courseDetail={}
+                        # courseDetail["id"] = ExmRegstrCrsMprObj.student_semester_course.prgm_sem_course.course.id
+                        # courseDetail["course_name"] = ExmRegstrCrsMprObj.student_semester_course.prgm_sem_course.course.name
+                        # courseDetail["code"] = ExmRegstrCrsMprObj.student_semester_course.prgm_sem_course.course.code
+                        # studentMarkViewListingData.append(courseDetail)
+                        # courseDetail["DfmId"] = DigitalFalseNumberObj.id
+                        # FalseNumberMarkObj=FalseNumberMark.objects.filter(digital_false_no_id=DigitalFalseNumberObj.id).first()
                         
-                        FalseNumberMarkObj=FalseNumberMark.objects.filter(digital_false_no_id=DigitalFalseNumberObj.id).first()
-                        
-                        if(FalseNumberMarkObj):
-                            ESAMark=mark_decrypt(FalseNumberMarkObj.mark)
+                        # if(FalseNumberMarkObj):
+                        #     ESAMark=mark_decrypt(FalseNumberMarkObj.mark)
                             
-                            courseDetail["ESAMark"] = ESAMark
-                        else:
-                            PLVFMarkEntryObj=PLVFMarkEntry.objects.filter(digital_false_no_id=DigitalFalseNumberObj.id).first()
-                            if(PLVFMarkEntryObj):
-                                PLVFMark=mark_decrypt(PLVFMarkEntryObj.mark)
-                                courseDetail["ESAMark"] = PLVFMark
-                            else:
-                                courseDetail["ESAMark"] = "--"
+                        #     courseDetail["ESAMark"] = ESAMark
+                        # else:
+                        #     PLVFMarkEntryObj=PLVFMarkEntry.objects.filter(digital_false_no_id=DigitalFalseNumberObj.id).first()
+                        #     if(PLVFMarkEntryObj):
+                        #         PLVFMark=mark_decrypt(PLVFMarkEntryObj.mark)
+                        #         courseDetail["ESAMark"] = PLVFMark
+                        #     else:
+                        #         courseDetail["ESAMark"] = "--"
+
+                        # # --------------------------------------------------To find CA Mark - Start--------------------------------------------------------------
+                        # CollegeBatchProgrammeSemesterObj=CollegeBatchProgrammeSemester.objects.filter(id=data.colg_batch_prgm_sem.id).first()
+                        # CourseMasterObj=CourseMaster.objects.filter(id=ExmRegstrCrsMprObj.student_semester_course.prgm_sem_course.course.id).first()                        
+                        # ProgrammeCourseSemesterObj=ProgrammeCourseSemester.objects.filter(course=CourseMasterObj,programme_semester=CollegeBatchProgrammeSemesterObj.prgm_semester).first()
+                        # StudentSemesterCourseObj=StudentSemesterCourse.objects.filter(prgm_sem_course=ProgrammeCourseSemesterObj,student_semester=data).first()
+                        # StudentSemesterCourseInternalMarkObj=StudentSemesterCourseInternalMark.objects.filter(student_semester_course=StudentSemesterCourseObj).first()
+                        # if StudentSemesterCourseInternalMarkObj:
+                        #     courseDetail["CAMark"] = mark_decrypt(StudentSemesterCourseInternalMarkObj.internal_mark)
+                        # else:
+                        #     courseDetail["CAMark"] = "NA"
+                        # # --------------------------------------------------To find CA Mark - End--------------------------------------------------------------
+                    
+                    usr_id=User.objects.filter(username=candidateCode).first()
+                    params = {"exam_value": ExamId, "semester": semester, "usr_id": usr_id.id}
+                    reversed_url = reverse('student-result-view')
+                    # reversed_url = reverse('student-result-view') + '?' + '&'.join([f'{k}={v}' for k, v in params.items()])
+                    http_host = request.META.get('HTTP_HOST')
+                    http_protocol = 'http://' if not request.is_secure() else 'https://'
+                    full_url = http_protocol + http_host + reversed_url
+                    api_key = 'a205ce2c1554fb6f3d905805c99c8078d41d5a01'
+                    headers = {
+                        'Authorization': f'Token {api_key}',
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    }
+                    
+                    try:
+                        response = requests.post(full_url, headers=headers,json=params,verify=False)
+                        response.raise_for_status()  # This checks for HTTP error responses
+                        api_resp=response.json()
+                        api_resp_data = api_resp['data']
+                        
+                    except Exception as e:                    
+                        logger.error(e,exc_info=True)
+
+                    for i in api_resp_data.get('internalData'):
+                        courseDetail={}
+                        course_id=CourseMaster.objects.filter(code=i.get('courseCode')).first().id
+                        courseDetail["id"] = course_id
+                        courseDetail["code"] = i.get('courseCode')
+                        courseDetail["course_name"] = i.get('courseName')
+                        courseDetail["ESAMark"] = i.get('final')
+                        courseDetail["CAMark"] = i.get('intern')
+                        for key, value in dfm_crs_mpr.items():
+                            if key==course_id:
+                                courseDetail["DfmId"] = value
                             
-
-                        # --------------------------------------------------To find CA Mark - Start--------------------------------------------------------------
-                        CollegeBatchProgrammeSemesterObj=CollegeBatchProgrammeSemester.objects.filter(id=data.colg_batch_prgm_sem.id).first()
-                        
-                        CourseMasterObj=CourseMaster.objects.filter(id=ExmRegstrCrsMprObj.student_semester_course.prgm_sem_course.course.id).first()
-                        
-                        ProgrammeCourseSemesterObj=ProgrammeCourseSemester.objects.filter(course=CourseMasterObj,programme_semester=CollegeBatchProgrammeSemesterObj.prgm_semester).first()
-                        
-                        StudentSemesterCourseObj=StudentSemesterCourse.objects.filter(prgm_sem_course=ProgrammeCourseSemesterObj,student_semester=data).first()
-                        
-                        StudentSemesterCourseInternalMarkObj=StudentSemesterCourseInternalMark.objects.filter(student_semester_course=StudentSemesterCourseObj).first()
-                        if StudentSemesterCourseInternalMarkObj:
-                            courseDetail["CAMark"] = mark_decrypt(StudentSemesterCourseInternalMarkObj.internal_mark)
-                        else:
-                            courseDetail["CAMark"] = "NA"
-                        # --------------------------------------------------To find CA Mark - End--------------------------------------------------------------
-
-                    
-
-
-                    
-                                  
+                        studentMarkViewListingData.append(courseDetail)
+   
             return format_response(True,FETCH_SUCCESS_MSG,data={"StudentDetails":StudentDetails,"studentMarkViewListingData":studentMarkViewListingData,"GraceType":GraceTypeSerializerData},status_code=status.HTTP_200_OK,template_name=None)
         except Exception as e:
             logger.error(e,exc_info=True)
