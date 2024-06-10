@@ -966,6 +966,8 @@ class StudentSemester(Base):
         db_table = "pgd_stud_colg_prgm_sem"
 
 
+
+
 class StudentSemesterCourse(Base):
     student_semester = models.ForeignKey(StudentSemester,on_delete=models.CASCADE)
     prgm_sem_course = models.ForeignKey(ProgrammeCourseSemester,on_delete=models.CASCADE)
