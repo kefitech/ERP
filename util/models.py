@@ -3524,6 +3524,7 @@ class GradeCardExtention(Base):
     exam_registration = models.ForeignKey(ExamRegistration,on_delete=models.CASCADE,null=True,blank=True)
     revaluation_mark = models.CharField(max_length=500,null=True)
     scrunity_mark = models.CharField(max_length=500,null=True)
+    total_mark = models.CharField(max_length=500,null=True)
     cp=models.CharField(max_length=5000,null=True)
     gp=models.CharField(max_length=500,null=True)
     grade=models.CharField(max_length=500,null=True)
