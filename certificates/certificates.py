@@ -2374,7 +2374,7 @@ class FetchSemester(ListAPIView):
                 ),
             )
             .filter(programme_id=programme_id)
-            .all()
+            .all().order_by('semester_id')
         )
 
         semesters = ProgrammeSemesterListSerializers(
