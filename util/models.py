@@ -3522,7 +3522,10 @@ class GradeCardExtention(Base):
     exam_registration = models.ForeignKey(ExamRegistration,on_delete=models.CASCADE,null=True,blank=True)
     revaluation_mark = models.CharField(max_length=500,null=True)
     scrunity_mark = models.CharField(max_length=500,null=True)
-
+    cp=models.CharField(max_length=5000,null=True)
+    gp=models.CharField(max_length=500,null=True)
+    grade=models.CharField(max_length=500,null=True)
+    internal_mark_type_id=models.ForeignKey(ExamRegistrationTypeMaster,on_delete=models.CASCADE,null=True,blank=True)
     class Meta:
         db_table = "pgd_res_std_grade_card_extn"
 
