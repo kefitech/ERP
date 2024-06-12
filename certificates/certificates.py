@@ -12453,7 +12453,7 @@ class GenerateUGConsolidate(APIView):
                                     course["grade"] = grade
 
                                 elif course['credits'] in ["", None, 0.0]:
-                                    course['credits'] = 3
+                                    course['credits'] = "-"
 
 
                          
@@ -20926,7 +20926,7 @@ class ConsolidatedPortal(APIView):
                                     course["grade"] = grade
 
                                 elif course['credits'] in ["", None, 0.0]:
-                                    course['credits'] = 3
+                                    course['credits'] = "-"
 
 
                  
