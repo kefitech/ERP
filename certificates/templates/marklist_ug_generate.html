@@ -2771,7 +2771,7 @@
                 $("#bdate").html();
                
 
-                var plvf_course_types = [];
+                var plvf_course_types = [13,8,7];
                 (function () {
                     qr = new QRious({
                         element: document.getElementById("qr-img"),
@@ -2786,6 +2786,13 @@
                 tbody.empty();
                 results = results_total.filter((obj) => ('courseType' in obj) && ($.inArray(obj.courseType, plvf_course_types) == -1))
                 results_plvf = results_total.filter((obj) => (!('courseType' in obj)) || ($.inArray(obj.courseType, plvf_course_types) !== -1))
+                results_plvf.sort((a, b) => {
+                    // Handle objects with no courseType by moving them to the end
+                    if (!('courseType' in a)) return 1;
+                    if (!('courseType' in b)) return -1;
+                    
+                    return plvf_course_types.indexOf(a.courseType) - plvf_course_types.indexOf(b.courseType);
+                });
                 intern_awarded = 0.0
                 intern_max = 0.0
                 esa_awarded = 0.0
@@ -2996,9 +3003,6 @@
                 
                 var tbody = $("#preview-btechmax");
                 tbody.empty();
-                results = results_total.filter((obj) => ('courseType' in obj) && ($.inArray(obj.courseType, plvf_course_types) == -1))
-                results_plvf = results_total.filter((obj) => (!('courseType' in obj)) || ($.inArray(obj.courseType, plvf_course_types) !== -1))
-                
                 intern_awarded = 0.0
                 intern_max = 0.0
                 esa_awarded = 0.0
@@ -3022,11 +3026,16 @@
 
                 $.each(results, function (index, result) {
                   
-                    var smsum =result.internMax+result.externalMax
                     var max_intern = result.internMax
                     
                     if (result.externalMax == "-") {
                        var smsum = result.internMax
+                    }
+                    else if  (result.internMax == "-"){
+                        var smsum = result.externalMax
+                    }
+                    else{
+                        var smsum =result.internMax+result.externalMax
                     }
                     if (max_intern == "-") {
                         max_intern = 0.0
@@ -3102,8 +3111,15 @@
                 total_min = 0.0
                 $.each(results_plvf, function (index, result) {
                     var max_intern = result.internMax
-                   
-                    var smsum =result.internMax+result.externalMax
+                    if (result.externalMax == "-") {
+                       var smsum = result.internMax
+                    }
+                    else if  (result.internMax == "-"){
+                        var smsum = result.externalMax
+                    }
+                    else{
+                        var smsum =result.internMax+result.externalMax
+                    }
                     if (max_intern == "-") {
                         max_intern = 0.0
                     }
@@ -3192,8 +3208,6 @@
                 //     });
              
            }
-            
-
             // ------------- LLB ------------- //
             if (llbclasss.includes(data.programClassId)){
                 mainSection.style.display = "none";

@@ -297,7 +297,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13,
-                    # student_semester__student_details__candidate_code='51521132004'
+                    # student_semester__student_details__candidate_code='95822500001'
                 )
                 .all()
             )
@@ -5235,10 +5235,11 @@ class UGMarkListGenerate(APIView):
                             grade = ug_grade_classifier(prgm_det, gpoint)
                             course["grade_point"]=gpoint
                             # TODO: Get course from course params.
-                            course['credits']=3
-
-                            if course['credits']:
-                                course["credit_point"] = round(gpoint * course['credits'], 2)
+                            if program_class_id in [B_TECH,]:
+                                course['credits']='-'
+                            else:
+                                if course['credits']:
+                                    course["credit_point"] = round(gpoint * course['credits'], 2)
 
                             course["grade"]=grade
 
@@ -5341,6 +5342,7 @@ class UGMarkListGenerate(APIView):
                         student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                         student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                         exam=exam_id,status_id=13
+                        # ,student_semester__student_details__candidate_code='33620138047'
                     )
                     .all()
                 )
@@ -8197,7 +8199,9 @@ class GenerateUGConsolidate(APIView):
                 .filter(
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
-                    exam=exam,status_id=13
+                    exam=exam,status_id=13,
+                    # student_semester__student_details__candidate_code='33620138047'
+
                 )
                 .all()
             )
@@ -8295,7 +8299,9 @@ class GenerateUGConsolidate(APIView):
                 examprgm_id=[]
                 result_gen_status_list=[]
                 data_col_list=[]
-
+                # x = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details)
+                # for i in x:
+                #     print(i.id,"|",i.status_id)
                 is_failed = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details,status_id=49).exists()
                 if not is_failed :
                     if prg_class_id == 15 :
@@ -11396,7 +11402,6 @@ class GenerateUGConsolidate(APIView):
                         sgpa_mark = []
                         course_pass = "PASSED"
                         if final_sem in current_semester__list: 
-                            print(True,'true')
                             cgpa_status = True
                             mark_dict_list = {"status": cgpa_status}
 
@@ -12821,7 +12826,6 @@ class MarklistPortal(APIView):
             f_mark = Fernet(private_key.encode())
             for exam_reg in examregs:
                 examreg = {exam_reg}
-
                 ##--- Check if Result withheld ---##
                 if WithHeldStudents.objects.filter(exam_registration_id=exam_reg.id, status_id=ACTIVE_STATE).exists():
                     return format_response(False,
@@ -18511,11 +18515,11 @@ class MarklistPortal(APIView):
                                 
                                 grade = ug_grade_classifier(prgm_det, gpoint)
                                 course["grade_point"]=gpoint
-                                # TODO: Get course from course params.
-                                course['credits']=3
-
-                                if course['credits']:
-                                    course["credit_point"] = round(gpoint * course['credits'], 2)
+                                if program_class_id in [B_TECH,]:
+                                    course['credits']='-'
+                                else:
+                                    if course['credits']:
+                                        course["credit_point"] = round(gpoint * course['credits'], 2)
 
                                 course["grade"]= "" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" or prgm_type_id != 5 else grade
 
