@@ -2018,7 +2018,6 @@ END CUSTOM STYLE FILE  -->
                             //---------------------- Btech ----------------------//
                             if (candidates[0].prgmTypeId == 8 && candidates[0].prgmGroupId == 3 && candidates[0].programClassId == 6){
                                 $.each(candidates, function (index, candidate) {
-                                // //console.log(candidate)
 
                                 var data = candidate;
                                 var results = data.internalData;
@@ -2062,12 +2061,19 @@ END CUSTOM STYLE FILE  -->
                                 var semester = data.semester;
                                 var month_year = data.examData.examMonth + " " + data.examData.examYear
                                 var sign = data.sign;
-                                var plvf_course_types = [];
+                                var plvf_course_types = [13,8,7];
                                 // var apprvl_date = data.apprvlDate.toString()
 
                                 results = results_total.filter((obj) => ('courseType' in obj) && ($.inArray(obj.courseType, plvf_course_types) == -1))
 
                                 results_plvf = results_total.filter((obj) => (!('courseType' in obj)) || ($.inArray(obj.courseType, plvf_course_types) !== -1))
+                                results_plvf.sort((a, b) => {
+                                    // Handle objects with no courseType by moving them to the end
+                                    if (!('courseType' in a)) return 1;
+                                    if (!('courseType' in b)) return -1;
+                                    
+                                    return plvf_course_types.indexOf(a.courseType) - plvf_course_types.indexOf(b.courseType);
+                                });
                                 intern_awarded = 0.0
                                 intern_max = 0.0
                                 esa_awarded = 0.0
