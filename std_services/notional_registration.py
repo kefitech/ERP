@@ -86,7 +86,7 @@ def mark_encryption(mark):
 def txt_encrypt(message):
     message = str(message)
 
-    with open("public_key.pem", "rb") as key_file:
+    with open("public_key_notional.pem", "rb") as key_file:
         public_key = serialization.load_pem_public_key(
             key_file.read(), backend=default_backend()
         )
@@ -109,21 +109,43 @@ def txt_encrypt(message):
     except Exception as e:
         logger.error(e, exc_info=True)
 
+def mark_decrypt(data):
+    try:
+        with open("pvt_key_me.pem", "r") as privatefile:
+            private_key = privatefile.read()
+        f = Fernet(private_key.encode())
+        decrypted_mark = f.decrypt(
+            (str(data[2 : len(data) - 1]).encode())
+        ).decode()
+        return float(decrypted_mark)
+    except Exception as e:
+        return 0.0
 
+def mark_decrypt(data):
+    try:
+        with open("pvt_key_me.pem", "r") as privatefile:
+            private_key = privatefile.read()
+        f = Fernet(private_key.encode())
+        decrypted_mark = f.decrypt(
+            (str(data[2 : len(data) - 1]).encode())
+        ).decode()
+        return float(decrypted_mark)
+    except Exception as e:
+        return 0.0
 
 # ------------------> Notional registration module start <------------------
 
-#Finding sem for notional registration and checking whether sem registration is done on notional sem
+#Fetching semesters of the course for notional registration 
 class NotionalSemesterFetch(APIView):
     def get(self,request):
         return format_response(
-                True,
-                FETCH_SUCCESS_MSG,
-                data={},
-                status_code=status.HTTP_200_OK,
-                template_name="notional.html",
+            True,
+            FETCH_SUCCESS_MSG,
+            data={},
+            status_code=status.HTTP_200_OK,
+            template_name="notional.html",
         )
-    
+        
     def post(self,request):
         try:
             candid = request.data.get("candid")
@@ -150,15 +172,7 @@ class NotionalSemesterFetch(APIView):
         )
     
 # --------> Checking whether sem registration is done on notional sem <-----------
-class NotionalSemesterRegistrationCheck(APIView):
-    def get(self,request):
-        return format_response(
-            True,
-            FETCH_SUCCESS_MSG,
-            data={},
-            status_code=status.HTTP_200_OK,
-            template_name="notional.html"
-        )
+class NotionalSemesterRegistrationCheck(ListAPIView):
 
     def post(self,request):
         try:
@@ -197,15 +211,8 @@ class NotionalSemesterRegistrationCheck(APIView):
 # --------> Semester not registered in notional semester <------------
 
 #For taking semester courses if semester not registered in notional registration
-class NotionalSemesterCoursesFetch(APIView):
-    def get(self,request):        
-        return format_response(
-                True,
-                FETCH_SUCCESS_MSG,
-                data={},
-                status_code=status.HTTP_200_OK,
-                template_name="notional.html",
-        )
+class NotionalSemesterCoursesFetch(ListAPIView):
+
     
     def post(self,request):
         try:
@@ -246,15 +253,7 @@ class NotionalSemesterCoursesFetch(APIView):
 
 
 #API for semester registration and semester course registration for notional registration
-class NotionalSemesterRegistration(APIView):
-    def get(self,request):
-        return format_response(
-            True,
-            FETCH_SUCCESS_MSG,
-            data={},
-            status_code=status.HTTP_200_OK,
-            template_name="notional.html",
-        )
+class NotionalSemesterRegistration(ListAPIView):
     
     def post(self,request):
         try:
@@ -266,13 +265,14 @@ class NotionalSemesterRegistration(APIView):
            # ---------> Registering semester <---------
             #Mapping CollegeBatchProgrammeSemester
             
-            stu_sem=StudentSemesterCourse.objects.filter(
-                student_semester__student_details__candidate_code=candid
+            stu_sem=StudentSemester.objects.filter(
+                student_details__candidate_code=candid,
+                colg_batch_prgm_sem__prgm_semester__semester__title=sem
                 ).last()
             
-            pgm=stu_sem.student_semester.colg_batch_prgm_sem.prgm_semester.programme
+            pgm=stu_sem.colg_batch_prgm_sem.prgm_semester.programme
             
-            connectcbps=stu_sem.student_semester.colg_batch_prgm_sem.college_batch_prgm
+            connectcbps=stu_sem.colg_batch_prgm_sem.college_batch_prgm
             
             pgmsem=ProgrammeSemester.objects.get(
                 programme=pgm,
@@ -298,6 +298,7 @@ class NotionalSemesterRegistration(APIView):
             semreg.updated_by=request.user 
             semreg.status_id=FAIL
             semreg.save()
+
                     
             exm_typ=ExamRegistrationTypeMaster.objects.get(code=EXAM_TYPE_SUPPLEMENTARY)
 
@@ -329,22 +330,16 @@ class NotionalSemesterRegistration(APIView):
 # ------>Semester already registered for notional semester<--------- 
 
 #API for displaying notional exam code
-class NotionalExamCodeFetch(APIView):
-    def get(self,request):        
-        return format_response(
-            True,
-            FETCH_SUCCESS_MSG,
-            data={},
-            status_code=status.HTTP_200_OK,
-            template_name="notional.html",
-        )
-    
+class NotionalExamCodeFetch(ListAPIView):
+
     def post(self,request):
         try:
             candid = request.data.get("candid")
             sem=request.data.get("sem")
         
-                        
+            studet=StudentDetail.objects.filter(candidate_code=candid).last()
+            
+
             #taking examcode from studentsemester. 
             check_can_sem=StudentSemester.objects.filter(
                 student_details__candidate_code=candid,
@@ -369,15 +364,7 @@ class NotionalExamCodeFetch(APIView):
         )
 
 #taking course id, name and code for notional exam
-class NotionalExamCoursesFetch(APIView):
-    def get(self,request):        
-        return format_response(
-                True,
-                FETCH_SUCCESS_MSG,
-                data={},
-                status_code=status.HTTP_200_OK,
-                template_name="notional.html",
-        )
+class NotionalExamCoursesFetch(ListAPIView):
     
     def post(self,request):
         try:
@@ -388,13 +375,31 @@ class NotionalExamCoursesFetch(APIView):
             stu_name=StudentDetail.objects.filter(candidate_code=candid).last()
             student_name=stu_name.student.user.first_name+' '+stu_name.student.user.last_name
             
-            #To take course code and course name
+            #To take course code and course name and internal marks
             crs=StudentSemesterCourse.objects.filter(
                 student_semester__student_details__candidate_code=candid,
                 prgm_sem_course__programme_semester__semester__title=sem
             ).order_by('id')
-            crs_lis=[{'stusemcrsid':i.id, 'code':i.prgm_sem_course.course.code , 'name':i.prgm_sem_course.course.name} for i in crs]
+            crs_lis=[]
 
+            #Taking internal marks if already entered
+            for i in crs:
+                cmarks=StudentSemesterCourseInternalMark.objects.filter(
+                    student_semester_course=i
+                ).last()
+                if cmarks:
+                    internal_mark=cmarks.internal_mark
+                    intmark=mark_decrypt(internal_mark)
+                    
+                else:
+                    intmark=None
+                crs_lis.append({
+                'stusemcrsid': i.id,
+                'code': i.prgm_sem_course.course.code,
+                'name': i.prgm_sem_course.course.name,
+                'intmarks': intmark
+                })
+                        
             #taking maximum limit values for internal or and external marks depending on course 
             
             sel_mark=[i.prgm_sem_course.course for i in crs]
@@ -426,15 +431,7 @@ class NotionalExamCoursesFetch(APIView):
 
 #API for Notional registration.
 #Taking internal marks and studentcourseid for notional registration,encrypting the marks & registering encrypted marks and studentcourseid
-class NotionalExamRegistration(APIView):
-    def get(self,request):
-        return format_response(
-            True,
-            FETCH_SUCCESS_MSG,
-            data={},
-            status_code=status.HTTP_200_OK,
-            template_name="notional.html",
-        )
+class NotionalExamRegistration(ListAPIView):
     
     def post(self,request):
         try:
@@ -443,6 +440,45 @@ class NotionalExamRegistration(APIView):
             examcode=request.data.get('examcode')
             crsidmark = request.data.get('crsidmark')
             msg=0 #for setting alert message
+
+            # ---------> Updating student semester status id to fail <---------
+            #Mapping CollegeBatchProgrammeSemester
+            
+            stu_sem=StudentSemester.objects.filter(
+                student_details__candidate_code=candid,
+                colg_batch_prgm_sem__prgm_semester__semester__title=sem
+                ).last()
+            
+            pgm=stu_sem.colg_batch_prgm_sem.prgm_semester.programme
+            
+            connectcbps=stu_sem.colg_batch_prgm_sem.college_batch_prgm
+            
+            pgmsem=ProgrammeSemester.objects.get(
+                programme=pgm,
+                semester__title=sem)
+            
+
+            clg_bch_pgm= CollegeBatchProgramme.objects.get(batch=connectcbps.batch,college_programm=connectcbps.college_programm)
+            
+            cbps=CollegeBatchProgrammeSemester.objects.get(
+                prgm_semester=pgmsem,
+                college_batch_prgm=clg_bch_pgm                                   
+                )
+    
+            
+            studet=StudentDetail.objects.filter(candidate_code=candid).last()
+            
+
+            #Updating student semester status_id 
+            semreg=StudentSemester.objects.get(                    
+                    student_details=studet,
+                    colg_batch_prgm_sem=cbps,)
+            semreg.updated_on=timezone.now()
+            semreg.updated_by=request.user 
+            semreg.status_id=FAIL
+            semreg.save()
+
+
 
             #Taking student id for registering creratedbyid in examregistration table
             student=User.objects.get(username=candid)
@@ -454,7 +490,7 @@ class NotionalExamRegistration(APIView):
                 colg_batch_prgm_sem__prgm_semester__semester__title=sem
 
             )
-            
+           
             
             #encrypting marks & saving it both, in model and historicalmodel together.
             #If marks already exist updating it ,else creating new entry
@@ -483,12 +519,7 @@ class NotionalExamRegistration(APIView):
 
             #registering semester in exam registration
             exam_code=Examination.objects.get(code=examcode)
-            can_sem=StudentSemester.objects.get(
-                student_details__candidate_code=candid,
-                colg_batch_prgm_sem__prgm_semester__semester__title=sem
-
-            )
-            
+                        
             exm_reg=ExamRegistration.objects.create(
                 exam=exam_code,
                 student_semester=can_sem,

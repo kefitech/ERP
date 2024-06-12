@@ -808,7 +808,7 @@
             <tr class="table_row">
                 <td class="text-center" id='crscode'>` + courses[i].code + `</td>
                 <td class="stud_name"><input type="checkbox" class="big-checkbox" id="checkbox`+ i + `" /><label for="checkbox` + i + `">` + courses[i].name + `</label></td>
-                <td class="text-center"><input type="number" class="form-control internalmarks text-center" value="" id="internalmark"></td>
+                <td class="text-center"><input type="number" class="form-control internalmarks text-center" id="internalmark" value=`+ courses[i].intmarks + ` ></td>
                 <td class="text-center"><input type="number" id="maxmarks" class="form-control text-center" value=`+ maxmark[i] + ` readonly></td>
                 <td style="text-transform:uppercase" class="courseid" id='stucrsid' hidden>`+ courses[i].stusemcrsid + `</td>
                 
@@ -819,6 +819,8 @@
       }
     })
   })
+              // <td class="text-center"><input type="number" class="form-control internalmarks text-center" value="" id="internalmark"></td>
+
 </script>
 
 <script>
