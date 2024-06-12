@@ -320,7 +320,7 @@ class ProgrammeList(ListAPIView):
             staffbase=StaffBase.objects.filter(user=request.user).first()
             staffsection=StaffSection.objects.filter(staff=staffbase)
             subsection=[subsect.sub_section  for  subsect in staffsection]
-            subsectionprg=SubsectionProgramme.objects.filter(sub_section_id__in=subsection,programme__programme_group_id__in=prgm_group,programme__programme_type_id=prgm_type,programme__programme_class_id__in=prgm_cls).order_by('programme__title')
+            subsectionprg=SubsectionProgramme.objects.filter(sub_section_id__in=subsection,programme__programme_group_id__in=prgm_group,programme__programme_type_id=prgm_type,programme__programme_class_id=prgm_cls).order_by('programme__title')
 
             prgm=[]
             for subsectprg in subsectionprg:
