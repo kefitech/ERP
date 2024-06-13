@@ -4625,3 +4625,7 @@ class CadateExtension(Base):
 
     class Meta:
         db_table = "pgd_ca_date_extension"
+
+class Dummyfalsenumber(Base):
+     error = models.CharField(max_length=5000)
+
