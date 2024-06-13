@@ -1217,9 +1217,9 @@ class ConsolidatedMarkListGenerate(APIView):
                 semwisemnthandyear=[]
                 if current_semester == final_sem:
                     is_failed = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details,status_id=49).exclude(prgm_sem_course__course__course_type__id=21).exists()
-                    ch=StudentSemesterCourse.objects.filter(student_semester__student_details=exam_reg.student_semester.student_details)
-                    for i in ch:
-                        print(i.id,"|",i.status_id,"|",i.prgm_sem_course.course.code)
+                    # ch=StudentSemesterCourse.objects.filter(student_semester__student_details=exam_reg.student_semester.student_details)
+                    # for i in ch:
+                    #     print(i.id,"|",i.status_id,"|",i.prgm_sem_course.course.code)
                     if not is_failed:
                         stud_det = exam_reg.student_semester.student_details
                         course_pass = "PASSED"
@@ -1237,6 +1237,10 @@ class ConsolidatedMarkListGenerate(APIView):
                             for x in StudentSemester.objects.filter(student_details = stud_det)
                         ]
                         sem_list.sort()
+                        f_month_year,f_exam_code,f_exam_name = final_pass_month_and_year(sem_list,sgpaserilizer)
+                        exam_name = Examination.objects.filter(code=f_exam_code).first()
+                        rslt_sts = ResultPublish.objects.filter(exam=exam_name, status__label="RESULT PUBLISHED").first()
+                        date_gen = rslt_sts.date.strftime("%d-%m-%Y")
                         for i in sem_list:
                             x,y,z=final_pass_month_and_year([i,],sgpaserilizer)
                             semwisemnthandyear.append(x)
@@ -8200,7 +8204,7 @@ class GenerateUGConsolidate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam,status_id=13,
-                    # student_semester__student_details__candidate_code='33620138047'
+                    # student_semester__student_details__candidate_code='18221398008'
 
                 )
                 .all()
@@ -9391,6 +9395,9 @@ class GenerateUGConsolidate(APIView):
                         sgpa_mark = sgpa_mark_filter(sgpa_mark)
                         sem_list = [ int(x.colg_batch_prgm_sem.prgm_semester.semester.title) for x in StudentSemester.objects.filter(student_details = stud_det)]
                         mnth_n_yr,exm_cd,exm_nm = final_pass_month_and_year(sem_list,sgpaserilizer)
+                        exam_name = Examination.objects.filter(code=exm_cd).first()
+                        rslt_sts = ResultPublish.objects.filter(exam=exam_name, status__label="RESULT PUBLISHED").first()
+                        date_gen = rslt_sts.date.strftime("%d-%m-%Y")
                         sgpa_mark.sort(key=lambda x: int(x.get("semester", 0)))
                         mark_dict_list = {
                             "status": cgpa_status,
@@ -11417,6 +11424,9 @@ class GenerateUGConsolidate(APIView):
                             sgpa_mark = sgpa_mark_filter(sgpa_mark)
                             sem_list = [ int(x.colg_batch_prgm_sem.prgm_semester.semester.title) for x in StudentSemester.objects.filter(student_details = stud_det)]
                             mnth_n_yr,exm_cd,exm_nm = final_pass_month_and_year(sem_list,sgpaserilizer)
+                            exam_name = Examination.objects.filter(code=exm_cd).first()
+                            rslt_sts = ResultPublish.objects.filter(exam=exam_name, status__label="RESULT PUBLISHED").first()
+                            date_gen = rslt_sts.date.strftime("%d-%m-%Y")
                             failed_sgpa = list(
                                 filter(lambda x: x.get("status") != 48, sgpa_mark)
                             )
@@ -17297,6 +17307,10 @@ class MarklistPortal(APIView):
                                     for x in StudentSemester.objects.filter(student_details__student__user_id=candidate)
                                 ]
                                 sem_list.sort()
+                                f_month_year,f_exam_code,f_exam_name = final_pass_month_and_year(sem_list,sgpaserilizer)
+                                exam_name = Examination.objects.filter(code=f_exam_code).first()
+                                rslt_sts = ResultPublish.objects.filter(exam=exam_name, status__label="RESULT PUBLISHED").first()
+                                date_gen = rslt_sts.date.strftime("%d-%m-%Y")
                                 for i in sem_list:
                                     x,y,z=final_pass_month_and_year([i,],sgpaserilizer)
                                     semwisemnthandyear.append(x)
@@ -19830,6 +19844,9 @@ class ConsolidatedPortal(APIView):
                             sgpa_mark = sgpa_mark_filter(sgpa_mark)
                             sem_list = [ int(x.colg_batch_prgm_sem.prgm_semester.semester.title) for x in StudentSemester.objects.filter(student_details = stud_det)]
                             mnth_n_yr,exm_cd,exm_nm = final_pass_month_and_year(sem_list,sgpaserilizer)
+                            exam_name = Examination.objects.filter(code=exm_cd).first()
+                            rslt_sts = ResultPublish.objects.filter(exam=exam_name, status__label="RESULT PUBLISHED").first()
+                            date_gen = rslt_sts.date.strftime("%d-%m-%Y")
                             failed_sgpa = list(
                                 filter(lambda x: x.get("status") != 48, sgpa_mark)
                             )
@@ -22073,6 +22090,9 @@ class ConsolidatedPortal(APIView):
                             sgpa_mark = sgpa_mark_filter(sgpa_mark)
                             sem_list = [ int(x.colg_batch_prgm_sem.prgm_semester.semester.title) for x in StudentSemester.objects.filter(student_details = stud_det)]
                             mnth_n_yr,exm_cd,exm_nm = final_pass_month_and_year(sem_list,sgpaserilizer)
+                            exam_name = Examination.objects.filter(code=exm_cd).first()
+                            rslt_sts = ResultPublish.objects.filter(exam=exam_name, status__label="RESULT PUBLISHED").first()
+                            date_gen = rslt_sts.date.strftime("%d-%m-%Y")
                             sgpa_mark.sort(key=lambda x: int(x.get("semester", 0)))
                             mark_dict_list = {
                                 "status": cgpa_status,
@@ -24002,6 +24022,10 @@ class ConsolidatedPortal(APIView):
                             ]
                             
                             sem_list.sort()
+                            f_month_year,f_exam_code,f_exam_name = final_pass_month_and_year(sem_list,sgpaserilizer)
+                            exam_name = Examination.objects.filter(code=f_exam_code).first()
+                            rslt_sts = ResultPublish.objects.filter(exam=exam_name, status__label="RESULT PUBLISHED").first()
+                            date_gen = rslt_sts.date.strftime("%d-%m-%Y")
                             for i in sem_list:
                                 x,y,z=final_pass_month_and_year([i,],sgpaserilizer)
                                 semwisemnthandyear.append(x)
