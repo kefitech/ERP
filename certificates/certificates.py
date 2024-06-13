@@ -17558,7 +17558,7 @@ class MarklistPortal(APIView):
                                                         "external_max": ext.get("max_mark"),
                                                         "external_min": ext.get("min_mark"),
                                                         "coure": inte["course_code"],
-                                                        "credits": inte["credits"],
+                                                        "credits": inte["credits"] if prgm_class_id not in LLB_LIST else None,
                                                         "course_type": inte["course_type"],
                                                         "credits":ext.get("credits"),
                                                     }
@@ -17577,7 +17577,7 @@ class MarklistPortal(APIView):
                                                     "external_max": ext.get("max_mark"),
                                                     "external_min": ext.get("min_mark"),
                                                     "coure": inte["course_code"],
-                                                    "credits": inte["credits"],
+                                                    "credits": inte["credits"] if prgm_class_id not in LLB_LIST else None,
                                                     "course_type": inte["course_type"],
                                                     "credits":ext.get("credits"),
                                                 }
@@ -18519,8 +18519,8 @@ class MarklistPortal(APIView):
                                     course['credits']='-'
                                 else:
                                     if course['credits']:
-                                        course["credit_point"] = round(gpoint * course['credits'], 2)
-
+                                        course["credit_point"] = round(gpoint * course['credits'], 2) if program_class_id not in LLB_LIST else ""
+                                        
                                 course["grade"]= "" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" or prgm_type_id != 5 else grade
 
                         ##------------------------- Individual Course Month and Year -------------------------##
