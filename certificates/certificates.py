@@ -297,9 +297,9 @@ class ConsolidatedMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13,
-                    # student_semester__student_details__candidate_code='95822500001'
+                    # student_semester__student_details__candidate_code='63021142004'
                 )
-                .all()
+                .all().exclude(status_id=5)
             )
             
             complete_data = []
@@ -3210,12 +3210,12 @@ class UGMarkListGenerate(APIView):
                 .filter(
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
-                    exam=exam_id,status_id=13,
+                    exam=exam_id,status_id=13
+                    # ,student_semester__student_details__candidate_code='47322550062'
                 )
-                .all()
+                .all().exclude(status_id=5)
                 )
                 complete_data = []
-
                 student_semesters = examregs.values_list("student_semester")
 
                 mark_list_type = MarkListTypeMaster.objects.filter(
@@ -5344,7 +5344,7 @@ class UGMarkListGenerate(APIView):
                         exam=exam_id,status_id=13
                         # ,student_semester__student_details__candidate_code='33620138047'
                     )
-                    .all()
+                    .all().exclude(status_id=5)
                 )
 
                 complete_data = []
