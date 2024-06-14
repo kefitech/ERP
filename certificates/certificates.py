@@ -7682,10 +7682,16 @@ class UG_ProvisionalCandidates(APIView):
                     sign = sign.decode()
 
                     generation_status = "PENDING"
+                    publish_date = '-'
                     if is_generated:
                         generation_status = "GENERATED"
+                        publish_date = '-'
                         if std_cert_obj.status.label == ACTIVE:
                             generation_status = "PUBLISHED"
+                            if std_cert_obj.updated_on:
+                                    publish_date = std_cert_obj.updated_on.strftime("%d-%m-%Y")
+                            else:
+                                publish_date = std_cert_obj.created_on.strftime("%d-%m-%Y")
 
                     stud_det = exam_reg.student_semester.student_details
                     # print(stud_det,)
@@ -7809,6 +7815,7 @@ class UG_ProvisionalCandidates(APIView):
                         "course_name": course_name,
                         "sign": sign,
                         "grade":ug_grade,
+                        "publish_date":publish_date,
                         "verify": encrypted_message,
                     }
                     complete_data.append(data)
@@ -8204,7 +8211,7 @@ class GenerateUGConsolidate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam,status_id=13,
-                    # student_semester__student_details__candidate_code='18221398008'
+                    # student_semester__student_details__candidate_code='33620138047'
 
                 )
                 .all()
