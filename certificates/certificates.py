@@ -297,7 +297,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13,
-                    # student_semester__student_details__candidate_code='63021142004'
+                    student_semester__student_details__candidate_code='64621127012'
                 )
                 .all().exclude(status_id=5)
             )
@@ -1253,6 +1253,7 @@ class ConsolidatedMarkListGenerate(APIView):
                                 StudentSemesterCourse.objects.filter(
                                     student_semester__student_details__student__user_id=candidate,
                                     prgm_sem_course__programme_semester__programme_id=prgm_id,
+                                    prgm_sem_course__status_id__in=ACTIVE_AND_CLOSED
                                 ).exclude(prgm_sem_course__course__course_type__id=21).values(
                                     course=F(
                                         "prgm_sem_course__course"
@@ -17339,6 +17340,7 @@ class MarklistPortal(APIView):
                                         StudentSemesterCourse.objects.filter(
                                             student_semester__student_details__student__user_id=candidate,
                                             prgm_sem_course__programme_semester__programme_id=prgm_id,
+                                            prgm_sem_course__status_id__in=ACTIVE_AND_CLOSED
                                         ).exclude(prgm_sem_course__course__course_type__id=21).values(
                                             course=F(
                                                 "prgm_sem_course__course"
@@ -24083,6 +24085,7 @@ class ConsolidatedPortal(APIView):
                             sem_wise_courses = list(
                                 StudentSemesterCourse.objects.filter(
                                     student_semester__student_details__student__user_id=candidate,
+                                    prgm_sem_course__status_id__in=ACTIVE_AND_CLOSED
                                 
                                 ).exclude(prgm_sem_course__course__course_type__id=21).values(
                                     course=F(
