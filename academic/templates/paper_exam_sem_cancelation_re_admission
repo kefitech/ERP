@@ -1,0 +1,589 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block additional_styles %}
+
+    <style>
+        #dbl {
+            display: none;
+        }
+       
+        #con_data {
+            display: none;
+        }
+        #dbl1 {
+			display:none;
+		}
+        #dbl2 {
+			display:none;
+		}
+        
+        #dblnext {
+			display:none;
+		}
+        .space {
+            padding: 5px 0px;
+        }
+        .foc {
+            top: -15px !important; 
+            font-size: 14px !important;
+            transform: translateY(0) !important;
+            left: 15px !important;
+            opacity: 1 !important;
+            color: #8f12a5 !important;
+        }
+        .foci {
+            border-bottom: 2px solid #8c12a2 !important;
+        }
+        #Yes_ {
+			display:none;
+		}
+        #No_ {
+			display:none;
+		}
+    </style>
+   
+    <!--  END CUSTOM STYLE FILE  -->
+    <!-- <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+    </style> -->
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+    <!-- END PAGE LEVEL STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{% static 'plugins/animate/animate.css' %}" rel="stylesheet" type="text/css" />
+    <script src="{% static 'plugins/sweetalerts/promise-polyfill.js' %}"></script>
+    <link href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'plugins/sweetalerts/sweetalert.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/components/custom-sweetalert.css' %}" rel="stylesheet" type="text/css" />
+    <!-- END THEME GLOBAL STYLES -->
+    <!-- SweetAlert CSS -->
+    <link rel="stylesheet" href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}">
+
+    <!-- jQuery (if used) -->
+   
+    {% endblock %}
+    {% block content %}
+
+<!--  BEGIN CONTENT AREA  -->
+        <!-- <div id="content" class="main-content">
+            <div class="container">
+                <div class="container"> -->
+                    <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">Semester/Exam/PaperCancellation Re_admission</h4>
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>Semester/Exam/PaperCancellation Re_admission</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+                        <div class="container">
+                            <div class="pl-4">
+                                <div class="col mb-4" style="margin: auto;">
+                                    <div class="filterz">
+                                        <div class="row">
+                                            <div class="col-12">
+                                                <div class="row">
+                                                    <div class="col row n-chk mt-1" style="margin: auto;">
+                                                        <label class="col new-control new-checkbox checkbox-primary" >
+                                                            <input type="radio" name="qpdel" class="new-control-input"
+                                                                onclick="filterOne()" checked>
+                                                            <span class="new-control-indicator"></span>&nbsp;Paper/Exam Cancellation
+                            
+                                                        </label>
+                                                        
+                                                        <label class="col new-control new-checkbox checkbox-primary">
+                                                            <input type="radio" name="qpdel" class="new-control-input"
+                                                                onclick="filterTwo()">
+                                                            <span class="new-control-indicator"></span>&nbsp;Semester Cancellation
+                                                            
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                                <hr>
+                                                <div class="row form-sec">
+                                                    <div class="col-6 mb-4 mt-2" id="examCode">
+                                                        <input class="input-text" type="tel" required="required" id="examcode">
+                                                        <label>Exam Code</label>
+                                                        <div class="cover"></div>
+                                                    </div>
+                                                    <div class="col-6 mb-4 mt-2" id="candCode">
+                                                        <input class="input-text" type="tel" required="required" id="candcode">
+                                                        <label>Candidate Code</label>
+                                                        <div class="cover"></div>
+                                                    </div>
+                                                    <div class="col-6 mb-4 mt-2" id="sem">
+                                                        <!-- <input class="input-text" type="tel" required="required" id="semester">
+                                                        <label>semester</label>
+                                                        <div class="cover"></div> -->
+                                                        <div class="select">
+                                                            <select class="select-text" required id="Semester">
+                                                                <!-- <option value="" disabled selected></option>
+                                                                <option value="1">Option 1</option>
+                                                                <option value="2">Option 2</option>
+                                                                <option value="3">Option 3</option> -->
+                                                            </select>
+                                                            <span class="select-highlight"></span>
+                                                            <span class="select-bar"></span>
+                                                            <label class="select-label">Semester</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-6 mb-4 mt-2" id="candiateCodeSem">
+                                                        <input class="input-text" type="tel" required="required" id="candiatecodesem">
+                                                        <label>Candidate Code</label>
+                                                        <div class="cover"></div>
+                                                    </div>
+                                                    <div class="col-6 mb-4 mt-2" id="semcancellation">
+                                                        <!-- <input class="input-text" type="tel" required="required" id="semester">
+                                                        <label>semester</label>
+                                                        <div class="cover"></div> -->
+                                                        <div class="select">
+                                                            <select class="select-text" required id="SemesterCancellation">
+                                                                <!-- <option value="" disabled selected></option>
+                                                                <option value="1">Option 1</option>
+                                                                <option value="2">Option 2</option>
+                                                                <option value="3">Option 3</option> -->
+                                                            </select>
+                                                            <span class="select-highlight"></span>
+                                                            <span class="select-bar"></span>
+                                                            <label class="select-label">Semester</label>
+                                                        </div>
+                                                    </div>
+                                                   
+                                                    <div class="col-12 mb-4 mt-2" id="commnt">
+                                                        <textarea class="input-text" id="comment" rows="4" placeholder="Enter your comment"></textarea>
+                                                        <label>Comment</label>
+                                                        <div class="cover"></div>
+                                                    </div>
+                                                    <div class="col-6 text-right pt-2" id="filterBtns">
+                                                        <button class="mt-1 btn btn-danger mb-1"
+                                                            type="reset" id="reset">Reset</button>
+                                                        <button class="mt-1 btn btn-primary mb-1"
+                                                            type="button" onclick="check()" id="fetch">Fetch</button>
+                                                        
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row layout-top-spacing" id="dbl">
+                                        <div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0" id="detailTable">
+                                            
+                                            <div class="widget-content br-6">
+                                                <div class="table-responsive mb-4 mt-4" style="overflow-x: visible;">
+                                                    <table id="style-3" class="table style-3">
+                                                        <thead>
+                                                            <tr>
+                                                                <th class="text-center">Record id</th>
+
+                                                                <th class="text-center">Sl.No.</th>
+                                                                <th class="text-center">Courses</th>
+                                                              
+                                                                
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="tab">
+                                                            
+                                                        </tbody>
+                                                        <tfoot>
+                                                            <tr>
+                                                                <td colspan="8" class="text-right">
+                                                                    <button class="btn btn-primary"  id="sub">Submit</button>
+                                                                </td>
+                                                            </tr>
+                                                        </tfoot>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                       
+
+                                    </div>
+                                    
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                <!-- </div>
+            </div> -->
+            <!--  END CONTENT AREA  -->
+
+        <!-- </div> -->
+        {% endblock %}
+       
+        {% block head %}
+        <script src="{%static 'assets/js/custom.js'%}"></script>
+    
+        <script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+        <script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+    
+        <script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+        <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+    
+        <!-- Modal for entering OP number and amount -->
+
+        <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    
+        <script>
+            var e;
+            c1 = $('#style-1').DataTable({
+                headerCallback: function (e, a, t, n, s) {
+                    e.getElementsByTagName("th")[0].innerHTML = '<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+                },
+                columnDefs: [{
+                    targets: 0, width: "30px", className: "", orderable: !1, render: function (e, a, t, n) {
+                        return '<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+                    }
+                }],
+                "oLanguage": {
+                    "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                    "sInfo": "Showing page _PAGE_ of _PAGES_",
+                    "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                    "sSearchPlaceholder": "Search...",
+                    "sLengthMenu": "Results :  _MENU_",
+                },
+                "lengthMenu": [5, 10, 20, 50],
+                "pageLength": 5
+            });
+
+            multiCheck(c1);
+
+            c2 = $('#style-2').DataTable({
+                headerCallback: function (e, a, t, n, s) {
+                    e.getElementsByTagName("th")[0].innerHTML = '<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+                },
+                columnDefs: [{
+                    targets: 0, width: "30px", className: "", orderable: !1, render: function (e, a, t, n) {
+                        return '<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+                    }
+                }],
+                "oLanguage": {
+                    "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                    "sInfo": "Showing page _PAGE_ of _PAGES_",
+                    "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                    "sSearchPlaceholder": "Search...",
+                    "sLengthMenu": "Results :  _MENU_",
+                },
+                "lengthMenu": [5, 10, 20, 50],
+                "pageLength": 5
+            });
+
+            multiCheck(c2);
+
+            c3 = $('#style-3').DataTable({
+                "oLanguage": {
+                    "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                    "sInfo": "Showing page _PAGE_ of _PAGES_",
+                    "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                    "sSearchPlaceholder": "Search...",
+                    "sLengthMenu": "Results :  _MENU_",
+                },
+                "stripeClasses": [],
+                "lengthMenu": [10, 20, 30, 50],
+                "pageLength": 10
+            });
+
+            multiCheck(c3);
+            c4 = $('#style-4').DataTable({
+                "oLanguage": {
+                    "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                    "sInfo": "Showing page _PAGE_ of _PAGES_",
+                    "sSearch": '<svg xmlns="httpcandcode://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                    "sSearchPlaceholder": "Search...",
+                    "sLengthMenu": "Results :  _MENU_",
+                },
+                "stripeClasses": [],
+                "lengthMenu": [10, 20, 30, 50],
+                "pageLength": 10
+            });
+
+            multiCheck(c4);
+
+        </script>
+
+        <script>
+         
+            let examCode = document.getElementById("examCode");
+            let semester = document.getElementById("sem");
+            let candidateCode = document.getElementById("candCode");
+            let detailTable = document.getElementById("style-3");
+            let commentes = document.getElementById("commnt");
+
+
+
+
+            function filterOne() {
+                examCode.style.display = "block";
+                sem.style.display = "block";
+                candidateCode.style.display = "block";
+                detailTable.style.display = "block";
+                commentes.style.display="block";
+                candiateCodeSem.style.display="none";
+                semcancellation.style.display="none";
+            }
+            function filterTwo() {
+                examCode.style.display = "none";
+                candidateCode.style.display = "none";
+                sem.style.display = "none";
+                detailTable.style.display = "none";
+                commentes.style.display="block";
+                candiateCodeSem.style.display="block";
+                semcancellation.style.display="block";
+
+            }
+            
+            function check() {
+                var x = document.getElementById("dbl");
+                x.style.display = "flex";
+                
+            }
+            document.addEventListener("DOMContentLoaded", function(event) {
+            filterOne();
+        });
+
+        </script>
+        <!-- BEGIN THEME GLOBAL STYLE -->
+        <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+        <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+       
+<script>
+    var actionName
+    var courseId
+    $("#candcode, #candiatecodesem").change(function (event) {
+        event.preventDefault(); 
+        var code = $(this).val();
+        var token = '{{csrf_token}}';
+        var triggeringElement = event.target; // Store the triggering element
+        var res = jQuery.ajax({
+            type:"POST",
+            url:"{% url 'Stud-Sem-Detail' %}?format=json",
+            dataType:"json",
+            headers: { "X-CSRFToken": token },
+            data:{
+                'code': code,
+            },
+            success: function(res) {
+                renderlist(res, triggeringElement); // Pass the triggering element to the renderlist function
+            }
+        });
+        function renderlist(res, triggeringElement) {
+            var scheme_code_len = res.data.semCode.length;
+            // Append options to #Semester and #SemesterCancellation
+            $("#Semester").empty(); // Clear previous options
+            $("#SemesterCancellation").empty(); // Clear previous options
+            
+            // Conditionally execute based on whether #candcode triggered the change event
+            if ($(triggeringElement).is("#candcode")) {
+                $("#Semester").append('<option value="" disabled selected></option>')
+                for (var i = 0; i < scheme_code_len; ++i) {
+                    $("#Semester").append('<option  value="' + res.data.semCode[i] + '">' + res.data.semCode[i]+ '</option>')
+                }
+            } else {
+                $("#SemesterCancellation").append('<option value="" disabled selected></option>')
+                for (var i = 0; i < scheme_code_len; ++i) {
+                    $("#SemesterCancellation").append('<option  value="' + res.data.semCode[i] + '">' + res.data.semCode[i]+ '</option>')
+                }
+            }
+        }
+    });
+
+    $(document).ready(function () {
+        $("#fetch").click(function () {
+            var examcode = $("#examcode").val();
+            var comment=$("#comment").val();
+
+            var candcode = $("#candcode").val();
+            if(!candcode){
+                candcode = $("#candiatecodesem").val();
+            }
+            var semester =  $("#Semester option:selected").val();
+            if(!semester){
+                semester = $("#SemesterCancellation option:selected").val();
+            }
+            var token = '{{csrf_token}}';
+            var url = "{% url 'Readmission-Semester-Cancelation' %}?format=json";
+            $.ajax({
+                headers: { "X-CSRFToken": token },
+                type: "post",
+                url: url,
+                dataType: "json",
+                data: {
+                    'examcode': examcode,
+                    'candcode': candcode,
+                    'semester': semester,
+                    'comment':comment
+                },
+                success: (res) => {
+
+                    if (res.success == true) {
+                        var nameValue = res.data.name;
+                        if (nameValue === 1) {
+                            var tbody = $("#tab");
+                            tbody.empty(); // Clear existing rows
+                            var data = res.data;
+                            swal({
+                                title: 'Done!',
+                                text: res.data.message,
+                                type: 'success',
+                                padding: '2em',
+                            })
+                        }else if (nameValue ===3){
+                            var tbody = $("#tab");
+                            tbody.empty(); // Clear existing rows
+                            var data = res.data;
+                            swal({
+                                title: 'Error!',
+                                text: res.data.message,
+                                type: 'error',
+                                padding: '2em',
+                            })
+                        }
+                        else if (nameValue === 2) {
+                            var tbody = $("#tab");
+                            tbody.empty(); // Clear existing rows
+
+                            var courseList = res.data.cours || [];
+
+                            // Create a new row for "Select All" checkbox
+                            var selectAllRow = $('<tr>');
+                            selectAllRow.append($('<td>').html('<input type="checkbox" id="selectAllCheckbox">'));
+                            selectAllRow.append($('<td>').text('Select All'));
+
+                            // Append "Select All" row to the tbody
+                            tbody.append(selectAllRow);
+
+                            for (var i = 0; i < courseList.length; i++) {
+                                var courseName = courseList[i];
+
+                                // Create a new row
+                                var row = $('<tr>');
+
+                                // Add cells to the row
+                                row.append($('<td>').html('<input type="checkbox" class="recordCheckbox" name="recordCheckbox[]" value="' + courseName.id + '">'));
+                                row.append($('<td>').text(i + 1)); // Sl.No. (you can adjust this as needed)
+                                let concatenatedText = `${courseName.title} (${courseName.code})`;
+                                row.append($('<td>').text(concatenatedText));
+
+                                // Append the row to the tbody
+                                tbody.append(row);
+                            }
+
+                            // Handle "Select All" checkbox functionality
+                            $('#selectAllCheckbox').change(function () {
+                                var isChecked = $(this).prop('checked');
+                                // Select or unselect all record checkboxes
+                                $('.recordCheckbox').prop('checked', isChecked);
+                                 // If you need to set the action name based on "Select All" status
+                                if (isChecked) {
+                                    // All checkboxes are selected; action is 'examCancellation'
+                                    actionName='examCancellation'
+                                    console.log("actionName///+++++++======++++++///inside-examCancellation",actionName)
+                                } 
+                            });
+                        }
+                        else {
+                            console.log("'name' property not found or is undefined in res.data");
+                        }
+                    }
+                }
+            });
+        });
+    });
+</script>
+<script>
+  $(document).ready(function () {
+    $('#sub').on('click', function () {
+        var selectedCourseid = [];
+
+        // Loop through each checkbox with class 'recordCheckbox'
+        $('.recordCheckbox').each(function () {
+            if ($(this).prop('checked')) {
+                var courseid = $(this).val(); // Retrieve the course code from 'value' attribute
+                selectedCourseid.push(courseid); // Push the course code into the array
+            }
+        });
+
+        // Log the selected course codes to verify
+        // console.log("Selected course codesiddd:", selectedCourseCodes;
+
+        // Join the course codes into a comma-separated string for the AJAX request
+        var courseCodesString = selectedCourseid.join(',');
+        if (selectedCourseid.length > 0) {
+            // Continue with your disposal logic here
+            var examCode = $("#examcode").val();
+            var candCode = $("#candcode").val();
+            var comment=$("#comment").val();
+            var uploadToken = '{{csrf_token}}'; // Ensure this value is properly set
+            var uploadUrl = "{% url 'Readmission-Paper-Exam-Cancellation' %}?format=json";
+
+
+            $.ajax({
+                headers: { "X-CSRFToken": uploadToken, "Content-Type": "application/json"},
+                type: "post",
+                url: uploadUrl,
+                dataType: "json",
+                data: JSON.stringify({
+                    'courseCodes': courseCodesString,
+                    'examcode': examCode,
+                    'candcode': candCode,
+                    'comment':comment,
+                    'actionname':actionName
+                }),
+                success: function (uploadRes) {
+                    console.log("Upload Response:", uploadRes);
+                    if (uploadRes.success) {
+                        swal({
+                            title: 'Done!',
+                            text: uploadRes.message,
+                            type: 'success',
+                            padding: '2em'
+                        });
+                    } else {
+                        // Handle unsuccessful response from the server
+                        alert('Error: ' + uploadRes.message);
+                    }
+                },
+                error: function (xhr, textStatus, errorThrown) {
+                    console.error('AJAX Error:', errorThrown);
+                    alert('An error occurred while processing the request.');
+                }
+            });
+        } else {
+            // Inform the user that no checkboxes are selected
+            alert('Please select at least one entry to dispose.');
+        }
+    });
+});
+</script>
+
+<script>
+    $("#reset").click(function (){
+         location.reload();
+    })
+</script>
+    {% endblock %}
