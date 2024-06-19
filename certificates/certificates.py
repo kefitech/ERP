@@ -18542,7 +18542,10 @@ class MarklistPortal(APIView):
                                     course['credits']='-'
                                 else:
                                     if course['credits']:
-                                        course["credit_point"] = round(gpoint * course['credits'], 2) if program_class_id not in LLB_LIST else ""
+                                        if prgm_group_id == PG_PGM :
+                                            course["credit_point"] =""
+                                        else:
+                                            course["credit_point"] = round(gpoint * course['credits'], 2) if program_class_id not in LLB_LIST  else ""
                                         
                                 course["grade"]= "" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" or prgm_type_id != 5 else grade
 
@@ -23049,9 +23052,6 @@ class ConsolidatedPortal(APIView):
                             for sgpa in mark_dict_list['sgpa_mark']:
                                 bedcgpa+=(float(sgpa['sgpa'])*(sgpa['credits']))
 
-                            
-
-                        
                             ccpa=float("{:.3f}".format(round((bedcgpa/tcredit),3)))
                             bedpercentage=float("{:.2f}".format(round((ccpa*10),2)))
                             bedpercentagegrade=find_grade_ug(prg_type,prg_grp,prg_class,ccpa)
