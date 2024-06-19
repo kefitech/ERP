@@ -10,7 +10,8 @@ from . import (
     univ_faculty,
     univ_programmes,
     univ_school,
-    answercount
+    answercount,
+    readmission
 )
 
 urlpatterns = [
@@ -375,6 +376,67 @@ urlpatterns = [
     path('Bundle-Count-PrgmGroup',answercount.BundleCountPrgmGroup.as_view(),name ='BundleCountPrgmGroup'),
     path('Bundle-Count-Prgm-Schemes', answercount.BundleCountPrgmSchemes.as_view(), name='BundleCountPrgmSchemes'),
     path('Bundle-Count-Examinations', answercount.BundleCountExaminations.as_view(), name='BundleCountExaminations'),
+
+    path(
+        "re-admission-stud",
+        readmission.ReadmissionStudentView.as_view(),
+        name="re-admission-stud",
+    ),
+    path(
+        "re-admission-stud-No-Sceheme-Change",
+        readmission.ReadmissionStudentNoScehemeChange.as_view(),
+        name="re-admission-stud-No-Sceheme-Change",
+    ),
+    path(
+        "Readmission-Student-Sceheme-Change",
+        readmission.ReadmissionStudentSchemeChange.as_view(),
+        name="Readmission-Student-Sceheme-Change",
+    ),
+    path(
+        "Readmission-Semester-Cancelation",
+        readmission.ReadmissionSemesterCancelation.as_view(),
+        name="Readmission-Semester-Cancelation",
+    ),
+    path(
+        "Readmission-Paper-Exam-Cancellation",
+        readmission.ReadmissionPaperExamCancellation.as_view(),
+        name="Readmission-Paper-Exam-Cancellation",
+    ),
+    path(
+        "Stud-Sem-Detail",
+        readmission.StudSemDetail.as_view(),
+        name="Stud-Sem-Detail",
+    ),
+    path(
+        "readmissionsemesterfetch",
+        readmission.ReadmissionSemesterFetch.as_view(),
+        name="Readmission-SemesterFetch",
+    ),
+    path(
+        "Readmission-Semester-CoursesFetch",
+        readmission.ReadmissionSemesterCoursesFetch.as_view(),
+        name="Readmission-Semester-CoursesFetch",
+    ),
+    path(
+        "readmissionsemesterregistration",
+        readmission.ReadmissionSemesterRegistration.as_view(),
+        name="Readmission-Semester-Registration",
+    ),
+    path(
+        "readmittionsemesterpregistercheck",
+        readmission.ReadmittionSemesterRegisterCheck.as_view(),
+        name="Readmittion-Semester-Register-Check",
+    ),
+    path(
+        "studcoursescamarkfetch",
+        readmission.StudCoursesCaMarkFetch.as_view(),
+        name="Stud-Courses-CaMark-Fetch",
+    ),
+    path(
+        "readmissioncamarkentry",
+        readmission.ReadmissionCaMarkEntry.as_view(),
+        name="Readmission-Ca-Mark-Entry",
+    ),
 
 
 
