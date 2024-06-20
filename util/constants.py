@@ -1733,3 +1733,11 @@ OLD_STUD_QR_RE_PATTERN = r'\d+\|[A-Z] \d{4}'
 ####==================================================TEACHER COURSE ALLOCATION================================================####
 
 TEACHER_COURSE_ALLOCATION_DATES_ASSIGNED = "Successfully assigned Teacher Course Allocation dates!"
+
+TEACHER_COURSE_ALLOCATION_DATES_APPROVED = "Teacher Course Allocation schedule approved!"
+
+TEACHER_COURSE_ALLOCATION_DATES_EXTENDED = "Teacher Course Allocation Dates extended!"
+
+TEACHER_COURSE_ALLOCATION_DATES_DELETED = "Teacher Course Allocation Dates deleted!"
+
+TEACHER_COURSE_ALLOCATION_DATES_EDITED = "Teacher Course Allocation Dates edited!"
