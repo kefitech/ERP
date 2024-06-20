@@ -441,7 +441,8 @@ class NotionalExamRegistration(ListAPIView):
             crsidmark = request.data.get('crsidmark')
             msg=0 #for setting alert message
 
-            # ---------> Updating student semester status id to fail <---------
+            # ---------> Updating student semester status id to fail and student semester courses to supplementary<---------
+            #---------->  Start <-----------
             #Mapping CollegeBatchProgrammeSemester
             
             stu_sem=StudentSemester.objects.filter(
@@ -478,8 +479,30 @@ class NotionalExamRegistration(ListAPIView):
             semreg.status_id=FAIL
             semreg.save()
 
+            #updating student semester courses 
+            semcrs=StudentSemesterCourse.objects.filter(student_semester=semreg)
+            semcourse=[crsid.prgm_sem_course.id for crsid in semcrs]
 
+            exm_typ=ExamRegistrationTypeMaster.objects.get(code=EXAM_TYPE_SUPPLEMENTARY)
 
+            #Registering semester courses
+                        
+            for i in semcourse: 
+                crs=ProgrammeCourseSemester.objects.get(id=i)
+                stu_sem_crs=StudentSemesterCourse.objects.filter(
+                    prgm_sem_course=crs,
+                    student_semester=semreg
+                )
+                for crs in stu_sem_crs:
+                    crs.exam_reg_typ=exm_typ
+                    crs.no_of_attempts=crs.no_of_attempts+1
+                    crs.updated_on=timezone.now()
+                    crs.updated_by=request.user
+                    crs.status_id=FAIL
+                    crs.save()
+
+            #-----------> End of semester registration <-------------
+                            
             #Taking student id for registering creratedbyid in examregistration table
             student=User.objects.get(username=candid)
             stuid=student.id
@@ -519,78 +542,82 @@ class NotionalExamRegistration(ListAPIView):
 
             #registering semester in exam registration
             exam_code=Examination.objects.get(code=examcode)
-                        
-            exm_reg=ExamRegistration.objects.create(
-                exam=exam_code,
-                student_semester=can_sem,
-                created_on=timezone.now(), 
-                created_by=student,
-                status_id=NOTIONALREGISTRATION 
-            )
+
+            exm_reg_exist=ExamRegistration.objects.filter(exam=exam_code,student_semester=can_sem)
+            if exm_reg_exist.exists():
+                msg=2
+            else:            
+                exm_reg=ExamRegistration.objects.create(
+                    exam=exam_code,
+                    student_semester=can_sem,
+                    created_on=timezone.now(), 
+                    created_by=student,
+                    status_id=NOTIONALREGISTRATION 
+                )
 
             
-            #registering exam courses of candidate as notional and digital false number
-            reg_sem_id=ExamRegistration.objects.get(id=exm_reg.id)
-            exm_typ=ExamRegistrationTypeMaster.objects.get(id=NOTIONAL_REG) #Notional Registration
+                #registering exam courses of candidate as notional and digital false number
+                reg_sem_id=ExamRegistration.objects.get(id=exm_reg.id)
+                exm_typ=ExamRegistrationTypeMaster.objects.get(id=NOTIONAL_REG) #Notional Registration
 
-            #Taking data needed for digital false number encryption registration
-            reg_date_string = datetime.now().strftime("%Y%m%d%H%M%S")
-              
-
-            student_semesters = StudentSemester.objects.filter(student_details__candidate_code=candid).last()
-            student_programme = student_semesters.colg_batch_prgm_sem.college_batch_prgm.college_programm.programme
-
-            student_colg_batch_prgm_sem=student_semesters.colg_batch_prgm_sem
-            student_semester = StudentSemester.objects.filter(
-                student_details__candidate_code=candid,
-                colg_batch_prgm_sem=student_colg_batch_prgm_sem
-                ).last()
-
-
-            exam_center = ExaminationCenter.objects.get(
-                College=student_semester.colg_batch_prgm_sem.college_batch_prgm.college_programm.college_department.college
-                )
-
-            examcenter=exam_center.College.name
-
-            #Registering Exam Centre 
-            exam_registration_centre = ExamRegistrationCentreMapper(
-                exam_registration=reg_sem_id, 
-                exam_center=exam_center, 
-                priority=1,
-                status_id=11,        #centreallocated 
-                created_by=request.user,
-                created_on=timezone.now()
-                )
-            exam_registration_centre.save()
-
-            #Registering exam courses and digital false number
-            for i in crsidmark:
-                stu_sem_crs=StudentSemesterCourse.objects.get(id=i['courseid'])
+                #Taking data needed for digital false number encryption registration
+                reg_date_string = datetime.now().strftime("%Y%m%d%H%M%S")
                 
-                exm_crs_reg=ExamRegistrationCourseMapper.objects.create(
-                exam_registration=reg_sem_id,
-                exam_type=exm_typ,
-                student_semester_course=stu_sem_crs,
-                status_id=NOTIONALREGISTRATION,
-                created_on=timezone.now(),
-                created_by=request.user,
-                )
 
-                dfn_data = { "ccode":candid, "ecode":examcode, "cencode":exam_center.code, 
-                        "crscode":i['coursecode'], "pgmcode":student_programme.code, "datetime":reg_date_string }
+                student_semesters = StudentSemester.objects.filter(student_details__candidate_code=candid).last()
+                student_programme = student_semesters.colg_batch_prgm_sem.college_batch_prgm.college_programm.programme
 
-                false_num = txt_encrypt(json.dumps(dfn_data))
-                digital_false_num = DigitalFalseNumber(
-                    exam_registration_course=exm_crs_reg, 
-                    false_number=false_num, 
-                    description="NA", 
-                    comments='Notional Registration',
+                student_colg_batch_prgm_sem=student_semesters.colg_batch_prgm_sem
+                student_semester = StudentSemester.objects.filter(
+                    student_details__candidate_code=candid,
+                    colg_batch_prgm_sem=student_colg_batch_prgm_sem
+                    ).last()
+
+
+                exam_center = ExaminationCenter.objects.get(
+                    College=student_semester.colg_batch_prgm_sem.college_batch_prgm.college_programm.college_department.college
+                    )
+
+                examcenter=exam_center.College.name
+
+                #Registering Exam Centre 
+                exam_registration_centre = ExamRegistrationCentreMapper(
+                    exam_registration=reg_sem_id, 
+                    exam_center=exam_center, 
+                    priority=1,
+                    status_id=11,        #centreallocated 
+                    created_by=request.user,
+                    created_on=timezone.now()
+                    )
+                exam_registration_centre.save()
+
+                #Registering exam courses and digital false number
+                for i in crsidmark:
+                    stu_sem_crs=StudentSemesterCourse.objects.get(id=i['courseid'])
+                    
+                    exm_crs_reg=ExamRegistrationCourseMapper.objects.create(
+                    exam_registration=reg_sem_id,
+                    exam_type=exm_typ,
+                    student_semester_course=stu_sem_crs,
+                    status_id=NOTIONALREGISTRATION,
                     created_on=timezone.now(),
-                    created_by=request.user)
-                digital_false_num.save()
-                            
-            msg=1
+                    created_by=request.user,
+                    )
+
+                    dfn_data = { "ccode":candid, "ecode":examcode, "cencode":exam_center.code, 
+                            "crscode":i['coursecode'], "pgmcode":student_programme.code, "datetime":reg_date_string }
+
+                    false_num = txt_encrypt(json.dumps(dfn_data))
+                    digital_false_num = DigitalFalseNumber(
+                        exam_registration_course=exm_crs_reg, 
+                        false_number=false_num, 
+                        description="NA", 
+                        comments='Notional Registration',
+                        created_on=timezone.now(),
+                        created_by=request.user)
+                    digital_false_num.save()
+                                
+                msg=1
         except Exception as e:
             logger.error(e,exc_info=True)
         return format_response(
