@@ -228,8 +228,15 @@ class Demandcost(ListAPIView):
 
                             examreg_id=ExamRegistration.objects.filter(exam_id=exam_id).all()
 
-                            demandobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id__in=examreg_id,status_id=SUCCESS_STATE).first()
-                            demand=demandobj.amount_to_paid
+                            demandobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id__in=examreg_id,status_id=SUCCESS_STATE).all()
+                            
+                            for i in demandobj:
+
+                                demands=i.amount_to_paid
+                                if demands!=0:
+                                    demand=demands
+
+                            
 
                            
 
@@ -372,7 +379,7 @@ class Demandcost(ListAPIView):
                         if paymentregobj:
                             collection_amnt=paymentregobj.amount_to_paid
 
-                            demand=float(collection_amnt)
+                            demand=float(collection_amnt) 
                             print("deeeeeeeeeee",demand)
                         else:
                             collection_amnt=0
@@ -848,8 +855,12 @@ class DemandcostPrint(ListAPIView):
 
                             examreg_id=ExamRegistration.objects.filter(exam_id=exam_id).all()
 
-                            demandobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id__in=examreg_id,status_id=SUCCESS_STATE).first()
-                            demand=demandobj.amount_to_paid
+                            demandobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id__in=examreg_id,status_id=SUCCESS_STATE).all()
+                            for i in demandobj:
+
+                                demands=i.amount_to_paid
+                                if demands!=0:
+                                    demand=demands
 
                            
 
