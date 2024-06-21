@@ -1,6 +1,7 @@
 from django.urls import path,include
 from . import student_grievance
 from . import notional_registration
+from . import studenthistory
 urlpatterns = [
 
     path('stud-grievance-list',student_grievance.StudentGrievanceList.as_view(),name='stud-grievance-list'),
@@ -32,4 +33,9 @@ urlpatterns = [
         notional_registration.NotionalExamRegistration.as_view(),
         name='notionalexamreg'
     ),
+    path(
+        "studenthistory",
+        studenthistory.studenthistory.as_view(),
+        name='studenthistory'
+    ),  
 ]
