@@ -4142,6 +4142,7 @@ class UGMarkListGenerate(APIView):
                         ).exclude(Q(digital_false_no__in = digital_marks_list))
 
                         gradeserializer = GradeCardSerializer(gradecard, many=True)
+                      
 
                     plvf_gragdata = gradeserializer.data
                     for grd in plvf_gragdata:
