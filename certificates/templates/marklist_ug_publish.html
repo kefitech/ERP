@@ -2618,21 +2618,30 @@ END CUSTOM STYLE FILE  -->
                     
                 });
 
-                if (data.sgpaList.sgpaMark[0].status==49){
-                sgpaa=' - '
-                grade=' - '
-                total_wgp =' '
-                grandTotal=' '
-            }
-            else if (data.sgpaList.sgpaMark[0].status==48){
-                sgpaa=data.sgpaList.sgpaMark[0].sgpa
-                grade=data.sgpaList.sgpaMark[0].grade
-                total_wgp = total_wgp.toFixed(2)
-                grandTotal = data.grandTotal.toFixed(2)
+                if (data.sgpaList.sgpaMark.length > 0) {
 
-            }
-            else
-            {}
+                        if (data.sgpaList.sgpaMark[0].status==49){
+                        sgpaa=' - '
+                        grade=' - '
+                        total_wgp =' '
+                        grandTotal=' '
+                    }
+                    else if (data.sgpaList.sgpaMark[0].status==48){
+                        sgpaa=data.sgpaList.sgpaMark[0].sgpa
+                        grade=data.sgpaList.sgpaMark[0].grade
+                        total_wgp = total_wgp.toFixed(2)
+                        grandTotal = data.grandTotal.toFixed(2)
+
+                    }
+                    else
+                    {}
+                }
+                else{
+                    sgpaa=' - '
+                    grade=' - '
+                    total_wgp =' '
+                    grandTotal=' '
+                }
 
                 candidate_cert +=
                     `<tr>
