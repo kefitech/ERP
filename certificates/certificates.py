@@ -4108,7 +4108,7 @@ class UGMarkListGenerate(APIView):
 
                     grade_list = []
                     gragdata = gradeserializer.data
-                    
+                    print(gragdata)
                     for grd in gragdata:
                         grade_list.append(
                             {
@@ -4145,6 +4145,7 @@ class UGMarkListGenerate(APIView):
                       
 
                     plvf_gragdata = gradeserializer.data
+                    print(plvf_gragdata)
                     for grd in plvf_gragdata:
                         grade_list.append(
                             {
@@ -5224,7 +5225,6 @@ class UGMarkListGenerate(APIView):
 
                     #== Filters all Internal Only Courses from finalmarkdata ==#
                     filtered_courses = list(filter(lambda course: course['course_type'] == 13, finalmarkdata))
-
                     for course in filtered_courses:
                             prgm_det = {
                                 "programme_type":prgm_type,
@@ -5254,9 +5254,56 @@ class UGMarkListGenerate(APIView):
                     # NOTE: At the moment for Btech only
                     ##@Btech
                     if program_class_id in [B_TECH,]:
+                        for crs_data in finalmarkdata:
+                            for i in grade_list:
+                                if crs_data['course_code'] == i['grade_couser']:
+                                    course_code = crs_data['course_code']
+                                    crs_data['grade'] = i['grade']
+                                    external_max =  (
+                                                    CourseParamsValue.objects.filter(
+                                                        course__code=course_code,
+                                                        course_parms_programme_type__course_parms__title="External Marks",
+                                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                                    )
+                                                    .values("course_parmas_value")
+                                                )
+                                    external_min =  (
+                                                    CourseParamsValue.objects.filter(
+                                                        course__code=course_code,
+                                                        course_parms_programme_type__course_parms__title="ESA Pass Minimum",
+                                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                                    )
+                                                    .values("course_parmas_value")
+                                                )
+                                    crs_credits =  (
+                                                    CourseParamsValue.objects.filter(
+                                                        course__code=course_code,
+                                                        course_parms_programme_type__course_parms__title="Credits",
+                                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                                    )
+                                                    .values("course_parmas_value")
+                                                )
+                                    if external_max and float(external_max[0].get("course_parmas_value")) != 0:
+                                        crs_data['external_max'] = float(external_max[0].get("course_parmas_value"))
+                                    else:
+                                        crs_data['external_max'] = '-'
+
+
+                                    if external_min and float(external_min[0].get("course_parmas_value")) != 0:
+                                        crs_data['external_min'] = float(external_min[0].get("course_parmas_value"))
+                                    else:
+                                        crs_data['external_min'] = '-'
+
+
+                                    if crs_credits and float(crs_credits[0].get("course_parmas_value")) != 0:
+                                        crs_data['credits'] = float(crs_credits[0].get("course_parmas_value"))
+                                    else:
+                                        crs_data['credits'] = '-'
+
+
+
 
                         for crs_data in finalmarkdata:
-                            
                             stud_sem_crs = StudentSemesterCourse.objects.filter(
                                 student_semester = exam_reg.student_semester,
                                 prgm_sem_course__course__code = crs_data["course_code"]
@@ -17217,10 +17264,9 @@ class MarklistPortal(APIView):
 
                         grade_list = []
                         gragdata = gradeserializer.data
-                        
                         for grd in gragdata:
                             grade_list.append(
-                                {   "grade": grd["grade"] if program_class_title == "MPES" or prgm_type_id == 5 else "",
+                                {   "grade": grd["grade"] if program_class_title == "MPES" or prgm_type_id == 5  or program_class_id == B_TECH else "",
                                     # "grade": "" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" else grd["grade"],
                                     "grade_status": grd["status"],
                                     "grade_couser": grd["course_code"],
@@ -17255,7 +17301,7 @@ class MarklistPortal(APIView):
                         plvf_gragdata = gradeserializer.data
                         for grd in plvf_gragdata:
                             grade_list.append(
-                                {   "grade": grd["grade"] if program_class_title == "MPES" or prgm_type_id == 5 else "",
+                                {   "grade": grd["grade"] if program_class_title == "MPES" or prgm_type_id == 5 or program_class_id == B_TECH else "",
                                     # "grade": "" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" else grd["grade"],
                                     "grade_status": grd["status"],
                                     "grade_couser": grd["course_code"],
@@ -18523,7 +18569,6 @@ class MarklistPortal(APIView):
 
                         #== Filters all Internal Only Courses from finalmarkdata ==#
                         filtered_courses = list(filter(lambda course: course['course_type'] == 13, finalmarkdata))
-
                         for course in filtered_courses:
                                 prgm_det = {
                                     "programme_type":prgm_type_id,
@@ -18547,13 +18592,60 @@ class MarklistPortal(APIView):
                                             course["credit_point"] =""
                                         else:
                                             course["credit_point"] = round(gpoint * course['credits'], 2) if program_class_id not in LLB_LIST  else ""
-                                        
-                                course["grade"]= "" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" or prgm_type_id != 5 else grade
+                                if program_class_id == B_TECH:
+                                    course["grade"] = grade
+                                else:
+                                    course["grade"]= "" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" or prgm_type_id != 5 else grade
 
                         ##------------------------- Individual Course Month and Year -------------------------##
                         # NOTE: At the moment for Btech only
                         ##@Btech
                         if program_class_id in [B_TECH,] and request_type == ERP_API_TYPE_STUDENT_CERTIFICATE:
+                            for crs_data in finalmarkdata:
+                                for i in grade_list:
+                                    if crs_data['course_code'] == i['grade_couser']:
+                                        course_code = crs_data['course_code']
+                                        crs_data['grade'] = i['grade']
+                                        external_max =  (
+                                                        CourseParamsValue.objects.filter(
+                                                            course__code=course_code,
+                                                            course_parms_programme_type__course_parms__title="External Marks",
+                                                            course_parms_programme_type__programme_type_id=prgm_type_id,
+                                                        )
+                                                        .values("course_parmas_value")
+                                                    )
+                                        external_min =  (
+                                                        CourseParamsValue.objects.filter(
+                                                            course__code=course_code,
+                                                            course_parms_programme_type__course_parms__title="ESA Pass Minimum",
+                                                            course_parms_programme_type__programme_type_id=prgm_type_id,
+                                                        )
+                                                        .values("course_parmas_value")
+                                                    )
+                                        crs_credits =  (
+                                                        CourseParamsValue.objects.filter(
+                                                            course__code=course_code,
+                                                            course_parms_programme_type__course_parms__title="Credits",
+                                                            course_parms_programme_type__programme_type_id=prgm_type_id,
+                                                        )
+                                                        .values("course_parmas_value")
+                                                    )
+                                        if external_max and float(external_max[0].get("course_parmas_value")) != 0:
+                                            crs_data['external_max'] = float(external_max[0].get("course_parmas_value"))
+                                        else:
+                                            crs_data['external_max'] = '-'
+
+
+                                        if external_min and float(external_min[0].get("course_parmas_value")) != 0:
+                                            crs_data['external_min'] = float(external_min[0].get("course_parmas_value"))
+                                        else:
+                                            crs_data['external_min'] = '-'
+
+
+                                        if crs_credits and float(crs_credits[0].get("course_parmas_value")) != 0:
+                                            crs_data['credits'] = float(crs_credits[0].get("course_parmas_value"))
+                                        else:
+                                            crs_data['credits'] = '-'
 
                             for crs_data in finalmarkdata:
                                 

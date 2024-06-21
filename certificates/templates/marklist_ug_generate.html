@@ -3168,6 +3168,12 @@
                     if (result.courseType == 8) {
                         result.final="-"
                     }
+                    if (result.internMax != '-'){
+                    result.courseMin = smsum/2
+                    } 
+                    else{
+                        result.courseMin = "-"
+                    }
 
 
                     tbody.append(
