@@ -799,7 +799,6 @@
         var maxmark = res.data.maxmark;
         var stuname = res.data.studentname;
         $('#stu_name').text(stuname)
-        //  hello
 
 
         for (i = 0; i < courses.length; i++) {
@@ -964,7 +963,6 @@
         $('#stu_name1').text(studentname)
 
         for (i = 0; i < courses.length; i++) {
-          // hello
           student_details1.innerHTML += `
             <tr class="table_row">
                 <td class="text-center">` + courses[i].code + `</td>
@@ -1210,7 +1208,16 @@
               location.reload()
             }
           });
-        } else {
+        }
+        else if (msg === 2) {
+          swal(
+            'Info',
+            'Exam Already Registered. Contact SLCM',
+            'error'
+          )
+        }
+
+        else {
           swal(
             'Info',
             'Notional Registration Failed',
@@ -1294,7 +1301,6 @@
       var candid = $('#candid').val();
       var sem = $('#sem_num').val();
       inputdata = []
-      // hello
       $('#viewtable2 input[type="checkbox"]:checked').each(function () {
         var $row = $(this).closest('tr');
         var input_dict = {
