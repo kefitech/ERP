@@ -483,7 +483,7 @@ class NotionalExamRegistration(ListAPIView):
             semcrs=StudentSemesterCourse.objects.filter(student_semester=semreg)
             semcourse=[crsid.prgm_sem_course.id for crsid in semcrs]
 
-            exm_typ=ExamRegistrationTypeMaster.objects.get(code=EXAM_TYPE_SUPPLEMENTARY)
+            exm_type=ExamRegistrationTypeMaster.objects.get(code=EXAM_TYPE_SUPPLEMENTARY)
 
             #Registering semester courses
                         
@@ -494,7 +494,7 @@ class NotionalExamRegistration(ListAPIView):
                     student_semester=semreg
                 )
                 for crs in stu_sem_crs:
-                    crs.exam_reg_typ=exm_typ
+                    crs.exam_reg_typ=exm_type
                     crs.no_of_attempts=crs.no_of_attempts+1
                     crs.updated_on=timezone.now()
                     crs.updated_by=request.user

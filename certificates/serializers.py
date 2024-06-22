@@ -2,6 +2,7 @@ import base64
 import json
 from datetime import date, datetime
 from multiprocessing import context
+from django.db.models import Q
 
 from django.db.models import F
 from django.utils import timezone
@@ -940,9 +941,11 @@ class AllSemSGPASerializer(serializers.ModelSerializer):
         source="student_semester.colg_batch_prgm_sem.prgm_semester.id",
         default="NA")
     
+    examtype= serializers.SerializerMethodField()
+
     class Meta:
         model = SGPA
-        fields = ["semester","student_semester","sgpa", "grade", "status", "total","semester_id","prgm_sem_id"]
+        fields = ["semester","student_semester","sgpa","examtype", "grade", "status", "total","semester_id","prgm_sem_id"]
         extra_kwargs = {
             "created_on": {"write_only": True},
             "updated_on": {"write_only": True},
@@ -972,6 +975,17 @@ class AllSemSGPASerializer(serializers.ModelSerializer):
             plvfmark = obj.description[2:lenth]
             decrypted_message = f.decrypt((str(plvfmark).encode()))
             return decrypted_message.decode()
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return ""
+    
+    def get_examtype(self,obj):
+        try:
+            exam=obj.exam_reg
+            examreg=ExamRegistrationCourseMapper.objects.filter(exam_registration=exam)
+            for i in examreg:
+                examtype=i.exam_type.name 
+            return examtype
         except Exception as e:
             logger.error(e,exc_info=True)
             return ""
@@ -1026,3 +1040,352 @@ class examregistrationSerializernew(serializers.ModelSerializer):
             "created_by": {"write_only": True},
             "updated_by": {"write_only": True},
         }
+
+class MarkGradeSerializers(serializers.ModelSerializer):
+    semester=serializers.CharField(source="student_semester_course.student_semester.colg_batch_prgm_sem.prgm_semester.semester.title")
+    crscode=serializers.CharField(source="student_semester_course.prgm_sem_course.course.code")
+    crsname=serializers.CharField(source="student_semester_course.prgm_sem_course.course.name")
+    examcode=serializers.CharField(source="exam_registration.exam.code")
+    examtype=serializers.SerializerMethodField()
+    camark=serializers.SerializerMethodField()
+    caimp = serializers.SerializerMethodField()
+    casup=serializers.SerializerMethodField()
+    esamark = serializers.SerializerMethodField()
+    moderation = serializers.SerializerMethodField()
+    revaluationmark = serializers.SerializerMethodField()    
+    scrutinymark = serializers.SerializerMethodField()
+    gracemark = serializers.SerializerMethodField()
+    grd=serializers.CharField(source="grade")
+    gradepoint=serializers.CharField(source="gp")
+    creditpoint=serializers.CharField(source="cp") 
+    total=serializers.SerializerMethodField()
+    status=serializers.SerializerMethodField()
+    remark=serializers.SerializerMethodField()
+
+
+
+    class Meta:
+        model=GradeCardExtention
+        fields=["semester","crscode","crsname","examcode","examtype","camark","caimp","casup","esamark","scrutinymark","gracemark","moderation","total","revaluationmark","grd","gradepoint","creditpoint","status","remark"]
+        
+    
+    def get_examtype(self,obj): 
+        try:
+            courses=ExamRegistrationCourseMapper.objects.filter(exam_registration=obj.exam_registration,
+                                                                      student_semester_course=obj.student_semester_course).first()
+            if courses:
+                examtype=courses.exam_type.name
+                return examtype
+                
+            else:
+                return '-'
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return ""
+        
+    def get_camark(self,obj):
+        try:
+            
+            camark=mark_decrypt(obj.ca_mrk) if obj.internal_mark_type_id is None else mark_decrypt(obj.ca_mrk_old)
+            return camark
+        except Exception as e:
+            logger.error(e,exc_info=True)      
+
+    def get_caimp(self,obj):
+        try:
+            camrkimp=mark_decrypt(obj.ca_mrk) if obj.internal_mark_type_id==2 else '-'          
+            return camrkimp
+        except Exception as e:
+            logger.error(e,exc_info=True) 
+    
+    def get_casup(self,obj):
+        try:
+            camrksup=mark_decrypt(obj.ca_mrk) if obj.internal_mark_type_id==3 else '-'          
+            return camrksup
+        except Exception as e:
+            logger.error(e,exc_info=True) 
+
+    def get_esamark(self,obj):
+        try:
+            esamark=mark_decrypt(obj.esa_mrk)
+            return esamark
+        except Exception as e:
+            logger.error(e,exc_info=True)       
+    
+    def get_moderation(self,obj):
+        try:
+            moderation=mark_decrypt(obj.moderation_mrk) if mark_decrypt(obj.moderation_mrk)!=0 else '-'
+            return moderation
+            
+        except Exception as e:
+            logger.error(e,exc_info=True) 
+    
+    def get_revaluationmark(self,obj):
+        try:
+            revaluationmark=mark_decrypt(obj.revaluation_mark) if mark_decrypt(obj.revaluation_mark)!=0 else '-'
+            return revaluationmark
+        except Exception as e:
+            logger.error(e,exc_info=True) 
+
+    def get_scrutinymark(self,obj):
+        try:
+            scrutinymark=mark_decrypt(obj.scrunity_mark) if mark_decrypt(obj.scrunity_mark)!=0 else '-'
+            return scrutinymark
+        except Exception as e:
+            logger.error(e,exc_info=True)
+    
+    def get_gracemark(self,obj):
+        try:
+            gracemark=mark_decrypt(obj.grace_mrk) if mark_decrypt(obj.grace_mrk)!=0 else '-'
+            return gracemark
+        except Exception as e:
+            logger.error(e,exc_info=True)    
+
+    def get_total(self,obj):
+        try:
+            totalmark=mark_decrypt(obj.total_mark)
+            return totalmark
+        except Exception as e:
+            logger.error(e,exc_info=True)
+
+    def get_status(self,obj):
+        try:
+            status=obj.status_id
+
+            if status==24:
+                return "Present"
+            elif status==25:
+                return "Absent"
+            elif status==48:
+                return "Pass"
+            elif status==49:
+                return "Fail"
+            else:
+                return "-"
+        except Exception as e:
+            logger.error(e,exc_info=True)
+    #Taking remarks such as witheld,notional,improvement
+    def get_remark(self,obj):
+        try:
+            
+            
+            withheldstatus=WithHeldStudentsCourse.objects.filter(digital_false_no__exam_registration_course__student_semester_course=obj.student_semester_course,
+                                                                 status_id=1).first()
+            
+            if withheldstatus:
+                if withheldstatus.status_id==1:
+                    return 'Withheld'
+            else:
+                exmregcrsstat=ExamRegistrationCourseMapper.objects.filter(exam_registration=obj.exam_registration,
+                                                    student_semester_course=obj.student_semester_course).first()
+
+                if exmregcrsstat:
+                    if exmregcrsstat.status_id==26:
+                        return "Malpractice"
+                    elif (exmregcrsstat.exam_type==2 and  exmregcrsstat.status_id in (24,25)):
+                        return "Improvement"
+                    elif exmregcrsstat.status_id in [5,65,66,69,70]:
+                        remark_state = State.objects.get(id=exmregcrsstat.status_id)
+                        return remark_state.label
+                    elif exmregcrsstat.exam_type==4 :
+                        return "Notional"
+                    else:
+                        return '-'
+                else:
+                    return '-'
+        except Exception as e:
+            logger.error(e,exc_info=True)
+
+
+
+class ConsolidatedMarkSerializer(serializers.ModelSerializer):
+    semester=serializers.CharField(source="student_semester_course.student_semester.colg_batch_prgm_sem.prgm_semester.semester.title")
+    crscode=serializers.CharField(source="student_semester_course.prgm_sem_course.course.code")
+    crsname=serializers.CharField(source="student_semester_course.prgm_sem_course.course.name")
+    examcode=serializers.CharField(source="exam_registration.exam.code")
+    examtype=serializers.SerializerMethodField()
+    camark=serializers.SerializerMethodField()
+    caimp = serializers.SerializerMethodField()
+    casup=serializers.SerializerMethodField()
+    esamark = serializers.SerializerMethodField()
+    esamarkimp = serializers.SerializerMethodField()
+    esamarksup=serializers.SerializerMethodField()
+    grade= serializers.SerializerMethodField()
+    total=serializers.SerializerMethodField()
+
+    class Meta:
+        model=GradeCardExtention
+        fields=["semester","crscode","crsname","examcode","examtype","camark","caimp","casup","esamark","esamarkimp","esamarksup","grade","total"]
+            
+    def get_examtype(self,obj): 
+        try:
+            courses=ExamRegistrationCourseMapper.objects.filter(
+                # exam_registration=obj.exam_registration,
+                student_semester_course=obj.student_semester_course).first()
+            if courses:
+                examtype=courses.exam_type.name
+                return examtype
+                
+            else:
+                return '-'
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return ""
+        
+    def get_camark(self,obj):
+        try:
+            
+            camark=mark_decrypt(obj.ca_mrk) if obj.internal_mark_type_id is None else mark_decrypt(obj.ca_mrk_old)
+            return camark
+        except Exception as e:
+            logger.error(e,exc_info=True)      
+
+    def get_caimp(self,obj):
+        try:
+            camrkimp=mark_decrypt(obj.ca_mrk) if obj.internal_mark_type_id==2 else '-'          
+            return camrkimp
+        except Exception as e:
+            logger.error(e,exc_info=True) 
+    
+    def get_casup(self,obj):
+        try:
+            camrksup=mark_decrypt(obj.ca_mrk) if obj.internal_mark_type_id==3 else '-'          
+            return camrksup
+        except Exception as e:
+            logger.error(e,exc_info=True) 
+
+# #For taking regular exam marks
+    def get_esamark(self,obj):
+        try:
+            exmregcrs=ExamRegistrationCourseMapper.objects.filter(
+                                                    # exam_registration=obj.exam_registration,
+                                                    student_semester_course=obj.student_semester_course,
+                                                    exam_type_id=1).first()  #Regular
+            gce=GradeCardExtention.objects.filter(digital_false_no__exam_registration_course=exmregcrs)
+            if gce.exists():
+                for i in gce:
+                    esamark=mark_decrypt(i.esa_mrk)
+                    return esamark
+
+            else:
+                return '-'
+
+        except Exception as e:
+            logger.error(e,exc_info=True) 
+
+    def get_esamarkimp(self,obj):
+        try:
+            mark=[]
+            exmregcrs=ExamRegistrationCourseMapper.objects.filter(
+                                                    # exam_registration=obj.exam_registration,
+                                                    student_semester_course=obj.student_semester_course,
+                                                    exam_type_id=2) #improvement
+            if exmregcrs:
+                for i in exmregcrs:
+                    gce=GradeCardExtention.objects.filter(digital_false_no__exam_registration_course=i)
+                    if gce.exists():
+                        for i in gce:
+                            impmarks=mark_decrypt(i.esa_mrk)
+                            mark.append(impmarks)
+                        esamark=max(mark)
+                        return esamark
+            else:
+                return '-'       
+                                            
+        except Exception as e:
+            logger.error(e,exc_info=True)      
+
+#For taking supplementary marks for passed condition    
+    def get_esamarksup(self,obj):
+        try:
+            exmregcrs=ExamRegistrationCourseMapper.objects.filter(
+                                                    # exam_registration=obj.exam_registration,
+                                                    student_semester_course=obj.student_semester_course,
+                                                    exam_type_id=3) #supplementary
+            if exmregcrs:
+                for i in exmregcrs:
+                
+                    grdcrd=GradeCardExtention.objects.filter(digital_false_no__exam_registration_course=i,
+                                                             student_semester_course__status_id=48,
+                                                            status_id=48)
+                    # crs_pass_chk=StudentSemesterCourse.objects.filter(id=obj.student_semester_course_id,
+                    #                                         status_id=48)
+                    if grdcrd : #and crs_pass_chk
+                        for i in grdcrd:
+                            esamarksup=mark_decrypt(i.esa_mrk)
+                            return esamarksup
+                    else:
+                        return '-'
+            else:
+                return '-'
+            
+
+        except Exception as e:
+            logger.error(e,exc_info=True) 
+
+    #For taking grade. The total mark should be the grade of highest mark of the subject out of imp,sup and reg
+    def get_grade(self,obj):
+        try:
+            markgrade=[]
+            stusemcrs=StudentSemesterCourse.objects.filter(
+                                                    # exam_registration=obj.exam_registration,
+                                                    id=obj.student_semester_course_id,
+                                                    status_id=48
+                                                    ) 
+            if stusemcrs:
+                for i in stusemcrs:
+                    grdcrd=GradeCardExtention.objects.filter(student_semester_course=i,
+                                                                status_id=48)
+                    if grdcrd:
+                        for j in grdcrd:
+                            if j.student_semester_course.exam_reg_typ_id in [1,2,3] and j:
+                                mark=mark_decrypt(j.total_mark)
+                                grd=j.grade if j.grade else '-'
+                                markgrade.append((mark,grd))
+                        highestmark,grade=max(markgrade,key=lambda x:x[0])
+                        
+                    else:
+                        grade='-'
+                                    
+                return grade
+                    
+            else:
+                return '-'
+                    
+        except Exception as e:
+            logger.error(e,exc_info=True)
+
+    #For taking total mark. The total mark should be the highest mark of the subject out of imp,sup and reg
+    def get_total(self,obj):
+        try:
+            mark=[]
+            stusemcrs=StudentSemesterCourse.objects.filter(
+                                                    # exam_registration=obj.exam_registration,
+                                                    id=obj.student_semester_course_id,
+                                                    status_id=48
+                                                    ) 
+            if stusemcrs:
+                for i in stusemcrs:
+                    grdcrd=GradeCardExtention.objects.filter(student_semester_course=i,
+                                                                status_id=48)
+                    if grdcrd:
+                        for j in grdcrd:
+                            if j.student_semester_course.exam_reg_typ_id in [1,2,3] and j:
+                                totalmarklis=mark_decrypt(j.total_mark)
+                                mark.append(totalmarklis)                            
+                        totalmark=max(mark)
+                    else:
+                        totalmark='-'
+                
+                
+                return totalmark
+                    
+            else:
+                return '-'
+                    
+        except Exception as e:
+            logger.error(e,exc_info=True)      
+
+
+ 
+ 
