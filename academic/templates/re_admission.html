@@ -497,98 +497,211 @@
         });
     });
     
+    // $('#submit1').click(function() {
+    //     swal({
+    //     title: 'Attention!',
+    //     text: "Are You Sure You Want to readmit?",
+    //     type: 'info',
+    //     padding: '2em',
+    //     showCancelButton: true,
+    //     confirmButtonText: 'Yes, readmit!',
+    //     cancelButtonText: 'Cancel'
+    // })
+    //     if (candidate_stud_Details) { // Ensure the global variable is set
+    //         var stud_readmittedBatch=$("#batchInput option:selected").val();
+    //         var stud_readmittedsemester=$("#semsterInput option:selected").val();
+    //         var stud_readmitted_newscheme=$("#schemeInput option:selected").val();
+    //         let candidateData = {
+    //                 "candidateCode": candidate_stud_Details.candidateCode,
+    //                 "studName": candidate_stud_Details.studName,
+    //                 "program": candidate_stud_Details.program,
+    //                 "collegeName": candidate_stud_Details.collegeName,
+    //                 "oldscheme": candidate_stud_Details.Sceheme,
+    //                 "admissionYear": candidate_stud_Details.admissionYear,
+    //                 "stud_new_scheme":stud_readmitted_newscheme,
+    //                 "stud_readmittedBatch": stud_readmittedBatch,
+    //                 "stud_readmittedsemester":stud_readmittedsemester
+    //             };
+    //         if ($("#schemeNotChanged").is(":checked")) {
+    //             var token = '{{ csrf_token }}';
+    //             var urlsb = "{% url 're-admission-stud-No-Sceheme-Change' %}?format=json";
+    //             $.ajax({
+    //                 headers: { "X-CSRFToken": token },
+    //                 type: "POST",
+    //                 url: urlsb,
+    //                 dataType: "json",
+    //                 data:  candidateData ,
+    //                 success: function(response) {
+    //                     if (response.data.swalIdntify === "info") {
+    //                         swal({
+    //                             title: 'Attention!',
+    //                             text: response.data.userAlrt,
+    //                             type: 'info',
+    //                             padding: '2em',
+    //                         });
+    //                     } else if (response.data.swalIdntify === "stude_re_admitted") {
+    //                         swal({
+    //                             title: 'Info',
+    //                             text: response.data.userAlrt,
+    //                             type: 'info',
+    //                             padding: '2em',
+    //                         });
+    //                     } else {
+    //                         swal({
+    //                             title: 'Done!',
+    //                             text: response.data.userAlrt,
+    //                             type: 'success',
+    //                             padding: '2em',
+    //                         });
+    //                     }
+    //                 },
+    //                 error: function() {
+    //                     console.log("Error occurred while saving data");
+    //                 }
+    //             });
+    //         } else if ($("#schemeChanged").is(":checked")) {
+    //         // scheme change for re admission
+    //             var token = '{{ csrf_token }}';
+    //             var urlsb = "{% url 'Readmission-Student-Sceheme-Change' %}?format=json";
+    //             $.ajax({
+    //                 headers: { "X-CSRFToken": token },
+    //                 type: "POST",
+    //                 url: urlsb,
+    //                 dataType: "json",
+    //                 data:  candidateData ,
+    //                 success: function(response) {
+    //                    if (response.data.swalIdntify === "re_admitted_stud_sved") {
+    //                         swal({
+    //                             title: 'Done!',
+    //                             text: response.data.userAlrt,
+    //                             type: 'success',
+    //                             padding: '2em',
+    //                         });
+    //                     }  else {
+    //                         swal({
+    //                             title: 'Attention!',
+    //                             text: response.data.userAlrt,
+    //                             type: 'info',
+    //                             padding: '2em',
+    //                         });
+    //                     }
+    //                 },
+    //                 error: function() {
+    //                     console.log("Error occurred while saving data");
+    //                 }
+    //             });
+    //         } else {
+    //             alert("Please check one of the scheme options.");
+    //         }
+    //     } 
+    //     else {
+    //         console.log("Candidate details not set yet. Please ensure correct flow.");
+    //     }
+    // });
     $('#submit1').click(function() {
-        if (candidate_stud_Details) { // Ensure the global variable is set
-            var stud_readmittedBatch=$("#batchInput option:selected").val();
-            var stud_readmittedsemester=$("#semsterInput option:selected").val();
-            var stud_readmitted_newscheme=$("#schemeInput option:selected").val();
-            let candidateData = {
+    swal({
+        title: 'Attention!',
+        text: "Are You Sure You Want to readmit?",
+        type: 'info',
+        padding: '2em',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, readmit!',
+        cancelButtonText: 'Cancel'
+    }).then((result) => {
+        if (result.value) {
+            if (candidate_stud_Details) { // Ensure the global variable is set
+                var stud_readmittedBatch = $("#batchInput option:selected").val();
+                var stud_readmittedsemester = $("#semsterInput option:selected").val();
+                var stud_readmitted_newscheme = $("#schemeInput option:selected").val();
+                let candidateData = {
                     "candidateCode": candidate_stud_Details.candidateCode,
                     "studName": candidate_stud_Details.studName,
                     "program": candidate_stud_Details.program,
                     "collegeName": candidate_stud_Details.collegeName,
                     "oldscheme": candidate_stud_Details.Sceheme,
                     "admissionYear": candidate_stud_Details.admissionYear,
-                    "stud_new_scheme":stud_readmitted_newscheme,
+                    "stud_new_scheme": stud_readmitted_newscheme,
                     "stud_readmittedBatch": stud_readmittedBatch,
-                    "stud_readmittedsemester":stud_readmittedsemester
+                    "stud_readmittedsemester": stud_readmittedsemester
                 };
-            if ($("#schemeNotChanged").is(":checked")) {
-                var token = '{{ csrf_token }}';
-                var urlsb = "{% url 're-admission-stud-No-Sceheme-Change' %}?format=json";
-                $.ajax({
-                    headers: { "X-CSRFToken": token },
-                    type: "POST",
-                    url: urlsb,
-                    dataType: "json",
-                    data:  candidateData ,
-                    success: function(response) {
-                        if (response.data.swalIdntify === "info") {
-                            swal({
-                                title: 'Attention!',
-                                text: response.data.userAlrt,
-                                type: 'info',
-                                padding: '2em',
-                            });
-                        } else if (response.data.swalIdntify === "stude_re_admitted") {
-                            swal({
-                                title: 'Info',
-                                text: response.data.userAlrt,
-                                type: 'info',
-                                padding: '2em',
-                            });
-                        } else {
-                            swal({
-                                title: 'Done!',
-                                text: response.data.userAlrt,
-                                type: 'success',
-                                padding: '2em',
-                            });
+
+                if ($("#schemeNotChanged").is(":checked")) {
+                    var token = '{{ csrf_token }}';
+                    var urlsb = "{% url 're-admission-stud-No-Sceheme-Change' %}?format=json";
+                    $.ajax({
+                        headers: { "X-CSRFToken": token },
+                        type: "POST",
+                        url: urlsb,
+                        dataType: "json",
+                        data: candidateData,
+                        success: function(response) {
+                            if (response.data.swalIdntify === "info") {
+                                swal({
+                                    title: 'Attention!',
+                                    text: response.data.userAlrt,
+                                    type: 'info',
+                                    padding: '2em',
+                                });
+                            } else if (response.data.swalIdntify === "stude_re_admitted") {
+                                swal({
+                                    title: 'Info',
+                                    text: response.data.userAlrt,
+                                    type: 'info',
+                                    padding: '2em',
+                                });
+                            } else {
+                                swal({
+                                    title: 'Done!',
+                                    text: response.data.userAlrt,
+                                    type: 'success',
+                                    padding: '2em',
+                                });
+                            }
+                        },
+                        error: function() {
+                            console.log("Error occurred while saving data");
                         }
-                    },
-                    error: function() {
-                        console.log("Error occurred while saving data");
-                    }
-                });
-            } else if ($("#schemeChanged").is(":checked")) {
-            // scheme change for re admission
-                var token = '{{ csrf_token }}';
-                var urlsb = "{% url 'Readmission-Student-Sceheme-Change' %}?format=json";
-                $.ajax({
-                    headers: { "X-CSRFToken": token },
-                    type: "POST",
-                    url: urlsb,
-                    dataType: "json",
-                    data:  candidateData ,
-                    success: function(response) {
-                       if (response.data.swalIdntify === "re_admitted_stud_sved") {
-                            swal({
-                                title: 'Done!',
-                                text: response.data.userAlrt,
-                                type: 'success',
-                                padding: '2em',
-                            });
-                        }  else {
-                            swal({
-                                title: 'Attention!',
-                                text: response.data.userAlrt,
-                                type: 'info',
-                                padding: '2em',
-                            });
+                    });
+                } else if ($("#schemeChanged").is(":checked")) {
+                    var token = '{{ csrf_token }}';
+                    var urlsb = "{% url 'Readmission-Student-Sceheme-Change' %}?format=json";
+                    $.ajax({
+                        headers: { "X-CSRFToken": token },
+                        type: "POST",
+                        url: urlsb,
+                        dataType: "json",
+                        data: candidateData,
+                        success: function(response) {
+                            if (response.data.swalIdntify === "re_admitted_stud_sved") {
+                                swal({
+                                    title: 'Done!',
+                                    text: response.data.userAlrt,
+                                    type: 'success',
+                                    padding: '2em',
+                                });
+                            } else {
+                                swal({
+                                    title: 'Attention!',
+                                    text: response.data.userAlrt,
+                                    type: 'info',
+                                    padding: '2em',
+                                });
+                            }
+                        },
+                        error: function() {
+                            console.log("Error occurred while saving data");
                         }
-                    },
-                    error: function() {
-                        console.log("Error occurred while saving data");
-                    }
-                });
+                    });
+                } else {
+                    alert("Please check one of the scheme options.");
+                }
             } else {
-                alert("Please check one of the scheme options.");
+                console.log("Candidate details not set yet. Please ensure correct flow.");
             }
-        } 
-        else {
-            console.log("Candidate details not set yet. Please ensure correct flow.");
         }
     });
+});
+
     $(document).ready(function() {
         $("#submit1").prop('disabled', true);
         $("#schemeNotChanged").on("change", function() {
