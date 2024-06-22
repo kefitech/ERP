@@ -4108,7 +4108,6 @@ class UGMarkListGenerate(APIView):
 
                     grade_list = []
                     gragdata = gradeserializer.data
-                    print(gragdata)
                     for grd in gragdata:
                         grade_list.append(
                             {
@@ -4145,7 +4144,6 @@ class UGMarkListGenerate(APIView):
                       
 
                     plvf_gragdata = gradeserializer.data
-                    print(plvf_gragdata)
                     for grd in plvf_gragdata:
                         grade_list.append(
                             {
@@ -7447,10 +7445,8 @@ class UGMarkListPublish(APIView):
 
 class UGProvisionalGenerate(APIView):
     def get(self, request):
-        print('ugg')
         try:
             user = request.user
-            print(user)
             prg_type = request.data.get("prg_type")
 
             sub_user = request.user
@@ -7479,7 +7475,6 @@ class UGProvisionalGenerate(APIView):
                 template_name="provisional_ug_cert_gen.html",
             )
         except Exception as e:
-            print(e)
             logger.error(e, exc_info=True)
             return format_response(
                 False,
@@ -8144,7 +8139,6 @@ class UGProvisionalPublish(APIView):
             ).update(
                 status=active_status, updated_by=user, comments="PUBLISHED"
             )
-            print(up,'kkkk')
             # f"{s=}")
 
             return format_response(
@@ -9945,7 +9939,6 @@ class GenerateUGConsolidate(APIView):
                                         grades = ""
                                         gradestatus = "PASS"
                                     else:
-                                        print(i['intern'],'internns')
                                         percentage = (int(i["intern"]) / 100) * 100
                                         gpoints = percentage / 10
 
@@ -9966,7 +9959,6 @@ class GenerateUGConsolidate(APIView):
                                         if (int(i["intern"]) / 100) * 100 >= 50:
                                             gradestatus = "PASS"
                                         else:
-                                            print(course_codes,'course codeeeeee')
                                             gradestatus = "FAIL"
 
                                         finalmarkdata.append(
@@ -12608,7 +12600,6 @@ class UGConsolidate(APIView):
     def post(self, request):
         try:
             exam_reg_ids = set(request.data.getlist("exam_reg_ids[]"))
-            print(exam_reg_ids,'exammm')
             if "" in exam_reg_ids:
                 exam_reg_ids.remove("")
             exam_reg_ids = set(map(int, exam_reg_ids))
@@ -16389,8 +16380,8 @@ class MarklistPortal(APIView):
                                 student_semester_course__student_semester__student_details__student__user_id=candidate
                                 ,student_semester_course__prgm_sem_course__status_id__in=ACTIVE_AND_CLOSED
                             )
-                            for i in examregcousr:
-                                print(i.student_semester_course.prgm_sem_course.status_id,"|",i.student_semester_course.prgm_sem_course.id)
+                            # for i in examregcousr:
+                            #     print(i.student_semester_course.prgm_sem_course.status_id,"|",i.student_semester_course.prgm_sem_course.id)
 
                             #######  exam registration course with smp #######
 

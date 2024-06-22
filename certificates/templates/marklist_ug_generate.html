@@ -1002,7 +1002,7 @@
                                             <td class="space" colspan="3">SGPA = sum(Credits * Grade Point)/sum(Credits)</td>
                                         </tr>
                                         <tr>
-                                            <td class="space" colspan="3">Semester Total = 1650</td>
+                                            <td class="space" colspan="3" id="semtotaltd"></td>
                                         </tr>
                                     </table>
                                     
@@ -3021,7 +3021,9 @@
                 var core_crs = 0
 
                 var foundation = 0
-
+                var semestertotal=0
+                var semtotal1 = 0
+                var semtotal2 = 0
                 var open_crs = 0
 
                 $.each(results, function (index, result) {
@@ -3085,7 +3087,7 @@
                     total_cp += parseFloat(result.creditPoint);
 
                     total_credits += parseFloat(result.credits);
-             
+                    semtotal1+=smsum
                     tbody.append(
                         `<tr>
                             <td class="border-l">${result.courseCode}</td>
@@ -3175,7 +3177,7 @@
                         result.courseMin = "-"
                     }
 
-
+                    semtotal2+=smsum
                     tbody.append(
                         `<tr>
                             <td class="border-l">${result.courseCode}</td>
@@ -3193,7 +3195,8 @@
 
                 
 
-                
+                semestertotal = semtotal1+semtotal2
+                $('#semtotaltd').html('Semester Total =  '+semestertotal)
 
                 // $.each(results, function (index, result) {
                 //     var smsum =result.externalMax+result.externalMin
