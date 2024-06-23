@@ -34,8 +34,9 @@ urlpatterns = [
         name='notionalexamreg'
     ),
     path(
-        "studenthistory",
+        'studenthistory',
         studenthistory.studenthistory.as_view(),
         name='studenthistory'
-    ),  
+    )  
+    
 ]
