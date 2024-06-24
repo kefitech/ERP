@@ -63,13 +63,6 @@ from certificates.serializers import (
     SubsectionProgramTypeSerializer,
     ConsolidatedMarkSerializer
 )
-from certificates.serializers import (
-    AllSemSGPASerializer,
-    MarkGradeSerializers,
-    SubsectionProgramTypeSerializer,
-    ConsolidatedMarkSerializer
-)
-
 from util.constants import (
     ACTIVE,
     UGCONSOLIDATED_ORIGINAL,
@@ -147,7 +140,6 @@ class studenthistory(APIView):
     def get(self, request):
         try:
             user = request.user
-
             # prg_type = request.data.get("prg_type")
 
             sub_user = request.user
@@ -168,13 +160,8 @@ class studenthistory(APIView):
             ).data
             prg_type = unique_everseen(prg_type)
             
-            return format_response(
-                True,
-                FETCH_SUCCESS_MSG,
-                data={"prg_types": prg_type},
-                status_code=status.HTTP_200_OK,
-                template_name="studenthistory.html",
-            )
+            return render(request, 'Studenthistory.html', context={"data": {"prg_types": prg_type}})
+            
         except Exception as e:
             logger.error(e, exc_info=True)
             return format_response(
@@ -189,6 +176,7 @@ class studenthistory(APIView):
         try:
 
             candid=request.data.get('candid')
+
             
             #Taking semester details examcode etc for comparing            
             sgpa=SGPA.objects.filter(
@@ -218,6 +206,7 @@ class studenthistory(APIView):
                     'student_semester_course__prgm_sem_course__course__code') 
                 conmrk=ConsolidatedMarkSerializer(gc,many=True).data
                 con_mark_det.extend(conmrk)
+            
             #--------------->Final Grade & Mark <---------------
 
             #To take data of highest mark and grade of semesters for pass condition.
@@ -248,7 +237,7 @@ class studenthistory(APIView):
                         new_sgpa_mark.append(item)
                 return new_sgpa_mark
             sgpamark=sgpa_mark_filter(semexamdetails)
-            
+           
             return format_response(
                 True,
                 FETCH_SUCCESS_MSG,
@@ -265,4 +254,5 @@ class studenthistory(APIView):
                 BAD_GATEWAY_ERROR_CODE,
                 status_code=status.HTTP_400_BAD_REQUEST,
             )
+  
 
