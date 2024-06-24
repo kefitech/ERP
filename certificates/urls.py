@@ -173,6 +173,31 @@ urlpatterns = [
         name="certificate-folio-entry",
     ),
 
+    path(
+        "percentage-certificate",
+        certificates.PercentageCertificate.as_view(),
+        name="perc-cert"
+    ),
+
+
+    path(
+        "percentage-certificate-generate",
+        certificates.PercentageCertGenerate.as_view(),
+        name="perc-generate"
+    ),
+
+    path(
+        "publish-percentage-certificate",
+        certificates.PublishPercentageCertificate.as_view(),
+        name="perc-publish"
+    ),
+
+    path(
+        "percentage-portal/<int:id>/",
+        certificates.PercentagePortal.as_view(),
+        name="percentage-portal-cert"
+    )
+
 
 
 ]

@@ -2,6 +2,8 @@ import ast
 import json
 from rest_framework import status
 from rest_framework.response import Response
+from django.http import Http404, HttpResponse, JsonResponse 
+
 from collections import defaultdict, Counter
 # from util.constants import *
 import logging
@@ -3136,6 +3138,807 @@ class ProvisionalCandidates(APIView):
                 status_code=status.HTTP_400_BAD_REQUEST,
             )
 
+
+class PercentageCertificate(APIView):
+
+    def get(self, request):
+        try:
+            user = request.user
+
+            prg_type = request.data.get("prg_type")
+
+            sub_section_objs = (
+                SubsectionProgramme.objects.filter(
+                    sub_section__staffsection__staff__user=user
+                )
+                .select_related(
+                    "programme",
+                    "programme__programme_type",
+                )
+                .all()
+            )
+
+            prg_type = SubsectionProgramTypeSerializer(
+                sub_section_objs, many=True
+            ).data
+            prg_type = unique_everseen(prg_type)
+
+            return format_response(
+                True,
+                FETCH_SUCCESS_MSG,
+                data={"prg_types": prg_type},
+                status_code=status.HTTP_200_OK,
+                template_name="percentage_certificate.html",
+            )
+        except Exception as e:
+            logger.error(e, exc_info=True)
+            return format_response(
+                False,
+                BAD_GATEWAY,
+                {},
+                BAD_GATEWAY_ERROR_CODE,
+                status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+    def post(self,request):
+        try:
+
+            user = request.user
+            created_on = timezone.now()
+            
+            exam_data = request.data.get("exam")
+           
+            prgm_id = request.data.get("prgm")
+           
+            clg_id = request.data.get("clg")
+            
+            schm_id = request.data.get("schme")
+            
+            programme = Programme.objects.filter(id=prgm_id).first()
+            prgm_dur_count=programme.programme_duration_count
+            prgm_name = programme.name
+            prg_class = programme.programme_class.title
+            prg_class_id = programme.programme_class.id
+            prgm_code = programme.code
+            prg_grp = programme.programme_group.title
+            prg_grp_id = programme.programme_group.id
+            prgm_type_id =  programme.programme_type.id
+            prg_class_name =programme.programme_class.title
+
+            course_name = f"{prg_class} {prgm_name}"
+
+           
+            exam = Examination.objects.filter(id=exam_data).first()
+            exreg=ExamRegistration.objects.filter(exam=exam).first()
+            last_exam=Examination.objects.filter(id=exam_data).first()
+            last_exam_year=last_exam.year
+            last_exam_month=last_exam.month
+            rslt_sts = ResultPublish.objects.filter(
+                exam_id=exam_data, status__label="RESULT PUBLISHED"
+            ).first()
+            exam_name = exam.title
+            if rslt_sts is None:
+                return format_response(
+                    False,
+                    "Result is not published",
+                    {},
+                    status_code=status.HTTP_200_OK,
+                )
+            examregs = (
+                ExamRegistration.objects.select_related("student_semester")
+                .filter(
+                    student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
+                    student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
+                    exam=exam,status_id=13,
+                    # student_semester__student_details__candidate_code=16521300001
+                )
+                .all()
+            )
+
+            if prg_grp_id==4:
+
+                complete_data = []
+                exam_code = exam.code
+                student_semesters = examregs.values_list("student_semester")
+                
+                std_cert_type = MarkListTypeMaster.objects.filter(
+                    code=PERCENTAGE_CERTIFICATE
+                ).first()
+            
+                with open("public_key_certificate.pem", "r") as privatefile:
+                    private_key_cert = privatefile.read()
+                f_cert = Fernet(private_key_cert.encode())
+
+                with open("pvt_key_me.pem", "r") as privatefile:
+                    private_key = privatefile.read()
+
+                f_mark = Fernet(private_key.encode())
+                month_year = exam.month + " " + exam.year
+
+                # print(examregs,'examregs')
+                for exam_reg in examregs:
+                    examreg = {exam_reg}
+                    stud_detail_id = exam_reg.student_semester.student_details.id
+                    std_cert_obj =  StudentMarkList.objects.filter(
+                        exam_registration_id=exam_reg.id,
+                        mark_list_type=std_cert_type,
+                        is_consolidated=True
+                    ).first()
+                    
+
+                    date_gen = rslt_sts.date.strftime("%d-%m-%Y")
+                    sign = b""
+                    if std_cert_obj:
+                        std_cert_id = std_cert_obj.id
+                        is_generated = True
+                        std_cert = (
+                            StudentCertificateApprovalDetails.objects.filter(
+                                stud_mark_list=std_cert_obj
+                            )
+                            .exclude(stud_cert=None)
+                            .first()
+                        )
+
+                        if std_cert:
+                            sign = std_cert.appr_auth_sign.tobytes()
+                            date_gen = rslt_sts.date.strftime("%d-%m-%Y")
+                        else:
+                            sign = b""
+                    else:
+                        std_cert_id = "0"
+                        is_generated = False
+                    verification_data = f"{std_cert_id}"
+
+                    encrypted_message = f_cert.encrypt(
+                        str(verification_data).encode()
+                    ).decode()
+
+                    sign = sign.decode()
+                    
+                    generation_status = "PENDING"
+                    publish_date = '-'
+            
+                    if is_generated:
+                        generation_status = "GENERATED"
+                        publish_date = '-'
+                        if std_cert_obj.status.label == ACTIVE:
+                            generation_status = "PUBLISHED"
+                            if std_cert_obj.updated_on:
+                                publish_date = std_cert_obj.updated_on.strftime("%d-%m-%Y")
+                                
+                                
+                            else:
+                                
+                                publish_date = std_cert_obj.created_on.strftime("%d-%m-%Y")
+                                std_cert_obj.updated_on = std_cert_obj.created_on
+                
+                
+
+                    stud_det = exam_reg.student_semester.student_details
+                    # print(stud_det,'stud_det')
+                    candidate_code = (
+                        exam_reg.student_semester.student_details.student.user.username
+                    )
+
+                    candidate = (
+                        exam_reg.student_semester.student_details.student.user.id
+                    )
+                    usr_profl = UserProfiles.objects.filter(
+                        user_id=candidate
+                    ).first()
+                    if usr_profl:
+                        fullname = usr_profl.full_name.upper()
+                    else:
+                        fullname = (
+                            exam_reg.student_semester.student_details.student.user.get_full_name().upper()
+                        )
+                    # f"{fullname=}")
+                    std_sem_crs=StudentSemesterCourse.objects.filter(student_semester__student_details=stud_det).distinct()
+                    student_semester_list=[]
+                    for std_sem_cr in std_sem_crs:
+                        student_semester_list.append(std_sem_cr.student_semester.id)
+
+                    
+                    is_failed = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details,status_id=49).exists()
+                    if not is_failed:
+
+                        sgpa = SGPA.objects.filter(
+                                student_semester__student_details__student__user_id=candidate,
+                                student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
+                            ).all()
+                        sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
+
+                        sem_list = [ int(x.colg_batch_prgm_sem.prgm_semester.semester.title) for x in StudentSemester.objects.filter(student_details = stud_det)]
+                        mnth_n_yr,exm_cd,exm_nm = final_pass_month_and_year(sem_list,sgpaserilizer)  
+                    
+                        
+                        sgpa_mark = list(sgpaserilizer.data)
+                        sgpa_mark.sort(key=lambda x: int(x.get("semester", 0)))
+                        sgpa_mark=sgpa_mark_filter(sgpa_mark)
+
+                        sgpa_total=0
+                        percntlist=[]
+
+                        resstatus=True
+                        for i in sgpa_mark:                    
+                            sgpa_total = sgpa_total + int(float(i["total"]))
+                        
+                            if i['status'] != 48:
+                                resstatus = False
+                                break  
+
+                            
+                    
+                        
+                        sem_wise_courses = list(
+                                    StudentSemesterCourse.objects.filter(
+                                        student_semester__student_details__student__user_id=candidate,
+                                        prgm_sem_course__programme_semester__programme_id=prgm_id,
+                                    ).exclude(prgm_sem_course__course__course_type__id=21).values(
+                                        course=F(
+                                            "prgm_sem_course__course"
+                                        ),
+                                        semester=F(
+                                            "student_semester__colg_batch_prgm_sem__prgm_semester__semester__title"
+                                        ),
+                                    )
+                                )
+                        
+                        crs_total=0   
+                        sem_dic = {}
+                        for sem_wise_course in sem_wise_courses:
+
+                                semester = sem_wise_course.get("semester")
+                                course = sem_wise_course.get("course")
+                                semester_courses = sem_dic.get(semester, [])
+
+                                semester_courses.append(course)
+                                sem_dic[semester] = semester_courses
+                        
+                            # print("sem_dic=====",sem_dic)
+
+                        semper={}
+                        for key, val in sem_dic.items():
+                                
+                                crs_temp = (
+                                    CourseParamsValue.objects.filter(
+                                        course_id__in=val,
+                                        course_parms_programme_type__course_parms__title__in=[
+                                            "Internal Marks",
+                                            "External Marks",
+                                        ],
+                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                    )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        mrk_flt=Cast(
+                                            "course_parmas_value", FloatField()
+                                        )
+                                    )
+                                    .aggregate(max_mark=Sum("mrk_flt"))
+                                )
+                                semper[key]=crs_temp["max_mark"]
+                                
+                                crs_total=crs_total+crs_temp["max_mark"]
+                    
+                        perc_dic={}
+                        for i in sgpa_mark:
+                            sem=i["semester"]
+                            total=float(i['total'])
+
+                            if sem in semper:
+                                percentage = (total / semper[sem]) * 100
+                                percentage_wise = "{:.3f}".format(percentage)
+                                third_decimal = int(percentage_wise[-1])
+
+                                if third_decimal < 5:
+                                    percentage_rounded = float(percentage_wise[:-1])
+                                else:
+                                    percentage_rounded = float("{:.2f}".format(percentage + 0.01))
+                                
+                                perc_dic[sem]=percentage_rounded
+                            
+                        
+
+                        percentage_total=(sgpa_total/crs_total)*100
+                    
+                        percentage_total_str = "{:.3f}".format(percentage_total)
+                        third_decimal = int(percentage_total_str[-1])
+
+                        if third_decimal < 5:
+                            percentage_total_rounded = float(percentage_total_str[:-1])
+                        else:
+                            percentage_total_rounded = float("{:.2f}".format(percentage_total + 0.01))
+
+                        stud_class=find_class(sgpa_total,crs_total,prg_class_id)
+                        
+                        
+                        
+                        data={
+
+                            "candidate_name": fullname,
+                            "candidate_code": candidate_code,
+                            "user": candidate,
+                            "programme_name": prgm_name,
+                            
+                            "generation_status": generation_status,
+                            "exam_reg": exam_reg.id,
+                            "verify": encrypted_message,
+                            "sign": sign,
+                            "gen_date": publish_date,
+                            "result_status": "PASSED" if resstatus==True else "FAILED", 
+                            "prgmgroup":prg_grp_id,
+                            "prgmClass":prg_class_name,
+                            "pectotal":percentage_total_rounded,
+                            "class":stud_class,
+                            "perclist":perc_dic,
+                            "finalmonthyear":mnth_n_yr,
+
+                    }
+
+                    complete_data.append(data)
+                complete_data = list(unique_everseen(complete_data))
+
+            
+            elif prg_grp_id==3:
+
+                complete_data = []
+                exam_code = exam.code
+                student_semesters = examregs.values_list("student_semester")
+                
+                std_cert_type = MarkListTypeMaster.objects.filter(
+                    code=PERCENTAGE_CERTIFICATE
+                ).first()
+            
+                with open("public_key_certificate.pem", "r") as privatefile:
+                    private_key_cert = privatefile.read()
+                f_cert = Fernet(private_key_cert.encode())
+
+                with open("pvt_key_me.pem", "r") as privatefile:
+                    private_key = privatefile.read()
+
+                f_mark = Fernet(private_key.encode())
+                month_year = exam.month + " " + exam.year
+
+                # print(examregs,'examregs')
+                for exam_reg in examregs:
+                    examreg = {exam_reg}
+                    stud_detail_id = exam_reg.student_semester.student_details.id
+                    std_cert_obj =  StudentMarkList.objects.filter(
+                        exam_registration_id=exam_reg.id,
+                        mark_list_type=std_cert_type,
+                        is_consolidated=True
+                    ).first()
+                    
+
+                    date_gen = rslt_sts.date.strftime("%d-%m-%Y")
+                    sign = b""
+                    if std_cert_obj:
+                        std_cert_id = std_cert_obj.id
+                        is_generated = True
+                        std_cert = (
+                            StudentCertificateApprovalDetails.objects.filter(
+                                stud_mark_list=std_cert_obj
+                            )
+                            .exclude(stud_cert=None)
+                            .first()
+                        )
+
+                        if std_cert:
+                            sign = std_cert.appr_auth_sign.tobytes()
+                            date_gen = rslt_sts.date.strftime("%d-%m-%Y")
+                        else:
+                            sign = b""
+                    else:
+                        std_cert_id = "0"
+                        is_generated = False
+                    verification_data = f"{std_cert_id}"
+
+                    encrypted_message = f_cert.encrypt(
+                        str(verification_data).encode()
+                    ).decode()
+
+                    sign = sign.decode()
+                    
+                    generation_status = "PENDING"
+                    publish_date = '-'
+            
+                    if is_generated:
+                        generation_status = "GENERATED"
+                        publish_date = '-'
+                        if std_cert_obj.status.label == ACTIVE:
+                            generation_status = "PUBLISHED"
+                            if std_cert_obj.updated_on:
+                                publish_date = std_cert_obj.updated_on.strftime("%d-%m-%Y")
+                                
+                                
+                            else:
+                                
+                                publish_date = std_cert_obj.created_on.strftime("%d-%m-%Y")
+                                std_cert_obj.updated_on = std_cert_obj.created_on
+                
+                
+
+                    stud_det = exam_reg.student_semester.student_details
+                    # print(stud_det,'stud_det')
+                    candidate_code = (
+                        exam_reg.student_semester.student_details.student.user.username
+                    )
+
+                    candidate = (
+                        exam_reg.student_semester.student_details.student.user.id
+                    )
+                    usr_profl = UserProfiles.objects.filter(
+                        user_id=candidate
+                    ).first()
+                    if usr_profl:
+                        fullname = usr_profl.full_name.upper()
+                    else:
+                        fullname = (
+                            exam_reg.student_semester.student_details.student.user.get_full_name().upper()
+                        )
+                    # f"{fullname=}")
+                    std_sem_crs=StudentSemesterCourse.objects.filter(student_semester__student_details=stud_det).distinct()
+                    student_semester_list=[]
+                    for std_sem_cr in std_sem_crs:
+                        student_semester_list.append(std_sem_cr.student_semester.id)
+
+                    
+                    is_failed = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details,status_id=49).exists()
+                    if not is_failed:
+
+                        sgpa = SGPA.objects.filter(
+                                student_semester__student_details__student__user_id=candidate,
+                                student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
+                            ).all()
+                        sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
+
+                        sem_list = [ int(x.colg_batch_prgm_sem.prgm_semester.semester.title) for x in StudentSemester.objects.filter(student_details = stud_det)]
+                        mnth_n_yr,exm_cd,exm_nm = final_pass_month_and_year(sem_list,sgpaserilizer)  
+                    
+                        
+                        sgpa_mark = list(sgpaserilizer.data)
+                        sgpa_mark.sort(key=lambda x: int(x.get("semester", 0)))
+                        sgpa_mark=sgpa_mark_filter(sgpa_mark)
+
+                        sgpa_total=0
+                        percntlist=[]
+
+                        perc_dic={}
+                        perc_dic = {}
+                        for i in sgpa_mark:
+                            print(i)
+                            print()
+                            sem = i["semester"]
+                            perc = float(i["sgpa"]) * 10
+                            percentage_wise = "{:.3f}".format(perc)
+                            third_decimal = int(percentage_wise[-1])
+
+                            if third_decimal < 5:
+                                percentage_rounded = float(percentage_wise[:-1])
+                            else:
+                                percentage_rounded = float("{:.2f}".format(percentage + 0.01))
+                                
+                            perc_dic[sem]=percentage_rounded
+                            
+                                                    
+                        print(perc_dic)
+                        resstatus=True
+                        sgpa={}
+                        for i in sgpa_mark:                    
+                            sem=i["semester"]
+                            sgpa_mark_dic=i["sgpa"]
+                            sgpa[sem]=sgpa_mark_dic
+                            if i['status'] != 48:
+                                resstatus = False
+                                break  
+
+                            
+                        
+                        request.data['candidate_code']=candidate_code
+                        request.data['request_type'] = ERP_API_TYPE_STUDENT_CERTIFICATE
+                        
+                        user=User.objects.filter(username=candidate_code).first()
+
+                        other_api_url = 'http://10.20.20.105/certificates/sigle-student-consolidated/'+str(user)
+                        # other_api_url = 'http://erp:9000/certificates/sigle-student-consolidated/'+str(user)
+                        api_key = 'a205ce2c1554fb6f3d905805c99c8078d41d5a01'
+                        
+                        headers = {
+                            'Authorization': f'Token {api_key}',
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                            'data':json.dumps(request.data)
+                        }
+
+                        try:
+                            response = requests.get(other_api_url, headers=headers,verify=False)
+                            response.raise_for_status()  # This checks for HTTP error responses
+                            api_resp=response.json()
+                            
+                            data = api_resp
+                            
+                            if  not api_resp:
+                                return JsonResponse({"message":api_resp["message"]})
+                            else:
+                                if data[0]["prgClassId"]==9:
+                                    ccpa=data[0]["consolgradecard"]["ccpa"]
+                                    ccpa_s=data[0]["consolgradecard"]["ccpas"]
+                                    
+                                
+                                elif data[0]["prgClassId"]==15:
+
+                                    ccpa=data[0]["ccpa"]
+                                    ccpa_percentage=data[0]["bedpercentage"]
+                                
+                                
+                        
+                        
+                        except requests.exceptions.RequestException as e:
+                            logger.error(e, exc_info=True)
+                            print(f'Request error: {e}')
+                            return Response({'error': 'Unable to make the API request'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+                        
+                        data={
+
+                            "candidate_name": fullname,
+                            "candidate_code": candidate_code,
+                            "user": candidate,
+                            "programme_name": prgm_name,
+                            
+                            "generation_status": generation_status,
+                            "exam_reg": exam_reg.id,
+                            "verify": encrypted_message,
+                            "sign": sign,
+                            "gen_date": publish_date,
+                            "result_status": "PASSED" if resstatus==True else "FAILED", 
+                            "prgmgroup":prg_grp_id,
+                            "prgmClass":prg_class_name,
+                            "prgmClassid":prg_class_id,
+                            "ccpa_total":ccpa,
+                            "ccpa_per":ccpa_percentage if prg_class_id==15 else None,
+                            "perc_sem":perc_dic,
+                            "finalmonthyear":mnth_n_yr,
+                            "sgpa_mark":sgpa,
+                            "ccpa_s":ccpa_s
+
+                    }
+
+                    complete_data.append(data)
+                complete_data = list(unique_everseen(complete_data))
+                print(complete_data)
+
+            
+            return format_response(
+                True,
+                FETCH_SUCCESS_MSG,
+                data={"candidates": complete_data},
+                status_code=status.HTTP_200_OK,
+                template_name="percentage_certificate.html",
+            )
+        
+        except Exception as e:
+            logger.error(e, exc_info=True)
+            return format_response(
+                False,
+                BAD_GATEWAY,
+                {},
+                BAD_GATEWAY_ERROR_CODE,
+                status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+
+class PercentageCertGenerate(APIView):
+    def post(self, request):
+        try:
+            exam_reg_ids = set(request.data.getlist("exam_reg_ids[]"))
+            if "" in exam_reg_ids:
+                exam_reg_ids.remove("")
+            exam_reg_ids = set(map(int, exam_reg_ids))
+            prgm = request.data.get("prgm")
+            sign = request.data.get("sign").encode()
+
+            user = request.user
+            created_on = timezone.now()
+            student_mark_list = []
+
+            mark_list_type = MarkListTypeMaster.objects.filter(
+                name="PERCENTAGE CERTIFICATE"
+            ).first()
+
+            if mark_list_type is None:
+                return format_response(
+                    False,
+                    "Mark List Type master data does not exit.",
+                    data={"examinations": []},
+                    status_code=status.HTTP_200_OK,
+                    template_name="marklist_gen.html",
+                )
+            
+            pending_state = State.objects.filter(label=PENDING).first()
+
+            stud_cert_aprvl_det = []
+           
+            appr_auth = StudentCertificateApprovalHeirarchy.objects.filter(
+                std_cert_appr__programme_id=prgm,
+                std_cert_appr__mark_list_type=mark_list_type,
+            ).first()
+           
+            if appr_auth is None:
+                return format_response(
+                    False,
+                    "MarkList Approval Hirarchy not specified.",
+                    data={"examinations": []},
+                    status_code=status.HTTP_200_OK,
+                    template_name="marklist_gen.html",
+                )
+
+            exiting_mark_list = list(
+                StudentMarkList.objects.filter(
+                    exam_registration_id__in=exam_reg_ids,
+                    mark_list_type__code=PERCENTAGE_CERTIFICATE
+                ).values_list("exam_registration_id", flat=True)
+            )
+           
+           
+            exam_reg_ids = set(exam_reg_ids) - set(exiting_mark_list)
+          
+            if exam_reg_ids == set():
+                return format_response(
+                    False,
+                    "Already Generated",
+                    data={"examinations": []},
+                    status_code=status.HTTP_200_OK,
+                    template_name="marklist_gen.html",
+                )
+
+            for exam_reg_id in exam_reg_ids:
+                if exam_reg_id != "":
+                    temp = StudentMarkList(
+                        exam_registration_id=exam_reg_id,
+                        mark_list_type=mark_list_type,
+                        description="generated",
+                        serial_num="",
+                        ref_num="",
+                        created_by=user,
+                        created_on=created_on,
+                        status=pending_state,
+                        is_consolidated=True
+                    )
+                    student_mark_list.append(temp)
+            created_ids = bulk_create_with_history(
+                student_mark_list, StudentMarkList, batch_size=5000
+            )
+            for temp in created_ids:
+                temp_cert = StudentCertificateApprovalDetails(
+                    # mark_list_type=mark_list_type,
+                    stud_mark_list=temp,
+                    appr_auth=appr_auth,
+                    appr_auth_sign=sign,
+                    description="",
+                    created_by=user,
+                    created_on=created_on,
+                    status=pending_state,
+                )
+
+                stud_cert_aprvl_det.append(temp_cert)
+            # #student_mark_list)
+
+            # #stud_cert_aprvl_det)
+            created_aprvl_ids = bulk_create_with_history(
+                stud_cert_aprvl_det,
+                StudentCertificateApprovalDetails,
+                batch_size=5000,
+            )
+
+            # #f"{created_ids=}")
+            return format_response(
+                True,
+                MRK_GENERATE_MSG,
+                data={},
+                status_code=status.HTTP_200_OK,
+                template_name="marklist_gen.html",
+            )
+
+        except Exception as e:
+            logger.error(e, exc_info=True)
+            return format_response(
+                False,
+                BAD_GATEWAY,
+                {},
+                BAD_GATEWAY_ERROR_CODE,
+                status_code=status.HTTP_400_BAD_REQUEST,
+            )
+        
+
+class PublishPercentageCertificate(APIView):
+    
+    def get(self, request):
+        try:
+            user = request.user
+
+            prg_type = request.data.get("prg_type")
+
+            sub_user = request.user
+
+            sub_section_objs = (
+                SubsectionProgramme.objects.filter(
+                    sub_section__staffsection__staff__user=user
+                )
+                .select_related(
+                    "programme",
+                    "programme__programme_type",
+                )
+                .all()
+            )
+
+            prg_type = SubsectionProgramTypeSerializer(
+                sub_section_objs, many=True
+            ).data
+            prg_type = unique_everseen(prg_type)
+
+            return format_response(
+                True,
+                FETCH_SUCCESS_MSG,
+                data={"prg_types": prg_type},
+                status_code=status.HTTP_200_OK,
+                template_name="percntage_cert_publish.html",
+            )
+        except Exception as e:
+            logger.error(e, exc_info=True)
+            return format_response(
+                False,
+                BAD_GATEWAY,
+                {},
+                BAD_GATEWAY_ERROR_CODE,
+                status_code=status.HTTP_400_BAD_REQUEST,
+            )
+    
+    def post(self, request):
+        try:
+            user = request.user
+            exam_data = request.data.get("exam")
+
+            prgm_id = request.data.get("prgm")
+            clg_id = request.data.get("clg")
+            programme = Programme.objects.filter(id=prgm_id).first()
+            prgm_type_id = programme.programme_type
+            prgm_name = programme.title
+            # candidate_code = request.user.username
+            gen_time = datetime.timestamp
+            random_data = random.randint(10000, 999999)
+            exam_id = Examination.objects.filter(id=exam_data).first()
+            # (f"{exam_id=}")
+            active_status = State.objects.filter(label=ACTIVE).first()
+            _ = StudentMarkList.objects.filter(
+                exam_registration__student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
+                exam_registration__student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
+                exam_registration__exam=exam_id,
+                status__label=PENDING,
+                mark_list_type__name="PERCENTAGE CERTIFICATE",
+            ).update(
+                status=active_status, updated_by=user, comments="PUBLISHED"
+            )
+           
+
+            return format_response(
+                True,
+                FETCH_SUCCESS_MSG,
+                data={"": []},
+                status_code=status.HTTP_200_OK,
+                template_name="marklist_gen.html",
+            )
+
+        except Exception as e:
+            logger.error(e, exc_info=True)
+            return format_response(
+                False,
+                BAD_GATEWAY,
+                {},
+                BAD_GATEWAY_ERROR_CODE,
+                status_code=status.HTTP_400_BAD_REQUEST,
+            )
 
 
 ##--------------------------$$ New Gen Ug Section $$--------------------------##
@@ -25126,6 +25929,638 @@ class ConsolidatedPortal(APIView):
         
         except Exception as e:
             logger.error(e, exc_info=True)
+            return Response(
+                False,
+                BAD_GATEWAY,
+                {},
+                BAD_GATEWAY_ERROR_CODE,
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+
+class PercentagePortal(APIView):
+
+    def get(self, request,id):
+        try:
+            
+            user = id
+            
+            created_on = timezone.now()
+            
+            data_dict = json.loads(request.headers['data'])
+            # user.objects.select_related('userprofiles').first()
+            # exam_data = request.data.get("exam")
+
+            prgm_id =data_dict['prgm']
+            
+            # clg_id = request.data.get("clg")
+            # schm_id = request.data.get("scheme")
+            programme = Programme.objects.filter(id=prgm_id).first()
+            schme=UniversityRegulationSchemeProgramme.objects.filter(programme__id=prgm_id).first()
+            scheme_name = schme.scheme.name
+            scheme_name_title =  schme.scheme.description
+            prgm_name = programme.name
+            prg_class_name = programme.programme_class.title
+            prgm_group_id = programme.programme_group.id
+            prg_code=programme.code
+            prgm_dur_count=programme.programme_duration_count
+            prgm_type_id = programme.programme_type.id
+            program_class= programme.programme_class.id
+            prgm_class_id = programme.programme_class.id
+
+
+            if prgm_group_id==4:
+
+                user=User.objects.get(username=user).id
+                prg_sem = ProgrammeSemester.objects.filter(
+                programme=programme
+                    ).last()
+                
+                examregs = (
+                        ExamRegistration.objects.select_related("student_semester")
+                        .filter(
+                            student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=programme,
+                            student_semester__student_details__student__user=user,
+                            student_semester__colg_batch_prgm_sem__prgm_semester=prg_sem,status_id=13
+                        )
+                        .all()
+                    )
+                for examreg in examregs:
+                    exam = Examination.objects.filter(id=examreg.exam.id).first()
+
+                exam_id = Examination.objects.filter(id=exam.id).first()
+                rslt_sts = ResultPublish.objects.filter(
+                    exam_id=exam.id, status__label="RESULT PUBLISHED"
+                ).first()
+                if rslt_sts is None:
+                    return format_response(
+                        False,
+                        "Result is not published",
+                        {},
+                        status_code=status.HTTP_200_OK,
+                    )
+
+                ##--- Check if any withheld exams exists ---##
+                is_with_held = WithHeldStudents.objects.filter(
+                    exam_registration__student_semester__student_details__student__user=examregs[0].student_semester.student_details.student.user,
+                    status_id=ACTIVE_STATE
+                )
+                if is_with_held.exists():
+                    return format_response(False,
+                                "Result With Held",{},status_code=status.HTTP_200_OK,
+                            )
+                examregs = ExamRegistration.objects.filter(
+                    student_semester__student_details__student__user=user,
+                    exam=exam_id,status_id=13
+                ).all()
+                complete_data = []
+
+                student_semesters = examregs.values_list("student_semester")
+
+                mark_list_type = MarkListTypeMaster.objects.filter(
+                    name="PERCENTAGE CERTIFICATE"
+                ).first()
+
+                with open("public_key_certificate.pem", "r") as privatefile:
+                    private_key_cert = privatefile.read()
+                f_cert = Fernet(private_key_cert.encode())
+
+                with open("pvt_key_me.pem", "r") as privatefile:
+                    private_key = privatefile.read()
+
+                f_mark = Fernet(private_key.encode())
+
+                for exam_reg in examregs:
+                    examreg = {exam_reg}
+                    std_mrk_obj = StudentMarkList.objects.filter(
+                        exam_registration_id=exam_reg.id, status__label=ACTIVE,
+                        mark_list_type__code=102
+                    ).first()
+                    if std_mrk_obj:
+                        mark_list_id = std_mrk_obj.id
+                        is_generated = True
+                    else:
+                        # mark_list_id = 12
+                        # is_generated = True
+                        return format_response(
+                            False,
+                            "Certificate is not published",
+                            {},
+                            status_code=status.HTTP_200_OK,
+                        )
+                    verification_data = f"{mark_list_id}"
+
+                    # encrypted_message = f_cert.encrypt(
+                    #     str(verification_data).encode()
+                    # ).decode()
+                    encrypted_message = f"{settings.BASE_FILE_PATH}verification/certificate-verification"
+                    # #f"{std_mrk_obj=}")
+
+                    std_cert = StudentCertificateApprovalDetails.objects.filter(
+                        stud_mark_list=std_mrk_obj
+                    ).first()
+                    # #f"{std_cert=}")
+                    date_gen = rslt_sts.date.strftime("%d-%m-%Y")
+                    if std_cert:
+                        sign = std_cert.appr_auth_sign.tobytes()
+                        date_gen = rslt_sts.date.strftime("%d-%m-%Y")
+                    else:
+                        return format_response(
+                            False,
+                            "marklist is not published",
+                            {},
+                            status_code=status.HTTP_200_OK,
+                        )
+                    sign = sign.decode()
+
+                    generation_status = "PENDING"
+                    publish_date = '-'
+            
+                    if is_generated:
+                        generation_status = "GENERATED"
+                        publish_date = '-'
+                        if std_mrk_obj.status.label == ACTIVE:
+                            generation_status = "PUBLISHED"
+                            if std_mrk_obj.updated_on:
+                                publish_date = std_mrk_obj.updated_on.strftime("%d-%m-%Y")
+                                
+                                
+                            else:
+                                
+                                publish_date = std_mrk_obj.created_on.strftime("%d-%m-%Y")
+                                
+
+
+
+                    candidate = (
+                        exam_reg.student_semester.student_details.student.user.id
+                    )
+
+                    usr_prfl = UserProfiles.objects.filter(
+                        user_id=candidate
+                    ).first()
+
+                    if usr_prfl:
+                        fullname = usr_prfl.full_name.upper()
+                    else:
+                        fullname = (
+                            exam_reg.student_semester.student_details.student.user.get_full_name().upper()
+                        )
+                    # #f"{fullname=}")
+                    candidate_code = (
+                        exam_reg.student_semester.student_details.student.user.username
+                    )
+                    stud_det = exam_reg.student_semester.student_details
+
+                    std_sem_crs=StudentSemesterCourse.objects.filter(student_semester__student_details=stud_det).distinct()
+                    student_semester_list=[]
+                    for std_sem_cr in std_sem_crs:
+                        student_semester_list.append(std_sem_cr.student_semester.id)
+
+                    
+                    is_failed = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details,status_id=49).exists()
+                    if not is_failed:
+
+                        sgpa = SGPA.objects.filter(
+                                student_semester__student_details__student__user_id=candidate,
+                                student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
+                            ).all()
+                        sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
+
+                        sem_list = [ int(x.colg_batch_prgm_sem.prgm_semester.semester.title) for x in StudentSemester.objects.filter(student_details = stud_det)]
+                        mnth_n_yr,exm_cd,exm_nm = final_pass_month_and_year(sem_list,sgpaserilizer)  
+                    
+                        
+                        sgpa_mark = list(sgpaserilizer.data)
+                        sgpa_mark.sort(key=lambda x: int(x.get("semester", 0)))
+                        sgpa_mark=sgpa_mark_filter(sgpa_mark)
+
+                        sgpa_total=0
+                        percntlist=[]
+
+                        resstatus=True
+                        for i in sgpa_mark:                    
+                            sgpa_total = sgpa_total + int(float(i["total"]))
+                        
+                            if i['status'] != 48:
+                                resstatus = False
+                                break  
+
+                            
+                    
+                        
+                        sem_wise_courses = list(
+                                    StudentSemesterCourse.objects.filter(
+                                        student_semester__student_details__student__user_id=candidate,
+                                        prgm_sem_course__programme_semester__programme_id=prgm_id,
+                                    ).exclude(prgm_sem_course__course__course_type__id=21).values(
+                                        course=F(
+                                            "prgm_sem_course__course"
+                                        ),
+                                        semester=F(
+                                            "student_semester__colg_batch_prgm_sem__prgm_semester__semester__title"
+                                        ),
+                                    )
+                                )
+                        
+                        crs_total=0   
+                        sem_dic = {}
+                        for sem_wise_course in sem_wise_courses:
+
+                                semester = sem_wise_course.get("semester")
+                                course = sem_wise_course.get("course")
+                                semester_courses = sem_dic.get(semester, [])
+
+                                semester_courses.append(course)
+                                sem_dic[semester] = semester_courses
+                        
+                            # print("sem_dic=====",sem_dic)
+
+                        semper={}
+                        for key, val in sem_dic.items():
+                                
+                                crs_temp = (
+                                    CourseParamsValue.objects.filter(
+                                        course_id__in=val,
+                                        course_parms_programme_type__course_parms__title__in=[
+                                            "Internal Marks",
+                                            "External Marks",
+                                        ],
+                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                    )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        mrk_flt=Cast(
+                                            "course_parmas_value", FloatField()
+                                        )
+                                    )
+                                    .aggregate(max_mark=Sum("mrk_flt"))
+                                )
+                                semper[key]=crs_temp["max_mark"]
+                                
+                                crs_total=crs_total+crs_temp["max_mark"]
+                    
+                        perc_dic={}
+                        for i in sgpa_mark:
+                            sem=i["semester"]
+                            total=float(i['total'])
+
+                            if sem in semper:
+                                percentage = (total / semper[sem]) * 100
+                                percentage_wise = "{:.3f}".format(percentage)
+                                third_decimal = int(percentage_wise[-1])
+
+                                if third_decimal < 5:
+                                    percentage_rounded = float(percentage_wise[:-1])
+                                else:
+                                    percentage_rounded = float("{:.2f}".format(percentage + 0.01))
+                                
+                                perc_dic[sem]=percentage_rounded
+                            
+                        
+
+                        percentage_total=(sgpa_total/crs_total)*100
+                    
+                        percentage_total_str = "{:.3f}".format(percentage_total)
+                        third_decimal = int(percentage_total_str[-1])
+
+                        if third_decimal < 5:
+                            percentage_total_rounded = float(percentage_total_str[:-1])
+                        else:
+                            percentage_total_rounded = float("{:.2f}".format(percentage_total + 0.01))
+
+                        stud_class=find_class(sgpa_total,crs_total,prgm_class_id)
+
+
+                    data = {
+                        "candidate_name": fullname,
+                        "candidate_code": candidate_code,
+                        "user": candidate,
+                        "programme_name": prgm_name,
+                        "prgm_group_id":prgm_group_id,
+                        "prgm_type_id":prgm_type_id,
+                        "program_class_id":program_class,
+                        "program_class":prg_class_name,
+                       
+                        
+                        
+                        "generation_status": generation_status,
+                        "exam_reg": exam_reg.id,
+                        "verify": encrypted_message,
+                        # "sign": sign,
+                        "gen_date": publish_date,
+                        "pectotal":percentage_total_rounded,
+                        "class":stud_class,
+                        "perclist":perc_dic,
+                        "finalmonthyear":mnth_n_yr,
+                        
+                    }
+
+                    
+
+                
+                    complete_data.append(data)
+                    # print("======",complete_data)
+                   
+                    complete_data = list(unique_everseen(complete_data))
+                    print(complete_data)
+                    return Response(
+                      
+                        data= complete_data,
+                        status=status.HTTP_200_OK,
+                        
+                    )
+            #---------------------------- PG END----------------------------#
+        
+            elif prgm_group_id==3:
+
+                user=User.objects.get(username=user).id
+                prg_sem = ProgrammeSemester.objects.filter(
+                programme=programme
+                    ).last()
+                
+                examregs = (
+                        ExamRegistration.objects.select_related("student_semester")
+                        .filter(
+                            student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=programme,
+                            student_semester__student_details__student__user=user,
+                            student_semester__colg_batch_prgm_sem__prgm_semester=prg_sem,status_id=13
+                        )
+                        .all()
+                    )
+                for examreg in examregs:
+                    exam = Examination.objects.filter(id=examreg.exam.id).first()
+
+                exam_id = Examination.objects.filter(id=exam.id).first()
+                rslt_sts = ResultPublish.objects.filter(
+                    exam_id=exam.id, status__label="RESULT PUBLISHED"
+                ).first()
+                if rslt_sts is None:
+                    return format_response(
+                        False,
+                        "Result is not published",
+                        {},
+                        status_code=status.HTTP_200_OK,
+                    )
+
+                ##--- Check if any withheld exams exists ---##
+                is_with_held = WithHeldStudents.objects.filter(
+                    exam_registration__student_semester__student_details__student__user=examregs[0].student_semester.student_details.student.user,
+                    status_id=ACTIVE_STATE
+                )
+                if is_with_held.exists():
+                    return format_response(False,
+                                "Result With Held",{},status_code=status.HTTP_200_OK,
+                            )
+                examregs = ExamRegistration.objects.filter(
+                    student_semester__student_details__student__user=user,
+                    exam=exam_id,status_id=13
+                ).all()
+                complete_data = []
+
+                student_semesters = examregs.values_list("student_semester")
+
+                mark_list_type = MarkListTypeMaster.objects.filter(
+                    name="PERCENTAGE CERTIFICATE"
+                ).first()
+
+                with open("public_key_certificate.pem", "r") as privatefile:
+                    private_key_cert = privatefile.read()
+                f_cert = Fernet(private_key_cert.encode())
+
+                with open("pvt_key_me.pem", "r") as privatefile:
+                    private_key = privatefile.read()
+
+                f_mark = Fernet(private_key.encode())
+
+                for exam_reg in examregs:
+                    examreg = {exam_reg}
+                    std_mrk_obj = StudentMarkList.objects.filter(
+                        exam_registration_id=exam_reg.id, status__label=ACTIVE,
+                        mark_list_type__code=102
+                    ).first()
+                    if std_mrk_obj:
+                        mark_list_id = std_mrk_obj.id
+                        is_generated = True
+                    else:
+                        # mark_list_id = 12
+                        # is_generated = True
+                        return format_response(
+                            False,
+                            "Certificate is not published",
+                            {},
+                            status_code=status.HTTP_200_OK,
+                        )
+                    verification_data = f"{mark_list_id}"
+
+                    # encrypted_message = f_cert.encrypt(
+                    #     str(verification_data).encode()
+                    # ).decode()
+                    encrypted_message = f"{settings.BASE_FILE_PATH}verification/certificate-verification"
+                    # #f"{std_mrk_obj=}")
+
+                    std_cert = StudentCertificateApprovalDetails.objects.filter(
+                        stud_mark_list=std_mrk_obj
+                    ).first()
+                    # #f"{std_cert=}")
+                    date_gen = rslt_sts.date.strftime("%d-%m-%Y")
+                    if std_cert:
+                        sign = std_cert.appr_auth_sign.tobytes()
+                        date_gen = rslt_sts.date.strftime("%d-%m-%Y")
+                    else:
+                        return format_response(
+                            False,
+                            "marklist is not published",
+                            {},
+                            status_code=status.HTTP_200_OK,
+                        )
+                    sign = sign.decode()
+
+                    generation_status = "PENDING"
+                    publish_date = '-'
+            
+                    if is_generated:
+                        generation_status = "GENERATED"
+                        publish_date = '-'
+                        if std_mrk_obj.status.label == ACTIVE:
+                            generation_status = "PUBLISHED"
+                            if std_mrk_obj.updated_on:
+                                publish_date = std_mrk_obj.updated_on.strftime("%d-%m-%Y")
+                                
+                                
+                            else:
+                                
+                                publish_date = std_mrk_obj.created_on.strftime("%d-%m-%Y")
+                                
+
+
+
+                    candidate = (
+                        exam_reg.student_semester.student_details.student.user.id
+                    )
+
+                    usr_prfl = UserProfiles.objects.filter(
+                        user_id=candidate
+                    ).first()
+
+                    if usr_prfl:
+                        fullname = usr_prfl.full_name.upper()
+                    else:
+                        fullname = (
+                            exam_reg.student_semester.student_details.student.user.get_full_name().upper()
+                        )
+                    # #f"{fullname=}")
+                    candidate_code = (
+                        exam_reg.student_semester.student_details.student.user.username
+                    )
+                    stud_det = exam_reg.student_semester.student_details
+
+                    std_sem_crs=StudentSemesterCourse.objects.filter(student_semester__student_details=stud_det).distinct()
+                    student_semester_list=[]
+                    for std_sem_cr in std_sem_crs:
+                        student_semester_list.append(std_sem_cr.student_semester.id)
+
+                
+                
+                    is_failed = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details,status_id=49).exists()
+                    if not is_failed:
+
+                        sgpa = SGPA.objects.filter(
+                                student_semester__student_details__student__user_id=candidate,
+                                student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
+                            ).all()
+                        sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
+
+                        sem_list = [ int(x.colg_batch_prgm_sem.prgm_semester.semester.title) for x in StudentSemester.objects.filter(student_details = stud_det)]
+                        mnth_n_yr,exm_cd,exm_nm = final_pass_month_and_year(sem_list,sgpaserilizer)  
+                    
+                        
+                        sgpa_mark = list(sgpaserilizer.data)
+                        sgpa_mark.sort(key=lambda x: int(x.get("semester", 0)))
+                        sgpa_mark=sgpa_mark_filter(sgpa_mark)
+
+                        sgpa_total=0
+                        percntlist=[]
+
+                        perc_dic={}
+                        perc_dic = {}
+                        for i in sgpa_mark:
+                            
+                            sem = i["semester"]
+                            perc = float(i["sgpa"]) * 10
+                            percentage_wise = "{:.3f}".format(perc)
+                            third_decimal = int(percentage_wise[-1])
+
+                            if third_decimal < 5:
+                                percentage_rounded = float(percentage_wise[:-1])
+                            else:
+                                percentage_rounded = float("{:.2f}".format(percentage + 0.01))
+                                
+                            perc_dic[sem]=percentage_rounded
+                            
+                                                    
+                        
+                        resstatus=True
+                        sgpa={}
+                        for i in sgpa_mark:                    
+                            sem=i["semester"]
+                            sgpa_mark_dic=i["sgpa"]
+                            sgpa[sem]=sgpa_mark_dic
+                            if i['status'] != 48:
+                                resstatus = False
+                                break  
+
+                            
+                        
+                        request.data['candidate_code']=candidate_code
+                        request.data['request_type'] = ERP_API_TYPE_STUDENT_CERTIFICATE
+                        request.data['prgm']=prgm_id
+
+                        
+                        
+                        user=User.objects.filter(username=candidate_code).first()
+
+                        other_api_url = 'http://10.20.20.105/certificates/sigle-student-consolidated/'+str(user)
+                        # other_api_url = 'http://erp:9000/certificates/sigle-student-consolidated/'+str(user)
+                        api_key = 'a205ce2c1554fb6f3d905805c99c8078d41d5a01'
+                        
+                        headers = {
+                            'Authorization': f'Token {api_key}',
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                            'data':json.dumps(request.data)
+                        }
+
+                        try:
+                            response = requests.get(other_api_url, headers=headers,verify=False)
+                            response.raise_for_status()  # This checks for HTTP error responses
+                            api_resp=response.json()
+                            
+                            data = api_resp
+                            
+                           
+                            if  not api_resp:
+                                return JsonResponse({"message":api_resp["message"]})
+                            else:
+                                if data[0]["prgClassId"]==9:
+                                    ccpa=data[0]["consolgradecard"]["ccpa"]
+                                    ccpa_s=data[0]["consolgradecard"]["ccpas"]
+                                    
+                                
+                                elif data[0]["prgClassId"]==15:
+
+                                    ccpa=data[0]["ccpa"]
+                                    ccpa_percentage=data[0]["bedpercentage"]
+                                
+                                
+                        
+                        
+                        except requests.exceptions.RequestException as e:
+                            logger.error(e, exc_info=True)
+                            print(f'Request error: {e}')
+                            return Response({'error': 'Unable to make the API request'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+                        
+                        data={
+
+                            "candidate_name": fullname,
+                            "candidate_code": candidate_code,
+                            "user": candidate,
+                            "programme_name": prgm_name,
+                            
+                            "generation_status": generation_status,
+                            "exam_reg": exam_reg.id,
+                            "verify": encrypted_message,
+                            "sign": sign,
+                            "gen_date": publish_date,
+                            "result_status": "PASSED" if resstatus==True else "FAILED", 
+                            "prgmGroupId":prgm_group_id,
+                            "prgmClass":prg_class_name,
+                            "prgmClassid":prgm_class_id,
+                            "ccpa_total":ccpa,
+                            "ccpa_per":ccpa_percentage if prgm_class_id==15 else 0,
+                            "perc_sem":perc_dic,
+                            "finalmonthyear":mnth_n_yr,
+                            "sgpa_mark":sgpa,
+                            "ccpa_s":ccpa_s
+
+                    }
+
+
+                    complete_data.append(data)
+                complete_data = list(unique_everseen(complete_data))
+               
+                return Response(
+                      
+                        data= complete_data,
+                        status=status.HTTP_200_OK,
+                        
+                    )
+
+        
+        except Exception as e:
+            logger.error(e, exc_info=True)
+            
             return Response(
                 False,
                 BAD_GATEWAY,
