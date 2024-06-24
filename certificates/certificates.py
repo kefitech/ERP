@@ -3189,6 +3189,9 @@ class UGMarkListGenerate(APIView):
             prgm_sem=request.data.get("prgm_sem")
             prgm_id = request.data.get("prgm")
             clg_id = request.data.get("clg")
+            scheme = request.data.get("scheme")
+            schme=SchemeMaster.objects.get(id=scheme)
+            scheme_name=schme.name
             programme = Programme.objects.filter(id=prgm_id).first()
             prgm_type_id = programme.programme_type
             prgm_type=programme.programme_type_id
@@ -5385,7 +5388,7 @@ class UGMarkListGenerate(APIView):
                     template_name="marklist_ug_generate.html",
                 )
 
-            ###--------------- negen-ug and bed -------------### 
+            ###--------------- negen-ug and bed and bped-------------### 
             else:
                 examregs = (
                     ExamRegistration.objects.select_related("student_semester")
@@ -7273,6 +7276,14 @@ class UGMarkListGenerate(APIView):
                     ## Improvement and Supplementary Course Filter ###
                     if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
                         finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
+
+                    # FOR BPED COURSE  
+                    if program_class_id == BPED:
+                        totalcredits = 0
+                        totalcreditpoints = 0
+                        for i in finalmarkdata:
+                            totalcreditpoints += float(i["credit_point"])
+                            totalcredits += float(i["credits"])
                         
                     
                     data = {
@@ -7322,9 +7333,12 @@ class UGMarkListGenerate(APIView):
                         "verify": encrypted_message,
                         "sign": sign,
                         "gen_date": date_gen,
+                        "scheme_name":scheme_name,
                         "course_pass": course_pass,
                         "attnd_grade":attnd_grade if program_class_id == 15
-                        else ""
+                        else "",
+                        "totalcreditpoints":"{:.2f}".format(totalcreditpoints) if program_class_id == BPED else "",
+                        "totalcredits":totalcredits if program_class_id == BPED else "" 
                         # "apprvl_date": signed_date,
                     }
                     
@@ -14576,8 +14590,8 @@ class MarklistPortal(APIView):
                     # return Response(data={"data":complete_data}, status=status.HTTP_200_OK)
                     return format_response(True,FETCH_SUCCESS_MSG,data={"data":complete_data},status_code=status.HTTP_200_OK)
                 
-                ##----------------------------- Professional UG B.Ed -----------------------------##
-                elif prgm_type_id == 8 and programme.programme_group_id == 3 and program_class_id==15:
+                ##----------------------------- Professional UG B.Ed and BPED-----------------------------##
+                elif (prgm_type_id == 8 and programme.programme_group_id == 3 and program_class_id==15) or (program_class_id == BPED) :
 
                     examregcousr = ExamRegistrationCourseMapper.objects.filter(
                         exam_registration__in=examreg,
@@ -16242,6 +16256,13 @@ class MarklistPortal(APIView):
                             no_of_days_prsnt=student_attandance.no_of_days_present
                             percentage_std = student_attandance.percentage
                             attnd_grade=student_attandance.stud_att_grade
+
+                    if program_class_id == BPED:
+                        totalcredits = 0
+                        totalcreditpoints = 0
+                        for i in finalmarkdata:
+                            totalcreditpoints += float(i["credit_point"])
+                            totalcredits += float(i["credits"])
                        
 
 
@@ -16286,7 +16307,9 @@ class MarklistPortal(APIView):
                         "gen_date": date_gen,
                         "course_pass": course_pass,
                         "attnd_grade":attnd_grade if program_class_id == 15
-                        else ""
+                        else "",
+                        "totalcreditpoints":"{:.2f}".format(totalcreditpoints) if program_class_id == BPED else "",
+                        "totalcredits":totalcredits if program_class_id == BPED else "" 
                         # "apprvl_date": signed_date,
                     }
 

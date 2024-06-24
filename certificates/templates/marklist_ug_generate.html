@@ -429,7 +429,7 @@
                             </div>
                             <div class="modal-body" style="padding: 30px">
                                 <!-- BEGIN Mark List-->
-                                
+                                <!-- NEWGEN UG MARKLIST-->
                                 <section class="main">
                                     <table>
                                         <tr>
@@ -824,6 +824,7 @@
                 </tr>
             </table>
                                 </section>
+                                <!--BTECH MARKLIST-->
                                 <section class="btech">
                                     <table>
                                         <tr>
@@ -1039,7 +1040,7 @@
                                       
                                     </table>
                                 </section>
-
+                                 <!--LLB MARKLIST-->
                                 <section class="llb">
                                     <table>
                                         <tr>
@@ -1151,7 +1152,187 @@
                                         </tr> -->
                                     </table>
                                 </section>
+                                 <!--BPED MARKLIST-->
+                                <section class="bped">
+                                    <table>
+                                        <tr>
+                                            <th style="text-align: left; width: 25% !important;"><img
+                                                src="{% static 'assets/img/qr.png' %}" width="75px;" height="75px;"
+                                                alt="QR not available. Please generate the marklist" id="qr-img">
+                                                <th style="text-align: center; width: 50% !important;"><img
+                                                    src="{% static 'assets/img/uok_logo.png' %}" width="75px;"
+                                                    height="75px;"></th>
+                                            <th style="text-align: right; width: 25% !important;"></th>
+                                        </tr>
+                                        <tr>
+                                            <th colspan="3" style="text-align: center; font-size: 19px; padding: 5px 0px;">UNIVERSITY OF KERALA</th>
+                                        </tr>
+                                        <tr style="text-align: center; font-size: 11px;">
+                                            <td colspan="3" style="width: auto; padding: 0px 0px 5px 0px;">Re-accredited&nbsp;by&nbsp;NAAC&nbsp;with&nbsp;A++&nbsp;GRADE</td>
+                                        </tr>
+                                    </table>
+                                    <table style="margin-bottom: 0px;">
+                                        <tr style="text-align: left; font-size: 13px;">
+                                            <!-- <td class="space"><code>Serial No.&nbsp;:&nbsp;023</code></td> -->
+                                            <td class="space" style="text-align: right;" id="bplace"><code>Thiruvananthapuram</code></td>
+                                        </tr>
+                                        <tr style="text-align: left; font-size: 13px;">
+                                            <!-- <td class="space" style="text-align: left;"><code>Thiruvananthapuram</code></td> -->
+                                            <td class="space" style="text-align: right;" id="date-gen-bped"><code>00-00-0000</code></td>
+                                        </tr>
+                                    </table>
+                            <table style="margin-bottom: 10px;" id='bpedmod_tbl'>
+                                <tr style="text-align: center; font-size: 14px;">
+                   
+                                </tr>
+                                <tr style="text-align: left; font-size: 14px;">
+                                    <td class="space" >Programme</td>
+                                    <td class="space"style="text-align: ">:</td>
+                                    <td class="space" id="prgm-title-bped"></td>
+                                    <td class="space" style="text-align: right;">Semester</td>
+                                    <td class="space" style="text-align: right;"></td>
+                                    <td class="space" style="text-align: right;" id="sem-title-bped"></td>
+                                </tr>
+                                <tr style="text-align: left; font-size: 14px;">
+                                    <td class="space" >Candidate Code</td>
+                                    <td class="space" >:</td>
+                                    <td class="space" id="cand-code-bped"></td>
+                                    <td class="space" style="text-align: right;">Scheme</td>
+                                    <td class="space" style="text-align: right;">:</td>
+                                    <td class="space" style="text-align: right;" id="scheme-bped"></td>
+                                </tr>
+                                  <tr style="text-align: left; font-size: 14px;">
+                                    <td class="space" >Candidate</td>
+                                    <td class="space">:</td>
+                                    <th class="space" id="cand-name-bped"></th>
+                                    <td class="space" style="text-align: right;">Month & Year</td>
+                                    <td class="space" style="text-align: right;">:</td>
+                                    <td class="space" style="text-align: right;" id="mnth-yr-bped"></td>
+                                   
+                                </tr>
+                                
+                                <tr>
+                                    <th colspan="6" style="text-align: center; font-size: 19px; padding: 20px 0px 10px;">MARK CUM GRADE SHEET</th>
+                                </tr>
+                            </table>
 
+                                    <table class="border" id='ug_tbl' style="text-align: center; font-size: 13px;">
+                                        <tr>
+                                            <th class="border pth" rowspan="2">Course Code</th>
+                                            <th class="border pth" rowspan="2">Course Title</th>
+                                            <th class="border pth" rowspan="2">Credit (C)</th>
+                                            <th class="border pth" colspan="3">Mark Awarded</th>
+                                            <th class="border pth" colspan="3">Maximum Mark</th>
+                                            <th class="border pth" rowspan="2">Grade (G)</th>
+                                            <th class="border pth" rowspan="2">Grade Point(GP)</th>
+                                            <th class="border pth" rowspan="2">Credit Point (C*GP)</th>
+                                        </tr>
+                                        <tr>
+                                            <th class="border pth">CIA</th>
+                                            <th class="border pth">ESE</th>
+                                            <th class="border pth">Total</th>
+                                            <th class="border pth">CIA</th>
+                                            <th class="border pth">ESE</th>
+                                            <th class="border pth">Total</th>
+                                        </tr>
+                                        <tbody id="preview-table-bped">
+                                        </tbody>
+                                    </table>
+                                    <span style="font-size: 11px;">CIA : Continous Internal Assessment, ESE : End Semester Evaluation, SGPA : Semester Grade Point Average</span>
+                                    <table style="text-align: center; font-size: 13px; margin-top: 10px; page-break-before: always;">
+                                        <tr>
+                                            
+                                            <td style="text-align: right; font-size: 13px;"><img src="{% static 'assets/img/CEsigngreen.png' %}" width="150px;" height="60px;"></td>
+                                        </tr>
+                                        
+                                        <tr>
+                                            
+                                            <td class="space" style="text-align: right; font-size: 13px;">Controller of Examinations</td>
+                                        </tr>
+                                    </table>
+                                    <table class="border" style="text-align: center; font-size: 13px; margin-top: 10px; width: 85%;" >
+                                        <tr>
+                                            <th class="border pth" colspan="4" style="text-align:center">MINIMUM PASSING STANDARD</th>
+                                        </tr>
+                                        <tr>
+                                            <th style="border: 1px solid gray; text-align:center; width: 25%;" class="pth">Course</td>
+                                            <th style="border: 1px solid gray; text-align:center; width: 25%;" class="pth">CIA</td>
+                                            <th style="border: 1px solid gray; text-align:center; width: 25%;" class="pth">ESE</td>
+                                            <th style="border: 1px solid gray; text-align:center; width: 25%;" class="pth">Total</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="border: 1px solid gray; text-align:center" class="pth">Part A</td>
+                                            <td style="border: 1px solid gray; text-align:center" class="pth">12</td>
+                                            <td style="border: 1px solid gray; text-align:center" class="pth">28</td>
+                                            <td style="border: 1px solid gray; text-align:center" class="pth">40</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="border: 1px solid gray; text-align:center" class="pth">Part B</td>
+                                            <td style="border: 1px solid gray; text-align:center" class="pth">15</td>
+                                            <td style="border: 1px solid gray; text-align:center" class="pth">35</td>
+                                            <td style="border: 1px solid gray; text-align:center" class="pth">50</td>
+                                        </tr>
+                                    </table>
+                                    <table class="border" style="text-align: center; font-size: 13px; margin-top: 10px; width: 65%;" >
+                                        <tr>
+                                            <th class="border pth" colspan="3" style="text-align:center">Criteria for Grading : </th>
+                                        </tr>
+                                        <tr>
+                                            <th class="border pth" style="text-align:center">Grade</th>
+                                            <th class="border pth" style="text-align:center">CGPA</th>
+                                            <th class="border pth" style="text-align:center">Percentage of marks</th>
+                                        </tr>
+                                        <tr>
+                                            <td style="border: 1px solid gray; text-align:center;" class="pth">A+ (Outstanding)</td>
+                                            <td style="border: 1px solid gray; text-align:center;" class="pth">9 and Above</td>
+                                            <td style="border: 1px solid gray; text-align:center;" class="pth">90 and Above</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="border: 1px solid gray; text-align:center;" class="pth">A (Excellent)</td>
+                                            <td style="border: 1px solid gray; text-align:center;" class="pth">8 to &lt; 9</td>
+                                            <td style="border: 1px solid gray; text-align:center;" class="pth">80 to less than 90</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="border: 1px solid gray; text-align:center;" class="pth">B (Very Good)</td>
+                                            <td style="border: 1px solid gray; text-align:center;" class="pth">7 to &lt; 8</td>
+                                            <td style="border: 1px solid gray; text-align:center;" class="pth">70 to less than 80</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="border: 1px solid gray; text-align:center;" class="pth">C (Good)</td>
+                                            <td style="border: 1px solid gray; text-align:center;" class="pth">6 to &lt; 7</td>
+                                            <td style="border: 1px solid gray; text-align:center;" class="pth">60 to less than 70</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="border: 1px solid gray; text-align:center;" class="pth">D (Satisfactory)</td>
+                                            <td style="border: 1px solid gray; text-align:center;" class="pth">5 to &lt; 6</td>
+                                            <td style="border: 1px solid gray; text-align:center;" class="pth">50 to less than 60</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="border: 1px solid gray; text-align:center;" class="pth">E (Adequate)</td>
+                                            <td style="border: 1px solid gray; text-align:center;" class="pth">4 to &lt; 5</td>
+                                            <td style="border: 1px solid gray; text-align:center;" class="pth">40 to less than 50</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="border: 1px solid gray; text-align:center;" class="pth">F (Failure)</td>
+                                            <td style="border: 1px solid gray; text-align:center;" class="pth">&lt; 4</td>
+                                            <td style="border: 1px solid gray; text-align:center;" class="pth">Below 40</td>
+                                        </tr>
+                                    </table>
+                                    <table style="text-align: center; font-size: 13px; margin-top: 10px; width: 85%;" >
+                                        <tr>
+                                            <td style="text-align:left; width: 50%;" class="pth">Grade Points</td>
+                                            <td style="text-align:left; width: 50%;" class="pth">: Marks/10</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="text-align:left; width: 50%;" class="pth">Credit Point(CP)</td>
+                                            <td style="text-align:left; width: 50%;" class="pth">: Credit*Grade Points</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="text-align:left; width: 50%;" class="pth">Semester Grade Point Average(SGPA)</td>
+                                            <td style="text-align:left; width: 50%;" class="pth">: <u>Total Credit Points obtainted</u><br>&nbsp;&nbsp;Total Credits of Courses</td>
+                                        </tr>
+                                    </table>
+                                </section>
                                 <!-- END Mark List-->
                             </div>
                             <div class="modal-footer">
@@ -1738,6 +1919,7 @@
             var exam = $("#exams").val();
             var clg = $("#clgs").val();
             var prgm_sem = $("#semesters").val()
+            var scheme = $('#schemes').val();
             
             // TEST
             // prgm= 11
@@ -1757,7 +1939,9 @@
                         "prgm": prgm,
                         "exam": exam,
                         "clg": clg,
-                        'prgm_sem': prgm_sem
+                        'prgm_sem': prgm_sem,
+                        'scheme':scheme
+
 
                     },
                     success: (res) => {
@@ -1981,7 +2165,7 @@
             var candidate_code = data.candidateCode;
             var candidate_name = data.candidateName;
             var programme_name =data.programClass + data.programmeName;
-           
+            var schme_name = data.schemeName
             var month_year = data.examData.examMonth + " " + data.examData.examYear
             var exam_code = data.examData.examCode
             var sign = data.sign;
@@ -2015,11 +2199,13 @@
             var mainSection = document.querySelector(".main");
             var btechSection = document.querySelector(".btech");
             var llbSection = document.querySelector(".llb");
+            var bpedSection = document.querySelector(".bped");
 
             if (data.prgmTypeId == 7 && data.prgmGroupId == 3) {
                 $("#bedmod_tbl").hide();
                 btechSection.style.display = "none";
                 llbSection.style.display="none";
+                bpedSection.style.display="none";
                 var programme_name = ' Double Main First Degree Programme in ' + data.programmeName + ' ('+ data.programClass + ')  ' + ' under Choise Based Credit and Semester (CBCS) System ';
                 $("#cand-code-ug").html(candidate_code);
                 $("#sem-title-ug").html(semester);
@@ -2503,9 +2689,10 @@
 
             }
 
-            if (data.prgmTypeId == 8 && data.programClassId == 15){
+            else if (data.prgmTypeId == 8 && data.programClassId == 15){
                 btechSection.style.display = "none";
                 llbSection.style.display="none";
+                bpedSection.style.display="none";
                 $("#ugmod_tbl").hide();
                 $("#bedmod_tbl").show();
               
@@ -2756,9 +2943,10 @@
             }
             
             // ------------- B-tech ------------- //
-            if (data.prgmTypeId == 8 && data.programClassId == 6){
+            else if (data.prgmTypeId == 8 && data.programClassId == 6){
                 mainSection.style.display = "none";
                 llbSection.style.display="none";
+                bpedSection.style.display="none";
                 var programme_name =   data.programClass + '  '+ data.programmeName
                 
                 $("#bcandcode").html(candidate_code);
@@ -3219,9 +3407,10 @@
              
            }
             // ------------- LLB ------------- //
-            if (llbclasss.includes(data.programClassId)){
+            else if (llbclasss.includes(data.programClassId)){
                 mainSection.style.display = "none";
                 btechSection.style.display = "none";
+                bpedSection.style.display="none";
                 var llbprogrammename = data.programmeName;
                 $("#date-gen-llb").html(apprvl_date);
                 $("#prgm-title-llb").html(llbprogrammename);
@@ -3402,6 +3591,113 @@
                         `);
 
             }
+            // -----------------------BPED------------------------
+            else if (data.programClassId == 17){
+                console.log(data)
+                btechSection.style.display = "none";
+                llbSection.style.display="none";
+                mainSection.style.display="none";
+                bpedSection.style.display="block";
+                var mpesprogramme = data.programmeName;
+                $("#date-gen-bped").html(apprvl_date);
+                $("#prgm-title-bped").html(mpesprogramme);
+                $("#cand-code-bped").html(candidate_code);
+                $("#sem-title-bped").html(semester);
+                $("#cand-name-bped").html(candidate_name);
+                $("#mnth-yr-bped").html(month_year);
+                $("#scheme-bped").html(schme_name);
+                var plvf_course_types = [8,9];
+                (function () {
+                    qr = new QRious({
+                        element: document.getElementById("qr-img"),
+                        value: verify
+
+                    });
+                })();
+                var tbody = $('#preview-table-bped');
+                tbody.empty();
+                results = results_total.filter((obj) => ('courseType' in obj) && ($.inArray(obj.courseType, plvf_course_types) == -1))
+                results_plvf = results_total.filter((obj) => (!('courseType' in obj)) || ($.inArray(obj.courseType, plvf_course_types) !== -1))
+                console.log(results_plvf)
+
+                tbody.append(
+                        `<tr>
+                            <th colspan="12" style="border: 1px solid gray; text-align:center">Part A: Theory Course</th>
+                        </tr>`
+                    )
+                $.each(results, function (index, result) {
+                    tbody.append(
+                        `<tr>
+                            <td class="border-l">${result.courseCode}</td>
+                            <td class="border-l" style="text-align: left;">${result.courseName}</td>
+                            <td class="border-l">${result.credits}</td>
+                            <td class="border-l">${result.intern}</td>
+                            <td class="border-l">${result.final}</td>
+                            <td class="border-l">${result.total}</td>
+                            <td class="border-l">${result.internMax}</td>
+                            <td class="border-l">${result.externalMax}</td>
+                            <td class="border-l">${result.internMax + result.externalMax}</td>
+                            <td class="border-l">${result.grade}</td>
+                            <td class="border-l">${result.gradePoint}</td>
+                            <td class="border-l">${result.creditPoint}</td>
+                        </tr>`
+                    )
+                });
+                tbody.append(
+                        `<tr>
+                            <th colspan="12" style="border: 1px solid gray; text-align:center">Part B: Practium</th>
+                        </tr>`
+                    )
+                $.each(results_plvf, function (index, result) {
+                tbody.append(
+                    `<tr>
+                        <td class="border-l">${result.courseCode}</td>
+                        <td class="border-l" style="text-align: left;">${result.courseName}</td>
+                        <td class="border-l">${result.credits}</td>
+                        <td class="border-l">${result.intern}</td>
+                        <td class="border-l">${result.final}</td>
+                        <td class="border-l">${result.total}</td>
+                        <td class="border-l">${result.internMax}</td>
+                        <td class="border-l">${result.externalMax}</td>
+                        <td class="border-l">${result.internMax + result.externalMax}</td>
+                        <td class="border-l">${result.grade}</td>
+                        <td class="border-l">${result.gradePoint}</td>
+                        <td class="border-l">${result.creditPoint}</td>
+                    </tr>`
+                )
+            });
+
+            if (data.resultStatus=="PASSED"){
+                sgpa = data.sgpaList.sgpaMark[0].sgpa
+                grade = data.sgpaList.sgpaMark[0].grade
+            }
+            else{
+                sgpa = "-"
+                grade = "-"
+            }
+            tbody.append(
+                        `<tr>
+                            <th colspan="2" style="border: 1px solid gray; text-align:right">Total Credit</th>
+                            <td style="border: 1px solid gray; text-align:center">${data.totalcredits}</td>
+                            <th colspan="6" style="border: 1px solid gray;"</th>
+                            <th colspan="2" style="border: 1px solid gray; text-align:right">Total Credit Points</th>
+                            <td style="border: 1px solid gray; text-align:center">${data.totalcreditpoints}</td>
+                        </tr>
+                        <tr>
+                            <th colspan="2" style="border: 1px solid gray; text-align:right">SGPA</th>
+                            <td style="border: 1px solid gray; text-align:center">${sgpa}</td>
+                            <th colspan="6" style="border: 1px solid gray;"</th>
+                            <th colspan="2" style="border: 1px solid gray; text-align:right">Grade</th>
+                            <td style="border: 1px solid gray; text-align:center">${grade}</td>
+                        </tr>`
+                    )
+
+
+            }
+
+            else{}
+
+
         });
 
 
