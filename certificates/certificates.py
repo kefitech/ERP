@@ -9188,7 +9188,7 @@ class GenerateUGConsolidate(APIView):
                         # exam_registration__in=examreg,
                         student_semester_course__in=std_sem_crs,
                         student_semester_course__student_semester__student_details__student__user_id=candidate,
-                        ).values_list("exam_registration__exam__id", flat=True).distinct()
+                        ).values_list("exam_registration__exam__id", flat=True).distinct().exclude(status_id__in=EXAM_CANCEL)
 
                         res_published = ResultPublish.objects.filter(
                             exam_id__in=examlist, status__label="RESULT PUBLISHED"
@@ -9291,7 +9291,7 @@ class GenerateUGConsolidate(APIView):
                                 )
                                 
                             )
-                        grade_card=GradeCard.objects.filter(digital_false_no__in=digitfalsenum,status_id=48)
+                        grade_card=GradeCard.objects.filter(digital_false_no__in=digitfalsenum,status_id=48).exclude(status_id__in=EXAM_CANCEL)
                         gradecard_ser=GradeCardSerializer(grade_card,many=True).data
                         for intern in internalmark:
                             core_credit = (
@@ -11227,7 +11227,7 @@ class GenerateUGConsolidate(APIView):
                         # exam_registration__in=examreg,
                         student_semester_course__in=std_sem_crs,
                         student_semester_course__student_semester__student_details__student__user_id=candidate,
-                        ).values_list("exam_registration__exam__id", flat=True).distinct()
+                        ).values_list("exam_registration__exam__id", flat=True).distinct().exclude(status_id__in=EXAM_CANCEL)
 
                         res_published = ResultPublish.objects.filter(
                             exam_id__in=examlist, status__label="RESULT PUBLISHED"
@@ -11239,7 +11239,7 @@ class GenerateUGConsolidate(APIView):
                             student_semester_course__in = std_sem_crs,
                             exam_registration__exam_id__in = exm_published, 
                             student_semester_course__student_semester__student_details__student__user_id = candidate
-                        ).exclude( Q(status_id__in=[25,26]) | Q(status__isnull=True)).all()
+                        ).exclude( Q(status_id__in=[25,26] or EXAM_CANCEL ) | Q(status__isnull=True)).all()
 
 
                         digitfalsenum_raw = set(
@@ -11365,7 +11365,7 @@ class GenerateUGConsolidate(APIView):
 
 
                         #--------------------------- Grade Card and Prameters Fetch ---------------------------#
-                        grade_card=GradeCard.objects.filter(digital_false_no__in=digitfalsenum,status_id=48)
+                        grade_card=GradeCard.objects.filter(digital_false_no__in=digitfalsenum,status_id=48).exclude(status_id__in = EXAM_CANCEL)
                         # print(grade_card,'gradecard',candidate_code)
                         gradecard_ser=GradeCardSerializer(grade_card,many=True).data
                         for intern in internalmark:
@@ -13335,8 +13335,14 @@ class GenerateUGConsolidate(APIView):
                                 elif course['credits'] in ["", None, 0.0]:
                                     course['credits'] = "-"
 
+                        if prg_class_id in LLB_LIST:
+                            elective_courses = [course for course in finalmarkdata if course['course_type'] in ELECTIVE_COURSE_TYPE]
+                            core_courses = [course for course in finalmarkdata if course['course_type'] in CORE_COURSE_TYPE]
+                            internal_courses = [course for course in finalmarkdata if course['course_type'] in INTERNAL_ONLY_COURSE_TYPE]
+                            finalmarkdata = elective_courses + core_courses + internal_courses
 
-                         
+
+
                         data = {
                             "candidate_name": fullname,
                             "candidate_code": candidate_code,
@@ -19578,9 +19584,7 @@ class ConsolidatedPortal(APIView):
             data_dict = json.loads(request.headers['data'])
             # user.objects.select_related('userprofiles').first()
             # exam_data = request.data.get("exam")
-
             prgm_id =data_dict['prgm']
-            
             # clg_id = request.data.get("clg")
             # schm_id = request.data.get("scheme")
             programme = Programme.objects.filter(id=prgm_id).first()
@@ -19598,7 +19602,7 @@ class ConsolidatedPortal(APIView):
 
 
             #---------------------------- New-Gen UG ----------------------------#
-            if (prgm_group_id == 3 and prgm_type_id==7) or (program_class in [B_TECH]):
+            if (prgm_group_id == 3 and prgm_type_id==7) or (program_class in [B_TECH]) or  (program_class in LLB_LIST):
                 prg_sem = ProgrammeSemester.objects.filter(
                             programme=programme
                         ).last()
@@ -21797,6 +21801,10 @@ class ConsolidatedPortal(APIView):
                                 else:
                                     i["max_marks"] = i["intern_max"] + i["external_max"]
                                 grandtotal_max+=i["max_marks"]
+                            elective_courses = [course for course in finalmarkdata if course['course_type'] in ELECTIVE_COURSE_TYPE]
+                            core_courses = [course for course in finalmarkdata if course['course_type'] in CORE_COURSE_TYPE]
+                            internal_courses = [course for course in finalmarkdata if course['course_type'] in INTERNAL_ONLY_COURSE_TYPE]
+                            finalmarkdata = elective_courses + core_courses + internal_courses
 
                         if prg_class_id in [B_TECH]:
 
