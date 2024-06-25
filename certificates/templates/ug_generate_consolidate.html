@@ -2786,15 +2786,16 @@
             }
         else
 
-        {
+        {  
             pgSection.style.display = "none";
             mainSection.style.display = "none";
             btechSection.style.display="none";
             var programme_name = data.programmeClass +" - "+data.programmeName
+            var month_year = data.lastExamYear
             $("#llb-cand-code-ug").html(candidate_code);
             $("#llb-cand-name-ug").html(candidate_name);
             $("#llb-prgm-name-ug").html(programme_name);
-            // $("#llb-month-year-ug").html(month_year);
+            $("#llb-month-year-ug").html(month_year);
             $('#llb-date-gen').html(apprvl_date)
             var tbody = $("#llb-preview-sem-one");
             tbody.empty();
