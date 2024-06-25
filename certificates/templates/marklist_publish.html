@@ -1605,6 +1605,22 @@ END CUSTOM STYLE FILE  -->
                                     results = results_total.filter((obj) => ('courseType' in obj) && ($.inArray(obj.courseType, plvf_course_types) == -1))
                                     console.log(results)
 
+                                    results.sort((a, b) => {
+                                        const order = [10, 24, 11, 26, 25, 6];
+                                        return order.indexOf(a.courseType) - order.indexOf(b.courseType);
+                                    });
+
+                                    // Then, sort alphabetically within each group of courseType
+                                    results.sort((a, b) => {
+                                        const order = [10, 24, 11, 26, 25, 6];
+                                        const typeDiff = order.indexOf(a.courseType) - order.indexOf(b.courseType);
+                                        if (typeDiff === 0) {
+                                            return a.courseName.localeCompare(b.courseName);
+                                        } else {
+                                            return typeDiff;
+                                        }
+                                    });
+
                                     passedCourses = results_total.filter(course => course.gradestatus === "PASS");
                                     console.log("passed",passedCourses)
                                     let coreCourseCreditPoints = 0;
@@ -1699,6 +1715,7 @@ END CUSTOM STYLE FILE  -->
                                             <th class="border pth" >Grade</th>
 
                                         </tr>`
+                                        
 
                                         $.each(results, function (index, result) {
                                             candidate_cert += 
