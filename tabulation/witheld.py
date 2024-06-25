@@ -283,16 +283,19 @@ class candidatewitheld(ListAPIView):
             for i in examYear:
                 exam_yr.append(i.admission_year.admission_year)
 
-            collegeprg=CollegeBatchProgrammeSemester.objects.filter(prgm_semester__in=exm_list, college_batch_prgm__batch__academic_year__admission_year__in=exam_yr)
+            exmreg=ExamRegistration.objects.filter(exam_id=exam_id,status_id=13)
+            stusemid=[i.student_semester.id for i in exmreg]
+
+            collegeprg=CollegeBatchProgrammeSemester.objects.filter(prgm_semester__in=exm_list, college_batch_prgm__batch__academic_year__admission_year__in=exam_yr).values_list('id', flat=True)
             examYear=[]
             candidate_details=[]
-            for i in collegeprg:
-                stud=StudentSemester.objects.filter(colg_batch_prgm_sem_id=i.id)
-                qusdata=StuedSerializer(stud,many=True).data
-                for qus in qusdata:
-                    exam_reg = WithHeldStudents.objects.filter(exam_registration_id__in = qus["exam_reg_id"],status_id = ACTIVE_STATE).count()
-                    
-                    candidate_details.append({"with_held":exam_reg,"student_id":qus["student_id"],"stuent_name":qus["student_full_name"],"candidate_code":qus["candidate_code"],"stud_sem_id":qus["id"]})
+            
+            stud=StudentSemester.objects.filter(colg_batch_prgm_sem_id__in=collegeprg,id__in=stusemid)
+            qusdata=StuedSerializer(stud,many=True).data            
+            for qus in qusdata:
+                exam_reg = WithHeldStudents.objects.filter(exam_registration_id__in = qus["exam_reg_id"],status_id = ACTIVE_STATE).count()
+                
+                candidate_details.append({"with_held":exam_reg,"student_id":qus["student_id"],"stuent_name":qus["student_full_name"],"candidate_code":qus["candidate_code"],"stud_sem_id":qus["id"]})
 
      
 

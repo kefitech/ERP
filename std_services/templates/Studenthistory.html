@@ -608,14 +608,13 @@
                 </div>
               </div>
               <div class="modal-body" style="padding: 30px">
-                <!-- hello -->
                 <!-- BEGIN PROVISIONAL CERTIFICATE-->
                 <section class="main">
                   <table class="no-border">
                     <tr>
                       <!-- <th style="text-align: left; width: 25% !important;"><img src="{% static 'assets/img/qr.png' %}" width="75px;" height="75px;"></th> -->
                       <th style="text-align: center; width: 100% !important;">
-                        <img src="{% static 'assets/img/uok_logo.png' %}" width="75px;" height="75px;">
+                        <img src="{% static 'assets/img/uok_logo.png' %}" id="uok_logo" width="75px;" height="75px;">
                       </th>
                       <!-- <th style="text-align: right; width: 25% !important;"></th> -->
                     </tr>
@@ -639,7 +638,7 @@
                     </tr>
                   </table>
                 </section>
-                <!-- hello -->
+
                 <table class="no-border" style="text-align: center;font-size: 16px;">
                   <tbody id="sem1">
                     <!--<tr>
@@ -821,7 +820,7 @@
                 <!-- END PROVISIONAL CERTIFICATE-->
               </div>
               <div class="modal-footer">
-                <button class="btn btn-primary" data-dismiss="modal">Cancel</button>
+                <button class="btn btn-primary" id="cancelbutton" data-dismiss="modal">Cancel</button>
                 <!-- <button class="btn btn-primary" id="printButton">Print</button> -->
 
               </div>
@@ -1532,7 +1531,6 @@
       };
       reader.readAsDataURL(this.files[0]);
     });
-    // hello
     $(document).ready(function () {
       $(".bd-example-modal-lgsb1").on('show.bs.modal', function (e) {
         var token = '{{csrf_token}}';
@@ -1572,6 +1570,7 @@
             var impexamcode = [];
             var regec;
             var impec;
+            var chk;
             for (i = 0; i < semdetail.length; i++) {
               var checksem = semdetail[i]['semester']
               if (sem != checksem) {
@@ -1679,8 +1678,10 @@
               // if ((i + 1 >= semdetail.length) || (semdetail[i]['semester'] != semdetail[i + 1]['semester'])) {
               if ((i + 1 >= semdetail.length) || (semdetail[i]['semester'] != semdetail[i + 1]['semester'])) {
                 s = 0
+                // hello
                 console.log('sem', semdetail[i]['semester'])
-                dethtml += `<br> <table class="border" style="text-align: center; font-size: 13px;">
+                dethtml += `<br> <br>
+                <table class="border" style="text-align: center; font-size: 13px; width: 100%;">
                       <thead>
                       <tr>
                         <th class="border pth" colspan="10" style="font-size: 1.3em; padding: 10px;">Semester ${semdetail[i]['semester']}</th>  
@@ -1730,13 +1731,14 @@
                 }
 
               }
-
+              // hello
               dethtml += `<thead><tr>
                             <th style="border: 1px solid gray; text-align: left; font-size: 1em; padding: 10px;" class="pth" colspan="8">Regular ExamCode:${regec.join(', ')}
                             </th>`
 
 
               if (totalmark.length > 1) {
+                chk = 0
                 for (m = 0; m < totalmark.length; m++) {
                   if (semdetail[i]['semester'] == totalmark[m]['semester']) {
                     dethtml += `<th style="border: 1px solid gray; text-align:center" class="pth"> ${totalmark[m]['grade']}
@@ -1744,15 +1746,16 @@
                          <th style="border: 1px solid gray; text-align:center" class="pth"> ${totalmark[m]['total']}
                                                       </th></thead>
                        `
+                    chk = 1
                   }
-                  else {
-                    dethtml += `<th style="border: 1px solid gray; text-align:center" class="pth"> -
+                }
+                if (chk == 0) {
+                  dethtml += `<th style="border: 1px solid gray; text-align:center" class="pth"> -
                                                       </th>
                          <th style="border: 1px solid gray; text-align:center" class="pth"> -
                                                       </th></thead>
                        `
 
-                  }
                 }
               }
               else {
@@ -1910,6 +1913,8 @@
 
   });
 </script>
+
+
 <!-- <script>
   function printModalContent() {
     const modalContent = document.querySelector('.bd-example-modal-lgsb1');
@@ -1929,22 +1934,63 @@
       .modal table th,
       .modal table td {
         border: 1px solid black;
+        text-align: center;
+        font-size: 13px;
       }
       @page {
         size: A4 landscape;
-
+        margin: 0;
       }
-        .modal table.no-border,
-        .modal table.no-border th,
-        .modal table.no-border td {
-            border: none;
-        }
-        .modal table.no-border {
-            margin: 0 auto;
-          }
+      
+      .modal table.no-border,
+      .modal table.no-border th{
+        border: none ;  
+      }
+      .modal table.no-border td {
+        border: none;    
+      }
+      .modal table.no-border {
+        margin: 0 auto;
+      }
+      
+      .modal table.border thead th {
+      border-bottom: 2px solid black; /* Add a thicker border to the bottom of th elements in the thead */
+      }
+      .modal table.border th:not(:last-child) {
+    border-right: 1px solid black; /* Add a right border to all th elements except the last one */
+      }
+
+      .modal table.border {
+      border-collapse: collapse;
+      width: 100%;
+      border: 1px solid black; /* Add a border to the entire table */
+      page-break-inside: avoid; /* Avoid breaking the table across pages */
+      }
+      .modal table.border th,
+      .modal table.border td {
+      text-align: center;
+      font-size: 13px;
+      border: 1px solid black; /* Add a border to th and td */
+      padding: 5px; /* Add padding for better appearance */
+      }
+  .modal table.border th {
+    border-bottom: none; /* Remove bottom border from th */
   }
+  .modal table.border td {
+    border-top: none; /* Remove top border from td */
+  }
+  .modal table.border thead th {
+    border-bottom: 2px solid black; /* Add a thicker border to the bottom of th elements in the thead */
+    
+  }
+  #printbutton,#cancelbutton {
+      display: none; /* Hide the print button when printing */
+    }
+  
+     
     </style>
-  `;
+    `;
+    
     printWindow.document.head.innerHTML += styles;
     printWindow.print();
   }
@@ -1954,5 +2000,93 @@
 
 </script> -->
 
+<script>
+  function printModalContent() {
+    const modalContent = document.querySelector('.bd-example-modal-lgsb1');
+    const clonedContent = modalContent.cloneNode(true);
+
+    const printWindow = window.open('', '_blank');
+    printWindow.document.body.appendChild(clonedContent);
+
+    const styles = ` <base href="{{ request.scheme }}://{{ request.get_host }}">
+    <style>
+      .modal {
+        display: block !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+      }
+      .modal table,
+      .modal table th,
+      .modal table td {
+        border: 1px solid black;
+        text-align: center;
+        font-size: 13px;
+      }
+      @page {
+        size: A4 landscape;
+        margin: 0;
+      }
+      
+      .modal table.no-border,
+      .modal table.no-border th{
+        border: none ;  
+      }
+      .modal table.no-border td {
+        border: none;    
+      }
+      .modal table.no-border {
+        margin: 0 auto;
+      }
+      
+      .modal table.border thead th {
+      border-bottom: 2px solid black; /* Add a thicker border to the bottom of th elements in the thead */
+      }
+      .modal table.border th:not(:last-child) {
+    border-right: 1px solid black; /* Add a right border to all th elements except the last one */
+      }
+
+      .modal table.border {
+      width: 100%;
+      page-break-inside: avoid; /* Avoid breaking the table across pages */
+      }
+      .modal table.border th,
+      .modal table.border td {
+      text-align: center;
+      font-size: 13px;
+      border: 1px solid black; /* Add a border to th and td */
+      padding: 5px; /* Add padding for better appearance */
+      }
+  .modal table.border th {
+    border-bottom: none; /* Remove bottom border from th */
+  }
+  .modal table.border td {
+    border-top: none; /* Remove top border from td */
+  }
+  .modal table.border thead th {
+    border-bottom: 2px solid black; /* Add a thicker border to the bottom of th elements in the thead */
+    
+  }
+  
+  #printbutton,#cancelbutton {
+      display: none; /* Hide the print button when printing */
+    }
+  
+     
+    </style>
+    `;
+    printWindow.document.head.innerHTML += styles;
+
+    // printWindow.print();
+    const logoImage = printWindow.document.getElementById('uok_logo');
+    logoImage.onload = function () {
+      printWindow.print();
+    };
+  }
+  document.querySelector('#printButton').addEventListener('click', printModalContent);
+
+
+
+
+</script>
 
 {% endblock head %}
