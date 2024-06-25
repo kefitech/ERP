@@ -883,7 +883,8 @@ $("#submit").click(function(){
             var slno=1;
             pnd="PENDING"
             apr="APPROVE"
-            rev="REJECTED"
+            rej="REJECTED"
+            rev="REVERT"
             comp = "COMPLETED"
             res.data.studentDetails.forEach(function(values){
                 // document.getElementById('prjct').src = values.filePath;
@@ -901,9 +902,14 @@ $("#submit").click(function(){
                     var status='<div style="display: inline-flex;"><div class="t-dot bg-danger mt-1"></div>&nbsp;PENDING</div>'
                     var action='<div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="viewStudentDetails('+values.uploadId+')">View</a></div></div>'
                 }
-                else if(values.status==rev)
+                else if(values.status==rej)
                 {
                     var status='<div style="display: inline-flex;"><div class="t-dot bg-secondary mt-1"></div>&nbsp;REJECTED</div>'
+                    var action='<div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="viewStudentDetails('+values.uploadId+')">View</a></div></div>'
+                }
+                else if(values.status==rev)
+                {
+                    var status='<div style="display: inline-flex;"><div class="t-dot bg-secondary mt-1"></div>&nbsp;REVERT</div>'
                     var action='<div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;"><a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" onclick="viewStudentDetails('+values.uploadId+')">View</a></div></div>'
                 }
                 else if(values.status==comp){
