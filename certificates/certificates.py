@@ -298,7 +298,8 @@ class ConsolidatedMarkListGenerate(APIView):
                 .filter(
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
-                    exam=exam_id,status_id=13,
+                    exam=exam_id,status_id=13
+                    # ,student_semester__student_details__candidate_code='55120129009'
                    
                 )
                 .all().exclude(status_id=5)
@@ -9070,8 +9071,8 @@ class GenerateUGConsolidate(APIView):
                 .filter(
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
-                    exam=exam,status_id=13,
-                    # student_semester__student_details__candidate_code='33620138047'
+                    exam=exam,status_id=13
+                    # ,student_semester__student_details__candidate_code='33620138027'
 
                 )
                 .all()
@@ -11902,7 +11903,69 @@ class GenerateUGConsolidate(APIView):
 
                             # print(credits_extrl_,'crs_prms_value_credits')
 
-                            if mark:
+                            #-----scrutiny object-----------------------------------------------------------
+
+                            RevaluationCourseObjScrutiny=RevaluationCourse.objects.filter(digital_false_no=mark.digital_false_no,revaluation_application__revaluation_application_type__code=REV_APPLN_TYPE_SCRUTINY,status_id=RESULT_GENERATED).first()
+                            #------------------------------------If revaluation marks exist, Revaluation marks will be taken instead of regular marks  - start ---------------------
+
+                            RevaluationCourseObj=RevaluationCourse.objects.filter(digital_false_no=mark.digital_false_no,revaluation_application__revaluation_application_type__code=REVALUATION_APPLICATION,status_id=RESULT_GENERATED).first()
+                            if RevaluationCourseObj and RevaluationCourseObj.new_mark != 0 and RevaluationCourseObj.new_mark !="NA" and RevaluationCourseObj.new_mark is not None :
+                                lenth = len(RevaluationCourseObj.new_mark) - 1
+                                mymark = RevaluationCourseObj.new_mark[2:lenth]
+
+                                decrypted_message = f_mark.decrypt(
+                                    (str(mymark).encode())
+                                )
+                                external_mark_dict = {
+                                    "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
+                                }
+                                exnl_value = external_mark_dict["external_mark"]
+                                rev_mark = float(exnl_value)
+                                finalmark_list = float(exnl_value)
+
+                            #------------------------If revaluation marks exist, Revaluation marks will be taken instead of regular marks  - end ------------------------------------------------------------------------
+
+
+                            #---If scrutiny marks exist, greater of 3 marks will be taken - start--------------------------------------------------------------------------------------------
+
+                            elif RevaluationCourseObjScrutiny and RevaluationCourseObjScrutiny.new_mark != 0 and RevaluationCourseObjScrutiny.new_mark !="NA" and RevaluationCourseObjScrutiny.new_mark is not None :
+
+                                    lenth = len(RevaluationCourseObjScrutiny.new_mark) - 1
+                                    mymark = RevaluationCourseObjScrutiny.new_mark[2:lenth]
+                                    decrypted_message = f_mark.decrypt(
+                                        (str(mymark).encode())
+                                    )
+                                    external_mark_dict = {
+                                        "external_mark": (float(decrypted_message.decode()))
+                                    }
+                                    exnl_value = external_mark_dict["external_mark"]
+                                    scrutiny_mark = float(exnl_value)
+
+                                    #---esa mark------------------------------------
+
+                                    lenth = len(mark.mark) - 1
+                                    mymark = mark.mark[2:lenth]
+
+                                    decrypted_message = f_mark.decrypt(
+                                        (str(mymark).encode())
+                                    )
+                                    external_mark_dict = {
+                                        "external_mark": decrypted_message.decode()
+                                    }
+
+                                    exnl_value = external_mark_dict["external_mark"]
+                                    final_mark = float(exnl_value)
+
+                                    #----------------------------
+                                    if scrutiny_mark >= final_mark and scrutiny_mark >= rev_mark:
+                                        finalmark_list = scrutiny_mark
+                                    elif final_mark >= scrutiny_mark and final_mark >= rev_mark:
+                                        finalmark_list = final_mark
+                                    else:
+                                        finalmark_list = rev_mark
+                            #---If scrutiny marks exist, greater of 3 marks will be taken - end--------------------------------------------------------------------------------------------
+
+                            elif mark:
                                 # with open("pvt_key_me.pem", "r") as privatefile:
                                 #     private_key = privatefile.read()
 
@@ -19788,7 +19851,7 @@ class ConsolidatedPortal(APIView):
                         # exam_registration__in=examreg,
                         student_semester_course__in=std_sem_crs,
                         student_semester_course__student_semester__student_details__student__user_id=candidate,
-                        ).values_list("exam_registration__exam__id", flat=True).distinct()
+                        ).values_list("exam_registration__exam__id", flat=True).distinct().exclude(status_id__in=EXAM_CANCEL)
 
                         res_published = ResultPublish.objects.filter(
                             exam_id__in=examlist, status__label="RESULT PUBLISHED"
@@ -19919,7 +19982,7 @@ class ConsolidatedPortal(APIView):
 
                         #--------------------------- Grade Card and Prameters Fetch ---------------------------#
                         
-                        grade_card=GradeCard.objects.filter(digital_false_no__in=digitfalsenum,status_id=48)
+                        grade_card=GradeCard.objects.filter(digital_false_no__in=digitfalsenum,status_id=48).exclude(status_id__in=EXAM_CANCEL)
                         gradecard_ser=GradeCardSerializer(grade_card,many=True).data
                         for intern in internalmark:
                             core_credit = (
@@ -22118,7 +22181,7 @@ class ConsolidatedPortal(APIView):
                             examregcousr = ExamRegistrationCourseMapper.objects.filter(
                             student_semester_course__in=std_sem_crs,
                             student_semester_course__student_semester__student_details__student__user_id=candidate,
-                            ).exclude( Q(status_id__in=[25,26]) | Q(status__isnull=True)).distinct()
+                            ).exclude( Q(status_id__in=[25,26] or EXAM_CANCEL) | Q(status__isnull=True)).distinct()
 
                             digitfalsenum_raw = set(
                             DigitalFalseNumber.objects.filter(
@@ -22210,7 +22273,7 @@ class ConsolidatedPortal(APIView):
                             #--------------------------- Grade Card and Prameters Fetch ---------------------------#
 
                             # here grade
-                            grade_card=GradeCard.objects.filter(digital_false_no__in=digitfalsenum,status_id=48)
+                            grade_card=GradeCard.objects.filter(digital_false_no__in=digitfalsenum,status_id=48).exclude(status_id_in=EXAM_CANCEL)
                             gradecard_ser=GradeCardSerializer(grade_card,many=True).data
                             for intern in internalmark:
                                 core_credit = (
