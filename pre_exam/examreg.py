@@ -349,7 +349,7 @@ class ExamRegistrationStudentListPrint(ListAPIView):
             college = int(request.GET.get('colg_id'))
             exam=int(request.GET.get('exam_id'))
             # student_details=[]
-            states=[PRINCIPAL_APPROVED,EXAM_CENTRE_ALLOCATED_STATE,HALLTICKET_GENERATE_STATE,HALLTICKET_PUBLISH_STATE,ACTIVE_STATE]
+            states=[PRINCIPAL_APPROVED,EXAM_CENTRE_ALLOCATED_STATE,HALLTICKET_GENERATE_STATE,HALLTICKET_PUBLISH_STATE,ACTIVE_STATE,NOTIONALREGISTRATION]
             collobk=CollegeDepartment.objects.filter(college=college).all()
             prgm=CollegeProgramme.objects.filter(college_department__in=collobk,programme=program).all()
             collbatchprgm=CollegeBatchProgramme.objects.filter(college_programm__in=prgm).all()
