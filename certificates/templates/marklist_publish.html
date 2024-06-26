@@ -1615,7 +1615,7 @@ END CUSTOM STYLE FILE  -->
                                         const order = [10, 24, 11, 26, 25, 6];
                                         const typeDiff = order.indexOf(a.courseType) - order.indexOf(b.courseType);
                                         if (typeDiff === 0) {
-                                            return a.courseName.localeCompare(b.courseName);
+                                            return a.courseCode.localeCompare(b.courseCode);
                                         } else {
                                             return typeDiff;
                                         }
