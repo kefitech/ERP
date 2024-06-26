@@ -243,7 +243,7 @@ class studenthistory(APIView):
                 FETCH_SUCCESS_MSG,
                 data={'semdetails':sem_exam_details,'markdetails':markdetails,'conmarkdet':con_mark_det,'totalmark':sgpamark}, 
                 status_code=status.HTTP_200_OK,
-                template_name="academic.html",
+                template_name="Studenthistory.html",
             )
         except Exception as e:
             logger.error(e, exc_info=True)
