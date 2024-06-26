@@ -209,6 +209,7 @@ REVALUATION_APPLICATIONID = 2
 CLOSED = 61
 PROCESSING=63
 ACTIVE_AND_CLOSED=[1,61]
+EXAM_CANCEL=[69,70,65,5]
 SUBMITTED=65
 ACCEPTED = 62
 SUBMITTED =63
@@ -1562,7 +1563,9 @@ ERP_API_TYPE_STUDENT_CERTIFICATE = "Student Certificate"
 ERP_API_TYPE_STUDENT_RESULT_VIEW = "Student Result View"
 
 ##=============================== API REQUEST TYPE ===============================##
-
+ELECTIVE_COURSE_TYPE = [6]
+CORE_COURSE_TYPE = [115,16,18,4,10]
+INTERNAL_ONLY_COURSE_TYPE = [13, 8]
 ##=============================== Programmme Class IDs ===============================##
 
 B_TECH = 6
