@@ -901,13 +901,12 @@ def mpescoursefinallist(finalmarkdata,prgm_type_id):
             course_code_without_p = course['course_code'].replace(" (P)", "")
             # Add or update the (P) course data
             if course_code_without_p not in p_courses:
-
                 p_courses[course_code_without_p] = {'practical_mark': course['final'], 'p_credit': course['credits'],'practical_max':course['external_max']}
             else:
                 p_courses[course_code_without_p]['practical_mark'] = course['final']
                 p_courses[course_code_without_p]['p_credit'] += course['credits']
                 p_courses[course_code_without_p]['practical_max'] += course['external_max']
-
+            
     # Iterate through the courses data again to update non-(P) courses
     for course in finalmarkdata:
         # Check if the course code does not have "(P)" suffix
@@ -917,7 +916,13 @@ def mpescoursefinallist(finalmarkdata,prgm_type_id):
                 course['practical_mark'] = p_courses[course['course_code']]['practical_mark']
                 course['credits'] += p_courses[course['course_code']]['p_credit']
                 course['practical_max'] = p_courses[course['course_code']]['practical_max']
-
+            
+    for i in finalmarkdata:
+        value = i.get('practical_mark')
+        if value is  None:
+            i['practical_mark'] = '-'
+            i['practical_max'] = '-'
+        
     # Remove the query set with the course code containing "(P)"
     finalmarkdata = [course for course in finalmarkdata if "(P)" not in course['course_code']]
     for i in finalmarkdata:
@@ -932,6 +937,14 @@ def mpescoursefinallist(finalmarkdata,prgm_type_id):
             i['practical_mark']=round_to_nearest_integer(float(i['practical_mark']))
         i['grade_point']="{:.1f}".format(float(i['grade_point']))
         i['credit_point']="{:.1f}".format(float(i['credit_point']))
+
+
+    for i in finalmarkdata:
+        if i['practical_mark'] == '-':
+            i['total_max_mark'] = i['intern_max'] + i['external_max']
+        else :
+            i['total_max_mark'] = i['intern_max'] + i['external_max']  + i['practical_max']
+
     return finalmarkdata
 
 
