@@ -299,7 +299,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13
-                    # ,student_semester__student_details__candidate_code='55120129009'
+                    # ,student_semester__student_details__candidate_code='53021118019'
                    
                 )
                 .all().exclude(status_id=5)
@@ -429,7 +429,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     .filter(
                         student_semester_course__student_semester__student_details__student__user_id=candidate,
                         student_semester_course__student_semester__colg_batch_prgm_sem__prgm_semester__semester_id=examsem,
-                        student_semester_course__student_semester__in=student_semesters,student_semester_course__prgm_sem_course__status_id=ACTIVE_STATE
+                        student_semester_course__student_semester__in=student_semesters,student_semester_course__prgm_sem_course__status_id__in=ACTIVE_AND_CLOSED
                     )
                     .all()
                     .order_by(
@@ -1192,6 +1192,17 @@ class ConsolidatedMarkListGenerate(APIView):
                             "total": grd["description"],
                         }
                     )
+                # for maks in both plvf and dfm   in css
+                if prgm_typeid == 5 :
+                    unique_courses = {}
+                    for grade in grade_list:
+                        course_code = grade['grade_couser']
+                        if course_code not in unique_courses:
+                            unique_courses[course_code] = grade
+
+                   # Convert back to a list
+                    grade_list = list(unique_courses.values())
+
 
                 # StudentSemesterCourseInternalMark
                 # ------------------------------------------------------------------------------
@@ -1495,6 +1506,7 @@ class ConsolidatedMarkListGenerate(APIView):
                             external_data,
                         )
                     )
+
                     for i in grade_list:
                         for j in external_data:
                             if i["grade_couser"] == j["coure"]:
@@ -1517,7 +1529,7 @@ class ConsolidatedMarkListGenerate(APIView):
                                             "course_code": j["coure"],
                                             "course_type": j["course_type"],
                                             "gradestatus": i["grade_status"],
-                                            "total": j['total'] if prgm_class_id != PGM_CLASS_CODE_MPES  or prgm_typeid != 5 else i["total"],
+                                            "total": i["total"] if prgm_class_id == PGM_CLASS_CODE_MPES  or prgm_typeid == 5 else j['total'],
                                             "grade_point":i["grade_point"] if prgm_class_id == PGM_CLASS_CODE_MPES  or (prgm_typeid == 5 and i["grade_status"] != "FAIL")  else 0 if prgm_typeid == 5 and i["grade_status"] == "FAIL" else "",
                                             "credit_point":i["credit_point"] if prgm_class_id == PGM_CLASS_CODE_MPES  or (prgm_typeid == 5 and i["grade_status"] != "FAIL")  else 0 if prgm_typeid == 5 and i["grade_status"] == "FAIL" else "",
                                             "grade": i["grade"],
@@ -1565,7 +1577,7 @@ class ConsolidatedMarkListGenerate(APIView):
                                             "course_code": j["coure"],
                                             "course_type": j["course_type"],
                                             "gradestatus": "PASS",
-                                            "total": j['total'] if prgm_class_id != PGM_CLASS_CODE_MPES or prgm_typeid != 5 else i["total"],
+                                            "total": i["total"] if prgm_class_id == PGM_CLASS_CODE_MPES  or prgm_typeid == 5 else j['total'],
                                             "grade_point":i["grade_point"] if prgm_class_id == PGM_CLASS_CODE_MPES  or (prgm_typeid == 5 and i["grade_status"] != "FAIL")  else 0 if prgm_typeid == 5 and i["grade_status"] == "FAIL" else "",
                                             "credit_point":i["credit_point"] if prgm_class_id == PGM_CLASS_CODE_MPES  or (prgm_typeid == 5 and i["grade_status"] != "FAIL")  else 0 if prgm_typeid == 5 and i["grade_status"] == "FAIL" else "",
                                             "grade": "",
@@ -1591,7 +1603,7 @@ class ConsolidatedMarkListGenerate(APIView):
                                     "course_code": j["coure"],
                                     "course_type": j["course_type"],
                                     "gradestatus": i["grade_status"],
-                                    "total": j['total'] if prgm_class_id != PGM_CLASS_CODE_MPES or prgm_typeid != 5 else i["total"],
+                                    "total": i["total"] if prgm_class_id == PGM_CLASS_CODE_MPES  or prgm_typeid == 5 else j['total'],
                                     "grade_point":i["grade_point"] if prgm_class_id == PGM_CLASS_CODE_MPES  or (prgm_typeid == 5 and i["grade_status"] != "FAIL")  else 0 if prgm_typeid == 5 and i["grade_status"] == "FAIL" else "",
                                     "credit_point":i["credit_point"] if prgm_class_id == PGM_CLASS_CODE_MPES  or (prgm_typeid == 5 and i["grade_status"] != "FAIL")  else 0 if prgm_typeid == 5 and i["grade_status"] == "FAIL" else "",
                                     "grade": "FAIL",
@@ -18199,7 +18211,16 @@ class MarklistPortal(APIView):
                             )
 
                         ##--------------------------------- Grade Card Fetch END ---------------------------------##
-                        
+                        # for marks in both plvf and dfm in css
+                        if prgm_type_id == 5:
+                            unique_courses = {}
+                            for grade in grade_list:
+                                course_code = grade['grade_couser']
+                                if course_code not in unique_courses:
+                                    unique_courses[course_code] = grade
+
+                            # Convert back to a list
+                            grade_list = list(unique_courses.values())
 
                         #==========================================================================================#
                         # StudentSemesterCourseInternalMark
@@ -18708,7 +18729,7 @@ class MarklistPortal(APIView):
                                                     "course_code": j["coure"],
                                                     "course_type": j["course_type"],
                                                     "gradestatus": i["grade_status"],
-                                                     "total":x if prgm_class_id != PGM_CLASS_CODE_MPES or prgm_type_id != 5 else i["total"],
+                                                     "total":i["total"]  if prgm_class_id == PGM_CLASS_CODE_MPES or prgm_type_id == 5 else x,
                                                     "grade": i["grade"],
                                                     "grade_point":i['grade_point'],
                                                     "credit_point":i['credit_point'],
@@ -18780,7 +18801,7 @@ class MarklistPortal(APIView):
                                                     "course_code": j["coure"],
                                                     "course_type": j["course_type"],
                                                     "gradestatus": "PASS",
-                                                     "total": j["total"] if prgm_class_id != PGM_CLASS_CODE_MPES or prgm_type_id != 5 else i["total"],
+                                                     "total": i["total"]  if prgm_class_id == PGM_CLASS_CODE_MPES or prgm_type_id == 5 else j["total"],
                                                     "grade": "",
                                                     "grade_point":i['grade_point'],
                                                     "intern": j["intern"],
@@ -18810,7 +18831,7 @@ class MarklistPortal(APIView):
                                             "course_code": j["coure"],
                                             "course_type": j["course_type"],
                                             "gradestatus": 'ABSENT',
-                                            "total":total_maark if prgm_class_id != PGM_CLASS_CODE_MPES or prgm_type_id != 5 else i["total"],
+                                            "total": i["total"] if prgm_class_id == PGM_CLASS_CODE_MPES or prgm_type_id == 5 else total_maark,
                                             "grade": "" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" or prgm_type_id != 5 else "FAIL",
                                             "grade_point":"" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" or prgm_type_id != 5 else i['grade_point'],
                                             "credits":j['credits'],
