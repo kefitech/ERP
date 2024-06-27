@@ -2184,7 +2184,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     "semester_marks": sem_wise_mark,
                     "grand_total": float("{:.2f}".format(con_grand_total))
                     if is_final_sem
-                    else grand_total,
+                    else  float("{:.2f}".format(grand_total)),
                     "generation_status": generation_status,
                     "exam_reg": exam_reg.id,
                     "verify": encrypted_message,
@@ -19626,7 +19626,7 @@ class MarklistPortal(APIView):
                             "semester_marks": sem_wise_mark,
                             "grand_total": float("{:.2f}".format(grand_total))
                             if is_final_sem
-                            else grand_total,
+                            else float("{:.2f}".format(grand_total)),
                             "generation_status": generation_status,
                             "exam_reg": exam_reg.id,
                             "verify": encrypted_message,
