@@ -437,6 +437,11 @@ urlpatterns = [
         readmission.ReadmissionCaMarkEntry.as_view(),
         name="Readmission-Ca-Mark-Entry",
     ),
+    path(
+        "readmissionbatchfetch",
+        readmission.ReadmissionBatchFetch.as_view(),
+        name="readmission-batch-fetch",
+    ),
 
 
 
