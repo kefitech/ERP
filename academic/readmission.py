@@ -266,24 +266,30 @@ class ReadmissionStudentNoScehemeChange(APIView):
             if not student_semester_record_exists:
                 old_stud_semester=StudentSemester.objects.filter(colg_batch_prgm_sem=old_collg_batch_prog_sem_obj,student_details=re_admitted_stud_detail).first()
                 redmitted_sem_registered_check=SemesterRegistrationStatus.objects.filter(student_semester=old_stud_semester).exists()
-                if redmitted_sem_registered_check:
-                    stud_sem_course_obj=StudentSemesterCourse.objects.filter(student_semester=old_stud_semester)
-                    for stud_sem_course in stud_sem_course_obj:
-                        stud_sem_course.no_of_attempts += 1
-                        stud_sem_course.save()
-                    StudentSemester.objects.filter(id=old_stud_semester.id).update(
-                        student_details=re_admitted_stud_detail,colg_batch_prgm_sem=collg_batch_prog_sem_obj,
-                        comments=f"Readmitted to {re_admitted_batch}",created_by=request.user,status=active_state
-                    )
+                if old_stud_semester:
+                    if redmitted_sem_registered_check:
+                        stud_sem_course_obj=StudentSemesterCourse.objects.filter(student_semester=old_stud_semester)
+                        for stud_sem_course in stud_sem_course_obj:
+                            stud_sem_course.no_of_attempts += 1
+                            stud_sem_course.save()
+                        StudentSemester.objects.filter(id=old_stud_semester.id).update(
+                            student_details=re_admitted_stud_detail,colg_batch_prgm_sem=collg_batch_prog_sem_obj,
+                            comments=f"Readmitted to {re_admitted_batch}",created_by=request.user,status=active_state
+                        )
+                    else:
+                         StudentSemester.objects.filter(id=old_stud_semester.id).update(
+                            student_details=re_admitted_stud_detail,colg_batch_prgm_sem=collg_batch_prog_sem_obj,
+                            comments=f"Readmitted to {re_admitted_batch}",created_by=request.user,status=active_state
+                        )
                 else:
-                    StudentSemester(
+                    StudentSemester.objects.create(
                         student_details=re_admitted_stud_detail,
                         colg_batch_prgm_sem=collg_batch_prog_sem_obj,
                         is_scribe_required=False,
                         comments=f"Readmitted to {re_admitted_batch}",
                         created_by=request.user,
                         status=pending_state
-                    ).save()
+                    )
                 # Update existing student detail for re-admission
                 StudentDetail.objects.filter(candidate_code=candidate_code).update(
                     admission_year=admission_yr_obj,
@@ -477,18 +483,32 @@ class ReadmissionSemesterCancelation(APIView):
             semester = request.POST.get("semester")
             created_by = request.user
             created_on = timezone.now()
+            stud_detail_record_exists = StudentDetail.objects.filter(
+                Q(candidate_code=candidatecode) & 
+                Q(comments='Readmitted-Student')
+            ).exists()
+            if stud_detail_record_exists:
+                return format_response(
+                        True,
+                        BUNDLE_FETCH_SUCCESS_MSG,
+                        data={"name": 3, 'message': 'The student has already been readmitted.'},
+                        status_code=status.HTTP_200_OK,
+                        template_name='paper_exam_sem_cancelation_re_admission',
+                    )
             studid = StudentDetail.objects.filter(candidate_code=str(candidatecode)).first()
             stud_chck_schm_chnge_or_not=ReadmissionStudDetail.objects.filter(stud_detail_id=studid).first()
-            if stud_chck_schm_chnge_or_not is None:
-                return format_response(
-                    True,
-                    BUNDLE_FETCH_SUCCESS_MSG,
-                    data={"name": 3, 'message': 'Sorry Only The Scheme Change Students Can Do this Process!'},
-                    status_code=status.HTTP_200_OK,
-                    template_name='paper_exam_sem_cancelation_re_admission',
-                )
             old_scheme=stud_chck_schm_chnge_or_not.old_scheme.id
             new_scheme=stud_chck_schm_chnge_or_not.re_admitted_scheme.id
+            if stud_chck_schm_chnge_or_not is None:
+                if old_scheme == new_scheme:
+                    return format_response(
+                        True,
+                        BUNDLE_FETCH_SUCCESS_MSG,
+                        data={"name": 3, 'message': 'Sorry Only The Scheme Change Students Can Do this Process!'},
+                        status_code=status.HTTP_200_OK,
+                        template_name='paper_exam_sem_cancelation_re_admission',
+                    )
+            
             if old_scheme != new_scheme:
                 # Check if candidatecode and semester are provided, and examcode is empty
                 if candidatecode and semester and not examcode:
@@ -797,6 +817,7 @@ class ReadmissionSemesterFetch(APIView):
             prg_semid = ProgrammeSemester.objects.filter(programme_id=prg_id.id).all()
             # Collect semester codes into a list
             sem_code_list = [sem.semester.code for sem in prg_semid]
+
             stud_prog_batch=Batch.objects.all()
             stude_prog_batch_list=[]
             for prog_batch in stud_prog_batch:
@@ -812,6 +833,42 @@ class ReadmissionSemesterFetch(APIView):
             status_code=status.HTTP_200_OK,
             template_name="re_admission_semester_registeration.html"
         )
+class ReadmissionBatchFetch(APIView):
+    def post(self, request):
+        try:
+            candid = request.data.get("candid")
+            sem = request.data.get("readmitted_sem")
+            # Extract candidate ID from the request data
+            candid = request.data.get("candid")
+            # Extract program code from the candidate ID
+            prg_code = candid[0:3]
+            colg_code = candid[5:8]
+            prg_id = Programme.objects.filter(code=str(prg_code)).first()
+            prg_semid = ProgrammeSemester.objects.filter(programme_id=prg_id.id,semester__code=sem).first()
+            collid = AffiliatedCollege.objects.filter(code=str(colg_code)).first()
+            colprgobj_batchfetch = CollegeProgramme.objects.filter(programme_id=prg_id.id).all()
+            # Extract college department IDs
+            deptid = [CollegeDepartment.objects.filter(id=colprg.college_department_id, college_id=collid.id).first().id
+            for colprg in colprgobj_batchfetch if CollegeDepartment.objects.filter(id=colprg.college_department_id, college_id=collid.id).first()]
+                        
+            colprgid = CollegeProgramme.objects.filter(college_department_id__in=deptid, programme_id=prg_id.id).first()
+            # colbatchid = CollegeBatchProgramme.objects.filter(college_programm_id=colprgid.id, batch_id=batchid).first()
+            colbatchsemid = CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm__college_programm=colprgid, prgm_semester=prg_semid)
+            stude_prog_batch_list=[]
+            for i in colbatchsemid:
+                stude_prog_batch_list.append(i.college_batch_prgm.batch.title)
+
+        except Exception as e:
+            # Log the exception and prepare an error response
+            logger.error(e, exc_info=True)
+        # Return the formatted response with the collected semester codes
+        return format_response(
+            success=True,
+            message=FETCH_SUCCESS_MSG,
+            data={"stude_prog_batch_list":stude_prog_batch_list},
+            status_code=status.HTTP_200_OK,
+            template_name="re_admission_semester_registeration.html"
+        )
 #Finding the  course for the re_admitted student of readmitted batch for semester registeration
 class ReadmissionSemesterCoursesFetch(APIView):
     def post(self, request):
@@ -820,7 +877,6 @@ class ReadmissionSemesterCoursesFetch(APIView):
             candid = request.data.get("candid")
             sem = request.data.get("sem")
             re_admitted_batch = request.data.get("readbatch")
-            
             # Extract program and college codes from candidate ID
             prg_code = candid[0:3]
             colg_code = candid[5:8]
@@ -855,7 +911,7 @@ class ReadmissionSemesterCoursesFetch(APIView):
             colbatchsemid = CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm_id=colbatchid.id, prgm_semester_id=prg_semid.id).first()
             
             # Fetch student semester object and associated courses
-            stdcolprgsemobj = StudentSemester.objects.filter(colg_batch_prgm_sem_id=colbatchsemid.id).first()
+            stdcolprgsemobj = StudentSemester.objects.filter(colg_batch_prgm_sem_id=colbatchsemid.id).order_by('-id').first()
             stu_sem_crs = StudentSemesterCourse.objects.filter(student_semester=stdcolprgsemobj)
             
             # Collect program course IDs and fetch associated courses
@@ -901,10 +957,15 @@ class ReadmissionSemesterRegistration(APIView):
 
             # Fetching student details
             # studet = StudentDetail.objects.filter(candidate_code=candid).last()
-            StudentDetail.objects.filter(candidate_code=candid).update(
+            studdetail_check=StudentDetail.objects.filter(candidate_code=candid,
                 admission_year=admission_yr_obj,
                 comments='Readmitted-Student'
-            )
+            ).exists()
+            if not studdetail_check:
+                StudentDetail.objects.filter(candidate_code=candid).update(
+                    admission_year=admission_yr_obj,
+                    comments='Readmitted-Student'
+                )
             # Retrieve the updated  student detail object
             studet = StudentDetail.objects.get(candidate_code=candid)
             
@@ -937,14 +998,29 @@ class ReadmissionSemesterRegistration(APIView):
     
             # Update student semester status to active
             active_state = State.objects.get(id=ACTIVE_STATE)
-            semreg = StudentSemester.objects.create(
+            semreg = StudentSemester.objects.filter(
                 student_details=studet,
                 colg_batch_prgm_sem=cbps,
                 is_scribe_required=False,
                 comments=f"Readmitted to {re_admitted_batch}",
-                created_by=request.user,
                 status=active_state
-            )
+            ).first()
+            semregcheck = StudentSemester.objects.filter(
+                student_details=studet,
+                colg_batch_prgm_sem=cbps,
+                is_scribe_required=False,
+                comments=f"Readmitted to {re_admitted_batch}",
+                status=active_state
+            ).exists()
+            if not semregcheck:
+                semreg = StudentSemester.objects.create(
+                    student_details=studet,
+                    colg_batch_prgm_sem=cbps,
+                    is_scribe_required=False,
+                    comments=f"Readmitted to {re_admitted_batch}",
+                    created_by=request.user,
+                    status=active_state
+                )
             
             # Fetch exam registration type (assuming ID 1 corresponds to a certain type)
             exm_typ = ExamRegistrationTypeMaster.objects.get(id=1)
@@ -993,8 +1069,18 @@ class ReadmittionSemesterRegisterCheck(APIView):
             # Fetching student details
             studet = StudentDetail.objects.filter(candidate_code=candid).last()
             stud_chck_schm_chnge_or_not=ReadmissionStudDetail.objects.filter(stud_detail_id=studet).first()
-            # old_scheme=stud_chck_schm_chnge_or_not.old_scheme.id
-            # new_scheme=stud_chck_schm_chnge_or_not.re_admitted_scheme.id
+            if not stud_chck_schm_chnge_or_not:
+                msg="Some Error"
+                flag="readmissionnotdata"
+                return format_response(
+                True,
+                FETCH_SUCCESS_MSG,
+                data={'msg': msg, 'flag': flag},
+                status_code=status.HTTP_200_OK,
+                template_name="re_admission_semester_registeration.html"
+            )
+            old_scheme=stud_chck_schm_chnge_or_not.old_scheme.id
+            new_scheme=stud_chck_schm_chnge_or_not.re_admitted_scheme.id
             # if old_scheme != new_scheme:
             # Extract program and college codes from candidate ID
             prg_code = candid[0:3]
@@ -1024,32 +1110,45 @@ class ReadmittionSemesterRegisterCheck(APIView):
                 
             # Fetch college batch program semester object
             try: 
-                cbps = CollegeBatchProgrammeSemester.objects.get(
+                cbps = CollegeBatchProgrammeSemester.objects.filter(
                     prgm_semester=pgmsem,
                     college_batch_prgm=clg_bch_pgm                                   
-                )
+                ).first()
                 flag=None
             except ObjectDoesNotExist:
                 flag = "warning"
                 msg = "Please check the semester"
-                if flag != "warning":
-                    # Check if the semester is already registered for the student
-                    stussemobj = StudentSemester.objects.filter(colg_batch_prgm_sem=cbps, student_details=studet, status_id=ACTIVE_STATE).first()
-                    if stussemobj:
+            if flag != "warning":
+                # Check if the semester is already registered for the student
+                stussemobj = StudentSemester.objects.filter(colg_batch_prgm_sem=cbps, student_details=studet, status_id=ACTIVE_STATE).first()
+                if stussemobj:
+                    if  old_scheme != new_scheme:
                         try:
-                            semstudregisterstatus = SemesterRegistrationStatus.objects.filter(student_semester=stussemobj, status_id=ACTIVE_STATE).first()
+                            semstudregisterstatus = SemesterRegistrationStatus.objects.filter(student_semester_id=stussemobj.id).first()
                             if semstudregisterstatus:
-                                flag = True
+                                flag = "semreg"
                                 msg = 'Semester already registered'
                             else:
-                                flag = False
+                                flag = "semnotreg"
                                 msg = 'Semester not registered'
                         except SemesterRegistrationStatus.DoesNotExist:
-                            flag = False
+                            flag = "semnotreg"
                             msg = 'Semester not registered'
-                    else:
-                        flag = False
-                        msg = 'Semester not registered'
+                    if  old_scheme == new_scheme:
+                        try:
+                            semstudregisterstatussamescheme = SemesterRegistrationStatus.objects.filter(student_semester_id=stussemobj.id).first()
+                            if semstudregisterstatussamescheme:
+                                flag = "semregsamescheme"
+                                msg = 'Semester already registered'
+                            else:
+                                flag = "semnotregsamescheme"
+                                msg = 'Semester not registered'
+                        except SemesterRegistrationStatus.DoesNotExist:
+                            flag = "semnotregsamescheme"
+                            msg = 'Semester not registered'
+                else:
+                    flag = "semnotreg"
+                    msg = 'Semester not registered'
         except Exception as e:
                 logger.error(e, exc_info=True)
         # Return the formatted response with the registration status message
@@ -1068,6 +1167,7 @@ class StudCoursesCaMarkFetch(APIView):
             candid = request.data.get("candid")
             sem = request.data.get("sem")
             prg_code = candid[0:3]
+    
 
             # Fetching student name
             stu_name = StudentDetail.objects.filter(candidate_code=candid).last()
@@ -1079,7 +1179,6 @@ class StudCoursesCaMarkFetch(APIView):
                 student_semester__status_id=ACTIVE_STATE,
                 prgm_sem_course__programme_semester__semester__title=sem
             ).order_by('id')
-            
             crs_lis = [{'stusemcrsid': i.id, 'code': i.prgm_sem_course.course.code, 'name': i.prgm_sem_course.course.name} for i in crs]
 
             # Fetching maximum limit values for internal marks
@@ -1090,7 +1189,6 @@ class StudCoursesCaMarkFetch(APIView):
             for i in sel_mark:
                 get_mark = CourseParamsValue.objects.filter(course=i, course_parms_programme_type__course_parms__name='Internal Marks', course_parms_programme_type__programme_type__id=prog_type_mster_id)
                 max_mark.append([i.course_parmas_value for i in get_mark])
-
         except Exception as e:
             logger.error(e, exc_info=True)
 

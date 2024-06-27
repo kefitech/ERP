@@ -139,14 +139,14 @@
               <input class="form-control" type="tel" required="required" id="readbatch">
             </div> -->
             <div class="col">
-              <label>Readmitted Batch</label>
-              <select class="form-control" id="readbatch" >
+              <label>Semester</label>
+              <select class="form-control" id="sem_num">
                 <option value="" disabled selected></option>
               </select>
             </div>
             <div class="col">
-              <label>Semester</label>
-              <select class="form-control" id="sem_num" onchange="checkSemesterSelected()">
+              <label>Readmitted Batch</label>
+              <select class="form-control" id="readbatch" >
                 <option value="" disabled selected></option>
               </select>
             </div>
@@ -606,11 +606,11 @@
     location.reload();
   }
 
-  function checkSemesterSelected() {
-    var semSelect = document.getElementById("sem_num");
-    var submitButton = document.getElementById("submitbutton");
-    submitButton.disabled = semSelect.value === "";
-  }
+  // function checkSemesterSelected() {
+  //   var semSelect = document.getElementById("sem_num");
+  //   var submitButton = document.getElementById("submitbutton");
+  //   submitButton.disabled = semSelect.value === "";
+  // }
   function F() {
     var district_id = null
     var college_id = null
@@ -769,6 +769,7 @@ $(document).on('click', "a.view_button", function () {
       success: function (res) {
         var courses = res.data.course;
         var studentname = res.data.studentname
+        console.log("studentnamestudentnamestudentnamestudentnamestudentname",studentname)
         $('#stu_name1').text(studentname)
 
         for (i = 0; i < courses.length; i++) {
@@ -855,28 +856,31 @@ $(document).on('click', "a.view_button", function () {
         success: function (res) {
           var flag = res.data.flag
           console.log('op', flag)
-          if (flag===true) {
-            $("#semreg").hide();
+          if (flag==="semreg") {
+            // $("#semreg").hide();
+            $("#semreg").css("display", "none");
+
           }
-          else if (flag===false) {
-            $('#coursecamark').hide();
+          else if (flag==="semnotreg") {
+            // $('#coursecamark').hide();
+            $('#coursecamark').css("display", "none");
+
           }
-          else if(flag===1){
-            Swal({
-              "title": "Oops!",
-              type: 'error',
-              "text":res.data.msg,
-              padding: '2em'
-            }).then((result) => {
-                  if (result) {
-                    // Reload the window
-                    window.location.reload();
-                  }
-              });
+          else if(flag==="semregsamescheme"){
+            $("#semreg").css("display", "none");
+            $('#coursecamark').css("display", "none");
+
+          }
+          else if(flag==="semnotregsamescheme"){
+           
+            // $('#coursecamark').hide();
+            $('#coursecamark').css("display", "none");
+
           }
           else{
-            $("#semreg").hide();
-            $('#coursecamark').hide()
+            // $("#semreg").hide();
+            $("#semreg").css("display", "none");
+
           Swal({
             "title": "Oops!",
             type: 'error',
@@ -1029,6 +1033,39 @@ $("#save_button").click(function () {
             for (var i = 0; i < sem_list_len; ++i) {
                       $("#sem_num").append('<option  value="' + sem[i] + '">' + sem[i]+ '</option>')
                   }
+            // $("#readbatch").empty();
+            // $("#readbatch").append('<option value="" disabled selected></option>');
+            // for (var i = 0; i < batch_len; ++i) {
+            //     $("#readbatch").append('<option  value="' + batch[i] + '">' + batch[i]+ '</option>')
+            // }
+        },
+        error: function (xhr, status, error) {
+
+        }
+      })
+    })
+  })
+  $("#sem_num").change(function (event) {
+        event.preventDefault(); 
+      var candid = $('#candid').val();
+      var readmitted_sem=$('#sem_num').val();
+      var token = '{{csrf_token}}';
+      var url = "{% url 'readmission-batch-fetch' %}?format=json";
+
+
+      $.ajax({
+        headers: { "X-CSRFToken": token },
+        url: url,
+        dataType: 'json',
+        type: 'post',
+        data: {
+          'candid': candid,
+          'readmitted_sem':readmitted_sem
+        },
+
+        success: function (res) {
+            var batch=res.data.studeProgBatchList
+            var batch_len=batch.length;
             $("#readbatch").empty();
             $("#readbatch").append('<option value="" disabled selected></option>');
             for (var i = 0; i < batch_len; ++i) {
@@ -1039,7 +1076,10 @@ $("#save_button").click(function () {
 
         }
       })
+      var submitButton = document.getElementById("submitbutton");
+
+      submitButton.disabled = false;
+
     })
-  })
 </script>
 {% endblock head %}
