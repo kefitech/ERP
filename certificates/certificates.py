@@ -9186,7 +9186,7 @@ class GenerateUGConsolidate(APIView):
                 # x = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details)
                 # for i in x:
                 #     print(i.id,"|",i.status_id)
-                is_failed = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details,status_id=49).exists()
+                is_failed = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details,status_id__in=[49,2]).exists()
                 if not is_failed :
                     if prg_class_id == 15 :
                         sgpa_mrk = SGPA.objects.filter(
@@ -19850,7 +19850,7 @@ class ConsolidatedPortal(APIView):
 
 
                     is_failed = StudentSemesterCourse.objects.filter(
-                            student_semester__student_details = exam_reg.student_semester.student_details, status_id = 49
+                            student_semester__student_details = exam_reg.student_semester.student_details, status_id__in=[49,2]
                             ).exists()
 
 
