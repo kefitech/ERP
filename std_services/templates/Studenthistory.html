@@ -190,105 +190,13 @@
     <div class="pl-4">
       <div class="col mb-4" style="margin: auto;">
         <div class="filterz">
-          <div class="row form-sec">
-            <div class="col-4 mb-4 mt-1">
-              <div class="select">
-                <select class="select-text" required id="prg-type">
-                  <option value="" disabled selected></option>
-                  {% for prg_type in data.prg_types %}
-                  <option value="{{prg_type.id}}"> {{prg_type.title}}</option>
-                  {% endfor %}
-                  <!-- <option value="1">Option 1</option>
-                                    <option value="2">Option 2</option>
-                                    <option value="3">Option 3</option> -->
-                </select>
-                <span class="select-highlight"></span>
-                <span class="select-bar"></span>
-                <label class="select-label">Programme Type</label>
-              </div>
-            </div>
-            <div class="col-4 mb-4 mt-1">
-              <div class="select">
-                <select class="select-text" required id="prg-grp">
-                  <option value="" disabled selected></option>
-                  <!-- <option value="1">Option 1</option>
-                                    <option value="2">Option 2</option>
-                                    <option value="3">Option 3</option> -->
-                </select>
-                <span class="select-highlight"></span>
-                <span class="select-bar"></span>
-                <label class="select-label">Programme Group</label>
-              </div>
-            </div>
-            <div class="col-4 mb-4 mt-1">
-              <div class="select">
-                <select class="select-text" required id="prgms">
-                  <option value="" disabled selected></option>
-                  <!-- <option value="1">Option 1</option>
-                                    <option value="2">Option 2</option>
-                                    <option value="3">Option 3</option> -->
-                </select>
-                <span class="select-highlight"></span>
-                <span class="select-bar"></span>
-                <label class="select-label">Programme</label>
-              </div>
-            </div>
-            <div class="col-4 mb-4 mt-1">
-              <div class="select">
-                <select class="select-text" required id="clgs">
-                  <option value="" disabled selected></option>
-                  <!-- <option value="1">Option 1</option>
-                                    <option value="2">Option 2</option>
-                                    <option value="3">Option 3</option> -->
-                </select>
-                <span class="select-highlight"></span>
-                <span class="select-bar"></span>
-                <label class="select-label">College</label>
-              </div>
-            </div>
-            <div class="col-4 mb-4 mt-1">
-              <div class="select">
-                <select class="select-text" required id="schemes">
-                  <option value="" disabled selected></option>
-                  <!-- <option value="1">Option 1</option>
-                                    <option value="2">Option 2</option>
-                                    <option value="3">Option 3</option> -->
-                </select>
-                <span class="select-highlight"></span>
-                <span class="select-bar"></span>
-                <label class="select-label">Scheme</label>
-              </div>
-            </div>
-            <div class="col-4 mb-4 mt-1" style="visibility: hidden;">
-              <div class="select">
-                <select class="select-text" required id="semesters">
-                  <option value="" disabled selected></option>
-                  <!-- <option value="1">Option 1</option>
-                                    <option value="2">Option 2</option>
-                                    <option value="3">Option 3</option> -->
-                </select>
-                <span class="select-highlight"></span>
-                <span class="select-bar"></span>
-                <label class="select-label">Semester</label>
-              </div>
-            </div>
-            <div class="col-8 mb-4 mt-1">
-              <div class="select">
-                <select class="select-text" required id="exams">
-                  <option value="" disabled selected></option>
-                  <!-- <option value="1">Option 1</option>
-                                    <option value="2">Option 2</option>
-                                    <option value="3">Option 3</option> -->
-                </select>
-                <span class="select-highlight"></span>
-                <span class="select-bar"></span>
-                <label class="select-label">Examination</label>
-              </div>
-            </div>
+          <div class="col">
+            <label for="candid">Candidate Code</label>
+            <input class="form-control" type="tel" required="required" id="candid" style="width: 40%;">
           </div>
           <div class="col-12" style="text-align: right; padding: 0px;">
             <button class="mt-1 btn btn-danger mb-1" type="reset" id="reset">Reset</button>
-            <button class="mt-1 btn btn-primary mb-1" type="button" id="submit" onclick="check()">Submit</button>
+            <button class="mt-1 btn btn-primary mb-1" type="button" id="submit" onclick="check()" disabled>View</button>
           </div>
         </div>
         <div class="row layout-top-spacing" id="dbl">
@@ -309,7 +217,7 @@
                       <th class="text-center">Actions</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <!-- <tbody>
                     <tr>
                       <td class="checkbox-column" onclick="checkz()"> 1 </td>
                       <td class="text-center">1</td>
@@ -339,14 +247,6 @@
                               <circle cx="5" cy="12" r="1"></circle>
                             </svg>
                           </a>
-                          <!-- <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5"
-                            style="will-change: transform;">
-                            <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal"
-                              data-target=".bd-example-modal-lgsb">Academic</a>
-                            <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal"
-                              data-target=".bd-example-modal-lgsb1">Academic</a>
-                          </div> -->
-
                         </div>
                       </td>
                     </tr>
@@ -379,219 +279,19 @@
                               <circle cx="5" cy="12" r="1"></circle>
                             </svg>
                           </a>
-                          <!-- <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5"
-                            style="will-change: transform;">
-                            <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal"
-                              data-target=".bd-example-modal-lgsb">Academic</a>
-                            <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal"
-                              data-target=".bd-example-modal-lgsb1">Academic</a>
-
-                          </div> -->
-
                         </div>
                       </td>
                     </tr>
-                  </tbody>
+                  </tbody> -->
                 </table>
               </div>
             </div>
           </div>
         </div>
-        <div class="col-12" id="dblz" style="text-align: center;">
+        <!-- <div class="col-12" id="dblz" style="text-align: center;">
           <button class="btn btn-primary mt-3 mb-2" type="button" data-toggle="modal"
             data-target=".bd-example-modal-lgsa">Generate</button>
-        </div>
-        <!-- Begin modal -->
-        <div class="modal fade bd-example-modal-lgsa" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel"
-          aria-hidden="true" id="modal_id4">
-          <div class="modal-dialog modal-lg" role="document">
-            <div class="modal-content">
-              <div class="modal-header bg-primary">
-                <div class="col row" style="text-align: center;">
-                  <div class="col" style="padding: 1% 0px 1% 0px;">
-                    <span style="margin: auto; font-size: 18px;">Provisional
-                      Certificate Generation</span>
-                  </div>
-                </div>
-              </div>
-              <div class="modal-body" style="padding: 20px">
-                <div style="padding: 5px;">
-                  <h6>List of Selected Candidates</h6>
-                  <div class="table-responsive mb-4">
-                    <table id="cand-selected" class="table" style="width:100%">
-                      <thead>
-                        <tr>
-                          <th class="text-center">Sl.No.</th>
-                          <th style="width: 25%" class="text-center">
-                            Candi.&nbsp;Code</th>
-                          <th>Candidate</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <td class="text-center">1</td>
-                          <td class="text-center">0000000</td>
-                          <td>Lorem Ipsum</td>
-                        </tr>
-                        <tr>
-                          <td class="text-center">2</td>
-                          <td class="text-center">0000000</td>
-                          <td>Lorem Ipsum</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                  <!-- <div class="border border-primary"
-                                                            style="border-radius: 5px; max-width: 350px; padding: 4%; margin: auto;"> -->
-                  <div class="row general-info">
-                    <div class="col-6"></div>
-                    <div class="col-6 info p-0">
-                      <div class="col-12 text-center">
-                        <div class="">
-                          <input type="file" id="input-file-max-fs" class="dropify" data-default-file=""
-                            data-max-file-size="2M" />
-                          <p class="mt-2"><i class="flaticon-cloud-upload mr-1"></i>Controller of Examinations
-                            (Signature)</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <!-- </div> -->
-                </div>
-              </div>
-              <div class="modal-footer">
-                <button class="btn" data-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary" id="confirm_extend_button">Generate</button>
-
-              </div>
-            </div>
-          </div>
-        </div>
-        <!-- End modal -->
-        <!-- Begin modal -->
-        <div class="modal fade bd-example-modal-lgsb" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel"
-          aria-hidden="true" id="modal_id4">
-          <div class="modal-dialog modal-lg" role="document">
-            <div class="modal-content">
-              <div class="modal-header bg-primary">
-                <div class="col row" style="text-align: center;">
-                  <!-- <div>
-                                                                <img src="{% static '{% static ' %}'assets/img/90x90.jpg' %}" width="50px;" height="50px;" style="border-radius: 5px;" class="navbar-logo" alt="logo">
-                                                            </div> -->
-                  <div class="col" style="padding: 1% 0px 1% 0px;">
-                    <span style="margin: auto; font-size: 18px;">Provisional
-                      Certificate</span>
-                  </div>
-                </div>
-              </div>
-              <div class="modal-body" style="padding: 30px">
-                <!-- BEGIN PROVISIONAL CERTIFICATE-->
-                <section class="main">
-                  <table>
-                    <tr>
-                      <!-- <th style="text-align: left; width: 25% !important;"><img src="{% static 'assets/img/qr.png' %}" width="75px;" height="75px;"></th> -->
-                      <th style="text-align: center; width: 100% !important;">
-                        <img src="{% static 'assets/img/uok_logo.png' %}" width="75px;" height="75px;">
-                      </th>
-                      <!-- <th style="text-align: right; width: 25% !important;"></th> -->
-                    </tr>
-                    <tr>
-                      <th colspan="3" style="text-align: center; font-size: 23px; padding: 5px 0px;">
-                        UNIVERSITY OF KERALA</th>
-                    </tr>
-                    <tr style="text-align: center; font-size: 12px;">
-                      <td colspan="3" style="width: auto; padding: 0px 0px 20px 0px;">
-                        Re-accredited&nbsp;by&nbsp;NAAC&nbsp;with&nbsp;A++&nbsp;GRADE
-                      </td>
-                    </tr>
-                  </table>
-                  <table style="margin-bottom: 10px;">
-                    <tr style="text-align: left; font-size: 13px;">
-                      <td class="space" style="visibility: hidden;">Serial No.&nbsp;:&nbsp;023
-                      </td>
-                      <td class="space" style="text-align: right;">
-                        Thiruvananthapuram</td>
-                    </tr>
-                    <tr style="text-align: left; font-size: 13px;">
-                      <td class="space"></td>
-                      <td class="space" style="text-align: right;" id="mdl-date-gen">20-05-2022
-                      </td>
-                    </tr>
-                    <tr>
-                      <th colspan="2" style="text-align: center; font-size: 20px; padding: 30px 0px 20px;">
-                        ACADEMIC DETAILS</th>
-                    </tr>
-                  </table>
-                  <table style="text-align: center; font-size: 16px;">
-                    <tr>
-                      <td class="pth" style="text-align: left;">Issued to
-                        Sri./Smt.</td>
-                      <th class="pth" style="text-align: left;" id="mdl-candidate">:&nbsp;ARAVIND
-                        A R</th>
-                    </tr>
-                    <tr>
-                      <td colspan="2" class="pth1" style="text-align: left; line-height: 2;" id="mdl-msg">
-                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified
-                        that the above candidate has passed the <b>LLB
-                          Degree Examination</b> (Semester System) with
-                        details as shown bellow.</td>
-                    </tr>
-                    <tr>
-                      <td class="pth" style="text-align: left;">Course</td>
-                      <th class="pth" style="text-align: left;" id="mdl-course">
-                        :&nbsp;Integrated Five Year B.A., LL.B Degree Course
-                      </th>
-                    </tr>
-                    <tr>
-                      <td class="pth" style="text-align: left;">Month & Year
-                        of Exam</td>
-                      <th class="pth" style="text-align: left;" id="mdl-month-year">:&nbsp;April
-                        2020</th>
-                    </tr>
-                    <tr>
-                      <td class="pth" style="text-align: left;">Exam Code</td>
-                      <th class="pth" style="text-align: left;" id="mdl-exam-code">
-                        :&nbsp;47313003</th>
-                    </tr>
-                    <tr>
-                      <td class="pth" style="text-align: left;">Candidate Code
-                      </td>
-                      <th class="pth" style="text-align: left;" id="mdl-cand-code">
-                        :&nbsp;47315550020</th>
-                    </tr>
-                    <tr>
-                      <td class="pth" style="text-align: left;">Class</td>
-                      <th class="pth" style="text-align: left;" id="mdl-class">:&nbsp;Second
-                        Class</th>
-                    </tr>
-                  </table>
-                  <table style="page-break-after: always; margin-top: 200px;">
-                    <tr>
-                      <td style="text-align: left; font-size: 16px; padding-bottom: 100px; visibility:hidden">
-                        Prepared by : Lorem Ipsum</td>
-                      <td style="text-align: left; font-size: 16px; padding-bottom: 100px;">
-                      </td>
-                      <td style="text-align: right; font-size: 16px; padding-bottom: 100px; visibility:hidden">
-                        Checked by : Lorem Ipsum</td>
-                    </tr>
-                    <tr>
-                      <th style="text-align: left; font-size: 16px; visibility:hidden">Section
-                        Officer</th>
-                      <th style="text-align: center; font-size: 16px;visibility: hidden;">
-                        Assistant Registrar</th>
-                      <th style="text-align: right; font-size: 16px;">Controller of Examinations</th>
-                    </tr>
-                  </table>
-                </section>
-                <!-- END PROVISIONAL CERTIFICATE-->
-              </div>
-              <div class="modal-footer">
-                <button class="btn btn-primary" data-dismiss="modal">Cancel</button>
-              </div>
-            </div>
-          </div>
-        </div>
-        <!-- End modal -->
+        </div> -->
         <!-- Begin modal -->
         <div class="modal fade bd-example-modal-lgsb1" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel"
           aria-hidden="true" id="modal_id4">
@@ -746,78 +446,13 @@
                       </tr>
                     </table> -->
                 </table>
-                <!-- <tr>
-                      <td class="pth" style="text-align: left;">Issued to
-                        Sri./Smt.</td>
-                      <th class="pth" style="text-align: left;" id="mdl-candidate">:&nbsp;ARAVIND
-                        A R</th>
-                    </tr>
-                    <tr>
-                      <td colspan="2" class="pth1" style="text-align: left; line-height: 2;" id="mdl-msg">
-                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified
-                        that the above candidate has passed the <b>LLB
-                          Degree Examination</b> (Semester System) with
-                        details as shown bellow.</td>
-                    </tr>
-                    <tr>
-                      <td class="pth" style="text-align: left;">Course</td>
-                      <th class="pth" style="text-align: left;" id="mdl-course">
-                        :&nbsp;Integrated Five Year B.A., LL.B Degree Course
-                      </th>
-                    </tr>
-                    <tr>
-                      <td class="pth" style="text-align: left;">Month & Year
-                        of Exam</td>
-                      <th class="pth" style="text-align: left;" id="mdl-month-year">:&nbsp;April
-                        2020</th>
-                    </tr>
-                    <tr>
-                      <td class="pth" style="text-align: left;">Exam Code</td>
-                      <th class="pth" style="text-align: left;" id="mdl-exam-code">
-                        :&nbsp;47313003</th> 
-                    </tr>
-                    <tr>
-                      <td class="pth" style="text-align: left;">Candidate Code
-                      </td>
-                      <th class="pth" style="text-align: left;" id="mdl-cand-code">
-                        :&nbsp;47315550020</th>
-                    </tr>
-                    <tr>
-                      <td class="pth" style="text-align: left;">Class</td>
-                      <th class="pth" style="text-align: left;" id="mdl-class">:&nbsp;Second
-                        Class</th>
-                     </tr> -->
-                <!-- <table style="page-break-after: always; margin-top: 200px;">
-                    <tr>
-                      <td style="text-align: left; font-size: 16px; padding-bottom: 100px; visibility:hidden">
-                        Prepared by : Lorem Ipsum</td>
-                      <td style="text-align: left; font-size: 16px; padding-bottom: 100px;">
-                      </td>
-                      <td style="text-align: right; font-size: 16px; padding-bottom: 100px; visibility:hidden">
-                        Checked by : Lorem Ipsum</td>
-                    </tr>
-                    <tr>
-                      <th style="text-align: left; font-size: 16px; visibility:hidden">Section
-                        Officer</th>
-                      <th style="text-align: center; font-size: 16px;visibility: hidden;">
-                        Assistant Registrar</th>
-                      <th style="text-align: right; font-size: 16px;">Controller of Examinations</th>
-                    </tr>
-                  </table> -->
-                <!-- <table style="page-break-after: always; margin-top: 200px;">
-                    <tr>
-
-                      <td style="text-align: right; font-size: 13px;"><img
-                          src="{% static 'assets/img/CEsigngreen.png' %}" width="150px;" height="60px;"></td>
-                    </tr>
-
-                    <tr>
-
-                      <td class="space" style="text-align: right; font-size: 13px;">Controller of Examinations</td>
-                    </tr>
-                  </table> -->
+                <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5"
+                  style="will-change: transform;">
+                  <a id="academic" class="dropdown-item" href="javascript:void(0);" data-toggle="modal"
+                    data-target=".bd-example-modal-lgsb1" data-user=${e}>Student History</a>
+                </div>
                 </section>
-                <!-- END PROVISIONAL CERTIFICATE-->
+                <!-- END -->
               </div>
               <div class="modal-footer">
                 <button class="btn btn-primary" id="cancelbutton" data-dismiss="modal">Cancel</button>
@@ -871,9 +506,19 @@
 
 <script>
   function check() {
-    var x = document.getElementById("dbl");
-    x.style.display = "flex";
+    // Clear the modal content before opening
+    // clearModal(); // Clear the modal content
+    $('#academic').trigger('click');
+
+
   }
+
+
+  // function clearModal() {
+  //   console.log('Clearing modal content');
+  //   $('#academic').empty();
+
+  // }
   function checkz() {
     var z = document.getElementById("dblz");
     z.style.display = "block";
@@ -1046,16 +691,7 @@
                                                         </svg>
                                                     </a>
                           
-                                                    <div class="dropdown-menu widget-content"
-                                                        aria-labelledby="dropdownMenuLink5"
-                                                        style="will-change: transform;">
-                                                        <a class="dropdown-item" href="javascript:void(0);"
-                                                            data-toggle="modal"
-                                                            data-target=".bd-example-modal-lgsb" data-user=${e} hidden>View</a>
-                                                            <a id="academic" class="dropdown-item" href="javascript:void(0);"
-                                                            data-toggle="modal"
-                                                            data-target=".bd-example-modal-lgsb1" data-user=${e}>View</a> 
-                                                    </div>
+                                                    
                                                 </div>
                                             </td>
                 
@@ -1103,479 +739,173 @@
 <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
 <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
 <!-- END THEME GLOBAL STYLE -->
-<script>
-  $('.widget-content .warning.confirm').on('click', function () {
-    swal({
-      title: 'Are you sure?',
-      text: "You won't be able to revert this!",
-      type: 'warning',
-      showCancelButton: true,
-      confirmButtonText: 'Yes, Delete!',
-      padding: '2em'
-    }).then(function (result) {
-      if (result.value) {
-        swal(
-          'Deleted!',
-          'Question Paper Deleted.',
-          'success'
-        )
-      }
-    })
-  })
 
-  $('.widget-content .warnings.confirms').on('click', function () {
-    swal({
-      title: 'Are you sure?',
-      text: "You won't be able to revert this!",
-      type: 'warning',
-      showCancelButton: true,
-      confirmButtonText: 'Yes, Approve!',
-      padding: '2em'
-    }).then(function (result) {
-      if (result.value) {
-        swal(
-          'Approved!',
-          'Question Paper Approved.',
-          'success'
-        )
-      }
-    })
-  })
-</script>
 <!--  BEGIN CUSTOM SCRIPTS FILE  -->
 <!-- <script src="{% static 'plugins/dropify/dropify.min.js' %}"></script> -->
 <!-- <script src="{% static 'assets/js/users/account-settings.js' %}"></script> -->
 <!--  END CUSTOM SCRIPTS FILE  -->
 <script>
+
+  // // var candidates = new Array();
+  // $("#submit").click(function () {
+  //   // $("#style-2").dataTable().fnClearTable();
+  //   $("#scroll").empty();
+  //   $("#publish").show();
+
+  //   var prgm = $("#prgms").val();
+  //   var exam = $("#exams").val();
+  //   var clg = $("#clgs").val();
+  //   var scheme = $("#schemes").val()
+
+
+  //   var token = '{{csrf_token}}';
+  //   var url = "{% url 'publish-provisional-candidates' %}?format=json";
+  //   var res = $.ajax
+  //     ({
+  //       headers: { "X-CSRFToken": token },
+  //       type: "post",
+  //       url: url,
+  //       dataType: "json",
+  //       data: {
+  //         "prgm": prgm,
+  //         "exam": exam,
+  //         "clg": clg,
+  //         "scheme": scheme
+
+  //       },
+  //       success: (res) => {
+
+  //         if (res.success == true) {
+  //           $("#style-2").dataTable().fnClearTable()
+
+  //           var data = res.data;
+  //           candidates = data.candidates;
+  //           console.log(candidates)
+  //           // console.log(data)
+
+
+  //           $.each(candidates, function (index, candidate) {
+  //             // console.log(candidate)
+
+  //             $("#style-2").DataTable().row.add([
+  //               candidate.studDet,
+  //               index + 1,
+  //               candidate.candidateCode,
+  //               candidate.candidateName,
+  //               candidate.resultStatus,
+  //               candidate.generationStatus,
+  //               candidate.user
+
+
+  //             ]).draw();
+
+  //           })
+
+
+  //         }
+  //       }
+  //     });
+
+  // });
+
+  // $(".bd-example-modal-lgsb").on('show.bs.modal', function (e) {
+  //   var relatedElement = e.relatedTarget;
+  //   var user = relatedElement.dataset.user;
+  //   // console.log(user_id)
+  //   curr_candidate = candidates.filter((obj) => obj.user == user)[0]
+  //   var cand_name = curr_candidate.candidateName;
+  //   var course_name = curr_candidate.courseName
+  //   var month_year = curr_candidate.monthYear;
+  //   var exam_code = curr_candidate.examCode
+  //   var cand_code = curr_candidate.candidateCode;
+  //   var date_gen = curr_candidate.dateGen
+  //   var acc_class = curr_candidate.accClass
+  //   var prgm_name = curr_candidate.programmeName;
+  //   msg = `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that the above candidate has passed the <b>${prgm_name}</b > (Semester System) with details as shown below.
+  //           `
+  //   $("#mdl-candidate").html(`:&nbsp;${cand_name}`)
+
+
+
+  //   $("#mdl-msg").html(msg)
+  //   $("#mdl-course").html(`:&nbsp;${course_name}`)
+  //   $("#mdl-month-year").html(`:&nbsp;${month_year}`)
+  //   $("#mdl-exam-code").html(`:&nbsp;${exam_code}`)
+  //   $("#mdl-cand-code").html(`:&nbsp;${cand_code}`)
+  //   $("#mdl-date-gen").html(`&nbsp;${date_gen}`)
+  //   $("#mdl-class").html(`:&nbsp;${acc_class}`)
+  //   // $("#mdl-class").html()
+  // });
+
+
+
+  // var stud_det_ids = new Array();
+  // var base64data = '';
+  // $('#input-file-max-fs').change(function () {
+  //   var reader = new FileReader();
+  //   reader.onload = function () {
+  //     base64data = reader.result;
+  //     // console.log(base64data);
+  //   };
+  //   reader.readAsDataURL(this.files[0]);
+  // });
+
+
   $(document).ready(function () {
-
-    $("#iconsAccordion").hide();
-    $("#style-2").dataTable().fnClearTable();
-    $("#submit").prop('disabled', true)
-    // $("#style-21").dataTable().fnClearTable();
-    // $("#style-23").dataTable().fnClearTable();
-    $("#prg-type").change(function () {
-
-      var prg_type = $(this).val()
-
+    $(".bd-example-modal-lgsb1").on('show.bs.modal', function (e) {
       var token = '{{csrf_token}}';
-      var url = "{% url 'consolidated-programme-group' %}?format=json";
-      var res = $.ajax
-        ({
-          headers: { "X-CSRFToken": token },
-          type: "post",
-          url: url,
-          dataType: "json",
-          data: {
-            'prg_type': prg_type,
-          },
-          success: (res) => {
-            if (res.success == true) {
-              var data = res.data;
-              var prg_grps = data.programmeGroups;
-
-              // console.log(data)
-              $("#prg-grp").empty();
-              $("#prg-grp").append('<option value="" disabled selected></option>');
-              $.each(prg_grps, function (index, prg_grp) {
-
-
-                $("#prg-grp").append(`<option value="${prg_grp.id}">${prg_grp.title}</option>`);
-
-              })
-
-
-            }
-
-
-          }
-        });
-    });
-
-
-    $("#prg-grp").change(function () {
-
-      var prg_type = $("#prg-type").val()
-
-      var prg_grp = $(this).val()
-
-
-      var token = '{{csrf_token}}';
-      var url = "{% url 'consolidated-programmes' %}?format=json";
-      var res = $.ajax
-        ({
-          headers: { "X-CSRFToken": token },
-          type: "post",
-          url: url,
-          dataType: "json",
-          data: {
-            'prg_type': prg_type,
-            'prg_grp': prg_grp
-          },
-          success: (res) => {
-
-            if (res.success == true) {
-              var data = res.data;
-              var prgms = data.programmes;
-
-              // console.log(data)
-              $("#prgms").empty();
-              $("#prgms").append('<option value="" disabled selected></option>');
-              $.each(prgms, function (index, prgm) {
-
-
-                $("#prgms").append(`<option value="${prgm.id}">${prgm.title}(${prgm.code})</option>`);
-
-              })
-
-
-            }
-          }
-
-
-        });
-    });
-
-    $("#prgms").change(function () {
-
-      var prgm = $(this).val()
-
-
-      var token = '{{csrf_token}}';
-      var url = "{% url 'consolidated-colleges' %}?format=json";
-      var res = $.ajax
-        ({
-          headers: { "X-CSRFToken": token },
-          type: "post",
-          url: url,
-          dataType: "json",
-          data: {
-            'prgm': prgm
-
-          },
-          success: (res) => {
-
-            if (res.success == true) {
-              var data = res.data;
-              var colleges = data.colleges;
-
-              // console.log(data)
-              $("#clgs").empty();
-              $("#clgs").append('<option value="" disabled selected></option>');
-              $.each(colleges, function (index, college) {
-
-
-                $("#clgs").append(`<option value="${college.id}">${college.name}(${college.code})</option>`);
-
-              })
-              $("#clgs").trigger('change')
-
-            }
-          }
-
-
-        });
-    });
-    $("#clgs").change(function () {
-
-      var prgm = $("#prgms").val()
-
-
-      var token = '{{csrf_token}}';
-      var url = "{% url 'consolidated-schemes' %}?format=json";
-      var res = $.ajax
-        ({
-          headers: { "X-CSRFToken": token },
-          type: "post",
-          url: url,
-          dataType: "json",
-          data: {
-            'prgm': prgm
-
-          },
-          success: (res) => {
-
-            if (res.success == true) {
-              var data = res.data;
-              var schemes = data.schemes;
-
-              // console.log(data)
-              $("#schemes").empty();
-              $("#schemes").append('<option value="" disabled selected></option>');
-
-              $.each(schemes, function (index, scheme) {
-
-
-                $("#schemes").append(`<option value="${scheme.id}">${scheme.name}</option>`);
-
-              })
-
-
-
-
-            }
-          }
-
-
-        });
-
-    });
-
-
-    $("#schemes").change(function () {
-
-      var prgm = $("#prgms").val()
-
-
-
-      var token = '{{csrf_token}}';
-      var url = "{% url 'consolidated-semesters' %}?format=json";
-      var res = $.ajax
-        ({
-          headers: { "X-CSRFToken": token },
-          type: "post",
-          url: url,
-          dataType: "json",
-          data: {
-            'prgm': prgm
-
-          },
-          success: (res) => {
-
-            if (res.success == true) {
-              var data = res.data;
-              var semesters = data.semesters;
-
-              // console.log(data)
-              $("#semesters").empty();
-              $("#semesters").append('<option value="" disabled selected></option>');
-
-              $.each(semesters, function (index, semester) {
-
-
-                $("#semesters").append(`<option value="${semester.id}">${semester.semTitle}</option>`);
-
-              });
-              var lastoption = $("#semesters").find("option:last");
-              lastoption.prop("selected", true);
-              $("#semesters").trigger('change')
-
-            }
-          }
-
-
-        });
-
-    });
-
-    $("#semesters").change(function () {
-
-      var prgm_sem = $("#semesters").val()
-
-
-      var token = '{{csrf_token}}';
-      var url = "{% url 'consolidated-examinations' %}?format=json";
-      var res = $.ajax
-        ({
-          headers: { "X-CSRFToken": token },
-          type: "post",
-          url: url,
-          dataType: "json",
-          data: {
-            'prgm_sem': prgm_sem
-
-          },
-          success: (res) => {
-
-            if (res.success == true) {
-              var data = res.data;
-              var examinations = data.examinations;
-
-              // console.log(data)
-              $("#exams").empty();
-              $("#exams").append('<option value="" disabled selected></option>');
-
-              $.each(examinations, function (index, examination) {
-
-
-                $("#exams").append(`<option value="${examination.id}">${examination.title}(${examination.code})</option>`);
-
-              })
-
-
-            }
-          }
-
-
-        });
-
-    });
-
-    $("#exams").change(function () {
-      $("#submit").prop('disabled', false)
-    });
-    $("#reset").click(function () {
-      $("#prg-type").val('')
-      $("#prg-grp").empty();
-      $("#prgms").empty()
-      $("#schemes").empty()
-      $("#semesters").empty()
-      $("#exams").empty()
-      $("#clgs").empty()
-      $("#iconsAccordion").hide();
-      $("#style-2").dataTable().fnClearTable();
-      $("#submit").prop('disabled', true)
-
-    });
-
-    var candidates = new Array();
-    $("#submit").click(function () {
-      // $("#style-2").dataTable().fnClearTable();
-      $("#scroll").empty();
-      $("#publish").show();
-
-      var prgm = $("#prgms").val();
-      var exam = $("#exams").val();
-      var clg = $("#clgs").val();
-      var scheme = $("#schemes").val()
-
-
-      var token = '{{csrf_token}}';
-      var url = "{% url 'publish-provisional-candidates' %}?format=json";
-      var res = $.ajax
-        ({
-          headers: { "X-CSRFToken": token },
-          type: "post",
-          url: url,
-          dataType: "json",
-          data: {
-            "prgm": prgm,
-            "exam": exam,
-            "clg": clg,
-            "scheme": scheme
-
-          },
-          success: (res) => {
-
-            if (res.success == true) {
-              $("#style-2").dataTable().fnClearTable()
-
-              var data = res.data;
-              candidates = data.candidates;
-              console.log(candidates)
-              // console.log(data)
-
-
-              $.each(candidates, function (index, candidate) {
-                // console.log(candidate)
-
-                $("#style-2").DataTable().row.add([
-                  candidate.studDet,
-                  index + 1,
-                  candidate.candidateCode,
-                  candidate.candidateName,
-                  candidate.resultStatus,
-                  candidate.generationStatus,
-                  candidate.user
-
-
-                ]).draw();
-
-              })
-
-
-            }
-          }
-        });
-
-    });
-
-    $(".bd-example-modal-lgsb").on('show.bs.modal', function (e) {
-      var relatedElement = e.relatedTarget;
-      var user = relatedElement.dataset.user;
+      var url = "{% url 'studenthistory' %}?format=json";
+      // var relatedElement = e.relatedTarget;
+      // var user = relatedElement.dataset.user;
       // console.log(user_id)
-      curr_candidate = candidates.filter((obj) => obj.user == user)[0]
-      var cand_name = curr_candidate.candidateName;
-      var course_name = curr_candidate.courseName
-      var month_year = curr_candidate.monthYear;
-      var exam_code = curr_candidate.examCode
-      var cand_code = curr_candidate.candidateCode;
-      var date_gen = curr_candidate.dateGen
-      var acc_class = curr_candidate.accClass
-      var prgm_name = curr_candidate.programmeName;
-      msg = `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that the above candidate has passed the <b>${prgm_name}</b > (Semester System) with details as shown below.
-            `
-      $("#mdl-candidate").html(`:&nbsp;${cand_name}`)
+      // curr_candidate = candidates.filter((obj) => obj.user == user)[0]
+      // var cand_code = curr_candidate.candidateCode;
+      var cand_code = $('#candid').val();
+      console.log(cand_code)
 
+      $.ajax({
+        headers: { "X-CSRFToken": token },
+        url: url,
+        dataType: 'json',
+        type: 'post',
+        data: {
+          'candid': cand_code
+        },
+        success: function (res) {
+          // Get the semester value
+          var studname = res.data.studname
+          var semdetail = res.data.semdetails
+          var markdetail = res.data.markdetails
+          var conmarkdet = res.data.conmarkdet
+          var totalmark = res.data.totalmark
+          console.log(semdetail)
+          semtbody = "#sem1"
+          var sembody = $(semtbody);
+          sembody.empty();
+          var s;
+          $('#mdl-sem').empty();
+          var sem = 0;
+          var tableHTML = '';
+          var dethtml = ' ';
+          var regexamcode = [];
+          var impexamcode = [];
+          var regec;
+          var impec;
+          var chk;
+          sembody.append(` <tr style="height: 40px;"></tr> 
+                                <tr>                                 
+                                    <th class="pth" style="text-align: left; ">
+                                        Student Name : ${studname}
+                                    </th>
+                                  <br>
+                                </tr>
+                            `);
 
+          for (i = 0; i < semdetail.length; i++) {
+            var checksem = semdetail[i]['semester']
+            if (sem != checksem) {
 
-      $("#mdl-msg").html(msg)
-      $("#mdl-course").html(`:&nbsp;${course_name}`)
-      $("#mdl-month-year").html(`:&nbsp;${month_year}`)
-      $("#mdl-exam-code").html(`:&nbsp;${exam_code}`)
-      $("#mdl-cand-code").html(`:&nbsp;${cand_code}`)
-      $("#mdl-date-gen").html(`&nbsp;${date_gen}`)
-      $("#mdl-class").html(`:&nbsp;${acc_class}`)
-      // $("#mdl-class").html()
-    });
-
-
-
-    var stud_det_ids = new Array();
-    var base64data = '';
-    $('#input-file-max-fs').change(function () {
-      var reader = new FileReader();
-      reader.onload = function () {
-        base64data = reader.result;
-        // console.log(base64data);
-      };
-      reader.readAsDataURL(this.files[0]);
-    });
-    $(document).ready(function () {
-      $(".bd-example-modal-lgsb1").on('show.bs.modal', function (e) {
-        var token = '{{csrf_token}}';
-        var url = "{% url 'studenthistory' %}?format=json";
-        var relatedElement = e.relatedTarget;
-        var user = relatedElement.dataset.user;
-        // console.log(user_id)
-        curr_candidate = candidates.filter((obj) => obj.user == user)[0]
-        var cand_code = curr_candidate.candidateCode;
-        // var cand_code = '47421551017';
-
-
-        $.ajax({
-          headers: { "X-CSRFToken": token },
-          url: url,
-          dataType: 'json',
-          type: 'post',
-          data: {
-            'candid': cand_code
-          },
-          success: function (res) {
-            // Get the semester value
-            var semdetail = res.data.semdetails
-            var markdetail = res.data.markdetails
-            var conmarkdet = res.data.conmarkdet
-            var totalmark = res.data.totalmark
-            console.log(semdetail)
-            semtbody = "#sem1"
-            var sembody = $(semtbody);
-            sembody.empty();
-            var s;
-            $('#mdl-sem').empty();
-            var sem = 0;
-            var tableHTML = '';
-            var dethtml = ' ';
-            var regexamcode = [];
-            var impexamcode = [];
-            var regec;
-            var impec;
-            var chk;
-            for (i = 0; i < semdetail.length; i++) {
-              var checksem = semdetail[i]['semester']
-              if (sem != checksem) {
-
-                sembody.append(` <tr style="height: 50px;"></tr> 
+              sembody.append(` <tr style="height: 20px;"></tr> 
                                 <tr>                                 
                                     <th class="pth" style="text-align: center; font-size: 1.2em;">
                                         Semester:${semdetail[i]['semester']}
@@ -1583,8 +913,8 @@
                                   <br>
                                 </tr>
                             `);
-              }
-              sembody.append(`   <br><tr>
+            }
+            sembody.append(`   <br><tr>
                         <th class="pth" style="text-align: left;">Exam Code:${semdetail[i]['exam']['exam_Code']}  </th>
                         </tr>
                         <tr>
@@ -1594,10 +924,10 @@
                         
                       </tr>`)
 
-              sem = semdetail[i]['semester']
-              for (j = 0; j < markdetail.length; j++) {
-                if (j == 0) {
-                  tableHTML += `               
+            sem = semdetail[i]['semester']
+            for (j = 0; j < markdetail.length; j++) {
+              if (j == 0) {
+                tableHTML += `               
                 <table class="border" style="text-align: center; font-size: 13px; width: 10%;">
                         <thead id="tablehead1">
                           <tr>
@@ -1626,25 +956,25 @@
                           
                         </tbody>
                         `
-                }
+              }
 
-                if (semdetail[i]['semester'] == markdetail[j]['semester'] && semdetail[i]['exam']['exam_Code'] == markdetail[j]['examcode']) {
-                  if (semdetail[i]['examtype'] == 'Regular') {
-                    let examCode = semdetail[i]['exam']['exam_Code'];
-                    let exammonth = semdetail[i]['exam']['exam_Month'];
-                    let examyear = semdetail[i]['exam']['exam_Year'];
-                    // regexamcode.push(markdetail[j]['examcode'] semdetail[i]['exam']['exam_Month']);
-                    regexamcode.push(`${examCode}(${exammonth} ${examyear})`);
-                    console.log('regex', regexamcode)
-                  }
-                  else {
-                    let examCode = semdetail[i]['exam']['exam_Code'];
-                    let exammonth = semdetail[i]['exam']['exam_Month'];
-                    let examyear = semdetail[i]['exam']['exam_Year'];
-                    // regexamcode.push(markdetail[j]['examcode'] semdetail[i]['exam']['exam_Month']);
-                    impexamcode.push(`${examCode}(${exammonth} ${examyear})`);
-                  }
-                  tableHTML += `   
+              if (semdetail[i]['semester'] == markdetail[j]['semester'] && semdetail[i]['exam']['exam_Code'] == markdetail[j]['examcode']) {
+                if (semdetail[i]['examtype'] == 'Regular') {
+                  let examCode = semdetail[i]['exam']['exam_Code'];
+                  let exammonth = semdetail[i]['exam']['exam_Month'];
+                  let examyear = semdetail[i]['exam']['exam_Year'];
+                  // regexamcode.push(markdetail[j]['examcode'] semdetail[i]['exam']['exam_Month']);
+                  regexamcode.push(`${examCode}(${exammonth} ${examyear})`);
+                  console.log('regex', regexamcode)
+                }
+                else {
+                  let examCode = semdetail[i]['exam']['exam_Code'];
+                  let exammonth = semdetail[i]['exam']['exam_Month'];
+                  let examyear = semdetail[i]['exam']['exam_Year'];
+                  // regexamcode.push(markdetail[j]['examcode'] semdetail[i]['exam']['exam_Month']);
+                  impexamcode.push(`${examCode}(${exammonth} ${examyear})`);
+                }
+                tableHTML += `   
                <tr>
                 <td class="border-l">${markdetail[j]['crscode']} </td>
                   <td class="border-l" " text-align: left;">${markdetail[j]['crsname']} </td>
@@ -1669,18 +999,18 @@
                                             `
 
 
-                }
-
               }
-              //conmarkdet[k]['semester']
-              sembody.append(tableHTML);
-              tableHTML = ''
-              // if ((i + 1 >= semdetail.length) || (semdetail[i]['semester'] != semdetail[i + 1]['semester'])) {
-              if ((i + 1 >= semdetail.length) || (semdetail[i]['semester'] != semdetail[i + 1]['semester'])) {
-                s = 0
-                // hello
-                console.log('sem', semdetail[i]['semester'])
-                dethtml += `<br> <br>
+
+            }
+            //conmarkdet[k]['semester']
+            sembody.append(tableHTML);
+            tableHTML = ''
+            // if ((i + 1 >= semdetail.length) || (semdetail[i]['semester'] != semdetail[i + 1]['semester'])) {
+            if ((i + 1 >= semdetail.length) || (semdetail[i]['semester'] != semdetail[i + 1]['semester'])) {
+              s = 0
+              // hello
+              console.log('sem', semdetail[i]['semester'])
+              dethtml += `<br> <br>
                 <table class="border" style="text-align: center; font-size: 13px; width: 100%;">
                       <thead>
                       <tr>
@@ -1707,15 +1037,15 @@
 
                         </tbody>
                         `
-              }
-              regec = Array.from(new Set(regexamcode));
-              // console.log(regec)
-              impec = Array.from(new Set(impexamcode));
-              console.log(impec)
-              for (k = 0; k < conmarkdet.length; k++) {
+            }
+            regec = Array.from(new Set(regexamcode));
+            // console.log(regec)
+            impec = Array.from(new Set(impexamcode));
+            console.log(impec)
+            for (k = 0; k < conmarkdet.length; k++) {
 
-                if (semdetail[i]['semester'] == conmarkdet[k]['semester']) {
-                  dethtml += `
+              if (semdetail[i]['semester'] == conmarkdet[k]['semester']) {
+                dethtml += `
                         <tr>
                           <td class="border-l">${conmarkdet[k]['crscode']}</td>
                           <td class="border-l" style="text-align: left;">${conmarkdet[k]['crsname']}</td>
@@ -1728,193 +1058,153 @@
                           <td class="border-l">${conmarkdet[k]['grade']}</td>
                           <td class="border-l">${conmarkdet[k]['total']}</td>
                         </tr>`
-                }
-
               }
-              // hello
-              dethtml += `<thead><tr>
+
+            }
+            // hello
+            dethtml += `<thead><tr>
                             <th style="border: 1px solid gray; text-align: left; font-size: 1em; padding: 10px;" class="pth" colspan="8">Regular ExamCode:${regec.join(', ')}
                             </th>`
 
 
-              if (totalmark.length > 1) {
-                chk = 0
-                for (m = 0; m < totalmark.length; m++) {
-                  if (semdetail[i]['semester'] == totalmark[m]['semester']) {
-                    dethtml += `<th style="border: 1px solid gray; text-align:center" class="pth"> ${totalmark[m]['grade']}
+            if (totalmark.length > 1) {
+              chk = 0
+              for (m = 0; m < totalmark.length; m++) {
+                if (semdetail[i]['semester'] == totalmark[m]['semester']) {
+                  dethtml += `<th style="border: 1px solid gray; text-align:center" class="pth"> ${totalmark[m]['grade']}
                                                       </th>
                          <th style="border: 1px solid gray; text-align:center" class="pth"> ${totalmark[m]['total']}
                                                       </th></thead>
                        `
-                    chk = 1
-                  }
-                }
-                if (chk == 0) {
-                  dethtml += `<th style="border: 1px solid gray; text-align:center" class="pth"> -
-                                                      </th>
-                         <th style="border: 1px solid gray; text-align:center" class="pth"> -
-                                                      </th></thead>
-                       `
-
+                  chk = 1
                 }
               }
-              else {
+              if (chk == 0) {
                 dethtml += `<th style="border: 1px solid gray; text-align:center" class="pth"> -
                                                       </th>
                          <th style="border: 1px solid gray; text-align:center" class="pth"> -
                                                       </th></thead>
                        `
+
               }
-              dethtml += ` <thead>
+            }
+            else {
+              dethtml += `<th style="border: 1px solid gray; text-align:center" class="pth"> -
+                                                      </th>
+                         <th style="border: 1px solid gray; text-align:center" class="pth"> -
+                                                      </th></thead>
+                       `
+            }
+            dethtml += ` <thead>
                         <th style="border: 1px solid gray; text-align: left; font-size: 1em; padding: 10px;" class="pth" colspan="10">Imp/sup ExamCode:${impec.join(', ')}
                         </th>
                         </thead>                                
                       </tr> 
                       
             `
-              sembody.append(dethtml)
-              //  border: 1px solid gray; 
-              dethtml = ' '
-              if (s == 0) {
-                s = 1
-                regexamcode = [];
-                impexamcode = [];
-              }
-
+            sembody.append(dethtml)
+            //  border: 1px solid gray; 
+            dethtml = ' '
+            if (s == 0) {
+              s = 1
+              regexamcode = [];
+              impexamcode = [];
             }
-
-
-            console.log('regular', regec)
-            console.log('imp', impec)
-
-
-          },
-
-          error: function (xhr, status, error) {
 
           }
-        })
-      });
-    });
-    $(".bd-example-modal-lgsa").on('show.bs.modal', function (e) {
-      stud_det_ids = new Array();
-
-      // Get a list of all checkboxes in the table with id "style-2"
-      var checkboxes = $('#style-2').find(':checkbox');
-
-      // Create an empty array to hold the selected rows
-      var selectedRows = [];
 
 
+          console.log('regular', regec)
+          console.log('imp', impec)
 
 
-      // Iterate through each checkbox and check if it's selected
+        },
 
-      $("#cand-selected").dataTable().fnClearTable();
-      checkboxes.each(function () {
-        if ($(this).is(':checked')) {
-          // If the checkbox is selected, get the row it belongs to and add it to the selectedRows array
-          var row = $(this).closest('tr');
-          selectedRows.push(row);
-
-          var stud_det = $(this).data('stud-det');
-          // console.log(stud_det)
-          stud_det_ids.push(stud_det);
+        error: function (xhr, status, error) {
 
         }
-      });
+      })
+    });
+  });
+  $(".bd-example-modal-lgsa").on('show.bs.modal', function (e) {
+    stud_det_ids = new Array();
+
+    // Get a list of all checkboxes in the table with id "style-2"
+    var checkboxes = $('#style-2').find(':checkbox');
+
+    // Create an empty array to hold the selected rows
+    var selectedRows = [];
 
 
-      if ($.isEmptyObject(selectedRows)) {
-        $("#confirm_extend_button").prop('disabled', true)
+
+
+    // Iterate through each checkbox and check if it's selected
+
+    $("#cand-selected").dataTable().fnClearTable();
+    checkboxes.each(function () {
+      if ($(this).is(':checked')) {
+        // If the checkbox is selected, get the row it belongs to and add it to the selectedRows array
+        var row = $(this).closest('tr');
+        selectedRows.push(row);
+
+        var stud_det = $(this).data('stud-det');
+        // console.log(stud_det)
+        stud_det_ids.push(stud_det);
+
       }
-      else {
-        $("#confirm_extend_button").prop('disabled', false)
-      }
-      // Now you can do whatever you want with the selected rows
-      var indx = 0;
-      selectedRows.forEach(function (row) {
-
-        var cand_code = row.find('td:eq(2)').text();
-        var cand_name = row.find('td:eq(3)').text();
-        if (cand_code !== '') {
-          indx += 1
-
-          $("#cand-selected").DataTable().row.add([
-            indx,
-            cand_code,
-            cand_name
-          ]).draw();
-        }
-
-      });
-
-
     });
 
-    $("#confirm_extend_button").click(function () {
 
-      // console.log(stud_det_ids)
-      var prgm = $("#prgms").val();
-      var token = '{{csrf_token}}';
-      var url = "{% url 'generate-provisional' %}?format=json";
-      if (base64data.trim() == '') {
-        swal(
-          'Error!',
-          "Please select the signature file.",
-          'error'
-        )
+    if ($.isEmptyObject(selectedRows)) {
+      $("#confirm_extend_button").prop('disabled', true)
+    }
+    else {
+      $("#confirm_extend_button").prop('disabled', false)
+    }
+    // Now you can do whatever you want with the selected rows
+    var indx = 0;
+    selectedRows.forEach(function (row) {
 
-        return
+      var cand_code = row.find('td:eq(2)').text();
+      var cand_name = row.find('td:eq(3)').text();
+      if (cand_code !== '') {
+        indx += 1
+
+        $("#cand-selected").DataTable().row.add([
+          indx,
+          cand_code,
+          cand_name
+        ]).draw();
       }
 
-      var res = $.ajax
-        ({
-          headers: { "X-CSRFToken": token },
-          type: "post",
-          url: url,
-          dataType: "json",
-          data: {
-            "studDetIds": stud_det_ids,
-            "prgm": prgm,
-            "sign": base64data
-
-          },
-          success: (res) => {
-
-            $("#modal_id4").modal('hide')
-
-
-            if (res.success == true) {
-              swal(
-                'Success!',
-                res.message,
-                'success'
-              ).then(function () {
-                $("#style-2").dataTable().fnClearTable()
-                $("#submit").trigger('click')
-              })
-
-            }
-            else {
-              swal(
-                'Error!',
-                res.message,
-                'error'
-              )
-            }
-          }
-        });
-
-
     });
-
 
 
   });
+
+
+
+
 </script>
 
+<script>
+  $(document).ready(function () {
+    $('#candid').on('input', function () {
+      var cand_code = $(this).val();
+      console.log(cand_code)
+      if (cand_code) {
+        $('#submit').prop('disabled', false);
+      } else {
+        $('#submit').prop('disabled', true);
+      }
+    });
 
+    $('#reset').click(function () {
+      $('#candid').val(''); // Clear the input field
+      $('#submit').prop('disabled', true); // Disable the submit button
+    });
+  });
+</script>
 <!-- <script>
   function printModalContent() {
     const modalContent = document.querySelector('.bd-example-modal-lgsb1');

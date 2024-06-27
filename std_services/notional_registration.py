@@ -149,17 +149,15 @@ class NotionalSemesterFetch(APIView):
     def post(self,request):
         try:
             candid = request.data.get("candid")
-           
-            #taking whole semester list of the programme
-            sem_list=StudentSemester.objects.filter(
-                student_details__candidate_code=candid,  
-            ).order_by('id')
+
+            #Taking first 3 digits of the candidate code as it is programmecode
+            pgmcode=candid[:3]
+
+            #taking whole semester list of the programme            
+            pgm=Programme.objects.filter(code=pgmcode).last()            
+            sem=ProgrammeSemester.objects.filter(programme=pgm)
+            sem_lis=[i.semester.title for i in sem]
             
-            pgm=[i.colg_batch_prgm_sem.prgm_semester.programme for i in sem_list] 
-            for i in pgm:
-                sem=ProgrammeSemester.objects.filter(programme=i)
-                sem_lis=[i.semester.title for i in sem]
-                                
         except Exception as e:
             logger.error(e,exc_info=True)
     
@@ -222,24 +220,17 @@ class NotionalSemesterCoursesFetch(ListAPIView):
             #Taking student name
             stu_name=StudentDetail.objects.filter(candidate_code=candid).last()
             student_name=stu_name.student.user.first_name+' '+stu_name.student.user.last_name
-            
-            #To take course code and course name
-            
-            #Getting programme from student details
-            stu_sem_crs=StudentSemesterCourse.objects.filter(
-            student_semester__student_details__candidate_code=candid,
-            ).first()
-            prgm=stu_sem_crs.prgm_sem_course.programme_semester.programme
-
-        
+                                   
+            #Getting programme from programme code
+            pgmcode=candid[:3]
+            pgm=Programme.objects.filter(code=pgmcode).last()
             crs=ProgrammeCourseSemester.objects.filter(
-                programme_semester__programme=prgm,
+                programme_semester__programme=pgm,
                 programme_semester__semester__title=sem
             ).order_by('id')
-            
+            #To take course code and course name
             crs_lis=[{'stusemcrsid':i.id, 'code':i.course.code , 'name':i.course.name} for i in crs]
-           
-                               
+                                          
         except Exception as e:
             logger.error(e,exc_info=True)
     
@@ -504,8 +495,8 @@ class NotionalExamRegistration(ListAPIView):
             #-----------> End of semester registration <-------------
                             
             #Taking student id for registering creratedbyid in examregistration table
-            student=User.objects.get(username=candid)
-            stuid=student.id
+            student=User.objects.filter(username=candid).last()
+            studid=student.id
             
             #registering semester in exam registration
             can_sem=StudentSemester.objects.get(
@@ -551,7 +542,7 @@ class NotionalExamRegistration(ListAPIView):
                     exam=exam_code,
                     student_semester=can_sem,
                     created_on=timezone.now(), 
-                    created_by=student,
+                    created_by=studid,
                     status_id=NOTIONALREGISTRATION 
                 )
 
@@ -586,12 +577,11 @@ class NotionalExamRegistration(ListAPIView):
                     exam_center=exam_center, 
                     priority=1,
                     status_id=11,        #centreallocated 
-                    created_by=request.user,
+                    created_by=studid,
                     created_on=timezone.now()
                     )
                 exam_registration_centre.save()
 
-                userid=User.objects.get(username=candid)
                 #Registering exam courses and digital false number
                 for i in crsidmark:
                     stu_sem_crs=StudentSemesterCourse.objects.get(id=i['courseid'])
@@ -602,7 +592,7 @@ class NotionalExamRegistration(ListAPIView):
                     student_semester_course=stu_sem_crs,
                     status_id=NOTIONALREGISTRATION,
                     created_on=timezone.now(),
-                    created_by=userid,
+                    created_by=studid,
                     )
 
                     dfn_data = { "ccode":candid, "ecode":examcode, "cencode":exam_center.code, 
@@ -615,7 +605,7 @@ class NotionalExamRegistration(ListAPIView):
                         description="NA", 
                         comments='Notional Registration',
                         created_on=timezone.now(),
-                        created_by=request.user)
+                        created_by=studid)
                     digital_false_num.save()
                                 
                 msg=1
