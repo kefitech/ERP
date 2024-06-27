@@ -591,6 +591,7 @@ class NotionalExamRegistration(ListAPIView):
                     )
                 exam_registration_centre.save()
 
+                userid=User.objects.get(username=candid)
                 #Registering exam courses and digital false number
                 for i in crsidmark:
                     stu_sem_crs=StudentSemesterCourse.objects.get(id=i['courseid'])
@@ -601,7 +602,7 @@ class NotionalExamRegistration(ListAPIView):
                     student_semester_course=stu_sem_crs,
                     status_id=NOTIONALREGISTRATION,
                     created_on=timezone.now(),
-                    created_by=request.user,
+                    created_by=userid,
                     )
 
                     dfn_data = { "ccode":candid, "ecode":examcode, "cencode":exam_center.code, 
