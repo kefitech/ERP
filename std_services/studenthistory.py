@@ -1,25 +1,17 @@
-import ast
-import json
+
 from rest_framework import status
 from rest_framework.response import Response
 from collections import defaultdict, Counter
 # from util.constants import *
-import logging
-import random
-import traceback
 from datetime import datetime
 from functools import reduce
-from itertools import zip_longest, groupby
 from operator import add
 from re import T, template
 from configparser import ConfigParser
-from cryptography.fernet import Fernet
 from django.contrib import auth, messages
 from django.contrib.auth.models import User
 from django.db import connection
 # import datetime
-from django.db.models import F, FloatField, Prefetch, Q, Sum
-from django.db.models.functions import Cast
 from django.conf import settings
 
 # from util.models import *
@@ -45,21 +37,12 @@ from psycopg2.extras import Json
 from util.constants import *
 from river.models import State
 from river.utils.exceptions import RiverException
-from simple_history.utils import (
-    bulk_create_with_history,
-    bulk_update_with_history,
-)
+
 import result
 from camp_mgmt.assignexaminer import ExminersApproval
 from certificates.serializers import (
     AllSemSGPASerializer,
     MarkGradeSerializers,
-    CollegeSerializer,
-    GradeCardSerializer,
-    ProgrammeSemesterListSerializers,
-    SGPASerializer,
-    SubsectionProgramGroupSerializer,
-    SubsectionProgramSerializer,
     SubsectionProgramTypeSerializer,
     ConsolidatedMarkSerializer
 )
@@ -83,107 +66,32 @@ from util.constants import (
 )
 from util.models import (
     SGPA,
-    CollegeProgramme,
-    AttendanceUpload,
-    AttendanceStudents,
-    AttendanceCollegeWorkingDays,
-    CourseMaster,
     StudentSemesterCourse,
-    CourseParamsValue,
-    DigitalFalseNumber,
-    Examination,
-    ExamProgrammeSemesterMapping,
-    ExamRegistration,
-    ExamRegistrationCourseMapper,
-    FalseNumberMark,
-    GradeCard,
-    MarkListTypeMaster,
-    PLVFMarkEntry,
-    Programme,
-    ProgrammeCourseSemester,
-    ProgrammeGroupMaster,
-    ProgrammeSemester,
-    ResultPublish,
-    ProgrammeSemesterCourseType,
-    StudentCertificate,
-    StudentCertificateApproval,
-    StudentCertificateApprovalDetails,
-    StudentCertificateApprovalHeirarchy,
-    StudentCertificateTypeMaster,
-    StudentGraceMark,
-    StudentMarkList,
-    StudentModerationMark,
-    StudentSemester,
-    StudentSemesterCourseInternalMark,
-    SubsectionCollege,
     SubsectionProgramme,
-    UniversityRegulationSchemeProgramme,
-    UniversityRegulationSchemeProgrammeParams,
-    UserProfiles,
-    WithHeldStudentsCourse,
-    WithHeldStudents,
-    ResultGenerationStatus,
-    SyllabusMaster,SchemeMaster,
-    RevaluationCourse,StudentDetail,
-    AdmissionYearMaster,
     GradeCardExtention
 )
-from util.serializers import (
-    CollegeProgrammeSerializer,
-    ExaminationSerializer,
-    UniversityRegulationSchemeProgrammeNewSerializer,
-)
+
 
 from certificates.certificate_utilities import *
 
 class studenthistory(APIView):
-    def get(self, request):
-        try:
-            user = request.user
-            # prg_type = request.data.get("prg_type")
-
-            sub_user = request.user
-
-            sub_section_objs = (
-                SubsectionProgramme.objects.filter(
-                    sub_section__staffsection__staff__user=user
-                )
-                .select_related(
-                    "programme",
-                    "programme__programme_type",
-                )
-                .all()
-            )
-
-            prg_type = SubsectionProgramTypeSerializer(
-                sub_section_objs, many=True
-            ).data
-            prg_type = unique_everseen(prg_type)
+    def get(self, request):                  
+        return render(request, 'Studenthistory.html')
             
-            return render(request, 'Studenthistory.html', context={"data": {"prg_types": prg_type}})
-            
-        except Exception as e:
-            logger.error(e, exc_info=True)
-            return format_response(
-                False,
-                BAD_GATEWAY,
-                {},
-                BAD_GATEWAY_ERROR_CODE,
-                status_code=status.HTTP_400_BAD_REQUEST,
-            )
 
     def post(self, request):
         try:
 
             candid=request.data.get('candid')
+            #Taking semester details examcode etc for comparing  
+            studet=StudentDetail.objects.filter(candidate_code=candid).last()
+            studname=studet.student.user.first_name+' '+studet.student.user.last_name
 
-            
-            #Taking semester details examcode etc for comparing            
             sgpa=SGPA.objects.filter(
                 student_semester__student_details__candidate_code=candid,  #47421551014
             ).order_by('student_semester')
             sem_exam_details=AllSemSGPASerializer(sgpa,many=True).data
-
+            
             #--------------->Academic Details <---------------
 
             #To take data of the entire courses to display in student exam details
@@ -192,7 +100,6 @@ class studenthistory(APIView):
             ).order_by('student_semester_course__prgm_sem_course__course__code','student_semester_course__student_semester') 
             markdetails=MarkGradeSerializers(gce,many=True).data
             con_mark_det=[]
-
 
             #--------------->Consolidated List <---------------
             
@@ -241,7 +148,7 @@ class studenthistory(APIView):
             return format_response(
                 True,
                 FETCH_SUCCESS_MSG,
-                data={'semdetails':sem_exam_details,'markdetails':markdetails,'conmarkdet':con_mark_det,'totalmark':sgpamark}, 
+                data={'studname':studname,'semdetails':sem_exam_details,'markdetails':markdetails,'conmarkdet':con_mark_det,'totalmark':sgpamark}, 
                 status_code=status.HTTP_200_OK,
                 template_name="Studenthistory.html",
             )
