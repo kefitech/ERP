@@ -288,7 +288,7 @@ class ReadmissionStudentNoScehemeChange(APIView):
                         is_scribe_required=False,
                         comments=f"Readmitted to {re_admitted_batch}",
                         created_by=request.user,
-                        status=pending_state
+                        status=active_state
                     )
                 # Update existing student detail for re-admission
                 StudentDetail.objects.filter(candidate_code=candidate_code).update(
@@ -909,19 +909,10 @@ class ReadmissionSemesterCoursesFetch(APIView):
             colprgid = CollegeProgramme.objects.filter(college_department_id__in=deptid, programme_id=prg_id.id).first()
             colbatchid = CollegeBatchProgramme.objects.filter(college_programm_id=colprgid.id, batch_id=batch_id).first()
             colbatchsemid = CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm_id=colbatchid.id, prgm_semester_id=prg_semid.id).first()
-            
-            # Fetch student semester object and associated courses
-            stdcolprgsemobj = StudentSemester.objects.filter(colg_batch_prgm_sem_id=colbatchsemid.id).order_by('-id').first()
-            stu_sem_crs = StudentSemesterCourse.objects.filter(student_semester=stdcolprgsemobj)
-            
-            # Collect program course IDs and fetch associated courses
-            prog_crs_id = [prog_cors.prgm_sem_course.id for prog_cors in stu_sem_crs]
-            crs = ProgrammeCourseSemester.objects.filter(id__in=prog_crs_id).order_by('id')
-            
+            courses=CollegeProgrammeCourse.objects.select_related('prgm_cors_sem','prgm_cors_sem__course').filter(colg_batch_prgm_sem=colbatchsemid,prgm_cors_sem__course__status__label=ACTIVE).order_by('prgm_cors_sem__course_order').all()
             # Construct a list of courses with their IDs, codes, and names
-            crs_lis = [{'stusemcrsid': i.id, 'code': i.course.code, 'name': i.course.name} for i in crs]
-            # print("Constructed Courses List:", crs_lis)
-            
+            crs_lis = [{'stusemcrsid': i.prgm_cors_sem.id,'code': i.prgm_cors_sem.course.code,'name': f"{i.prgm_cors_sem.course.name} ({i.prgm_cors_sem.sub_course.name})" if i.prgm_cors_sem.sub_course else i.prgm_cors_sem.course.name} 
+            for i in courses]
         except Exception as e:
             # Log the exception and prepare an error response
             logger.error(e, exc_info=True)
@@ -1032,7 +1023,7 @@ class ReadmissionSemesterRegistration(APIView):
                     student_semester=semreg,
                     prgm_sem_course=crs,
                     no_of_attempts=1,
-                    status_id=PENDING_STATE,
+                    status_id=ACTIVE_STATE,
                     exam_reg_typ=exm_typ,
                     created_on=timezone.now(),
                     created_by=request.user,
@@ -1179,8 +1170,8 @@ class StudCoursesCaMarkFetch(APIView):
                 student_semester__status_id=ACTIVE_STATE,
                 prgm_sem_course__programme_semester__semester__title=sem
             ).order_by('id')
-            crs_lis = [{'stusemcrsid': i.id, 'code': i.prgm_sem_course.course.code, 'name': i.prgm_sem_course.course.name} for i in crs]
-
+            crs_lis = [{'stusemcrsid': i.id, 'code': i.prgm_sem_course.course.code, 'name': f"{i.prgm_sem_course.course.name} ({i.prgm_sem_course.sub_course.name})" if i.prgm_sem_course.sub_course else i.prgm_sem_course.course.name} 
+            for i in crs]
             # Fetching maximum limit values for internal marks
             sel_mark = [i.prgm_sem_course.course for i in crs]
             prg_code = Programme.objects.filter(code=prg_code).first()
