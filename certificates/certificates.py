@@ -19586,6 +19586,50 @@ class MarklistPortal(APIView):
 
                         ##------------------------MPES combaining practical and theory----END------------------------##
 
+
+                        if program_class_id not in [B_TECH]:
+                            for crs_data in finalmarkdata:
+                                for i in grade_list:
+                                    if crs_data['course_code'] == i['grade_couser']:
+                                        course_code = crs_data['course_code']
+                                        external_max =  (
+                                                        CourseParamsValue.objects.filter(
+                                                            course__code=course_code,
+                                                            course_parms_programme_type__course_parms__title="External Marks",
+                                                            course_parms_programme_type__programme_type_id=prgm_type_id,
+                                                        )
+                                                        .values("course_parmas_value")
+                                                    )
+                                        external_min =  (
+                                                        CourseParamsValue.objects.filter(
+                                                            course__code=course_code,
+                                                            course_parms_programme_type__course_parms__title="ESA Pass Minimum",
+                                                            course_parms_programme_type__programme_type_id=prgm_type_id,
+                                                        )
+                                                        .values("course_parmas_value")
+                                                    )
+                                        crs_credits =  (
+                                                        CourseParamsValue.objects.filter(
+                                                            course__code=course_code,
+                                                            course_parms_programme_type__course_parms__title="Credits",
+                                                            course_parms_programme_type__programme_type_id=prgm_type_id,
+                                                        )
+                                                        .values("course_parmas_value")
+                                                    )
+                                        if external_max and float(external_max[0].get("course_parmas_value")) != 0:
+                                            crs_data['external_max'] = float(external_max[0].get("course_parmas_value"))
+                                        else:
+                                            crs_data['external_max'] = '-'
+
+
+                                        if external_min and float(external_min[0].get("course_parmas_value")) != 0:
+                                            crs_data['external_min'] = float(external_min[0].get("course_parmas_value"))
+                                        else:
+                                            crs_data['external_min'] = '-'
+
+
+
+
                         data = {
                             "candidate_name": fullname,
                             "candidate_code": candidate_code,
