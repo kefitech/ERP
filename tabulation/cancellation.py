@@ -86,10 +86,8 @@ class Cancellation(ListAPIView):
                     if kucashid:
                         kucashid.status_id=DELETE_STATE
                         kucashid.save()
-                    print("examreg.idexamreg.idexamreg.idexamreg.id",examreg.id)
                     exampaytypeid=ExamRegistrationPaymentType.objects.filter(exam_registration=examreg).first()
                     if exampaytypeid:
-                        print("kkkkkkkkkkkkkkkkkkkkk")
                         ExamRegistrationPaymentType.objects.filter(id=exampaytypeid.id).update(status_id=DELETE_STATE)
                     examregcorsobj=ExamRegistrationCourseMapper.objects.filter(exam_registration_id=examreg.id).all()
                     for examregcors in examregcorsobj:
@@ -289,14 +287,11 @@ class PaperCancellation(APIView):
                 colbatchid = CollegeBatchProgramme.objects.filter(college_programm_id=colprgid.id, batch_id=batchid).first()
                 colbatchsemid = CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm_id=colbatchid.id, prgm_semester_id=prg_semid.id).first()
                 stdcolprgsemid = StudentSemester.objects.filter(colg_batch_prgm_sem_id=colbatchsemid.id, student_details_id=studid.id).first()
-                stdcolprgsemid.status_id=DELETE_STATE
-                stdcolprgsemid.save()
-
+                
                 examid = Examination.objects.filter(code=str(examcode)).first()
                 examregid = ExamRegistration.objects.filter(exam_id=examid.id, created_by_id=candid.id).first()
                 stdcolprgsemcorsid = StudentSemesterCourse.objects.filter(student_semester_id=stdcolprgsemid.id, prgm_sem_course_id=prgcors_semid.id).first()
-                stdcolprgsemcorsid.status_id=DELETE_STATE
-                stdcolprgsemcorsid.save()
+                
                 intmark=StudentSemesterCourseInternalMark.objects.filter(student_semester_course_id=stdcolprgsemcorsid.id).first()
                 if intmark:
                     intmark.status_id=DELETE_STATE
