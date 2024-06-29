@@ -2227,6 +2227,21 @@ END CUSTOM STYLE FILE  -->
                                 else{
                                     esa_awarded="-"
                                 }
+
+
+                                let pl = [];
+
+                                $.each(results_plvf, function (index, result) {
+                                    if (result.total !== "-") {
+                                        pl.push(result.total);
+                                    }
+                                });
+
+                                total_plvf=0
+                                $.each(pl, function (index, res) {
+                                    total_plvf=total_plvf+res
+                                });
+                                    
                                 if (total_awarded != "-") {
                                     
                                      total_awarded = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(total_awarded);                                
@@ -2255,7 +2270,7 @@ END CUSTOM STYLE FILE  -->
                                                 <th style="border: 1px solid gray; text-align:center" class="pth">${esa_awarded}</th>
                                                 <th style="border: 1px solid gray; text-align:center" class="pth">${esa_max}</th>
                                                 <th style="border: 1px solid gray; text-align:center" class="pth">${esa_min}</th>
-                                                <th style="border: 1px solid gray; text-align:center" class="pth">${total_awarded}</th>
+                                                <th style="border: 1px solid gray; text-align:center" class="pth">${total_plvf}</th>
                                                 <th style="border: 1px solid gray; text-align:center" class="pth">${total_max}</th>
                                                 <th style="border: 1px solid gray; text-align:center" class="pth">${total_min}</th>
                                             </tr>
