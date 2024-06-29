@@ -22294,7 +22294,7 @@ class ConsolidatedPortal(APIView):
                             #--------------------------- Grade Card and Prameters Fetch ---------------------------#
 
                             # here grade
-                            grade_card=GradeCard.objects.filter(digital_false_no__in=digitfalsenum,status_id=48).exclude(status_id_in=EXAM_CANCEL)
+                            grade_card=GradeCard.objects.filter(digital_false_no__in=digitfalsenum,status_id=48).exclude(status_id__in=EXAM_CANCEL)
                             gradecard_ser=GradeCardSerializer(grade_card,many=True).data
                             for intern in internalmark:
                                 core_credit = (
