@@ -299,7 +299,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13
-                    # ,student_semester__student_details__candidate_code='53021118019'
+                    # ,student_semester__student_details__candidate_code='92222621011'
                    
                 )
                 .all().exclude(status_id=5)
@@ -429,13 +429,19 @@ class ConsolidatedMarkListGenerate(APIView):
                     .filter(
                         student_semester_course__student_semester__student_details__student__user_id=candidate,
                         student_semester_course__student_semester__colg_batch_prgm_sem__prgm_semester__semester_id=examsem,
-                        student_semester_course__student_semester__in=student_semesters,student_semester_course__prgm_sem_course__status_id__in=ACTIVE_AND_CLOSED
+                        student_semester_course__student_semester__in=student_semesters,
+                        student_semester_course__prgm_sem_course__status_id__in=ACTIVE_AND_CLOSED
                     )
                     .all()
                     .order_by(
                         "student_semester_course__prgm_sem_course__course_order"
                     )
                 ).exclude(student_semester_course__id__in=examregsmplist)
+
+                for i in internalmark:
+                    print(i.student_semester_course.prgm_sem_course.course.code)
+
+
 
                 #####INTERNAL MARK LIST FOR SMP##############
 
@@ -1231,9 +1237,9 @@ class ConsolidatedMarkListGenerate(APIView):
                 semwisemnthandyear=[]
                 if current_semester == final_sem:
                     is_failed = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details,status_id=49).exclude(prgm_sem_course__course__course_type__id=21).exists()
-                    # ch=StudentSemesterCourse.objects.filter(student_semester__student_details=exam_reg.student_semester.student_details)
-                    # for i in ch:
-                    #     print(i.id,"|",i.status_id,"|",i.prgm_sem_course.course.code)
+                    ch=StudentSemesterCourse.objects.filter(student_semester__student_details=exam_reg.student_semester.student_details)
+                    for i in ch:
+                        print(i.id,"|",i.status_id,"|",i.prgm_sem_course.course.code)
                     if not is_failed:
                         stud_det = exam_reg.student_semester.student_details
                         course_pass = "PASSED"
@@ -9084,7 +9090,7 @@ class GenerateUGConsolidate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam,status_id=13
-                    # ,student_semester__student_details__candidate_code='33620138027'
+                    # ,student_semester__student_details__candidate_code='47221551014'
 
                 )
                 .all()
@@ -11527,7 +11533,7 @@ class GenerateUGConsolidate(APIView):
                                 internalmark_list.append(internal_mark_dict)
 
                         # print(internalmark_list,'internalmark_list')
-                                     
+                       
                     #----------------------------------- Grade Card END --------------------------------------#
                         externalmark_list = []
                         # ==============PLVF Mark ===========================#
@@ -12516,6 +12522,7 @@ class GenerateUGConsolidate(APIView):
                             for ext in externalmark_list:
                                 for inte in internalmark_list:
                                     if ext["course_code"] == inte["course_code"]:
+                                        
                                         x = float(ext["final"]) + float(inte["intern"])
                                         external_data.append(
                                             {
@@ -12597,7 +12604,7 @@ class GenerateUGConsolidate(APIView):
                                     external_data,
                                 )
                             )
-
+                           
                             for i in grade_list:
                                 for j in external_data:
                                     if i["grade_couser"] == j["coure"]:
@@ -13415,6 +13422,58 @@ class GenerateUGConsolidate(APIView):
                             core_courses = [course for course in finalmarkdata if course['course_type'] in CORE_COURSE_TYPE]
                             internal_courses = [course for course in finalmarkdata if course['course_type'] in INTERNAL_ONLY_COURSE_TYPE]
                             finalmarkdata = elective_courses + core_courses + internal_courses
+
+                        
+                        if prg_class_id in LLB_LIST:
+                            for i in finalmarkdata:
+                                is_pass=True
+                                is_pass = is_pass and (i["gradestatus"] == "PASS")
+                                
+                                if i["final"] == "-":
+                                    i["total"]=i["intern"]
+
+                            
+                                crs_prms_value = (
+                                    CourseParamsValue.objects.filter(
+                                        course__code=i["course_code"],
+                                        course_parms_programme_type__course_parms__title="Internal Marks",
+                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                    )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        mrk_flt=Cast("course_parmas_value", FloatField())
+                                    )
+                                    .annotate(max_mark=Sum("mrk_flt"))
+                                )
+                                
+
+                                esa_crs_prms_value = (
+                                CourseParamsValue.objects.filter(
+                                    course__code=i["course_code"],
+                                    course_parms_programme_type__course_parms__title="External Marks",
+                                    course_parms_programme_type__programme_type_id=prgm_type_id,
+                                )
+                                .values("course__code")
+                                .order_by("course__code")
+                                .annotate(
+                                mrk_flt=Cast("course_parmas_value", FloatField())
+                                )
+                                .annotate(max_mark=Sum("mrk_flt"))
+                                )
+                                
+
+                               
+
+                                if esa_crs_prms_value :
+                                    first_item = esa_crs_prms_value[0]  # Assuming there's only one item
+                                    max_mark = first_item['max_mark']
+                                    i["external_max"]=max_mark
+                                    
+                                if crs_prms_value :
+                                    first_item = crs_prms_value[0]  
+                                    max_mark = first_item['max_mark']
+                                    i["intern_max"] = max_mark
 
 
 
