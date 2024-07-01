@@ -1,0 +1,495 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <style>
+    table {
+      margin: auto;
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .border {
+      border: 1px solid gray;
+      text-align: center;
+    }
+
+    .borderz {
+      border: 1px solid gray;
+    }
+
+    .borderb {
+      border-bottom: 1px solid gray;
+    }
+
+    .cent {
+      text-align: center;
+    }
+
+    .text-left {
+      text-align: left !important;
+    }
+
+    .border-l {
+      /* border-left: 1px solid gray; */
+      border: 1px solid gray;
+      padding: 2px 3px;
+      text-align: center;
+    }
+
+    .border-qr {
+      border: 1px solid gray;
+      padding: 12px 5px 7px;
+      text-align: center;
+    }
+
+    .pth {
+      padding: 4px;
+    }
+
+    .inst {
+      border: none;
+      font-size: 15px;
+      text-align: left;
+      margin-top: 20px;
+      margin-bottom: 40px;
+    }
+
+    .inst-t {
+      padding: 7px 0px;
+    }
+
+    .inst-th {
+      padding: 5px 0px;
+    }
+
+    .space {
+      padding: 3px 0px;
+    }
+
+    .space1 {
+      padding: 2px 5px;
+      /* border: 1px solid gray; */
+    }
+
+    /* Hide scrollbar for Chrome, Safari and Opera */
+    body::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+      background: transparent;
+    }
+
+    /* Hide scrollbar for IE, Edge and Firefox */
+    html,
+    body {
+      -ms-overflow-style: none;
+      /* IE and Edge */
+      scrollbar-width: none;
+      /* Firefox */
+    }
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        /* auto is default landscape; */
+        margin: 0.4in !important;
+      }
+    }
+
+    .circleFail {
+      border: 1px solid red;
+      border-radius: 50%;
+      padding: 1px 3px;
+    }
+
+    code {
+      color: gray;
+      font-size: 9px;
+      font-style: italic;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- BEGIN -->
+  {% for j in data.student_list %}
+  {% if j.0.is_last %}
+
+  <section class="main">
+    <table>
+      <tr>
+        <td style="text-align: right; font-size: 12px;"><code>{{data.startdate}}</code></td>
+      </tr>
+      <tr>
+        <th style="text-align: center;"><img src="{% static 'assets/img/uok_logo.png' %}" width="75px;" height="75px;">
+        </th>
+      </tr>
+      <tr>
+        <th style="text-align: center; font-size: 19px; padding: 5px 0px;">UNIVERSITY OF KERALA</th>
+      </tr>
+      <tr style="text-align: center; font-size: 11px;">
+        <td style="width: auto; padding: 0px 0px 5px 0px;">Re-accredited by NAAC with A++ GRADE</td>
+      </tr>
+      <tr>
+        <th colspan="4" style="text-align: center; font-size: 16px; padding: 10px 0px 5px;">EXTENDED TABULATION SHEET
+        </th>
+      </tr>
+    </table>
+    <table style="margin-bottom: 5px;">
+      {% with std_data=j|first %}
+      <tr style="text-align: left; font-size: 13px;">
+        <td class="space">College new gen</td>
+        <td class="space">&nbsp;:&nbsp;</td>
+        <td class="space">{{std_data.collegename}}&nbsp;({{std_data.collegecode}})</td>
+        <td class="space">Exam Code</td>
+        <td class="space">&nbsp;:&nbsp;</td>
+        <td class="space">{{std_data.examcode}}</td>
+      </tr>
+      <tr style="text-align: left; font-size: 13px;">
+        <td class="space">Programme</td>
+        <td class="space">&nbsp;:&nbsp;</td>
+        <td class="space">{{std_data.prgm_class}}&nbsp;{{std_data.prgmname}}&nbsp;({{std_data.prgmcode}})</td>
+        <td class="space">Scheme</td>
+        <td class="space">&nbsp;:&nbsp;</td>
+        <td class="space">{{std_data.schemename}}</td>
+      </tr>
+      <tr style="text-align: left; font-size: 13px;">
+        <td class="space">Month & Year</td>
+        <td class="space">&nbsp;:&nbsp;</td>
+        <td class="space">{{std_data.exammonth}}&nbsp;{{std_data.examyear}}</td>
+        <td class="space">Semester</td>
+        <td class="space">&nbsp;:&nbsp;</td>
+        <td class="space">{{std_data.semester}}</td>
+      </tr>
+
+
+      {% endwith %}
+
+    </table>
+    <table class="border" style="text-align: center; font-size: 13px; margin-bottom: 10px;">
+      <tr>
+        <th class="border pth" rowspan="3">Candidate Code</th>
+        <th class="border pth" rowspan="3">Candidate</th>
+
+        {% for k in j.0.coursedetails %}
+
+        <th class="border pth" colspan="5">{{k.coursecode}}</th>
+        {% endfor %}
+
+        <th class="border pth" rowspan="3">G.Tot</th>
+        <th class="border pth" rowspan="3">%</th>
+        <th class="border pth" rowspan="3">Attds</th>
+        <th class="border pth" rowspan="3">Grade</th>
+        <th class="border pth" rowspan="3">Status</th>
+
+      </tr>
+
+      <tr>
+        {% for k in j.0.coursedetails %}
+
+        {% comment %}<th class="border pth" colspan="2">Evaluation</th>{% endcomment %}
+        <th class="border pth" rowspan="2">CA</th>
+        <th class="border pth" rowspan="2">ESA</th>
+        <th class="border pth" rowspan="2">Imp</th>
+        <th class="border pth" rowspan="2">Tot.</th>
+        {% comment %} <th class="border pth" rowspan="2">oGrade</th> {% endcomment %}
+        {% comment %} <th class="border pth" rowspan="2">Grade</th> {% endcomment %}
+        <th class="border pth" rowspan="2">P/F</th>
+
+        {% endfor %}
+
+
+
+      </tr>
+      <tr>
+        {% for k in j.0.coursedetails %}
+
+        {% comment %}<th class="border pth">Addl</th>{% endcomment %}
+        {% comment %}<th class="border pth">Chief</th>{% endcomment %}
+        {% comment %} <th class="border pth">Chn</th> {% endcomment %}
+
+
+        {% endfor %}
+
+
+      </tr>
+      {% for i in j %}
+
+      <tr>
+        <td class="border-l">{{ i.candidate_code }}</td>
+        <td class="border-l text-left">{{i.candidate|upper}}</td>
+        {% for m in i.coursedetails %}
+        <td class="border-l">{{m.ca_mark}}</td>
+        {% if m.is_passed == "F"%}
+        {% if m.exam_status == "A" %}
+        <td class="border-l">Ab</td>
+        {% else %}
+        {% if m.exam_status == "SMP" %}
+        <td class="border-l">-</td>
+        {% else %}
+        <td class="border-l"><span class="circleFail">{{m.esa_mark}}</span></td>
+        {% endif %}
+        {% endif %}
+        {% else %}
+        {% if m.exam_status == "SMP"%}
+        <td class="border-l">-</td>
+        {% else %}
+        <td class="border-l">{{m.esa_mark}}</td>
+        {% endif %}
+        {% endif %}
+        <td class="border-l">{{m.improvement}}</td>
+        {% if m.is_passed == "F"%}
+        <td class="border-l"><span class="circleFail">{{m.total_mark}}</span></td>
+        {% else %}
+        <td class="border-l">{{m.total_mark}}</td>
+        {% endif %}
+        <td class="border-l">{{m.is_passed}}</td>
+        {% endfor %}
+        {% if i.is_passed_count == "Failed"%}
+        <td class="border-l"><span class="circleFail">{{i.total_mark}}</span></td>
+        {% else %}
+        <td class="border-l">{{i.total_mark}}</td>
+        {% endif %}
+        <td class="border-l">{{i.tot_percentage}}</td>
+        {% if i.is_passed_count == "Failed"%}
+        <td class="border-l">-</td>
+        {% else %}
+        <td class="border-l">{{i.overall_grade}} </td>
+        {% endif %}
+        <td class="border-l">{{i.attds}} </td>
+        <td class="border-l">{{i.is_passed_count}}</td>
+      </tr>
+      {% endfor %}
+
+
+
+
+
+    </table>
+    <table class="borderz" style="margin-bottom: 0px; margin-top: 5px; width: max-content; float: left;">
+      <tr class="borderz" style="text-align: left; font-size: 13px;">
+        <th class="space1" colspan="3">Course</th>
+        <th class="space1 borderz cent">Max.CA</th>
+        <th class="space1 borderz cent">Max.ESA</th>
+      </tr>
+
+
+      {% for k in j.0.coursedetails %}
+      <tr style="text-align: left; font-size: 13px;">
+        <td class="space1 borderb">{{k.coursecode}}</td>
+        <td class="space1 borderb">&nbsp;-&nbsp;</td>
+        <td class="space1 borderb">{{k.coursename}}</td>
+        <td class="space1 borderz cent">{{k.max_ca}}</td>
+        <td class="space1 borderz cent">{{k.max_ese}}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    <table style="page-break-after: always;">
+      <tr>
+        <td style="text-align: right; padding: 0px 0px 0px 0px; font-size: 15px;">
+          Asst.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;S.O&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;A.R&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Controller
+          of Examinations</td>
+      </tr>
+    </table>
+    {% comment %} <table style="page-break-after: always;">
+      <tr>
+        <td style="padding-top: 10px;">
+          <code>
+                            GP (Grade Point) = ((ESA+CA)/10) | CP (Credit Point) = GP*Credit | To.CP (Total Credit Point) = CP1+CP2+.......CPn | SCPA (Semester Credit Point Average) = To.CP/Cr. | CA (Continuous Assessment) | ESA (End Semester Assessment) | G (Grace Mark Awarded for the Course) | R (Revaluation Mark Awarded for the Course) | Addl (Additional) | Chrmn (Chairman) | Cr. (Sem credit) | TO.CP (Total Credit Point) 
+                        </code>
+        </td>
+      </tr>
+    </table> {% endcomment %}
+  </section>
+  {% else %}
+  <section class="main">
+    <table>
+      <tr>
+        <td style="text-align: right; font-size: 12px;"><code>{{data.startdate}}</code></td>
+      </tr>
+      <tr>
+        <th style="text-align: center;"><img src="{% static 'assets/img/uok_logo.png' %}" width="75px;" height="75px;">
+        </th>
+      </tr>
+      <tr>
+        <th style="text-align: center; font-size: 19px; padding: 5px 0px;">UNIVERSITY OF KERALA</th>
+      </tr>
+      <tr style="text-align: center; font-size: 11px;">
+        <td style="width: auto; padding: 0px 0px 5px 0px;">Re-accredited by NAAC with A++ GRADE</td>
+      </tr>
+      <tr>
+        <th colspan="4" style="text-align: center; font-size: 16px; padding: 10px 0px 5px;">EXTENDED TABULATION SHEET
+        </th>
+      </tr>
+    </table>
+    <table style="margin-bottom: 5px;">
+      {% with std_data=j|first %}
+      <tr style="text-align: left; font-size: 13px;">
+        <td class="space">College</td>
+        <td class="space">&nbsp;:&nbsp;</td>
+        <td class="space">{{std_data.collegename}}&nbsp;({{std_data.collegecode}})</td>
+        <td class="space">Exam Code</td>
+        <td class="space">&nbsp;:&nbsp;</td>
+        <td class="space">{{std_data.examcode}}</td>
+      </tr>
+      <tr style="text-align: left; font-size: 13px;">
+        <td class="space">Programme</td>
+        <td class="space">&nbsp;:&nbsp;</td>
+        <td class="space">{{std_data.prgm_class}}&nbsp;{{std_data.prgmname}}&nbsp;({{std_data.prgmcode}})</td>
+        <td class="space">Scheme</td>
+        <td class="space">&nbsp;:&nbsp;</td>
+        <td class="space">{{std_data.schemename}}</td>
+      </tr>
+      <tr style="text-align: left; font-size: 13px;">
+        <td class="space">Month & Year</td>
+        <td class="space">&nbsp;:&nbsp;</td>
+        <td class="space">{{std_data.exammonth}}&nbsp;{{std_data.examyear}}</td>
+        <td class="space">Semester</td>
+        <td class="space">&nbsp;:&nbsp;</td>
+        <td class="space">{{std_data.semester}}</td>
+      </tr>
+
+
+      {% endwith %}
+
+    </table>
+    <table class="border" style="text-align: center; font-size: 13px; margin-bottom: 10px;">
+      <tr>
+        <th class="border pth" rowspan="3">Candidate Code</th>
+        <th class="border pth" rowspan="3">Candidate</th>
+
+        {% for k in j.0.coursedetails %}
+
+        <th class="border pth" colspan="5">{{k.coursecode}}</th>
+        {% endfor %}
+
+
+      </tr>
+
+      <tr>
+        {% for k in j.0.coursedetails %}
+
+        {% comment %} <th class="border pth" colspan="2">Evaluation</th>{% endcomment %}
+        <th class="border pth" rowspan="2">CA</th>
+        <th class="border pth" rowspan="2">ESA</th>
+        <th class="border pth" rowspan="2">Imp</th>
+        <th class="border pth" rowspan="2">Tot.</th>
+        <th class="border pth" rowspan="2">P/F</th>
+
+        {% endfor %}
+        <!-- <th class="border pth" rowspan="3">Cr.</th>   
+                    <th class="border pth" rowspan="3">To.CP</th> -->
+
+
+
+      </tr>
+      <tr>
+        {% for k in j.0.coursedetails %}
+
+        {% comment %} <th class="border pth">Addl</th>{% endcomment %}
+        {% comment %} <th class="border pth">Chief</th>{% endcomment %}
+        {% comment %} <th class="border pth">Chrmn</th> {% endcomment %}
+
+        {% endfor %}
+
+
+      </tr>
+      {% for i in j %}
+
+      <tr>
+        <td class="border-l">{{ i.candidate_code }}</td>
+        <td class="border-l text-left">{{i.candidate}}</td>
+        {% for m in i.coursedetails %}
+        <td class="border-l">{{m.ca_mark}}</td>
+        {% if m.is_passed == "F"%}
+        {% if m.exam_status == "A" %}
+        <td class="border-l">Ab</td>
+        {% else %}
+        {% if m.exam_status == "SMP" %}
+        <td class="border-l">-</td>
+        {% else %}
+        <td class="border-l"><span class="circleFail">{{m.esa_mark}}</span></td>
+        {% endif %}
+        {% endif %}
+        {% else %}
+        {% if m.exam_status == "SMP"%}
+        <td class="border-l">-</td>
+        {% else %}
+        <td class="border-l">{{m.esa_mark}}</td>
+        {% endif %}
+        {% endif %}
+        <td class="border-l">{{m.improvement}}</td>
+        {% if m.is_passed == "F"%}
+        <td class="border-l"><span class="circleFail">{{m.total_mark}}</span></td>
+        {% else %}
+        <td class="border-l">{{m.total_mark}}</td>
+        {% endif %}
+        <td class="border-l">{{m.is_passed}}</td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+
+
+    </table>
+    <table class="borderz" style="margin-bottom: 0px; margin-top: 5px; width: max-content; float: left;">
+      <tr class="borderz" style="text-align: left; font-size: 13px;">
+        <th class="space1" colspan="3">Course</th>
+        <th class="space1 borderz cent">Max.CA</th>
+        <th class="space1 borderz cent">Max.ESA</th>
+      </tr>
+
+
+      {% for k in j.0.coursedetails %}
+      <tr style="text-align: left; font-size: 13px;">
+        <td class="space1 borderb">{{k.coursecode}}</td>
+        <td class="space1 borderb">&nbsp;-&nbsp;</td>
+        <td class="space1 borderb">{{k.coursename}}</td>
+        <td class="space1 borderz cent">{{k.max_ca}}</td>
+        <td class="space1 borderz cent">{{k.max_ese}}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    <table style="page-break-after: always;">
+      <tr>
+        <td style="text-align: right; padding: 0px 0px 0px 0px; font-size: 15px;">
+          Asst.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;S.O&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;A.R&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Controller
+          of Examinations</td>
+      </tr>
+    </table>
+    {% comment %} <table style="page-break-after: always;">
+      <tr>
+        <td style="padding-top: 10px;">
+          <code>
+                            GP (Grade Point) = ((ESA+CA)/10) | CP (Credit Point) = GP*Credit | To.CP (Total Credit Point) = CP1+CP2+.......CPn | SCPA (Semester Credit Point Average) = To.CP/Cr. | CA (Continuous Assessment) | ESA (End Semester Assessment) | G (Grace Mark Awarded for the Course) | R (Revaluation Mark Awarded for the Course) | Addl (Additional) | Chrmn (Chairman)
+                        </code>
+        </td>
+      </tr>
+    </table> {% endcomment %}
+  </section>
+
+  {% endif %}
+
+  {% endfor %}
+
+  <!-- END -->
+</body>
+
+</html>
+
+<script src="{% static 'assets/js/libs/jquery-3.1.1.min.js' %}"></script>
+<script src="{% static 'assets/js/qr.js' %}"></script>
+<script type="text/javascript" src="{% static 'assets/js/jquery.qrcode.min.js' %}"></script>
+
+<script>
+  $(document).ready(function () {
+
+
+    window.print();
+
+
+  });
+</script>
