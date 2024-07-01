@@ -446,10 +446,11 @@
                       </tr>
                     </table> -->
                 </table>
+
                 <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5"
                   style="will-change: transform;">
                   <a id="academic" class="dropdown-item" href="javascript:void(0);" data-toggle="modal"
-                    data-target=".bd-example-modal-lgsb1" data-user=${e}>Student History</a>
+                    data-target=".bd-example-modal-lgsb1" data-user=${e} hidden>Student History</a>
                 </div>
                 </section>
                 <!-- END -->
@@ -506,19 +507,17 @@
 
 <script>
   function check() {
-    // Clear the modal content before opening
-    // clearModal(); // Clear the modal content
     $('#academic').trigger('click');
-
-
   }
 
+  // $('#cancelbutton').click(function () {
+  //   console.log('hey')
+  //   var modalBody = document.querySelector('.bd-example-modal-lgsb1 .modal-body');
 
-  // function clearModal() {
-  //   console.log('Clearing modal content');
-  //   $('#academic').empty();
+  //   // Clear the modal contents
+  //   modalBody.innerHTML = '';
+  // });
 
-  // }
   function checkz() {
     var z = document.getElementById("dblz");
     z.style.display = "block";
@@ -850,7 +849,6 @@
   //   reader.readAsDataURL(this.files[0]);
   // });
 
-
   $(document).ready(function () {
     $(".bd-example-modal-lgsb1").on('show.bs.modal', function (e) {
       var token = '{{csrf_token}}';
@@ -861,7 +859,6 @@
       // curr_candidate = candidates.filter((obj) => obj.user == user)[0]
       // var cand_code = curr_candidate.candidateCode;
       var cand_code = $('#candid').val();
-      console.log(cand_code)
 
       $.ajax({
         headers: { "X-CSRFToken": token },
@@ -878,9 +875,13 @@
           var markdetail = res.data.markdetails
           var conmarkdet = res.data.conmarkdet
           var totalmark = res.data.totalmark
-          console.log(semdetail)
-          semtbody = "#sem1"
-          var sembody = $(semtbody);
+          var secmark = res.data.secmark
+          var mrkclass = res.data.mrkclass
+          var per = res.data.perc
+          var sembody = $("#sem1");
+
+          // semtbody = "#sem1"
+          // var sembody = $(semtbody);
           sembody.empty();
           var s;
           $('#mdl-sem').empty();
@@ -932,7 +933,7 @@
                         <thead id="tablehead1">
                           <tr>
                             <th class="border pth" rowspan="2" style=" min-width: 100px;" >Code</th>
-                            <th class="border pth" rowspan="3" style=" min-width: 400px;" >Course</th>
+                            <th class="border pth" rowspan="3" style=" min-width: 450px;" >Course</th>
                             <th class="border pth" rowspan="2" style="padding: 5px; ">CA Marks</th>
                             <th class="border pth" rowspan="2" style="padding: 5px; ">CA imp</th>
                             <th class="border pth" rowspan="2" style="padding: 5px; ">CA Sup</th>
@@ -965,7 +966,6 @@
                   let examyear = semdetail[i]['exam']['exam_Year'];
                   // regexamcode.push(markdetail[j]['examcode'] semdetail[i]['exam']['exam_Month']);
                   regexamcode.push(`${examCode}(${exammonth} ${examyear})`);
-                  console.log('regex', regexamcode)
                 }
                 else {
                   let examCode = semdetail[i]['exam']['exam_Code'];
@@ -1008,8 +1008,6 @@
             // if ((i + 1 >= semdetail.length) || (semdetail[i]['semester'] != semdetail[i + 1]['semester'])) {
             if ((i + 1 >= semdetail.length) || (semdetail[i]['semester'] != semdetail[i + 1]['semester'])) {
               s = 0
-              // hello
-              console.log('sem', semdetail[i]['semester'])
               dethtml += `<br> <br>
                 <table class="border" style="text-align: center; font-size: 13px; width: 100%;">
                       <thead>
@@ -1039,9 +1037,7 @@
                         `
             }
             regec = Array.from(new Set(regexamcode));
-            // console.log(regec)
             impec = Array.from(new Set(impexamcode));
-            console.log(impec)
             for (k = 0; k < conmarkdet.length; k++) {
 
               if (semdetail[i]['semester'] == conmarkdet[k]['semester']) {
@@ -1061,7 +1057,6 @@
               }
 
             }
-            // hello
             dethtml += `<thead><tr>
                             <th style="border: 1px solid gray; text-align: left; font-size: 1em; padding: 10px;" class="pth" colspan="8">Regular ExamCode:${regec.join(', ')}
                             </th>`
@@ -1102,6 +1097,7 @@
                       </tr> 
                       
             `
+
             sembody.append(dethtml)
             //  border: 1px solid gray; 
             dethtml = ' '
@@ -1112,14 +1108,43 @@
             }
 
           }
+          sembody.append(`<tr style="height: 40px;"></tr> 
+          <th colspan="2" style="text-align: center; font-size: 1.2em ; padding: 3px 0px 3px;">Consolidated
+            Details
+          </th> 
+          <tr style="height: 20px;"></tr> 
+          <tr>                                 
+                                    <th class="pth" style="text-align: left; ">
+                                        Secured/Total &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp 
+                                        &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp&nbsp 
+                                        :&nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp 
+                                        &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp ${secmark}
+                                    </th>
+                                    </tr>
+                                    <tr>
+                                      <th class="pth" style="text-align: left; ">
+                                        Percentage &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp 
+                                        &nbsp &nbsp &nbsp &nbsp&nbsp&nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp   
+                                        : &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp 
+                                        &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp&nbsp ${per}%
+                                    </th>
+                                </tr>
+                                    <tr>
+                                      <th class="pth" style="text-align: left; ">
+                                        Class/Grade &nbsp &nbsp &nbsp &nbsp&nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp 
+                                        &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp&nbsp   
+                                        :&nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp 
+                                        &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp&nbsp ${mrkclass}
+                                    </th>
+                                    </tr>
+                                    
+          
+          `)
 
 
-          console.log('regular', regec)
-          console.log('imp', impec)
 
 
         },
-
         error: function (xhr, status, error) {
 
         }
@@ -1191,7 +1216,6 @@
   $(document).ready(function () {
     $('#candid').on('input', function () {
       var cand_code = $(this).val();
-      console.log(cand_code)
       if (cand_code) {
         $('#submit').prop('disabled', false);
       } else {
@@ -1377,6 +1401,25 @@
 
 
 
+</script>
+<script>
+  // Get the modal body element
+  const modalBody = document.getElementById('modal-body');
+
+  // Add an event listener to the form submission
+  document.getElementById('myForm').addEventListener('submit', function (event) {
+    event.preventDefault(); // Prevent the form from submitting
+
+    // Clear the modal contents
+    modalBody.innerHTML = ''; // Clear the modal body
+
+    // Load the new candidate code details
+    const candid = document.getElementById('candid').value;
+    loadCandidateCodeDetails(candid, function (details) {
+      // Render the new candidate code details in the modal body
+      modalBody.innerHTML = renderCandidateCodeDetails(details);
+    });
+  });
 </script>
 
 {% endblock head %}
