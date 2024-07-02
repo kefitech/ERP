@@ -3047,6 +3047,18 @@ END CUSTOM STYLE FILE  -->
                                             <th class="border pth" rowspan="1">ESA</th>
                                             <th class="border pth" rowspan="1">Total</th>
                                         </tr>`
+                                results.sort((a, b) => {
+                                            const endsWithAorB = (code) => /(A1|A2|B1|B2)$/.test(code);
+                                            if (endsWithAorB(a.courseCode) && !endsWithAorB(b.courseCode)) {
+                                                return -1;
+                                            } else if (!endsWithAorB(a.courseCode) && endsWithAorB(b.courseCode)) {
+                                                return 1;
+                                            } else if (endsWithAorB(a.courseCode) && endsWithAorB(b.courseCode)) {
+                                                return a.courseCode.localeCompare(b.courseCode);
+                                            } else {
+                                                return a.courseCode.localeCompare(b.courseCode);
+                                            }
+                                        });
                                 $.each(results, function (index, result) {
 
                                     var max_intern = result.internMax

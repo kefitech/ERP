@@ -1865,7 +1865,7 @@
 
                             $.each(candidates, function (index, candidate) {
                                 console.log(candidate)
-
+                                
                                 $("#style-2").DataTable().row.add([
                                     candidate.examReg,
                                     index + 1,
@@ -2784,6 +2784,7 @@
 
 
             }
+        
         else
 
         {  
@@ -2813,9 +2814,29 @@
                         <th class="border pth" style="text-align: center;">Semester ${sgpa.semesterId}</th>
                         <th class="border pth" style="text-align: left;" colspan ="5"></th>
                         </tr>`);
-              results = results_total.filter((obj) => ('semesterId' in obj) && ($.inArray(obj.semesterId, semlist) !== -1))
+            results = results_total.filter((obj) => ('semesterId' in obj) && ($.inArray(obj.semesterId, semlist) !== -1))
+            
+            
+            //   results = results_total.filter((obj) => ('courseType' in obj) && ($.inArray(obj.courseType, plvf_course_types) == -1))
+              
+
+            results.sort((a, b) => {
+                const endsWithAorB = (code) => /(A1|A2|B1|B2)$/.test(code);
+                if (endsWithAorB(a.courseCode) && !endsWithAorB(b.courseCode)) {
+                    return -1;
+                } else if (!endsWithAorB(a.courseCode) && endsWithAorB(b.courseCode)) {
+                    return 1;
+                } else if (endsWithAorB(a.courseCode) && endsWithAorB(b.courseCode)) {
+                    return a.courseCode.localeCompare(b.courseCode);
+                } else {
+                    return a.courseCode.localeCompare(b.courseCode);
+                }
+            });
+
+
               $.each(results, function (index, result) {
                 var total = result.externalMax == '-' ? result.internMax : (result.internMax == '-' ? result.externalMax : result.externalMax + result.internMax);
+                
                 grandtotalmax += total;
                 semtotalmax += total
                 tbody.append(`<tr>
