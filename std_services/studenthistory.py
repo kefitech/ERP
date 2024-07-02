@@ -1,4 +1,3 @@
-
 from rest_framework import status
 from rest_framework.response import Response
 from collections import defaultdict, Counter
@@ -13,7 +12,8 @@ from django.contrib.auth.models import User
 from django.db import connection
 # import datetime
 from django.conf import settings
-
+from django.db.models.functions import Right
+import math
 # from util.models import *
 # from util.models import *
 # from .serializers import *
@@ -37,42 +37,36 @@ from psycopg2.extras import Json
 from util.constants import *
 from river.models import State
 from river.utils.exceptions import RiverException
-
 import result
 from camp_mgmt.assignexaminer import ExminersApproval
 from certificates.serializers import (
     AllSemSGPASerializer,
     MarkGradeSerializers,
-    SubsectionProgramTypeSerializer,
     ConsolidatedMarkSerializer
 )
 from util.constants import (
-    ACTIVE,
-    UGCONSOLIDATED_ORIGINAL,
+    
     ACTIVE_STATE,
     BAD_GATEWAY,
     BAD_GATEWAY_ERROR_CODE,
-    DELETE,
-    FETCH_SUCCESS_MSG,
-    MRK_GENERATE_MSG,
-    MRK_PUBLISH_MSG,
-    PENDING,
-    PROGRAMME_CATEGORY_FETCH_SUCCESS_MSG,
-    SCHEME_FETCH_MSG,
-    SEMESTER_FETCH_SUCCESS_MSG,
-    CONSOLIDATED_ORIGINAL,
+    FETCH_SUCCESS_MSG,   
     format_response,
     logger,
 )
 from util.models import (
+    StudentDetail,
+    Programme,
+    SchemeSyllabusYear,
+    SyllabusMaster,
     SGPA,
     StudentSemesterCourse,
-    SubsectionProgramme,
-    GradeCardExtention
+    GradeCardExtention,
+    UniversityRegulationSchemeProgrammeParams,
+    ProgrammeSemester
 )
 
+from tabulation.rank_register import find_class
 
-from certificates.certificate_utilities import *
 
 class studenthistory(APIView):
     def get(self, request):                  
@@ -83,16 +77,16 @@ class studenthistory(APIView):
         try:
 
             candid=request.data.get('candid')
-            #Taking semester details examcode etc for comparing  
             studet=StudentDetail.objects.filter(candidate_code=candid).last()
             studname=studet.student.user.first_name+' '+studet.student.user.last_name
-
-            sgpa=SGPA.objects.filter(
+            
+            #------------------------->Academic Details Section <------------------------
+                        
+            #Taking semester details examcode etc for comparing i.e for the outer loop to loop through semesters
+            sgpa=SGPA.objects.filter( #47421551031
                 student_semester__student_details__candidate_code=candid,  #47421551014
             ).order_by('student_semester')
             sem_exam_details=AllSemSGPASerializer(sgpa,many=True).data
-            
-            #--------------->Academic Details <---------------
 
             #To take data of the entire courses to display in student exam details
             gce=GradeCardExtention.objects.filter(
@@ -101,29 +95,29 @@ class studenthistory(APIView):
             markdetails=MarkGradeSerializers(gce,many=True).data
             con_mark_det=[]
 
-            #--------------->Consolidated List <---------------
+                            #------->Consolidated List <------
             
             #Taking data for the consolidated list 
             #Using distinct because we dont want the courses to repeat again since we need a consolidated list.
-            ssc=StudentSemesterCourse.objects.filter(student_semester__student_details__candidate_code=candid).order_by('prgm_sem_course__course__code','student_semester')
+            stusemcrs=StudentSemesterCourse.objects.filter(student_semester__student_details__candidate_code=candid).order_by('prgm_sem_course__course__code','student_semester')
 
-            for i in ssc:
-                gc=GradeCardExtention.objects.filter(student_semester_course=i).distinct(
+            for i in stusemcrs:
+                grdcrd=GradeCardExtention.objects.filter(student_semester_course=i).distinct(
                     'student_semester_course__prgm_sem_course__course__code').order_by(
                     'student_semester_course__prgm_sem_course__course__code') 
-                conmrk=ConsolidatedMarkSerializer(gc,many=True).data
+                conmrk=ConsolidatedMarkSerializer(grdcrd,many=True).data
                 con_mark_det.extend(conmrk)
             
-            #--------------->Final Grade & Mark <---------------
+                            #------->Final Grade & Mark <-------
 
             #To take data of highest mark and grade of semesters for pass condition.
             sgpadup=SGPA.objects.filter(
                 student_semester__student_details__candidate_code=candid,  #47421551014
                 status_id=48
             ).order_by('student_semester')
-            semexamdetails=AllSemSGPASerializer(sgpadup,many=True).data
+            pass_sem_mrk=AllSemSGPASerializer(sgpadup,many=True).data
             
-            #This function returns each semester with highest mark and avoids duplication of semesters by comapring totalmarks with same semester.
+            #This function returns each semester with highest mark and avoids duplication of semesters by comparing totalmarks with same semester.
             def sgpa_mark_filter(sgpa_mark):
                 """
                 Returns SGPA list with highest mark.
@@ -143,12 +137,73 @@ class studenthistory(APIView):
                         seen_semester_ids.add(semester_id)
                         new_sgpa_mark.append(item)
                 return new_sgpa_mark
-            sgpamark=sgpa_mark_filter(semexamdetails)
-           
+            sgpamark=sgpa_mark_filter(pass_sem_mrk)
+
+           #------------------------------->Consolidated Details Section <--------------------------   
+                                                  
+                    #----->This section returns secured marks out of aggregrate marks and class of pass students <----                              
+                                #------> Taking aggregate marks <-----
+
+           #Fetching programme id  
+            pgmcod=candid[:3]
+            pgm=Programme.objects.filter(code=pgmcod).first()
+
+            #Checking whether the student have written complete sem exams.
+
+            #taking whole semester list of the programme            
+            sem=ProgrammeSemester.objects.filter(programme=pgm).order_by('semester')
+            pgm_sem_lis=[i.semester.title for i in sem]
+            sgpa_sem_lis=[i['semester'] for i in sgpamark]  #passed semesters list 
+
+            check=sorted(pgm_sem_lis)==sorted(sgpa_sem_lis) #If true the student have written all exams in semester and passed.
+            
+            if check:
+                #Fetching scheme id  
+                studet=StudentDetail.objects.filter(candidate_code=candid,status_id=ACTIVE_STATE).first()
+                adm_yr=studet.admission_year.id
+
+                sylbs=SyllabusMaster.objects.filter(programme_id=pgm.id)
+                for i in sylbs:
+                    sylbsyr=SchemeSyllabusYear.objects.filter(syllabus=i,admission_year_id=adm_yr)
+                    scheme=[j.scheme.id for j in sylbsyr]    
+
+                #Taking aggregate marks using programmeid and scheme id
+                totmar=UniversityRegulationSchemeProgrammeParams.objects.filter(
+                    regulation_scheme_pgm__programme__id=pgm.id,
+                    regulation_scheme_pgm__scheme__id__in=scheme,
+                    parameter__code='103'   #103-code for aggregate mark
+                    ).first()
+                agg_mark=totmar.parameter_value
+                
+                                    #------> Fetching scored marks <-----
+
+                #Taking total marks for all senester from SGPA
+                gnd_total=0.0
+                for i in sgpamark:
+                    gnd_total+=float(i['total'])                    
+                    sec_mark=f"{gnd_total}/{agg_mark}"
+                                                        
+                                    #------> Finding class <------
+                
+                #Taking pgmtypeid and pgmid to pass as parameters to find_class function
+                pgm=stusemcrs[0].prgm_sem_course.programme_semester.programme
+                pgmtypid=pgm.programme_type.id 
+                pgmid=pgm.id
+                cls=find_class(agg_mark,gnd_total,pgmtypid,pgmid)
+                per=float(gnd_total)/float(agg_mark)*100
+                percent=f"{per:.2f}"
+                # perc = math.floor(per * 100) / 100
+                # percent=f"{perc:.2f}"
+                
+            else:
+                sec_mark=' '
+                cls=' '
+                per=' '
+
             return format_response(
                 True,
                 FETCH_SUCCESS_MSG,
-                data={'studname':studname,'semdetails':sem_exam_details,'markdetails':markdetails,'conmarkdet':con_mark_det,'totalmark':sgpamark}, 
+                data={'studname':studname,'semdetails':sem_exam_details,'markdetails':markdetails,'conmarkdet':con_mark_det,'totalmark':sgpamark,'secmark':sec_mark,'mrkclass':cls,'perc':percent}, 
                 status_code=status.HTTP_200_OK,
                 template_name="Studenthistory.html",
             )
