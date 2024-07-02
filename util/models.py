@@ -4525,9 +4525,12 @@ class ProjectRejection(Base):
         
 class ExtTeacherAllocation(Base):
     
-    prgm_cors_sem_id = models.CharField(max_length=200)
-    collegebatch_prgm_sem_id = models.CharField(max_length=200,unique=True)
+    prgm_cors_sem_id = models.CharField(max_length=200,blank=True, null=True)
+    collegebatch_prgm_sem_id = models.CharField(max_length=200,blank=True, null=True)
     user_id = models.IntegerField()
+    college_id=models.IntegerField(blank=True, null=True)
+    parent_id=models.IntegerField(blank=True, null=True)
+    
     class Meta:
         db_table = "pgd_ext_tchr_allocation"
 
@@ -4632,6 +4635,24 @@ class Dummyfalsenumber(Base):
 
     class Meta:
         db_table = "pgd_dummy_falseno"  
+
+class CommissionMark(Base):
+    
+    student_semester_course_id = models.CharField(max_length=200,unique=True)
+    programme_course_semester_id= models.IntegerField(max_length=200,null=True,blank=True)
+    ca_mark =  models.IntegerField(max_length=200,null=True,blank=True)
+    commission_mark= models.IntegerField(max_length=200,null=True,blank=True)
+    final_mark=models.IntegerField(max_length=200,null=True,blank=True)
+    class Meta:
+        db_table = "pgd_commission_dfm_mark"
+class Commissioncors(Base):
+    
+    prgm_cors_sem_id = models.CharField(max_length=200)
+    cors_id = models.CharField(max_length=200,unique=True)
+    
+    class Meta:
+        db_table = "pgd_commission_crs"
+
 
 
 
