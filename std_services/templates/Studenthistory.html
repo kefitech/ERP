@@ -15,42 +15,7 @@
 <link href="plugins/flatpickr/custom-flatpickr.css" rel="stylesheet" type="text/css">
 <link href="plugins/noUiSlider/custom-nouiSlider.css" rel="stylesheet" type="text/css">
 <link href="plugins/bootstrap-range-Slider/bootstrap-slider.css" rel="stylesheet" type="text/css">
-
-<style>
-    #dbl {
-        display: none;
-    }
-
-    #dblz {
-        display: none;
-    }
-
-    .general-info .info .dropify-wrapper {
-        width: 100% !important;
-        height: 120px;
-        border: none;
-        border-radius: 6px;
-    }
-</style> -->
-<!--  END CUSTOM STYLE FILE  -->
-<!-- <style>
-    input[type=date]:required:invalid::-webkit-datetime-edit {
-        color: transparent;
-    }
-
-    input[type=date]:focus::-webkit-datetime-edit {
-        color: black !important;
-    }
-
-    input[type=month]:required:invalid::-webkit-datetime-edit {
-        color: transparent;
-    }
-
-    input[type=month]:focus::-webkit-datetime-edit {
-        color: black !important;
-    }
-</style> -->
-<!-- BEGIN PAGE LEVEL STYLES -->
+ BEGIN PAGE LEVEL STYLES -->
 <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
 <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
 <!-- END PAGE LEVEL STYLES -->
@@ -217,72 +182,6 @@
                       <th class="text-center">Actions</th>
                     </tr>
                   </thead>
-                  <!-- <tbody>
-                    <tr>
-                      <td class="checkbox-column" onclick="checkz()"> 1 </td>
-                      <td class="text-center">1</td>
-                      <td>0000000</td>
-                      <td>Lorem Ipsum</td>
-                      <td>
-                        <div style="display: inline-flex;">
-                          <div class="t-dot bg-success mt-1"></div>
-                          &nbsp;Active
-                        </div>
-                      </td>
-                      <td>
-                        <div style="display: inline-flex;">
-                          <div class="t-dot bg-success mt-1"></div>
-                          &nbsp;Active
-                        </div>
-                      </td>
-                      <td class="text-center">
-                        <div class="dropdown custom-dropdown">
-                          <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5"
-                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                              stroke-linejoin="round" class="feather feather-more-horizontal">
-                              <circle cx="12" cy="12" r="1"></circle>
-                              <circle cx="19" cy="12" r="1"></circle>
-                              <circle cx="5" cy="12" r="1"></circle>
-                            </svg>
-                          </a>
-                        </div>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="checkbox-column" onclick="checkz()"> 2 </td>
-                      <td class="text-center">2</td>
-                      <td>00000000</td>
-                      <td>Lorem Ipsum</td>
-                      <td>
-                        <div style="display: inline-flex;">
-                          <div class="t-dot bg-warning mt-1"></div>
-                          &nbsp;Pending
-                        </div>
-                      </td>
-                      <td>
-                        <div style="display: inline-flex;">
-                          <div class="t-dot bg-warning mt-1"></div>
-                          &nbsp;Pending
-                        </div>
-                      </td>
-                      <td class="text-center">
-                        <div class="dropdown custom-dropdown">
-                          <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5"
-                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                              stroke-linejoin="round" class="feather feather-more-horizontal">
-                              <circle cx="12" cy="12" r="1"></circle>
-                              <circle cx="19" cy="12" r="1"></circle>
-                              <circle cx="5" cy="12" r="1"></circle>
-                            </svg>
-                          </a>
-                        </div>
-                      </td>
-                    </tr>
-                  </tbody> -->
                 </table>
               </div>
             </div>
@@ -341,110 +240,8 @@
 
                 <table class="no-border" style="text-align: center;font-size: 16px;">
                   <tbody id="sem1">
-                    <!--<tr>
-                        <th class="pth" style="text-align: left;">Semester</td>
-                        <th class="pth" style="text-align: left;" id="mdl-sem">:&nbsp;</th>
-                        </th>
-                      </tr>
-                      <tr>
-                        <td class="pth" style="text-align: left;">Exam Code </td>
-                        <td class="pth" style="text-align: left;" id="examcode">:&nbsp;
-                        </td>
-                        <td class="space" style="text-align: right;">Month & Year
-                        </td>
-                        <td class="space" style="text-align: right;">:</td>
-                        <td class="space" style="text-align: right;" id="month-year">:&nbsp;</td>
-                      </tr>
-                       <table class="border" style="text-align: center; font-size: 13px;">
-                        <thead id="tablehead1">
-                          <tr>
-                            <th class="border pth" rowspan="2">Code</th>
-                            <th class="border pth" rowspan="2">Course</th>
-                            <th class="border pth" rowspan="2">CA</th>
-                            <th class="border pth" rowspan="2">CA imp</th>
-                            <th class="border pth" rowspan="2">CA Sup</th>
-                            <th class="border pth" rowspan="2">ESA</th>
-                            <th class="border pth" rowspan="2">Mod</th>
-                            <th class="border pth" rowspan="2">Total</th>
-                            <th class="border pth" rowspan="2">Before scr</th>
-                            <th class="border pth" rowspan="2">After scr</th>
-                            <th class="border pth" rowspan="2">Before rv</th>
-                            <th class="border pth" rowspan="2">After rev</th>
-                            <th class="border pth" rowspan="2">Grade GP</th>
-                            <th class="border pth" rowspan="2">Grade CP</th>
-                            <th class="border pth" rowspan="2">Status</th>
-                          </tr>
-                        </thead>
-                        <tbody id="studentdetail">
-                          <tr>
-                            <td class="border-l">CS 0001</td>
-                            <td class="border-l" style=" text-align: left;">
-                              Methods ofAnalysis</td>
-                            <td class="border-l">00.00</td>
-                            <td class="border-l">00.00</td>
-                            <td class="border-l">00.00</td>
-                            <td class="border-l">00.00</td>
-                            <td class="border-l">00.00</td>
-                            <td class="border-l">00.00</td>
-                            <td class="border-l">00.00</td>
-                            <td class="border-l">00.00</td>
-                            <td class="border-l">00.00</td>
-                            <td class="border-l">00.00</td>
-                            <td class="border-l">00.00</td>
-                            <td class="border-l">00.00</td>
-                            <td class="border-l">00.00</td>
-                          </tr>
-                        </tbody>
-                      </table> -->
+
                   </tbody>
-
-                  <!-- <br> 
-                    <table class="border" style="text-align: center; font-size: 13px;">
-                      <tr>
-                        <th class="border pth" colspan="10">Semester</th>
-                      </tr>
-                      <tr>
-                        <th class="border pth" rowspan="2">Course Code</th>
-                        <th class="border pth" rowspan="2">Course</th>
-                        <th class="border pth" colspan="3">CA</th>
-                        <th class="border pth" colspan="3">ESA</th>
-                        <th class="border pth" rowspan="2">Grade</th>
-                        <th class="border pth" rowspan="2">Total</th>
-                      </tr>
-                      <tr>
-                        <th class="border pth">Awarded</th>
-                        <th class="border pth">Max.</th>
-                        <th class="border pth">Min.</th>
-                        <th class="border pth">Awarded</th>
-                        <th class="border pth">Max.</th>
-                        <th class="border pth">Min.</th>
-
-                      </tr>
-                      <tbody id="preview-body">
-                        <tr>
-                          <td class="border-l">CS 0001</td>
-                          <td class="border-l" style="text-align: left;">Spectroscopic
-                            Methods ofAnalysis</td>
-                          <td class="border-l">00.00</td>
-                          <td class="border-l">00.00</td>
-                          <td class="border-l">00.00</td>
-                          <td class="border-l">00.00</td>
-                          <td class="border-l">00.00</td>
-                          <td class="border-l">00.00</td>
-                          <td class="border-l">00.00</td>
-                          <td class="border-l">00.00</td>
-                        </tr>
-                      </tbody>
-                      <tr>
-                        <th style="border: 1px solid gray; text-align:center" class="pth" colspan="8">Regular ExamCode
-                        </th>
-                        <th style="border: 1px solid gray; text-align:center" class="pth">000
-                        </th>
-                        <th style="border: 1px solid gray; text-align:center" class="pth">000
-                        </th>
-
-                      </tr>
-                    </table> -->
                 </table>
 
                 <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5"
@@ -504,36 +301,6 @@
 <!-- <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script> -->
 <!-- BEGIN PAGE LEVEL SCRIPTS -->
 
-
-<script>
-  function check() {
-    $('#academic').trigger('click');
-  }
-
-  // $('#cancelbutton').click(function () {
-  //   console.log('hey')
-  //   var modalBody = document.querySelector('.bd-example-modal-lgsb1 .modal-body');
-
-  //   // Clear the modal contents
-  //   modalBody.innerHTML = '';
-  // });
-
-  function checkz() {
-    var z = document.getElementById("dblz");
-    z.style.display = "block";
-  }
-</script>
-
-<script>
-  var field = document.getElementById('city');
-  $('#done').on('click', function () {
-    field.required = false;
-  });
-  $('#done').on('blur', function () {
-    field.required = true;
-  });
-
-</script>
 
 <script>
   $(function () {
@@ -744,113 +511,36 @@
 <!-- <script src="{% static 'assets/js/users/account-settings.js' %}"></script> -->
 <!--  END CUSTOM SCRIPTS FILE  -->
 <script>
+  $(document).ready(function () {
+    $('#candid').on('input', function () {
+      var cand_code = $(this).val();
+      if (cand_code) {
+        $('#submit').prop('disabled', false);
+      } else {
+        $('#submit').prop('disabled', true);
+      }
+    });
 
-  // // var candidates = new Array();
-  // $("#submit").click(function () {
-  //   // $("#style-2").dataTable().fnClearTable();
-  //   $("#scroll").empty();
-  //   $("#publish").show();
+    $('#reset').click(function () {
+      $('#candid').val(''); // Clear the input field
+      $('#submit').prop('disabled', true); // Disable the submit button
+    });
+  });
+</script>
 
-  //   var prgm = $("#prgms").val();
-  //   var exam = $("#exams").val();
-  //   var clg = $("#clgs").val();
-  //   var scheme = $("#schemes").val()
+<script>
+  function check() {
+    $('#academic').trigger('click');
+  }
 
+</script>
 
-  //   var token = '{{csrf_token}}';
-  //   var url = "{% url 'publish-provisional-candidates' %}?format=json";
-  //   var res = $.ajax
-  //     ({
-  //       headers: { "X-CSRFToken": token },
-  //       type: "post",
-  //       url: url,
-  //       dataType: "json",
-  //       data: {
-  //         "prgm": prgm,
-  //         "exam": exam,
-  //         "clg": clg,
-  //         "scheme": scheme
-
-  //       },
-  //       success: (res) => {
-
-  //         if (res.success == true) {
-  //           $("#style-2").dataTable().fnClearTable()
-
-  //           var data = res.data;
-  //           candidates = data.candidates;
-  //           console.log(candidates)
-  //           // console.log(data)
-
-
-  //           $.each(candidates, function (index, candidate) {
-  //             // console.log(candidate)
-
-  //             $("#style-2").DataTable().row.add([
-  //               candidate.studDet,
-  //               index + 1,
-  //               candidate.candidateCode,
-  //               candidate.candidateName,
-  //               candidate.resultStatus,
-  //               candidate.generationStatus,
-  //               candidate.user
-
-
-  //             ]).draw();
-
-  //           })
-
-
-  //         }
-  //       }
-  //     });
-
-  // });
-
-  // $(".bd-example-modal-lgsb").on('show.bs.modal', function (e) {
-  //   var relatedElement = e.relatedTarget;
-  //   var user = relatedElement.dataset.user;
-  //   // console.log(user_id)
-  //   curr_candidate = candidates.filter((obj) => obj.user == user)[0]
-  //   var cand_name = curr_candidate.candidateName;
-  //   var course_name = curr_candidate.courseName
-  //   var month_year = curr_candidate.monthYear;
-  //   var exam_code = curr_candidate.examCode
-  //   var cand_code = curr_candidate.candidateCode;
-  //   var date_gen = curr_candidate.dateGen
-  //   var acc_class = curr_candidate.accClass
-  //   var prgm_name = curr_candidate.programmeName;
-  //   msg = `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that the above candidate has passed the <b>${prgm_name}</b > (Semester System) with details as shown below.
-  //           `
-  //   $("#mdl-candidate").html(`:&nbsp;${cand_name}`)
-
-
-
-  //   $("#mdl-msg").html(msg)
-  //   $("#mdl-course").html(`:&nbsp;${course_name}`)
-  //   $("#mdl-month-year").html(`:&nbsp;${month_year}`)
-  //   $("#mdl-exam-code").html(`:&nbsp;${exam_code}`)
-  //   $("#mdl-cand-code").html(`:&nbsp;${cand_code}`)
-  //   $("#mdl-date-gen").html(`&nbsp;${date_gen}`)
-  //   $("#mdl-class").html(`:&nbsp;${acc_class}`)
-  //   // $("#mdl-class").html()
-  // });
-
-
-
-  // var stud_det_ids = new Array();
-  // var base64data = '';
-  // $('#input-file-max-fs').change(function () {
-  //   var reader = new FileReader();
-  //   reader.onload = function () {
-  //     base64data = reader.result;
-  //     // console.log(base64data);
-  //   };
-  //   reader.readAsDataURL(this.files[0]);
-  // });
+<script>
 
   $(document).ready(function () {
     $(".bd-example-modal-lgsb1").on('show.bs.modal', function (e) {
+      // $(this).find('.modal-body').empty(); // Adjust the selector to target specific elements if needed
+
       var token = '{{csrf_token}}';
       var url = "{% url 'studenthistory' %}?format=json";
       // var relatedElement = e.relatedTarget;
@@ -1126,7 +816,7 @@
                                         Percentage &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp 
                                         &nbsp &nbsp &nbsp &nbsp&nbsp&nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp   
                                         : &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp 
-                                        &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp&nbsp ${per}%
+                                        &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp&nbsp ${per}
                                     </th>
                                 </tr>
                                     <tr>
@@ -1151,168 +841,9 @@
       })
     });
   });
-  $(".bd-example-modal-lgsa").on('show.bs.modal', function (e) {
-    stud_det_ids = new Array();
-
-    // Get a list of all checkboxes in the table with id "style-2"
-    var checkboxes = $('#style-2').find(':checkbox');
-
-    // Create an empty array to hold the selected rows
-    var selectedRows = [];
-
-
-
-
-    // Iterate through each checkbox and check if it's selected
-
-    $("#cand-selected").dataTable().fnClearTable();
-    checkboxes.each(function () {
-      if ($(this).is(':checked')) {
-        // If the checkbox is selected, get the row it belongs to and add it to the selectedRows array
-        var row = $(this).closest('tr');
-        selectedRows.push(row);
-
-        var stud_det = $(this).data('stud-det');
-        // console.log(stud_det)
-        stud_det_ids.push(stud_det);
-
-      }
-    });
-
-
-    if ($.isEmptyObject(selectedRows)) {
-      $("#confirm_extend_button").prop('disabled', true)
-    }
-    else {
-      $("#confirm_extend_button").prop('disabled', false)
-    }
-    // Now you can do whatever you want with the selected rows
-    var indx = 0;
-    selectedRows.forEach(function (row) {
-
-      var cand_code = row.find('td:eq(2)').text();
-      var cand_name = row.find('td:eq(3)').text();
-      if (cand_code !== '') {
-        indx += 1
-
-        $("#cand-selected").DataTable().row.add([
-          indx,
-          cand_code,
-          cand_name
-        ]).draw();
-      }
-
-    });
-
-
-  });
-
-
-
 
 </script>
 
-<script>
-  $(document).ready(function () {
-    $('#candid').on('input', function () {
-      var cand_code = $(this).val();
-      if (cand_code) {
-        $('#submit').prop('disabled', false);
-      } else {
-        $('#submit').prop('disabled', true);
-      }
-    });
-
-    $('#reset').click(function () {
-      $('#candid').val(''); // Clear the input field
-      $('#submit').prop('disabled', true); // Disable the submit button
-    });
-  });
-</script>
-<!-- <script>
-  function printModalContent() {
-    const modalContent = document.querySelector('.bd-example-modal-lgsb1');
-    const clonedContent = modalContent.cloneNode(true);
-
-    const printWindow = window.open('', '_blank');
-    printWindow.document.body.appendChild(clonedContent);
-
-    const styles = `
-    <style>
-      .modal {
-        display: block !important;
-        opacity: 1 !important;
-        visibility: visible !important;
-      }
-      .modal table,
-      .modal table th,
-      .modal table td {
-        border: 1px solid black;
-        text-align: center;
-        font-size: 13px;
-      }
-      @page {
-        size: A4 landscape;
-        margin: 0;
-      }
-      
-      .modal table.no-border,
-      .modal table.no-border th{
-        border: none ;  
-      }
-      .modal table.no-border td {
-        border: none;    
-      }
-      .modal table.no-border {
-        margin: 0 auto;
-      }
-      
-      .modal table.border thead th {
-      border-bottom: 2px solid black; /* Add a thicker border to the bottom of th elements in the thead */
-      }
-      .modal table.border th:not(:last-child) {
-    border-right: 1px solid black; /* Add a right border to all th elements except the last one */
-      }
-
-      .modal table.border {
-      border-collapse: collapse;
-      width: 100%;
-      border: 1px solid black; /* Add a border to the entire table */
-      page-break-inside: avoid; /* Avoid breaking the table across pages */
-      }
-      .modal table.border th,
-      .modal table.border td {
-      text-align: center;
-      font-size: 13px;
-      border: 1px solid black; /* Add a border to th and td */
-      padding: 5px; /* Add padding for better appearance */
-      }
-  .modal table.border th {
-    border-bottom: none; /* Remove bottom border from th */
-  }
-  .modal table.border td {
-    border-top: none; /* Remove top border from td */
-  }
-  .modal table.border thead th {
-    border-bottom: 2px solid black; /* Add a thicker border to the bottom of th elements in the thead */
-    
-  }
-  #printbutton,#cancelbutton {
-      display: none; /* Hide the print button when printing */
-    }
-  
-     
-    </style>
-    `;
-    
-    printWindow.document.head.innerHTML += styles;
-    printWindow.print();
-  }
-
-  document.querySelector('#printButton').addEventListener('click', printModalContent);
-
-
-</script> -->
 
 <script>
   function printModalContent() {
@@ -1402,6 +933,18 @@
 
 
 </script>
+
+
+<!-- <script>
+  $(document).ready(function () {
+    $('.bd-example-modal-lgsb1').on('hidden.bs.modal', function () {
+      // $(this).find('.modal-body').empty();
+
+      location.reload();
+    });
+  });
+</script> -->
+
 <script>
   // Get the modal body element
   const modalBody = document.getElementById('modal-body');

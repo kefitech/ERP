@@ -191,14 +191,14 @@ class studenthistory(APIView):
                 pgmid=pgm.id
                 cls=find_class(agg_mark,gnd_total,pgmtypid,pgmid)
                 per=float(gnd_total)/float(agg_mark)*100
-                percent=f"{per:.2f}"
+                percent=f"{per:.2f}%"
                 # perc = math.floor(per * 100) / 100
                 # percent=f"{perc:.2f}"
                 
             else:
                 sec_mark=' '
                 cls=' '
-                per=' '
+                percent=' '
 
             return format_response(
                 True,
