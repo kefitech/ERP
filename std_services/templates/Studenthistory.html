@@ -540,6 +540,9 @@
   $(document).ready(function () {
     $(".bd-example-modal-lgsb1").on('show.bs.modal', function (e) {
       // $(this).find('.modal-body').empty(); // Adjust the selector to target specific elements if needed
+      console.log('hey', $(this).find('.modal-body '));
+
+      $(this).find('.modal-body .dynamic-content').empty();
 
       var token = '{{csrf_token}}';
       var url = "{% url 'studenthistory' %}?format=json";
@@ -598,7 +601,7 @@
 
               sembody.append(` <tr style="height: 20px;"></tr> 
                                 <tr>                                 
-                                    <th class="pth" style="text-align: center; font-size: 1.2em;">
+                                    <th class="pth" style="text-align: center; font-size: 1.5em;">
                                         Semester:${semdetail[i]['semester']}
                                     </th>
                                   <br>
@@ -623,7 +626,7 @@
                         <thead id="tablehead1">
                           <tr>
                             <th class="border pth" rowspan="2" style=" min-width: 100px;" >Code</th>
-                            <th class="border pth" rowspan="3" style=" min-width: 450px;" >Course</th>
+                            <th class="border pth" rowspan="3" style=" min-width: 350px;" >Course</th>
                             <th class="border pth" rowspan="2" style="padding: 5px; ">CA Marks</th>
                             <th class="border pth" rowspan="2" style="padding: 5px; ">CA imp</th>
                             <th class="border pth" rowspan="2" style="padding: 5px; ">CA Sup</th>
@@ -639,7 +642,7 @@
                             <th class="border pth" rowspan="2" style="padding: 5px; " hidden>Grade GP</th>
                             <th class="border pth" rowspan="2" style="padding: 5px; " hidden>Grade CP</th>
                             <th class="border pth" rowspan="2" style="padding: 5px; ">Status</th>
-                            <th class="border pth" rowspan="2" style="padding: 5px; min-width: 50px;">Remark</th>
+                            <th class="border pth" rowspan="2" style="padding: 5px; min-width: 120px;">Remark</th>
 
                           </tr>
                         </thead>
@@ -667,7 +670,7 @@
                 tableHTML += `   
                <tr>
                 <td class="border-l">${markdetail[j]['crscode']} </td>
-                  <td class="border-l" " text-align: left;">${markdetail[j]['crsname']} </td>
+                  <td class="border-l" style=" text-align: left;" >${markdetail[j]['crsname']} </td>
                             <td class="border-l" >${markdetail[j]['camark']}</td>
                             <td class="border-l">${markdetail[j]['caimp']}</td>
                             <td class="border-l">${markdetail[j]['casup']}</td>
@@ -683,7 +686,7 @@
                             <td class="border-l" hidden>${markdetail[j]['gradepoint']}</td>
                             <td  class="border-l" hidden>${markdetail[j]['creditpoint']}</td>
                             <td class="border-l">${markdetail[j]['status']}</td>
-                            <td class="border-l">${markdetail[j]['remark']}</td>
+                            <td class="border-l" style="word-wrap: break-word; max-width: 120px; overflow-wrap: break-word; white-space: normal;">${markdetail[j]['remark']}</td>
 
                                       </tr>
                                             `

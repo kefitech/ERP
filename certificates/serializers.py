@@ -1164,7 +1164,8 @@ class MarkGradeSerializers(serializers.ModelSerializer):
                 return "-"
         except Exception as e:
             logger.error(e,exc_info=True)
-    #Taking remarks such as witheld,notional,improvement
+
+    #Taking remarks such as witheld,notional,improvement,cancellation
     def get_remark(self,obj):
         try:
             
@@ -1254,50 +1255,62 @@ class ConsolidatedMarkSerializer(serializers.ModelSerializer):
         except Exception as e:
             logger.error(e,exc_info=True) 
 
-# #For taking regular exam marks
+#For taking regular exam marks.Take the greatest of esa mark , revision and scrutiny
     def get_esamark(self,obj):
         try:
+            marks=[]
             exmregcrs=ExamRegistrationCourseMapper.objects.filter(
                                                     # exam_registration=obj.exam_registration,
                                                     student_semester_course=obj.student_semester_course,
                                                     exam_type_id=1).first()  #Regular
+            marks.append(mark_decrypt(obj.revaluation_mark))
+            marks.append(mark_decrypt(obj.scrunity_mark))
+
             gce=GradeCardExtention.objects.filter(digital_false_no__exam_registration_course=exmregcrs)
             if gce.exists():
-                for i in gce:
-                    esamark=mark_decrypt(i.esa_mrk)
-                    return esamark
-
+                for i in gce:                    
+                    marks.append(mark_decrypt(i.esa_mrk))                   
+                esamark=max(marks)
+                return esamark
+                
             else:
                 return '-'
-
+            
         except Exception as e:
             logger.error(e,exc_info=True) 
 
+#For taking imp exam marks.If esamarkimp is greater than rev and scrutiny marks then return it. Comparison with esamark regular is already done 
     def get_esamarkimp(self,obj):
         try:
-            mark=[]
+            marks=[]
             exmregcrs=ExamRegistrationCourseMapper.objects.filter(
                                                     # exam_registration=obj.exam_registration,
                                                     student_semester_course=obj.student_semester_course,
-                                                    exam_type_id=2) #improvement
+                                                    exam_type_id=2).first() #improvement
+            marks.append(mark_decrypt(obj.revaluation_mark))
+            marks.append(mark_decrypt(obj.scrunity_mark))
             if exmregcrs:
-                for i in exmregcrs:
-                    gce=GradeCardExtention.objects.filter(digital_false_no__exam_registration_course=i)
-                    if gce.exists():
-                        for i in gce:
-                            impmarks=mark_decrypt(i.esa_mrk)
-                            mark.append(impmarks)
-                        esamark=max(mark)
-                        return esamark
+                gce=GradeCardExtention.objects.filter(digital_false_no__exam_registration_course=exmregcrs)
+                if gce.exists():
+                    impmarks=mark_decrypt(gce.esa_mrk)
+                    if all(impmarks>m for m in marks):
+                        return impmarks
+                    else:
+                        return '-' 
+                else:
+                    return '-'                   
             else:
                 return '-'       
                                             
         except Exception as e:
             logger.error(e,exc_info=True)      
 
-#For taking supplementary marks for passed condition    
+#For taking supplementary marks for passed condition.If esamarksup is greater than rev and scrutiny marks then return it. Comparison with esamark regular is already done 
     def get_esamarksup(self,obj):
         try:
+            marks=[]
+            marks.append(mark_decrypt(obj.revaluation_mark))
+            marks.append(mark_decrypt(obj.scrunity_mark))
             exmregcrs=ExamRegistrationCourseMapper.objects.filter(
                                                     # exam_registration=obj.exam_registration,
                                                     student_semester_course=obj.student_semester_course,
@@ -1306,14 +1319,17 @@ class ConsolidatedMarkSerializer(serializers.ModelSerializer):
                 for i in exmregcrs:
                 
                     grdcrd=GradeCardExtention.objects.filter(digital_false_no__exam_registration_course=i,
-                                                             student_semester_course__status_id=48,
+                                                            student_semester_course__status_id=48,
                                                             status_id=48)
                     # crs_pass_chk=StudentSemesterCourse.objects.filter(id=obj.student_semester_course_id,
                     #                                         status_id=48)
                     if grdcrd : #and crs_pass_chk
-                        for i in grdcrd:
-                            esamarksup=mark_decrypt(i.esa_mrk)
-                            return esamarksup
+                        for j in grdcrd:
+                            esamarksup=mark_decrypt(j.esa_mrk)
+                            if all(esamarksup>m for m in marks):
+                                return esamarksup
+                            else:
+                                return '-'
                     else:
                         return '-'
             else:
@@ -1387,5 +1403,4 @@ class ConsolidatedMarkSerializer(serializers.ModelSerializer):
             logger.error(e,exc_info=True)      
 
 
- 
  
