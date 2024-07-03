@@ -1,7 +1,6 @@
 from rest_framework import status
 from rest_framework.response import Response
 from collections import defaultdict, Counter
-# from util.constants import *
 from datetime import datetime
 from functools import reduce
 from operator import add
@@ -15,8 +14,6 @@ from django.conf import settings
 from django.db.models.functions import Right
 import math
 # from util.models import *
-# from util.models import *
-# from .serializers import *
 from django.http import Http404, HttpResponse  # witten httpresponse
 from django.shortcuts import get_object_or_404  # 404 if object is not exists
 from django.shortcuts import redirect, render
@@ -85,7 +82,7 @@ class studenthistory(APIView):
             #Taking semester details examcode etc for comparing i.e for the outer loop to loop through semesters
             sgpa=SGPA.objects.filter( #47421551031
                 student_semester__student_details__candidate_code=candid,  #47421551014
-            ).order_by('student_semester')
+            ).order_by('student_semester','exam_reg')
             sem_exam_details=AllSemSGPASerializer(sgpa,many=True).data
 
             #To take data of the entire courses to display in student exam details
