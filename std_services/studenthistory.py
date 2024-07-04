@@ -155,7 +155,7 @@ class studenthistory(APIView):
             pgm_sem_lis=[i.semester.title for i in sem]
             sgpa_sem_lis=[i['semester'] for i in sgpamark]  #passed semesters list 
 
-            check=sorted(pgm_sem_lis)==sorted(sgpa_sem_lis) #If true the student have written all exams in semester and passed.
+            check=sorted(pgm_sem_lis)==sorted(sgpa_sem_lis) #If true the student have written exams in all semester and passed.
             
             if check:
                 #Fetching scheme id  
