@@ -4654,7 +4654,7 @@ class Commissioncors(Base):
         db_table = "pgd_commission_crs"
 
 class ControllerApprovedTeacherList(Base):
-    term = models.ForeignKey(CourseTermMaster,on_delete=models.CASCADE,null=True,blank=True)
+    
     teacher = models.ForeignKey(TeacherBase,on_delete=models.CASCADE,null=True,blank=True)
     academic_year = models.ForeignKey(AdmissionYearMaster,on_delete=models.CASCADE,null=True,blank=True)
     course_allocated = models.ForeignKey(CourseMaster,on_delete=models.CASCADE,null=True,blank=True)
