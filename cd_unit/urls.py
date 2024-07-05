@@ -5,6 +5,7 @@ from .import cdunit_mobile
 from .import bundle_mgmt
 from .import bundle_recive 
 from .import stationery_items_approval
+from . import qp_list_detailes
 urlpatterns = [
     
     
@@ -65,5 +66,9 @@ urlpatterns = [
     # -------------------Stationery Items Request's Approval----------------------------------------------
     path('stationery-approval', stationery_items_approval.StationeryReqList.as_view(), name='stationery-approval'),
     path('stationery-dispatched', stationery_items_approval.DispatchedStationeryReqList.as_view(), name='stationery-dispatched'),
+    # ---------------------------------QP_BundleList------------------------------------------------------
+    path('qplistview',qp_list_detailes.qplistview.as_view(), name='qplistview'),
+    path('qpListDetailes',qp_list_detailes.QpListDetailes.as_view(), name='qpListDetailes'),
+
 
 ]

@@ -58,16 +58,17 @@ class DecryptedBundleDetails(ListAPIView):
                 bundleobj = BundleMaster.objects.filter(
                     bundle_code=bundleidval
                 ).first()
-
             # Fetching related data for the bundle
             bundle_state = State.objects.get(id=bundleobj.status.id)
-            exm_cnter_obj = ExaminationCenter.objects.get(id=bundleobj.exam_center.id)
-            cllg_details = AffiliatedCollege.objects.get(id=exm_cnter_obj.College.id)
+            cllg_details = None
+            if bundleobj.exam_center is not  None:
+                exm_cnter_obj = ExaminationCenter.objects.get(id=bundleobj.exam_center.id)
+                cllg_details = AffiliatedCollege.objects.filter(id=exm_cnter_obj.College.id).values_list('name', flat=True).first()
             qp_obj = QuestionPaper.objects.filter(qp_code=bundleobj.qp_code).all()
             qp_id_list = [qp_id.id for qp_id in qp_obj]
+            
             qpexammpper = QuestionPaperExamMapper.objects.filter(qp__in=qp_id_list)
             exam_id_details = [exam_id.exam.id for exam_id in qpexammpper]
-
             exam_schdule_obj = ExaminationSchedule.objects.filter(
                 exam__in=exam_id_details,
                 programme_semester_course=bundleobj.programme_course_semester.id
@@ -83,18 +84,27 @@ class DecryptedBundleDetails(ListAPIView):
             candidate_last = candidate_details[-1]
             candidate_range = f"({candidate_first}--{candidate_last})"
             print(candidate_range)
-
+            if bundleobj.exam_center is None:
+                type_of_bundle="UniversityBundle"
+            else:
+                type_of_bundle="CollegeBundle"
             # Preparing the response data
-            bundle_data_list = [{
+            bundle_data = {
                 'bundle_code': bundleobj.bundle_code,
                 'No_of_Anshwer_Sheet': bundleobj.total_count,
                 'bundle_status': bundle_state.label,
-                'collage_name': cllg_details.name,
                 'date_of_exam': exam_schdule_obj.start_date,
                 'examcode': exam_schdule_obj.exam.code,
                 'candidate_code': candidate_details,
-                'candidatecode_range': candidate_range
-            }]
+                'candidatecode_range': candidate_range,
+                'type_of_bundle':type_of_bundle
+            }
+            # Add college name only if it's not None
+            if cllg_details is not None:
+                bundle_data['collage_name'] = cllg_details
+            bundle_data_list = [bundle_data]
+
+
 
             # Return the formatted response with bundle data
             return format_response(

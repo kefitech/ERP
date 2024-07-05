@@ -471,22 +471,17 @@
                     tbody.empty(); 
                     if (response.success == true) {
                             value = response.data;
-                        value.collegedetail.forEach(function(college) {
-                            var bundlesForCollege = value.bundledata.filter(function(bundleItem) {
-                                return bundleItem.collegeCode === college.collegeCode;
-                            });
-                            bundlesForCollege.forEach(function(bundle) {
+                            value.forEach(function(bundle) {
                                 tbody.append(`
                                     <tr>
-                                        <td class="text-center">${college.collegeName}</td>
-                                        <td class="text-center">${college.collegeCode}</td>
-                                        <td class="text-center">${bundle.courseName}</td>
-                                        <td class="text-center">${bundle.bundleCode}</td>
-                                        <td class="text-center">${bundle.totalCount}</td>
+                                        <td class="text-center">${bundle.College_Name}</td>
+                                        <td class="text-center">${bundle.College_Code}</td>
+                                        <td class="text-center">${bundle.Course_Name}</td>
+                                        <td class="text-center">${bundle.BundleCode}</td>
+                                        <td class="text-center">${bundle.Answer_Script}</td>
                                     </tr>
                                 `);
                             });
-                        });
                     }
                 },
                 error: function(xhr, status, error) {
@@ -497,23 +492,22 @@
         });
         function downloadcsv() {
             var csvFileData = []; 
-            value.collegedetail.forEach(function(college) {
-                var bundlesForCollege = value.bundledata.filter(function(bundleItem) {
-                    return bundleItem.collegeCode === college.collegeCode;
-                });
-                bundlesForCollege.forEach(function(bundle) {
-                    var collegeName = college.collegeName.replace(/\n/g, ' ');
+            value.forEach(function(bundle) {
+                var collegeName = bundle.College_Name.replace(/\n/g, ' ');
                     if (collegeName.includes(',')) {
                         collegeName = '"' + collegeName + '"';
                     }
+                var courseName = bundle.Course_Name.replace(/\n/g, ' ');
+                    if (courseName.includes(',')) {
+                        courseName = '"' + courseName + '"';
+                    }
                     csvFileData.push([
                     collegeName,
-                    college.collegeCode,
-                    bundle.courseName,
-                    bundle.bundleCode,
-                    bundle.totalCount,
+                    bundle.College_Code,
+                    bundle.Course_Name,
+                    bundle.BundleCode,
+                    bundle.Answer_Script,
                     ]);
-                });
             });
             var csv = 'College Name,College Code,Course Name,Bundle Code,Answer Sheet Count\n';  
             csvFileData.forEach(function(row) {  

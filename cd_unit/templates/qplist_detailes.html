@@ -1,0 +1,422 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block additional_styles %}
+
+    <style>
+        #dbl {
+            display: none;
+        }
+        #con_data {
+            display: none;
+        }
+        #dbl1 {
+			display:none;
+		}
+        #dbl2 {
+			display:none;
+		}
+        #dblnext {
+			display:none;
+		}
+        .space {
+            padding: 5px 0px;
+        }
+        .foc {
+            top: -15px !important; 
+            font-size: 14px !important;
+            transform: translateY(0) !important;
+            left: 15px !important;
+            opacity: 1 !important;
+            color: #8f12a5 !important;
+        }
+        .foci {
+            border-bottom: 2px solid #8c12a2 !important;
+        }
+        #Yes_ {
+			display:none;
+		}
+        #No_ {
+			display:none;
+		}
+    </style>
+    <style>
+        #bundleCode {
+            display: none;
+        }
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <!-- <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+    </style> -->
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+    <!-- END PAGE LEVEL STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{% static 'plugins/animate/animate.css' %}" rel="stylesheet" type="text/css" />
+    <script src="{% static 'plugins/sweetalerts/promise-polyfill.js' %}"></script>
+    <link href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'plugins/sweetalerts/sweetalert.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/components/custom-sweetalert.css' %}" rel="stylesheet" type="text/css" />
+    <!-- END THEME GLOBAL STYLES -->
+    <!-- SweetAlert CSS -->
+    <link rel="stylesheet" href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}">
+
+    <!-- jQuery (if used) -->
+   
+    {% endblock %}
+    {% block content %}
+
+
+        
+        <!--  BEGIN CONTENT AREA  -->
+       
+                    <div class="row layout-top-spacing" id="cancel-row">
+                        <div class="d-flex justify-content-between w-100">
+                            <div id="date_time_picker" class=" layout-top-spacing">
+                                <div class="seperator-header mx-3">
+                                    <h4 class="">Q.P Bundle List</h4>
+                                </div>
+                            </div>
+                            <div>
+                                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-white mt-3">
+                                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page"><span>Q.P Bundle List</span>
+                                        </li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+                        <div class="container">
+                            <div class="pl-4">
+                                <div class="col mb-4" style="margin: auto;">
+                                    <div class="filterz">
+                                        <form>
+                                            <div class="row form-sec">
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" required id="prgclass">
+                                                            <option value="" disabled selected></option>
+                                                            {% for pgm_class in data %}
+                                                                <option value="{{ pgm_class.id }}">{{ pgm_class.title }}</option>
+                                                            {% endfor %}
+                                                            
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Programme Type</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" required  id="semester">
+                                                            <option value="" disabled selected></option>                                                     
+          
+                                                            <!-- <option value="1">Option 1</option>
+                                                            <option value="2">Option 2</option>
+                                                            <option value="3">Option 3</option> -->
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Semester</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4 mb-4 mt-1">
+                                                    <div class="select">
+                                                        <select class="select-text" required id="year">
+                                                            <!-- <option value="" disabled selected></option>
+                                                            <option value="1">Option 1</option>
+                                                            <option value="2">Option 2</option>
+                                                            <option value="3">Option 3</option> -->
+                                                        </select>
+                                                        <span class="select-highlight"></span>
+                                                        <span class="select-bar"></span>
+                                                        <label class="select-label">Year</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-12" style="text-align: right; padding: 0px;">
+                                                <button class="mt-1 btn btn-danger mb-1" type="reset" id="reset">Reset</button>
+                                                <!-- <button class="mt-1 btn btn-danger mb-1" type="reset" id="reset">Reset</button> -->
+                                                <button class="mt-1 btn btn-primary mb-1" type="button" id="submit_button">Submit</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                    <div class="row layout-top-spacing">
+                                        <div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0">
+                                            <div class="widget-content br-6">
+                                                <div class="table-responsive mb-4" style="overflow-x: visible;">
+                                                    <table id="style-3" class="table style-3">
+                                                        <thead>
+                                                            <tr>
+                                                                <th class="text-center">Q.P Code</th>
+                                                                <th class="text-center">Course</th>
+                                                                <th class="text-center">No of Bundles</th>
+                                                                <th class="text-center">No of Answer Scripts</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="tab">
+                                                           
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                            <div class="col" style="text-align: center; margin-top: 30px">
+                                                <button class="mt-1 btn btn-primary mb-1" id="nextBtn" onclick="downloadcsv()",
+                                                    >Export To CSV</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+        
+                <!--  END CONTENT AREA  -->
+        
+        
+        {% endblock %}
+       
+        {% block head %}
+        <script src="{% static 'assets/js/custom.js'%}"></script>
+    
+        <script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+        <script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+    
+        <script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+        <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+    
+    
+        <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script>
+        // var e;
+        // c1 = $('#style-1').DataTable({
+        //     headerCallback:function(e, a, t, n, s) {
+        //         e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        //     },
+        //     columnDefs:[ {
+        //         targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
+        //             return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        //         }
+        //     }],
+        //     "oLanguage": {
+        //         "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+        //         "sInfo": "Showing page _PAGE_ of _PAGES_",
+        //         "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+        //         "sSearchPlaceholder": "Search...",
+        //     "sLengthMenu": "Results :  _MENU_",
+        //     },
+        //     "lengthMenu": [5, 10, 20, 50],
+        //     "pageLength": 5
+        // });
+
+        // multiCheck(c1);bundleid
+
+        // c2 = $('#style-2').DataTable({
+        //     headerCallback:function(e, a, t, n, s) {
+        //         e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        //     },
+        //     columnDefs:[ {
+        //         targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
+        //             return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        //         }
+        //     }],
+        //     "oLanguage": {
+        //         "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+        //         "sInfo": "Showing page _PAGE_ of _PAGES_",
+        //         "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+        //         "sSearchPlaceholder": "Search...",
+        //     "sLengthMenu": "Results :  _MENU_",
+        //     },
+        //     "lengthMenu": [5, 10, 20, 50],
+        //     "pageLength": 5 
+        // });
+
+        // multiCheck(c2);
+
+        // c3 = $('#style-3').DataTable({
+        //     "oLanguage": {
+        //         "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+        //         "sInfo": "Showing page _PAGE_ of _PAGES_",
+        //         "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+        //         "sSearchPlaceholder": "Search...",
+        //     "sLengthMenu": "Results :  _MENU_",
+        //     },
+        //     "stripeClasses": [],
+        //     "lengthMenu": [10, 20, 30, 50],
+        //     "pageLength": 10
+        // });
+
+        // multiCheck(c3);
+
+    </script>
+    <!-- BEGIN THEME GLOBAL STYLE -->
+    <script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+    <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+    <!-- END THEME GLOBAL STYLE -->
+    <script>
+        $('.widget-content .warning.confirm').on('click', function () {
+            swal({
+                title: 'Are you sure?',
+                text: "Enter the reason for Flag",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Flag',
+                input: 'textarea',
+                padding: '2em'
+            }).then(function (result) {
+                if (result.value) {
+                    swal(
+                        'Flaged!',
+                        'Selected items flaged.',
+                        'success'
+                    )
+                }
+            })
+        })
+    </script>
+
+  
+    
+    <script>
+        var qpdetailescsv
+        $("#reset").click(function (){
+            location.reload();
+        });
+        $("#prgclass").change(function (e) {
+            e.preventDefault();
+            $("#programmes").empty();
+            $("#Semester").empty();
+            $("#submit_button").prop('disabled', true);
+            var programme_class_id = $("#prgclass option:selected").val();
+            console.log("programme_class_id", programme_class_id);
+            var token = '{{csrf_token}}';
+            var res = jQuery.ajax({
+                type: "POST",
+                url: "{% url 'qplistview' %}?format=json",
+                dataType: "json",
+                contentType: "application/json",
+                headers: { "X-CSRFToken": token },
+                data: JSON.stringify({
+                    "programme_class_id": programme_class_id
+                }),
+                success: renderlist,
+                error: function(xhr, status, error) {
+                    console.log("!!!!!", error);
+                    console.error("@@@@", xhr.responseText);
+                }
+            });
+            function renderlist(res) {
+                console.log(res)
+                var sem_code_len = res.data.semList.length
+                var batch_len = res.data.batchIdList.length
+                $("#semester").append('<option value="" disabled selected></option>')
+                for (var i = 0; i < sem_code_len; ++i) {
+                    $("#semester").append('<option value="' + res.data.semList[i] + '">' + res.data.semList[i] + '</option>')
+                }
+                $("#year").append('<option value="" disabled selected></option>')
+                for (var i = 0; i < batch_len; ++i) {
+                    $("#year").append('<option value="' + res.data.batchIdList[i] + '">' + res.data.batchIdList[i] + '</option>')
+                }
+            }
+        });
+        $("#year").on('change', function () {
+            $("#submit_button").prop('disabled',false);  
+        });
+        $("#submit_button").click(function() {
+            var program_class = $("#prgclass option:selected").val();
+            var semester = $("#semester option:selected").val();
+            var year = $("#year option:selected").val();
+
+
+            // var examcode = $("#examcode").val();
+            var token = '{{csrf_token}}'; 
+            var urlsb = "{% url 'qpListDetailes' %}?format=json";
+            $.ajax({
+                headers: { "X-CSRFToken": token },
+                type: "POST",
+                url: urlsb,
+                dataType: "json",
+                data: {
+                    'program_class': program_class,
+                    'semester':semester,
+                    'year':year
+                },
+                success: function(response) {
+                    var tbody = $("#tab");
+                    tbody.empty(); 
+                    if (response.success == true) {
+                        // console.log(response.data)
+                            value = response.data.qpListDetailes;
+                            qpdetailescsv=response.data.qpDetailesCsv
+
+                            value.forEach(function(qp_list) {
+                                tbody.append(`
+                                    <tr>
+                                        <td class="text-center">${qp_list.qpCode}</td>
+                                        <td class="text-center">${qp_list.course}</td>
+                                        <td class="text-center">${qp_list.NoOfBundles}</td>
+                                        <td class="text-center">${qp_list.NoOf_Answer_Script}</td>
+                                    </tr>
+                                `);
+                            });
+                       
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.log("!!!!!", error); 
+                    console.error("@@@@", xhr.responseText); 
+                }
+            });
+        });
+        function downloadcsv() {
+            var csvFileData = []; 
+            qpdetailescsv.forEach(function(bundle) {
+                var courseName = bundle.course.replace(/\n/g, ' ');
+                    if (courseName.includes(',')) {
+                        courseName = '"' + courseName + '"';
+                    }
+                csvFileData.push([
+                    bundle.qpCode,
+                    courseName,
+                    bundle.bundleCode,
+                    bundle.noOfAnswerScriptEachBundle,
+                    ]);
+                });
+            var csv = 'Q.P Code,Course,Bundle Code,Answer Sheet Count\n';  
+            csvFileData.forEach(function(row) {  
+                csv += row.join(',') + '\n';  
+            }); 
+            console.log("csvcsvscsvscsv",csv)
+            function downloadBlob(content, filename, contentType) {
+                var blob = new Blob([content], { type: contentType });
+                var url = URL.createObjectURL(blob);
+                var pom = document.createElement('a');
+                pom.href = url;
+                pom.setAttribute('download', filename);
+                document.body.appendChild(pom);
+                pom.click(); 
+                document.body.removeChild(pom); 
+            }
+            downloadBlob(csv, 'export.csv', 'text/csv;charset=utf-8;');
+        }
+
+    </script>
+    
+    
+    {% endblock %}

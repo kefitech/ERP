@@ -881,14 +881,12 @@
                             <div class="media" style="width: 100%;">
                                 <div class="media-body">
                                     <div class="media-heading" style="margin-bottom: 0px !important;">
-                                        <span class="media-title">${bundle.bundleCode}</span>
+                                        <span class="media-title">${bundle.typeOfBundle}-${bundle.bundleCode}</span>
                                         <span class="media-title">Candidate Code Range:${bundle.candidatecodeRange}</span>
-
                                     </div>
-                                    <table>
+                                    <table id="bundle-table">
                                         <tr><th>No. of Answer Sheet</th><td>:${bundle.NoOf_Anshwer_Sheet}</td></tr>
                                         <tr><th>Bundle Status</th><td> : ${bundle.bundleStatus}</td></tr>
-                                        <tr><th>Collage Name</th><td> : ${bundle.collageName}</td></tr>
                                         <tr><th>Date Of Exam</th><td> : ${bundle.dateOfExam}</td></tr>
                                         <tr><th>ExamCode</th><td> : ${bundle.examcode}</td></tr>
                                         <tr><th>Candidate Code</th><td> : <a href="#" class="view-candidate" data-candidate="${bundle.candidateCode}" id="view-candidate-id">View Candidates</a></td></tr>
@@ -898,8 +896,14 @@
                             </div>
                         </div>
                     </div>`;
-
                 $("#bundlesdiv").prepend(bundleHtml);
+                var table = document.querySelector('#bundle-table');
+                    if (bundle.collageName !== undefined) {
+                        var collegeNameRow = `<tr><th>College Name</th><td>: ${bundle.collageName}</td></tr>`;
+                        table.innerHTML += collegeNameRow;
+                    }
+                   
+                // $("#bundlesdiv").prepend(bundleHtml);
                 // $("#bundlesdiv").prepend('<div class="col-md-12 col-lg-12 pl-2 pr-2"> <div class="items m-o-dropdown-list" style="min-width: unset !important; cursor: default;"> <div class="media" style="width: 100%;">  <div id="qrcode_id'+bundle.bid+'" display: block;></div><div class="media-body"> <div class="media-heading" style="margin-bottom: 0px !important;"> <span class="media-title">'+bundle.bundleCode+'</span> <div><span class="badge badge-pills outline-badge-success">'+bundle.status+'</span>  <span class="new-control-indicator"></span> <span> </span> </label> </div> </div> <table> <tr> <th>Collage Name</th> <td> : '+bundle.collageName+' </td> <td></td> </tr> <tr> <th>ExamCode</th> <td> : '+bundle.examcode+'</td> <td></td> </tr> <tr> <th>No. of Answer Sheet</th> <td> : '+bundle.NoOf_Anshwer_Sheet+'</td> <td></td> </tr> <tr> <th>Bundle Status</th> <td> : '+bundle.bundleStatus+'</td> <td></td> </tr> <tr> <th>Date Of Exam</th> <td> : '+bundle.dateOfExam+' </td> <td></td> </tr> <tr> <th>Candidate Code</th> <td> : '+bundle+' </td> <td></td> </tr></table> </div> </div> </div> </div>')
             },
             error: function (res) {
