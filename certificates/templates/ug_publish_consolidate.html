@@ -316,6 +316,20 @@ END CUSTOM STYLE FILE  -->
                                 <label class="select-label">Examination</label>
                             </div>
                         </div>
+                        <div>
+                            
+                        </div>
+                        <div class="col-4 mb-4 mt-1">
+                            <div class="select">
+                                <select class="select-text" required id="students">
+                                    <option value="" disabled selected></option>
+                                    
+                                </select>
+                                <span class="select-highlight"></span>
+                                <span class="select-bar"></span>
+                                <label class="select-label">Students</label>
+                            </div>
+                        </div>
                     </div>
                     <div class="col-12" style="text-align: right; padding: 0px;">
                         <button class="mt-1 btn btn-danger mb-1" type="reset" id="reset">Reset</button>
@@ -714,8 +728,57 @@ END CUSTOM STYLE FILE  -->
         });
 
         $("#exams").change(function () {
+            // var prgm_sem = '88'
             $("#submit").prop('disabled', false)
-        })
+            var prgm = $("#prgms").val();
+            var exam = $("#exams").val();
+            var clg = $("#clgs").val();
+
+            var token = '{{csrf_token}}';
+            var url = "{% url 'fetch-students' %}?format=json";
+            var res = $.ajax
+                ({
+                    headers: { "X-CSRFToken": token },
+                    type: "post",
+                    url: url,
+                    dataType: "json",
+                    data: {
+                        "prgm": prgm,
+                        "exam": exam,
+                        "clg": clg,
+                    },
+                    success: (res) => {
+                        console.log(res.data)
+                        if (res.success == true) {
+                            var data = res.data;
+                            var students = data.students;
+                            
+                            // console.log(data)
+                            $("#students").empty();
+                            $("#students").append('<option value="" disabled selected></option>');
+
+                            $.each(students, function (index, student) {
+
+                               
+                                $("#students").append(`<option value="${student.candidateCode}">${student.candidateCode}</option>`);
+
+                            })
+
+
+                        }
+
+
+                        // }
+                    }
+
+
+                });
+
+        });
+        $("#students").change(function () {
+            $("#submit").prop('disabled', false)
+        });
+
 
         var total_data = '';
 
@@ -727,7 +790,7 @@ END CUSTOM STYLE FILE  -->
             var prgm = $("#prgms").val();
             var exam = $("#exams").val();
             var clg = $("#clgs").val();
-
+            var cancode = $("#students").val()
 
             var token = '{{csrf_token}}';
             var url = "{% url 'ug-consolidated' %}?format=json";
@@ -740,8 +803,8 @@ END CUSTOM STYLE FILE  -->
                     data: {
                         "prgm": prgm,
                         "exam": exam,
-                        "clg": clg
-
+                        "clg": clg,
+                        "cancode":cancode
                     },
                     success: (res) => {
 
@@ -1675,6 +1738,7 @@ END CUSTOM STYLE FILE  -->
                                 var grandtotalmax=0
                                 var sgpa_data = data.sgpaList
                                 console.log(sgpa_data)
+                                console.log(data)
                                 const semlist=[]
                                 var semtotalmax=0
                                 $.each(sgpa_data,function (index,sgpa){
@@ -1766,7 +1830,7 @@ END CUSTOM STYLE FILE  -->
                                 <th class="space">${candidate.programmeClass +` - `+ candidate.programmeName}</th>
                                 <td class="space" style="text-align: right;">Month & Year</td>
                                 <td class="space" style="text-align: right;">:</td>
-                                <td class="space" style="text-align: right;">${month_year}</td>
+                                <td class="space" style="text-align: right;">${candidate.lastExamYear}</td>
                             </tr>
                               <tr>
                                 <th colspan="6" style="text-align: center; font-size: 14px; padding: 10px 0px 0px;">CONSOLIDATED

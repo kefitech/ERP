@@ -196,7 +196,13 @@ urlpatterns = [
         "percentage-portal/<int:id>/",
         certificates.PercentagePortal.as_view(),
         name="percentage-portal-cert"
-    )
+    ),
+
+    path("student-fetch",
+         certificates.FetchStudents.as_view(),
+         name="fetch-students"
+    ),
+        
 
 
 
