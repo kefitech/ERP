@@ -464,7 +464,7 @@ def sgpa_mark_filter(sgpa_mark):
     for item in sgpa_mark:
         semester_id = item['semester_id']
         total = float(item['total'])
-        if total > max_totals[semester_id]:
+        if status == 48 and total > max_totals[semester_id]:
             max_totals[semester_id] = total
     sgpa_mark=[item for item in sgpa_mark if float(item['total']) == max_totals[item['semester_id']]]
     seen_semester_ids=set ()
