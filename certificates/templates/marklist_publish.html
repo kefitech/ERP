@@ -1475,6 +1475,7 @@ END CUSTOM STYLE FILE  -->
                                         var total_credits=0
                                         var total_creditpoints=0
                                         $.each(results, function (index, result) {
+                                            const total = result.practicalMark === "-" ? result.intern + result.final : result.intern + result.practicalMark + result.final;
                                             total_credits+=parseFloat(result.credits)
                                             total_creditpoints+=parseFloat(result.creditPoint)
                                             candidate_cert += 
@@ -1485,7 +1486,7 @@ END CUSTOM STYLE FILE  -->
                                                 <td class="border-l">${result.intern}</td>
                                                 <td class="border-l">${result.practicalMark}</td>
                                                 <td class="border-l">${result.final}</td>
-                                                <td class="border-l">${result.total}</td>
+                                                <td class="border-l">${total}</td>
                                                 <td class="border-l">${result.internMax}</td>
                                                 <td class="border-l">${result.practicalMax}</td>
                                                 <td class="border-l">${result.externalMax}</td>
