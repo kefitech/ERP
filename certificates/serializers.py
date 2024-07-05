@@ -925,6 +925,14 @@ class SGPASerializer(serializers.ModelSerializer):
             return ""
 
 
+class StudentSerializer(serializers.ModelSerializer):
+    candidate_code = serializers.CharField(source='student_semester.student_details.candidate_code')
+
+    class Meta:
+        model = ExamRegistration
+        fields = ['candidate_code']
+
+
 class AllSemSGPASerializer(serializers.ModelSerializer):
 
     total = serializers.SerializerMethodField()

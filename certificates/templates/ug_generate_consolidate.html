@@ -295,6 +295,21 @@
                                 <label class="select-label">Examination</label>
                             </div>
                         </div>
+                        <div>
+                            
+                        </div>
+                        <div class="col-4 mb-4 mt-1">
+                            <div class="select">
+                                <select class="select-text" required id="students">
+                                    <option value="" disabled selected></option>
+                                    
+                                </select>
+                                <span class="select-highlight"></span>
+                                <span class="select-bar"></span>
+                                <label class="select-label">Students</label>
+                            </div>
+                        </div>
+                       
                     </div>
                     <div class="col-12" style="text-align: right; padding: 0px;">
                         <button class="mt-1 btn btn-danger mb-1" type="reset" id="reset">Reset</button>
@@ -1272,6 +1287,8 @@
 <!-- <script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script> -->
 <!-- BEGIN PAGE LEVEL SCRIPTS -->
 
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-multiselect/0.9.15/css/bootstrap-multiselect.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-multiselect/0.9.15/js/bootstrap-multiselect.min.js"></script>
 
 <script>
     function check() {
@@ -1808,9 +1825,64 @@
 
         });
 
+
+
         $("#exams").change(function () {
+            // var prgm_sem = '88'
+            $("#submit").prop('disabled', false)
+            var prgm = $("#prgms").val();
+            var exam = $("#exams").val();
+            var clg = $("#clgs").val();
+
+            var token = '{{csrf_token}}';
+            var url = "{% url 'fetch-students' %}?format=json";
+            var res = $.ajax
+                ({
+                    headers: { "X-CSRFToken": token },
+                    type: "post",
+                    url: url,
+                    dataType: "json",
+                    data: {
+                        "prgm": prgm,
+                        "exam": exam,
+                        "clg": clg,
+                    },
+                    success: (res) => {
+                        console.log(res.data)
+                        if (res.success == true) {
+                            var data = res.data;
+                            var students = data.students;
+                            console.log("baaaaaaaaa",students)
+                            // console.log(data)
+                            $("#students").empty();
+                            $("#students").append('<option value="" disabled selected></option>');
+
+                            $.each(students, function (index, student) {
+
+                                console.log("aaaaaaaaaaaaaaaa",student.candidateCode)
+                                $("#students").append(`<option value="${student.candidateCode}">${student.candidateCode}</option>`);
+
+                            })
+
+
+                        }
+
+
+                        // }
+                    }
+
+
+                });
+
+        });
+
+        $("#students").change(function () {
             $("#submit").prop('disabled', false)
         });
+
+        
+
+
         $("#reset").click(function () {
             $("#prg-type").val('')
             $("#prg-grp").empty();
@@ -1821,6 +1893,7 @@
             $("#clgs").empty()
             $("#iconsAccordion").hide();
             $("#style-2").dataTable().fnClearTable();
+            $("#students").empty()
             $("#submit").prop('disabled', true)
 
         });
@@ -1835,6 +1908,7 @@
             var exam = $("#exams").val();
             var clg = $("#clgs").val();
             var scheme = $("#schemes").val()
+            var cancode = $("#students").val()
             
 
             var token = '{{csrf_token}}';
@@ -1849,7 +1923,8 @@
                         "prgm": prgm,
                         "exam": exam,
                         "clg": clg,
-                        "scheme": scheme
+                        "scheme": scheme,
+                        "cancode":cancode
 
                     },
                     success: (res) => {
@@ -2787,7 +2862,7 @@
         
         else
 
-        {  
+        {   console.log("innerrrrrrrrr")
             pgSection.style.display = "none";
             mainSection.style.display = "none";
             btechSection.style.display="none";
