@@ -734,7 +734,7 @@ class CandidateScrutinyView(ListAPIView):
                     "coursecode":i.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.code,
                     "dateofbirth":userprofiles.date_of_birth.strftime("%m/%d/%Y"),
                     "mobileno":userprofiles.mobile_number,
-                    "gender":userprofiles.gender.name,
+                    "gender":f"{userprofiles.gender.name})" if userprofiles.gender else "NA",
                     "religion":f"{userprofiles.caste.religion.name})" if userprofiles.caste else "NA",
                     "caste":f"{userprofiles.caste.name})" if userprofiles.caste else "NA",
                     "community":i.digital_false_no.exam_registration_course.exam_registration.student_semester.student_details.student.community.name if i.digital_false_no.exam_registration_course.exam_registration.student_semester.student_details.student.community else "NA",
