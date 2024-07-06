@@ -267,7 +267,7 @@ class ConsolidatedMarkListGenerate(APIView):
         try:
             user = request.user
             exam_data = request.data.get("exam")
-            
+            print("exam,",exam_data)
             prgm_id = request.data.get("prgm")
             clg_id = request.data.get("clg")
             scheme_id = request.data.get("schme")
@@ -300,7 +300,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13
-                    # ,student_semester__student_details__candidate_code='95822500019'
+                    # ,student_semester__student_details__candidate_code='95822500011'
                    
                 )
                 .all().exclude(status_id=5)
@@ -964,10 +964,19 @@ class ConsolidatedMarkListGenerate(APIView):
                         }
 
                         stud_value = studmoder_mark_dict["studexternal_mark"]
-
+                        
+                        if prgm_class_id == PGM_CLASS_CODE_MPES :
+                            finalmark_list=round_to_nearest_integer(finalmark_list)
+                            
+                       
                         finalmark_list = float(finalmark_list) + float(
                             stud_value
                         )
+                        
+                        
+                        if prgm_class_id == PGM_CLASS_CODE_MPES :
+                            finalmark_list=round_to_nearest_integer(finalmark_list)
+                       
 
                     # =====================Student Grace Mark Decryptions =========================#
                     studgracemark = StudentGraceMark.objects.filter(
@@ -1212,7 +1221,9 @@ class ConsolidatedMarkListGenerate(APIView):
                    # Convert back to a list
                     grade_list = list(unique_courses.values())
 
-
+                for i in grade_list:
+                    print(i)
+                    print()
                 # StudentSemesterCourseInternalMark
                 # ------------------------------------------------------------------------------
                 # sgpa= SGPA.objects.filter(student_semester__student_details__student__user=user)
@@ -2447,7 +2458,7 @@ class FetchExams(ListAPIView):
         )
 
 class FetchStudents(ListAPIView):
-    def post(self,request):
+    def get(self,request):
         user = request.user
 
       
@@ -2458,15 +2469,18 @@ class FetchStudents(ListAPIView):
             
         clg_id = request.data.get("clg")
         schm_id = request.data.get("scheme")
+        print(exam_data)
+        print(prgm_id)
+        print(clg_id)
         
         stud_obj= ExamRegistration.objects.filter(
             exam_id=exam_data,
             student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
-            student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id ,status_id=13
+            student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id ,
+            status_id=13
         )
-
         
-        
+      
 
         stud=StudentSerializer(stud_obj,many=True).data
         students=[]
@@ -2491,7 +2505,6 @@ class FetchStudents(ListAPIView):
                 
                 
                 students.append(i)
-        
         
         
         return format_response(
@@ -4106,7 +4119,7 @@ class UGMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13
-                    # ,student_semester__student_details__candidate_code='41220404010'
+                    # ,student_semester__student_details__candidate_code='47421551177'
                 )
                 .all().exclude(status_id=5)
                 )
@@ -9157,6 +9170,7 @@ class GenerateUGConsolidate(APIView):
                     {},
                     status_code=status.HTTP_200_OK,
                 )
+            print("can",cand_code)
             
             if cand_code:
                 examregs = (
@@ -9171,6 +9185,7 @@ class GenerateUGConsolidate(APIView):
                     .all()
                 )
             else:
+                print("insideeeeeeee")
                 examregs = (
                     ExamRegistration.objects.select_related("student_semester")
                     .filter(
@@ -18137,9 +18152,17 @@ class MarklistPortal(APIView):
 
                                 stud_value = studmoder_mark_dict["studexternal_mark"]
 
+                                if prgm_class_id == PGM_CLASS_CODE_MPES :
+                                    finalmark_list=round_to_nearest_integer(finalmark_list)
+                                    
+                            
                                 finalmark_list = float(finalmark_list) + float(
                                     stud_value
                                 )
+                                
+                                
+                                if prgm_class_id == PGM_CLASS_CODE_MPES :
+                                    finalmark_list=round_to_nearest_integer(finalmark_list)
 
 
                             #======== Student Grace Mark Decryptions ========#
