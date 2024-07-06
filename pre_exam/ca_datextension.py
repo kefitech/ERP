@@ -224,6 +224,8 @@ class CamarkEndate(APIView): #subcamp wise schedule list
         try:
             jsondata = request.GET.get
             admin_yr = jsondata('batch_id')
+            print("////////////",admin_yr)
+
             prg_id = jsondata('prgm_id')
             sem_id = jsondata('sem_id')
             prgm_sem_id=ProgrammeSemester.objects.filter(programme_id=prg_id,semester_id=sem_id).first()
@@ -234,11 +236,15 @@ class CamarkEndate(APIView): #subcamp wise schedule list
                             admission_year_id=admin_yr
                         ).all()
                     )
+
             examlist = []
+
             for exam in ExaminationAdmissionYearobj:
-                examlist.append(exam.exam.id)
+                examlist.append(exam.id)
 
                 stateid = State.objects.filter(label=ACTIVE).first()
+                print("////////////",examlist)
+
                 Examinationobj = Examination.objects.filter(
                     id__in=examlist, status=stateid
                 ).all()
@@ -259,8 +265,9 @@ class CamarkEndate(APIView): #subcamp wise schedule list
                 ExaminationNotificationobj = (
                     ExaminationNotification.objects.filter(
                         exam_prgm_sem=ExamProgrammeSemesterMappingobj.id
-                    ).first()
+                    ).last()
                 )
+                print("////////////",ExaminationNotificationobj)
 
                 enddates = (
                     ExaminationNotificationobj.ca_mark_entry_last_date
@@ -300,7 +307,7 @@ class CadatemarkDateExtension(APIView):
             clprgobj=CollegeProgramme.objects.filter(college_department_id__in=colldept_id,programme_id=prgm_id).first()
             colbatchobj=CollegeBatchProgramme.objects.filter(college_programm_id=clprgobj.id).first()
 
-            colbatchsemobj=CollegeBatchProgrammeSemester.objects.filter(prgm_semester_id=prgsemid,colg_batch_prgm_id=colbatchobj.id).first()
+            colbatchsemobj=CollegeBatchProgrammeSemester.objects.filter(prgm_semester_id=prgsemid,college_batch_prgm_id=colbatchobj.id).first()
             caextdateobj=CadateExtension(created_by=user,created_on=timezone.now(),status_id=ACTIVE_STATE,colgbatch_semid=colbatchobj.id,end_date=enddate)
             caextdateobj.save()
             return format_response(
