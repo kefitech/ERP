@@ -2458,7 +2458,7 @@ class FetchExams(ListAPIView):
         )
 
 class FetchStudents(ListAPIView):
-    def get(self,request):
+    def post(self,request):
         user = request.user
 
       
@@ -2469,9 +2469,7 @@ class FetchStudents(ListAPIView):
             
         clg_id = request.data.get("clg")
         schm_id = request.data.get("scheme")
-        print(exam_data)
-        print(prgm_id)
-        print(clg_id)
+        
         
         stud_obj= ExamRegistration.objects.filter(
             exam_id=exam_data,
