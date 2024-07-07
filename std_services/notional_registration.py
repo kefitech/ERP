@@ -121,17 +121,6 @@ def mark_decrypt(data):
     except Exception as e:
         return 0.0
 
-def mark_decrypt(data):
-    try:
-        with open("pvt_key_me.pem", "r") as privatefile:
-            private_key = privatefile.read()
-        f = Fernet(private_key.encode())
-        decrypted_mark = f.decrypt(
-            (str(data[2 : len(data) - 1]).encode())
-        ).decode()
-        return float(decrypted_mark)
-    except Exception as e:
-        return 0.0
 
 # ------------------> Notional registration module start <------------------
 
