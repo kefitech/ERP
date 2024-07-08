@@ -557,7 +557,7 @@ END GLOBAL MANDATORY STYLES
                                             <th class="pth" style="text-align: left;" id="bed-mdl-month-year">:&nbsp;October 2022</th>
                                         </tr>
                                         <tr>
-                                            <td class="pth" style="text-align: left;">Exam Code</td>
+                                            <td class="pth" style="text-align: left;" id="exam-code-section">Exam Code</td>
                                             <th class="pth" style="text-align: left;" id="bed-mdl-exam-code">:&nbsp;16519402</th>
                                         </tr>
                                         <tr>
@@ -589,9 +589,9 @@ END GLOBAL MANDATORY STYLES
                                             <td class="pth" style="text-align: left;">Month & Year of Exam</td>
                                             <th class="pth" style="text-align: left;" id="ug-mdl-month-year">:&nbsp;October 2022</th>
                                         </tr>
-                                        <tr>
-                                            <td class="pth" style="text-align: left;">Exam Code</td>
-                                            <th class="pth" style="text-align: left;" id="ug-mdl-exam-code">:&nbsp;16519402</th>
+                                        <tr id="exam-code-section1">
+                                            <td class="pth" style="text-align: left;" >Exam Code</td>
+                                            <th class="pth" style="text-align: left;" id="bed-mdl-exam-code">:&nbsp;16519402</th>
                                         </tr>
                                         <tr>
                                             <td class="pth" style="text-align: left;">Candidate Code</td>
@@ -611,49 +611,45 @@ END GLOBAL MANDATORY STYLES
                                     </table>
 
 
-                                    <!--  <table style="text-align: center; font-size: 16px;" id="bed_prov">
+                                    <table style="text-align: center; font-size: 16px;" id="llb_prov">
                                         <tr>
                                             <td class="pth" style="text-align: left;">Issued to
                                                 Sri./Smt.</td>
-                                            <th class="pth" style="text-align: left;" id="mdl-candidate"></th>
+                                            <th class="pth" style="text-align: left;" id="llb-candidate"></th>
                                         </tr>
                                         <tr>
                                             <td colspan="2" class="pth1" style="text-align: left; line-height: 2;"
                                                 id="mdl-msg">
                                                 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified
-                                                that the above candidate has passed the <b>LLB
+                                                that the above candidate has passed the <b>LLB 
                                                     Degree Examination</b> (Semester System) with
                                                 details as shown bellow.</td>
                                         </tr>
                                         <tr>
                                             <td class="pth" style="text-align: left;">Course</td>
-                                            <th class="pth" style="text-align: left;" id="mdl-course">
+                                            <th class="pth" style="text-align: left;" id="mdl-course-llb">
                                                 :&nbsp;Integrated Five Year B.A., LL.B Degree Course
                                             </th>
                                         </tr>
                                         <tr>
                                             <td class="pth" style="text-align: left;">Month & Year
                                                 of Exam</td>
-                                            <th class="pth" style="text-align: left;" id="mdl-month-year">:&nbsp;April
+                                            <th class="pth" style="text-align: left;" id="llb-month-year">:&nbsp;April
                                                 2020</th>
                                         </tr>
-                                        <tr>
-                                            <td class="pth" style="text-align: left;">Exam Code</td>
-                                            <th class="pth" style="text-align: left;" id="mdl-exam-code">
-                                                :&nbsp;47313003</th>
-                                        </tr>
+                                        
                                         <tr>
                                             <td class="pth" style="text-align: left;">Candidate Code
                                             </td>
-                                            <th class="pth" style="text-align: left;" id="mdl-cand-code">
+                                            <th class="pth" style="text-align: left;" id="llb-cand-code">
                                                 :&nbsp;47315550020</th>
                                         </tr>
                                         <tr>
                                             <td class="pth" style="text-align: left;">Class</td>
-                                            <th class="pth" style="text-align: left;" id="mdl-class">:&nbsp;Second
+                                            <th class="pth" style="text-align: left;" id="llb-class">:&nbsp;Second
                                                 Class</th>
                                         </tr>
-                                    </table> -->
+                                    </table>
 
                                    
                                     <!-- <table style="page-break-after: always; margin-top: 300px;"> -->
@@ -1391,7 +1387,8 @@ END GLOBAL MANDATORY STYLES
             $("#bed_prov").hide()
             $('#ug_prov').hide()
             $("#ug_newgen_prov").hide()
-            
+            $('#llb_prov').hide()
+
             if (prgm_class == 15){
                 $("#bed_prov").show()
                 console.log('beeedd')
@@ -1423,25 +1420,28 @@ END GLOBAL MANDATORY STYLES
             }
             else {
 
-                $('#ug_prov').show()
+               
+                $('#llb_prov').show()
                 
                 const LLB_classes = [10,11,12,13]
                 if (LLB_classes.includes(prgm_class)){
-                    $("#ug-cand-grade-title").html('Class')
+                   
+                    $("#ug-cand-grade").html('Class');
+                    $("#exam-code-section1").hide();  // Hide the exam code section
                 }
     
-                msg = `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that the above candidate has passed the <b>${prgm_class_name}</b> Degree Examination with details as shown below : 
-                </tr>`
+                msg = `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that the above candidate has passed the 
+                <b>${prgm_name}</b > (Semester System) with details as shown below.
+                    `
 
-                $("#ug-mdl-candidate").html(`:&nbsp;${cand_name}`)
+                $("#llb-candidate").html(`:&nbsp;${cand_name}`)
                 $("#ug-mdl-msg").html(msg)
-                $("#ug-mdl-pgm").html(`:&nbsp;${course_name}`)
-                $("#ug-mdl-month-year").html(`:&nbsp;${month_year}`)
-                $("#ug-mdl-exam-code").html(`:&nbsp;${exam_code}`)
-                $("#ug-mdl-cand-code").html(`:&nbsp;${cand_code}`)
-                $("#ug-cand-grade").html(`:&nbsp;${grade}`)
-                $("#mdl-date-gen").html(`&nbsp;${date_gen}`)
-
+                $("#mdl-course-llb").html(`:&nbsp;${course_name}`)
+                $("#llb-month-year").html(`:&nbsp;${month_year}`)
+                // $("#ug-mdl-exam-code").html(`:&nbsp;${exam_code}`)
+                $("#llb-cand-code").html(`:&nbsp;${cand_code}`)
+                $("#llb-class").html(`:&nbsp;${grade}`)
+                $("#mdl-date-gen").html(`&nbsp;${curr_candidate.dateGen}`)
                 
             }
            

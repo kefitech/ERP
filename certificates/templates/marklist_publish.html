@@ -1478,6 +1478,7 @@ END CUSTOM STYLE FILE  -->
                                             const total = result.practicalMark === "-" ? result.intern + result.final : result.intern + result.practicalMark + result.final;
                                             total_credits+=parseFloat(result.credits)
                                             total_creditpoints+=parseFloat(result.creditPoint)
+                                            total_creditpoints = parseFloat(total_creditpoints.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
                                             candidate_cert += 
                                             `<tr>
                                                 <td class="border-l">${result.courseCode}</td>
