@@ -92,7 +92,7 @@ class studenthistory(APIView):
             markdetails=MarkGradeSerializers(gce,many=True).data
             con_mark_det=[]
 
-                            #------->Consolidated List <------
+                                        #------->Consolidated List <------
             
             #Taking data for the consolidated list 
             #Using distinct because we dont want the courses to repeat again since we need a consolidated list.
@@ -105,7 +105,7 @@ class studenthistory(APIView):
                 conmrk=ConsolidatedMarkSerializer(grdcrd,many=True).data
                 con_mark_det.extend(conmrk)
             
-                            #------->Final Grade & Mark <-------
+                                        #------->Final Grade & Mark <-------
 
             #To take data of highest mark and grade of semesters for pass condition.
             sgpadup=SGPA.objects.filter(
@@ -139,7 +139,7 @@ class studenthistory(APIView):
            #------------------------------->Consolidated Details Section <--------------------------   
                                                   
                     #----->This section returns secured marks out of aggregrate marks and class of pass students <----                              
-                                #------> Taking aggregate marks <-----
+                                    #------> Taking aggregate marks <-----
 
            #Fetching programme id  
             pgmcod=candid[:3]
@@ -172,7 +172,7 @@ class studenthistory(APIView):
                     ).first()
                 agg_mark=totmar.parameter_value
                 
-                                    #------> Fetching scored marks <-----
+                                        #------> Fetching scored marks <-----
 
                 #Taking total marks for all senester from SGPA
                 gnd_total=0.0
@@ -180,7 +180,7 @@ class studenthistory(APIView):
                     gnd_total+=float(i['total'])                    
                     sec_mark=f"{gnd_total}/{agg_mark}"
                                                         
-                                    #------> Finding class <------
+                                        #------> Finding class <------
                 
                 #Taking pgmtypeid and pgmid to pass as parameters to find_class function
                 pgm=stusemcrs[0].prgm_sem_course.programme_semester.programme
@@ -188,9 +188,10 @@ class studenthistory(APIView):
                 pgmid=pgm.id
                 cls=find_class(agg_mark,gnd_total,pgmtypid,pgmid)
                 per=float(gnd_total)/float(agg_mark)*100
-                percent=f"{per:.2f}%"
-                # perc = math.floor(per * 100) / 100
-                # percent=f"{perc:.2f}"
+                print(per)
+                # percent=f"{per:.2f}%"
+                perc = math.floor(per * 100) / 100
+                percent=f"{perc:.2f}"
                 
             else:
                 sec_mark=' '

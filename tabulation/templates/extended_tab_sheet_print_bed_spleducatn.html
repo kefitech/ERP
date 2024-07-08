@@ -251,7 +251,8 @@
                 {% else %}
                 <td class="border-l">{{i.total_mark}}</td>
                 {% endif %}
-                <td class="border-l">-</td>
+                <td class="border-l">{{i.tot_percentage}}</td>
+
                 {% if i.is_passed_count == "Failed"%}
                 <td class="border-l">-</span></td>
                 {% else %}
@@ -446,7 +447,7 @@
 
             </tr>
             {% endfor %}
-        </table>
+        </table>pgd_prg
         <table class="borderz" style="margin-bottom: 50px; margin-top: 5px; width: max-content; float: left;">
             <tr class="borderz" style="text-align: left; font-size: 13px;">
                 <th class="space1" colspan="3">Course</th>
