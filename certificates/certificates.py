@@ -8962,6 +8962,7 @@ class UG_ProvisionalCandidates(APIView):
                                 "sign": sign,
                                 "grade":grade_class,
                                 "verify": encrypted_message,
+                                "programmeClassid":prg_class_id
                             }
 
                         
