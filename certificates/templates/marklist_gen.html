@@ -2150,6 +2150,7 @@
             var final_sem = data.isFinalSem;
             var result_status = data.resultStatus;
             var course_status = data.coursePass;
+            console.log(data)
 
             var sgpa = data.sgpaList.sgpaMark;
 
@@ -2431,7 +2432,7 @@
 
             // ------------OTHER PG CERTIFICATE--- END-----------------------
             else
-            {
+            {   console.log("insidededed")
                 MPESSection.style.display = "none"
                 CSSSection.style.display = "none" 
                 var preview_table_id = "#preview-body"
@@ -2926,7 +2927,7 @@
                 
                 var semester_col_span = (isMCA? '2':'8')
 
-                if (final_sem && (course_status == "PASSED")) {
+                if (final_sem && (course_status == "PASSED") && data.resultStatus == "PASSED") {
                     i=0
                     $.each(sgpa, function (ind, sg) {
                         

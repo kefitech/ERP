@@ -24617,6 +24617,8 @@ class ConsolidatedPortal(APIView):
                             exam_registration_course__in=examregcousr
                         ).values_list("id", flat=True)
                     )
+                    digitfalsenum = dfm_obj_filter(digitfalsenum)
+
                     for examreg in examreg:
                         exam = Examination.objects.filter(id=examreg.exam.id).first()
 
