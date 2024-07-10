@@ -456,18 +456,18 @@ class Regenerateview(ListAPIView):
             if reval_flag==False and withheld_flag==False:
                 moderation_definition_obj=ModerationDefinition.objects.filter(exam__id=examid).exists()
                 if moderation_definition_obj:
-                    #-------------To call procedure for deleting moderation if modderation already exist - start-------------------#
+                    if programme_class != MCA and programme_class != MBA:
+                        #-------------To call procedure for deleting moderation if modderation already exist - start-------------------#
 
-                    comment_text = '& deleted for result regeneration +'
-                    input_data={"exam_reg_id":examreg.id}
-                    params = config_uat2()
-                    conn = psycopg2.connect(**params)
-                    cur=conn.cursor()
-                    cur.execute("CALL uok.moderation_delete_proc(%s, %s)", (Json(input_data), comment_text))
-                    conn.commit()
-                    conn.close()
-
-                    #-------------To call procedure for deleting moderation if modderation already exist - end-------------------#
+                        comment_text = '& deleted for result regeneration +'
+                        input_data={"exam_reg_id":examreg.id}
+                        params = config_uat2()
+                        conn = psycopg2.connect(**params)
+                        cur=conn.cursor()
+                        cur.execute("CALL uok.moderation_delete_proc(%s, %s)", (Json(input_data), comment_text))
+                        conn.commit()
+                        conn.close()
+                        #-------------To call procedure for deleting moderation if modderation already exist - end-------------------#
 
 
                     #-------------To call procedure for apply moderation - start-------------------#
