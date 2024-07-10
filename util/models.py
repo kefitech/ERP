@@ -4663,10 +4663,15 @@ class ControllerApprovedTeacherList(Base):
     class Meta:
         db_table = "pgd_ce_tcr_approve_list"
 
+class AnswerSheetList(Base):
 
+    name= models.CharField(max_length=200,unique=True,blank=False,null=False)
+    count = models.IntegerField(max_length=200,null=False,blank=False)
+    code = models.CharField(max_length=200,unique=True,null=False,blank=False)
+    description = models.CharField(max_length=400)
 
-
-
+    class Meta:
+        db_table = "pgd_ans_sheet_lst"
 
 
         
