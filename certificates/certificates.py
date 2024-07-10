@@ -5512,7 +5512,7 @@ class UGMarkListGenerate(APIView):
                                     "course_type": j["course_type"],
                                     "gradestatus": i["grade_status"],
                                     "total":total_maark,
-                                    "grade": "FAIL",
+                                    "grade": "F",
                                     "grade_point":i['grade_point'],
                                     "credits":j['credits'],
                                     "credit_point":i['credit_point'],
