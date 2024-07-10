@@ -906,3 +906,23 @@ class CampExmExamRegCountPrgmSemSerializer(serializers.ModelSerializer):
             'updated_by': {'write_only': True}
 
             }
+
+class ProgrammeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Programme
+
+        fields = ["id","name","code","title",]
+
+class ProgramCourseSerializer(serializers.ModelSerializer):
+    program_name=serializers.CharField(source='programme_semester.programme.name',default='NA')
+    program_code=serializers.CharField(source='programme_semester.programme.code',default='NA')
+    # program_type=serializers.CharField(source='programme_semester.programme.programme_type.id',default='NA')
+    semester=serializers.CharField(source='programme_semester.semester.code',default='NA')
+    scheme=serializers.CharField(source='scheme.name',default='NA')
+    course_code=serializers.CharField(source='course.code',default='NA')
+    course_name=serializers.CharField(source='course.name',default='NA')
+    course_type=serializers.CharField(source='course.course_type.id',default='NA')
+
+    class Meta:
+        model=ProgrammeCourseSemester
+        fields = ["program_name","program_code","semester","scheme","course_code","course_name","course_order","course_type"]

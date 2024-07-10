@@ -2,10 +2,12 @@
 
 import ast
 import json
+from util.constants import *
+from rest_framework.views import APIView
 from django.db.models import Prefetch
 from django.utils import timezone
 from iteration_utilities import unique_everseen
-
+from django.shortcuts import render
 # from numpy import delete
 from rest_framework import status  # basically sent back status
 from rest_framework.generics import ListAPIView
@@ -14,6 +16,8 @@ from river.models import State
 from academic.serializers import (
     AcademicCourseSerializer,
     AcademicProgrammeSemesterListSerializers,
+    ProgrammeSerializer,
+    ProgramCourseSerializer
 )
 from util.constants import (
     ACTIVE,
@@ -268,3 +272,74 @@ class CourseFetch(ListAPIView):
             status_code=status.HTTP_200_OK,
             template_name="programme_course_mapping.html",
         )
+
+class ProgrammeCourse(APIView):
+
+    def get(self,request):
+        try:
+            user = request.user
+
+            prgms_objs=Programme.objects.all()
+            
+            prgms=ProgrammeSerializer(prgms_objs,many=True).data
+
+            
+           
+
+            return render(
+                    request,
+                    "scheme_prg.html",
+                    context={"progrm": prgms}
+                )
+        except Exception as e:
+            logger.error(e, exc_info=True)
+            return format_response(
+                False,
+                BAD_GATEWAY,
+                {},
+                BAD_GATEWAY_ERROR_CODE,
+                status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+    def post(self,request):
+        try:
+            prgm_id=request.data["prgm"]
+            scheme_id=request.data["scheme"]
+            sem_id=request.data["sem"]
+
+            print(prgm_id,"|",scheme_id,"|",sem_id)
+
+
+            progrm_cours_obj=ProgrammeCourseSemester.objects.filter(
+                programme_semester__programme_id=prgm_id,
+                programme_semester_id=sem_id,
+                scheme_id=scheme_id
+            )
+
+            progm_course=ProgramCourseSerializer(progrm_cours_obj,many=TRUE).data
+            
+            
+            data={
+                "progmcourse":progm_course,
+                
+            }
+
+            return format_response(
+                True,
+            SCHEME_FETCH_MSG,
+            data=data,
+            status_code=status.HTTP_200_OK,
+            template_name="marklist_gen.html",
+            )
+        
+        except Exception as e:
+            logger.error(e, exc_info=True)
+            return format_response(
+                False,
+                BAD_GATEWAY,
+                {},
+                BAD_GATEWAY_ERROR_CODE,
+                status_code=status.HTTP_400_BAD_REQUEST,
+            )
+        
+
