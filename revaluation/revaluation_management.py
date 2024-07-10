@@ -2004,21 +2004,21 @@ class RevaluationSendMemo(ListAPIView):
                 # else:   #WITH_HELD 5/9 -end
                             
                 #------------------------------To Generate Result - Start ----------------------------------------------------#
+                if programme_class_id != MCA and programme_class_id != MBA:
+                    #-------------To call procedure for deleting moderation if modderation already exist - start-------------------#
+                    comment_text = '& deleted for Revaluation res generation'
+                    rev_crs_obj = RevaluationCourse.objects.filter(pk = rev_crs_id).first()
+                    exam_reg_id= rev_crs_obj.revaluation_application.exam_registration.id
+                    input_data={"exam_reg_id":exam_reg_id}
+                    params = config_uat2()
+                    conn = psycopg2.connect(**params)
+                    cur=conn.cursor()
+                    cur.execute("CALL uok.moderation_delete_proc(%s, %s)", (Json(input_data), comment_text))
+                    # cur.execute("CALL uok.moderation_delete_proc(%s)", (Json(input_data),))
+                    conn.commit()
+                    conn.close()
 
-                #-------------To call procedure for deleting moderation if modderation already exist - start-------------------#
-                comment_text = '& deleted for Revaluation res generation'
-                rev_crs_obj = RevaluationCourse.objects.filter(pk = rev_crs_id).first()
-                exam_reg_id= rev_crs_obj.revaluation_application.exam_registration.id
-                input_data={"exam_reg_id":exam_reg_id}
-                params = config_uat2()
-                conn = psycopg2.connect(**params)
-                cur=conn.cursor()
-                cur.execute("CALL uok.moderation_delete_proc(%s, %s)", (Json(input_data), comment_text))
-                # cur.execute("CALL uok.moderation_delete_proc(%s)", (Json(input_data),))
-                conn.commit()
-                conn.close()
-
-                #-------------To call procedure for deleting moderation if modderation already exist - end-------------------#
+                    #-------------To call procedure for deleting moderation if modderation already exist - end-------------------#
 
                 #-------------To call procedure for apply moderation - start-------------------#
                 DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(id=rev_crs_obj.digital_false_no.id).last()
