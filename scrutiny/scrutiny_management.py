@@ -930,6 +930,8 @@ class ScrutinyResultGenerateAndSendMemo(ListAPIView):
 
             ### Check User authentication For Mark Entry ###
             programme_id = scr.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.id
+            programme_class = scr.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_class.id
+
             user_auth = authenticate_user(programme_id,request.user)
             ### Check if scanned programme is assigned to staff ###
             if not user_auth:
@@ -976,20 +978,21 @@ class ScrutinyResultGenerateAndSendMemo(ListAPIView):
                     
                     #------------------------------To Generate Result - Start ----------------------------------------------------#
 
-                    #-------------To call procedure for deleting moderation if modderation already exist - start-------------------#
-                    comment_text = '& deleted for Scrutiny res generation'
-                    rev_crs_obj = rev_crs
-                    exam_reg_id= rev_crs_obj.revaluation_application.exam_registration.id
-                    input_data={"exam_reg_id":exam_reg_id}
-                    params = config_uat2()
-                    conn = psycopg2.connect(**params)
-                    cur=conn.cursor()
-                    cur.execute("CALL uok.moderation_delete_proc(%s, %s)", (Json(input_data), comment_text))
-                    # cur.execute("CALL uok.moderation_delete_proc(%s)", (Json(input_data),))
-                    conn.commit()
-                    conn.close()
+                    if programme_class != MCA and programme_class != MBA:
+                        #-------------To call procedure for deleting moderation if modderation already exist - start-------------------#
+                        comment_text = '& deleted for Scrutiny res generation'
+                        rev_crs_obj = rev_crs
+                        exam_reg_id= rev_crs_obj.revaluation_application.exam_registration.id
+                        input_data={"exam_reg_id":exam_reg_id}
+                        params = config_uat2()
+                        conn = psycopg2.connect(**params)
+                        cur=conn.cursor()
+                        cur.execute("CALL uok.moderation_delete_proc(%s, %s)", (Json(input_data), comment_text))
+                        # cur.execute("CALL uok.moderation_delete_proc(%s)", (Json(input_data),))
+                        conn.commit()
+                        conn.close()
 
-                    #-------------To call procedure for deleting moderation if modderation already exist - end-------------------#
+                        #-------------To call procedure for deleting moderation if modderation already exist - end-------------------#
 
                     #-------------To call procedure for apply moderation - start-------------------#
                     DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(id=rev_crs_obj.digital_false_no.id).last()
