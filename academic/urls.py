@@ -443,6 +443,12 @@ urlpatterns = [
         name="readmission-batch-fetch",
     ),
 
+    path(
+        "programme-coursefetch",
+        course_mapping.ProgrammeCourse.as_view(),
+        name="programme-coursefetch",
+    ),
+
 
 
 ]
