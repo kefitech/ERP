@@ -441,8 +441,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     )
                 ).exclude(student_semester_course__id__in=examregsmplist)
 
-                for i in internalmark:
-                    print(i.student_semester_course.prgm_sem_course.course.code)
+                
 
 
 
@@ -1210,7 +1209,7 @@ class ConsolidatedMarkListGenerate(APIView):
                             "total": grd["description"],
                         }
                     )
-                # for maks in both plvf and dfm   in css
+                # for marks in both plvf and dfm   in css
                 if prgm_typeid == 5 :
                     unique_courses = {}
                     for grade in grade_list:
@@ -1221,9 +1220,7 @@ class ConsolidatedMarkListGenerate(APIView):
                    # Convert back to a list
                     grade_list = list(unique_courses.values())
 
-                for i in grade_list:
-                    print(i)
-                    print()
+                
                 # StudentSemesterCourseInternalMark
                 # ------------------------------------------------------------------------------
                 # sgpa= SGPA.objects.filter(student_semester__student_details__student__user=user)
@@ -2178,8 +2175,14 @@ class ConsolidatedMarkListGenerate(APIView):
 
                             if i['course_code']==j['course__code']:
                                 i['credits']=j['mrk_flt']
-                
-                
+                        
+                        for j in grade_list:
+                            
+                            if i["grade"] =="":
+                                i['grade'] = j['grade']
+                                i['grade_point'] = j['grade_point']
+
+                    
                 
                 data = {
                     "candidate_name": fullname,
