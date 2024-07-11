@@ -1435,6 +1435,8 @@ class UserBankDetails(Base):
     bank_branch = models.CharField(max_length=100)
     account_number = models.CharField(max_length=70,unique=True)
     ifsc_code = models.CharField(max_length=50)
+    pan_card = models.CharField(max_length=50,null=True,blank=True,unique=True)
+    pan_name = models.CharField(max_length=250,null=True,blank=True)
 
     class Meta:
         db_table = "pgd_usr_bank_detls"
@@ -4659,6 +4661,7 @@ class ControllerApprovedTeacherList(Base):
     academic_year = models.ForeignKey(AdmissionYearMaster,on_delete=models.CASCADE,null=True,blank=True)
     course_allocated = models.ForeignKey(CourseMaster,on_delete=models.CASCADE,null=True,blank=True)
     semester = models.ForeignKey(SemesterMaster,on_delete=models.CASCADE,null=True,blank=True)
+    programme = models.ForeignKey(Programme,on_delete=models.CASCADE,null=True,blank=True)
 
     class Meta:
         db_table = "pgd_ce_tcr_approve_list"
