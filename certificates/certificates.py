@@ -300,7 +300,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13
-                    # ,student_semester__student_details__candidate_code='95822500011'
+                    # ,student_semester__student_details__candidate_code='97322607008'
                    
                 )
                 .all().exclude(status_id=5)
@@ -2175,12 +2175,14 @@ class ConsolidatedMarkListGenerate(APIView):
 
                             if i['course_code']==j['course__code']:
                                 i['credits']=j['mrk_flt']
-                        
+                       
+
                         for j in grade_list:
-                            
-                            if i["grade"] =="":
-                                i['grade'] = j['grade']
-                                i['grade_point'] = j['grade_point']
+                           
+                            if i["course_code"]==j["grade_couser"]:
+                                if i["grade"] =="":
+                                    i['grade'] = j['grade']
+                                    i['grade_point'] = j['grade_point']
 
                     
                 
@@ -17410,7 +17412,7 @@ class MarklistPortal(APIView):
                 
                 ##------------------------------- Remaining UG and PG SECTION --------------------------------##
                 else:
-
+                    
                     student_semesters = examregs.values_list("student_semester")
 
                     mark_list_type = MarkListTypeMaster.objects.filter(
@@ -18418,6 +18420,10 @@ class MarklistPortal(APIView):
                                     "credit_point":grd['credit_point'],
                                 }
                             )
+                        
+                        for i in grade_list:
+                            print(i)
+                            print()
 
                         ##--------------------------------- Grade Card Fetch END ---------------------------------##
                         # for marks in both plvf and dfm in css
@@ -19836,7 +19842,44 @@ class MarklistPortal(APIView):
                                         else:
                                             crs_data['external_min'] = '-'
 
+                        #----------css---------------------------------
+                       
+                        if  prgm_type_id == 5:
 
+                            course_code = []
+                            for i in finalmarkdata:
+                                course_code.append(i['course_code'])
+                            
+                            course_temp_credits = (
+                                            CourseParamsValue.objects.filter(
+                                                course_id__in=courses,
+                                                course_parms_programme_type__course_parms__title__in=[
+                                                    "Credits",
+                                                ],
+                                                course_parms_programme_type__programme_type_id=prgm_type_id,
+                                            )
+                                            .values("course__code")
+                                            .order_by("course__code")
+                                            .annotate(
+                                            mrk_flt=Cast(
+                                                "course_parmas_value", FloatField()
+                                            )
+                                        )
+                                        )
+                        
+                            
+                            for i in finalmarkdata:
+                                for j in course_temp_credits:
+
+                                    if i['course_code']==j['course__code']:
+                                        i['credits']=j['mrk_flt']
+                                
+                                # for j in grade_list:
+                                    
+                                #     if i["grade"] =="":
+                                #         i['grade'] = j['grade']
+                                #         i['grade_point'] = j['grade_point']
+                            
 
 
                         data = {
