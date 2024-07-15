@@ -290,8 +290,13 @@ class CadatemarkDateExtension(APIView):
         try:
             jsondata = request.data
             college_id= jsondata.get('college_id')
+            print("////////",college_id)
             prgm_id= jsondata.get('prgm_id')
+            print("////////",prgm_id)
+
             batch_id= jsondata.get('batch_id')
+            print("////////",batch_id)
+
             user = request.user
 
             sem_id= jsondata.get('sem_id')
@@ -305,10 +310,12 @@ class CadatemarkDateExtension(APIView):
                 colldeptid=colldept.id
                 colldept_id.append(colldeptid)
             clprgobj=CollegeProgramme.objects.filter(college_department_id__in=colldept_id,programme_id=prgm_id).first()
-            colbatchobj=CollegeBatchProgramme.objects.filter(college_programm_id=clprgobj.id).first()
-
+            colbatchobj=CollegeBatchProgramme.objects.filter(college_programm_id=clprgobj.id,batch_id=batch_id).first()
+            print("//////////11111",colbatchobj)
             colbatchsemobj=CollegeBatchProgrammeSemester.objects.filter(prgm_semester_id=prgsemid,college_batch_prgm_id=colbatchobj.id).first()
-            caextdateobj=CadateExtension(created_by=user,created_on=timezone.now(),status_id=ACTIVE_STATE,colgbatch_semid=colbatchobj.id,end_date=enddate)
+            print("//////////22222",colbatchsemobj)
+
+            caextdateobj=CadateExtension(created_by=user,created_on=timezone.now(),status_id=ACTIVE_STATE,colgbatch_semid=colbatchsemobj.id,end_date=enddate)
             caextdateobj.save()
             return format_response(
                     True,
