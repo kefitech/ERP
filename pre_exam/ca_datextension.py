@@ -294,9 +294,8 @@ class CadatemarkDateExtension(APIView):
             prgm_id= jsondata.get('prgm_id')
             print("////////",prgm_id)
 
-            batch_id= jsondata.get('batch_id')
-            print("////////",batch_id)
-
+            batch= jsondata.get('batch_id')
+            batch_id=Batch.objects.filter(academic_year_id=batch).first()
             user = request.user
 
             sem_id= jsondata.get('sem_id')
@@ -310,6 +309,8 @@ class CadatemarkDateExtension(APIView):
                 colldeptid=colldept.id
                 colldept_id.append(colldeptid)
             clprgobj=CollegeProgramme.objects.filter(college_department_id__in=colldept_id,programme_id=prgm_id).first()
+            print("//////////11111",clprgobj)
+
             colbatchobj=CollegeBatchProgramme.objects.filter(college_programm_id=clprgobj.id,batch_id=batch_id).first()
             print("//////////11111",colbatchobj)
             colbatchsemobj=CollegeBatchProgrammeSemester.objects.filter(prgm_semester_id=prgsemid,college_batch_prgm_id=colbatchobj.id).first()
