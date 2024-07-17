@@ -252,11 +252,11 @@ class ExtcoursesList(APIView):
                 prgcorsid=cour.id
                 prgcors.append(prgcorsid)
            
-            prgcorsobj=Commissioncors.objects.filter(prgm_cors_sem_id__in=prgcors).all()
+            prgcorsobj=Commissioncors.objects.filter(prgm_cors_sem_id_id__in=prgcors).all()
             prgcorsid=[]
 
             for y in prgcorsobj:
-                z=y.prgm_cors_sem_id
+                z=y.prgm_cors_sem_id_id
                 prgcorsid.append(z)
             course = ProgrammeCourseSemester.objects.filter(
                 id__in=prgcorsid
