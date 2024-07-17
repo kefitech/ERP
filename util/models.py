@@ -4640,17 +4640,17 @@ class Dummyfalsenumber(Base):
 
 class CommissionMark(Base):
     
-    student_semester_course_id = models.CharField(max_length=200,unique=True)
-    programme_course_semester_id= models.IntegerField(max_length=200,null=True,blank=True)
-    ca_mark =  models.IntegerField(max_length=200,null=True,blank=True)
-    commission_mark= models.IntegerField(max_length=200,null=True,blank=True)
-    final_mark=models.IntegerField(max_length=200,null=True,blank=True)
+    student_semester_course_id = models.ForeignKey(StudentSemesterCourse,on_delete=models.CASCADE,null=True,blank=True)
+    programme_course_semester_id=models.ForeignKey(ProgrammeCourseSemester,on_delete=models.CASCADE,null=True,blank=True)
+    ca_mark =  models.CharField(max_length=500,null=True,blank=True)
+    commission_mark= models.CharField(max_length=500,null=True,blank=True)
+    final_mark=models.CharField(max_length=500,null=True,blank=True)
     class Meta:
         db_table = "pgd_commission_dfm_mark"
 class Commissioncors(Base):
     
-    prgm_cors_sem_id = models.CharField(max_length=200)
-    cors_id = models.CharField(max_length=200,unique=True)
+    prgm_cors_sem_id = models.ForeignKey(ProgrammeCourseSemester,on_delete=models.CASCADE,null=True,blank=True)
+    cors_id = models.ForeignKey(CourseMaster,on_delete=models.CASCADE,null=True,blank=True)
     
     class Meta:
         db_table = "pgd_commission_crs"
