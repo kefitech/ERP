@@ -151,8 +151,10 @@ class QpCodeCourseFetch(ListAPIView):
             prgm_id= request.data['programme_id']
             semester_id = request.data['semester_id']
             prgm_sem = request.data['prgm_sem']
+            scheme_name=request.data['schemeid']
+            print("scheme_namescheme_name",scheme_name)
             obj_data = ProgrammeSemester.objects.filter(programme = prgm_id,semester=semester_id).all()  
-            serialized_data = SemesterwiseCourse(obj_data,many=True)         
+            serialized_data = SemesterwiseCourse(obj_data,many=True,context={'scheme_name': scheme_name})         
             return format_response(True,COURSE_FETCH_SUCCESS_MSG_QPCODE,data={"data_list":serialized_data.data},status_code=status.HTTP_201_CREATED,template_name='qp_code_up.html')
         except Exception as e:
             logger.error(e,exc_info=True)

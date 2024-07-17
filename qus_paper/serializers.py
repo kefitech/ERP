@@ -84,7 +84,10 @@ class SemesterwiseCourse(serializers.ModelSerializer):
         course_data_id = []
         course_type_id = [13]
         need_list = [1,2,3,4,5,6,10,11,12,14,15,16,17,18]
-        prgm_course_order = ProgrammeCourseSemester.objects.filter(programme_semester=obj).order_by("course_order")
+        scheme_id = self.context.get('scheme_name')
+        schm_obj=SchemeMaster.objects.filter(name=scheme_id).first()
+        prgm_course_order = ProgrammeCourseSemester.objects.filter(programme_semester=obj,scheme=schm_obj).order_by("course_order")
+
         for prg_cour in prgm_course_order:
             cour_id = prg_cour.course.id
             course_data_id.append(cour_id)
