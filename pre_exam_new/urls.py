@@ -1,6 +1,10 @@
 from django.urls import path,include
 
 from .import exam_config_new
+from.import exttchallocation
+from.import extcordchairmanallocation
+from.import extzonechairmanallocation
+
 
 urlpatterns = [
 
@@ -58,4 +62,26 @@ urlpatterns = [
     #---------------------Project rejection -------------------------------------------------------------------------------#
     path('reject-project-upload/<pk>',exam_config_new.RejectProjectUpload.as_view(),name='reject-project-upload'),
     path('extend-project-last-date',exam_config_new.ExtendProjectLastDate.as_view(),name='extend-project-last-date'),
+
+
+    path('ext-dist', exttchallocation.ExtDistrictList.as_view(), name='ext-dist'),
+    path('ext-prgm', exttchallocation.ExtProgrammeList.as_view(), name='ext-prgm'),
+    path('ext-schm', exttchallocation.ExternalSchemes.as_view(), name='ext-schm'),
+
+    path('ext-tchr', exttchallocation.TeacherFetch.as_view(), name='ext-tchr'),
+    path('ext-cors', exttchallocation.ExtcoursesList.as_view(), name='ext-cors'),
+    path('ext-allocation', exttchallocation.ExtProgramAllocation.as_view(), name='ext-allocation'),
+    path('extcord-dist', extcordchairmanallocation.ExtcordDistrict.as_view(), name='extcord-dist'),
+    path('extcord-fetch', extcordchairmanallocation.ExtcordFetch.as_view(), name='extcord-fetch'),
+    path('extcord-collg', extcordchairmanallocation.ExtcordCollegesFetch.as_view(), name='extcord-collg'),
+    path('extcordwise-collg', extcordchairmanallocation.ExtcordWiseCollegesFetch.as_view(), name='extcordwise-collg'),
+
+
+    path('extcord-upload', extcordchairmanallocation.ExtcordUpload.as_view(), name='extcord-upload'),
+    path('extcord-chairman', extzonechairmanallocation.Extcordchairman.as_view(), name='extcord-chairman'),
+    path('extzone-collg', extzonechairmanallocation.ExtzoneCollegesFetch.as_view(), name='extzone-collg'),
+    path('extzone-chairman', extzonechairmanallocation.ExtzoneFetch.as_view(), name='extzone-chairman'),
+    path('extzone-upload', extzonechairmanallocation.ExtzoneUpload.as_view(), name='extzone-upload'),
+
+
 ]

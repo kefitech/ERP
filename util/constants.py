@@ -379,6 +379,10 @@ USR_ACCESS_DENIED = "Access denied"
 
 APPROVAL_SUCCESS_MSG = "Examiners_pool Approval Successfull"
 PASSWORD_SUCCSS_MSG="Password Reset Successfully"
+COORDINATOR_SUCCSS_MSG="coordinator chairman added successfully"
+ZONAL_SUCCSS_MSG="zonal chaiman added successfully"
+EXT_SUCCSS_MSG="External examiner added successfully"
+
 
 # ================================Groups===========================================#
 STUDENT = "Student"
