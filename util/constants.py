@@ -383,6 +383,7 @@ COORDINATOR_SUCCSS_MSG="coordinator chairman added successfully"
 ZONAL_SUCCSS_MSG="zonal chaiman added successfully"
 EXT_SUCCSS_MSG="External examiner added successfully"
 
+
 # ================================Groups===========================================#
 STUDENT = "Student"
 

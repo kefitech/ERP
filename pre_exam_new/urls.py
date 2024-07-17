@@ -76,6 +76,7 @@ urlpatterns = [
     path('extcord-collg', extcordchairmanallocation.ExtcordCollegesFetch.as_view(), name='extcord-collg'),
     path('extcordwise-collg', extcordchairmanallocation.ExtcordWiseCollegesFetch.as_view(), name='extcordwise-collg'),
 
+
     path('extcord-upload', extcordchairmanallocation.ExtcordUpload.as_view(), name='extcord-upload'),
     path('extcord-chairman', extzonechairmanallocation.Extcordchairman.as_view(), name='extcord-chairman'),
     path('extzone-collg', extzonechairmanallocation.ExtzoneCollegesFetch.as_view(), name='extzone-collg'),

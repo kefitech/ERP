@@ -8689,6 +8689,7 @@ class UserSerializer(serializers.ModelSerializer):
         fullname = f"{first_name} {last_name}"
         return fullname
 
+
 class SectionResultSerializer(serializers.ModelSerializer):
     student_details_id = serializers.CharField(source ='student_details.id')
     student_id = serializers.CharField(source ='student_details.student.user.id')

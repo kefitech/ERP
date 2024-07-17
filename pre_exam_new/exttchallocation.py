@@ -300,21 +300,16 @@ class ExtProgramAllocation(APIView):
             userid=user.id
             created_on=timezone.now()
             collobj=request.data['coll_id']
-            print("1111111",collobj)
             semobj=request.data['sem_id']
-            print("222222",semobj)
 
             prgobj=request.data['prg_id']
-            print("3333333",prgobj)
 
             corsobj=request.data['cors_id']
-            print("8888888888",corsobj)
 
             admid=request.data['admid']
             zoneid=request.data['zoneid']
 
            
-            print("22222222",admid)
             search_id = request.data["search_id"]
             tchruserobj = None
 
