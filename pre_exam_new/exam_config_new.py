@@ -280,7 +280,7 @@ class SemesterwiseCourseFetch(ListAPIView):
         try:
             
             prgm_id= request.data['programme_id']
-            # scheme_id= request.data['scheme_id']
+            scheme_id= request.data['scheme_id']
             semester_id = request.data['semester_id']
             prgm_sem = request.data['prgm_sem']
 
@@ -292,13 +292,16 @@ class SemesterwiseCourseFetch(ListAPIView):
             if exam_get:
                 obj_data = ProgrammeSemester.objects.filter(id=prgm_sem).all()  
                
-                serialized_data = SemesterwiseCourse(obj_data,many=True)
+                # serialized_data = SemesterwiseCourse(obj_data,many=True)
+                serialized_data = SemesterwiseCourse(obj_data, many=True, context={'scheme_id': scheme_id})
+
+
                 
                 return format_response(False,EXAM_EXIST_MSG,data={"data_list":serialized_data.data},status_code=status.HTTP_200_OK,template_name='exam.html')
                 # return format_response(False,EXAM_EXIST_MSG,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_200_OK,template_name='exam.html')
             else:
                 obj_data = ProgrammeSemester.objects.filter(programme = prgm_id,semester=semester_id).all()  
-                serialized_data = SemesterwiseCourse(obj_data,many=True)
+                serialized_data = SemesterwiseCourse(obj_data,many=True,context={'scheme_id': scheme_id})
                 
                 return format_response(True,"success",data={"data_list":serialized_data.data},status_code=status.HTTP_201_CREATED,template_name='exam.html')
         except Exception as e:

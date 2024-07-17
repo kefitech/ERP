@@ -1043,11 +1043,12 @@ class SemesterwiseCourse(serializers.ModelSerializer):
             
             }
     def get_prgm_course_order(self,obj):
-        
+        scheme_id = self.context.get('scheme_id')
         course_id = []
         course_data_id = []
         course_type_id = [13]
-        prgm_course_order = ProgrammeCourseSemester.objects.filter(programme_semester=obj,status_id=ACTIVE_STATE).order_by("course_order")
+        schm_obj=SchemeMaster.objects.filter(name=scheme_id).first()
+        prgm_course_order = ProgrammeCourseSemester.objects.filter(programme_semester=obj,scheme=schm_obj,status_id=ACTIVE_STATE).order_by("course_order")
         for prg_cour in prgm_course_order:
             cour_id = prg_cour.course.id
             course_data_id.append(cour_id)
