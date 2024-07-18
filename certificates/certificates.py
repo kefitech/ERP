@@ -15177,6 +15177,8 @@ class MarklistPortal(APIView):
                                     "total": total_maark,
                                     "grade": "FAIL",
                                     "intern": j["intern"],
+                                    "credit_point":"-",
+                                    "grade_point":"-"
                                 }
                             )
                             course_codes.add(j["coure"])
