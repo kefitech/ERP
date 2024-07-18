@@ -148,7 +148,7 @@
 
 
 
-                    <th class="border pth" colspan="11">{{k.coursecode}}</th>
+                    <th class="border pth" colspan="13">{{k.coursecode}}</th>
 
                     {% endfor %}
                     <th class="border pth" rowspan="2">G.Tot</th>
@@ -170,9 +170,11 @@
 
                     <th class="border pth">CA</th>
                     <th class="border pth">ESA</th>
-                    <th class="border pth">Imp</th>
+                    <th class="border pth">R.</th>
+                    <th class="border pth">S.</th>
                     <th class="border pth">Gm</th>
-                    <th class="border pth">Mod.</th>
+                    <th class="border pth">I.</th>
+                    <th class="border pth">M.</th>
                     <th class="border pth">Tot.</th>
                     <th class="border pth">Grade</th>
                     <th class="border pth">GP</th>
@@ -211,8 +213,22 @@
                     {% endif %}
 
                     {% endif %}
-                    <td class="border-l">{{m.improvement}}</td>
+                    {% if m.revaluation_mark %}
+                    <td class="border-l">{{m.revaluation_mark}}</span></td>
+                    {% else %}
                     <td class="border-l">-</td>
+                    {% endif %}
+                    {% if m.scrunity_mark %}
+                    <td class="border-l">{{m.scrunity_mark}}</span></td>
+                    {% else %}
+                    <td class="border-l">-</td>
+                    {% endif %}
+                    {% if m.grace_mark %}
+                    <td class="border-l">{{m.grace_mark}}</span></td>
+                    {% else %}
+                    <td class="border-l">-</td>
+                    {% endif %}   
+                    <td class="border-l">{{m.improvement}}</td>
                         {% if m.moderation == 0%}
                         <td class="border-l">-</td>
                         {% else %}
@@ -378,7 +394,7 @@
                     <th class="border pth" rowspan="2">Candidate</th>
                     {% for k in j.0.coursedetails %}
 
-                    <th class="border pth" colspan="11">{{k.coursecode}}</th>
+                    <th class="border pth" colspan="13">{{k.coursecode}}</th>
 
                     {% endfor %}
 
@@ -392,9 +408,11 @@
 
                     <th class="border pth">CA</th>
                     <th class="border pth">ESA</th>
-                    <th class="border pth">Imp</th>
+                    <th class="border pth">R.</th>
+                    <th class="border pth">S.</th>
                     <th class="border pth">Gm</th>
-                    <th class="border pth">Mod.</th>
+                    <th class="border pth">I.</th>
+                    <th class="border pth">M.</th>
                     <th class="border pth">Tot.</th>
                     <th class="border pth">Grade</th>
                     <th class="border pth">GP</th>
@@ -431,8 +449,22 @@
                         <td class="border-l">{{m.esa_mark}}</td>
                         {% endif %}
                         {% endif %}
-                        <td class="border-l">{{m.improvement}}</td>
+                        {% if m.revaluation_mark %}
+                        <td class="border-l">{{m.revaluation_mark}}</span></td>
+                        {% else %}
                         <td class="border-l">-</td>
+                        {% endif %}
+                        {% if m.scrunity_mark %}
+                        <td class="border-l">{{m.scrunity_mark}}</span></td>
+                        {% else %}
+                        <td class="border-l">-</td>
+                        {% endif %}
+                        {% if m.grace_mark %}
+                        <td class="border-l">{{m.grace_mark}}</span></td>
+                        {% else %}
+                        <td class="border-l">-</td>
+                        {% endif %}   
+                        <td class="border-l">{{m.improvement}}</td>
                         {% if m.moderation == 0%}
                         <td class="border-l">-</td>
                         {% else %}

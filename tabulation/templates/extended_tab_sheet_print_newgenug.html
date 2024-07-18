@@ -146,9 +146,9 @@
                     <th class="border pth" rowspan="2">Candidate</th>
                     {% for k in j.0.coursedetails %}
                     {% if k.prgmid == 95 and k.courseid == 1438 %}
-                    <th class="border pth" colspan="12">{{k.coursecode}}</th>
+                    <th class="border pth" colspan="17">{{k.coursecode}}</th>
                     {% else %}
-                    <th class="border pth" colspan="7">{{k.coursecode}}</th>
+                    <th class="border pth" colspan="12">{{k.coursecode}}</th>
                     {% endif %} 
                     {% endfor %}
                     <th class="border pth" rowspan="2">cr</th>
@@ -172,10 +172,15 @@
                     {% if k.prgmid == 95 and k.courseid == 1438 %}
                     <th class="border pth" rowspan="1">Viva</th>
                     {% endif %}
+                    <th class="border pth">Rev.</th>
+                    <th class="border pth">Scru.</th>
                     <th class="border pth">Gm</th>
                     <th class="border pth">Imp</th>
                     <th class="border pth">Mod.</th>
                     <th class="border pth">Tot.</th>
+                    <th class="border pth">GP</th>
+                    <th class="border pth">CP</th>
+                    <th class="border pth">Grade</th>
                     <th class="border pth">P/F</th>
 
 
@@ -204,6 +209,16 @@
                         {% if m.prgmid == 95 and m.courseid == 1438 %}
                         <td class="border-l">{{m.plvf_marks}}</td>
                         {% endif %}
+                        {% if m.revaluation_mark %}
+                        <td class="border-l">{{m.revaluation_mark}}</span></td>
+                        {% else %}
+                        <td class="border-l">-</td>
+                        {% endif %}
+                        {% if m.scrunity_mark %}
+                        <td class="border-l">{{m.scrunity_mark}}</span></td>
+                        {% else %}
+                        <td class="border-l">-</td>
+                        {% endif %}
                         {% if m.grace_mark %}
                         <td class="border-l">{{m.grace_mark}}</span></td>
                         {% else %}
@@ -219,6 +234,9 @@
                         <td class="border-l">{{m.moderation}}</td>
                         {% endif %}
                         <td class="border-l">{{m.total_mark}}</td>
+                        <td class="border-l">{{m.gp|floatformat:"2"}}</td>
+                        <td class="border-l">{{m.cp|floatformat:"2"}}</td>
+                        <td class="border-l">{{m.grade}}</td>
                         <td class="border-l">{{m.is_passed}}</td>
                     {% endfor %}
                     <td class="border-l">{{i.total_cr}}</td>
@@ -321,10 +339,10 @@
                     <th class="border pth" rowspan="2">Candidate</th>
                     {% for k in j.0.coursedetails %}
                     {% if k.prgmid == 95 and k.courseid == 1438 %}
-                    <th class="border pth" colspan="12">{{k.coursecode}}</th>
+                    <th class="border pth" colspan="17">{{k.coursecode}}</th>
                     {% else %}
 
-                    <th class="border pth" colspan="7">{{k.coursecode}}</th>
+                    <th class="border pth" colspan="12">{{k.coursecode}}</th>
                     {% endif %} 
                     {% endfor %}
 
@@ -341,10 +359,15 @@
                     {% if k.prgmid == 95 and k.courseid == 1438 %}
                     <th class="border pth" rowspan="1">Viva</th>
                     {% endif %}
+                    <th class="border pth">Rev.</th>
+                    <th class="border pth">Scru.</th>
                     <th class="border pth">Gm</th>
                     <th class="border pth">Imp</th>
                     <th class="border pth">Mod.</th>
                     <th class="border pth">Tot.</th>
+                    <th class="border pth">GP</th>
+                    <th class="border pth">CP</th>
+                    <th class="border pth">Grade</th>
                     <th class="border pth">P/F</th>
 
 
@@ -373,23 +396,31 @@
                         {% if m.prgmid == 95 and m.courseid == 1438 %}
                         <td class="border-l">{{m.plvf_marks}}</td>
                         {% endif %}
-
+                        {% if m.revaluation_mark %}
+                        <td class="border-l">{{m.revaluation_mark}}</span></td>
+                        {% else %}
+                        <td class="border-l">-</td>
+                        {% endif %}
+                        {% if m.scrunity_mark %}
+                        <td class="border-l">{{m.scrunity_mark}}</span></td>
+                        {% else %}
+                        <td class="border-l">-</td>
+                        {% endif %}
                         {% if m.grace_mark %}
                         <td class="border-l">{{m.grace_mark}}</span></td>
                         {% else %}
                         <td class="border-l">-</td>
                         {% endif %}                       
-                       
-                     
-                        <td class="border-l">{{ m.improvement}}</td>
-                      
-
+                        <td class="border-l">{{ m.improvement}}</td>                      
                         {% if m.moderation == 0%}
                         <td class="border-l">-</td>
                         {% else %}
                         <td class="border-l">{{m.moderation}}</td>
                         {% endif %}
                         <td class="border-l">{{m.total_mark}}</td>
+                        <td class="border-l">{{m.gp|floatformat:"2"}}</td>
+                        <td class="border-l">{{m.cp|floatformat:"2"}}</td>
+                        <td class="border-l">{{m.grade}}</td>
                         <td class="border-l">{{m.is_passed}}</td>
                     {% endfor %}
 
