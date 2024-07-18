@@ -4677,7 +4677,7 @@ class AnswerSheetList(Base):
         db_table = "pgd_ans_sheet_lst"
 
 class AnswerSheetRequest(Base):
-    college_id=models.ForeignKey(AffiliatedCollege,on_delete=models.CASCADE,blank=False,null=False)
+    college=models.ForeignKey(AffiliatedCollege,on_delete=models.CASCADE,blank=False,null=False)
     answer_sheet=models.ForeignKey(AnswerSheetList,on_delete=models.CASCADE,blank=False,null=False)
     bundle_count=models.IntegerField(max_length=200,null=False,blank=False)
 
