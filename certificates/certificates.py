@@ -5,6 +5,8 @@ from rest_framework.response import Response
 from django.http import Http404, HttpResponse, JsonResponse 
 from django.core.paginator import Paginator, PageNotAnInteger, EmptyPage
 from collections import defaultdict, Counter
+from django.db.models import QuerySet, Sum, Value, FloatField, Case, When
+from django.db.models import OuterRef, Subquery
 # from util.constants import *
 import logging
 import random
@@ -135,7 +137,7 @@ from util.serializers import (
 )
 
 from certificates.certificate_utilities import *
-
+from django.http import Http404, HttpResponse, JsonResponse 
 
 
 class ConsolidatedMarkListPublish(APIView):
@@ -4115,7 +4117,7 @@ class UGMarkListGenerate(APIView):
                 )
             
             ###--------------------------- B.Tech -and LLB --------------------------###
-            if program_class_id in [B_TECH,BCOM_LLB,BA_LLB,BBA_LLB,LLB]:
+            if program_class_id in [B_TECH,BCOM_LLB,BA_LLB,BBA_LLB,LLB,BA_HON]:
                 examregs = (
                 ExamRegistration.objects.select_related("student_semester")
                 .filter(
@@ -4658,6 +4660,47 @@ class UGMarkListGenerate(APIView):
                         .annotate(min_mark=Sum("mrk_flt"))
                     )
 
+                    crs_prms_value_viva=""
+                    if program_class_id == BA_HON:
+
+                        crs_prms_value_viva = (
+                            CourseParamsValue.objects.filter(
+                                course_id__in=courses,
+                                course_parms_programme_type__course_parms__title="Max Viva Mark",
+                                course_parms_programme_type__programme_type_id=prgm_type_id,
+                            )
+                            .values("course__code")
+                            .order_by("course__code")
+                            .annotate(
+                                mrk_flt=Cast("course_parmas_value", FloatField())
+                            )
+                            .annotate(max_mark=Sum("mrk_flt"))
+                        )
+                    
+                
+
+                    crs_prms_value_exr_dict = {item['course__code']: item for item in crs_prms_value_exr}
+                    crs_prms_value_viva_dict = {item['course__code']: item for item in crs_prms_value_viva}
+
+                    # Initialize an empty dictionary to store combined results
+                    combined_results = {}
+
+                    # Loop through the exr dictionary
+                    for course_code, exr_item in crs_prms_value_exr_dict.items():
+                        if course_code in crs_prms_value_viva_dict:
+                            # If the course code exists in both dictionaries, combine the marks
+                            viva_item = crs_prms_value_viva_dict[course_code]
+                            combined_results[course_code] = {
+                                'course__code': course_code,
+                                'mrk_flt': (exr_item['mrk_flt'],viva_item['mrk_flt']),
+                                'max_mark': (exr_item['max_mark'] , viva_item['max_mark'])
+                            }
+                        else:
+                            # If the course code exists only in exr dictionary, add it as is
+                            combined_results[course_code] = exr_item
+                    # Convert the combined results back to a list of dictionaries
+                    crs_prms_value_exr = list(combined_results.values())
+
 
                     ##-------------- Attended ESA Marks --------------##
 
@@ -4870,6 +4913,17 @@ class UGMarkListGenerate(APIView):
                             finalmark_list = float(finalmark_list) + float(
                                 plvf_value
                             )
+                            if program_class_id == BA_HON:
+                                finalmark_list = (float(finalmark_list)  ,float(
+                                plvf_value
+                                ))
+                            else:
+                                finalmark_list = float(finalmark_list) + float(
+                                    plvf_value
+                                )
+                            # finalmark_list = float(finalmark_list) + float(
+                            #         plvf_value
+                            #     )
                         extre_vale = list(
                             filter(
                                 lambda x: x.get("course_code") == cours_code,
@@ -4879,7 +4933,11 @@ class UGMarkListGenerate(APIView):
 
                         if extre_vale:
                             extr_value_dict = extre_vale[0]
-                            extr_value_dict["final"] += finalmark_list
+                             
+                            extr_value_dict["final"] = finalmark_list
+
+                            # extr_value_dict["final"] += finalmark_list          # changed
+                            extr_value_dict["max_mark"] = ext_max_mark
                         else:
                             finalmark_dict = {
                                 "final": finalmark_list,
@@ -5282,7 +5340,13 @@ class UGMarkListGenerate(APIView):
                                     elif ext["final"] == '-':
                                         x=inte["intern"]
                                     else:
-                                        x = float(ext["final"]) + float(inte["intern"])
+                                        
+                                        if program_class_id == BA_HON and isinstance(ext["final"], tuple):
+                                           
+                                            x = ext["final"]
+                                        else:
+                                            x = float(ext["final"]) + float(inte["intern"])
+                                        # x = float(ext["final"]) + float(inte["intern"])
                                     external_data.append(
                                         {
 
@@ -5393,7 +5457,14 @@ class UGMarkListGenerate(APIView):
                                         elif j["intern"] == "-":
                                             x=j["final"]
                                         else:
-                                            x=float(j["final"])+float( j["intern"])
+                                            if program_class_id == BA_HON and isinstance(ext["final"], tuple):
+                                                
+                                                x = ext["final"]
+                                              
+                                            else:
+                                                x = float(ext["final"]) + float(inte["intern"])
+
+                                            # x=float(j["final"])+float( j["intern"])
                                         new_data.append(
                                             {
                                                 "externalstatus": j[
@@ -6036,7 +6107,18 @@ class UGMarkListGenerate(APIView):
                             if mrk.get("grade") == "ABSENT":
                                 mrk["final"] = "AB"
                         else:
-                            esa_awarded += mrk.get("final", 0.0)
+                            if program_class_id == BA_HON and isinstance(mrk.get("final"), tuple):
+                                # esa_awarded += mrk.get("final", 0.0)
+                                final_tuple = mrk.get("final", (0.0, 0.0))
+                                first_val=final_tuple[0]
+                                second_val=final_tuple[1]
+
+                                esa_awarded = esa_awarded +  first_val + second_val
+                              
+                                
+                            else:
+                               
+                                esa_awarded += mrk.get("final", 0.0)
 
                         if (
                             mrk.get("external_max", "-") == "-"
@@ -6044,7 +6126,13 @@ class UGMarkListGenerate(APIView):
                         ):
                             esa_max += 0.0
                         else:
-                            esa_max += mrk.get("external_max", 0)
+                            if program_class_id == BA_HON and isinstance(mrk.get("external_max"), tuple):
+                                esa_max = mrk.get("external_max")
+                            else:
+                                
+                                esa_max = 0.0
+                                
+                                esa_max += mrk.get("external_max", 0.0)
 
                         if mrk.get("external_min") == "-":
                             esa_min += 0.0
@@ -6070,9 +6158,17 @@ class UGMarkListGenerate(APIView):
                                 else:
                                     total_max += mrk.get("external_max")
                             else:
-                                total_max += mrk.get("external_max") + mrk.get(
-                                    "intern_max"
-                                )
+                                if program_class_id == BA_HON and isinstance(mrk.get("external_max"), tuple):
+                                    esa_tuple = mrk.get("external_max")
+                                    esa=esa_tuple[0]
+                                    viva=esa_tuple[1]
+                                    total_max = total_max + esa + viva +  mrk.get("intern_max")
+                                    
+                                else:
+
+                                    total_max += mrk.get("external_max") + mrk.get(
+                                        "intern_max"
+                                    )
                                 
                         if mrk.get("course_min") == "-":
                             total_min += 0.0
@@ -6231,7 +6327,25 @@ class UGMarkListGenerate(APIView):
 
                     ##------------------------- Individual Course Month and Year -END- -------------------------##
 
+                    if program_class_id == BA_HON:
+                            seen = set()
+                            unique_list_of_dicts = []
 
+                            for d in grade_list:
+                                # Convert the dictionary to a frozenset of its items so it can be added to a set
+                                t = frozenset(d.items())
+                                if t not in seen:
+                                    seen.add(t)
+                                    unique_list_of_dicts.append(d)
+                            grand_total=0
+                            
+                            for i in finalmarkdata:
+                                for j in unique_list_of_dicts:
+                                    if(i["course_code"]==j["grade_couser"]):
+                                        i["total"]=j["total"]
+                                        
+
+                                        grand_total+=i["total"]
                     
                         
                     data = {
@@ -18002,6 +18116,48 @@ class MarklistPortal(APIView):
                             .annotate(min_mark=Sum("mrk_flt"))
                         )
 
+                        crs_prms_value_viva=""
+                        if program_class_id == BA_HON:
+
+                            crs_prms_value_viva = (
+                                CourseParamsValue.objects.filter(
+                                    course_id__in=courses,
+                                    course_parms_programme_type__course_parms__title="Max Viva Mark",
+                                    course_parms_programme_type__programme_type_id=prgm_type_id,
+                                )
+                                .values("course__code")
+                                .order_by("course__code")
+                                .annotate(
+                                    mrk_flt=Cast("course_parmas_value", FloatField())
+                                )
+                                .annotate(max_mark=Sum("mrk_flt"))
+                            )
+                        
+                    
+
+                        crs_prms_value_exr_dict = {item['course__code']: item for item in crs_prms_value_exr}
+                        crs_prms_value_viva_dict = {item['course__code']: item for item in crs_prms_value_viva}
+
+                        # Initialize an empty dictionary to store combined results
+                        combined_results = {}
+
+                        # Loop through the exr dictionary
+                        for course_code, exr_item in crs_prms_value_exr_dict.items():
+                            if course_code in crs_prms_value_viva_dict:
+                                # If the course code exists in both dictionaries, combine the marks
+                                viva_item = crs_prms_value_viva_dict[course_code]
+                                combined_results[course_code] = {
+                                    'course__code': course_code,
+                                    'mrk_flt': (exr_item['mrk_flt'],viva_item['mrk_flt']),
+                                    'max_mark': (exr_item['max_mark'] , viva_item['max_mark'])
+                                }
+                            else:
+                                # If the course code exists only in exr dictionary, add it as is
+                                combined_results[course_code] = exr_item
+                        # Convert the combined results back to a list of dictionaries
+                        crs_prms_value_exr = list(combined_results.values())
+
+
 
                         ##-------------- Attended ESA Marks --------------##
 
@@ -18215,9 +18371,16 @@ class MarklistPortal(APIView):
                                 }
 
                                 plvf_value = plvf_mark_dict["plvf_mark"]
-                                finalmark_list = float(finalmark_list) + float(
+
+                                if program_class_id == BA_HON:
+                                    finalmark_list = (float(finalmark_list)  ,float(
                                     plvf_value
-                                )
+                                    ))
+                                else:
+                                    finalmark_list = float(finalmark_list) + float(
+                                        plvf_value
+                                     )
+
                             extre_vale = list(
                                 filter(
                                     lambda x: x.get("course_code") == cours_code,
@@ -18230,7 +18393,11 @@ class MarklistPortal(APIView):
                                 if (cours_type == 7) or ((prgm_type_id==CSS) and (cours_type in CORE_ELECTIVE_PRACTICAL)):
                                     extr_value_dict["final"]=extr_value_dict["final"]
                                 else:
-                                    extr_value_dict["final"] += finalmark_list
+                                    extr_value_dict["final"] = finalmark_list
+
+                                    # extr_value_dict["final"] += finalmark_list          # changed
+                                    extr_value_dict["max_mark"] = ext_max_mark
+                                   
                             
                             # if extre_vale:
                             #     extr_value_dict = extre_vale[0]
@@ -18373,7 +18540,7 @@ class MarklistPortal(APIView):
                         gragdata = gradeserializer.data
                         for grd in gragdata:
                             grade_list.append(
-                                {   "grade": grd["grade"] if program_class_title == "MPES" or prgm_type_id == 5  or program_class_id == B_TECH else "",
+                                {   "grade": grd["grade"] if program_class_title == "MPES" or prgm_type_id == 5  or program_class_id == B_TECH or prgm_type_id == 12 else "",
                                     # "grade": "" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" else grd["grade"],
                                     "grade_status": grd["status"],
                                     "grade_couser": grd["course_code"],
@@ -18408,7 +18575,7 @@ class MarklistPortal(APIView):
                         plvf_gragdata = gradeserializer.data
                         for grd in plvf_gragdata:
                             grade_list.append(
-                                {   "grade": grd["grade"] if program_class_title == "MPES" or prgm_type_id == 5 or program_class_id == B_TECH else "",
+                                {   "grade": grd["grade"] if program_class_title == "MPES" or prgm_type_id == 5 or program_class_id == B_TECH or prgm_type_id == 12 else "",
                                     # "grade": "" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" else grd["grade"],
                                     "grade_status": grd["status"],
                                     "grade_couser": grd["course_code"],
@@ -18719,7 +18886,12 @@ class MarklistPortal(APIView):
                                         elif inte["intern"] == "-":
                                             x = ext["final"]
                                         else:
-                                            x = "{:.2f}".format(float(ext["final"]) + float(inte["intern"]))
+                                            if program_class_id == BA_HON and isinstance(ext["final"], tuple):
+                                           
+                                                x = ext["final"]
+                                            else:
+                                                # x = float(ext["final"]) + float(inte["intern"])
+                                                x = "{:.2f}".format(float(ext["final"]) + float(inte["intern"]))
                                             
                                         #-- If course already exists with '-' as final(ESA) mark update final mark --#
                                         if inte["course_code"] in external_data_course_codes:
@@ -18920,7 +19092,12 @@ class MarklistPortal(APIView):
                                     elif j["intern"] =='-':
                                         x = j["final"]
                                     else:
-                                        x =  "{:.2f}".format(float(j["final"]) + float(j["intern"]))
+                                        if program_class_id == BA_HON and isinstance(ext["final"], tuple):
+                                                
+                                            x = ext["final"]
+                                                
+                                        else:
+                                            x = float(ext["final"]) + float(inte["intern"])
                                     # x = float(j["final"]) + float(j["intern"])
                                     if i["grade_couser"] == j["coure"]:
                                         graderesultstatr.append(i["grade_status"])
@@ -18942,7 +19119,7 @@ class MarklistPortal(APIView):
                                                     "course_code": j["coure"],
                                                     "course_type": j["course_type"],
                                                     "gradestatus": i["grade_status"],
-                                                     "total":i["total"]  if prgm_class_id == PGM_CLASS_CODE_MPES or prgm_type_id == 5 else x,
+                                                    "total":x if prgm_class_id != PGM_CLASS_CODE_MPES or prgm_type_id != 5 else i["total"],
                                                     "grade": i["grade"],
                                                     "grade_point":i['grade_point'],
                                                     "credit_point":i['credit_point'],
@@ -19014,7 +19191,7 @@ class MarklistPortal(APIView):
                                                     "course_code": j["coure"],
                                                     "course_type": j["course_type"],
                                                     "gradestatus": "PASS",
-                                                     "total": i["total"]  if prgm_class_id == PGM_CLASS_CODE_MPES or prgm_type_id == 5 else j["total"],
+                                                    "total": j["total"] if prgm_class_id != PGM_CLASS_CODE_MPES or prgm_type_id != 5 else i["total"],
                                                     "grade": "",
                                                     "grade_point":i['grade_point'],
                                                     "intern": j["intern"],
@@ -19591,7 +19768,19 @@ class MarklistPortal(APIView):
                                 if mrk.get("grade") == "ABSENT":
                                     mrk["final"] = "AB"
                             else:
-                                esa_awarded += mrk.get("final", 0.0)
+                                if program_class_id == BA_HON and isinstance(mrk.get("final"), tuple):
+                                    # esa_awarded += mrk.get("final", 0.0)
+                                    final_tuple = mrk.get("final", (0.0, 0.0))
+                                    first_val=final_tuple[0]
+                                    second_val=final_tuple[1]
+
+                                    esa_awarded = esa_awarded +  first_val + second_val
+                              
+                                
+                                else:
+                                
+                                    esa_awarded += mrk.get("final", 0.0)
+
 
                             if (
                                 mrk.get("external_max", "-") == "-"
@@ -19599,8 +19788,13 @@ class MarklistPortal(APIView):
                             ):
                                 esa_max += 0.0
                             else:
-                                esa_max += mrk.get("external_max", 0)
-
+                                if program_class_id == BA_HON and isinstance(mrk.get("external_max"), tuple):
+                                    esa_max = mrk.get("external_max")
+                                else:
+                                    
+                                    esa_max = 0.0
+                               
+                                    esa_max += mrk.get("external_max", 0.0)
                             if mrk.get("external_min") == "-":
                                 esa_min += 0.0
                             else:
@@ -19625,9 +19819,17 @@ class MarklistPortal(APIView):
                                     else:
                                         total_max += mrk.get("external_max")
                                 else:
-                                    total_max += mrk.get("external_max") + mrk.get(
-                                        "intern_max"
-                                    )
+                                    if program_class_id == BA_HON and isinstance(mrk.get("external_max"), tuple):
+                                        esa_tuple = mrk.get("external_max")
+                                        esa=esa_tuple[0]
+                                        viva=esa_tuple[1]
+                                        total_max = total_max + esa + viva +  mrk.get("intern_max")
+                                        
+                                    else:
+
+                                        total_max += mrk.get("external_max") + mrk.get(
+                                            "intern_max"
+                                        )
                                     
                             if mrk.get("course_min") == "-":
                                 total_min += 0.0
@@ -19879,6 +20081,25 @@ class MarklistPortal(APIView):
                                 #         i['grade_point'] = j['grade_point']
                             
 
+                        if prgm_type_id == 12 and program_class_id == 7:
+                            seen = set()
+                            unique_list_of_dicts = []
+
+                            for d in grade_list:
+                                # Convert the dictionary to a frozenset of its items so it can be added to a set
+                                t = frozenset(d.items())
+                                if t not in seen:
+                                    seen.add(t)
+                                    unique_list_of_dicts.append(d)
+                            grand_total=0
+                            
+                            for i in finalmarkdata:
+                                for j in unique_list_of_dicts:
+                                    if(i["course_code"]==j["grade_couser"]):
+                                        i["total"]=j["total"]
+                                        
+
+                                        grand_total+=i["total"]
 
                         data = {
                             "candidate_name": fullname,
