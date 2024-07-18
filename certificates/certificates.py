@@ -3088,7 +3088,7 @@ class ProvisionalCandidates(APIView):
                 if current_semester == final_sem:
 
                     is_failed = StudentSemesterCourse.objects.filter(
-                        student_semester__student_details = exam_reg.student_semester.student_details, status_id = 49
+                        student_semester__student_details = exam_reg.student_semester.student_details, status_id__in =[49,2]
                         ).exclude(prgm_sem_course__course__course_type__id=21).exists()
 
                     if not is_failed:
@@ -4124,7 +4124,7 @@ class UGMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13
-                    # ,student_semester__student_details__candidate_code='47421551177'
+                    ,student_semester__student_details__candidate_code='47421551001'
                 )
                 .all().exclude(status_id=5)
                 )
@@ -5462,9 +5462,9 @@ class UGMarkListGenerate(APIView):
                                                 x = ext["final"]
                                               
                                             else:
-                                                x = float(ext["final"]) + float(inte["intern"])
+                                                # x = float(ext["final"]) + float(inte["intern"])
 
-                                            # x=float(j["final"])+float( j["intern"])
+                                                x=float(j["final"])+float( j["intern"])
                                         new_data.append(
                                             {
                                                 "externalstatus": j[
@@ -19097,8 +19097,8 @@ class MarklistPortal(APIView):
                                             x = ext["final"]
                                                 
                                         else:
-                                            x = float(ext["final"]) + float(inte["intern"])
-                                    # x = float(j["final"]) + float(j["intern"])
+                                            # x = float(ext["final"]) + float(inte["intern"])
+                                            x = float(j["final"]) + float(j["intern"])
                                     if i["grade_couser"] == j["coure"]:
                                         graderesultstatr.append(i["grade_status"])
                                         if j["coure"] not in course_codes:
