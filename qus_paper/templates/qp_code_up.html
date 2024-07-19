@@ -583,6 +583,7 @@ $("#exm_code").change(function(){
             var url = "{% url 'semester-wise-course-fetch-qpcode-enter' %}"
             var prgm_id = $('#prgm option:selected').val()
             var scheme_id = $('#schm option:selected').val()
+            console.log("scheme_id//////",scheme_id)
             var semester_id = $('#sem option:selected').val()
             var prgm_sem = JSON.parse(sessionStorage.prg_sem)
             var res = jQuery.ajax
@@ -591,7 +592,7 @@ $("#exm_code").change(function(){
                     method: "POST",
                     data: {
                         "programmeId": prgm_id,
-                        "schemeId": scheme_id,
+                        "schemeid": scheme_id,
                         "semesterId": semester_id,
                         "prgm_sem":prgm_sem
                     },
