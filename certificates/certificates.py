@@ -286,6 +286,7 @@ class ConsolidatedMarkListGenerate(APIView):
             prgm_class_id=programme.programme_class.id
 
             exam_id = Examination.objects.filter(id=exam_data).first()
+            print("exam_id",exam_id.code)
             rslt_sts = ResultPublish.objects.filter(
                 exam_id=exam_data, status__label="RESULT PUBLISHED"
             ).first()
@@ -302,7 +303,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13
-                    # ,student_semester__student_details__candidate_code='97322607008'
+                    # ,student_semester__student_details__candidate_code='97122606002'
                    
                 )
                 .all().exclude(status_id=5)
@@ -1430,9 +1431,12 @@ class ConsolidatedMarkListGenerate(APIView):
                         student_semester__colg_batch_prgm_sem__prgm_semester__semester_id=examsem,
                     )
                     sgpaserilizer = SGPASerializer(sgpa, many=True)
+                    
+                    
                     is_final_sem = False
 
                     sgpa_mark = list(sgpaserilizer.data)
+                    sgpa_mark = sgpa_mark_filter(list(sgpaserilizer.data))
                     sgpa_mark.sort(key=lambda x: int(x.get("semester", 0)))
                     total_awarded_mark = float(sgpa_mark[0]['total'])
                     mark_dict_list = {
