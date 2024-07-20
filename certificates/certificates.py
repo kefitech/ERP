@@ -1429,6 +1429,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     sgpa = SGPA.objects.filter(
                         student_semester__student_details__student__user_id=candidate,
                         student_semester__colg_batch_prgm_sem__prgm_semester__semester_id=examsem,
+                        exam_reg__exam_id=exam_id
                     )
                     sgpaserilizer = SGPASerializer(sgpa, many=True)
                     
@@ -1436,7 +1437,8 @@ class ConsolidatedMarkListGenerate(APIView):
                     is_final_sem = False
 
                     sgpa_mark = list(sgpaserilizer.data)
-                    sgpa_mark = sgpa_mark_filter(list(sgpaserilizer.data))
+                    # sgpa_mark = sgpa_mark_filter(list(sgpaserilizer.data))
+                    
                     sgpa_mark.sort(key=lambda x: int(x.get("semester", 0)))
                     total_awarded_mark = float(sgpa_mark[0]['total'])
                     mark_dict_list = {
