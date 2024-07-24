@@ -1922,9 +1922,9 @@ END CUSTOM STYLE FILE  -->
                                         result.externalMin = result.externalMin
                                     }
                                     total = result.total
-                                    if (result.total != "-") {
-                                        total_awarded += parseFloat(result.total)
-                                        // total = "-"
+                                    if (result.total != "-" && result.total != "AB") {
+                                        total_awarded += parseFloat(result.total);
+                                        
                                     }
                                     c_max = parseFloat(max_intern) + parseFloat(max_extern)
                                     total_max += parseFloat(max_intern) + parseFloat(max_extern)

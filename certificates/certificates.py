@@ -1212,6 +1212,7 @@ class ConsolidatedMarkListGenerate(APIView):
                             "total": grd["description"],
                         }
                     )
+                
                 # for marks in both plvf and dfm   in css
                 if prgm_typeid == 5 :
                     unique_courses = {}
@@ -1456,6 +1457,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     "exam_month": exmprgmsemeter.exam.month,
                     "semester": current_semester,
                 }
+                
                 if len(externalmark_list) > 0:
                     course_codes = set()
                     for ext in externalmark_list:
@@ -1463,6 +1465,7 @@ class ConsolidatedMarkListGenerate(APIView):
                             if ext["course_code"] == inte["course_code"]:
                                 if ext["final"] == '-':
                                     x = float(inte["intern"])
+                                    
                                 elif inte["intern"] == '-':
                                     x = float(ext["final"])
                                 else:
@@ -1537,6 +1540,8 @@ class ConsolidatedMarkListGenerate(APIView):
                             external_data,
                         )
                     )
+                    
+                    
 
                     for i in grade_list:
                         for j in external_data:
@@ -1736,6 +1741,7 @@ class ConsolidatedMarkListGenerate(APIView):
                                 "intern": j["intern"],
                             }
                         )
+
                 finalmarkdata = []
                 coursecodeslist = set()
                 # Course Pass Minimum
@@ -1754,6 +1760,7 @@ class ConsolidatedMarkListGenerate(APIView):
                 )
                 # (f"{internalmark_list=}")
                 # f"{new_data=}")
+                
                 for i in internalmark_list:
                     for j in new_data:
                         if i["course_code"] == j["course_code"]:
@@ -2049,6 +2056,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
             
                 for mrk in finalmarkdata:
+                   
                     is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
                     # print(is_pass,mrk.get("course_code"))
                     intern_ = mrk.get("intern", 0.0)
@@ -2061,11 +2069,14 @@ class ConsolidatedMarkListGenerate(APIView):
                         ca_max += intern_max
                     if intern_min != "-":
                         ca_min += intern_min
-
-                    if mrk.get("final") == "-":
+                    
+                    if mrk.get("final") == "-" or mrk.get("final") == 0:
+                        
                         esa_awarded += 0.0
-                        if mrk.get("grade") == "ABSENT":
+                        if mrk.get("grade") == "ABSENT" or mrk.get("grade") =="":
                             mrk["final"] = "AB"
+                            mrk["total"] = "AB"
+                            
                     else:
                         esa_awarded += mrk.get("final", 0.0)
                     if (
@@ -2081,10 +2092,12 @@ class ConsolidatedMarkListGenerate(APIView):
                     else:
                         esa_min += mrk.get("external_min")
 
-                    if mrk.get("total") == "-":
+                    if mrk.get("total") == "-" or  mrk.get("total") == "AB":
                         total_awarded += 0.0
                     else:
-                        total_awarded += float(mrk.get("total", 0.0))
+                        if  mrk.get("total") != "AB":
+                            total_awarded += float(mrk.get("total", 0.0))
+                        
                     if mrk.get("external_max") == "-":
                         if mrk.get("intern_max") == "-":
                             total_max += 0.0
@@ -2125,7 +2138,7 @@ class ConsolidatedMarkListGenerate(APIView):
                         mrk["total_min"] = "-"
                     if mrk.get("total_max") == 0.0:
                         mrk["total_max"] = "-"
-
+                    
                 if (ca_min == 0.0) or (ca_min == 0):
                     ca_min = "-"
                 if (esa_min == 0.0) or (esa_min == 0):
@@ -2135,7 +2148,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     grand_total = con_grand_total
                 else:
                     grand_total = total_awarded
-
+                    
                 # #f"{externalmark_list=}")
 
                 is_with_hld = not (
@@ -4132,7 +4145,7 @@ class UGMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13
-                    # ,student_semester__student_details__candidate_code='31022107028'
+                    # ,student_semester__student_details__candidate_code='41220404021'
                 )
                 .all().exclude(status_id=5)
                 )
@@ -22698,8 +22711,13 @@ class ConsolidatedPortal(APIView):
                             "grandtotal_max":grandtotal_max if program_class in LLB_LIST else "",
                             "grandtotal_words":grandtotal_words if program_class in LLB_LIST else "",
                             # "apprvl_date": signed_date,
-                            "semtotalmax":semtotalmax
+                            "semtotalmax":semtotalmax,
+                           
                         }
+                        for i in data.items():
+                            print(i)
+                            print()
+
                     
 
                         
