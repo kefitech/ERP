@@ -3115,7 +3115,7 @@
                 honorsSection.style.display="none";
 
                 var programme_name =   data.programClass + '  '+ data.programmeName
-                
+                console.log(data)
                 $("#bcandcode").html(candidate_code);
                 $("#bsem").html(semester);
                 $("#bcandname").html(candidate_name);
@@ -3169,7 +3169,7 @@
                 var open_crs = 0
 
                 $.each(results, function (index, result) {
-
+                    
                     var max_intern = result.internMax
               
                     if (max_intern == "-") {
@@ -3348,11 +3348,13 @@
 
                 // <th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="3">Sem Total : ${sgpa[0].total}</th>
 
+                let sgpaDisplay = data.resultStatus === "PASSED" ? `${sgpa[0].sgpa}` : '&nbsp';
+
                 tbody.append(
                     `<th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="2">Semester : ${data.resultStatus}</th>
                     <th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="3"></th>
-                    <th style="border-top: 1px solid gray; text-align:right" class="pth" colspan="2">SGPA : ${sgpa[0].sgpa}</th>`
-                    );
+                    <th style="border-top: 1px solid gray; text-align:right" class="pth" colspan="2">SGPA : ${sgpaDisplay}</th>`
+                );
 
             
                 
