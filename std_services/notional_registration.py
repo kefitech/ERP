@@ -485,7 +485,6 @@ class NotionalExamRegistration(ListAPIView):
                             
             #Taking student id for registering creratedbyid in examregistration table
             student=User.objects.filter(username=candid).last()
-            studid=student.id
             
             #registering semester in exam registration
             can_sem=StudentSemester.objects.get(
@@ -531,7 +530,8 @@ class NotionalExamRegistration(ListAPIView):
                     exam=exam_code,
                     student_semester=can_sem,
                     created_on=timezone.now(), 
-                    created_by=studid,
+                    created_by=student,
+                    updated_on=timezone.now(),
                     status_id=NOTIONALREGISTRATION 
                 )
 
@@ -566,7 +566,7 @@ class NotionalExamRegistration(ListAPIView):
                     exam_center=exam_center, 
                     priority=1,
                     status_id=11,        #centreallocated 
-                    created_by=studid,
+                    created_by=student,
                     created_on=timezone.now()
                     )
                 exam_registration_centre.save()
@@ -581,7 +581,7 @@ class NotionalExamRegistration(ListAPIView):
                     student_semester_course=stu_sem_crs,
                     status_id=NOTIONALREGISTRATION,
                     created_on=timezone.now(),
-                    created_by=studid,
+                    created_by=student,
                     )
 
                     dfn_data = { "ccode":candid, "ecode":examcode, "cencode":exam_center.code, 
@@ -594,7 +594,7 @@ class NotionalExamRegistration(ListAPIView):
                         description="NA", 
                         comments='Notional Registration',
                         created_on=timezone.now(),
-                        created_by=studid)
+                        created_by=student)
                     digital_false_num.save()
                                 
                 msg=1
