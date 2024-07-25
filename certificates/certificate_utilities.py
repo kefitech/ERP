@@ -192,6 +192,7 @@ def consolidated_grade_card_fetch(finalmarkdata,sgpa_mark,prgm_name):
 
 
 def dfm_obj_filter(digitfalsenum):
+    print("dfmmee")
     """
     Returns DigitalFalseNumber objects with distinct student_semester_course with highest mark.
     """
@@ -331,12 +332,17 @@ def dfm_obj_filter(digitfalsenum):
                         ]
 
                         ##--- Cheks for any other DFM of this course with present status ---#
+                        
                         if any(any(dfm.exam_registration_course.status.id == 24 for dfm in dfm_tup) for dfm_tup in dfm_tup_temp_grouped):
                             removable_dfmid_lst.extend(dfm.id for dfm in dfm_tupl)
 
                         ##--- If no DFM with present status remove all others except the first one ---#
                         else:
-                            removable_dfmid_lst.extend(dfm.id for dfmtup in dfm_tupl_temp for dfm in dfmtup)
+                           
+                            # removable_dfmid_lst.extend(dfm.id for dfmtup in dfm_tupl_temp for dfm in dfmtup)
+                            
+                            removable_dfmid_lst.extend(dfm.id for dfm in dfm_tupl_temp)
+                           
                             break
             
 
