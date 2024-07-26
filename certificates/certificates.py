@@ -4145,7 +4145,7 @@ class UGMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13
-                    # ,student_semester__student_details__candidate_code='41220404021'
+                    # ,student_semester__student_details__candidate_code='41520404020'
                 )
                 .all().exclude(status_id=5)
                 )
@@ -18676,7 +18676,7 @@ class MarklistPortal(APIView):
                             )
                         
                         
-
+                        
                         ##--------------------------------- Grade Card Fetch END ---------------------------------##
                         # for marks in both plvf and dfm in css
                         if prgm_type_id == 5:
@@ -18981,7 +18981,7 @@ class MarklistPortal(APIView):
                                                 
                                                 # x = float(ext["final"]) + float(inte["intern"])
                                                 x = "{:.2f}".format(float(ext["final"]) + float(inte["intern"]))
-                                            
+                                                
                                         #-- If course already exists with '-' as final(ESA) mark update final mark --#
                                         if inte["course_code"] in external_data_course_codes:
                                             extr_data_entry = list(
@@ -19186,7 +19186,8 @@ class MarklistPortal(APIView):
                                                 
                                         else:
                                             # x = float(ext["final"]) + float(inte["intern"])
-                                            x = float(j["final"]) + float(j["intern"])
+                                            # x = float(j["final"]) + float(j["intern"])
+                                            x = "{:.2f}".format(float(j["final"]) + float(j["intern"]))
                                     if i["grade_couser"] == j["coure"]:
                                         graderesultstatr.append(i["grade_status"])
                                         if j["coure"] not in course_codes:
@@ -22714,10 +22715,7 @@ class ConsolidatedPortal(APIView):
                             "semtotalmax":semtotalmax,
                            
                         }
-                        for i in data.items():
-                            print(i)
-                            print()
-
+                        
                     
 
                         
