@@ -303,7 +303,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13
-                    # ,student_semester__student_details__candidate_code='97122606002'
+                    # ,student_semester__student_details__candidate_code='91621115001'
                    
                 )
                 .all().exclude(status_id=5)
@@ -2054,7 +2054,7 @@ class ConsolidatedMarkListGenerate(APIView):
                 ## improvement and supply
                 if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
                     finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
-            
+                
                 for mrk in finalmarkdata:
                    
                     is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
@@ -2070,12 +2070,14 @@ class ConsolidatedMarkListGenerate(APIView):
                     if intern_min != "-":
                         ca_min += intern_min
                     
-                    if mrk.get("final") == "-" or mrk.get("final") == 0:
+                    if mrk.get("final") == "-":
                         
                         esa_awarded += 0.0
-                        if mrk.get("grade") == "ABSENT" or mrk.get("grade") =="":
+                                
+                                                
+                        if mrk.get("grade") == "ABSENT" :
                             mrk["final"] = "AB"
-                            mrk["total"] = "AB"
+                            # mrk["total"] = "AB"
                             
                     else:
                         esa_awarded += mrk.get("final", 0.0)
@@ -2092,11 +2094,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     else:
                         esa_min += mrk.get("external_min")
 
-                    if mrk.get("total") == "-" or  mrk.get("total") == "AB":
-                        total_awarded += 0.0
-                    else:
-                        if  mrk.get("total") != "AB":
-                            total_awarded += float(mrk.get("total", 0.0))
+                    
                         
                     if mrk.get("external_max") == "-":
                         if mrk.get("intern_max") == "-":
@@ -2129,6 +2127,13 @@ class ConsolidatedMarkListGenerate(APIView):
 
                     if mrk.get("final") == 0.0:
                         mrk["final"] = "AB"
+                        mrk["total"] = "AB"
+
+                    if mrk.get("total") == "-" or  mrk.get("total") == "AB":
+                        total_awarded += 0.0
+                    else:
+                        if  mrk.get("total") != "AB":
+                            total_awarded += float(mrk.get("total", 0.0))
 
                     if mrk.get("external_max") == 0.0:
                         mrk["external_max"] = "-"
@@ -2161,6 +2166,7 @@ class ConsolidatedMarkListGenerate(APIView):
                 )
                 # #f"{is_with_hld=}")
                 # #f"{externalmark_list=}")
+                
 
                 finalmarkdata.sort(key=lambda x: x.get("course_code"))
                 if prgm_class_id == PGM_CLASS_CODE_MPES:
@@ -2205,7 +2211,7 @@ class ConsolidatedMarkListGenerate(APIView):
                                     i['grade'] = j['grade']
                                     i['grade_point'] = j['grade_point']
 
-                    
+                print(grand_total)
                 
                 data = {
                     "candidate_name": fullname,
@@ -19892,10 +19898,7 @@ class MarklistPortal(APIView):
                             else:
                                 esa_min += mrk.get("external_min")
 
-                            if mrk.get("total") == "-":
-                                total_awarded += 0.0
-                            else:
-                                total_awarded += float(mrk.get("total", 0.0))
+                            
 
                             if mrk.get("external_max") == "-":
 
@@ -19942,6 +19945,12 @@ class MarklistPortal(APIView):
                                     mrk["final"] = "-"
                                 else:
                                     mrk["final"] = "AB"
+                                    mrk["total"] = "AB"
+
+                            if mrk.get("total") == "-" or mrk.get("total") == "AB":
+                                total_awarded += 0.0
+                            else:
+                                total_awarded += float(mrk.get("total", 0.0))
 
                             if mrk.get("external_max") == 0.0:
                                 mrk["external_max"] = "-"
