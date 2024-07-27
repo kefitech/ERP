@@ -283,8 +283,10 @@ class PaperCancellation(APIView):
                         
                 colprgid = CollegeProgramme.objects.filter(college_department_id__in=deptid, programme_id=prg_id.id).first()
                 studid = StudentDetail.objects.filter(candidate_code=str(candidatecode)).first()
-                batchid = studid.admission_year_id
+                admid = studid.admission_year_id
+                batchid=Batch.objects.filter(academic_year_id=admid).first().id
                 colbatchid = CollegeBatchProgramme.objects.filter(college_programm_id=colprgid.id, batch_id=batchid).first()
+                print("////////////",colbatchid)
                 colbatchsemid = CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm_id=colbatchid.id, prgm_semester_id=prg_semid.id).first()
                 stdcolprgsemid = StudentSemester.objects.filter(colg_batch_prgm_sem_id=colbatchsemid.id, student_details_id=studid.id).first()
                 
