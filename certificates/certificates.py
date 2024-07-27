@@ -3075,10 +3075,12 @@ class ProvisionalCandidates(APIView):
                 .filter(
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
-                    exam=exam
+                    exam=exam,
+
                 )
                 .all().order_by("student_semester__student_details__candidate_code")
             )
+            
 
             prgm_sem_objs = (
                     ProgrammeSemester.objects.filter(programme=prgm_id)
@@ -3111,11 +3113,13 @@ class ProvisionalCandidates(APIView):
                 )
                 final_sem = prgmsem.semester.title
                 if current_semester == final_sem:
+                    
 
                     is_failed = StudentSemesterCourse.objects.filter(
-                        student_semester__student_details = exam_reg.student_semester.student_details, status_id__in =[49,2]
+                        student_semester__student_details = exam_reg.student_semester.student_details, status_id__in =[49]
                         ).exclude(prgm_sem_course__course__course_type__id=21).exists()
-
+                   
+                   
                     if not is_failed:
 
                         stud_det = exam_reg.student_semester.student_details
@@ -6450,7 +6454,7 @@ class UGMarkListGenerate(APIView):
                         student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                         student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                         exam=exam_id,status_id=13
-                        # ,student_semester__student_details__candidate_code='47221551088'
+                        # ,student_semester__student_details__candidate_code='33621138022'
                     )
                     .all().exclude(status_id=5)
                 )
@@ -9342,7 +9346,7 @@ class GenerateUGConsolidate(APIView):
                         student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                         student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                         exam=exam,status_id=13
-                        # ,student_semester__student_details__candidate_code='47221551003'
+                        # ,student_semester__student_details__candidate_code='33621138022'
 
                     )
                     .all()
