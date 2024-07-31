@@ -158,6 +158,15 @@
                                                 <label>Readmitted to Scheme</label>
                                                 <div class="cover"></div>
                                             </div> -->
+                                            <div class="col-4 mb-4 mt-1" id="readmittedSemesterField">
+                                                <div class="select">
+                                                    <select class="select-text" required id="semsterInput">
+                                                    </select>
+                                                    <span class="select-highlight"></span>
+                                                    <span class="select-bar"></span>
+                                                    <label class="select-label">Readmitted to Semester</label>
+                                                </div>
+                                            </div>
                                             <div class="col-4 mb-4 mt-1" id="readmittedBatchField">
                                                 <div class="select">
                                                     <select class="select-text" required id="batchInput">
@@ -172,15 +181,7 @@
                                                 <label>Readmitted to Batch</label>
                                                 <div class="cover"></div>
                                             </div> -->
-                                            <div class="col-4 mb-4 mt-1" id="readmittedSemesterField">
-                                                <div class="select">
-                                                    <select class="select-text" required id="semsterInput">
-                                                    </select>
-                                                    <span class="select-highlight"></span>
-                                                    <span class="select-bar"></span>
-                                                    <label class="select-label">Readmitted to Semester</label>
-                                                </div>
-                                            </div>
+                                            
                                             <!-- <div class="form-sec col-6 mb-3 mt-4" id="readmittedSemesterField">
                                                 <input class="input-text" id="semsterInput" required="required">
                                                 <label>Readmitted to Semester</label>
@@ -732,4 +733,42 @@
         $('#readmittedSemesterField').hide();
     });
 </script>
+<script>
+    $("#readmittedSemesterField").change(function (event) {
+          event.preventDefault(); 
+        // var readmitted_sem = $('#batchInput').val();
+        var readmitted_sem = $('#semsterInput  option:selected').val()
+
+        console.log("readmitted_sem//",readmitted_sem)
+        var token = '{{csrf_token}}';
+        var url = "{% url 'readmission-batch-fetch' %}?format=json";
+  
+  
+        $.ajax({
+          headers: { "X-CSRFToken": token },
+          url: url,
+          dataType: 'json',
+          type: 'post',
+          data: {
+            'candid':candidate_stud_Details.candidateCode,
+            'readmitted_sem':readmitted_sem
+          },
+  
+          success: function (res) {
+              var batch=res.data.studeProgBatchList
+              var batch_len=batch.length;
+              $("#batchInput").empty();
+              $("#batchInput").append('<option value="" disabled selected></option>');
+              for (var i = 0; i < batch_len; ++i) {
+                  $("#batchInput").append('<option  value="' + batch[i] + '">' + batch[i]+ '</option>')
+              }
+          },
+          error: function (xhr, status, error) {
+  
+          }
+        })
+        
+  
+    })
+  </script>
 {% endblock head %}

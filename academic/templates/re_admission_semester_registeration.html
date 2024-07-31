@@ -1026,8 +1026,7 @@ $("#save_button").click(function () {
         success: function (res) {
             var sem = res.data.semCode
             var sem_list_len = sem.length;
-            var batch=res.data.studeProgBatchList
-            var batch_len=batch.length;
+            
             $("#sem_num").empty();
             $("#sem_num").append('<option value="" disabled selected></option>');
             for (var i = 0; i < sem_list_len; ++i) {
