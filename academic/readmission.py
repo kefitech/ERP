@@ -98,10 +98,10 @@ class ReadmissionStudentView(APIView):
             candidate_details=[]
             candidate_details.append({ 'stud_name': full_name,'admission_year': admission_year,"candidate_code": candidate_code})
             # Fetch related college and program information
-            student_sem_obj = StudentSemester.objects.filter(student_details=stud_detail.id).first()
+            student_sem_obj = StudentSemester.objects.filter(student_details=stud_detail.id).latest('id')
+            
             if not student_sem_obj:
                 raise ObjectDoesNotExist("Student semester information not found")
-
             college_batch_prog_sem = CollegeBatchProgrammeSemester.objects.get(id=student_sem_obj.colg_batch_prgm_sem.id)
             college_batch_prog = CollegeBatchProgramme.objects.get(id=college_batch_prog_sem.college_batch_prgm.id)
             college_programme = CollegeProgramme.objects.get(id=college_batch_prog.college_programm.id)
@@ -135,7 +135,6 @@ class ReadmissionStudentView(APIView):
             )
             # Get all syllabus IDs
             syllabus_ids = [syllabus.id for syllabus in syllabus_objs]
-            
             # Fetch the admission year ID from the student detail
             admission_year_id = stud_detail.admission_year.id
             
@@ -146,10 +145,8 @@ class ReadmissionStudentView(APIView):
                 scheme_syllabus_obj = SchemeSyllabusYear.objects.get(
                     Q(admission_year=admission_year_id) & Q(syllabus__in=syllabus_ids)
                 )
-                
                 # Get the scheme name from the fetched object
                 scheme_name = scheme_syllabus_obj.scheme.name
-                
                 # Find the corresponding scheme in the list
                 for schm_check in scheme_names:
                     if schm_check==scheme_name:
@@ -160,6 +157,7 @@ class ReadmissionStudentView(APIView):
                     candidate_details[0]['Sceheme'] = scheme_to_assign
                 else:
                    candidate_details[0]['Sceheme'] = default_scheme_name
+            
             return format_response(
                 # Successful retrieval of candidate details
                 success=True,
@@ -817,11 +815,6 @@ class ReadmissionSemesterFetch(APIView):
             prg_semid = ProgrammeSemester.objects.filter(programme_id=prg_id.id).all()
             # Collect semester codes into a list
             sem_code_list = [sem.semester.code for sem in prg_semid]
-
-            stud_prog_batch=Batch.objects.all()
-            stude_prog_batch_list=[]
-            for prog_batch in stud_prog_batch:
-                stude_prog_batch_list.append(prog_batch.title)
         except Exception as e:
             # Log the exception and prepare an error response
             logger.error(e, exc_info=True)
@@ -829,35 +822,26 @@ class ReadmissionSemesterFetch(APIView):
         return format_response(
             success=True,
             message=FETCH_SUCCESS_MSG,
-            data={"sem_code": sem_code_list,"stude_prog_batch_list":stude_prog_batch_list},
+            data={"sem_code": sem_code_list},
             status_code=status.HTTP_200_OK,
             template_name="re_admission_semester_registeration.html"
         )
 class ReadmissionBatchFetch(APIView):
     def post(self, request):
         try:
-            candid = request.data.get("candid")
             sem = request.data.get("readmitted_sem")
             # Extract candidate ID from the request data
             candid = request.data.get("candid")
             # Extract program code from the candidate ID
             prg_code = candid[0:3]
-            colg_code = candid[5:8]
             prg_id = Programme.objects.filter(code=str(prg_code)).first()
             prg_semid = ProgrammeSemester.objects.filter(programme_id=prg_id.id,semester__code=sem).first()
-            collid = AffiliatedCollege.objects.filter(code=str(colg_code)).first()
-            colprgobj_batchfetch = CollegeProgramme.objects.filter(programme_id=prg_id.id).all()
-            # Extract college department IDs
-            deptid = [CollegeDepartment.objects.filter(id=colprg.college_department_id, college_id=collid.id).first().id
-            for colprg in colprgobj_batchfetch if CollegeDepartment.objects.filter(id=colprg.college_department_id, college_id=collid.id).first()]
-                        
-            colprgid = CollegeProgramme.objects.filter(college_department_id__in=deptid, programme_id=prg_id.id).first()
-            # colbatchid = CollegeBatchProgramme.objects.filter(college_programm_id=colprgid.id, batch_id=batchid).first()
-            colbatchsemid = CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm__college_programm=colprgid, prgm_semester=prg_semid)
+            stud_sem_detal_fetch=StudentSemester.objects.filter(student_details__candidate_code=candid).latest('id')
+            colg_prog_id=stud_sem_detal_fetch.colg_batch_prgm_sem.college_batch_prgm.college_programm
+            colbatchsemid = CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm__college_programm=colg_prog_id,prgm_semester=prg_semid)
             stude_prog_batch_list=[]
             for i in colbatchsemid:
                 stude_prog_batch_list.append(i.college_batch_prgm.batch.title)
-
         except Exception as e:
             # Log the exception and prepare an error response
             logger.error(e, exc_info=True)
@@ -940,7 +924,7 @@ class ReadmissionSemesterRegistration(APIView):
             # -------> Registering semester <---------
             # Extract program and college codes from candidate ID
             prg_code = candid[0:3]
-            colg_code = candid[5:8]
+            # colg_code = candid[5:8]
             
             # Construct batch title and fetch batch ID
             batch_id = Batch.objects.filter(title=re_admitted_batch).first()
@@ -962,23 +946,13 @@ class ReadmissionSemesterRegistration(APIView):
             
             # Fetch program and college objects using their codes
             prg_id = Programme.objects.filter(code=str(prg_code)).first()
-            collid = AffiliatedCollege.objects.filter(code=str(colg_code)).first()
             
             # Fetch semester ID and program semester object
             sem_id = SemesterMaster.objects.filter(code=sem).first().id
             pgmsem = ProgrammeSemester.objects.filter(programme_id=prg_id.id, semester_id=sem_id).first()
-            
-            # Fetch college program objects and associated department IDs
-            colprgobj = CollegeProgramme.objects.filter(programme_id=prg_id.id).all()
-            deptid = []
-            for colprg in colprgobj:
-                colldeptid = colprg.college_department_id
-                dept_id = CollegeDepartment.objects.filter(id=colldeptid, college_id=collid.id).first()
-                if dept_id:
-                    deptid.append(dept_id.id)
-            
+            stud_sem_detal_fetch=StudentSemester.objects.filter(student_details=studet).latest('id')
             # Fetch college program ID and associated batch program
-            colprgid = CollegeProgramme.objects.filter(college_department_id__in=deptid, programme_id=prg_id.id).first()
+            colprgid = CollegeProgramme.objects.filter(id=stud_sem_detal_fetch.colg_batch_prgm_sem.college_batch_prgm.college_programm.id).first()
             clg_bch_pgm = CollegeBatchProgramme.objects.get(batch=batch_id, college_programm=colprgid)
             
             # Fetch college batch program semester object
@@ -1079,26 +1053,21 @@ class ReadmittionSemesterRegisterCheck(APIView):
                 
             # Fetch batch ID
             batch_id = Batch.objects.filter(title=re_admitted_batch).first().id
+            stud_sem_detal_fetch=StudentSemester.objects.filter(student_details__candidate_code=candid).latest('id')
+            colg_prog_id=stud_sem_detal_fetch.colg_batch_prgm_sem.college_batch_prgm.college_programm.id
+            colprgid=CollegeProgramme.objects.filter(id=colg_prog_id).first()
                 
             # Fetch program, college, and semester IDs
             prg_id = Programme.objects.filter(code=str(prg_code)).first()
-            collid = AffiliatedCollege.objects.filter(code=str(colg_code)).first()
+            # collid = AffiliatedCollege.objects.filter(code=str(colg_code)).first()
             sem_id = SemesterMaster.objects.filter(code=sem).first().id
                 
             # Fetch program semester object
             pgmsem = ProgrammeSemester.objects.filter(programme_id=prg_id.id, semester_id=sem_id).first()
                 
             # Fetch college program ID and associated batch program
-            colprgobj = CollegeProgramme.objects.filter(programme_id=prg_id.id).all()
-            deptid = []
-            for colprg in colprgobj:
-                colldeptid = colprg.college_department_id
-                dept_id = CollegeDepartment.objects.filter(id=colldeptid, college_id=collid.id).first()
-                if dept_id:
-                    deptid.append(dept_id.id)
-            colprgid = CollegeProgramme.objects.filter(college_department_id__in=deptid, programme_id=prg_id.id).first()
-            clg_bch_pgm = CollegeBatchProgramme.objects.get(batch=batch_id, college_programm=colprgid)
-                
+            clg_bch_pgm = CollegeBatchProgramme.objects.filter(batch=batch_id, college_programm=colprgid).first()
+           
             # Fetch college batch program semester object
             try: 
                 cbps = CollegeBatchProgrammeSemester.objects.filter(
