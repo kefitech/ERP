@@ -463,12 +463,6 @@
                             </td>
                         </tr>
                         
-                        <tr>  <!--#WITH_HELD 1/11 - start -->
-                            <td style="padding-top: 15px;">
-                                <span id="rev_rslt_hld_content" class="dynamic-text"></span>
-                            </td>
-                        </tr>  <!--#WITH_HELD 1/11 - end-->
-
                     </table>
 
                     <table style="font-size: 14px; margin-bottom: 10px; margin-top: 40px;">
@@ -577,12 +571,6 @@
                         </tr>
 
                     </table>
-
-                    <tr> <!--#WITH_HELD 2/11 - start -->
-                        <td style="padding-top: 15px;">
-                            <span id="rev_rslt_hld_content_vw" class="dynamic-text"></span>
-                        </td>
-                    </tr> <!--#WITH_HELD 2/11 - end -->
 
                     <table style="font-size: 14px; margin-bottom: 10px; margin-top: 40px;">
                         <tr style="text-align: right !important;">
@@ -788,11 +776,6 @@
                                 <span class="onchange_content"></span>
                             </td>
                         </tr>
-                        <tr> <!--#WITH_HELD 3/11 - start -->
-                            <td style="padding-top: 15px;">
-                                <span id="rev_rslt_hld_content_regen" class="dynamic-text"></span>
-                            </td>
-                        </tr> <!--#WITH_HELD 3/11 - end -->
 
                     </table>
 
@@ -1432,16 +1415,10 @@
                         } else if (memo_view_status.includes(rev.revStatus)) {
                             memo_html = '<a id="MemoSndBtn" class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" data-target="#MemoViewModal" onclick="MemoView(' + rev.revCrsId + ')">Memo View</a>'
                             result_view = '<a id="RsltViewBtn" class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target="#ResultViewModal" onclick="myfunction(' + exam_id + ',' + rev.cndId + ')">Result View</a>'
-                        }// CHANGE STATUS-START - 1/2
+                        }
                         else if (rev.revStatus == "PENDING") {
-                            if (data.usr == "slcm") {
-                                memo_html = '<a id="MemoSndBtn" class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" onclick="ChangeStatus(' + rev.revCrsId + ')">Change status</a>'
-                            }
-                            else {
-
-                                memo_html = '<a id="MemoSndBtn" class="dropdown-item" href="javascript:void(0);">No available actions</a>'
-                            }
-                        }// CHANGE STATUS - END - 1/2    & REVALUATION RESULT REGENERATE - START(2/3)  
+                            memo_html = '<a id="MemoSndBtn" class="dropdown-item" href="javascript:void(0);">No available actions</a>'
+                        } // REVALUATION RESULT REGENERATE - START(2/3)  
                         else if (rev.revStatus == "INACTIVE") {
                             result_view = '<a id="MemoSndBtn" class="dropdown-item" href="javascript:void(0);"  data-toggle="modal" data-target="#ResultRegenModal" onclick="MemoDetailsRegen(' + rev.revCrsId + ')">Regenerate Result</a>'
                             memo_html = '<a id="RsltViewBtn" class="dropdown-item" href="javascript:void(1);" data-toggle="modal" data-target="#ResultViewModal" onclick="myfunction(' + exam_id + ',' + rev.cndId + ')">Result View</a>'
@@ -1516,52 +1493,6 @@
         });
 
     });
-
-    //STATUS CHANGE - START -2/2
-
-    function ChangeStatus(rev_crs_id) {
-
-        $('#revCourseID').val(rev_crs_id);
-        var programme_id = $("#programme").val();
-
-        var url = "{% url 'stus-chng' %}?format=json";
-        var token = "{{csrf_token}}";
-        var data = {
-            "rev_crs_id": rev_crs_id,
-            "programme_id": programme_id
-        }
-        $.ajax({
-            url: url,
-            type: 'post',
-            data: data,
-            headers: {
-                "X-CSRFToken": token
-            },
-            dataType: 'json',
-            success: function (res) {
-                swal({
-                    title: 'Done!',
-                    text: res.message,
-                    type: 'success',
-                    padding: '2em',
-                })
-                $("#submit").click()
-
-            },
-            error: function (res) {
-                // console.log("!@#$error logged")
-                swal({
-                    "title": "Oops!",
-                    type: 'error',
-                    text: res.message,
-                    padding: '2em'
-                })
-                // location.reload();
-            }
-        });
-
-    }
-    //STATUS CHANGE - END - 2/2
 
     $("#reset").on('click', function () {
         //c3.clear().draw();
@@ -1728,7 +1659,7 @@
                 var qr_data = res.data.qr
                 var mark_status = res.data.markStatus
                 var course_reg = res.data.studDetails.courseName + " (" + res.data.studDetails.courseCode + ")"
-                var revRsltHldDtls = res.data.revRsltHldDtls   //#WITH_HELD 4/11
+                
 
                 // console.log("CC: ",candidateCode)
                 // console.log("CN: ",candidateName)
@@ -1752,7 +1683,7 @@
                 $("#c_name").text(candidateName)
                 $("#mark_status").text(mark_status)
                 $("#coursedet").text(course_reg)
-                $("#rev_rslt_hld_content").text(revRsltHldDtls)  //#WITH_HELD 5/11
+                
 
                 if (!mark_status.includes("not changed")) {
                     $(".onchange_content").text("")
@@ -1796,7 +1727,7 @@
         var c_code = $("#c_code").text()
         var c_name = $("#c_name").text()
         var section_id = $("#section_id").text()
-        var rslt_hld_dtls_rvln = $("#rev_rslt_hld_content").text()   //#WITH_HELD 6/11
+        
 
         var memo_date = memo_dt.split('-').reverse().join('-');
         // console.log("rev_course_id", rev_course_id)
@@ -1827,8 +1758,7 @@
             "exam": exam,
             "c_code": c_code,
             "c_name": c_name,
-            "section_id": section_id,
-            "rslt_hld_dtls_rvln":rslt_hld_dtls_rvln   //#WITH_HELD 7/11
+            "section_id": section_id
         }
         token = "{{csrf_token}}";
 
@@ -1917,7 +1847,7 @@
                 var qr_data = res.data.qr
                 var mark_status = res.data.markStatus
                 var course = res.data.course
-                var revRsltHldDtls = res.data.revRsltHldDtls   //#WITH_HELD 8/11
+                
 
                 $("#applcn_date").text(start_date)
                 $("#section_id_vw").text(section)
@@ -1926,7 +1856,7 @@
                 $("#c_name_vw").text(candidateName)
                 $("#mark_status_vw").text(mark_status)
                 $("#course_det_vw").text(course)
-                $("#rev_rslt_hld_content_vw").text(revRsltHldDtls)   //#WITH_HELD 9/11
+                
                 
                 if (!mark_status.includes("not changed")) {
                     $(".onchange_content").text("")
@@ -2453,7 +2383,7 @@
                 var qr_data = res.data.qr
                 var mark_status = res.data.markStatus
                 var course_reg = res.data.studDetails.courseName + " (" + res.data.studDetails.courseCode + ")"
-                var revRsltHldDtls = res.data.revRsltHldDtls   //#WITH_HELD 10/11
+                
 
                 // console.log("CC: ",candidateCode)
                 // console.log("CN: ",candidateName)
@@ -2477,7 +2407,7 @@
                 $("#c_name_regen").text(candidateName)
                 $("#mark_status_regen").text(mark_status)
                 $("#coursedet_regen").text(course_reg)
-                $("#rev_rslt_hld_content_regen").text(revRsltHldDtls)  //#WITH_HELD 11/11
+                
                 if (!mark_status.includes("not changed")) {
                     $(".onchange_content").text("")
                 }
