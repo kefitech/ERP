@@ -192,13 +192,14 @@ def consolidated_grade_card_fetch(finalmarkdata,sgpa_mark,prgm_name):
 
 
 def dfm_obj_filter(digitfalsenum):
-    print("dfmmee")
+    
     """
     Returns DigitalFalseNumber objects with distinct student_semester_course with highest mark.
     """
     dfm_raw_obj_lst = DigitalFalseNumber.objects.filter(id__in=digitfalsenum)
-
+    
     stu_sm_crs_list = [x.exam_registration_course.student_semester_course for x in dfm_raw_obj_lst]
+   
     crs_counts = Counter(stu_sm_crs_list)
     
     repeated_course_code_list = list(
@@ -218,6 +219,7 @@ def dfm_obj_filter(digitfalsenum):
             dfm_raw_obj_lst
         )
     )
+    
 
     if dfm_obj_list != []:
 
@@ -230,8 +232,10 @@ def dfm_obj_filter(digitfalsenum):
         # course_dict = defaultdict(list)
         removable_dfmid_lst = []
         for crs_cd in repeated_course_code_list:
+            
             fin_dfm_data = []
             for exm in exam_data:
+                
                 dfm_tupl = list(
                     filter(
                         lambda x: (
@@ -240,8 +244,10 @@ def dfm_obj_filter(digitfalsenum):
                                 x.exam_registration_course.student_semester_course.prgm_sem_course.course.code == crs_cd
                             ),
                         dfm_obj_list
+                        
                     )
                 )
+                
 
                 if dfm_tupl != []:
                     ##---- Create a list with a tuple of DigitalFalseNumber objects and total mark of that course ----##
@@ -253,7 +259,7 @@ def dfm_obj_filter(digitfalsenum):
                         revaluation_application__revaluation_application_type__code=REVALUATION_APPLICATION,
                         status_id=RESULT_GENERATED
                     )
-
+                    
                     ##-- All available marks fetch Revaluation, Regular, Grace, Moderation --##
                     if RevaluationCourseObj.exists():
                         mark_list = [
@@ -273,13 +279,14 @@ def dfm_obj_filter(digitfalsenum):
                     mark_list.extend(
                         [mark_decrypt(mod.mark) for mod in StudentModerationMark.objects.filter(digital_false_no__in=dfm_tupl)]
                     )
+                    
 
                     ##---- Check course type Practical or Internal Only ----## 
                     course_type_id = dfm_tupl[0].exam_registration_course.student_semester_course.prgm_sem_course.course.course_type.id
                     is_practical_or_intrnal = False
-
+                    
                     if mark_list == []:
-                        if course_type_id in [13,8]:
+                        if course_type_id in [13,8,7]:
                             
                             ##---- Remove all other dfms except the last one ----##
                             is_practical_or_intrnal = True
