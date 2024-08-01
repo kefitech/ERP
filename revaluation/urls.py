@@ -36,5 +36,5 @@ urlpatterns = [
 
     path('student-result-view',StudentResultModalView.as_view(), name='student-result-view'),
     path('reval-rslt-regenerate',RevaluationResultRegenerateWithoutMemoGeneration.as_view(),name ='reval-rslt-regenerate'), # REVALUATION RESULT REGENERATE
-    path('stus-chng',StatusChng.as_view(),name ='stus-chng'), # STATUS CHANGE
+    
 ]
