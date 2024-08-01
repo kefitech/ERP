@@ -3952,7 +3952,9 @@
             tbody.append(
             `<tr>
             <td class="border-l ${extraMarginClass}">${result.courseCode}</td>
-            <td class="border-l ${extraMarginClass}" style="text-align: left;">${result.courseName}</td>
+            <td class="border-l ${extraMarginClass}" style="text-align: left;">
+                ${result.courseName.includes('Viva voce') ? result.courseName.replace('Viva voce', '<br>Viva voce') : result.courseName}
+            </td>
             <td class="border-l ${extraMarginClass}">${finalContent}</td>
             <td class="border-l ${extraMarginClass}" id="esamaxmark-cell">${esamaxmark}</td>
             <td class="border-l ${extraMarginClass}">${result.intern}</td>
