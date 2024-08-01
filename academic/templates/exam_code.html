@@ -504,7 +504,7 @@
                     csvFileData.push([
                     collegeName,
                     bundle.College_Code,
-                    bundle.Course_Name,
+                    courseName,
                     bundle.BundleCode,
                     bundle.Answer_Script,
                     ]);
@@ -513,6 +513,7 @@
             csvFileData.forEach(function(row) {  
                 csv += row.join(',') + '\n';  
             }); 
+            console.log("csvcsv/////",csv)
             function downloadBlob(content, filename, contentType) {
                 var blob = new Blob([content], { type: contentType });
                 var url = URL.createObjectURL(blob);
