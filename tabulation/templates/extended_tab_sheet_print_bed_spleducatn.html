@@ -251,8 +251,11 @@
                 {% else %}
                 <td class="border-l">{{i.total_mark}}</td>
                 {% endif %}
-                <td class="border-l">{{i.tot_percentage}}</td>
-
+                {% if i.is_passed_count == "Failed"%}
+                <td class="border-l">-</td>
+                {% else %}
+                <td class="border-l">{{i.tot_percentage}} </td>
+                {% endif %}
                 {% if i.is_passed_count == "Failed"%}
                 <td class="border-l">-</span></td>
                 {% else %}
