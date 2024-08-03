@@ -282,16 +282,14 @@ class candidatewitheld(ListAPIView):
             exam_yr =[]
             for i in examYear:
                 exam_yr.append(i.admission_year.admission_year)
-
             exmreg=ExamRegistration.objects.filter(exam_id=exam_id,status_id=13)
             stusemid=[i.student_semester.id for i in exmreg]
 
             collegeprg=CollegeBatchProgrammeSemester.objects.filter(prgm_semester__in=exm_list, college_batch_prgm__batch__academic_year__admission_year__in=exam_yr).values_list('id', flat=True)
             examYear=[]
             candidate_details=[]
-            
             stud=StudentSemester.objects.filter(colg_batch_prgm_sem_id__in=collegeprg,id__in=stusemid)
-            qusdata=StuedSerializer(stud,many=True).data            
+            qusdata=StuedSerializer(stud,many=True,context={'exam_id': exam_id}).data           
             for qus in qusdata:
                 exam_reg = WithHeldStudents.objects.filter(exam_registration_id__in = qus["exam_reg_id"],status_id = ACTIVE_STATE).count()
                 
@@ -530,7 +528,6 @@ class Withheldlist(ListAPIView):
             examid=request.data['exam']
             studentsem=int(studid)
             studesem=StudentSemester.objects.get(id=int(studid))    
-
             examreg=ExamRegistration.objects.get(student_semester_id=studesem.id,exam__id=examid)
 
             #To select reason for withheld to be displayed on publish section
