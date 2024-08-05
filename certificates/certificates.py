@@ -6220,9 +6220,9 @@ class UGMarkListGenerate(APIView):
                         if mrk.get("course_min") == 0.0:
                             mrk["course_min"] = "-"
 
-                        if mrk.get("final") == 0.0:
+                        if mrk.get("final") == 0.0 and mrk.get("grade") == "ABSENT":
                             mrk["final"] = "AB"
-
+                            
                         if mrk.get("external_max") == 0.0:
                             mrk["external_max"] = "-"
 
@@ -19947,6 +19947,10 @@ class MarklistPortal(APIView):
                             if mrk.get("final") == 0.0:
                                 if mrk.get('course_type') in [9,19,13,23]:
                                     mrk["final"] = "-"
+
+                                elif program_class_id in LLB_LIST:
+                                    mrk["final"] = 0.0
+
                                 else:
                                     mrk["final"] = "AB"
                                     mrk["total"] = "AB"
