@@ -1126,9 +1126,6 @@ class StuedSerializer(serializers.ModelSerializer):
     mark=serializers.SerializerMethodField()
     status=serializers.CharField(source='status.label')
     exam_reg_id=serializers.SerializerMethodField()
-
- 
-
     candidate_code = serializers.CharField(source ='student_details.candidate_code')
    
 
@@ -1164,8 +1161,10 @@ class StuedSerializer(serializers.ModelSerializer):
         except:
             return "NA"
     def get_exam_reg_id(self,obj):
+        exam_id = self.context.get('exam_id')
+
         exam_reg_list = []
-        exam_reg_id = ExamRegistration.objects.filter(student_semester_id = obj.id)
+        exam_reg_id = ExamRegistration.objects.filter(student_semester_id = obj.id,exam__id=exam_id)  
         for i in exam_reg_id:
             exam_reg_list.append(i.id)
         return exam_reg_list
