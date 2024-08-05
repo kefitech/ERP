@@ -342,12 +342,13 @@ class PushDown(APIView):
             jsondata = request.data
             college_id= jsondata.get('college_id')
             prgm_id= jsondata.get('prgm_id')
-            batch_id= jsondata.get('batch_id')
+            batch= jsondata.get('batch_id')
             user = request.user
 
             sem_id= jsondata.get('sem_id')
             enddate = jsondata.get('extendate')
-            
+
+            batch_id=Batch.objects.filter(academic_year_id=batch).first()
             prgsemid=ProgrammeSemester.objects.filter(programme_id=prgm_id,semester_id=sem_id).first()
             prgcorssemobj=ProgrammeCourseSemester.objects.filter(programme_semester_id=prgsemid.id).all()
             prgmcors=[]
@@ -361,7 +362,7 @@ class PushDown(APIView):
                 colldeptid=colldept.id
                 colldept_id.append(colldeptid)
             clprgobj=CollegeProgramme.objects.filter(college_department_id__in=colldept_id,programme_id=prgm_id).first()
-            colbatchobj=CollegeBatchProgramme.objects.filter(college_programm_id=clprgobj.id).first()
+            colbatchobj=CollegeBatchProgramme.objects.filter(college_programm_id=clprgobj.id,batch_id=batch_id).first()
 
             colbatchsemobj=CollegeBatchProgrammeSemester.objects.filter(prgm_semester_id=prgsemid,college_batch_prgm_id=colbatchobj.id).first()
             studintcolgobj=CollegewiseCourseInternalMarkPublish.objects.filter(colg_batch_prgm_sem_id=colbatchsemobj.id).first()
