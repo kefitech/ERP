@@ -4145,7 +4145,7 @@ class UGMarkListGenerate(APIView):
                     status_code=status.HTTP_200_OK,
                 )
             
-            print(program_class_id,prgm_type_id)
+            
             ###--------------------------- B.Tech -and LLB ----and BA Honours----------------------###
             if program_class_id in [B_TECH,BCOM_LLB,BA_LLB,BBA_LLB,LLB] or (program_class_id == 7 and prgm_type_id == 12):
                
@@ -4855,7 +4855,7 @@ class UGMarkListGenerate(APIView):
                             
                             exnl_value = external_mark_dict["external_mark"]
                             finalmark_list = float(exnl_value)
-
+                            
                         
                                 # finalmark_list = float(exnl_value)
                        
@@ -4921,8 +4921,7 @@ class UGMarkListGenerate(APIView):
                             student_semester_course__student_semester__student_details__student__user_id=candidate,
                         ).first()
 
-                        print(digi_mark)
-                        print("plvfmarkentry",plvfmarkentry)
+                        
 
                         if not plvfmarkentry:
                             plvfmarkentry = "NA"
@@ -4951,12 +4950,12 @@ class UGMarkListGenerate(APIView):
                                 finalmark_list = (float(finalmark_list)  ,float(
                                 plvf_value
                                 ))
-                                print(finalmark_list,"finalmark_lists")
+                                
                             else:
                                 finalmark_list = float(finalmark_list) + float(
                                     plvf_value
                                 )
-                                print("finalmark_list",finalmark_list)
+                                
                             # finalmark_list = float(finalmark_list) + float(
                             #         plvf_value
                             #     )
@@ -9324,7 +9323,7 @@ class GenerateUGConsolidate(APIView):
                     {},
                     status_code=status.HTTP_200_OK,
                 )
-            print("can",cand_code)
+            
             
             if cand_code:
                 examregs = (
@@ -9421,7 +9420,7 @@ class GenerateUGConsolidate(APIView):
                 candidate_code = (
                     exam_reg.student_semester.student_details.student.user.username
                 )
-                print(candidate_code)
+                
 
                 candidate = (
                     exam_reg.student_semester.student_details.student.user.id
@@ -22670,9 +22669,9 @@ class ConsolidatedPortal(APIView):
 
                         for semester_data in mark_dict_list['sgpa_mark']:
                             grand_total += float(semester_data['total'])
-                        grandtotal_words = digits_to_words(str(int(grand_total)))
+                        grandtotal_words = digits_to_words(str(grand_total))
 
-
+                        
 
                         data = {
                             "candidate_name": fullname,
@@ -22714,7 +22713,7 @@ class ConsolidatedPortal(APIView):
                                 else "EXTERNL MARK ENTRY EMPTY"
                             ),
                             "semester_marks": sem_wise_mark,
-                            "grand_total": int(grand_total+0.5)
+                            "grand_total": int(grand_total+0.5) if program_class not in LLB_LIST else grand_total
                             if is_final_sem
                             else grand_total,
                             "generation_status": generation_status,
