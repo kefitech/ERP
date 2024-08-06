@@ -212,7 +212,7 @@
                 <td class="border-l text-left">{{i.candidate|upper}}</td>
                 {% for m in i.coursedetails %}
                 <td class="border-l">{{m.ca_mark}}</td>
-                {% if m.is_passed == "F"%}
+                {% if m.is_esa_passed == "F" %}
 
                 {% if m.exam_status == "A" %}
                 <td class="border-l">Ab</td>
@@ -411,7 +411,7 @@
                 <td class="border-l text-left">{{i.candidate|upper}}</td>
                 {% for m in i.coursedetails %}
                 <td class="border-l">{{m.ca_mark}}</td>
-                {% if m.is_passed == "F"%}
+                {% if m.is_esa_passed == "F" %}
                 {% if m.exam_status == "A" %}
                 <td class="border-l">Ab</td>
                 {% elif m.exam_status == "SMP" %}

@@ -182,8 +182,8 @@
 
         <th class="border pth" rowspan="3">G.Tot</th>
         <th class="border pth" rowspan="3">%</th>
-        <th class="border pth" rowspan="3">Attds</th>
         <th class="border pth" rowspan="3">Grade</th>
+        <th class="border pth" rowspan="3">Attds</th>
         <th class="border pth" rowspan="3">Status</th>
 
       </tr>
@@ -224,7 +224,7 @@
         <td class="border-l text-left">{{i.candidate|upper}}</td>
         {% for m in i.coursedetails %}
         <td class="border-l">{{m.ca_mark}}</td>
-        {% if m.is_passed == "F"%}
+        {% if m.is_esa_passed == "F" %}
         {% if m.exam_status == "A" %}
         <td class="border-l">Ab</td>
         {% else %}
@@ -262,7 +262,7 @@
         {% if i.is_passed_count == "Failed"%}
         <td class="border-l">-</td>
         {% else %}
-        <td class="border-l">{{i.overall_grade}} </td>
+        <td class="border-l">{{i.overall_grade}}</td>
         {% endif %}
         <td class="border-l">{{i.attds}} </td>
         <td class="border-l">{{i.is_passed_count}}</td>
@@ -409,7 +409,7 @@
         <td class="border-l text-left">{{i.candidate}}</td>
         {% for m in i.coursedetails %}
         <td class="border-l">{{m.ca_mark}}</td>
-        {% if m.is_passed == "F"%}
+        {% if m.is_esa_passed == "F" %}
         {% if m.exam_status == "A" %}
         <td class="border-l">Ab</td>
         {% else %}
