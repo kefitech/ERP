@@ -25,6 +25,8 @@ from django.db import connection
 from django.db.models import F, FloatField, Prefetch, Q, Sum
 from django.db.models.functions import Cast
 from django.conf import settings
+from django.db import models
+from django.db.models import Case, When, Value
 
 # from util.models import *
 # from util.models import *
@@ -303,7 +305,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13
-                    # ,student_semester__student_details__candidate_code='91621115001'
+                    # ,student_semester__student_details__candidate_code='51521112014'
                    
                 )
                 .all().exclude(status_id=5)
@@ -389,9 +391,9 @@ class ConsolidatedMarkListGenerate(APIView):
                     student_semester_course__student_semester__student_details__student__user_id=candidate,
                     student_semester_course__prgm_sem_course__status_id__in=ACTIVE_AND_CLOSED
                 )
-
+                # print("examregcousr",examregcousr)
                 # for i in examregcousr:
-                #     print(i.student_semester_course.prgm_sem_course.status_id,";"
+                #     print(i.student_semester_course.prgm_sem_course.status.id,";"
                 #           ,i.student_semester_course.prgm_sem_course.course.code,";",
                 #           i.student_semester_course.prgm_sem_course.course.id)
                
@@ -4155,7 +4157,7 @@ class UGMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13
-                    # ,student_semester__student_details__candidate_code='41520404020'
+                    # ,student_semester__student_details__candidate_code='41220404001'
                 )
                 .all().exclude(status_id=5)
                 )
@@ -4321,20 +4323,73 @@ class UGMarkListGenerate(APIView):
                         )
                     )
 
-                    crs_prms_value = (
-                        CourseParamsValue.objects.filter(
-                            course_id__in=courses,
-                            course_parms_programme_type__course_parms__title="Internal Marks",
-                            course_parms_programme_type__programme_type_id=prgm_type_id,
+                    #applicable for Btech program with courses having subcourses
+                    if program_class_id in [B_TECH, ]:
+                        
+                        crs_prms_value = (
+                            CourseParamsValue.objects.filter(
+                                course_id__in=courses,
+                                course_parms_programme_type__course_parms__title="Internal Marks",
+                                course_parms_programme_type__programme_type_id=prgm_type_id,
+                            )
+                            .values("course__code")
+                            .order_by("course__code")
+                            .annotate(
+                                mrk_flt=Cast("course_parmas_value", FloatField()),
+                                max_mark=Sum("mrk_flt"),
+                                has_subcourse=Case(
+                                    When(sub_course__isnull=False, then=Value(True)),
+                                    default=Value(False),
+                                    output_field=models.BooleanField(),
+                                )
+                            )
                         )
-                        .values("course__code")
-                        .order_by("course__code")
-                        .annotate(
-                            mrk_flt=Cast("course_parmas_value", FloatField())
-                        )
-                        .annotate(max_mark=Sum("mrk_flt"))
-                    )
+                        
+                        sub_course=[]
+                        sub_crs_check=False
+                        for crs in crs_prms_value:
+                            if crs["has_subcourse"] == True:
+                                sub_course.append(crs["course__code"])
+                                sub_crs_check=True
+                        
+                        if sub_crs_check:
+                            sub_crs_prms_value = (
+                                CourseParamsValue.objects.filter(
+                                    sub_course__code__in=sub_course,
+                                    course_parms_programme_type__course_parms__title="Internal Marks",
+                                    course_parms_programme_type__programme_type_id=prgm_type_id,
+                                )
+                                .values("course__code")
+                                .order_by("course__code")
+                                .annotate(
+                                    mrk_flt=Cast("course_parmas_value", FloatField())
+                                )
+                                .annotate(max_mark=Sum("mrk_flt"))
+                            )
+                            for sub_crs in sub_crs_prms_value:
+                                for crs in crs_prms_value:
+                                    if sub_crs["course__code"] == crs["course__code"]:
+                                        crs["mrk_flt"]+=sub_crs["mrk_flt"]
+                                        crs["max_mark"]+=sub_crs["max_mark"]
                     
+                    
+                    else:
+                        crs_prms_value = (
+                            CourseParamsValue.objects.filter(
+                                course_id__in=courses,
+                                course_parms_programme_type__course_parms__title="Internal Marks",
+                                course_parms_programme_type__programme_type_id=prgm_type_id,
+                            )
+                            .values("course__code")
+                            .order_by("course__code")
+                            .annotate(
+                                mrk_flt=Cast("course_parmas_value", FloatField())
+                            )
+                            .annotate(max_mark=Sum("mrk_flt"))
+                        )
+
+                    
+
                     type_credit = (
                                 CourseParamsValue.objects.filter(
                                     course_id__in=courses,
@@ -17726,19 +17781,69 @@ class MarklistPortal(APIView):
                             )
                         )
 
-                        crs_prms_value = (
-                            CourseParamsValue.objects.filter(
-                                course_id__in=courses,
-                                course_parms_programme_type__course_parms__title="Internal Marks",
-                                course_parms_programme_type__programme_type_id=prgm_type_id,
+                        #applicable for Btech program with courses having subcourses
+                        if program_class_id in [B_TECH, ]:
+                            
+                            crs_prms_value = (
+                                CourseParamsValue.objects.filter(
+                                    course_id__in=courses,
+                                    course_parms_programme_type__course_parms__title="Internal Marks",
+                                    course_parms_programme_type__programme_type_id=prgm_type_id,
+                                )
+                                .values("course__code")
+                                .order_by("course__code")
+                                .annotate(
+                                    mrk_flt=Cast("course_parmas_value", FloatField()),
+                                    max_mark=Sum("mrk_flt"),
+                                    has_subcourse=Case(
+                                        When(sub_course__isnull=False, then=Value(True)),
+                                        default=Value(False),
+                                        output_field=models.BooleanField(),
+                                    )
+                                )
                             )
-                            .values("course__code")
-                            .order_by("course__code")
-                            .annotate(
-                                mrk_flt=Cast("course_parmas_value", FloatField())
+                            
+                            sub_course=[]
+                            sub_crs_check=False
+                            for crs in crs_prms_value:
+                                if crs["has_subcourse"] == True:
+                                    sub_course.append(crs["course__code"])
+                                    sub_crs_check=True
+                            
+                            if sub_crs_check:
+                                sub_crs_prms_value = (
+                                    CourseParamsValue.objects.filter(
+                                        sub_course__code__in=sub_course,
+                                        course_parms_programme_type__course_parms__title="Internal Marks",
+                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                    )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        mrk_flt=Cast("course_parmas_value", FloatField())
+                                    )
+                                    .annotate(max_mark=Sum("mrk_flt"))
+                                )
+                                for sub_crs in sub_crs_prms_value:
+                                    for crs in crs_prms_value:
+                                        if sub_crs["course__code"] == crs["course__code"]:
+                                            crs["mrk_flt"]+=sub_crs["mrk_flt"]
+                                            crs["max_mark"]+=sub_crs["max_mark"]
+                    
+                        else:
+                            crs_prms_value = (
+                                CourseParamsValue.objects.filter(
+                                    course_id__in=courses,
+                                    course_parms_programme_type__course_parms__title="Internal Marks",
+                                    course_parms_programme_type__programme_type_id=prgm_type_id,
+                                )
+                                .values("course__code")
+                                .order_by("course__code")
+                                .annotate(
+                                    mrk_flt=Cast("course_parmas_value", FloatField())
+                                )
+                                .annotate(max_mark=Sum("mrk_flt"))
                             )
-                            .annotate(max_mark=Sum("mrk_flt"))
-                        )
                         
                         type_credit = (
                                     CourseParamsValue.objects.filter(
