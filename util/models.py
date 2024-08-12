@@ -4683,4 +4683,12 @@ class AnswerSheetRequest(Base):
 
     class Meta:
         db_table = "pgd_ans_sheet_req"
-        
+
+class AnswerSheetAllocate(Base):
+    
+    answer_sheet_req=models.ForeignKey(AnswerSheetRequest,on_delete=models.CASCADE,blank=False,null=False)
+    bundle_allocated=models.IntegerField(max_length=200,null=False,blank=False)
+    bundle_code=models.CharField(max_length=200,null=False,blank=False)
+
+    class Meta:
+        db_table = "pgd_ans_sheet_allocate"     
