@@ -92,5 +92,7 @@ urlpatterns = [
     path("information/", include("information.urls")),
     # apiservices
     path("apiservices/",include("apiservices.urls")),
+    # fyugp
+    path("fyugp/",include("fyugp.urls")),
 
 ]

@@ -1,0 +1,255 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block additional_styles %}
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link href="{%static 'assets/css/users/user-profile.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{%static 'assets/css/dashboard/dash_1.css'%}" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/dropify/dropify.min.css'%}">
+    <link href="{%static 'assets/css/users/account-setting.css'%}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{%static 'assets/css/forms/theme-checkbox-radio.css'%}">
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/dt-global_style.css'%}">    
+    <!--  END CUSTOM STYLE FILE  -->
+
+    <style>
+        .scrollable-container {
+            max-height: 300px; /* Adjust height as needed */
+            overflow-y: auto;  /* Adds vertical scrollbar if needed */
+            border: 1px solid #ddd; /* Optional: Adds a border around the container */
+            padding: 10px; /* Optional: Adds padding inside the container */
+        }
+        .scrollable-container-col {
+            max-height: 800px; /* Adjust height as needed */
+            overflow-y: auto;  /* Adds vertical scrollbar if needed */
+            border: 1px solid #ddd; /* Optional: Adds a border around the container */
+            padding: 10px; /* Optional: Adds padding inside the container */
+        }
+    </style>
+{% endblock additional_styles %}
+
+{% block content %}
+    <div class="layout-px-spacing" style="padding: 0px !important;">
+        <div class="row layout-top-spacing" id="cancel-row">
+            <div class="d-flex justify-content-between w-100">
+                <div id="date_time_picker" class=" layout-top-spacing">
+                    <div class="seperator-header mx-3">
+                        <h4 class="">Date Extension - College Basket</h4>
+                    </div>
+                </div>
+                <div>
+                    <nav class="breadcrumb-one" aria-label="breadcrumb">
+                        <ol class="breadcrumb bg-white mt-3">
+                            <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                            <li class="breadcrumb-item active" aria-current="page"><span>Date Extension - College Basket</span>
+                            </li>
+                        </ol>
+                    </nav>
+                </div>                
+            </div>
+      
+            <div class="container">
+                <div class="pl-4">
+                    <div class="col mb-4" style="margin: auto;">
+                        <form method="POST" action="{% url 'DateExtnClgBasketSubmit' %}"   id="myForm"   > 
+                            {% csrf_token %} 
+                             
+                            <input type="hidden" id="action" name="action" value="a">
+                            <input type="hidden" id="yrofadmn_hidden" name="yrofadmn_hidden" value="a">
+                            <input type="hidden" id="enabledfor_hidden" name="enabledfor_hidden" value="a">
+                            <input type="hidden" id="activefrom_hidden" name="activefrom_hidden" value="a">
+                            <input type="hidden" id="activeto_hidden" name="activeto_hidden" value="a">
+                            <input type="hidden" id="college_hidden" name="college_hidden" value="a">                             
+    
+                            <div class="filterz" id="filterz">                                
+                                <div class="row form-sec">     
+                                    <div class="col-4 mb-4 mt-1">
+                                        <div class="select">
+                                            <select class="select-text" required id="yrofadmn" name="yrofadmn" >
+                                                {% for i  in yrofadmn_select %}
+                                                    <option value="{{ i.id }}">{{i.title}}</option>
+                                                {% endfor %}  
+                                            </select>
+                                            <span class="select-highlight"></span>
+                                            <span class="select-bar"></span>
+                                            <label class="select-label">Yrofadmn</label>                                        
+                                        </div>
+                                    </div>
+                                    <div class="col-4 mb-4 mt-1">
+                                        <div class="select">
+                                            <select class="select-text" required id="sem" name="sem" >
+                                                {% for i  in sem_select %}
+                                                    <option value="{{ i.id }}">{{i.name}}</option>
+                                                {% endfor %}  
+                                                <option value="0">All</option>
+                                            </select>
+                                            <span class="select-highlight"></span>
+                                            <span class="select-bar"></span>
+                                            <label class="select-label">Sem</label>                                        
+                                        </div>
+                                    </div>
+                                    <div class="col-4 mb-4 mt-1">
+                                        <div class="select">
+                                            <select class="select-text" required id="group" name="group" >                                             
+                                                <option value="49">Principal</option>
+                                                <option value="0">All Staffs</option>                                             
+                                            </select>
+                                            <span class="select-highlight"></span>
+                                            <span class="select-bar"></span>
+                                            <label class="select-label">Enable for</label>                                        
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row form-sec">    
+                                    <div class="col mb-2">
+                                        <input class="input-text reshedule_start_date" autocomplete="off" type="text"
+                                            placeholder=" " id="extendend_date" onfocus="(this.type='date')"
+                                            onblur="(this.value == '' ? this.type='text' : this.type='date')"
+                                            name="date_from" id="date_from" aria-describedby="emailHelp" required="required">
+                                        <label>From</label>
+                                        <div class="cover"></div>                                            
+                                    </div>
+                                    <div class="col mb-2">
+                                        <input class="input-text reshedule_start_date" autocomplete="off" type="text"
+                                            placeholder=" " id="extendend_date" onfocus="(this.type='date')"
+                                            onblur="(this.value == '' ? this.type='text' : this.type='date')"
+                                            name="date_to" id="date_to" aria-describedby="emailHelp" required="required">
+                                        <label>To</label>
+                                        <div class="cover"></div>                                            
+                                    </div>
+                                </div>
+                                <br> 
+                                <div class="col-12 col-sm-12 mt-4">
+                                    <div class="row mt-1">                                        
+                                        <label>College&nbsp;&nbsp;&nbsp;&nbsp;</label>   
+                                        <div class="scrollable-container">  
+                                            <table>  
+                                            {% if college_select %}   
+                                                <tr>
+                                                    <td>                                                         
+                                                        <label class="new-checkbox checkbox-primary">
+                                                            <input type="checkbox" name="selectall" id="selectall"  onclick="fn_selectall()"> 
+                                                            <span class="new-control-indicator"></span> Select All
+                                                        </label>  
+                                                        <hr>                                                          
+                                                    </td>
+                                                </tr>
+                                                
+                                            {%endif%}                                            
+                                                                                          
+                                                {%if college_select%}                                                    
+                                                    {% for i  in college_select %}
+                                                    <tr>
+                                                        <td>
+                                                            <label class="new-checkbox checkbox-primary"   > 
+                                                                <input type="checkbox" name="college" id="{{ i.college_id }}" value="{{ i.college_id }}">
+                                                                <span class="new-control-indicator"></span>&nbsp;{{ i.college_name }}
+                                                            </label>                                                                
+                                                        </td>
+                                                    </tr>
+                                                    {% endfor %}  
+                                                {%else%}
+                                                    -- NIL --
+                                                {%endif%}
+                                                                                              
+                                            </table>                                           
+                                        </div>   
+                                    </div>
+                                </div>  
+                                <br>               
+                                <div class="col-12" style="text-align: right; padding: 0px;">
+                                    <button class="mt-1 btn btn-danger mb-1" type="reset" id="reset1">Reset</button>
+                                    <button class="mt-1 btn btn-primary mb-1" type="submit" id="button1" onclick="setAction('save','0','0','0','0','0')">Submit</button>                                
+                                </div>
+                            </div>
+                        </form>
+                        <div class="row layout-top-spacing" id="dbl">
+                            <div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0">
+                                <div class="widget-content br-6">
+                                    <div class="table-responsive mb-4 mt-3" style="overflow-x: visible;">
+                                        <div class="scrollable-container-col"> 
+                                            <table id="style-3" class="table style-3 mt-3">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="text-center">YrofAdmn</th>
+                                                        <th class="text-center">Semester</th>
+                                                        <th class="text-center">Enabled for</th> 
+                                                        <th class="text-center">From</th>                                                    
+                                                        <th class="text-center">To</th>
+                                                        <th class="text-center">College</th>
+                                                        <th class="text-center">Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% if ip_select%}
+                                                        {% for i in ip_select %}
+                                                        <tr>                                                                
+                                                            <td >{{i.yrofadmn}}</td>
+                                                            <td >{{i.sem}}</td>
+                                                            <td >{{i.enabledfor}}</td>
+                                                            <td >{{i.activefrom}}</td> 
+                                                            <td >{{i.activeto}}</td> 
+                                                            <td >{{i.college}}</td>   
+                                                            <td class="text-center">                                                    
+                                                                <div class="dropdown custom-dropdown">
+                                                                    <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                                                                    </a>
+                                                                    <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">
+                                                                        <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lg" data-id="{{i.stfid}}" onclick="setAction('del','{{i.batch_id}}','{{i.enabledfor}}','{{i.activefrom}}','{{i.activeto}}','{{i.college_id}}')">Delete</a>                                         
+                                                                    </div>
+                                                                </div>
+                                                            </td>                                                    
+                                                        </tr>
+                                                        {% endfor %}                                
+                                                    {% endif%}  
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>        
+                                </div>
+                            </div>
+                        </div>             
+                    </div>
+                </div>
+            </div> 
+        </div>
+    </div>
+    <script src="{%static 'plugins/dropify/dropify.min.js'%}"></script>
+    <script src="{%static 'plugins/blockui/jquery.blockUI.min.js'%}"></script>
+    <script src="{%static 'assets/js/users/account-settings.js'%}"></script>   
+    <script>
+        function fn_selectall() {
+            var checkboxes = document.querySelectorAll('input[name="college"]');
+            var selectAllCheckbox = document.getElementById('selectall');    
+            for (var i = 0; i < checkboxes.length; i++) {
+                checkboxes[i].checked = selectAllCheckbox.checked;
+            }
+        }
+    </script> 
+    <script>
+        function setAction(actionname,yrofadmn,enabledfor,activefrom,activeto,college) {    
+            document.getElementById('action').value = actionname;
+            document.getElementById('yrofadmn_hidden').value = yrofadmn;
+            if (enabledfor == 'Principal'){
+                document.getElementById('enabledfor_hidden').value = 49;
+            }else{
+                document.getElementById('enabledfor_hidden').value = 0;
+            }            
+            document.getElementById('activefrom_hidden').value = activefrom;
+            document.getElementById('activeto_hidden').value = activeto;
+            document.getElementById('college_hidden').value = college;   
+            document.getElementById('myForm').submit();
+        }  
+    </script>
+    <script>
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const options = { day: '2-digit', month: 'short', year: 'numeric' };
+            return date.toLocaleDateString('en-GB', options);  
+        }
+    </script>
+    
+
+{% endblock content %}
+
+
