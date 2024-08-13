@@ -97,7 +97,8 @@ TENANT_APPS = (
     "reports",
     "std_services",
     "information",
-    "apiservices"
+    "apiservices",
+    "fyugp"
 )
 
 
