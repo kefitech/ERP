@@ -713,13 +713,13 @@ const programCode = firstCourse.programCode;
 const programName = firstCourse.programName;
 const semester = firstCourse.semester;
 
-console.log("Program Name:", programName);
+
 
 // Create CSV content
 let csvContent = 'programCode,' + programCode + '\n';
 csvContent += 'programName,' + programName + '\n';
 csvContent += 'semester,' + semester + '\n\n';
-csvContent += 'programCode,courseCode,courseName,scheme,courseOrder,courseType\n';
+csvContent += 'programCode,courseCode,courseName,scheme,courseOrder,courseType,courseTypename,courseTypecode,programmeClass\n';
 
 // Append course data
 data.progmcourse.forEach(course => {
@@ -729,7 +729,10 @@ csvContent += [
     course.courseName,
     course.scheme,
     course.courseOrder,
-    course.courseType
+    course.courseType,
+    course.courseTypename,
+    course.courseTypecode,
+    course.programmeClass
 ].join(',') + '\n';
 });
 

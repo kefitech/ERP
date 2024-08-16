@@ -307,7 +307,7 @@ class ProgrammeCourse(APIView):
             scheme_id=request.data["scheme"]
             sem_id=request.data["sem"]
 
-            print(prgm_id,"|",scheme_id,"|",sem_id)
+            
 
 
             progrm_cours_obj=ProgrammeCourseSemester.objects.filter(
