@@ -916,13 +916,17 @@ class ProgrammeSerializer(serializers.ModelSerializer):
 class ProgramCourseSerializer(serializers.ModelSerializer):
     program_name=serializers.CharField(source='programme_semester.programme.name',default='NA')
     program_code=serializers.CharField(source='programme_semester.programme.code',default='NA')
+    programme_class=serializers.CharField(source='programme_semester.programme.programme_class.id',default='NA')
     # program_type=serializers.CharField(source='programme_semester.programme.programme_type.id',default='NA')
     semester=serializers.CharField(source='programme_semester.semester.code',default='NA')
     scheme=serializers.CharField(source='scheme.name',default='NA')
     course_code=serializers.CharField(source='course.code',default='NA')
     course_name=serializers.CharField(source='course.name',default='NA')
     course_type=serializers.CharField(source='course.course_type.id',default='NA')
+    course_typename=serializers.CharField(source='course.course_type.title',default='NA')
+    course_typecode=serializers.CharField(source='course.course_type.code',default='NA')
 
     class Meta:
         model=ProgrammeCourseSemester
-        fields = ["program_name","program_code","semester","scheme","course_code","course_name","course_order","course_type"]
+        fields = ["program_name","program_code","programme_class","semester","scheme","course_code","course_name","course_order","course_type",
+                  "course_typename","course_typecode","programme_class"]
