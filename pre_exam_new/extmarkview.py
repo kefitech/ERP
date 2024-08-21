@@ -196,44 +196,41 @@ class ExttchviewFetch(ListAPIView):
 class Exttchviewedit(ListAPIView):
     def post(self, request):
         try:
-            user = request.user
-            userid = request.data.get("userids")
+            print("?????????????")
+            # Log the incoming request data for debugging
             
+
+            # If using Django REST Framework, use request.data, otherwise use request.POST
+            userids = request.POST.get("userids")  # For plain Django
+            print("userid",userids)
+            userid=User.objects.filter(username=str(userids)).first().id
             if not userid:
-                return format_response(
-                    success=False,
-                    message="User ID is required",
-                    data={},
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    template_name="extmarkview.html"
-                )
-            
-            # Bulk delete all matching records
+                return JsonResponse({
+                    "success": False,
+                    "message": "User ID is required",
+                    "data": {},
+                }, status=status.HTTP_400_BAD_REQUEST)
+
+            # Perform deletion
             deleted_count, _ = ExtTeacherAllocation.objects.filter(user_id=userid).delete()
-            
+
             if deleted_count > 0:
-                return format_response(
-                    success=True,
-                    message="Examiner(s) deleted successfully",
-                    data={},
-                    status_code=status.HTTP_200_OK,
-                    template_name="extmarkview.html"
-                )
+                return JsonResponse({
+                    "success": True,
+                    "message": "Examiner(s) deleted successfully",
+                    "data": {},
+                }, status=status.HTTP_200_OK)
             else:
-                return format_response(
-                    success=False,
-                    message="No matching records found",
-                    data={},
-                    status_code=status.HTTP_404_NOT_FOUND,
-                    template_name="extmarkview.html"
-                )
-        
+                return JsonResponse({
+                    "success": False,
+                    "message": "No matching records found",
+                    "data": {},
+                }, status=status.HTTP_404_NOT_FOUND)
+
         except Exception as e:
-            logger.error(e, exc_info=True)
-            return format_response(
-                success=False,
-                message="An error occurred",
-                data={},
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                template_name="extmarkview.html"
-            )
+            logger.error(f"Error during deletion: {str(e)}")
+            return JsonResponse({
+                "success": False,
+                "message": "An error occurred",
+                "data": {},
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
