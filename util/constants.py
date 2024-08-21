@@ -382,7 +382,7 @@ PASSWORD_SUCCSS_MSG="Password Reset Successfully"
 COORDINATOR_SUCCSS_MSG="coordinator chairman added successfully"
 ZONAL_SUCCSS_MSG="zonal chaiman added successfully"
 EXT_SUCCSS_MSG="External examiner added successfully"
-
+EXAMINER_DELETED_MESSAGE="External examiner deleted successfully"
 
 # ================================Groups===========================================#
 STUDENT = "Student"
