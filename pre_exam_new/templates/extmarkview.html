@@ -433,7 +433,7 @@
                                         </div>
                                     </td>
                                     <td class="text-center">
-                                        <input type="hidden" class="userid" value="${item.userobj}">
+                                        <input type="hidden" class="userid" value="${item.username}">
                                     </td>
                                 </tr>
                             `);
@@ -443,8 +443,10 @@
                         tbody.on("click", ".upload-link", function () {
                             var parentTr = $(this).closest("tr");
                             var userids = parentTr.find(".userid").val();
+                            var token = '{{csrf_token}}';
+
                             console.log("User ID for deletion:", userids);
-                            var apiURL = "exttch-edit"; // Replace with your API endpoint URL
+                            var apiURL = "{% url 'exttch-edit' %}?format=json";
 
                             $.ajax({
                                 headers: { "X-CSRFToken": token },
