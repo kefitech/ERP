@@ -455,6 +455,8 @@
         });
         $("#submit_button").click(function() {
             var examcode = $("#Examination option:selected").val();
+            var semester_id = $("#Semester option:selected").val();
+            var prg_id = $("#programmes option:selected").val(); 
             // var examcode = $("#examcode").val();
             var token = '{{csrf_token}}'; 
             var urlsb = "{% url 'BundleCountExamcode' %}?format=json";
@@ -464,7 +466,9 @@
                 url: urlsb,
                 dataType: "json",
                 data: {
-                    'examcode': examcode
+                    'examcode': examcode,
+                    'semesterid':semester_id,
+                    'prg_id':prg_id
                 },
                 success: function(response) {
                     var tbody = $("#tab");
