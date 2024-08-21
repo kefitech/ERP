@@ -110,12 +110,21 @@ class Exam_code(ListAPIView):
     def post(self,request):
         try:
             exam_code = request.data['examcode']
+            pgm_id=request.data.get('prg_id')
+            sem_id=request.data.get('semesterid')
+
             exam_obj=Examination.objects.get(code=exam_code)
+
             qp_exm_obj=QuestionPaperExamMapper.objects.filter(exam=exam_obj).all()
+            prog_obj=Programme.objects.get(id=pgm_id)
+            sem_obj=SemesterMaster.objects.get(id=sem_id)
+            progm_sem=ProgrammeSemester.objects.filter(programme=prog_obj,semester=sem_obj).first()
+
+
             qp_list=[]
             for  i in qp_exm_obj:
                 qp_list.append(i.qp.qp_code)
-            bundle_master_obj=BundleMaster.objects.filter(qp_code__in=qp_list).all()
+            bundle_master_obj=BundleMaster.objects.filter(qp_code__in=qp_list,programme_course_semester__programme_semester=progm_sem,exam_center__isnull=False).all()
             bundle_data_list=[]
             for bundle_detailes in bundle_master_obj:
                 if bundle_detailes.exam_center is not None:
