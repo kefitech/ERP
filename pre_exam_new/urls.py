@@ -4,6 +4,7 @@ from .import exam_config_new
 from.import exttchallocation
 from.import extcordchairmanallocation
 from.import extzonechairmanallocation
+from.import extmarkview
 
 
 urlpatterns = [
@@ -76,12 +77,15 @@ urlpatterns = [
     path('extcord-collg', extcordchairmanallocation.ExtcordCollegesFetch.as_view(), name='extcord-collg'),
     path('extcordwise-collg', extcordchairmanallocation.ExtcordWiseCollegesFetch.as_view(), name='extcordwise-collg'),
 
-
     path('extcord-upload', extcordchairmanallocation.ExtcordUpload.as_view(), name='extcord-upload'),
     path('extcord-chairman', extzonechairmanallocation.Extcordchairman.as_view(), name='extcord-chairman'),
     path('extzone-collg', extzonechairmanallocation.ExtzoneCollegesFetch.as_view(), name='extzone-collg'),
     path('extzone-chairman', extzonechairmanallocation.ExtzoneFetch.as_view(), name='extzone-chairman'),
     path('extzone-upload', extzonechairmanallocation.ExtzoneUpload.as_view(), name='extzone-upload'),
+    path('extcord-view', extmarkview.Extmarkchairmanview.as_view(), name='extcord-view'),
+    path('extzone-view', extmarkview.ExtzoneviewFetch.as_view(), name='extzone-view'),
+    path('exttch-view', extmarkview.ExttchviewFetch.as_view(), name='exttch-view'),
+    path('exttch-edit', extmarkview.Exttchviewedit.as_view(), name='exttch-edit'),
 
 
 ]

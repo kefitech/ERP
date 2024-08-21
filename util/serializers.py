@@ -8689,7 +8689,33 @@ class UserSerializer(serializers.ModelSerializer):
         fullname = f"{first_name} {last_name}"
         return fullname
 
+class UsermailSerializer(serializers.ModelSerializer):
+    id = serializers.SerializerMethodField()
 
+    name = serializers.SerializerMethodField()
+    email=serializers.SerializerMethodField()
+    class Meta:
+        model =User
+        fields = ['id','name','email']
+
+        extra_kwargs = {
+        'created_on': {'write_only': True},
+        'updated_on': {'write_only': True},
+        'created_by': {'write_only': True},
+        'updated_by': {'write_only': True},
+
+        }
+    def get_id(self,obj):
+        id = obj.id
+        return id
+    def get_name(self,obj):
+        first_name =obj.first_name
+        last_name = obj.last_name
+        fullname = f"{first_name} {last_name}"
+        return fullname
+    def get_email(self,obj):
+        email= obj.username
+        return email
 class SectionResultSerializer(serializers.ModelSerializer):
     student_details_id = serializers.CharField(source ='student_details.id')
     student_id = serializers.CharField(source ='student_details.student.user.id')
