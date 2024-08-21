@@ -1929,6 +1929,7 @@
             var exam = $("#exams").val();
             var clg = $("#clgs").val();
             var schme=$("#schemes").val();
+            var sem=$("#semesters").val();
 
 
             var token = '{{csrf_token}}';
@@ -1943,7 +1944,8 @@
                         "prgm": prgm,
                         "exam": exam,
                         "clg": clg,
-                        "schme":schme
+                        "schme":schme,
+                        "sem":sem
 
                     },
                     success: (res) => {
