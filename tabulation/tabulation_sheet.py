@@ -519,13 +519,22 @@ class ExtendedTabulationSheetPrint(ListAPIView):
                         student_list.append(stdlist)
                 # print(student_list)
                 currentdate = datetime.now().strftime("%d/%m/%Y")
+                if input_json["semester"] == ["4"]:
+                    template_html = "extended_tab_sheet_mpes_final_print.html"
                 return format_response(
                     True,
                     "success",
                     {"startdate": currentdate, "student_list": student_list},
                     status_code=status.HTTP_200_OK,
-                    template_name="extended_tab_sheet_print_pro_MPES.html",
+                    template_name=template_html,
                 )
+                """ return format_response(
+                    True,
+                    "success",
+                    {"startdate": currentdate, "student_list": student_list},
+                    status_code=status.HTTP_200_OK,
+                    template_name="extended_tab_sheet_print_pro_MPES.html",
+                ) """
             elif input_json["programme_class"] == ["17"]:
                 
                 params = config_uat2()
