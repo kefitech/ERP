@@ -6,27 +6,17 @@ from re import T, template
 from cryptography.fernet import Fernet
 from django.contrib.auth.models import User
 from django.db import connection
-# import datetime
 from util.models import *
-from django.http import Http404, HttpResponse  # witten httpresponse
 from django.shortcuts import get_object_or_404  # 404 if object is not exists
 from django.shortcuts import redirect, render
 from django.utils import timezone
-# from iteration_utilities import unique_everseen  # for remove dict
 from rest_framework import status  # basically sent back status
-from rest_framework import generics, permissions
-from rest_framework.exceptions import APIException
 from rest_framework.generics import ListAPIView
-from rest_framework.response import (
-    Response,
-)  # get a particular response every thing is ok then give 200 response
+
 from rest_framework.views import APIView  # normal view can written API data
 from util.constants import *
-from river.models import State
-from river.utils.exceptions import RiverException
 from simple_history.utils import (
     bulk_create_with_history,
-    bulk_update_with_history,
 )
 
 from util.constants import (
@@ -71,6 +61,7 @@ from util.models import (
     CollegeBatchProgramme,
     ExamRegistrationCentreMapper,
     ExaminationCenter,  
+    SemesterRegistrationStatus
 )
 
 
@@ -279,20 +270,26 @@ class NotionalSemesterRegistration(ListAPIView):
             semreg.status_id=FAIL
             semreg.save()
 
-                    
+            #Creating entry in SemesterRegistrationstatus
+            semregstatus=SemesterRegistrationStatus.objects.create(
+                student_semester=semreg,
+                status_id=ACTIVE_STATE,
+                created_by=request.user,
+                created_on=timezone.now
+            )
             exm_typ=ExamRegistrationTypeMaster.objects.get(code=EXAM_TYPE_SUPPLEMENTARY)
 
             #Registering semester courses
                         
             for i in semcourse: 
                 crs=ProgrammeCourseSemester.objects.get(id=i['courseid'])
-                StudentSemesterCourse.objects.create(
+                stu_sem_crs=StudentSemesterCourse.objects.create(
                     student_semester=semreg,
                     prgm_sem_course=crs,
                     no_of_attempts=1,
                     status_id=FAIL,
                     exam_reg_typ=exm_typ,
-                    created_on=timezone.now(),
+                    created_on=timezone.now,
                     created_by=request.user,
                 )
             msg=1
