@@ -272,7 +272,7 @@ class ConsolidatedMarkListGenerate(APIView):
         try:
             user = request.user
             exam_data = request.data.get("exam")
-            
+            print(exam_data)
             prgm_id = request.data.get("prgm")
             clg_id = request.data.get("clg")
             scheme_id = request.data.get("schme")
@@ -309,7 +309,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13
-                    # ,student_semester__student_details__candidate_code='65121823003'
+                    # ,student_semester__student_details__candidate_code='95822500005'
                    
                 )
                 .all().exclude(status_id=5)
@@ -1280,7 +1280,7 @@ class ConsolidatedMarkListGenerate(APIView):
                 #     print(i.id,"|",i.status_id,"|",i.prgm_sem_course.course.code)
                 # print("-----------------------------")
 
-
+                
                 if current_semester == final_sem:
                     is_failed = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details,status_id=49).exclude(prgm_sem_course__course__course_type__id=21).exists()
                     # ch=StudentSemesterCourse.objects.filter(student_semester__student_details=exam_reg.student_semester.student_details)
@@ -1302,6 +1302,7 @@ class ConsolidatedMarkListGenerate(APIView):
                             int(x.colg_batch_prgm_sem.prgm_semester.semester.title) 
                             for x in StudentSemester.objects.filter(student_details = stud_det)
                         ]
+                        
                         sem_list.sort()
                         f_month_year,f_exam_code,f_exam_name = final_pass_month_and_year(sem_list,sgpaserilizer)
                         exam_name = Examination.objects.filter(code=f_exam_code).first()
@@ -1428,6 +1429,21 @@ class ConsolidatedMarkListGenerate(APIView):
                         if prgm_class_id == PGM_CLASS_CODE_MPES or prgm_typeid == 5:
                             for sgpa in mark_dict_list['sgpa_mark']:
                                 sgpa["credit_points"]=((float(sgpa['credits']))*(float(sgpa['sgpa'])))
+                        
+                            credits=0
+                            credit_points=0
+                            for crd in mark_dict_list['sgpa_mark']:
+                            
+                                credits+=float(crd["credits"])
+                                credit_points+=float(crd["credit_points"])
+                            
+                            cgpa = credit_points / credits
+                            cgpa = "{:.3f}".format(cgpa)[:-1]
+
+                            
+                            final_Grdae=finalMpesGrade(cgpa)
+                            mark_dict_list["final_grade"]=final_Grdae
+                            mark_dict_list["cgpa"]=cgpa
                         ######### MPES CREDIT POINT AND CREDITS #####
                     else:
                         course_pass = "FAILED"
@@ -2245,7 +2261,6 @@ class ConsolidatedMarkListGenerate(APIView):
                                     i['grade'] = j['grade']
                                     i['grade_point'] = j['grade_point']
 
-                print(grand_total)
                 
                 data = {
                     "candidate_name": fullname,
@@ -6545,7 +6560,7 @@ class UGMarkListGenerate(APIView):
                         student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                         student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                         exam=exam_id,status_id=13
-                        # ,student_semester__student_details__candidate_code='16921302008'
+                        ,student_semester__student_details__candidate_code='33620170010'
                     )
                     .all().exclude(status_id=5)
                 )
@@ -9437,7 +9452,7 @@ class GenerateUGConsolidate(APIView):
                         student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                         student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                         exam=exam,status_id=13
-                        # ,student_semester__student_details__candidate_code='33621138022'
+                        ,student_semester__student_details__candidate_code='33620170010'
 
                     )
                     .all()
@@ -9537,28 +9552,9 @@ class GenerateUGConsolidate(APIView):
                 examprgm_id=[]
                 result_gen_status_list=[]
                 data_col_list=[]
-                # x = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details)
-                # for i in x:
-                #     print(i.id,"|",i.status_id)
-                # if prg_class_id in LLB_LIST:
-
-                # sgpa_failed=SGPA.objects.filter(
-                #         student_semester__student_details=exam_reg.student_semester.student_details
-                #     )
-                    
-
-                # sgserilizer = AllSemSGPASerializer(sgpa_failed, many=True)
-                            
-                # sgp = list(sgserilizer.data)
-                # sgp = sgpa_mark_filter(sgp)
                 
-               
-                #     # Check if all semesters have status 48
-                # all_status_48 = all(sem['status'] == 48 for sem in sgp)
-                # is_failed=True
-                # if all_status_48:
                    
-                #     is_failed=False
+                
                         
                 # ch=StudentSemesterCourse.objects.filter(student_semester__student_details=exam_reg.student_semester.student_details)
                 # for i in ch:
@@ -9568,10 +9564,6 @@ class GenerateUGConsolidate(APIView):
                 
                 is_failed = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details,status_id__in=[49,2]).exists()
                 
-                
-                
-                # print(is_llb_failed)
-                # or (prg_class_id in LLB_LIST and not is_llb_failed)
                 
                 if not is_failed :
                     if prg_class_id == 15 :
@@ -19016,6 +19008,23 @@ class MarklistPortal(APIView):
                                     for sgpa in mark_dict_list['sgpa_mark']:
                                         sgpa["credit_points"]=((float(sgpa['credits']))*(float(sgpa['sgpa'])))
                                 ######### MPES CREDIT POINT AND CREDITS #####
+                            
+                                    credits=0
+                                    credit_points=0
+                                    for crd in mark_dict_list['sgpa_mark']:
+                                    
+                                        credits+=float(crd["credits"])
+                                        credit_points+=float(crd["credit_points"])
+                                    
+                                    cgpa = credit_points / credits
+                                    cgpa = "{:.3f}".format(cgpa)[:-1]
+
+                                    
+                                    final_Grdae=finalMpesGrade(cgpa)
+                                    mark_dict_list["final_grade"]=final_Grdae
+                                    mark_dict_list["cgpa"]=cgpa
+                            
+                            
                             else:
                                 cgpa_status = 'False'
                                 is_final_sem = 'False'
@@ -26060,6 +26069,22 @@ class ConsolidatedPortal(APIView):
                                 for sgpa in mark_dict_list['sgpa_mark']:
                                     sgpa["credit_points"]=((float(sgpa['credits']))*(float(sgpa['sgpa'])))
                             ######### MPES CREDIT POINT AND CREDITS #####
+                        
+                                credits=0
+                                credit_points=0
+                                for crd in mark_dict_list['sgpa_mark']:
+                                
+                                    credits+=float(crd["credits"])
+                                    credit_points+=float(crd["credit_points"])
+                                
+                                cgpa = credit_points / credits
+                                cgpa = "{:.3f}".format(cgpa)[:-1]
+
+                                
+                                final_Grdae=finalMpesGrade(cgpa)
+                                mark_dict_list["final_grade"]=final_Grdae
+                                mark_dict_list["cgpa"]=cgpa
+                        
                         else:
                             course_pass = "FAILED"
                             cgpa_status = "False"

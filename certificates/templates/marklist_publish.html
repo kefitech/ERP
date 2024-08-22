@@ -1323,6 +1323,8 @@ END CUSTOM STYLE FILE  -->
                                 var result_status = data.resultStatus;
                                 var course_status = data.coursePass;
                                 var sgpa = data.sgpaList.sgpaMark;
+                                var cgpa = data.sgpaList.cgpa
+                                var finalgrade = data.sgpaList.finalGrade
                                 var verify = data.verify
                                 // console.log(results)
                                 if ((results.length == 0)) {
@@ -1536,13 +1538,19 @@ END CUSTOM STYLE FILE  -->
                                             <th class="border pth" style="text-align:center">Total Credit Point</th>
                                         </tr>
                                     `
+                                    var totalcredit=0
+                                    var totalcreditpoints=0
                                     $.each(sgpa, function (ind, sg) {
+                                        totalcredit+=sg.credits
+                                        var credpoint = parseFloat(sg.creditPoints.toFixed(3));
+                                        totalcreditpoints+=credpoint
+
                                         candidate_cert +=
 
                                             ` <tr>
-                                                <td style="border: 1px solid gray; text-align:center" class="pth">Semester</td>
-                                                <td style="border: 1px solid gray; text-align:center" class="pth">total credit</td>
-                                                <td style="border: 1px solid gray; text-align:center" class="pth">total credit point</td>
+                                                <td style="border: 1px solid gray; text-align:center" class="pth">Semester ${sg.semesterId}</td>
+                                                <td style="border: 1px solid gray; text-align:center" class="pth">${sg.credits}</td>
+                                                <td style="border: 1px solid gray; text-align:center" class="pth">${credpoint}</td>
                                              </tr >`
                                         
 
@@ -1550,20 +1558,21 @@ END CUSTOM STYLE FILE  -->
                                     candidate_cert += 
                                                     `<tr>
                                                         <th style="border: 1px solid gray; text-align:right;" class="pth">Total</td>
-                                                        <td style="border: 1px solid gray; text-align:center;" class="pth"></td>
-                                                        <td style="border: 1px solid gray; text-align:center;" class="pth"></td>
+                                                        <td style="border: 1px solid gray; text-align:center;" class="pth">${totalcredit}</td>
+                                                        <td style="border: 1px solid gray; text-align:center;" class="pth">${totalcreditpoints}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th style="border: 1px solid gray; text-align:right;" class="pth">CGPA</td>
-                                                        <td style="border: 1px solid gray; text-align:center;" class="pth"></td>
-                                                        <td style="border: 1px solid gray; text-align:center;" class="pth"></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <th style="border: 1px solid gray; text-align:right;" class="pth">GRADE</td>
-                                                        <td style="border: 1px solid gray; text-align:center;" class="pth"></td>
-                                                        <td style="border: 1px solid gray; text-align:center;" class="pth"></td>
-                                                    </tr></table>`
-                                }
+                                        <th style="border: 1px solid gray; text-align:right;" class="pth">CGPA</th>
+                                        <td style="border: 1px solid gray; text-align:center;" class="pth" colspan="2">
+                                        ${cgpa}
+                                        </td>
+                                        </tr>
+                                        <tr>
+                                            <th style="border: 1px solid gray; text-align:right;" class="pth">Grade</th>
+                                            <td style="border: 1px solid gray; text-align:center;" class="pth" colspan="2">
+                                            ${finalgrade}</td>
+                                        </tr></table>`
+                                    }
 
 
                                 candidate_cert +=`<table style="page-break-after: always; margin-top: 10px;">

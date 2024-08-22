@@ -855,7 +855,32 @@ def find_class_two(agr_total, gnd_total, prg_class_id):
             return "II"
         else:
             return "III"
+        
 
+
+def finalMpesGrade(cgpa):
+    cgpa=float(cgpa)
+
+    if cgpa == 10:
+        return "O (Outsatanding)"
+    elif cgpa < 10 and cgpa >= 9:
+        return "A+ (Exceptional)"
+    elif cgpa < 9 and cgpa >= 8.5:
+        return "A (Excellent)" 
+    elif cgpa < 8.5 and cgpa >= 8:
+        return "B+ (Very Good)"
+    elif cgpa < 8 and cgpa >= 7.5:
+        return "B (Good)"
+    elif cgpa < 7.5 and cgpa >= 7:
+        return "C+ (Above Average)"
+    elif cgpa < 7 and cgpa >= 6.5:
+        return "C (Above Satisfactory)"
+    elif cgpa < 6.5 and cgpa >= 6:
+        return "D+ (Satisfactory)"
+    elif cgpa < 6 and cgpa >= 5:
+        return "D (Pass)"
+    elif cgpa < 5:
+        return "F (Fail)"
 ##------------------------Grade / Class Processing Utilities -END- ------------------------##
 
 

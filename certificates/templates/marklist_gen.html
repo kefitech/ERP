@@ -2146,6 +2146,8 @@
             data = candidates.filter((obj) => obj.user == user_id)[0]
             
             var results_total = data.internalData;
+            var cgpa = data.sgpaList.cgpa
+            var finalgrade = data.sgpaList.finalGrade
             //("JJJ")
             //(data)
                 
@@ -2207,6 +2209,7 @@
                 var results = results_total.filter((obj) => ('courseType' in obj) && ($.inArray(obj.courseType, plvf_course_types) == -1))
                 var total_credits=0
                 var total_creditpoints=0
+                
                 $.each(results, function (index, result) {
                     const total = result.practicalMark === "-" ? result.intern + result.final : result.intern + result.practicalMark + result.final;
                     total_credits+=parseFloat(result.credits)
@@ -2259,38 +2262,48 @@
                     `)
 
                 //---FINAL SEM ROWS
-
+                   
                 if (final_sem && (course_status == "PASSED")) {
                     document.getElementById('final-semetser-data-table').style.display = 'block';
                     var finalsemdata_table = ""
                     finalsemdata_table = "#final-sem-data" 
                     var tbodyfinalsem = $(finalsemdata_table) 
                     tbodyfinalsem.empty();
-                    ('#finalsemtr').show();
+                    $('#finalsemtr').show();
+                    var totalcredit=0
+                    var totalcreditpoints=0
                     $.each(sgpa, function (ind, sg) {
+                        totalcredit+=sg.credits
+                        
+                        
+                        console.log(sg)
+                        var credpoint = parseFloat(sg.creditPoints.toFixed(3));
+                        totalcreditpoints+=credpoint
+
                         tbodyfinalsem.append(`
                                     <tr>
-                                        <td style="border: 1px solid gray; text-align:center" class="pth"></td>
-                                        <td style="border: 1px solid gray; text-align:center" class="pth"></td>
-                                        <td style="border: 1px solid gray; text-align:center" class="pth"></td>
+                                        <td style="border: 1px solid gray; text-align:center" class="pth">Semester ${sg.semesterId}</td>
+                                        <td style="border: 1px solid gray; text-align:center" class="pth">${sg.credits}</td>
+                                        <td style="border: 1px solid gray; text-align:center" class="pth">${credpoint}</td>
                                     </tr >`)
 
                 })
                 tbodyfinalsem.append(`
                                     <tr>
                                         <th style="border: 1px solid gray; text-align:right;" class="pth">Total</td>
-                                        <td style="border: 1px solid gray; text-align:center;" class="pth"></td>
-                                        <td style="border: 1px solid gray; text-align:center;" class="pth"></td>
+                                        <td style="border: 1px solid gray; text-align:center;" class="pth">${totalcredit}</td>
+                                        <td style="border: 1px solid gray; text-align:center;" class="pth">${totalcreditpoints}</td>
                                     </tr>
                                     <tr>
-                                        <th style="border: 1px solid gray; text-align:right;" class="pth">CGPA</td>
-                                        <td style="border: 1px solid gray; text-align:center;" class="pth"></td>
-                                        <td style="border: 1px solid gray; text-align:center;" class="pth"></td>
+                                        <th style="border: 1px solid gray; text-align:right;" class="pth">CGPA</th>
+                                        <td style="border: 1px solid gray; text-align:center;" class="pth" colspan="2">
+                                        ${cgpa}
+                                        </td>
                                     </tr>
                                     <tr>
-                                        <th style="border: 1px solid gray; text-align:right;" class="pth">GRADE</td>
-                                        <td style="border: 1px solid gray; text-align:center;" class="pth"></td>
-                                        <td style="border: 1px solid gray; text-align:center;" class="pth"></td>
+                                        <th style="border: 1px solid gray; text-align:right;" class="pth">Grade</th>
+                                        <td style="border: 1px solid gray; text-align:center;" class="pth" colspan="2">
+                                        ${finalgrade}</td>
                                     </tr>`)
                 }
 
