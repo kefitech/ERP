@@ -518,6 +518,8 @@ class ExtendedTabulationSheetPrint(ListAPIView):
                             # print(stdlist)
                         student_list.append(stdlist)
                 # print(student_list)
+                template_html = "extended_tab_sheet_print_pro_MPES.html"
+
                 currentdate = datetime.now().strftime("%d/%m/%Y")
                 if input_json["semester"] == ["4"]:
                     template_html = "extended_tab_sheet_mpes_final_print.html"

@@ -62,6 +62,7 @@ from django.db.models import Q
 from iteration_utilities import unique_everseen
 from cryptography.fernet import Fernet
 from .moderation import config_uat2
+from operator import itemgetter
 
 
 class ResultBookview(ListAPIView):
@@ -324,6 +325,59 @@ class ResultBookprint(ListAPIView):
                         college['sem_full_pass_stud_list']=sem_full_passed
 
                     return format_response(True,"success",data={"collegelist":collegelist,"currentdate":currentdate},status_code=status.HTTP_200_OK,template_name='result_book_print_bed_sem4.html')
+            elif json_data["programme_type"] == ["8"] and json_data["programme_class"] == ["18"] and json_data["semester"] == ['4']:
+                print('hello')
+                params = config_uat2()
+                conn = psycopg2.connect(**params)
+                cur = conn.cursor()
+                cur.execute("CALL uok.result_book_proc(%s,%s,%s,%s,%s,%s);",[Json(json_data),'first','second','third','fourth','fifth'])
+                curfirst = conn.cursor('first')
+                cursecond = conn.cursor('second')
+                curthird = conn.cursor('third')
+                curfourth = conn.cursor('fourth')
+                curfifth = conn.cursor('fifth')
+                resultn_first = curfirst.fetchall()
+                resultn_second = cursecond.fetchall()
+                result_third = curthird.fetchall()
+                result_fourth =curfourth.fetchall()
+                result_fifth =curfifth.fetchall()
+                passed_list=[x[0] for x in resultn_second]
+                collegelist=[x[0] for x in resultn_first]
+                pass_per_parts=[x[0] for x in result_third]
+                withheld_data=[x[0] for x in result_fourth]
+                full_pass=[x[0] for x in result_fifth]
+                currentdate=datetime.now().strftime("%d/%m/%Y")
+                rank_list = sorted(full_pass, key=itemgetter('ccpa'),reverse=True) 
+
+                for college in collegelist:
+                    passedstud=[j for j in full_pass if college["collegeid"]==j['collegeid']]
+                    passedstud_sorted = sorted(passedstud, key=lambda x: x['ccpa'], reverse=True)
+                    firstrankstud=passedstud_sorted[0]
+                    passed_splited = [passedstud[x:x+6] for x in range(0, len(passedstud), 6)]
+                    passedpartsstud=[j for j in pass_per_parts if college["collegeid"]==j['collegeid']]
+                    pass_per_parts_splited = [passedpartsstud[x:x+4] for x in range(0, len(passedpartsstud), 4)]
+                    first_passed = [j for j in full_pass if college["collegeid"]==j['collegeid'] if j["f_grade"]=='']
+                    first_splited = [first_passed[x:x+6] for x in range(0, len(first_passed), 6)]
+                    second_passed = [j for j in full_pass if college["collegeid"]==j['collegeid'] if j["f_grade"]=='A+']
+                    second_splited = [second_passed[x:x+6] for x in range(0, len(second_passed), 6)]
+                    third_passed = [j for j in full_pass if college["collegeid"]==j['collegeid'] if j["f_grade"]=='A']
+                    third_splited = [third_passed[x:x+6] for x in range(0, len(third_passed), 6)]
+                    fourth_passed = [j for j in full_pass if college["collegeid"]==j['collegeid'] if j["f_grade"]=='B+']
+                    fourth_splited = [fourth_passed[x:x+6] for x in range(0, len(third_passed), 6)]
+                    fifth_passed = [j for j in full_pass if college["collegeid"]==j['collegeid'] if j["f_grade"]=='B']
+                    fifth_splited = [fifth_passed[x:x+6] for x in range(0, len(third_passed), 6)]
+                    withheldstud=[j for j in withheld_data if college["collegeid"]==j['collegeid']]
+                    withheld_splited = [withheldstud[x:x+6] for x in range(0, len(withheldstud), 6)]
+                    college['paased_stud_list']=passed_splited
+                    college['paased_parts_stud_list']=pass_per_parts_splited
+                    college['withheld_parts_stud_list']=withheld_splited
+                    college['first_splited_stud_list']=first_splited
+                    college['second_splited_stud_list']=second_splited
+                    college['third_splited_stud_list']=third_splited
+                    college['fourth_splited_stud_list']=fourth_splited
+                    college['fifth_splited_stud_list']=fifth_splited
+                return format_response(True,"success",data={"collegelist":collegelist,"currentdate":currentdate,"ranklist":rank_list[0]},status_code=status.HTTP_200_OK,template_name='result_book_print_mpes_s4.html')
+
             else:
                 params = config_uat2()
                 conn = psycopg2.connect(**params)
@@ -344,6 +398,7 @@ class ResultBookprint(ListAPIView):
                 currentdate=datetime.now().strftime("%d/%m/%Y")
                 for college in collegelist:
                     passedstud=[j for j in passed_list if college["collegeid"]==j['collegeid']]
+                    passedstud_sorted = sorted(passedstud, key=lambda x: x['sum_total'], reverse=True)
                     passed_splited = [passedstud[x:x+6] for x in range(0, len(passedstud), 6)]
                     passedpartsstud=[j for j in pass_per_parts if college["collegeid"]==j['collegeid']]
                     pass_per_parts_splited = [passedpartsstud[x:x+4] for x in range(0, len(passedpartsstud), 4)]
