@@ -1276,6 +1276,7 @@ END CUSTOM STYLE FILE  -->
             var exam = $("#exams").val();
             var clg = $("#clgs").val();
             var schme=$("#schemes").val();
+            var sem=$("#semesters").val();
 
             var token = '{{csrf_token}}';
             var url = "{% url 'generate-consolidated-mark-list' %}?format=json";
@@ -1289,7 +1290,8 @@ END CUSTOM STYLE FILE  -->
                         "prgm": prgm,
                         "exam": exam,
                         "clg": clg,
-                        "schme":schme
+                        "schme":schme,
+                        "sem":sem
 
                     },
                     success: (res) => {
