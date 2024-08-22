@@ -1356,12 +1356,13 @@ END GLOBAL MANDATORY STYLES
             var user = relatedElement.dataset.user;
             // console.log(user_id)
             curr_candidate = candidates.filter((obj) => obj.user == user)[0]
+            console.log(curr_candidate)
             var cand_name = curr_candidate.candidateName;
             var course_name = curr_candidate.courseName
             var month_year = curr_candidate.monthYear;
             var exam_code = curr_candidate.examCode
             var cand_code = curr_candidate.candidateCode;
-            var date_gen = curr_candidate.publishDate
+            var date_gen = curr_candidate.dateGen
             var prgm_name = curr_candidate.programmeName;
             var prgm_class = curr_candidate.programmeClass;
             var grade = curr_candidate.grade;
