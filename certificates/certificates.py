@@ -15054,10 +15054,7 @@ class MarklistPortal(APIView):
                                 "total": grd["description"],
                             }
                         )
-                    print("gradeeeeeeeeeeeeeeee")
-                    for i in grade_list:
-                        print(i)
-                        print()
+                  
                     # StudentSemesterCourseInternalMark
                     # ------------------------------------------------------------------------------
                     # sgpa= SGPA.objects.filter(student_semester__student_details__student__user=user)
@@ -19009,14 +19006,14 @@ class MarklistPortal(APIView):
                                         sgpa["credit_points"]=((float(sgpa['credits']))*(float(sgpa['sgpa'])))
                                 ######### MPES CREDIT POINT AND CREDITS #####
                             
-                                    credits=0
+                                    credit=0
                                     credit_points=0
                                     for crd in mark_dict_list['sgpa_mark']:
                                     
-                                        credits+=float(crd["credits"])
+                                        credit+=float(crd["credits"])
                                         credit_points+=float(crd["credit_points"])
                                     
-                                    cgpa = credit_points / credits
+                                    cgpa = credit_points / credit
                                     cgpa = "{:.3f}".format(cgpa)[:-1]
 
                                     
