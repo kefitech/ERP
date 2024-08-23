@@ -4194,11 +4194,7 @@ class UGMarkListGenerate(APIView):
                     status_code=status.HTTP_200_OK,
                 )
             
-            print("prgm_name",prgm_name)
-            print("prgm_class_id",program_class_id)
-            
-            print("program_class_title",program_class)
-            print("prgm_type_id",prgm_type_id)
+           
 
             ###--------------------------- B.Tech -and LLB ----and BA Honours----------------------###
             if program_class_id in [B_TECH,BCOM_LLB,BA_LLB,BBA_LLB,LLB] or (program_class_id == 7 and prgm_type_id == 12):
@@ -4784,19 +4780,73 @@ class UGMarkListGenerate(APIView):
                         .annotate(max_mark=Sum("mrk_flt"))
                     )
 
-                    crs_prms_value_esa = (
-                        CourseParamsValue.objects.filter(
-                            course_id__in=courses,
-                            course_parms_programme_type__course_parms__title="ESA Pass Minimum",
-                            course_parms_programme_type__programme_type_id=prgm_type_id,
+                    #applicable for Btech program with courses having subcourses
+                    if program_class_id in [B_TECH, ]:
+                        
+                        crs_prms_value_esa = (
+                            CourseParamsValue.objects.filter(
+                                course_id__in=courses,
+                                course_parms_programme_type__course_parms__title="ESA Pass Minimum",
+                                course_parms_programme_type__programme_type_id=prgm_type_id,
+                            )
+                            .values("course__code")
+                            .order_by("course__code")
+                            .annotate(
+                                mrk_flt=Cast("course_parmas_value", FloatField()),
+                                min_mark=Sum("mrk_flt"),
+                                has_subcourse=Case(
+                                    When(sub_course__isnull=False, then=Value(True)),
+                                    default=Value(False),
+                                    output_field=models.BooleanField(),
+                                )
+                            )
                         )
-                        .values("course__code")
-                        .order_by("course__code")
-                        .annotate(
-                            mrk_flt=Cast("course_parmas_value", FloatField())
+                       
+                        
+                        sub_course=[]
+                        sub_crs_check=False
+                        for crs in crs_prms_value:
+                            if crs["has_subcourse"] == True:
+                                sub_course.append(crs["course__code"])
+                                sub_crs_check=True
+                        
+                        if sub_crs_check:
+                            sub_crs_prms_value = (
+                                CourseParamsValue.objects.filter(
+                                    sub_course__code__in=sub_course,
+                                    course_parms_programme_type__course_parms__title="ESA Pass Minimum",
+                                    course_parms_programme_type__programme_type_id=prgm_type_id,
+                                )
+                                .values("course__code")
+                                .order_by("course__code")
+                                .annotate(
+                                    mrk_flt=Cast("course_parmas_value", FloatField())
+                                )
+                                .annotate(min_mark=Sum("mrk_flt"))
+                            )
+                           
+                            for sub_crs in sub_crs_prms_value:
+                                for crs in crs_prms_value_esa:
+                                    if sub_crs["course__code"] == crs["course__code"]:
+                                        crs["mrk_flt"]+=sub_crs["mrk_flt"]
+                                        crs["min_mark"]+=sub_crs["min_mark"]
+                    
+                            
+                    else:
+
+                        crs_prms_value_esa = (
+                            CourseParamsValue.objects.filter(
+                                course_id__in=courses,
+                                course_parms_programme_type__course_parms__title="ESA Pass Minimum",
+                                course_parms_programme_type__programme_type_id=prgm_type_id,
+                            )
+                            .values("course__code")
+                            .order_by("course__code")
+                            .annotate(
+                                mrk_flt=Cast("course_parmas_value", FloatField())
+                            )
+                            .annotate(min_mark=Sum("mrk_flt"))
                         )
-                        .annotate(min_mark=Sum("mrk_flt"))
-                    )
 
                     crs_prms_value_viva=""
                     if (program_class_id == 7 and prgm_type_id == 12):
@@ -5837,19 +5887,74 @@ class UGMarkListGenerate(APIView):
                     finalmarkdata = []
                     coursecodeslist = set()
 
-                    crs_prms_value = (
-                        CourseParamsValue.objects.filter(
-                            course_id__in=courses,
-                            course_parms_programme_type__course_parms__title="Course Pass Minimum",
-                            course_parms_programme_type__programme_type_id=prgm_type_id,
+                     #applicable for Btech program with courses having subcourses
+                    if program_class_id in [B_TECH, ]:
+                        
+                        crs_prms_value = (
+                            CourseParamsValue.objects.filter(
+                                course_id__in=courses,
+                                course_parms_programme_type__course_parms__title="Course Pass Minimum",
+                                course_parms_programme_type__programme_type_id=prgm_type_id,
+                            )
+                            .values("course__code")
+                            .order_by("course__code")
+                            .annotate(
+                                mrk_flt=Cast("course_parmas_value", FloatField()),
+                                min_mark=Sum("mrk_flt"),
+                                has_subcourse=Case(
+                                    When(sub_course__isnull=False, then=Value(True)),
+                                    default=Value(False),
+                                    output_field=models.BooleanField(),
+                                )
+                            )
                         )
-                        .values("course__code")
-                        .order_by("course__code")
-                        .annotate(
-                            mrk_flt=Cast("course_parmas_value", FloatField())
+                       
+                        
+                        sub_course=[]
+                        sub_crs_check=False
+                        for crs in crs_prms_value:
+                            if crs["has_subcourse"] == True:
+                                sub_course.append(crs["course__code"])
+                                sub_crs_check=True
+                        
+                        if sub_crs_check:
+                            sub_crs_prms_value = (
+                                CourseParamsValue.objects.filter(
+                                    sub_course__code__in=sub_course,
+                                    course_parms_programme_type__course_parms__title="Course Pass Minimum",
+                                    course_parms_programme_type__programme_type_id=prgm_type_id,
+                                )
+                                .values("course__code")
+                                .order_by("course__code")
+                                .annotate(
+                                    mrk_flt=Cast("course_parmas_value", FloatField())
+                                )
+                                .annotate(min_mark=Sum("mrk_flt"))
+                            )
+                           
+                            for sub_crs in sub_crs_prms_value:
+                                for crs in crs_prms_value:
+                                    if sub_crs["course__code"] == crs["course__code"]:
+                                        crs["mrk_flt"]+=sub_crs["mrk_flt"]
+                                        crs["min_mark"]+=sub_crs["min_mark"]
+                    
+                            
+                    else:
+
+
+                        crs_prms_value = (
+                            CourseParamsValue.objects.filter(
+                                course_id__in=courses,
+                                course_parms_programme_type__course_parms__title="Course Pass Minimum",
+                                course_parms_programme_type__programme_type_id=prgm_type_id,
+                            )
+                            .values("course__code")
+                            .order_by("course__code")
+                            .annotate(
+                                mrk_flt=Cast("course_parmas_value", FloatField())
+                            )
+                            .annotate(min_mark=Sum("mrk_flt"))
                         )
-                        .annotate(min_mark=Sum("mrk_flt"))
-                    )
                     
                     crs_prms_credits = (
                         CourseParamsValue.objects.filter(
@@ -5868,6 +5973,7 @@ class UGMarkListGenerate(APIView):
                     )
                     
 
+                   
 
                     #============== Combining internal data to finalmarkdata ==============#
                     for i in internalmark_list:
@@ -6398,51 +6504,51 @@ class UGMarkListGenerate(APIView):
                     # NOTE: At the moment for Btech only
                     ##@Btech
                     if program_class_id in [B_TECH,]:
-                        for crs_data in finalmarkdata:
-                            for i in grade_list:
-                                if crs_data['course_code'] == i['grade_couser']:
-                                    course_code = crs_data['course_code']
-                                    crs_data['grade'] = i['grade']
-                                    external_max =  (
-                                                    CourseParamsValue.objects.filter(
-                                                        course__code=course_code,
-                                                        course_parms_programme_type__course_parms__title="External Marks",
-                                                        course_parms_programme_type__programme_type_id=prgm_type_id,
-                                                    )
-                                                    .values("course_parmas_value")
-                                                )
-                                    external_min =  (
-                                                    CourseParamsValue.objects.filter(
-                                                        course__code=course_code,
-                                                        course_parms_programme_type__course_parms__title="ESA Pass Minimum",
-                                                        course_parms_programme_type__programme_type_id=prgm_type_id,
-                                                    )
-                                                    .values("course_parmas_value")
-                                                )
-                                    crs_credits =  (
-                                                    CourseParamsValue.objects.filter(
-                                                        course__code=course_code,
-                                                        course_parms_programme_type__course_parms__title="Credits",
-                                                        course_parms_programme_type__programme_type_id=prgm_type_id,
-                                                    )
-                                                    .values("course_parmas_value")
-                                                )
-                                    if external_max and float(external_max[0].get("course_parmas_value")) != 0:
-                                        crs_data['external_max'] = float(external_max[0].get("course_parmas_value"))
-                                    else:
-                                        crs_data['external_max'] = '-'
+                        # for crs_data in finalmarkdata:
+                        #     for i in grade_list:
+                        #         if crs_data['course_code'] == i['grade_couser']:
+                        #             course_code = crs_data['course_code']
+                        #             crs_data['grade'] = i['grade']
+                        #             external_max =  (
+                        #                             CourseParamsValue.objects.filter(
+                        #                                 course__code=course_code,
+                        #                                 course_parms_programme_type__course_parms__title="External Marks",
+                        #                                 course_parms_programme_type__programme_type_id=prgm_type_id,
+                        #                             )
+                        #                             .values("course_parmas_value")
+                        #                         )
+                        #             external_min =  (
+                        #                             CourseParamsValue.objects.filter(
+                        #                                 course__code=course_code,
+                        #                                 course_parms_programme_type__course_parms__title="ESA Pass Minimum",
+                        #                                 course_parms_programme_type__programme_type_id=prgm_type_id,
+                        #                             )
+                        #                             .values("course_parmas_value")
+                        #                         )
+                        #             crs_credits =  (
+                        #                             CourseParamsValue.objects.filter(
+                        #                                 course__code=course_code,
+                        #                                 course_parms_programme_type__course_parms__title="Credits",
+                        #                                 course_parms_programme_type__programme_type_id=prgm_type_id,
+                        #                             )
+                        #                             .values("course_parmas_value")
+                        #                         )
+                        #             if external_max and float(external_max[0].get("course_parmas_value")) != 0:
+                        #                 crs_data['external_max'] = float(external_max[0].get("course_parmas_value"))
+                        #             else:
+                        #                 crs_data['external_max'] = '-'
 
 
-                                    if external_min and float(external_min[0].get("course_parmas_value")) != 0:
-                                        crs_data['external_min'] = float(external_min[0].get("course_parmas_value"))
-                                    else:
-                                        crs_data['external_min'] = '-'
+                        #             if external_min and float(external_min[0].get("course_parmas_value")) != 0:
+                        #                 crs_data['external_min'] = float(external_min[0].get("course_parmas_value"))
+                        #             else:
+                        #                 crs_data['external_min'] = '-'
 
 
-                                    if crs_credits and float(crs_credits[0].get("course_parmas_value")) != 0:
-                                        crs_data['credits'] = float(crs_credits[0].get("course_parmas_value"))
-                                    else:
-                                        crs_data['credits'] = '-'
+                        #             if crs_credits and float(crs_credits[0].get("course_parmas_value")) != 0:
+                        #                 crs_data['credits'] = float(crs_credits[0].get("course_parmas_value"))
+                        #             else:
+                        #                 crs_data['credits'] = '-'
 
 
 
@@ -15917,6 +16023,7 @@ class MarklistPortal(APIView):
                 ##----------------------------- Professional UG B.Ed and BPED-----------------------------##
                 elif (prgm_type_id == 8 and programme.programme_group_id == 3 and program_class_id==15) or (program_class_id == BPED) :
 
+                    
                     examregcousr = ExamRegistrationCourseMapper.objects.filter(
                         exam_registration__in=examreg,
                         student_semester_course__student_semester__student_details__student__user_id=candidate,
@@ -18275,19 +18382,70 @@ class MarklistPortal(APIView):
                             .annotate(max_mark=Sum("mrk_flt"))
                         )
 
-                        crs_prms_value_esa = (
-                            CourseParamsValue.objects.filter(
-                                course_id__in=courses,
-                                course_parms_programme_type__course_parms__title="ESA Pass Minimum",
-                                course_parms_programme_type__programme_type_id=prgm_type_id,
+                        #applicable for Btech program with courses having subcourses
+                        if program_class_id in [B_TECH, ]:
+                            
+                            crs_prms_value_esa = (
+                                CourseParamsValue.objects.filter(
+                                    course_id__in=courses,
+                                    course_parms_programme_type__course_parms__title="ESA Pass Minimum",
+                                    course_parms_programme_type__programme_type_id=prgm_type_id,
+                                )
+                                .values("course__code")
+                                .order_by("course__code")
+                                .annotate(
+                                    mrk_flt=Cast("course_parmas_value", FloatField()),
+                                    min_mark=Sum("mrk_flt"),
+                                    has_subcourse=Case(
+                                        When(sub_course__isnull=False, then=Value(True)),
+                                        default=Value(False),
+                                        output_field=models.BooleanField(),
+                                    )
+                                )
                             )
-                            .values("course__code")
-                            .order_by("course__code")
-                            .annotate(
-                                mrk_flt=Cast("course_parmas_value", FloatField())
+                            
+                            sub_course=[]
+                            sub_crs_check=False
+                            for crs in crs_prms_value:
+                                if crs["has_subcourse"] == True:
+                                    sub_course.append(crs["course__code"])
+                                    sub_crs_check=True
+                            
+                            if sub_crs_check:
+                                sub_crs_prms_value = (
+                                    CourseParamsValue.objects.filter(
+                                        sub_course__code__in=sub_course,
+                                        course_parms_programme_type__course_parms__title="ESA Pass Minimum",
+                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                    )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        mrk_flt=Cast("course_parmas_value", FloatField())
+                                    )
+                                    .annotate(min_mark=Sum("mrk_flt"))
+                                )
+                                for sub_crs in sub_crs_prms_value:
+                                    for crs in crs_prms_value_esa:
+                                        if sub_crs["course__code"] == crs["course__code"]:
+                                            crs["mrk_flt"]+=sub_crs["mrk_flt"]
+                                            crs["min_mark"]+=sub_crs["min_mark"]
+                    
+                        else:
+
+                            crs_prms_value_esa = (
+                                CourseParamsValue.objects.filter(
+                                    course_id__in=courses,
+                                    course_parms_programme_type__course_parms__title="ESA Pass Minimum",
+                                    course_parms_programme_type__programme_type_id=prgm_type_id,
+                                )
+                                .values("course__code")
+                                .order_by("course__code")
+                                .annotate(
+                                    mrk_flt=Cast("course_parmas_value", FloatField())
+                                )
+                                .annotate(min_mark=Sum("mrk_flt"))
                             )
-                            .annotate(min_mark=Sum("mrk_flt"))
-                        )
 
                         crs_prms_value_viva=""
                         if (program_class_id == 7 and prgm_type_id == 12):
@@ -20183,51 +20341,51 @@ class MarklistPortal(APIView):
                         # NOTE: At the moment for Btech only
                         ##@Btech
                         if program_class_id in [B_TECH,] and request_type == ERP_API_TYPE_STUDENT_CERTIFICATE:
-                            for crs_data in finalmarkdata:
-                                for i in grade_list:
-                                    if crs_data['course_code'] == i['grade_couser']:
-                                        course_code = crs_data['course_code']
-                                        crs_data['grade'] = i['grade']
-                                        external_max =  (
-                                                        CourseParamsValue.objects.filter(
-                                                            course__code=course_code,
-                                                            course_parms_programme_type__course_parms__title="External Marks",
-                                                            course_parms_programme_type__programme_type_id=prgm_type_id,
-                                                        )
-                                                        .values("course_parmas_value")
-                                                    )
-                                        external_min =  (
-                                                        CourseParamsValue.objects.filter(
-                                                            course__code=course_code,
-                                                            course_parms_programme_type__course_parms__title="ESA Pass Minimum",
-                                                            course_parms_programme_type__programme_type_id=prgm_type_id,
-                                                        )
-                                                        .values("course_parmas_value")
-                                                    )
-                                        crs_credits =  (
-                                                        CourseParamsValue.objects.filter(
-                                                            course__code=course_code,
-                                                            course_parms_programme_type__course_parms__title="Credits",
-                                                            course_parms_programme_type__programme_type_id=prgm_type_id,
-                                                        )
-                                                        .values("course_parmas_value")
-                                                    )
-                                        if external_max and float(external_max[0].get("course_parmas_value")) != 0:
-                                            crs_data['external_max'] = float(external_max[0].get("course_parmas_value"))
-                                        else:
-                                            crs_data['external_max'] = '-'
+                            # for crs_data in finalmarkdata:
+                            #     for i in grade_list:
+                            #         if crs_data['course_code'] == i['grade_couser']:
+                            #             course_code = crs_data['course_code']
+                            #             crs_data['grade'] = i['grade']
+                            #             external_max =  (
+                            #                             CourseParamsValue.objects.filter(
+                            #                                 course__code=course_code,
+                            #                                 course_parms_programme_type__course_parms__title="External Marks",
+                            #                                 course_parms_programme_type__programme_type_id=prgm_type_id,
+                            #                             )
+                            #                             .values("course_parmas_value")
+                            #                         )
+                            #             external_min =  (
+                            #                             CourseParamsValue.objects.filter(
+                            #                                 course__code=course_code,
+                            #                                 course_parms_programme_type__course_parms__title="ESA Pass Minimum",
+                            #                                 course_parms_programme_type__programme_type_id=prgm_type_id,
+                            #                             )
+                            #                             .values("course_parmas_value")
+                            #                         )
+                            #             crs_credits =  (
+                            #                             CourseParamsValue.objects.filter(
+                            #                                 course__code=course_code,
+                            #                                 course_parms_programme_type__course_parms__title="Credits",
+                            #                                 course_parms_programme_type__programme_type_id=prgm_type_id,
+                            #                             )
+                            #                             .values("course_parmas_value")
+                            #                         )
+                            #             if external_max and float(external_max[0].get("course_parmas_value")) != 0:
+                            #                 crs_data['external_max'] = float(external_max[0].get("course_parmas_value"))
+                            #             else:
+                            #                 crs_data['external_max'] = '-'
 
 
-                                        if external_min and float(external_min[0].get("course_parmas_value")) != 0:
-                                            crs_data['external_min'] = float(external_min[0].get("course_parmas_value"))
-                                        else:
-                                            crs_data['external_min'] = '-'
+                            #             if external_min and float(external_min[0].get("course_parmas_value")) != 0:
+                            #                 crs_data['external_min'] = float(external_min[0].get("course_parmas_value"))
+                            #             else:
+                            #                 crs_data['external_min'] = '-'
 
 
-                                        if crs_credits and float(crs_credits[0].get("course_parmas_value")) != 0:
-                                            crs_data['credits'] = float(crs_credits[0].get("course_parmas_value"))
-                                        else:
-                                            crs_data['credits'] = '-'
+                            #             if crs_credits and float(crs_credits[0].get("course_parmas_value")) != 0:
+                            #                 crs_data['credits'] = float(crs_credits[0].get("course_parmas_value"))
+                            #             else:
+                            #                 crs_data['credits'] = '-'
 
                             for crs_data in finalmarkdata:
                                 
