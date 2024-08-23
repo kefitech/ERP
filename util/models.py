@@ -3549,6 +3549,7 @@ class GradeCardDeletedDataHistory(Base):
 class SGPA(Base):    
     student_semester = models.ForeignKey(StudentSemester,on_delete=models.CASCADE)
     sgpa = models.CharField(max_length=5000,null=True)
+    total_cp = models.CharField(max_length=5000, null=True)
     grade = models.CharField(max_length=500,null=True)
     total_mark = models.CharField(max_length=5000,null=True)
     exam_reg = models.ForeignKey(ExamRegistration, on_delete=models.CASCADE, null=True, blank=True)
