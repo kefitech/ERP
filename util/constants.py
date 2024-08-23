@@ -1749,3 +1749,21 @@ TEACHER_COURSE_ALLOCATION_DATES_EXTENDED = "Teacher Course Allocation Dates exte
 TEACHER_COURSE_ALLOCATION_DATES_DELETED = "Teacher Course Allocation Dates deleted!"
 
 TEACHER_COURSE_ALLOCATION_DATES_EDITED = "Teacher Course Allocation Dates edited!"
+
+CE_APPROVAL_COMPLETED = "Approval completed successfully!"
+
+CONTROLLER_APPROVED = 51
+
+TEACHER_EXISTS = "One of the selected teachers already exist in another course!"
+
+TEACHER_LIST_GENERATED = "Teacher list Generated!"
+
+TEACHER_PROFILE_UPDATE_DATE_EXISTS = "Profile updation date for this term of this academic year already exists!"
+
+TEACHER_PROFILE_UPDATE_DATES_CREATED = "Profile updation date for this term is created!"
+
+TEACHER_PROFILE_UPDATE_DATES_EDITED = "Profile updation dates are changed!"
+
+TEACHER_PROFILE_UPDATE_DATES_EXTENDED = "Profile updation date extended!"
+
+TEACHER_PROFILE_UPDATE_DATE_DELETED = "Profile updation date deleted!"

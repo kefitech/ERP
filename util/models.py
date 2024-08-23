@@ -4692,4 +4692,14 @@ class AnswerSheetAllocate(Base):
     bundle_code=models.CharField(max_length=200,null=False,blank=False)
 
     class Meta:
-        db_table = "pgd_ans_sheet_allocate"     
+        db_table = "pgd_ans_sheet_allocate"
+
+
+class TeacherProfileUpdatePeriod(Base):
+    term = models.ForeignKey(CourseTermMaster,on_delete=models.CASCADE,blank=False,null=False)
+    start_date = models.DateField()
+    end_date = models.DateField()
+    academic_year = models.ForeignKey(AdmissionYearMaster,on_delete=models.CASCADE,blank=True,null=True)
+
+    class Meta:
+        db_table = "pgd_tchr_prof_update_period"     

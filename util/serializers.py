@@ -8689,33 +8689,7 @@ class UserSerializer(serializers.ModelSerializer):
         fullname = f"{first_name} {last_name}"
         return fullname
 
-class UsermailSerializer(serializers.ModelSerializer):
-    id = serializers.SerializerMethodField()
 
-    name = serializers.SerializerMethodField()
-    email=serializers.SerializerMethodField()
-    class Meta:
-        model =User
-        fields = ['id','name','email']
-
-        extra_kwargs = {
-        'created_on': {'write_only': True},
-        'updated_on': {'write_only': True},
-        'created_by': {'write_only': True},
-        'updated_by': {'write_only': True},
-
-        }
-    def get_id(self,obj):
-        id = obj.id
-        return id
-    def get_name(self,obj):
-        first_name =obj.first_name
-        last_name = obj.last_name
-        fullname = f"{first_name} {last_name}"
-        return fullname
-    def get_email(self,obj):
-        email= obj.username
-        return email
 class SectionResultSerializer(serializers.ModelSerializer):
     student_details_id = serializers.CharField(source ='student_details.id')
     student_id = serializers.CharField(source ='student_details.student.user.id')
@@ -8855,3 +8829,447 @@ class TeacherProgramCourseListSerializers(serializers.ModelSerializer):
             course_parmas_value = None
 
         return course_parmas_value
+    
+
+##================================================================= Course Term ==========================================================================##
+
+class CourseTermCodeSerializer(serializers.ModelSerializer):
+
+    title = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CourseTermMaster
+        fields = ["id","title","code"]
+        extra_kwargs = {
+        'created_on': {'write_only': True},
+        'updated_on': {'write_only': True},
+        'created_by': {'write_only': True},
+        'updated_by': {'write_only': True},
+        }
+
+    def get_title(self,object):
+        crstrm_id = object.id
+        course_term = CourseTermMaster.objects.filter(id = crstrm_id).first()
+        return course_term.title + " ("+ course_term.code + ")"
+
+class TeacherSemRegDateSerializer(serializers.ModelSerializer):
+
+    programme_title = serializers.SerializerMethodField()
+    term_title = serializers.SerializerMethodField()
+    academic_year = serializers.SerializerMethodField()
+    created_by = serializers.SerializerMethodField()
+    created_on=serializers.DateTimeField(format="%d-%m-%Y %I:%M:%S %p")
+    class Meta:
+        model = TeacherSemesterRegistrationLastDate
+        fields = ["id","term_id","programme_id","start_date","end_date","academic_year_id","status","programme_title","term_title","academic_year","created_by","created_on"]
+
+        extra_kwargs = {
+        'created_on': {'write_only': True},
+        'updated_on': {'write_only': True},
+        'created_by': {'write_only': True},
+        'updated_by': {'write_only': True},
+        }
+    def get_programme_title(self,object):
+        try:
+            prog_id = object.programme_id
+            prog = Programme.objects.filter(id = prog_id).first()
+            prog_title = prog.title
+
+            return prog_title+" ("+prog.code+")"
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+    def get_term_title(self,object):
+        try:
+            trm_id = object.term_id
+            term = CourseTermMaster.objects.filter(id = trm_id).first()
+
+            return term.code
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+    def get_academic_year(self,object):
+        try:
+            acad_year = object.academic_year_id
+            academic = AdmissionYearMaster.objects.filter(id = acad_year).first()
+
+            academic_year = academic.academic_year
+            return academic_year
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+    def get_created_by(self,object):
+        user=User.objects.filter(id=object.created_by.id).first()
+        return user.get_full_name()
+
+class TeacherCourseDateHistorySerializer(serializers.ModelSerializer):
+    updated_by = serializers.SerializerMethodField()
+    created_by = serializers.SerializerMethodField()
+    designation = GroupSerializer(source='history_user.groups',many=True)
+    updated_on = serializers.DateTimeField(format="%d-%m-%Y %I:%M:%S %p")
+    created_on = serializers.DateTimeField(format="%d-%m-%Y %I:%M:%S %p")
+    class Meta:
+        model = HistoricalTeacherSemesterRegistrationLastDate
+        fields = ["id","comments","created_by","created_on","designation","history_user","updated_by","updated_on"] 
+
+    def get_updated_by(self,object):
+        user=User.objects.filter(id=object.history_user.id).first()
+        return user.get_full_name()
+    def get_created_by(self,object):
+        user=User.objects.filter(id=object.created_by.id).first()
+        return user.get_full_name()
+
+class ControllerApprovedTeacherListSerializer(serializers.ModelSerializer):
+    college_name = serializers.SerializerMethodField()
+    college_code = serializers.SerializerMethodField()
+    programme_title = serializers.SerializerMethodField()
+    teacher_name = serializers.SerializerMethodField()
+    teacher_department = serializers.SerializerMethodField()
+    teacher_designation = serializers.SerializerMethodField()
+    teacher_subcat = serializers.SerializerMethodField()
+    teacher_ug = serializers.SerializerMethodField()
+    teacher_pg = serializers.SerializerMethodField()
+    teacher_oth = serializers.SerializerMethodField()
+    teacher_email = serializers.SerializerMethodField()
+    teacher_mobile = serializers.SerializerMethodField()
+    teacher_camp = serializers.SerializerMethodField()
+    course_name = serializers.SerializerMethodField()
+    course_code = serializers.SerializerMethodField()
+    teacher_joindate = serializers.SerializerMethodField()
+    teacher_relievedate = serializers.SerializerMethodField()
+    status = serializers.CharField(source='status.label')
+    class Meta:
+        model = ControllerApprovedTeacherList
+        fields = ["id","teacher_id","programme_id","course_allocated_id","college_name","college_code","programme_title","teacher_name","teacher_department","teacher_designation","teacher_subcat","teacher_ug","teacher_pg","teacher_pg","teacher_oth","teacher_email","teacher_mobile","teacher_camp","course_name","course_code","status","teacher_joindate","teacher_relievedate"]
+
+    def get_college_name(self,obj):
+        try:
+            college_teacher = CollegeTeacher.objects.filter(teacher_id = obj.teacher_id).first()
+            college_name = college_teacher.college.name
+            return college_name
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+    def get_college_code(self,obj):
+        try:
+            college_teacher = CollegeTeacher.objects.filter(teacher_id = obj.teacher_id).first()
+            college_code = college_teacher.college.code
+            return college_code
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+    def get_programme_title(self,obj):
+        try:
+            programme = Programme.objects.filter(id = obj.programme_id).first()
+            prog_name = programme.name
+            prog_code = programme.code
+
+            return prog_name+" ("+prog_code+")"
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+    def get_teacher_name(self,obj):
+        try:
+            teacher = TeacherBase.objects.filter(id= obj.teacher_id).first()
+            userprofile = UserProfiles.objects.get(user_id=teacher.user.id)
+
+            teacher_name = userprofile.full_name
+
+            return teacher_name
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+    def get_teacher_department(self,obj):
+        try:
+            college_teacher = CollegeTeacher.objects.filter(teacher_id = obj.teacher_id).first()
+            teacher_dept = college_teacher.department.title
+
+            return teacher_dept
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+    def get_teacher_designation(self,obj):
+        try:
+            teacher = TeacherBase.objects.filter(id = obj.teacher_id).first()
+            tchr_desig = teacher.rank.name
+
+            return tchr_desig
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+    def get_teacher_subcat(self,obj):
+        try:
+            tchr_index = TeacherIndexCardStatus.objects.filter(teacher_id = obj.teacher_id).first()
+            sub_cat = tchr_index.subject_category.name
+
+            return sub_cat
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+    def get_teacher_joindate(self,obj):
+        try:
+            tchr_index = TeacherIndexCardStatus.objects.filter(teacher_id = obj.teacher_id).first()
+            join_date = tchr_index.date_of_join
+            date = join_date.strftime('%d/%m/%Y')
+
+            return date
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+    def get_teacher_relievedate(self,obj):
+        try:
+            tchr_index = TeacherIndexCardStatus.objects.filter(teacher_id = obj.teacher_id).first()
+            relieve_date = tchr_index.date_of_relieve
+            date = relieve_date.strftime('%d/%m/%Y')
+
+            return date
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+    def get_teacher_ug(self,obj):
+        try:
+            teacher_service = TeacherServiceHistory.objects.filter(teacher_id = obj.teacher_id, programme_group_id = UG_PGM).first()
+            teacher_years = teacher_service.service_years
+            teacher_months = teacher_service.service_month
+            tcr_months = int(teacher_months)
+            if tcr_months<10:
+                tcr_ug_exp = teacher_years+".0"+teacher_months+"yrs"
+            else:
+                tcr_ug_exp = teacher_years+"."+teacher_months+"yrs"
+                
+            return tcr_ug_exp
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+    def get_teacher_pg(self,obj):
+        try:
+            teacher_service = TeacherServiceHistory.objects.filter(teacher_id = obj.teacher_id, programme_group_id = PG_PGM).first()
+            teacher_years = teacher_service.service_years
+            teacher_months = teacher_service.service_month
+            tcr_months = int(teacher_months)
+            if tcr_months<10:
+                tcr_pg_exp = teacher_years+".0"+teacher_months+"yrs"
+            else:
+                tcr_pg_exp = teacher_years+"."+teacher_months+"yrs"
+
+            return tcr_pg_exp
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+    def get_teacher_oth(self,obj):
+        try:
+            teacher_service = TeacherServiceHistory.objects.filter(teacher_id = obj.teacher_id, programme_group_id = OTHER).first()
+            teacher_years = teacher_service.service_years
+            teacher_months = teacher_service.service_month
+            tcr_months = int(teacher_months)
+            if tcr_months<10:
+                tcr_oth_exp = teacher_years+".0"+teacher_months+"yrs"
+            else:
+                tcr_oth_exp = teacher_years+"."+teacher_months+"yrs"
+
+            return tcr_oth_exp
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+    def get_teacher_email(self,obj):
+        try:
+            teacher = TeacherBase.objects.filter(id= obj.teacher_id).first()
+            teacher_email = teacher.user.email
+
+            return teacher_email
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+    def get_teacher_mobile(self,obj):
+        try:
+            teacher = TeacherBase.objects.filter(id= obj.teacher_id).first()
+            userprofile = UserProfiles.objects.get(user_id=teacher.user.id)
+
+            teacher_mob = userprofile.mobile_number
+
+            return teacher_mob
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+    def get_teacher_camp(self,obj):
+        try:
+            tchr_camp = TeacherCampPreference.objects.filter(college_teacher__teacher_id = obj.teacher_id).first()
+            camp = tchr_camp.camp.camp_name
+
+            return camp
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+    def get_course_name(self,obj):
+        try:
+            crs = obj.course_allocated_id
+            if crs !=None:
+                course = CourseMaster.objects.filter(id = crs).first()
+                course_name = course.name
+
+                return course_name
+            else:
+                return "Not Allocated"
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+    def get_course_code(self,obj):
+        try:
+            crs = obj.course_allocated_id
+            if crs !=None:
+                course = CourseMaster.objects.filter(id = crs).first()
+                course_code = course.code
+
+                return course_code
+            else:
+                return "NA"
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+
+class TeacherUpdateDateSerializer(serializers.ModelSerializer):
+    academic_year = serializers.SerializerMethodField()
+    term_name = serializers.SerializerMethodField()
+    start_date = serializers.SerializerMethodField()
+    end_date = serializers.SerializerMethodField()
+    created_by = serializers.SerializerMethodField()
+    created_on = serializers.DateTimeField(format="%d-%m-%Y %I:%M:%S %p")
+
+    class Meta:
+        model = TeacherProfileUpdatePeriod
+        fields = ["id","academic_year_id","academic_year","term_id","term_name","start_date","end_date","status_id","created_by","created_on"]
+
+        extra_kwargs = {
+        'created_on': {'write_only': True},
+        'updated_on': {'write_only': True},
+        'created_by': {'write_only': True},
+        'updated_by': {'write_only': True},
+        }
+
+    def get_academic_year(self,obj):
+        try:
+            acad_year = AdmissionYearMaster.objects.filter(id = obj.academic_year_id).first()
+            acad = acad_year.academic_year+" ("+str(acad_year.admission_year)+")"
+
+            return acad
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+        
+    def get_term_name(self,obj):
+        try:
+            trm = CourseTermMaster.objects.filter(id = obj.term_id).first()
+            term = trm.name+" ("+trm.code+")"
+
+            return term
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+        
+    def get_start_date(self,obj):
+        try:
+            strt_date = obj.start_date
+            start_date = dt.strftime(strt_date, '%d/%m/%Y')
+
+            return start_date
+
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+        
+    def get_end_date(self,obj):
+        try:
+            e_date = obj.end_date
+            end_date = dt.strftime(e_date, '%d/%m/%Y')
+
+            return end_date
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+        
+    def get_created_by(self,object):
+        user=User.objects.filter(id=object.created_by.id).first()
+        return user.get_full_name()
+
+class YearlyTransferSerializer(serializers.ModelSerializer):
+    year = serializers.SerializerMethodField()
+    college_from = serializers.SerializerMethodField()
+    college_to = serializers.SerializerMethodField()
+    transfer_date = serializers.SerializerMethodField()
+    teacher = serializers.SerializerMethodField()
+
+    class Meta:
+        model = TeacherTransferRequest
+        fields = ["id","year","par_clg_id","tr_clg_id","college_from","college_to","created_on","status_id","transfer_date","teacher_id","teacher"]
+
+
+    def get_year(self,obj):
+        try:
+            yr = TeacherTransferRequest.objects.filter(id=obj.id).first()
+            yr_date = yr.created_on
+            yr_year = yr_date.year
+
+            return yr_year
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+        
+    def get_college_from(self,obj):
+        try:
+            clg = AffiliatedCollege.objects.filter(id = obj.par_clg_id).first()
+            if clg != None:
+                college_name = clg.name
+                college_code = clg.code
+            else:
+                college_name = "NA"
+                college_code = "NA"
+
+            return college_name +" ("+college_code+")"
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+        
+    def get_college_to(self,obj):
+        try:
+            clg = AffiliatedCollege.objects.filter(id = obj.tr_clg_id).first()
+            if clg != None:
+                college_name = clg.name
+                college_code = clg.code
+            else:
+                college_name = "NA"
+                college_code = "NA"
+
+            return college_name +" ("+college_code+")"
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+        
+    def get_transfer_date(self,obj):
+        try:
+            tr_date = obj.created_on
+            dat = tr_date.date()
+            transfer_date = dt.strftime(dat, '%d/%m/%Y')
+
+            return transfer_date
+
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+        
+    def get_teacher(self,obj):
+        try:
+            teacher = TeacherBase.objects.filter(id=obj.teacher_id).first()
+            user_id = teacher.user_id
+            user=User.objects.filter(id=user_id).first()
+            return user.get_full_name()
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+
