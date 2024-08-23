@@ -1430,14 +1430,14 @@ class ConsolidatedMarkListGenerate(APIView):
                             for sgpa in mark_dict_list['sgpa_mark']:
                                 sgpa["credit_points"]=((float(sgpa['credits']))*(float(sgpa['sgpa'])))
                         
-                            credits=0
+                            credit=0
                             credit_points=0
                             for crd in mark_dict_list['sgpa_mark']:
                             
-                                credits+=float(crd["credits"])
+                                credit+=float(crd["credit"])
                                 credit_points+=float(crd["credit_points"])
                             
-                            cgpa = credit_points / credits
+                            cgpa = credit_points / credit
                             cgpa = "{:.3f}".format(cgpa)[:-1]
 
                             
