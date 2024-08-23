@@ -3088,7 +3088,8 @@ class ProvisionalCandidates(APIView):
             clg_id = request.data.get("clg")
             schm_id = request.data.get("scheme")
             programme = Programme.objects.filter(id=prgm_id).first()
-
+            prgm_type_id = programme.programme_type
+            programme_type = programme.programme_type
             prgm_name = programme.name
             prg_class = programme.programme_class.title
             prg_class_id = programme.programme_class.id
@@ -3179,10 +3180,12 @@ class ProvisionalCandidates(APIView):
                         
 
                         sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
+
                         sgpa_mark_obj_list = sgpa_mark_filter(list(sgpaserilizer.data))
+                        
                         sgpa_mark_list = [float(x['total']) for x in sgpa_mark_obj_list]
                         gnd_total = sum(sgpa_mark_list)
-
+                        sgpa_values = [float(item['sgpa']) for item in sgpaserilizer.data]
 
                         ##----------------------Class or Grade Calclulation----------------------##
                         reg_obj = (
@@ -3196,14 +3199,58 @@ class ProvisionalCandidates(APIView):
                         pgm_grp = prgmsem.programme.programme_group.id
                         pgm_cls_id = prgmsem.programme.programme_class.id
 
+                        if (pgm_cls_id == MPES) :
+                        
+
+                            # Extracting sgpa and total_cp from the sgpa_mark_obj_list
+                            sgpa_cp_list = [(float(entry['sgpa']), float(entry['total_cp'])) for entry in sgpa_mark_obj_list]
+
+                            # Calculating the sum of SGPA * total credit points
+                            total_weighted_sgpa = sum(sgpa * cp for sgpa, cp in sgpa_cp_list)
+
+                            # Calculating the total credit points
+                            total_credit_points = sum(cp for _, cp in sgpa_cp_list)
+
+                            # Calculate CGPA by dividing total weighted SGPA by total credit points
+                            if total_credit_points > 0:
+                                mpes_cgpa = total_weighted_sgpa / total_credit_points
+                                mpes_cgpa = float(str(mpes_cgpa)[:str(mpes_cgpa).find('.') + 4])
+                            else:
+                                mpes_cgpa = None
+
+                           
+
+
+                            #-----------------------MPES CGPA END---------------------------------------# 
+
+                            # MPES  SPECIALIZATION---------------------------START----------------------------------------------------
+                            mpes_sports = StudentSemesterCourse.objects.filter(student_semester__student_details__student__user__username=candidate_code,
+                                student_semester__colg_batch_prgm_sem__prgm_semester__semester__name='First',prgm_sem_course__course__name__regex=r'^Sports Specialization').first()
+                            sports_mpes = mpes_sports.prgm_sem_course.course.name
+                            # print(sports_mpes,"sports")
+
+                            mpes_subject = StudentSemesterCourse.objects.filter(student_semester__student_details__student__user__username=candidate_code,student_semester__colg_batch_prgm_sem__prgm_semester__semester__name='First',prgm_sem_course__course__name__regex=r'^Subject Specialization').first()
+                            subject_mpes = mpes_subject.prgm_sem_course.course.name
+                            # print(subject_mpes,"subject")
+                            
+                            # MPES  SPECIALIZATION------------------------------END-----------------------------------------------------
+                  
                         
                         if (pgm_grp == PG_PGM and pgm_cls_id != MPES) or pgm_cls_id in [BCOM_LLB, BA_LLB, BBA_LLB, LLB]:
                             if reg_obj:
                                 aggr_mark = reg_obj.parameter_value
                                 grade_class = find_class(aggr_mark, gnd_total,prg_class_id)
+                          
                             else:
                                 # aggr_mark = 5000
                                 return format_response(False,"Aggregate Mark Not Available",{},status_code=status.HTTP_200_OK,)
+                        
+                        elif(pgm_cls_id == MPES):
+                            
+                            grade_class = finalMpesGrade(mpes_cgpa)    
+                            
+                        
+                        
                         else:
                             grade_class = find_grade_two(stud_det)
                         
@@ -3294,6 +3341,10 @@ class ProvisionalCandidates(APIView):
                             "acc_class":grade_class,
                             "publish_date":publish_date,
                             "verify": encrypted_message,
+                            "pgm_cls_id":pgm_cls_id,
+                            "sports_mpes":sports_mpes if pgm_cls_id == 18 else "",
+                            "subject_mpes":subject_mpes if pgm_cls_id == 18 else "",
+
 
                         }
                     
@@ -21237,7 +21288,7 @@ class ConsolidatedPortal(APIView):
                                 if m_extrl_:
                                     ext_min_mark = m_extrl_[0].get("min_mark")
 
-                                print("-----------------",plvf_credits)
+                                
                                 plvffinalmark_dict = {
                                     "final": plvffinalmark_list,
                                     "course_name": cours_name,
@@ -26225,14 +26276,14 @@ class ConsolidatedPortal(APIView):
                                     sgpa["credit_points"]=((float(sgpa['credits']))*(float(sgpa['sgpa'])))
                             ######### MPES CREDIT POINT AND CREDITS #####
                         
-                                credits=0
+                                credit=0
                                 credit_points=0
                                 for crd in mark_dict_list['sgpa_mark']:
                                 
-                                    credits+=float(crd["credits"])
+                                    credit+=float(crd["credits"])
                                     credit_points+=float(crd["credit_points"])
                                 
-                                cgpa = credit_points / credits
+                                cgpa = credit_points / credit
                                 cgpa = "{:.3f}".format(cgpa)[:-1]
 
                                 

@@ -527,7 +527,7 @@
                                                 details as shown bellow.</td>
                                         </tr>
                                         <tr>
-                                            <td class="pth" style="text-align: left;">Course</td>
+                                            <td class="pth" style="text-align: left;"id="mdl-course-4">Course</td>
                                             <th class="pth" style="text-align: left;" id="mdl-course">
                                                 :&nbsp;Integrated Five Year B.A., LL.B Degree Course
                                             </th>
@@ -545,9 +545,21 @@
                                                 :&nbsp;47315550020</th>
                                         </tr>
                                         <tr>
-                                            <td class="pth" style="text-align: left;">Class</td>
+                                            <td class="pth" style="text-align: left;"id="mdl-class-0">Class</td>
                                             <th class="pth" style="text-align: left;" id="mdl-class">:&nbsp;Second
                                                 Class</th>
+                                        </tr>
+                                        <tr>
+                                            <td class="pth" style="text-align: left;"id="mdl-course-0">Sports Specialization</td>
+                                            <th class="pth" style="text-align: left;" id="mdl-course-1">
+                                                :&nbsp;Integrated Five Year B.A., LL.B Degree Course
+                                            </th>
+                                        </tr>
+                                        <tr>
+                                            <td class="pth" style="text-align: left;" id="mdl-course-3">Subject Specialization</td>
+                                            <th class="pth" style="text-align: left;" id="mdl-course-2">
+                                                :&nbsp;Integrated Five Year B.A., LL.B Degree Course
+                                            </th>
                                         </tr>
                                     </table>
                                     <table style="page-break-after: always; margin-top: 200px;">
@@ -1118,7 +1130,7 @@
         $("#semesters").change(function () {
 
             var prgm_sem = $("#semesters").val()
-
+           
 
             var token = '{{csrf_token}}';
             var url = "{% url 'consolidated-examinations' %}?format=json";
@@ -1251,8 +1263,40 @@
             var date_gen = curr_candidate.publishDate
             var acc_class = curr_candidate.accClass
             var prgm_name = curr_candidate.programmeName;
+            var pgmClsId = curr_candidate.pgmClsId
+            
+            // MPES------------------- SPECIALIZATION-------------------------------------------------------------------------------
+            var sports = curr_candidate.sportsMpes
+            let sportsMpes = sports.match(/Sports Specialization\(([^)]+)\)/);
+            sportsMpes = sportsMpes ? sportsMpes[1] : sports;
+            
+            var subject = curr_candidate.subjectMpes
+           
+            
+            let subjectMpes = subject.match(/Subject Specialization\(([^)]+)\)/);
+            subjectMpes = subjectMpes ? subjectMpes[1] : subject;
+            
+            
 
-            msg = `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that the above candidate has passed the <b>${prgm_name}</b > (Semester System) with details as shown below.
+            if (pgmClsId == 18) {  // MPES
+               msg = `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that the above candidate has passed the <b>Master of Physical Education and Sports</b > (Semester System) with details as shown below.
+               `
+                $("#mdl-candidate").html(`:&nbsp;${cand_name}`)
+                $("#mdl-msg").html(msg)
+                $("#mdl-month-year").html(`:&nbsp;${month_year}`)
+                $("#mdl-cand-code").html(`:&nbsp;${cand_code}`)
+                $("#mdl-date-gen").html(`&nbsp;${date_gen}`)
+                $("#mdl-class-0").html(`Grade`)
+                $("#mdl-class").html(`:&nbsp; ${acc_class}`)
+                $("#mdl-course-1").html(`:&nbsp;${sportsMpes}`)
+                $("#mdl-course-2").html(`:&nbsp;${subjectMpes}`)
+                $("#mdl-course").hide()
+                $("#mdl-course-4").hide()
+                
+            }
+            else{
+
+                msg = `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that the above candidate has passed the <b>${prgm_name}</b > (Semester System) with details as shown below.
             `
             $("#mdl-candidate").html(`:&nbsp;${cand_name}`)
             $("#mdl-msg").html(msg)
@@ -1262,6 +1306,9 @@
             $("#mdl-date-gen").html(`&nbsp;${date_gen}`)
             $("#mdl-class").html(`:&nbsp;${acc_class}`)
             // $("#mdl-class").html()
+            }
+
+            
         });
         var stud_det_ids = new Array();
         var base64data = '';
