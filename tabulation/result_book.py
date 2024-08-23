@@ -325,8 +325,8 @@ class ResultBookprint(ListAPIView):
                         college['sem_full_pass_stud_list']=sem_full_passed
 
                     return format_response(True,"success",data={"collegelist":collegelist,"currentdate":currentdate},status_code=status.HTTP_200_OK,template_name='result_book_print_bed_sem4.html')
+            #---------------------MPES 4th sem-------------------#
             elif json_data["programme_type"] == ["8"] and json_data["programme_class"] == ["18"] and json_data["semester"] == ['4']:
-                print('hello')
                 params = config_uat2()
                 conn = psycopg2.connect(**params)
                 cur = conn.cursor()
@@ -348,11 +348,8 @@ class ResultBookprint(ListAPIView):
                 full_pass=[x[0] for x in result_fifth]
                 currentdate=datetime.now().strftime("%d/%m/%Y")
                 rank_list = sorted(full_pass, key=itemgetter('ccpa'),reverse=True) 
-
                 for college in collegelist:
-                    passedstud=[j for j in full_pass if college["collegeid"]==j['collegeid']]
-                    passedstud_sorted = sorted(passedstud, key=lambda x: x['ccpa'], reverse=True)
-                    firstrankstud=passedstud_sorted[0]
+                    passedstud=[j for j in passed_list if college["collegeid"]==j['collegeid']]
                     passed_splited = [passedstud[x:x+6] for x in range(0, len(passedstud), 6)]
                     passedpartsstud=[j for j in pass_per_parts if college["collegeid"]==j['collegeid']]
                     pass_per_parts_splited = [passedpartsstud[x:x+4] for x in range(0, len(passedpartsstud), 4)]
@@ -363,9 +360,9 @@ class ResultBookprint(ListAPIView):
                     third_passed = [j for j in full_pass if college["collegeid"]==j['collegeid'] if j["f_grade"]=='A']
                     third_splited = [third_passed[x:x+6] for x in range(0, len(third_passed), 6)]
                     fourth_passed = [j for j in full_pass if college["collegeid"]==j['collegeid'] if j["f_grade"]=='B+']
-                    fourth_splited = [fourth_passed[x:x+6] for x in range(0, len(third_passed), 6)]
+                    fourth_splited = [fourth_passed[x:x+6] for x in range(0, len(fourth_passed), 6)]
                     fifth_passed = [j for j in full_pass if college["collegeid"]==j['collegeid'] if j["f_grade"]=='B']
-                    fifth_splited = [fifth_passed[x:x+6] for x in range(0, len(third_passed), 6)]
+                    fifth_splited = [fifth_passed[x:x+6] for x in range(0, len(fifth_passed), 6)]
                     withheldstud=[j for j in withheld_data if college["collegeid"]==j['collegeid']]
                     withheld_splited = [withheldstud[x:x+6] for x in range(0, len(withheldstud), 6)]
                     college['paased_stud_list']=passed_splited
