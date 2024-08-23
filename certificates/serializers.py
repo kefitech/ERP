@@ -953,7 +953,7 @@ class AllSemSGPASerializer(serializers.ModelSerializer):
 
     class Meta:
         model = SGPA
-        fields = ["semester","student_semester","sgpa","examtype", "grade", "status", "total","semester_id","prgm_sem_id"]
+        fields = ["semester","student_semester","sgpa","examtype", "grade", "status", "total","semester_id","prgm_sem_id","total_cp"]
         extra_kwargs = {
             "created_on": {"write_only": True},
             "updated_on": {"write_only": True},

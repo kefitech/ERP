@@ -668,7 +668,7 @@
         $("#semesters").change(function () {
 
             var prgm_sem = $("#semesters").val()
-
+            
 
             var token = '{{csrf_token}}';
             var url = "{% url 'consolidated-examinations' %}?format=json";
@@ -761,11 +761,140 @@
                             // $("#style-2").dataTable().fnClearTable()
 
                             var data = res.data;
+                            pgmClsId = data.candidates.pgmClsId
+                            pgmClsId=data.candidates[0]["pgmClsId"];
                             candidates = data.candidates;
                             //(candidates)
                             // //(data)
                             candidates = candidates.filter((obj) => obj.generationStatus == "GENERATED")
 
+                            if (pgmClsId == 18) {
+
+
+                                $.each(candidates, function (index, candidate) {
+                                stud_det_id.push(candidate.studDet)
+                                //(candidate)
+                                var cand_name = candidate.candidateName;
+                                var course_name = candidate.courseName
+                                var month_year = candidate.monthYear;
+                                var exam_code = candidate.examCode
+                                var cand_code = candidate.candidateCode;
+                                var date_gen = candidate.publishDate
+                                var acc_class = candidate.accClass
+                                var prgm_name = candidate.programmeName;
+                                var pgmClsId = candidate.pgmClsId
+                                // MPES------------------- SPECIALIZATION-------------------------------------------------------------------------------
+                                var sports = candidate.sportsMpes
+                                let sportsMpes = sports.replace(/Sports Specialization\(([^)]+)\)/, '$1');
+                                console.log(sportsMpes);
+                                var subject = candidate.subjectMpes
+                                let subjectMpes = subject.replace(/Subject Specialization\(([^)]+)\)/, '$1');
+
+
+
+
+
+
+                                verify = candidate.verify;
+                                var qr;
+                                (function () {
+                                    qr = new QRious({
+                                        // element: document.getElementById("qr-code"),
+                                        // size: 97,
+                                        value: verify
+
+                                    });
+                                })();
+
+                                qr_data = $(qr.image).attr('src');
+
+
+
+                                var sec = `
+                                <section class="main">
+                                <table> <tr> <th style="text-align: left; width: 25% !important;"><img src="${qr_data}" "></th> <th style="text-align: center; width: 50% !important;"><img src="{% static 'assets/img/uok_logo.png' %}" width="75px;" height="75px;"></th> <th style="text-align: right; width: 25% !important;"></th> </tr> <tr> <th colspan="3" style="text-align: center; font-size: 19px; padding: 5px 0px;">UNIVERSITY OF KERALA</th> </tr> <tr style="text-align: center; font-size: 11px;"> <td colspan="3" style="width: auto; padding: 0px 0px 5px 0px;">Re-accredited&nbsp;by&nbsp;NAAC&nbsp;with&nbsp;A++&nbsp;GRADE</td> </tr> </table>
+                                <table style="margin-bottom: 10px;">
+                                <tr style="text-align: left; font-size: 13px;">
+                                    <td class="space" style="visibility:hidden">Serial No.&nbsp;:&nbsp;023</td>
+                                    <td class="space" style="text-align: right;">Thiruvananthapuram
+                                    </td>
+                                </tr>
+                                <tr style="text-align: left; font-size: 13px;">
+                                    <td class="space"></td>
+                                    <td class="space" style="text-align: right;">${candidate.publishDate}</td>
+                                </tr>
+                                <tr>
+                                    <th colspan="2"
+                                        style="text-align: center; font-size: 20px; padding: 30px 0px 20px;">
+                                        PROVISIONAL CERTIFICATE</th>
+                                </tr>
+                                </table>
+                                <table style="text-align: center; font-size: 16px;">
+                                <tr>
+                                    <td class="pth" style="text-align: left;">Issued to Sri./Smt. :&nbsp;<b>${candidate.candidateName}</b>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" class="pth1" style="text-align: left; line-height: 2;">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that the above candidate has passed the <b>Master of Physical Education and Sports</b > (Semester System) with details as shown below.</td>
+                                </tr>
+                                <tr>
+                                    <td class="pth" style="text-align: left;">Month & Year of Exam
+                                    </td>
+                                    <th class="pth" style="text-align: left;">:&nbsp;${candidate.monthYear}</th>
+                                </tr>
+                                <tr>
+                                    <td class="pth" style="text-align: left;">Candidate Code</td>
+                                    <th class="pth" style="text-align: left;">:&nbsp;${candidate.candidateCode}
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <td class="pth" style="text-align: left;">Grade</td>
+                                    <th class="pth" style="text-align: left;">:&nbsp;${candidate.accClass}
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <td class="pth" style="text-align: left;">Sports Specialization</td>
+                                    <th class="pth" style="text-align: left;">:&nbsp;${sportsMpes}</th>
+                                </tr>
+                                <tr>
+                                    <td class="pth" style="text-align: left;">Subject Specialization</td>
+                                    <th class="pth" style="text-align: left;">:&nbsp;${subjectMpes}</th>
+                                </tr>
+                                </table>
+                                <table style="page-break-after: always; margin-top: 200px;">
+                                <tr>
+                                    <td style="text-align: left; font-size: 16px; padding-bottom: 100px; visibility:hidden">
+                                        Prepared by : Lorem Ipsum</td>
+                                    <td style="text-align: left; font-size: 16px; padding-bottom: 100px;visibility:hidden">
+                                    </td>
+                                    
+                                    <td style="text-align: right; font-size: 13px;" ><img
+                                                src="${candidate.sign}" width="150px;" height="60px;">
+                                        </td>
+                                </tr>
+
+                                <tr>
+                                    <th style="text-align: left; font-size: 16px;visibility:hidden">Section Officer
+                                    </th>
+                                    <th style="text-align: center; font-size: 16px;visibility:hidden">Assistant
+                                        Registrar</th>
+                                    <th style="text-align: right; font-size: 16px;">Controller of Examinations
+                                    </th>
+                                </tr>
+                                    </table>
+                                </section>
+
+                                `
+
+                                $("#scroll").append(sec)
+                                })
+
+                                }
+
+
+                        else{
+    
 
                             $.each(candidates, function (index, candidate) {
                                 stud_det_id.push(candidate.studDet)
@@ -863,7 +992,7 @@
 
                                 $("#scroll").append(sec)
                             })
-
+                        }
                             //("GDG")
                             //(stud_det_id)
 
