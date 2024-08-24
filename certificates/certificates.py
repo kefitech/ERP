@@ -2106,7 +2106,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
                 
                 for mrk in finalmarkdata:
-                   
+                    is_pass=True
                     is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
                     # print(is_pass,mrk.get("course_code"))
                     intern_ = mrk.get("intern", 0.0)
