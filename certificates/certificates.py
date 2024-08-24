@@ -309,7 +309,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13
-                    # ,student_semester__student_details__candidate_code='95822500005'
+                    # ,student_semester__student_details__candidate_code='95822500002'
                    
                 )
                 .all().exclude(status_id=5)
@@ -1282,10 +1282,12 @@ class ConsolidatedMarkListGenerate(APIView):
 
                 
                 if current_semester == final_sem:
+                    
                     is_failed = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details,status_id=49).exclude(prgm_sem_course__course__course_type__id=21).exists()
                     # ch=StudentSemesterCourse.objects.filter(student_semester__student_details=exam_reg.student_semester.student_details)
                     # for i in ch:
                     #     print(i.id,"|",i.status_id,"|",i.prgm_sem_course.course.code)
+                    
                     if not is_failed:
                         stud_det = exam_reg.student_semester.student_details
                         course_pass = "PASSED"
@@ -1426,6 +1428,7 @@ class ConsolidatedMarkListGenerate(APIView):
                                     "sgpa_mark": sgpa_mark,
                                 }
                         ######### MPES CREDIT POINT AND CREDITS #####
+                        
                         if prgm_class_id == PGM_CLASS_CODE_MPES or prgm_typeid == 5:
                             for sgpa in mark_dict_list['sgpa_mark']:
                                 sgpa["credit_points"]=((float(sgpa['credits']))*(float(sgpa['sgpa'])))
@@ -1434,7 +1437,7 @@ class ConsolidatedMarkListGenerate(APIView):
                             credit_points=0
                             for crd in mark_dict_list['sgpa_mark']:
                             
-                                credit+=float(crd["credit"])
+                                credit+=float(crd["credits"])
                                 credit_points+=float(crd["credit_points"])
                             
                             cgpa = credit_points / credit
@@ -2261,7 +2264,7 @@ class ConsolidatedMarkListGenerate(APIView):
                                     i['grade'] = j['grade']
                                     i['grade_point'] = j['grade_point']
 
-                
+               
                 data = {
                     "candidate_name": fullname,
                     "candidate_code": candidate_code,
