@@ -2277,7 +2277,9 @@
                         
                         
                         console.log(sg)
-                        var credpoint = parseFloat(sg.creditPoints.toFixed(3));
+                        var credpoint = Math.floor(sg.creditPoints * 1000) / 1000;
+
+
                         totalcreditpoints+=credpoint
 
                         tbodyfinalsem.append(`
