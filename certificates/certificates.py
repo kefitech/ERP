@@ -309,7 +309,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13
-                    # ,student_semester__student_details__candidate_code='95822500002'
+                    # ,student_semester__student_details__candidate_code='95822500014'
                    
                 )
                 .all().exclude(status_id=5)
@@ -1430,8 +1430,12 @@ class ConsolidatedMarkListGenerate(APIView):
                         ######### MPES CREDIT POINT AND CREDITS #####
                         
                         if prgm_class_id == PGM_CLASS_CODE_MPES or prgm_typeid == 5:
+                            totalcredpoints=0
                             for sgpa in mark_dict_list['sgpa_mark']:
+                                
                                 sgpa["credit_points"]=((float(sgpa['credits']))*(float(sgpa['sgpa'])))
+                                totalcredpoints += float(f"{sgpa['credit_points']:.3f}"[:-1])
+
                         
                             credit=0
                             credit_points=0
@@ -1447,6 +1451,8 @@ class ConsolidatedMarkListGenerate(APIView):
                             final_Grdae=finalMpesGrade(cgpa)
                             mark_dict_list["final_grade"]=final_Grdae
                             mark_dict_list["cgpa"]=cgpa
+
+                            mark_dict_list["totalcredpoints"]=totalcredpoints
                         ######### MPES CREDIT POINT AND CREDITS #####
                     else:
                         course_pass = "FAILED"
@@ -4259,7 +4265,7 @@ class UGMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13
-                    # ,student_semester__student_details__candidate_code='41220404001'
+                    ,student_semester__student_details__candidate_code='41521404017'
                 )
                 .all().exclude(status_id=5)
                 )
@@ -4280,6 +4286,9 @@ class UGMarkListGenerate(APIView):
                 f_mark = Fernet(private_key.encode())
 
                 for exam_reg in examregs:
+                    # ch=StudentSemesterCourse.objects.filter(student_semester__student_details=exam_reg.student_semester.student_details)
+                    # for i in ch:
+                    #     print(i.id,"|",i.status_id,"|",i.prgm_sem_course.course.code)
                     examreg = {exam_reg}
                     std_mrk_obj = StudentMarkList.objects.filter(
                         exam_registration_id=exam_reg.id,
@@ -19214,8 +19223,10 @@ class MarklistPortal(APIView):
                                         }
                                 ######### MPES CREDIT POINT AND CREDITS #####
                                 if prgm_class_id == PGM_CLASS_CODE_MPES :
+                                    totalcredpoints=0
                                     for sgpa in mark_dict_list['sgpa_mark']:
                                         sgpa["credit_points"]=((float(sgpa['credits']))*(float(sgpa['sgpa'])))
+                                        totalcredpoints += float(f"{sgpa['credit_points']:.3f}"[:-1])
                                 ######### MPES CREDIT POINT AND CREDITS #####
                             
                                     credit=0
@@ -19232,6 +19243,7 @@ class MarklistPortal(APIView):
                                     final_Grdae=finalMpesGrade(cgpa)
                                     mark_dict_list["final_grade"]=final_Grdae
                                     mark_dict_list["cgpa"]=cgpa
+                                    mark_dict_list["totalcredpoints"]=totalcredpoints
                             
                             
                             else:
@@ -26275,8 +26287,11 @@ class ConsolidatedPortal(APIView):
                                     # print(crs_temp["max_mark"],'crstemp')
                             ######### MPES CREDIT POINT AND CREDITS #####
                             if prgm_class_id == PGM_CLASS_CODE_MPES :
+                                totalcredpoints=0
                                 for sgpa in mark_dict_list['sgpa_mark']:
                                     sgpa["credit_points"]=((float(sgpa['credits']))*(float(sgpa['sgpa'])))
+                                    totalcredpoints += float(f"{sgpa['credit_points']:.3f}"[:-1])
+                                    
                             ######### MPES CREDIT POINT AND CREDITS #####
                         
                                 credit=0
@@ -26293,6 +26308,7 @@ class ConsolidatedPortal(APIView):
                                 final_Grdae=finalMpesGrade(cgpa)
                                 mark_dict_list["final_grade"]=final_Grdae
                                 mark_dict_list["cgpa"]=cgpa
+                                mark_dict_list["totalcredpoints"]=totalcredpoints
                         
                         else:
                             course_pass = "FAILED"
@@ -26938,6 +26954,7 @@ class ConsolidatedPortal(APIView):
                     for mrk in finalmarkdata:
                         # (f"{is_pass=}")
                         # (f"{mrk.get('externalstatus')=}")
+                        is_pass=True
                         is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
                         intern_ = mrk.get("intern", 0.0)
                         intern_max = mrk.get("intern_max", 0.0)
@@ -27040,6 +27057,7 @@ class ConsolidatedPortal(APIView):
                     finalmarkdata.sort(key=lambda x: x.get("course_code"))
                     if program_class == PGM_CLASS_CODE_MPES:
                         finalmarkdata = mpescoursefinallist(finalmarkdata,prgm_type_id)
+                    
                     data = {
                         "candidate_name": fullname,
                         "candidate_code": candidate_code,
