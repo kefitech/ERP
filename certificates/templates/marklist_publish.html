@@ -1514,13 +1514,15 @@ END CUSTOM STYLE FILE  -->
                                             <th style="border: 1px solid gray; text-align:center" class="pth">${total_creditpoints}</th>
                                             
                                         </tr>
-                                        <tr>
-                                            <th style="border: 1px solid gray; text-align:right" class="pth" colspan="2">
-                                            SGPA</th>
-                                            <th style="border: 1px solid gray; text-align:center" class="pth">${sgpa[0].sgpa}</th>
-                                            <th style="border: 1px solid gray; text-align:right" class="pth" colspan="10" >Grade</th>
-                                            <th style="border: 1px solid gray; text-align:center" class="pth">${sgpa[0].grade}</th>
-                                            
+                                       <tr>
+                                            <th style="border: 1px solid gray; text-align:right" class="pth" colspan="2">SGPA</th>
+                                            <th style="border: 1px solid gray; text-align:center" class="pth">
+                                                ${final_sem ? sgpa[sgpa.length - 1].sgpa : sgpa[0].sgpa}
+                                            </th>
+                                            <th style="border: 1px solid gray; text-align:right" class="pth" colspan="10">Grade</th>
+                                            <th style="border: 1px solid gray; text-align:center" class="pth">
+                                                ${final_sem ? sgpa[sgpa.length - 1].grade : sgpa[0].grade}
+                                            </th>
                                         </tr>
                                         <tr>
                                             <th style="border: 1px solid gray; text-align:right" class="pth" colspan="2">
