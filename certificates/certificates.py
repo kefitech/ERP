@@ -4874,15 +4874,20 @@ class UGMarkListGenerate(APIView):
                                 )
                             )
                         )
+                        
                        
                         
                         sub_course=[]
                         sub_crs_check=False
                         for crs in crs_prms_value:
-                            if crs["has_subcourse"] == True:
-                                sub_course.append(crs["course__code"])
-                                sub_crs_check=True
+                            for crs in crs_prms_value_esa:
+                                if crs.get("has_subcourse", False):  
+                                    sub_course.append(crs["course__code"])
+                                    sub_crs_check = True
+
                         
+                            else:
+                                pass
                         if sub_crs_check:
                             sub_crs_prms_value = (
                                 CourseParamsValue.objects.filter(
@@ -18480,9 +18485,9 @@ class MarklistPortal(APIView):
                             sub_course=[]
                             sub_crs_check=False
                             for crs in crs_prms_value:
-                                if crs["has_subcourse"] == True:
+                                if crs.get("has_subcourse", False):  
                                     sub_course.append(crs["course__code"])
-                                    sub_crs_check=True
+                                    sub_crs_check = True
                             
                             if sub_crs_check:
                                 sub_crs_prms_value = (
