@@ -1323,6 +1323,7 @@ END CUSTOM STYLE FILE  -->
                                 var results_total = data.internalData;
                                 var final_sem = data.isFinalSem;
                                 var result_status = data.resultStatus;
+                                var finalcredpoint=data.sgpaList.totalcredpoints
                                 var course_status = data.coursePass;
                                 var sgpa = data.sgpaList.sgpaMark;
                                 var cgpa = data.sgpaList.cgpa
@@ -1472,7 +1473,7 @@ END CUSTOM STYLE FILE  -->
                                         <tr>
                                             <th class="border pth">P/V</th>
                                             <th class="border pth">T</th>
-                                            <th class="border pth">P</th>
+                                            <th class="border pth">P/V</th>
                                             <th class="border pth">T</th>
                                         </tr>`
 
@@ -1545,7 +1546,7 @@ END CUSTOM STYLE FILE  -->
                                     $.each(sgpa, function (ind, sg) {
                                         totalcredit+=sg.credits
                                         var credpoint = parseFloat(sg.creditPoints.toFixed(3));
-                                        totalcreditpoints+=credpoint
+                                        
 
                                         candidate_cert +=
 
@@ -1561,7 +1562,7 @@ END CUSTOM STYLE FILE  -->
                                                     `<tr>
                                                         <th style="border: 1px solid gray; text-align:right;" class="pth">Total</td>
                                                         <td style="border: 1px solid gray; text-align:center;" class="pth">${totalcredit}</td>
-                                                        <td style="border: 1px solid gray; text-align:center;" class="pth">${totalcreditpoints}</td>
+                                                        <td style="border: 1px solid gray; text-align:center;" class="pth">${finalcredpoint}</td>
                                                     </tr>
                                                     <tr>
                                         <th style="border: 1px solid gray; text-align:right;" class="pth">CGPA</th>

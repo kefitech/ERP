@@ -932,7 +932,7 @@
                                         <tr>
                                             <th class="border pth">P/V</th>
                                             <th class="border pth">T</th>
-                                            <th class="border pth">P</th>
+                                            <th class="border pth">P/V</th>
                                             <th class="border pth">T</th>
                                         </tr>
                                        
@@ -2147,6 +2147,7 @@
             
             var results_total = data.internalData;
             var cgpa = data.sgpaList.cgpa
+            var finalcredpoint=data.sgpaList.totalcredpoints
             var finalgrade = data.sgpaList.finalGrade
             //("JJJ")
             //(data)
@@ -2280,7 +2281,12 @@
                         var credpoint = Math.floor(sg.creditPoints * 1000) / 1000;
 
 
-                        totalcreditpoints+=credpoint
+                       
+                        
+                        
+
+                       
+                        
 
                         tbodyfinalsem.append(`
                                     <tr>
@@ -2294,7 +2300,7 @@
                                     <tr>
                                         <th style="border: 1px solid gray; text-align:right;" class="pth">Total</td>
                                         <td style="border: 1px solid gray; text-align:center;" class="pth">${totalcredit}</td>
-                                        <td style="border: 1px solid gray; text-align:center;" class="pth">${totalcreditpoints}</td>
+                                        <td style="border: 1px solid gray; text-align:center;" class="pth">${finalcredpoint}</td>
                                     </tr>
                                     <tr>
                                         <th style="border: 1px solid gray; text-align:right;" class="pth">CGPA</th>
