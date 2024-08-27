@@ -309,7 +309,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13
-                    # ,student_semester__student_details__candidate_code='95822500003'
+                    # ,student_semester__student_details__candidate_code='95822500020'
                    
                 )
                 .all().exclude(status_id=5)
@@ -1299,6 +1299,9 @@ class ConsolidatedMarkListGenerate(APIView):
                             student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
                         ).all()
                         sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
+                        for i in sgpaserilizer.data:
+                            print(i)
+                            print()
                         ####----------------semwise mnth and year of paassing--------
                         sem_list = [
                             int(x.colg_batch_prgm_sem.prgm_semester.semester.title) 
@@ -1433,12 +1436,10 @@ class ConsolidatedMarkListGenerate(APIView):
                             totalcredpoints=0
                             for sgpa in mark_dict_list['sgpa_mark']:
                                 
-                                sgpa["credit_points"]=((float(sgpa['credits']))*(float(sgpa['sgpa'])))
-                                totalcredpoints += sgpa['credit_points']
-
-
+                                # sgpa["credit_points"]=((float(sgpa['credits']))*(float(sgpa['sgpa'])))
                                 
-                                
+                                totalcredpoints += float(sgpa['total_cp'])
+              
                             
                             # Trim to 2 decimal places without rounding
                             totalcredpoints_str = "{:.2f}".format(totalcredpoints)
@@ -1452,10 +1453,11 @@ class ConsolidatedMarkListGenerate(APIView):
                             for crd in mark_dict_list['sgpa_mark']:
                             
                                 credit+=float(crd["credits"])
-                                credit_points+=float(crd["credit_points"])
+                                # credit_points+=float(crd["credit_points"])
                             
-                            cgpa = credit_points / credit
-                            cgpa = "{:.3f}".format(cgpa)[:-1]
+                            cgpa = totalcredpoints / credit
+                            
+                            cgpa = "{:.4f}".format(cgpa)[:-1]
 
                             
                             final_Grdae=finalMpesGrade(cgpa)
@@ -3145,6 +3147,7 @@ class ProvisionalCandidates(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam,
+                    # student_semester__student_details__candidate_code="95822500003"
 
                 )
                 .all().order_by("student_semester__student_details__candidate_code")
@@ -3265,6 +3268,7 @@ class ProvisionalCandidates(APIView):
                                 return format_response(False,"Aggregate Mark Not Available",{},status_code=status.HTTP_200_OK,)
                         
                         elif(pgm_cls_id == MPES):
+                            print(mpes_cgpa)
                             
                             grade_class = finalMpesGrade(mpes_cgpa)    
                             
@@ -19240,8 +19244,8 @@ class MarklistPortal(APIView):
                                 if prgm_class_id == PGM_CLASS_CODE_MPES :
                                     totalcredpoints=0
                                     for sgpa in mark_dict_list['sgpa_mark']:
-                                        sgpa["credit_points"]=((float(sgpa['credits']))*(float(sgpa['sgpa'])))
-                                        totalcredpoints += sgpa['credit_points']
+                                        # sgpa["credit_points"]=((float(sgpa['credits']))*(float(sgpa['sgpa'])))
+                                        totalcredpoints += float(sgpa['total_cp'])
                                 ######### MPES CREDIT POINT AND CREDITS #####
 
                                     totalcredpoints_str = "{:.2f}".format(totalcredpoints)
@@ -19255,10 +19259,10 @@ class MarklistPortal(APIView):
                                     for crd in mark_dict_list['sgpa_mark']:
                                     
                                         credit+=float(crd["credits"])
-                                        credit_points+=float(crd["credit_points"])
+                                        # credit_points+=float(crd["credit_points"])
                                     
-                                    cgpa = credit_points / credit
-                                    cgpa = "{:.3f}".format(cgpa)[:-1]
+                                    cgpa = totalcredpoints / credit
+                                    cgpa = "{:.4f}".format(cgpa)[:-1]
 
                                     
                                     final_Grdae=finalMpesGrade(cgpa)
@@ -26310,8 +26314,8 @@ class ConsolidatedPortal(APIView):
                             if prgm_class_id == PGM_CLASS_CODE_MPES :
                                 totalcredpoints=0
                                 for sgpa in mark_dict_list['sgpa_mark']:
-                                    sgpa["credit_points"]=((float(sgpa['credits']))*(float(sgpa['sgpa'])))
-                                    totalcredpoints += sgpa['credit_points']
+                                    # sgpa["credit_points"]=((float(sgpa['credits']))*(float(sgpa['sgpa'])))
+                                    totalcredpoints += float(sgpa['total_cp'])
                                     
                             ######### MPES CREDIT POINT AND CREDITS #####
 
@@ -26327,10 +26331,10 @@ class ConsolidatedPortal(APIView):
                                 for crd in mark_dict_list['sgpa_mark']:
                                 
                                     credit+=float(crd["credits"])
-                                    credit_points+=float(crd["credit_points"])
+                                    # credit_points+=float(crd["credit_points"])
                                 
-                                cgpa = credit_points / credit
-                                cgpa = "{:.3f}".format(cgpa)[:-1]
+                                cgpa = totalcredpoints / credit
+                                cgpa = "{:.4f}".format(cgpa)[:-1]
 
                                 
                                 final_Grdae=finalMpesGrade(cgpa)
