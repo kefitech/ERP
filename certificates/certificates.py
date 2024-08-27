@@ -309,7 +309,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13
-                    # ,student_semester__student_details__candidate_code='95822500014'
+                    # ,student_semester__student_details__candidate_code='95822500003'
                    
                 )
                 .all().exclude(status_id=5)
@@ -1434,9 +1434,19 @@ class ConsolidatedMarkListGenerate(APIView):
                             for sgpa in mark_dict_list['sgpa_mark']:
                                 
                                 sgpa["credit_points"]=((float(sgpa['credits']))*(float(sgpa['sgpa'])))
-                                totalcredpoints += float(f"{sgpa['credit_points']:.3f}"[:-1])
+                                totalcredpoints += sgpa['credit_points']
 
-                        
+
+                                
+                                
+                            
+                            # Trim to 2 decimal places without rounding
+                            totalcredpoints_str = "{:.2f}".format(totalcredpoints)
+
+                            # If you need it back as a float
+                            totalcredpoints = float(totalcredpoints_str)
+
+                            
                             credit=0
                             credit_points=0
                             for crd in mark_dict_list['sgpa_mark']:
@@ -19226,9 +19236,15 @@ class MarklistPortal(APIView):
                                     totalcredpoints=0
                                     for sgpa in mark_dict_list['sgpa_mark']:
                                         sgpa["credit_points"]=((float(sgpa['credits']))*(float(sgpa['sgpa'])))
-                                        totalcredpoints += float(f"{sgpa['credit_points']:.3f}"[:-1])
+                                        totalcredpoints += sgpa['credit_points']
                                 ######### MPES CREDIT POINT AND CREDITS #####
-                            
+
+                                    totalcredpoints_str = "{:.2f}".format(totalcredpoints)
+
+                            # If you need it back as a float
+                                    totalcredpoints = float(totalcredpoints_str)
+
+
                                     credit=0
                                     credit_points=0
                                     for crd in mark_dict_list['sgpa_mark']:
@@ -26290,10 +26306,17 @@ class ConsolidatedPortal(APIView):
                                 totalcredpoints=0
                                 for sgpa in mark_dict_list['sgpa_mark']:
                                     sgpa["credit_points"]=((float(sgpa['credits']))*(float(sgpa['sgpa'])))
-                                    totalcredpoints += float(f"{sgpa['credit_points']:.3f}"[:-1])
+                                    totalcredpoints += sgpa['credit_points']
                                     
                             ######### MPES CREDIT POINT AND CREDITS #####
-                        
+
+                                totalcredpoints_str = "{:.2f}".format(totalcredpoints)
+
+                            # If you need it back as a float
+                                totalcredpoints = float(totalcredpoints_str)
+
+
+
                                 credit=0
                                 credit_points=0
                                 for crd in mark_dict_list['sgpa_mark']:
