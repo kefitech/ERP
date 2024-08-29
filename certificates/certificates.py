@@ -12126,7 +12126,54 @@ class GenerateUGConsolidate(APIView):
                                 )
                                 .annotate(max_mark=Sum("mrk_flt"))
                             )
-                            # print(courses,'courses')
+                            
+                            crs_prms_value_viva=""
+                            if (prg_class_id == 7 and prgm_type_id == 12):
+
+                                crs_prms_value_viva = (
+                                    CourseParamsValue.objects.filter(
+                                        course_id__in=courses,
+                                        course_parms_programme_type__course_parms__title="Max Viva Mark",
+                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                    )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        mrk_flt=Cast("course_parmas_value", FloatField())
+                                    )
+                                    .annotate(max_mark=Sum("mrk_flt"))
+                                )
+                            
+                        
+
+                            crs_prms_value_dict = {item['course__code']: item for item in crs_prms_value}
+                            crs_prms_value_viva_dict = {item['course__code']: item for item in crs_prms_value_viva}
+
+                            # Initialize an empty dictionary to store combined results
+                            combined_results = {}
+
+                            # Loop through the exr dictionary
+                            for course_code, exr_item in crs_prms_value_dict.items():
+                                if course_code in crs_prms_value_viva_dict:
+                                    # If the course code exists in both dictionaries, combine the marks
+                                    viva_item = crs_prms_value_viva_dict[course_code]
+                                    combined_results[course_code] = {
+                                        'course__code': course_code,
+                                        'mrk_flt': (exr_item['mrk_flt'] + viva_item['mrk_flt']),
+                                        'max_mark': (exr_item['max_mark'] + viva_item['max_mark'])
+                                    }
+                                else:
+                                    # If the course code exists only in exr dictionary, add it as is
+                                    combined_results[course_code] = exr_item
+                            # Convert the combined results back to a list of dictionaries
+                            crs_prms_value = list(combined_results.values())
+                            
+
+
+
+
+
+
                             crs_prms_value_esa = (
                                 CourseParamsValue.objects.filter(
                                     course_id__in=courses,
@@ -12359,6 +12406,46 @@ class GenerateUGConsolidate(APIView):
                         )
                         .annotate(max_mark=Sum("mrk_flt"))
                         )
+
+                        crs_prms_value_viva=""
+                        if (prg_class_id == 7 and prgm_type_id == 12):
+
+                            crs_prms_value_viva = (
+                                CourseParamsValue.objects.filter(
+                                    course_id__in=courses,
+                                    course_parms_programme_type__course_parms__title="Max Viva Mark",
+                                    course_parms_programme_type__programme_type_id=prgm_type_id,
+                                )
+                                .values("course__code")
+                                .order_by("course__code")
+                                .annotate(
+                                    mrk_flt=Cast("course_parmas_value", FloatField())
+                                )
+                                .annotate(max_mark=Sum("mrk_flt"))
+                            )
+                    
+                        crs_prms_value_exr_dict = {item['course__code']: item for item in crs_prms_value_exr}
+                        crs_prms_value_viva_dict = {item['course__code']: item for item in crs_prms_value_viva}
+
+                        # Initialize an empty dictionary to store combined results
+                        combined_results = {}
+
+                        # Loop through the exr dictionary
+                        for course_code, exr_item in crs_prms_value_exr_dict.items():
+                            if course_code in crs_prms_value_viva_dict:
+                                # If the course code exists in both dictionaries, combine the marks
+                                viva_item = crs_prms_value_viva_dict[course_code]
+                                combined_results[course_code] = {
+                                    'course__code': course_code,
+                                    'mrk_flt': (exr_item['mrk_flt'] + viva_item['mrk_flt']),
+                                    'max_mark': (exr_item['max_mark'] + viva_item['max_mark'])
+                                }
+                            else:
+                                # If the course code exists only in exr dictionary, add it as is
+                                combined_results[course_code] = exr_item
+                        # Convert the combined results back to a list of dictionaries
+                        crs_prms_value_exr = list(combined_results.values())
+                        
 
                         crs_prms_value_esa = (
                         CourseParamsValue.objects.filter(
@@ -12646,9 +12733,17 @@ class GenerateUGConsolidate(APIView):
                                 }
 
                                 plvf_value = plvf_mark_dict["plvf_mark"]
-                                finalmark_list = float(finalmark_list) + float(
+
+                                if prg_class_id == 7 and prgm_type_id == 12:
+                                    finalmark_list = (float(finalmark_list)  ,float(
                                     plvf_value
-                                )
+                                    ))
+                                    
+                                else:
+                                    finalmark_list = float(finalmark_list) + float(
+                                        plvf_value
+                                    )
+                                    
                             extre_vale = list(
                                 filter(
                                     lambda x: x.get("course_code") == cours_code,
@@ -12663,7 +12758,12 @@ class GenerateUGConsolidate(APIView):
                             plvf_gragdata = gradeserializer.data
                             if extre_vale:
                                 extr_value_dict = extre_vale[0]
-                                extr_value_dict["final"] += finalmark_list
+                                if prg_class_id == BA_HON and isinstance(finalmark_list, tuple):
+
+                                    extr_value_dict["final"] = finalmark_list
+
+                                else:
+                                    extr_value_dict["final"] += finalmark_list
                             else:
                                 finalmark_dict = {
                                     "final": finalmark_list,
@@ -12973,12 +13073,14 @@ class GenerateUGConsolidate(APIView):
                                 sem_dic[semester] = semester_courses
 
                             for key, val in sem_dic.items():
-                                crs_temp = (
+                                if (prg_class_id == 7 and prgm_type_id == 12):
+                                    crs_temp = (
                                         CourseParamsValue.objects.filter(
                                             course_id__in=val,
                                             course_parms_programme_type__course_parms__title__in=[
                                                 "Internal Marks",
                                                 "External Marks",
+                                                "Max Viva Mark"
                                             ],
                                             course_parms_programme_type__programme_type_id=prgm_type_id,
                                         )
@@ -12991,7 +13093,27 @@ class GenerateUGConsolidate(APIView):
                                         )
                                         .aggregate(max_mark=Sum("mrk_flt"))
                                     )
-
+                                    
+                                else:    
+                                    crs_temp = (
+                                            CourseParamsValue.objects.filter(
+                                                course_id__in=val,
+                                                course_parms_programme_type__course_parms__title__in=[
+                                                    "Internal Marks",
+                                                    "External Marks",
+                                                ],
+                                                course_parms_programme_type__programme_type_id=prgm_type_id,
+                                            )
+                                            .values("course__code")
+                                            .order_by("course__code")
+                                            .annotate(
+                                                mrk_flt=Cast(
+                                                    "course_parmas_value", FloatField()
+                                                )
+                                            )
+                                            .aggregate(max_mark=Sum("mrk_flt"))
+                                        )
+                                
 
                                 course_temp_esa = (
                                     CourseParamsValue.objects.filter(
@@ -13087,7 +13209,12 @@ class GenerateUGConsolidate(APIView):
                                 for inte in internalmark_list:
                                     if ext["course_code"] == inte["course_code"]:
                                         
-                                        x = float(ext["final"]) + float(inte["intern"])
+                                        if prg_class_id == BA_HON and isinstance(ext["final"], tuple):
+                                           
+                                            x = ext["final"]
+                                        else:
+                                            x = float(ext["final"]) + float(inte["intern"])
+                                        
                                         external_data.append(
                                             {
                                                 "externalstatus": ext[
@@ -13822,7 +13949,18 @@ class GenerateUGConsolidate(APIView):
                                 if mrk.get("grade") == "ABSENT":
                                     mrk["final"] = "AB"
                             else:
-                                esa_awarded += mrk.get("final", 0.0)
+                                if prg_class_id == BA_HON and isinstance(mrk.get("final"), tuple):
+                                    # esa_awarded += mrk.get("final", 0.0)
+                                    final_tuple = mrk.get("final", (0.0, 0.0))
+                                    first_val=final_tuple[0]
+                                    second_val=final_tuple[1]
+
+                                    esa_awarded = esa_awarded +  first_val + second_val
+                                
+                                    
+                                else:
+                                
+                                    esa_awarded += mrk.get("final", 0.0)
                             if (
                                 mrk.get("external_max", "-") == "-"
                                 or mrk.get("external_max") is None
@@ -14041,7 +14179,18 @@ class GenerateUGConsolidate(APIView):
                             internal_courses = [course for course in finalmarkdata if course['course_type'] in INTERNAL_ONLY_COURSE_TYPE]
                             finalmarkdata = elective_courses + core_courses + internal_courses
 
-    
+                        # BA Honours percentage and Grade classification
+                        if (prg_class_id == 7 and prgm_type_id == 12):
+                            total_mark=0
+                            for item in mark_dict_list['sgpa_mark']:
+                                total_mark+=float(item["total"])
+
+                            percentage =  (total_mark / 3000) * 100
+                            percentage = "{:.2f}".format(percentage)
+
+                            grade=find_honours_grade(percentage)
+
+                            
 
 
                         data = {
@@ -14093,6 +14242,8 @@ class GenerateUGConsolidate(APIView):
                             "course_pass": course_pass,
                             "consolgradecard":consolgradecard if prgm_type_id == 7 and prg_grp_id ==3 else "",
                             # "apprvl_date": signed_date,
+                            "finalgrade":grade if prg_class_id == 7 and prgm_type_id == 12 else "",
+                            "percentage":percentage if prg_class_id == 7 and prgm_type_id == 12 else ""
                         }
                        
 
@@ -20711,7 +20862,7 @@ class ConsolidatedPortal(APIView):
 
 
             #---------------------------- New-Gen UG ----------------------------#
-            if (prgm_group_id == 3 and prgm_type_id==7) or (program_class in [B_TECH]) or  (program_class in LLB_LIST):
+            if (prgm_group_id == 3 and prgm_type_id==7) or (program_class in [B_TECH]) or  (program_class in LLB_LIST) or (program_class in [BA_HON] and prgm_type_id == 12):
                 prg_sem = ProgrammeSemester.objects.filter(
                             programme=programme
                         ).last()
@@ -21199,6 +21350,49 @@ class ConsolidatedPortal(APIView):
                                 )
                                 .annotate(max_mark=Sum("mrk_flt"))
                             )
+
+                            crs_prms_value_viva=""
+                           
+                            if (prgm_class_id == 7 and prgm_type_id == 12):
+
+                                crs_prms_value_viva = (
+                                    CourseParamsValue.objects.filter(
+                                        course_id__in=courses,
+                                        course_parms_programme_type__course_parms__title="Max Viva Mark",
+                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                    )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        mrk_flt=Cast("course_parmas_value", FloatField())
+                                    )
+                                    .annotate(max_mark=Sum("mrk_flt"))
+                                )
+                            
+                        
+
+                            crs_prms_value_dict = {item['course__code']: item for item in crs_prms_value}
+                            crs_prms_value_viva_dict = {item['course__code']: item for item in crs_prms_value_viva}
+
+                            # Initialize an empty dictionary to store combined results
+                            combined_results = {}
+
+                            # Loop through the exr dictionary
+                            for course_code, exr_item in crs_prms_value_dict.items():
+                                if course_code in crs_prms_value_viva_dict:
+                                    # If the course code exists in both dictionaries, combine the marks
+                                    viva_item = crs_prms_value_viva_dict[course_code]
+                                    combined_results[course_code] = {
+                                        'course__code': course_code,
+                                        'mrk_flt': (exr_item['mrk_flt'] + viva_item['mrk_flt']),
+                                        'max_mark': (exr_item['max_mark'] + viva_item['max_mark'])
+                                    }
+                                else:
+                                    # If the course code exists only in exr dictionary, add it as is
+                                    combined_results[course_code] = exr_item
+                            # Convert the combined results back to a list of dictionaries
+                            crs_prms_value = list(combined_results.values())
+                            
                         
                             crs_prms_value_esa = (
                                 CourseParamsValue.objects.filter(
@@ -21338,7 +21532,7 @@ class ConsolidatedPortal(APIView):
                                     "course_type": cours_type,
                                     "max_mark": ext_max_mark,
                                     "min_mark": ext_min_mark,
-                                    "credits":plvf_credits[0]['credits'] if program_class not in LLB_LIST else 0,
+                                    "credits":plvf_credits[0]['credits'] if program_class not in [LLB_LIST,BA_HON]  else 0,
                                     "semesters":int(semesters),
                                     "semester_id":int(semester_id),
                                     "grade_point":plvf_gragdata[0]['grade_point'],
@@ -21409,6 +21603,45 @@ class ConsolidatedPortal(APIView):
                         )
                         .annotate(max_mark=Sum("mrk_flt"))
                         )
+
+                        crs_prms_value_viva=""
+                        if (prgm_class_id == 7 and prgm_type_id == 12):
+
+                            crs_prms_value_viva = (
+                                CourseParamsValue.objects.filter(
+                                    course_id__in=courses,
+                                    course_parms_programme_type__course_parms__title="Max Viva Mark",
+                                    course_parms_programme_type__programme_type_id=prgm_type_id,
+                                )
+                                .values("course__code")
+                                .order_by("course__code")
+                                .annotate(
+                                    mrk_flt=Cast("course_parmas_value", FloatField())
+                                )
+                                .annotate(max_mark=Sum("mrk_flt"))
+                            )
+                    
+                        crs_prms_value_exr_dict = {item['course__code']: item for item in crs_prms_value_exr}
+                        crs_prms_value_viva_dict = {item['course__code']: item for item in crs_prms_value_viva}
+
+                        # Initialize an empty dictionary to store combined results
+                        combined_results = {}
+
+                        # Loop through the exr dictionary
+                        for course_code, exr_item in crs_prms_value_exr_dict.items():
+                            if course_code in crs_prms_value_viva_dict:
+                                # If the course code exists in both dictionaries, combine the marks
+                                viva_item = crs_prms_value_viva_dict[course_code]
+                                combined_results[course_code] = {
+                                    'course__code': course_code,
+                                    'mrk_flt': (exr_item['mrk_flt'] + viva_item['mrk_flt']),
+                                    'max_mark': (exr_item['max_mark'] + viva_item['max_mark'])
+                                }
+                            else:
+                                # If the course code exists only in exr dictionary, add it as is
+                                combined_results[course_code] = exr_item
+                        # Convert the combined results back to a list of dictionaries
+                        crs_prms_value_exr = list(combined_results.values())
 
                         crs_prms_value_esa = (
                         CourseParamsValue.objects.filter(
@@ -21639,9 +21872,16 @@ class ConsolidatedPortal(APIView):
                                 }
 
                                 plvf_value = plvf_mark_dict["plvf_mark"]
-                                finalmark_list = float(finalmark_list) + float(
+
+                                if prgm_class_id == 7 and prgm_type_id == 12:
+                                    finalmark_list = (float(finalmark_list)  ,float(
                                     plvf_value
-                                )
+                                    ))
+                                    
+                                else:
+                                    finalmark_list = float(finalmark_list) + float(
+                                        plvf_value
+                                    )
                             extre_vale = list(
                                 filter(
                                     lambda x: x.get("course_code") == cours_code,
@@ -21650,8 +21890,16 @@ class ConsolidatedPortal(APIView):
                             )
 
                             if extre_vale:
+                                
                                 extr_value_dict = extre_vale[0]
-                                extr_value_dict["final"] += finalmark_list
+                                if prgm_class_id == BA_HON and isinstance(finalmark_list, tuple):
+
+                                    extr_value_dict["final"] = finalmark_list
+
+                                else:
+                                    extr_value_dict["final"] += finalmark_list
+
+                                
                             else:
                                 finalmark_dict = {
                                     "final": finalmark_list,
@@ -21922,12 +22170,14 @@ class ConsolidatedPortal(APIView):
 
 
                             for key, val in sem_dic.items():
-                                crs_temp = (
+                                if (prgm_class_id == 7 and prgm_type_id == 12):
+                                    crs_temp = (
                                         CourseParamsValue.objects.filter(
                                             course_id__in=val,
                                             course_parms_programme_type__course_parms__title__in=[
                                                 "Internal Marks",
                                                 "External Marks",
+                                                "Max Viva Mark"
                                             ],
                                             course_parms_programme_type__programme_type_id=prgm_type_id,
                                         )
@@ -21940,6 +22190,28 @@ class ConsolidatedPortal(APIView):
                                         )
                                         .aggregate(max_mark=Sum("mrk_flt"))
                                     )
+                                    
+                                else:    
+                                    crs_temp = (
+                                            CourseParamsValue.objects.filter(
+                                                course_id__in=val,
+                                                course_parms_programme_type__course_parms__title__in=[
+                                                    "Internal Marks",
+                                                    "External Marks",
+                                                ],
+                                                course_parms_programme_type__programme_type_id=prgm_type_id,
+                                            )
+                                            .values("course__code")
+                                            .order_by("course__code")
+                                            .annotate(
+                                                mrk_flt=Cast(
+                                                    "course_parmas_value", FloatField()
+                                                )
+                                            )
+                                            .aggregate(max_mark=Sum("mrk_flt"))
+                                        )
+                                
+
 
 
                                 course_temp_esa = (
@@ -22036,7 +22308,11 @@ class ConsolidatedPortal(APIView):
                             for ext in externalmark_list:
                                 for inte in internalmark_list:
                                     if ext["course_code"] == inte["course_code"]:
-                                        x = float(ext["final"]) + float(inte["intern"])
+                                        if prgm_class_id == BA_HON and isinstance(ext["final"], tuple):
+                                           
+                                            x = ext["final"]
+                                        else:
+                                            x = float(ext["final"]) + float(inte["intern"])
                                         external_data.append(
                                             {
                                                 "externalstatus": ext[
@@ -22817,7 +23093,19 @@ class ConsolidatedPortal(APIView):
                                 if mrk.get("grade") == "ABSENT":
                                     mrk["final"] = "AB"
                             else:
-                                esa_awarded += mrk.get("final", 0.0)
+                                if prg_class_id == BA_HON and isinstance(mrk.get("final"), tuple):
+                                    # esa_awarded += mrk.get("final", 0.0)
+                                    final_tuple = mrk.get("final", (0.0, 0.0))
+                                    first_val=final_tuple[0]
+                                    second_val=final_tuple[1]
+
+                                    esa_awarded = esa_awarded +  first_val + second_val
+                                
+                                    
+                                else:
+                                
+                                    esa_awarded += mrk.get("final", 0.0)
+
                             if (
                                 mrk.get("external_max", "-") == "-"
                                 or mrk.get("external_max") is None
@@ -23075,6 +23363,17 @@ class ConsolidatedPortal(APIView):
                             grand_total += float(semester_data['total'])
                         grandtotal_words = digits_to_words(str(grand_total))
 
+                         
+                        if (prg_class_id == 7 and prgm_type_id == 12):
+                            total_mark=0
+                            for item in mark_dict_list['sgpa_mark']:
+                                total_mark+=float(item["total"])
+
+                            percentage =  (total_mark / 3000) * 100
+                            percentage = "{:.2f}".format(percentage)
+
+                            grade=find_honours_grade(percentage)
+
                         
 
                         data = {
@@ -23130,9 +23429,12 @@ class ConsolidatedPortal(APIView):
                             "consolgradecard":consolgradecard if prgm_group_id == 3 and prgm_type_id==7 else "",
                             "datetime":datetime.now().strftime('%Y-%m-%d %H:%M'),
                             "grandtotal_max":grandtotal_max if program_class in LLB_LIST else "",
-                            "grandtotal_words":grandtotal_words if program_class in LLB_LIST else "",
+                            "grandtotal_words":grandtotal_words if program_class in [LLB_LIST,BA_HON] else "",
                             # "apprvl_date": signed_date,
                             "semtotalmax":semtotalmax,
+                            "finalgrade":grade if prg_class_id == 7 and prgm_type_id == 12 else "",
+                            "percentage":percentage if prg_class_id == 7 and prgm_type_id == 12 else ""
+                           
                            
                         }
                         
