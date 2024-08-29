@@ -882,6 +882,27 @@ def find_class_two(agr_total, gnd_total, prg_class_id):
 #     elif cgpa < 5:
 #         return "F (Fail)"
     
+def find_honours_grade(per):
+    per = float(per)
+
+    if per >= 90.0:
+        return "A+"
+    elif per >= 80.0 and per <90.0:
+        return "A"
+    elif per >= 70.0 and per <80.0:
+        return "B"
+    elif per >= 60.0 and per <70.0:
+        return "C"
+    elif per >= 50.0 and per <60.0:
+        return "D"
+    elif per >= 40.0 and per <50.0:
+        return "E"
+    else:
+        return "F"
+
+
+
+
 def finalMpesGrade(cgpa):
     cgpa=float(cgpa)
 
