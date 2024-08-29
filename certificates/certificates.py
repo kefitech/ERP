@@ -23376,7 +23376,7 @@ class ConsolidatedPortal(APIView):
                             grade=find_honours_grade(percentage)
 
                         
-
+                        
                         data = {
                             "candidate_name": fullname,
                             "candidate_code": candidate_code,
@@ -23430,7 +23430,8 @@ class ConsolidatedPortal(APIView):
                             "consolgradecard":consolgradecard if prgm_group_id == 3 and prgm_type_id==7 else "",
                             "datetime":datetime.now().strftime('%Y-%m-%d %H:%M'),
                             "grandtotal_max":grandtotal_max if program_class in LLB_LIST else "",
-                            "grandtotal_words":grandtotal_words if program_class in [LLB_LIST,BA_HON] else "",
+                            "grandtotal_words": grandtotal_words if program_class in LLB_LIST + [BA_HON] else "",
+
                             # "apprvl_date": signed_date,
                             "semtotalmax":semtotalmax,
                             "finalgrade":grade if prg_class_id == 7 and prgm_type_id == 12 else "",
@@ -27395,6 +27396,7 @@ class ConsolidatedPortal(APIView):
                     finalmarkdata.sort(key=lambda x: x.get("course_code"))
                     if program_class == PGM_CLASS_CODE_MPES:
                         finalmarkdata = mpescoursefinallist(finalmarkdata,prgm_type_id)
+                    
                     
                     data = {
                         "candidate_name": fullname,
