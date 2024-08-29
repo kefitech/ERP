@@ -21524,7 +21524,7 @@ class ConsolidatedPortal(APIView):
                                 if m_extrl_:
                                     ext_min_mark = m_extrl_[0].get("min_mark")
 
-                                
+                               
                                 plvffinalmark_dict = {
                                     "final": plvffinalmark_list,
                                     "course_name": cours_name,
@@ -21532,7 +21532,8 @@ class ConsolidatedPortal(APIView):
                                     "course_type": cours_type,
                                     "max_mark": ext_max_mark,
                                     "min_mark": ext_min_mark,
-                                    "credits":plvf_credits[0]['credits'] if program_class not in [LLB_LIST,BA_HON]  else 0,
+                                    "credits": plvf_credits[0]['credits'] if plvf_credits and program_class not in LLB_LIST + [BA_HON] else 0,
+
                                     "semesters":int(semesters),
                                     "semester_id":int(semester_id),
                                     "grade_point":plvf_gragdata[0]['grade_point'],
