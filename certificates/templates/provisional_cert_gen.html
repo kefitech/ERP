@@ -549,13 +549,13 @@
                                             <th class="pth" style="text-align: left;" id="mdl-class">:&nbsp;Second
                                                 Class</th>
                                         </tr>
-                                        <tr>
+                                        <tr id="sports">
                                             <td class="pth" style="text-align: left;"id="mdl-course-0">Sports Specialization</td>
                                             <th class="pth" style="text-align: left;" id="mdl-course-1">
                                                 :&nbsp;Integrated Five Year B.A., LL.B Degree Course
                                             </th>
                                         </tr>
-                                        <tr>
+                                        <tr id="subject">
                                             <td class="pth" style="text-align: left;" id="mdl-course-3">Subject Specialization</td>
                                             <th class="pth" style="text-align: left;" id="mdl-course-2">
                                                 :&nbsp;Integrated Five Year B.A., LL.B Degree Course
@@ -1298,6 +1298,8 @@
 
                 msg = `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that the above candidate has passed the <b>${prgm_name}</b > (Semester System) with details as shown below.
             `
+            $('#sports').hide()
+            $('#subject').hide()
             $("#mdl-candidate").html(`:&nbsp;${cand_name}`)
             $("#mdl-msg").html(msg)
             $("#mdl-course").html(`:&nbsp;${course_name}`)
