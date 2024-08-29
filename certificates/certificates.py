@@ -309,7 +309,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13
-                    # ,student_semester__student_details__candidate_code='95822500020'
+                    ,student_semester__student_details__candidate_code='63521133004'
                    
                 )
                 .all().exclude(status_id=5)
@@ -2126,9 +2126,11 @@ class ConsolidatedMarkListGenerate(APIView):
                 if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
                     finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
                 
+                is_pass=True
                 for mrk in finalmarkdata:
-                    is_pass=True
+                    
                     is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
+                    
                     # print(is_pass,mrk.get("course_code"))
                     intern_ = mrk.get("intern", 0.0)
                     intern_max = mrk.get("intern_max", 0.0)
@@ -22989,8 +22991,9 @@ class ConsolidatedPortal(APIView):
 
 
                         if prg_class_id in LLB_LIST:
+                            is_pass=True
                             for i in finalmarkdata:
-                                is_pass=True
+                                
                                 is_pass = is_pass and (i["gradestatus"] == "PASS")
                                 
                                 if i["final"] == "-":
