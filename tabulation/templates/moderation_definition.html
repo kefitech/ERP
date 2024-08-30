@@ -940,6 +940,7 @@ $("#semester").change(function () {
 
     $("#submitbutton").click(function(){
         var exam_id=$("#exam_id option:selected").val()
+        var scheme_id=$("#scheme option:selected").val()
         var token='{{csrf_token}}'
 
         var res=jQuery.ajax
@@ -949,6 +950,7 @@ $("#semester").change(function () {
                     dataType:"json",
                     data:{
                         "exam_id":exam_id,
+                        "scheme_id":scheme_id,
                         
                     },
                     success:renderlist
