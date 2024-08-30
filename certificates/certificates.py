@@ -1070,7 +1070,7 @@ class ConsolidatedMarkListGenerate(APIView):
 
                     if extre_vale:
                         extr_value_dict = extre_vale[0]
-                        if cours_type == 7:
+                        if cours_type == 7 or cours_type in [24,25]:
                             extr_value_dict["final"]=extr_value_dict["final"]
                         else:
                             extr_value_dict["final"] += finalmark_list
