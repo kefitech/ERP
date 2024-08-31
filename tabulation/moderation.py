@@ -100,13 +100,15 @@ class ModerationGetExamDetails(ListAPIView):
             status_data = [ACTIVE_STATE]
             jsondata = request.POST.get
             exam_id = jsondata("exam_id")
+            scheme_id = jsondata("scheme_id")
+
 
             exm_prgm_sem = ExamProgrammeSemesterMapping.objects.filter(exam_id=exam_id,status__in=status_data).first()
 
             serializer_data = ModerationExamProgrammeSemesterSerializer(exm_prgm_sem)
             
             course_type_id = [8,7,13]
-            obj_data = ProgrammeCourseSemester.objects.filter(programme_semester=exm_prgm_sem.programme_semester.id).exclude(course__course_type_id__in=course_type_id).order_by('course_order')       
+            obj_data = ProgrammeCourseSemester.objects.filter(programme_semester=exm_prgm_sem.programme_semester.id,scheme=scheme_id).exclude(course__course_type_id__in=course_type_id).order_by('course_order')       
             course_data = ProgramCourseListSerializers(obj_data,many=True)
 
             programmesemlast=ProgrammeSemester.objects.filter(programme=exm_prgm_sem.programme_semester.programme).order_by('semester__title').last()
