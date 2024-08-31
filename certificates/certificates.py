@@ -309,7 +309,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13
-                    # ,student_semester__student_details__candidate_code='63521133004'
+                    # ,student_semester__student_details__candidate_code='63120100009'
                    
                 )
                 .all().exclude(status_id=5)
@@ -2285,6 +2285,7 @@ class ConsolidatedMarkListGenerate(APIView):
                                     i['grade_point'] = j['grade_point']
 
                
+                print(grand_total)
                 data = {
                     "candidate_name": fullname,
                     "candidate_code": candidate_code,
@@ -19384,6 +19385,13 @@ class MarklistPortal(APIView):
                                         )
                                     )
 
+                                    total_awarded_mark=0
+                                    con_grand_total=0
+                                    for item in sgpa_mark:
+                                        item['total']=float(item['total'])
+                                        total_awarded_mark += float(item['total'])
+                                    con_grand_total=total_awarded_mark
+
                                     if tmp_lst:
                                         tmp_dict = tmp_lst[0]
                                         tmp_dict["max_mark"] = crs_temp["max_mark"]
@@ -20531,9 +20539,11 @@ class MarklistPortal(APIView):
                         if (esa_min == 0.0) or (esa_min == 0):
                             esa_min = "-"
 
-                        if course_pass == "PASSED":
-                            grand_total = total_previous + total_awarded
+                        if course_pass == "PASSED" and is_final_sem:
+                            grand_total = con_grand_total
+                            # grand_total = total_previous + total_awarded
                         else:
+                            
                             grand_total = total_awarded
 
                         # #f"{externalmark_list=}")
@@ -20744,6 +20754,7 @@ class MarklistPortal(APIView):
                             
 
                         if prgm_type_id == 12 and program_class_id == 7:
+                            
                             seen = set()
                             unique_list_of_dicts = []
 
@@ -20760,7 +20771,7 @@ class MarklistPortal(APIView):
                                     if(i["course_code"]==j["grade_couser"]):
                                         i["total"]=j["total"]
                                         grand_total+=i["total"]
-
+                        
                         
                         data = {
                             "candidate_name": fullname,
