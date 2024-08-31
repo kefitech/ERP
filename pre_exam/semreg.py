@@ -27,7 +27,7 @@ from rest_framework.filters import (
     OrderingFilter
 )
 
-
+from iteration_utilities import unique_everseen
 # from rest_framework.reverse import reverse
 
 # logger = logging.getLogger('django')
@@ -473,3 +473,535 @@ class SemregExistanceCheck(ListAPIView):
             if semreg != None:
                 flag=True
         return format_response(True,EXAM_FETCH_SUCCESS_MSG,data={"flag":flag},status_code=status.HTTP_200_OK,template_name="exam_list.html")
+    
+###########################################################TEACHER COURSE REGISTRATION START##################################################################
+
+class TeacherCourseRegistrationAcademicYear(ListAPIView):
+    def get(self,request):
+        try:
+            academic_year_list = AdmissionYearSerializer(AdmissionYearMaster.objects.filter(status_id = ACTIVE_STATE).order_by("-admission_year"), many = True)
+            return format_response(
+            True, 
+            "success",
+            data={
+            "academic_year": academic_year_list.data,
+            }, 
+            status_code=status.HTTP_200_OK, 
+            template_name='teacher_course_registration.html'
+            )
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,INTERNAL_SERVER_ERROR,{},status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+class TeacherCourseRegistrationTerm(ListAPIView):
+    def get(self,request):
+        try:
+            checked_data=request.GET.get('prgid_list')
+
+            list_prg=json.loads(checked_data)
+            prgs=list_prg.get('id')
+            term = CourseTermMaster.objects.all().order_by("id")
+            terms = []
+
+            for i in term:
+                terms.append({"term_id":i.id, "term_title":i.name, "term_code":i.code})
+
+            term_data = list(unique_everseen(terms))
+            programme = Programme.objects.filter(id__in = prgs)
+
+            prg=ProgrammeSerializers(programme,many=True).data
+            return format_response(True,"success",data={"term":term_data,"prog_list":prg},status_code=status.HTTP_200_OK,template_name='teacher_course_registration.html')
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,INTERNAL_SERVER_ERROR,{},status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+class TeacherCourseRegistrationProgrammeType(ListAPIView):
+    def post(self,request):
+        try:
+            prog_type = ProgrammeTypeMaster.objects.filter(id__in = [NEW_GEN,PG_REGULAR_SEM,BA_HONOURS,CSS,PROFESSIONAL,FYUGP]).all()
+            types = []
+
+            for i in prog_type:
+                types.append({"typ_id":i.id, "typ_name":i.title})
+
+            prg_type = list(unique_everseen(types))
+
+            return format_response(True,"success",data={"prgtype":prg_type},status_code=status.HTTP_200_OK,template_name='teacher_course_registration.html')
+
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,INTERNAL_SERVER_ERROR,{},status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+class TeacherCourseRegistrationProgrammeGroup(ListAPIView):
+    def post(self,request):
+        try:
+            prg_type = request.data['prg_type']
+
+            staffbase=StaffBase.objects.filter(user=request.user).first() 
+            staffsection=StaffSection.objects.filter(staff=staffbase) 
+            subsection=[subsect.sub_section for subsect in staffsection]
+            subsectionprg=SubsectionProgramme.objects.filter(sub_section_id__in=subsection,programme__programme_type_id=prg_type).order_by('-programme__title')
+            prg_grp = []
+            for grp in subsectionprg:
+                if grp.programme.programme_group not in prg_grp:
+                    prg_grp.append(grp.programme.programme_group)
+
+            programme_group_serializer=ProgrammeGroupSerializer(prg_grp,many=True)
+
+            return format_response(True,PROGRAMME_FETCH_SUCCESS_MSG,data={"programmegroup":programme_group_serializer.data},status_code=status.HTTP_200_OK,template_name='teacher_course_registration.html')
+
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST)
+        
+class TeacherCourseRegistrationProgrammeClass(ListAPIView):
+    def post(self,request):
+        try:
+            prg_type = request.data['prg_type']
+            prg_grp = request.data['prg_grp']
+
+            staffbase=StaffBase.objects.filter(user=request.user).first() 
+            staffsection=StaffSection.objects.filter(staff=staffbase) 
+            subsection=[subsect.sub_section for subsect in staffsection]
+            subsectionprg=SubsectionProgramme.objects.filter(sub_section_id__in=subsection,programme__programme_type_id=prg_type,programme__programme_group_id = prg_grp).order_by('-programme__title')
+            prg_class = []
+            for grp in subsectionprg:
+                if grp.programme.programme_class not in prg_class:
+                    prg_class.append(grp.programme.programme_class)
+
+            programme_class_serializer=ProgrammeClassSerializer(prg_class,many=True)
+
+            return format_response(True,PROGRAMME_FETCH_SUCCESS_MSG,data={"programme_class":programme_class_serializer.data},status_code=status.HTTP_200_OK,template_name='teacher_course_registration.html')
+
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST)
+class TeacherCourseRegistrationProgrammes(ListAPIView):
+    def post(self,request):
+        try:
+            prg_type = request.data.get('prg_type')
+            prg_grp = request.data.get('prggrp_id')
+            prg_cls = request.data.get('prgclass_id')
+            term_id = request.data.get('term_id')
+            acad_yrid = request.data.get('academicyear')
+
+            staffbase=StaffBase.objects.filter(user=request.user).first() 
+            staffsection=StaffSection.objects.filter(staff=staffbase) 
+            subsection=[subsect.sub_section for subsect in staffsection]
+            subsectionprg=SubsectionProgramme.objects.filter(sub_section_id__in=subsection,programme__programme_type_id=prg_type,programme__programme_group_id = prg_grp, programme__programme_class_id = prg_cls).order_by('programme__code')
+            prg = []
+            for i in subsectionprg:
+                if i.programme not in prg:
+                    prg.append(i.programme)
+
+            programme_list = ProgrammeSerializers(prg,many=True).data
+
+            return format_response(True,PROGRAMME_FETCH_SUCCESS_MSG,data={"programme_list":programme_list},status_code=status.HTTP_200_OK,template_name='teacher_course_registration.html')
+
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST)
+        
+class TeacherCourseRegistrationExistenceCheck(ListAPIView):
+    def get(self,request):
+        try:
+            checked_data=request.GET.get('prgid_list')
+            term_id = request.GET.get('term_id')
+            acad_yr_id = request.GET.get('academic_id')
+            list_prg=json.loads(checked_data)
+            prgs=list_prg.get('id')
+            flag=False
+
+            for i in prgs:
+                tcr_crs_reg_date = TeacherSemesterRegistrationLastDate.objects.filter(programme=i,academic_year = acad_yr_id, term = term_id, status_id__in = [ACTIVE_STATE,PENDING_STATE]).first()
+                if tcr_crs_reg_date !=None:
+                    flag = True
+
+            return format_response(True,EXAM_FETCH_SUCCESS_MSG,data={"flag":flag},status_code=status.HTTP_200_OK,template_name="teacher_course_registration.html")
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST)
+        
+class TeacherCourseRegistrationAdd(ListAPIView):
+    def post(self,request):
+        try:
+            semesterreg=request.data.get('tcrcrsreg')
+            created_by=request.user
+            next_status=State.objects.filter(label="PENDING").first()
+            for reg in semesterreg:
+                start=reg['start_date']
+                end_date=reg['end_date']
+                tcr_crs_reg=TeacherSemesterRegistrationLastDate(academic_year_id=reg['academic_year'],term_id = reg['term'],programme_id=reg['programme'],start_date=start,end_date=end_date,created_by=created_by,status=next_status)
+                tcr_crs_reg.comments="Teacher Course Registration Added"
+                tcr_crs_reg.save()
+            return format_response(True,TEACHER_COURSE_ALLOCATION_DATES_ASSIGNED,status_code=status.HTTP_200_OK, template_name='teacher_course_registration.html')
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+class TeacherCourseRegistrationListAcademicYear(ListAPIView):
+    def get(self,request):
+        try:
+            academic_year_list = AdmissionYearSerializer(AdmissionYearMaster.objects.filter(status_id = ACTIVE_STATE).order_by("-admission_year"), many = True)
+            return format_response(
+            True, 
+            "success",
+            data={
+            "academic_year": academic_year_list.data,
+            }, 
+            status_code=status.HTTP_200_OK, 
+            template_name='teacher_course_registration_list.html'
+            )
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,INTERNAL_SERVER_ERROR,{},status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+class TeacherCourseRegistrationListTerm(ListAPIView):
+    def post(self,request):
+        try:
+            term = CourseTermMaster.objects.all().order_by("id")
+
+            term_data = CourseTermCodeSerializer(term, many=True).data
+            return format_response(True,"success",data={"term":term_data},status_code=status.HTTP_200_OK,template_name='teacher_course_registration_list.html')
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,INTERNAL_SERVER_ERROR,{},status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+class TeacherCourseRegistrationListProgrammeType(ListAPIView):
+    def post(self,request):
+        try:
+            staffbase=StaffBase.objects.filter(user=request.user).first() 
+            staffsection=StaffSection.objects.filter(staff=staffbase) 
+            subsection=[subsect.sub_section for subsect in staffsection]
+            subsectionprg=SubsectionProgramme.objects.filter(sub_section_id__in=subsection).all()
+            prg_typ = []
+            for i in subsectionprg:
+                if i.programme.programme_type not in prg_typ:
+                    prg_typ.append(i.programme.programme_type)
+            prg_type = ProgrammeTypeMasterSerializer(prg_typ, many=True).data
+
+            return format_response(True,"success",data={"prgtype":prg_type},status_code=status.HTTP_200_OK,template_name='teacher_course_registration_list.html')
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+class TeacherCourseRegistrationListProgramme(ListAPIView):
+    def post(self,request):
+        try:
+            term = request.data.get('term')
+            acad_yr = request.data.get('academic_year')
+            prg_type = request.data.get('prg_type')
+            prg_class = request.data.get('prg_class')
+            prg_grp = request.data.get('prg_grp')
+
+            staffbase=StaffBase.objects.filter(user=request.user).first() 
+            staffsection=StaffSection.objects.filter(staff=staffbase) 
+            subsection=[subsect.sub_section for subsect in staffsection]
+            subsectionprg=SubsectionProgramme.objects.filter(sub_section_id__in=subsection,programme__programme_type_id=prg_type,programme__programme_group_id = prg_grp, programme__programme_class_id = prg_class).all().order_by("programme__code")
+            prg = []
+            for i in subsectionprg:
+                if i.programme.id not in prg:
+                    prg.append(i.programme.id)
+
+            tchr_sem_reg = TeacherSemesterRegistrationLastDate.objects.filter(programme_id__in = prg, term_id = term, academic_year_id = acad_yr, status_id__in =[ACTIVE_STATE,PENDING_STATE]).all()
+
+            tchr_cors_date_serializer = TeacherSemRegDateSerializer(tchr_sem_reg,many = True).data
+
+            return format_response(True,"success",data={"tchrcors_date":tchr_cors_date_serializer},status_code=status.HTTP_200_OK,template_name='teacher_course_registration_list.html')
+
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+class TeacherCourseRegistrationApprovalList(ListAPIView):
+    def get(self,request):
+        try:
+            checked_data=request.GET.get('tchrdate_list')
+            list_prg=json.loads(checked_data)
+            tcrdate=list_prg.get('id')
+
+            tchrsemreg_datelist = TeacherSemesterRegistrationLastDate.objects.filter(id__in = tcrdate).all()
+            tchrcorsreg_date_serializer = TeacherSemRegDateSerializer(tchrsemreg_datelist,many=True).data
+
+            tchrdate_hist = HistoricalTeacherSemesterRegistrationLastDate.objects.filter(id__in = tcrdate)
+            tchrcorshist_date = TeacherCourseDateHistorySerializer(tchrdate_hist,many=True).data
+
+            return format_response(True,"success",data={"tchrcors_date":tchrcorsreg_date_serializer,"histtchr_date":tchrcorshist_date},status_code=status.HTTP_200_OK,template_name='teacher_course_registration_list.html')
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+class TeacherCourseRegistrationListApprove(ListAPIView):
+    def post(self,request):
+        try:
+            checked_data = request.data.get('tcrdate_list')
+            list_date = json.loads(checked_data)
+            tcrdate_id = list_date.get('id')
+            comment=request.data.get('comment')
+            approved_by=request.user
+            updated_on=timezone.now()
+            state = State.objects.filter(label = "ACTIVE").first()
+            for date in tcrdate_id:
+                tchrcorsregdate = TeacherSemesterRegistrationLastDate.objects.filter(id = date).first()
+                tchrcorsregdate.status = state
+                tchrcorsregdate.updated_on = updated_on
+                tchrcorsregdate.updated_by = approved_by
+                tchrcorsregdate.comments = comment
+                tchrcorsregdate.save()
+
+            return format_response(True,TEACHER_COURSE_ALLOCATION_DATES_APPROVED,status_code=status.HTTP_200_OK, template_name='teacher_course_registration_list.html')
+
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+class TeacherCourseRegistrationDateExtend(ListAPIView):
+    def post(self,request):
+        try:
+            tchrdate_id = request.data.get('id')
+            extend_date = request.data.get('end')
+            extended_by = request.user
+            updated_on=timezone.now()
+            state = State.objects.filter(label = "PENDING").first()
+            for i in tchrdate_id:
+                tcrdate = TeacherSemesterRegistrationLastDate.objects.filter(id = i).first()
+                tcrdate.end_date = extend_date
+                tcrdate.status = state
+                tcrdate.updated_on = updated_on
+                tcrdate.updated_by = extended_by
+                tcrdate.comments = "Teacher Course Registration Date Extended!"
+                tcrdate.save()
+
+            return format_response(True,TEACHER_COURSE_ALLOCATION_DATES_EXTENDED,status_code=status.HTTP_200_OK, template_name='teacher_course_registration_list.html')
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+class TeacherCourseRegistrationDateDelete(ListAPIView):
+    def post(self,request):
+        try:
+            tcr_id = request.data.get('id')
+            approved_by=request.user
+            updated_on=timezone.now()
+            state = State.objects.filter(label="DELETE").first()
+            tcrdate = TeacherSemesterRegistrationLastDate.objects.filter(id=tcr_id).first()
+            tcrdate.status = state
+            tcrdate.comments = "Deleted!"
+            tcrdate.updated_by = approved_by
+            tcrdate.updated_on = updated_on
+            tcrdate.save()
+
+            return format_response(True,TEACHER_COURSE_ALLOCATION_DATES_DELETED,status_code=status.HTTP_200_OK, template_name='teacher_course_registration_list.html')
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+class TeacherCourseRegistrationDateView(ListAPIView):
+    def get(self,request):
+        try:
+            tcr_id = request.GET.get('tcrdate_id')
+            tcrdate = TeacherSemesterRegistrationLastDate.objects.filter(id=tcr_id).first()
+            tcrdate_ser = TeacherSemRegDateSerializer(tcrdate).data
+
+            return format_response(True,"success",data={"tchrcors_date":tcrdate_ser},status_code=status.HTTP_200_OK,template_name='teacher_course_registration_list.html')
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+class TeacherCourseRegistrationDateEdit(ListAPIView):
+    def post(self,request):
+        try:
+            start_date = request.data.get('start_date')
+            end_date = request.data.get('end_date')
+            tchr_id = request.data.get('id')
+
+            tcrdate = TeacherSemesterRegistrationLastDate.objects.filter(id = tchr_id).first()
+            tcrdate.start_date = start_date
+            tcrdate.end_date = end_date
+            tcrdate.comments = "Teacher Course Registration Edited"
+            tcrdate.updated_by = request.user
+            tcrdate.updated_on = timezone.now()
+            tcrdate.save()
+
+            return format_response(True,TEACHER_COURSE_ALLOCATION_DATES_EDITED,data={},status_code=status.HTTP_200_OK,template_name='teacher_course_registration_list.html')
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+class TeacherProfileUpdateDate(ListAPIView):
+    def get(self,request):
+        try:
+            academic_yr = AdmissionYearMaster.objects.filter(status_id = ACTIVE_STATE).all().order_by("-admission_year")
+            acad_year = []
+            for i in academic_yr:
+                acad_year.append({"yr_id":i.id, "admis_yr":i.admission_year, "acad_yr":i.academic_year})
+
+            academic_year = list(unique_everseen(acad_year))
+
+            return format_response(True,YEAR_FETCH_SUCCESS_MSG,data={"academic_year":academic_year},status_code=status.HTTP_200_OK,template_name='tcr_schdl_date.html')
+
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+class TeacherProfileUpdateDateList(ListAPIView):
+    def post(self,request):
+        try:
+            acad_yr = request.POST.get('acad_year')
+            tcr_prof_date = TeacherProfileUpdatePeriod.objects.filter(academic_year_id = acad_yr, status_id__in = [ACTIVE_STATE]).all().order_by("term_id")
+            tcr_date = TeacherUpdateDateSerializer(tcr_prof_date,many=True).data
+
+            return format_response(True,YEAR_FETCH_SUCCESS_MSG,data={"tcr_date":tcr_date},status_code=status.HTTP_200_OK,template_name='tcr_schdl_date.html')
+
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR) 
+        
+class TeacherProfileUpdateDateTerm(ListAPIView):
+    def post(self,request):
+        try:
+            acad_yr = request.data['acad_year']
+            academ = AdmissionYearMaster.objects.filter(id = acad_yr).first()
+            academic_year = academ.academic_year
+            term_master = CourseTermMaster.objects.filter(status_id = ACTIVE_STATE).all()
+            terms = []
+            for i in term_master:
+                terms.append({"term_id":i.id, "term_name":i.name, "term_code":i.code})
+
+            term = list(unique_everseen(terms))
+
+            return format_response(True,"success",data = {"term":term, "acad_year":academic_year },status_code=status.HTTP_200_OK,template_name='tcr_schdl_date.html')
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+class TeacherProfileUpdateDateExistenceCheck(ListAPIView):
+    def post(self,request):
+        try:
+            user = request.user
+            created_on = timezone.now()
+            acadyr_id = request.data['acad_year']
+            term_id = request.data['term']
+            prof_date = TeacherProfileUpdatePeriod.objects.filter(academic_year_id = acadyr_id, term_id = term_id, status_id = ACTIVE_STATE).first()
+            flag = False
+            if prof_date != None:
+                flag = True
+            else:
+                flag = False
+
+            print('\nflllfll',flag)
+                
+            return format_response(True,"success",data={"flag":flag},status_code=status.HTTP_200_OK,template_name='tcr_schdl_date.html')
+            
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+class TeacherProfileUpdateDateAdd(ListAPIView):
+    def post(self,request):
+        try:
+            print("tttttttttt")
+            user = request.user
+            created_on = timezone.now()
+            acadyr_id = request.data['acad_year']
+            term_id = request.data['term']
+            start_date = request.data['start_date']
+            end_date = request.data['end_date']
+            prof_date = TeacherProfileUpdatePeriod.objects.create(academic_year_id = acadyr_id,
+                                                                  term_id = term_id,
+                                                                  start_date = start_date,
+                                                                  end_date = end_date,
+                                                                  created_by = user,
+                                                                  comments = "Profile Updation Date Created!",
+                                                                  created_on = created_on,
+                                                                  status_id = ACTIVE_STATE)
+            prof_date.save()
+
+            return format_response(True,TEACHER_PROFILE_UPDATE_DATES_CREATED,{},status_code=status.HTTP_200_OK,template_name='tcr_schdl_date.html')
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+class TeacherProfileUpdateDateView(ListAPIView):
+    def get(self,request):
+        try:
+            print('eeeee')
+            tcrup_date_id = request.GET.get('tcrdate_id')
+            print('rrrrr',tcrup_date_id)
+            tcrprof_date = TeacherProfileUpdatePeriod.objects.filter(id = tcrup_date_id).first()
+            
+            date_details = TeacherUpdateDateSerializer(tcrprof_date).data
+
+            return format_response(True,"success",data={'tcrprof_date':date_details},status_code=status.HTTP_200_OK)
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+class TeacherProfileUpdateDateEdit(ListAPIView):
+    def post(self,request):
+        try:
+            start_date = request.data.get('start_date')
+            end_date = request.data.get('end_date')
+            tchr_id = request.data.get('id')
+
+            tcrdate = TeacherProfileUpdatePeriod.objects.filter(id = tchr_id).first()
+            tcrdate.start_date = start_date
+            tcrdate.end_date = end_date
+            tcrdate.comments = "Profile updation dates edited!"
+            tcrdate.updated_by = request.user
+            tcrdate.updated_on = timezone.now()
+            tcrdate.save()
+
+            return format_response(True,TEACHER_PROFILE_UPDATE_DATES_EDITED,data={},status_code=status.HTTP_200_OK,template_name='tcr_schdl_date.html')
+
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+class TeacherProfileUpdateDateExtend(ListAPIView):
+    def post(self,request):
+        try:
+            date_id = request.data.get('id')
+            print('ttttt',date_id)
+            e_date = request.data.get('end')
+            print('wwwwwwwww',e_date)
+
+            tcrdate = TeacherProfileUpdatePeriod.objects.filter(id = date_id).first()
+            tcrdate.end_date = e_date
+            tcrdate.comments = "Profile updation date extended!"
+            tcrdate.updated_by = request.user
+            tcrdate.updated_on = timezone.now()
+            tcrdate.save()
+
+            return format_response(True,TEACHER_PROFILE_UPDATE_DATES_EXTENDED,data={},status_code=status.HTTP_200_OK,template_name='tcr_schdl_date.html')
+
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+class TeacherProfileUpdateDateDelete(ListAPIView):
+    def post(self,request):
+        try:
+            date_id = request.data.get('id')
+
+            tcrdate = TeacherProfileUpdatePeriod.objects.filter(id = date_id).first()
+            tcrdate.status_id = DELETE_STATE
+            tcrdate.comments = "Deleted!"
+            tcrdate.updated_by = request.user
+            tcrdate.updated_on = timezone.now()
+            tcrdate.save()
+
+            return format_response(True,TEACHER_PROFILE_UPDATE_DATE_DELETED,data={},status_code=status.HTTP_200_OK,template_name='tcr_schdl_date.html')
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            
+
+            
+
+            
+
+
+
+

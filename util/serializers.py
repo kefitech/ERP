@@ -9,7 +9,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import padding
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.backends import default_backend
-
+from django.utils import timezone
 from rest_framework import serializers #importing restfrmaework
 from.models import * # importing modeles we created
 from django.contrib.auth.models import User
@@ -9273,3 +9273,99 @@ class YearlyTransferSerializer(serializers.ModelSerializer):
             logger.error(e,exc_info=True)
             return "NA"
 
+class TeacherIndexSerializer(serializers.ModelSerializer):
+    last_update = serializers.SerializerMethodField()
+    created_by = serializers.SerializerMethodField()
+    department = serializers.SerializerMethodField()
+    college = serializers.SerializerMethodField()
+    last_update_status = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CollegeTeacher
+        fields = ["id","created_on", "created_by", "updated_on", "last_update", "teacher_id","department","college","last_update_status","status_id"]
+
+    def get_last_update(self,obj):
+        try:
+            tcr_index = TeacherIndexCardStatus.objects.filter(teacher_id = obj.teacher_id).first()
+            if tcr_index is not None:
+                update_on = tcr_index.updated_on
+                if update_on != None:
+                    update_date = update_on.date()
+                else:
+                    update_date = tcr_index.created_on.date()
+
+            else:
+                update_on = obj.updated_on
+                if update_on is not None:
+                    update_date = update_on.date()
+                else:
+                    update_date = obj.created_on.date()
+
+            last_update = dt.strftime(update_date, '%d/%m/%Y')
+                
+            return last_update
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+        
+    def get_created_by(self,obj):
+        user=User.objects.filter(id=obj.teacher.user.id).first()
+        return user.get_full_name()
+    
+    def get_department(self,obj):
+        try:
+            department = obj.department
+            if department is not None:
+                return department.title
+            else:
+                return "NA"
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+        
+    def get_college(self,obj):
+        try:
+            college_name = obj.college.name
+            college_code = obj.college.code
+
+            return college_name+" ("+college_code+")"
+
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+        
+    def get_last_update_status(self, obj):
+        try:
+            update_period = self.context.get('update_period')  # Get the update period from context
+            if not update_period:
+                return "NA"
+            
+            tcr_index = TeacherIndexCardStatus.objects.filter(teacher_id = obj.teacher_id).first()
+            if tcr_index is not None:
+                update_on = tcr_index.updated_on
+                if update_on is not None:
+                    update_date = update_on.date()
+                else:
+                    update_date = tcr_index.created_on.date()
+            else:
+                update_on = obj.updated_on
+                if update_on is not None:
+                    update_date = update_on.date()
+                else:
+                    update_date = obj.created_on.date()
+
+            if update_period.start_date <= update_date <= update_period.end_date and tcr_index.status_id == ACTIVE_STATE:
+                return "N1"
+            elif update_period.start_date <= update_date <= update_period.end_date and tcr_index.status_id == PENDING_STATE:
+                return "N2"
+            elif update_period.start_date >update_date:
+                return "N3"
+            else:
+                return "NA"
+
+        except Exception as e:
+            logger.error(e, exc_info=True)
+            return "NA"
+        
