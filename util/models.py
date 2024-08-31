@@ -4670,8 +4670,9 @@ class ControllerApprovedTeacherList(Base):
 class AnswerSheetList(Base):
 
     name= models.CharField(max_length=200,unique=True,blank=False,null=False)
-    count = models.IntegerField(max_length=200,null=False,blank=False)
+    count = models.IntegerField(null=False,blank=False)
     code = models.CharField(max_length=200,unique=True,null=False,blank=False)
+    paper_type = models.CharField(max_length=200,null=False,blank=False,default="NA")
     description = models.CharField(max_length=400)
 
     class Meta:
@@ -4680,7 +4681,7 @@ class AnswerSheetList(Base):
 class AnswerSheetRequest(Base):
     college=models.ForeignKey(AffiliatedCollege,on_delete=models.CASCADE,blank=False,null=False)
     answer_sheet=models.ForeignKey(AnswerSheetList,on_delete=models.CASCADE,blank=False,null=False)
-    bundle_count=models.IntegerField(max_length=200,null=False,blank=False)
+    bundle_count=models.IntegerField(null=False,blank=False)
 
     class Meta:
         db_table = "pgd_ans_sheet_req"
@@ -4688,7 +4689,7 @@ class AnswerSheetRequest(Base):
 class AnswerSheetAllocate(Base):
     
     answer_sheet_req=models.ForeignKey(AnswerSheetRequest,on_delete=models.CASCADE,blank=False,null=False)
-    bundle_allocated=models.IntegerField(max_length=200,null=False,blank=False)
+    bundle_allocated=models.IntegerField(null=False,blank=False)
     bundle_code=models.CharField(max_length=200,null=False,blank=False)
 
     class Meta:
@@ -4703,3 +4704,4 @@ class TeacherProfileUpdatePeriod(Base):
 
     class Meta:
         db_table = "pgd_tchr_prof_update_period"     
+
