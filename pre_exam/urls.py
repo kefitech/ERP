@@ -245,8 +245,25 @@ urlpatterns = [
     path('prggroup-semreglist',semreg.ProgrammeGroupList.as_view(),name='prggroup-semreglist'),    
     path('prgclass-semreglist',semreg.ProgrammeClassList.as_view(),name='prgclass-semreglist'), 
 
-
-
+    #============================================Teacher Course Allocation============================================================#
+    path('teacher-course-registration',semreg.TeacherCourseRegistrationAcademicYear.as_view(),name='teacher-course-registration'),
+    path('teacher-course-registration-term',semreg.TeacherCourseRegistrationTerm.as_view(),name='teacher-course-registration-term'),
+    path('teacher-course-registration-programme-type',semreg.TeacherCourseRegistrationProgrammeType.as_view(),name='teacher-course-registration-programme-type'),
+    path('teacher-course-registration-programme-group',semreg.TeacherCourseRegistrationProgrammeGroup.as_view(),name='teacher-course-registration-programme-group'),
+    path('teacher-course-registration-programme-class',semreg.TeacherCourseRegistrationProgrammeClass.as_view(),name='teacher-course-registration-programme-class'),
+    path('teacher-course-registration-programme-list',semreg.TeacherCourseRegistrationProgrammes.as_view(),name='teacher-course-registration-programme-list'),
+    path('teacher-course-registration-existence-check',semreg.TeacherCourseRegistrationExistenceCheck.as_view(),name='teacher-course-registration-existence-check'),
+    path('teacher-course-registration-add',semreg.TeacherCourseRegistrationAdd.as_view(),name='teacher-course-registration-add'),
+    path('teacher-course-registration-list',semreg.TeacherCourseRegistrationListAcademicYear.as_view(),name='teacher-course-registration-list'),
+    path('teacher-course-registration-list-term',semreg.TeacherCourseRegistrationListTerm.as_view(),name='teacher-course-registration-list-term'),
+    path('teacher-course-registration-list-programme-type',semreg.TeacherCourseRegistrationListProgrammeType.as_view(),name='teacher-course-registration-list-programme-type'),
+    path('teacher-course-registration-list-programme',semreg.TeacherCourseRegistrationListProgramme.as_view(),name='teacher-course-registration-list-programme'),
+    path('teacher-course-registration-date-approval-list',semreg.TeacherCourseRegistrationApprovalList.as_view(),name='teacher-course-registration-date-approval-list'),
+    path('teacher-course-registration-date-list-approval',semreg.TeacherCourseRegistrationListApprove.as_view(),name='teacher-course-registration-date-list-approval'),
+    path('teacher-course-registration-date-extend',semreg.TeacherCourseRegistrationDateExtend.as_view(),name='teacher-course-registration-date-extend'),
+    path('teacher-course-registration-date-delete',semreg.TeacherCourseRegistrationDateDelete.as_view(),name='teacher-course-registration-date-delete'),
+    path('teacher-course-registration-date-view',semreg.TeacherCourseRegistrationDateView.as_view(),name='teacher-course-registration-date-view'),
+    path('teacher-course-registration-date-edit',semreg.TeacherCourseRegistrationDateEdit.as_view(),name='teacher-course-registration-date-edit'),
 
    #===================================================================================================================================
    #=============================================Notice Board==========================================================================#
@@ -355,6 +372,17 @@ urlpatterns = [
     path('ca-date-fetch',ca_datextension.CamarkEndate.as_view(), name='ca-date-fetch'),
     path('ca-date-submit',ca_datextension.CadatemarkDateExtension.as_view(), name='ca-date-submit'),
     path('ca-push-down',ca_datextension.PushDown.as_view(), name='ca-push-down'),
+
+  #===========================================Teacher Profile Update Date ==============================================#
+    path('teacher_profile_update_date',semreg.TeacherProfileUpdateDate.as_view(),name='teacher_profile_update_date'),
+    path('teacher_profile_update_date_list',semreg.TeacherProfileUpdateDateList.as_view(),name='teacher_profile_update_date_list'),
+    path('teacher_profile_update_date_term',semreg.TeacherProfileUpdateDateTerm.as_view(),name='teacher_profile_update_date_term'),
+    path('teacher_profile_update_date_exist',semreg.TeacherProfileUpdateDateExistenceCheck.as_view(),name='teacher_profile_update_date_exist'),
+    path('teacher_profile_update_date_add',semreg.TeacherProfileUpdateDateAdd.as_view(),name='teacher_profile_update_date_add'),
+    path('teacher_profile_update_date_view',semreg.TeacherProfileUpdateDateView.as_view(),name='teacher_profile_update_date_view'),
+    path('teacher_profile_update_date_edit',semreg.TeacherProfileUpdateDateEdit.as_view(),name='teacher_profile_update_date_edit'),
+    path('teacher_profile_update_date_extend',semreg.TeacherProfileUpdateDateExtend.as_view(),name='teacher_profile_update_date_extend'),
+    path('teacher_profile_update_date_delete',semreg.TeacherProfileUpdateDateDelete.as_view(),name='teacher_profile_update_date_delete'),
 
 ]
 

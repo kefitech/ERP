@@ -1,0 +1,986 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block additional_styles %}
+<!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM STYLES -->
+<link href="{%static 'plugins/apex/apexcharts.css' %}" rel="stylesheet" type="text/css">
+<link rel="stylesheet" type="text/css" href="{%static 'assets/css/widgets/modules-widgets.css' %}">
+<!-- END PAGE LEVEL PLUGINS/CUSTOM STYLES -->
+<link rel="stylesheet" href="path/to/font-awesome/css/font-awesome.min.css" type="image/x-icon">
+<!-- BEGIN THEME GLOBAL STYLES -->
+<link href="{% static 'plugins/flatpickr/flatpickr.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/noUiSlider/nouislider.min.css' %}" rel="stylesheet" type="text/css">
+<!-- END THEME GLOBAL STYLES -->
+<!--  BEGIN CUSTOM STYLE FILE  -->
+<link href="{% static 'assets/css/scrollspyNav.css' %}" rel="stylesheet" type="text/css" />
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css' %}">
+<link href="{% static 'plugins/flatpickr/custom-flatpickr.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css' %}" rel="stylesheet" type="text/css">
+
+
+<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.6.3/css/all.css"
+    integrity="sha384-UHRtZLI+pbxtHCWp1t77Bi1L4ZtiqrqD80Kn4Z8NTSRyMA2Fd33n5dQ8lWUE00s/" crossorigin="anonymous">
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-table@1.18.2/dist/bootstrap-table.min.css">
+
+<style>
+    #formValidate .wizard>.content {
+        min-height: 25em;
+    }
+
+    #example-vertical.wizard>.content {
+        min-height: 24.5em;
+    }
+
+    #dbl {
+        display: none;
+    }
+
+    #dbls {
+        display: none;
+    }
+
+    .clipboard {
+        background-color: #f1f2f3;
+        padding: 20px;
+        border-radius: 6px;
+    }
+
+    .history {
+        color: crimson;
+        font-weight: 800;
+        font-size: 14px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        text-align: center;
+    }
+</style>
+
+<style>
+    input[type=date]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=date]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+
+    input[type=month]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=month]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+
+    input[type=time]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=time]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+</style>
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+<!-- END PAGE LEVEL STYLES -->
+<!-- BEGIN THEME GLOBAL STYLES -->
+<link href="{% static 'plugins/animate/animate.css' %}" rel="stylesheet" type="text/css" />
+<script src="{% static 'plugins/sweetalerts/promise-polyfill.js' %}"></script>
+<link href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}" rel="stylesheet" type="text/css" />
+<link href="{% static 'plugins/sweetalerts/sweetalert.css' %}" rel="stylesheet" type="text/css" />
+<link href="{% static 'assets/css/components/custom-sweetalert.css' %}" rel="stylesheet" type="text/css" />
+
+{% endblock additional_styles %}
+
+{% block content %}
+
+<div class="row layout-top-spacing" id="cancel-row">
+    <div class="d-flex justify-content-between w-100" id="pgm_type_div">
+        <div id="date_time_picker" class=" layout-top-spacing">
+            <div class="seperator-header mx-3">
+                <h4 class="">Teacher Profile Updation Schedule</h4>
+            </div>
+        </div>
+        <div>
+            <nav class="breadcrumb-one" aria-label="breadcrumb">
+                <ol class="breadcrumb bg-white mt-3">
+                    <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page"><span>Teacher Profile Updation Schedule</span></li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="pl-4">
+            <form name="dform" id="filterform" method="POST">
+                {% csrf_token %}
+                <div class="col mb-4" style="margin: auto;">
+                    <div class="row">
+                        <div class="col">
+                        </div>
+                    </div>
+                    <div class="filterz">
+                        <div class="row form-sec">
+                            <div class="col-3 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" id="academic_year" name="academic_year" required>
+                                        <option value="" disabled selected></option>
+                                        {% for i in data.academic_year %}
+                                        <option value="{{i.yr_id}}">{{i.acad_yr}}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Academic Year</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12" style="text-align: right; padding: 0px;">
+                            <button class="btn btn-danger mt-1 mb-1" type="reset" id="reset_button">Reset</button>
+                            <button class="btn btn-primary mt-1 mb-1 submitbutton" type="button" id = "submitbutton">Submit</button>
+                        </div>
+                    </div>
+
+                    <div class="row layout-top-spacing">
+                        <div class="col-xl-12 col-lg-12 col-sm-12  layout-spacing">
+                            <div id="main_table" class="widget-content br-6">
+                                <div class="table-responsive mt-3 mb-4">
+                                    <table id="style-3" class="table style-3 mt-3">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center">Sl.No.</th>
+                                                <th class="text-center">Academic&nbsp;Year</th>
+                                                <th class="text-center">Term</th>
+                                                <th class="text-center">Start&nbsp;Date</th>
+                                                <th class="text-center">End&nbsp;Date</th>
+                                                <th class="text-center">Status</th>
+                                                <th class="text-center">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="prof_update_dates">
+
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div id="dbl" class="col" style="text-align: center; margin-top: 30px">
+                                    <button class="btn btn-primary mt-3 mb-2" type="button" id="date_add" data-toggle="modal" data-target=".bd-example-modal-lgsb">
+                                        Schedule
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+<!------------------------------------------------------------------- Create Date --------------------------------------------------------------------------->
+
+                    <div class="modal fade bd-example-modal-lgsb" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true" id="modal_id">
+                        <div class="modal-dialog modal-lg" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header" style="background: #8c12a2; color: #FFFFFF;">
+                                    <div class="col row" style="text-align: center;">
+                                        <div class="col" style="padding: 1% 0px 1% 0px;">
+                                            <span style="margin: auto; font-size: 18px;">Schedule</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-body" style="padding: 20px">
+                                    <div style="padding: 5px;">
+                                        <div class="">
+                                            <div class="table-responsive mb-4">
+                                                <div class="table-responsive">
+                                                    <table style="margin-bottom: 30px;" id='dept_table'>
+                                                        <tr style="text-align: left; font-size: 14px;">
+                                                            <td class="space" >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Academic Year</td>
+                                                            <td class="space" style="text-align: center">&nbsp;&nbsp;:&nbsp;&nbsp;</td>
+                                                            <td class="space" id="academic_yr" style = "font-weight:bold;"></td>
+                                                            <td class="space" style="text-align: right;"></td>
+                                                            <td class="space" style="text-align: right;"></td>
+                                                            <td class="space" style="text-align: right;"></td>
+                                                        </tr>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                            <div class="pl-2 pr-2">
+                                                <div class="col-12 history mb-3">
+                                                    <code style="font-size: 14px; font-weight: 700;">Assign Teacher Profile Updation Dates</code>
+                                                </div>
+                                                <div class="border border-primary" style="border-radius: 5px; max-width: 700px; padding: 4%; margin: auto;">
+                                                    <br>
+
+                                                    <div class="row form-sec">
+                                                        <div class="col mb-2">
+                                                            <div class="select">
+                                                                <select class="select-text" id="term" name="term"></select>
+                                                                <span class="select-highlight"></span>
+                                                                <span class="select-bar"></span>
+                                                                <label class="select-label">Term</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col mb-2">
+                                                            <input class="input-text reshedule_start_date" type="date" placeholder=" " id="start_date" name="start_date" aria-describedby="emailHelp">
+                                                            <label>Start Date</label>
+                                                            <div class="cover"></div>
+                                                            <small id="emailHelp" class="form-text text-muted">Enter start date here...</small>
+                                                        </div>
+                                                        <div class="col mb-2">
+                                                            <input class="input-text reshedule_end_date" type="date" placeholder=" " id="end_date" name="end_date" aria-describedby="emailHelp">
+                                                            <label>End Date</label>
+                                                            <div class="cover"></div>
+                                                            <small id="emailHelp" class="form-text text-muted">Enter end date here...</small>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button class="btn" data-dismiss="modal">Cancel</button>
+                                    <button type="button" id="assign_date" class="btn btn-primary">Assign Dates</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+<!---------------------------------------------------------------- End Create Date ------------------------------------------------------------------------->
+
+<!------------------------------------------------------------------- View Date ---------------------------------------------------------------------------->
+
+                    <div class="modal fade bd-example-modal-lgs" role="dialog"  tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true" id="modal_id1">
+                        <div class="modal-dialog modal-lg" role="document">
+                            <div class="modal-content">
+
+                                <div class="modal-header" style="background: #8c12a2; color: #FFFFFF;">
+                                    <div class="col row" style="text-align: center;">
+                                        <div class="col" style="padding: 1% 0px 1% 0px;">
+                                            <span style="margin: auto; font-size: 20px;">View</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="modal-body" id="#modal{{d.id}}" style="padding: 2%;">
+                                    <div style="padding: 0px 20px 0px 20px;">
+                                        <div class="col-12 history">
+                                            <code style="font-size: 14px; font-weight: 700;">Teacher Updation Schedule Details</code>
+                                        </div>
+                                        <table class="table table-hover mb-4">
+                                            <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">
+                                                <td style="color: black;">Academic Year</td>
+                                                <td style="color: black;">&nbsp;:&nbsp;</td>
+                                                <td style="color: black;" id="viewacademicyear"></td>
+                                            </tr>
+                                            <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">
+                                                <td style="color: black;">Term</td>
+                                                <td style="color: black;">&nbsp;:&nbsp;</td>
+                                                <td style="color: black;" id="viewterm"></td>
+                                            </tr>
+                                            <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">
+                                                <td style="color: black;">Start Date</td>
+                                                <td style="color: black;">&nbsp;:&nbsp;</td>
+                                                <td style="color: black;" id="viewstartdate"></td>
+                                            </tr>
+                                            <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">
+                                                <td style="color: black;">End Date</td>
+                                                <td style="color: black;">&nbsp;:&nbsp;</td>
+                                                <td style="color: black;" id="viewenddate"></td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                    <div class="col-12 mt-3" id="created_by">
+                                        <p style="float: right;">Created By :  &nbsp;|&nbsp; Created On : </p>
+                                    </div><br>
+                                </div>
+
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+<!------------------------------------------------------------------- End View Date ------------------------------------------------------------------------->
+
+<!------------------------------------------------------------------------ Edit --------------------------------------------------------------------------->
+
+                    <div class="modal fade bd-example-modal-lgss" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true" id="modal_id2">
+                        <div class="modal-dialog modal-lg" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header" style="background: #8c12a2; color: #FFFFFF;">
+                                    <div class="col row" style="text-align: center;">
+                                        <div class="col" style="padding: 1% 0px 1% 0px;">
+                                            <span style="margin: auto; font-size: 18px;" id="exam_title3">Edit</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-body" style="padding: 2% 2% 0% 2%;">
+                                    <div class="table-responsive" style="padding: 0px 20px 0px 20px;">
+                                        <div class="col-12 history">
+                                            <code style="font-size: 14px; font-weight: 700;">Teacher Updation Schedule Edit</code>
+                                        </div>
+                                        <table class="table table-hover mb-4">
+                                            <tbody id="modal_table2">
+                                                <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">
+                                                    <td style="color: black;">Academic Year</td>
+                                                    <td style="color: black;">&nbsp;:&nbsp;</td>
+                                                    <td style="color: black;" id="editacademicyear"></td>
+                                                </tr>
+                                                <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">
+                                                    <td style="color: black;">Term</td>
+                                                    <td style="color: black;">&nbsp;:&nbsp;</td>
+                                                    <td style="color: black;" id="editterm"></td>
+                                                </tr>
+                                                <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">
+                                                    <td style="color: black;">Start Date</td>
+                                                    <td style="color: black;">&nbsp;:&nbsp;</td>
+                                                    <td style="color: black;" id="editstartdate"></td>
+                                                </tr>
+                                                <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;">
+                                                    <td style="color: black;">End Date</td>
+                                                    <td style="color: black;">&nbsp;:&nbsp;</td>
+                                                    <td style="color: black;" id="editenddate"></td>
+                                                </tr>
+                                                <tr style="background: #f1f2f3; border-top: 1px solid #dee2e6;" hidden>
+                                                    <td style="color: black;">End Date</td>
+                                                    <td style="color: black;">&nbsp;:&nbsp;</td>
+                                                    <td style="color: black;" id="hidval"></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="pl-2 pr-2">
+                                        <div class="col-12 history mb-3">
+                                            <code style="font-size: 14px; font-weight: 700;">Edit Teacher Updation Schedule dates</code>
+                                        </div>
+                                        <div class="border border-primary" style="border-radius: 5px; max-width: 700px; padding: 4%; margin: auto;">
+                                            <br>
+                                            <div class="row form-sec">
+                                                <div class="col mb-2">
+                                                    <input class="input-text reshedule_start_date" autocomplete="off" type="date" placeholder=" " id="start_date1" name="reshedule_start_date" aria-describedby="emailHelp">
+                                                    <label>Start Date</label>
+                                                    <div class="cover"></div>
+                                                    <small id="emailHelp" class="form-text text-muted">Enter start date here...</small>
+                                                </div>
+                                                <div class="col mb-2">
+                                                    <input class="input-text reshedule_end_date" autocomplete="off" type="date" placeholder=" " id="end_date1" name="reshedule_end_date" aria-describedby="emailHelp">
+                                                    <label>End Date</label>
+                                                    <div class="cover"></div>
+                                                    <small id="emailHelp" class="form-text text-muted">Enter end date here...</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <br>
+                                <div class="modal-footer">
+                                    <button class="btn" data-dismiss="modal">Cancel</button>
+                                    <button type="button" class="btn btn-primary" id="edit_button" >Edit</button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+<!----------------------------------------------------------------------- End Edit ------------------------------------------------------------------------>
+
+<!------------------------------------------------------------------------ Extend ------------------------------------------------------------------------->
+
+                    <div class="modal fade bd-example-modal-lgsa" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true" id="modal_id3">
+                        <div class="modal-dialog modal-xl" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header" style="background: #8c12a2; color: #FFFFFF;">
+                                    <div class="col row" style="text-align: center;">
+                                        <div class="col" style="padding: 1% 0px 1% 0px;">
+                                            <span style="margin: auto; font-size: 18px;">Teacher Updation Dates List</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-body" style="padding: 20px">
+                                    <div style="padding: 5px;">
+                                        <div class="">
+                                            <div class="col-12 history mb-3">
+                                                <code style="font-size: 14px; font-weight: 700;">Teacher Updation Dates</code>
+                                            </div>
+                                            <p id="hid_val" hidden></p>
+                                            <div class="table-responsive mb-4">
+                                                <table id="" class="table table-hover" style="width:100%">
+                                                    <thead>
+                                                        <tr>
+                                                            <th style="width: 25%" class="text-center">Academic&nbsp;Year</th>
+                                                            <th style="width: 25%"  class="text-center">Term</th>
+                                                            <th style="width: 25%" class="text-center">Start&nbsp;Date</th>
+                                                            <th style="width: 25%"  class="text-center">End&nbsp;Date</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="schedule_table2">
+
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                        <div class="pl-2 pr-2">
+                                            <div class="col-12 history mb-3">
+                                                <code style="font-size: 14px; font-weight: 700;">Extend Teacher Profile Updation Schedule</code>
+                                            </div>
+                                            <div class="border border-primary" style="border-radius: 5px; max-width: 350px; padding: 4%; margin: auto;">
+                                                <br>
+                                                <div class="row form-sec">
+                                                    <div class="col mb-2">
+                                                        <input class="input-text reshedule_start_date" autocomplete="off" type="text" placeholder=" " id="extendend_date" onfocus="(this.type='date')" onblur="(this.value == '' ? this.type='text' : this.type='date')" name="reshedule_start_date" aria-describedby="emailHelp" required="required">
+                                                        <label>End Date</label>
+                                                        <div class="cover"></div>
+                                                        <small id="emailHelp" class="form-text text-muted">Enter end date here...</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button class="btn" data-dismiss="modal">Cancel</button>
+                                    <button type="button" class="btn btn-primary" id="confirm_extend_button">Extend</button>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+<!---------------------------------------------------------------------- End Extend ------------------------------------------------------------------------>
+
+                </div>
+            </form>
+        </div>
+    </div>
+    
+</div>
+
+{% endblock content %}
+
+{% block head %}
+
+<script src="{%static 'assets/js/custom.js'%}"></script>
+<script src="{%static 'plugins/apex/apexcharts.min.js'%}"></script>
+<script src="{%static 'assets/js/widgets/modules-widgets.js'%}"></script>
+
+<script>
+    // Check browser support
+    if (typeof (Storage) !== "undefined") {
+        // Store   
+        sessionStorage.setItem("Token", "{{data.token}}");
+        document.getElementById("result").innerHTML = sessionStorage.getItem("Token");
+    } else {
+        document.getElementById("result").innerHTML = "Sorry, your browser does not support Web Storage...";
+    }
+</script>
+
+<script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+<script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+<script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+<script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+
+<script src="{% static 'plugins/jquery-step/jquery.steps.min.js' %}"></script>
+<script src="{% static 'plugins/jquery-step/custom-jquery.steps.js' %}"></script>
+<script src="{% static 'assets/js/date.time.picker.js' %}"></script>
+<script src="{% static 'assets/js/jquery.dateFormat.js' %}"></script>
+<script>
+    var x = document.getElementById("dbl");
+    x.style.display = "block";
+</script>
+
+<script>
+    $(function () {
+        $('[data-toggle="tooltip"]').tooltip()
+    })
+</script>
+<script src="{% static 'plugins/table/datatable/datatables.js' %}"></script>
+
+<!------------------ DATATABLE SCRIPT ------------------------------------------>
+<script>
+    c3 = $('#style-3').DataTable({
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+            "sLengthMenu": "Results :  _MENU_",
+        },
+        "stripeClasses": [],
+        "lengthMenu": [5, 10, 20, 50],
+        "pageLength": 5
+    });
+
+    multiCheck(c3);
+</script>
+
+<script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+<script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+
+<script>
+    $(document).ready(function(){
+        function parseDate(dateString) {
+            var parts = dateString.split('/'); // Date parts [dd, mm, yyyy]
+            var day = parseInt(parts[0], 10);
+            var month = parseInt(parts[1], 10) - 1; // Months are zero-based in JavaScript
+            var year = parseInt(parts[2], 10);
+            return new Date(year, month, day);
+        }
+        $("#main_table").hide();
+        $("#submitbutton").click(function(){
+            $("#main_table").show();
+            c3.destroy();
+            var acad_yr = $("#academic_year option:selected").val();
+            var token = '{{csrf_token}}';
+            $.ajax({
+                type:"POST",
+                headers: { "X-CSRFToken": token },
+                url: "{% url 'teacher_profile_update_date_list' %}",
+                dataType:"json",
+                data:{
+                    "acad_year":acad_yr
+                },
+                success:(res)=>{
+                    if(res.success == true){
+                        var tcr_date_len = res.data.tcrDate.length
+
+                        for (var i=0;i<tcr_date_len;i++){
+                            var tcrdate = res.data.tcrDate[i]
+
+                            var stat;
+                            var action;
+                            var currentdate = new Date();
+
+                            var startdate = parseDate(tcrdate.startDate);
+                            var enddate = parseDate(tcrdate.endDate);
+
+                            if (currentdate < startdate){
+                                stat = '<div style="display: inline-flex;"><div class="t-dot bg-warning mt-1"></div>&nbsp;INACTIVE</div>';
+                                action = `<div class="dropdown custom-dropdown">
+                                    <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal">
+                                            <circle cx="12" cy="12" r="1"></circle>
+                                            <circle cx="19" cy="12" r="1"></circle>
+                                            <circle cx="5" cy="12" r="1"></circle>
+                                        </svg>
+                                    </a>
+                                    <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">
+                                        <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lgs" data-url="${tcrdate.id}">View</a>
+                                        <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lgss" data-url="${tcrdate.id}">Edit</a>
+                                        <a class="dropdown-item delete_button" onclick="deletebutton('${tcrdate.id}')">Delete</a>
+                                    </div>
+                                  </div>`;
+                            }else if(currentdate >= startdate && currentdate <= enddate){
+                                stat = '<div style="display: inline-flex;"><div class="t-dot bg-success mt-1"></div>&nbsp;ACTIVE</div>';
+                                action = `<div class="dropdown custom-dropdown">
+                                    <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal">
+                                            <circle cx="12" cy="12" r="1"></circle>
+                                            <circle cx="19" cy="12" r="1"></circle>
+                                            <circle cx="5" cy="12" r="1"></circle>
+                                        </svg>
+                                    </a>
+                                    <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">
+                                        <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lgs" data-url="${tcrdate.id}">View</a>
+                                        <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lgsa" data-url="${tcrdate.id}">Extend</a>
+                                        <a class="dropdown-item delete_button" onclick="deletebutton('${tcrdate.id}')">Delete</a>
+                                    </div>
+                                  </div>`;
+                            }else{
+                                stat = '<div style="display: inline-flex;"><div class="t-dot bg-danger mt-1"></div>&nbsp;CLOSED</div>';
+                                action = `<div class="dropdown custom-dropdown">
+                                    <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal">
+                                            <circle cx="12" cy="12" r="1"></circle>
+                                            <circle cx="19" cy="12" r="1"></circle>
+                                            <circle cx="5" cy="12" r="1"></circle>
+                                        </svg>
+                                    </a>
+                                    <div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">
+                                        <a class="dropdown-item" href="javascript:void(0);" data-toggle="modal" data-target=".bd-example-modal-lgs" data-url="${tcrdate.id}">View</a>
+                                    </div>
+                                  </div>`;
+                            }
+                            var row = '<tr>'+
+                                '<td class="text-center">'+(i+1)+'</td>'+
+                                '<td class="text-center">'+tcrdate.academicYear+'</td>'+
+                                '<td class="text-center">'+tcrdate.termName+'</td>'+
+                                '<td class="text-center">'+tcrdate.startDate+'</td>'+
+                                '<td class="text-center">'+tcrdate.endDate+'</td>'+
+                                '<td class="text-center">'+stat+'</td>'+
+                                '<td class="text-center">'+action+'</td>'+
+                                '</tr>'
+                            
+                            $("#prof_update_dates").append(row)
+                        }
+                        c3 = $('#style-3').DataTable({
+                            "oLanguage": {
+                                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                                "sSearchPlaceholder": "Search...",
+                                "sLengthMenu": "Results :  _MENU_",
+                            },
+                            "stripeClasses": [],
+                            "lengthMenu": [5, 10, 20, 50],
+                            "pageLength": 5
+                        });
+                    
+                        multiCheck(c3);
+                    }
+                }
+            })
+        })
+        $("#date_add").click(function(){
+            $("#term").empty();
+            $(".reshedule_start_date").empty();
+            $(".reshedule_end_date").empty();
+            var acad_yr = $("#academic_year option:selected").val();
+            var token = '{{csrf_token}}';
+            $.ajax({
+                type:"POST",
+                headers: { "X-CSRFToken": token },
+                url: "{% url 'teacher_profile_update_date_term' %}",
+                dataType:"json",
+                data:{
+                    "acad_year":acad_yr
+                },
+                success:(res)=>{
+                    if(res.success == true){
+                        $("#academic_yr").text(res.data.acadYear)
+
+                        var term_len = res.data.term.length
+
+                        $('#term').append('<option value=""></option>');
+                        for(var i=0;i<term_len;i++){
+                            $("#term").append('<option value="'+res.data.term[i].termId+'">'+res.data.term[i].termName+" ("+res.data.term[i].termCode+")")
+                        }
+                    }
+                }
+            }) 
+        })
+        $("#term").change(function(){
+            var termselected=$("#term option:selected").val();
+            var acad_yr=$("#academic_year option:selected").val();
+
+            $.ajax({
+                url:  "{% url 'teacher_profile_update_date_exist' %}?format=json",
+                type: 'POST',
+                data: {'term':termselected,'acad_year':acad_yr},
+                beforeSend: function(xhr) {
+                xhr.setRequestHeader("X-CSRFToken", "{{ csrf_token }}");
+                },
+            }).done(function(res){
+                if(res.data.flag == true){
+                    Swal({
+                        title: "Warning!",
+                        text: "Profile updation dates for this term already exists! Kindly choose another term!",
+                        showConfirmButton: true
+                    }).then(function(){
+                        window.location.href = window.location.href;
+                    })
+                }
+            })
+        })
+        $("#assign_date").click(function(){
+            var token = '{{csrf_token}}'
+            var start_date = $("#start_date").val()
+            var end_date = $("#end_date").val()
+            var term=$("#term option:selected").val()
+            var acad_yr = $("#academic_year option:selected").val()
+            if(!start_date){
+                Swal({
+                    title: 'Please select start date!',
+                    type: 'warning',
+                    padding: '2em'
+                })
+                return
+            }else if(!end_date){
+                Swal({
+                    title: 'Please select end date!',
+                    type: 'warning',
+                    padding: '2em'
+                })
+                return
+            }
+            blockUI();
+            fetch("{% url 'teacher_profile_update_date_add' %}",{
+                method:'post',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json', "X-CSRFToken": token
+                },
+                body:JSON.stringify({
+                    "term":term,
+                    "acad_year":acad_yr,
+                    "start_date":start_date,
+                    "end_date":end_date
+                })
+            }).then(function(res){
+                return res.json();
+            }).then(function(data){
+                unblockUI();
+                if(data.success ==true){
+                    Swal({
+                        title:"Done!",
+                        text:data.message,
+                        type:"success",
+                        padding:'2em'
+                    }).then(()=>{
+                        location.reload();
+                    });
+                }else{
+                    Swal({
+                        title:"Oops!",
+                        text:"Something went wrong!",
+                        type:"error",
+                        padding:'2em'
+                    })
+                }
+            });
+        });
+        $("#modal_id1").on('shown.bs.modal',function(event){
+            $("#viewacademicyear").empty();
+            $("#viewterm").empty();
+            $("#viewstartdate").empty();
+            $("#viewenddate").empty();
+            var value = $(event.relatedTarget).data("url");
+            var res = jQuery.ajax({
+                type:"GET",
+                url:"{% url 'teacher_profile_update_date_view' %}?format=json",
+                dataType:"json",
+                data:{
+                    'tcrdate_id':value,
+                },
+                success:(res)=>{
+                    if(res.success == true){
+                        $("#viewacademicyear").text(res.data.tcrprofDate.academicYear);
+                        $("#viewterm").text(res.data.tcrprofDate.termName);
+                        $("#viewstartdate").text(res.data.tcrprofDate.startDate);
+                        $("#viewenddate").text(res.data.tcrprofDate.endDate);
+    
+                        $("#created_by").html('<p style="float: right;">Created By :' + res.data.tcrprofDate.createdBy + '&nbsp; |&nbsp; Created On : ' + res.data.tcrprofDate.createdOn + '</p>')
+                    }else {
+                        console.error("Failed to fetch data: ", res.message);
+                    }
+                
+                }
+            })
+        })
+        $("#modal_id2").on('shown.bs.modal',function(event){
+            $("#editacademicyear").empty();
+            $("#editterm").empty();
+            $("#editstartdate").empty();
+            $("#editenddate").empty();
+            $("#hidval").empty();
+    
+            var value = $(event.relatedTarget).data("url");
+            var res = jQuery.ajax({
+                type:"GET",
+                url:"{%url 'teacher_profile_update_date_view'%}",
+                dataType:"json",
+                data:{
+                    'tcrdate_id':value,
+                },
+                success:(res)=>{
+                    if(res.success == true){
+                        $("#editacademicyear").text(res.data.tcrprofDate.academicYear);
+                        $("#editterm").text(res.data.tcrprofDate.termName);
+                        $("#editstartdate").text(res.data.tcrprofDate.startDate);
+                        $("#editenddate").text(res.data.tcrprofDate.endDate);
+                        $("#hidval").val(res.data.tcrprofDate.id)
+    
+                        var date1=res.data.tcrprofDate.startDate
+                        var newdate1=date1.split("-").join("-");
+                        document.getElementById("start_date1").value = newdate1;
+                        var date2=res.data.tcrprofDate.endDate
+                        var newdate2=date2.split("-").join("-");
+                        document.getElementById("end_date1").value = newdate2;
+                    }
+                }
+            })
+        })
+        $("#edit_button").click(function(e){
+            var startdate = $("#start_date1").val();
+            var enddate = $("#end_date1").val();
+            var value = $("#hidval").val();
+    
+            Swal({
+                title:"Are you sure?",
+                type:"warning",
+                showCancelButton: true,
+                confirmButtonText: 'Yes',
+                padding: '2em'
+            }).then(function(res){
+                if(res.value){
+                    var token = '{{csrf_token}}'
+                    var comment = res.value
+                    var sate = "CANCEL"
+                    blockUI();
+    
+                    fetch("{%url 'teacher_profile_update_date_edit'%}",{
+                        method:"post",
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json', "X-CSRFToken": token
+                        },
+                        body: JSON.stringify({
+                            "id": value,
+                            "start_date": startdate,
+                            "end_date": enddate
+                        })
+                    }).then(function(result){return result.json();
+                    }).then(function(data){
+                        unblockUI();
+                        if(data.success == true){
+                            Swal({
+                                title:"Done!",
+                                text:data.message,
+                                type:'success',
+                                padding:'2em'
+                            }).then(()=>{
+                                location.reload();
+                            });
+                        }else{
+                            Swal({
+                                title:"Oops!",
+                                text:"Something went wrong!",
+                                type:"warning"
+                            })
+                        }
+                    })
+                }
+            })
+        })
+        $("#reset_button").click(function(){
+            location.reload();
+        })
+    })
+</script>
+<script>
+    $("#modal_id3").on('shown.bs.modal',function(e){
+        var today = new Date();
+        $("#extendend_date").attr('min', today.toISOString().split("T")[0]);
+        var value = $(e.relatedTarget).data("url");
+        $.ajax({
+            type:"GET",
+            url:"{%url 'teacher_profile_update_date_view'%}",
+            dataType:"json",
+            data:{
+                'tcrdate_id':value,
+            },
+            success:(res)=>{
+                if(res.success == true){
+                    $("#schedule_table2").empty();
+                    $("#hid_val").empty();
+                    var tcrdate = res.data.tcrprofDate
+                    $("#hid_val").val(tcrdate.id);
+                    
+
+                    var row = '<tr>'+
+                        '<td class="text-center">'+tcrdate.academicYear+'</td>'+
+                        '<td class="text-center">'+tcrdate.termName+'</td>'+
+                        '<td class="text-center">'+tcrdate.startDate+'</td>'+
+                        '<td class="text-center">'+tcrdate.endDate+'</td>'+
+                        '</tr>'
+
+                    $("#schedule_table2").append(row)
+                    
+                }
+            }
+        })
+    })
+    $("#confirm_extend_button").click(function(){
+        var value = $("#hid_val").val();
+        var enddate = $("#extendend_date").val();
+        var token = '{{csrf_token}}';
+        swal({
+            title:"Are you sure?",
+            type: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes!',
+            padding: '2em'
+        }).then(function(res){
+            if(res.value){
+                blockUI();
+                fetch("{%url 'teacher_profile_update_date_extend' %}",{
+                    method:"post",
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json', "X-CSRFToken": token
+                    },
+                    body: JSON.stringify({
+                        "id": value,
+                        "end": enddate
+                    })
+                }).then(function(response){
+                    return response.json();
+                }).then(function(result){
+                    unblockUI();
+                    if(result.success == true){
+                        Swal({
+                            title:"Done!",
+                            text:result.message,
+                            type:"success",
+                            padding:'2em'
+                        }).then(()=>{
+                            location.reload();
+                        });
+                    }else{
+                        Swal({
+                            title:"Oops!",
+                            text:"Something went wrong!",
+                            type:"error",
+                            padding:'2em'
+                        })
+                    }
+                })
+            }
+        })
+    })
+</script>
+<script>
+    function deletebutton(tcr_id){
+        Swal({
+            title:"Are you sure, you want to delete it?",
+            type:"warning",
+            showCancelButton: true,
+            confirmButtonText: 'Delete!',
+            padding: '2em'
+        }).then((res)=>{
+            if(res.value){
+                $.ajax({
+                    url:  "{% url 'teacher_profile_update_date_delete' %}?format=json",
+                    cache: false,
+                    type: 'POST',
+                    data: { 'id' : tcr_id},
+                    beforeSend: function(xhr) {
+                    xhr.setRequestHeader("X-CSRFToken", "{{ csrf_token }}");
+                    },
+                }).done(function(result){
+                    localStorage.setItem("Swal",Swal({
+                        title:"Deleted!",
+                        text:result.message,
+                        type:"success",
+                        showConfirmButton: true
+                    }).then(function(){
+                        window.location.href = window.location.href;
+                    }))
+                })
+            }
+        })
+    }
+</script>
+<script>
+    $("#term").change(function (event) {
+        var today = new Date();
+        $("#start_date").attr('min', today.toISOString().split("T")[0]);
+    })
+    $(".reshedule_start_date").change(function (event) {
+        var today2 = $("#start_date").val()
+        $(".reshedule_end_date").attr('min', today2);
+    })
+</script>
+
+{% endblock head %}

@@ -1767,3 +1767,7 @@ TEACHER_PROFILE_UPDATE_DATES_EDITED = "Profile updation dates are changed!"
 TEACHER_PROFILE_UPDATE_DATES_EXTENDED = "Profile updation date extended!"
 
 TEACHER_PROFILE_UPDATE_DATE_DELETED = "Profile updation date deleted!"
+
+#====================================================== TEACHER CAMP ALLOCATION ===========================================================####
+
+TEACHER_CAMP_ALLOCATED = "Camp allocated successfully!"
