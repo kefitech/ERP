@@ -1,0 +1,1082 @@
+{% extends 'base.html'%}
+{% load static %}
+{% block additional_styles%}
+<!-- <!DOCTYPE html>llll
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no">
+    <title>University of Kerala</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'assets/img/favicon.ico' %}" />
+    <! BEGIN GLOBAL MANDATORY STYLES -->
+    <!-- <link href="{% static 'https://fonts.googleapis.com/css?family=Quicksand:400,500,600,700&display=swap' %}" rel="stylesheet">
+    <link href="{% static 'bootstrap/css/bootstrap.min.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/plugins.css" rel="stylesheet" type="text/css' %}" />
+    <!-END GLOBAL MANDATORY STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <!-- <link href="{% static 'plugins/flatpickr/flatpickr.css" rel="stylesheet' %}" type="text/css">
+    <link href="{% static 'plugins/noUiSlider/nouislider.min.css" rel="stylesheet' %}" type="text/css">
+    <!END THEME GLOBAL STYLES -->
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <!-- <link href="{% static 'assets/css/scrollspyNav.css' %}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css' %} ">
+    <link href="{% static 'plugins/flatpickr/custom-flatpickr.css' %}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css' %}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css' %}" rel="stylesheet" type="text/css "> --> --> --> -->
+<style>
+    #dbl {
+        display: none;
+    }
+
+    #dblz {
+        display: none;
+    }
+
+    #add {
+        display: none;
+    }
+</style>
+<!--  END CUSTOM STYLE FILE  -->
+<style>
+    input[type=date]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=date]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+
+    input[type=month]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=month]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+</style>
+<style>
+    .landscape-view {
+        width: 100%; /* Make the modal wider */
+        max-width: 100%; /* Ensure the maximum width is set */
+        height: 60vh; /* Set the height to 60% of the viewport height */
+        max-height: 60vh; /* Ensure the maximum height is set */
+    }
+      
+    .landscape-view .modal-content {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .landscape-view .modal-body {
+        flex: 1;
+        overflow-y: auto;
+    }
+    
+    .modal-header,
+    .modal-footer {
+        flex-shrink: 0;
+    }
+    #preview-table td, #preview-table th {
+        border: 1px solid black; /* Add a border to each cell */
+        padding: 8px; /* Optional: Add padding for better readability */
+    }
+    #tcr_crs_report {
+        border-collapse: collapse; /* Ensure borders are collapsed */
+        width: 100%; /* Optional: Make the table width 100% */
+    }
+    #preview-table_report td, #preview-table_report th {
+        border: 1px solid black; /* Add a border to each cell */
+        padding: 8px; /* Optional: Add padding for better readability */
+    }
+    #tcr_crs_approved_report {
+        border-collapse: collapse; /* Ensure borders are collapsed */
+        width: 100%; /* Optional: Make the table width 100% */
+    }
+    @media print {
+        @page {
+            size: landscape;
+            margin: 20mm; /* Adjust the margin as needed */
+        }
+        
+        body * {
+            visibility: hidden;
+        }
+        
+        #modal_id5, #modal_id5 * {
+            visibility: visible;
+        }
+        
+        #modal_id5 {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+        }
+        
+        .modal-footer {
+            display: none !important;
+        }
+    }
+</style>
+<!-- BEGIN PAGE LEVEL STYLES -->
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+<!-- END PAGE LEVEL STYLES -->
+<!-- BEGIN THEME GLOBAL STYLES -->
+<link href="{% static 'plugins/animate/animate.css' %}" rel="stylesheet" type="text/css" />
+<script src="{% static 'plugins/sweetalerts/promise-polyfill.js' %}"></script>
+<link href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}" rel="stylesheet" type="text/css" />
+<link href="{% static 'plugins/sweetalerts/sweetalert.css' %}" rel="stylesheet" type="text/css" />
+<link href="{% static 'assets/css/components/custom-sweetalert.css' %}" rel="stylesheet" type="text/css" />
+<!-- END THEME GLOBAL STYLES -->
+
+
+{% endblock additional_styles%}
+
+{% block content %}
+<div class="row layout-top-spacing" id="cancel-row">
+    <div class="d-flex justify-content-between w-100">
+        <div id="date_time_picker" class=" layout-top-spacing">
+            <div class="seperator-header mx-3">
+                <h4 class="">Course Wise Teacher Report</h4>
+            </div>
+        </div>
+        <div>
+            <nav class="breadcrumb-one" aria-label="breadcrumb">
+                <ol class="breadcrumb bg-white mt-3">
+                    <li class="breadcrumb-item"><a href="{% static 'dashboard.html' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page"><span>Course Wise Teacher Report</span>
+                    </li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    <div class="container">
+        <div class="pl-4">
+            <div class="col mb-4" style="margin: auto;">
+                <div class="filterz">
+                    <form>
+                        <div class="row form-sec">
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" required id="prg_type">
+                                        <option value="" disabled selected></option>
+                                        <p>{{data}}</p>
+                                        {% for i in data.programmetype %}
+                                            <option value="{{ i.prgtyp_id }}">{{ i.prgtyp_title }}</option>
+                                        {% endfor %}
+                                        
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Programme Type</label>
+                                </div>
+                            </div>
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" required  id="prg_grp">
+                                        <option value="" disabled selected></option>                                                     
+
+                                        <!-- <option value="1">Option 1</option>
+                                        <option value="2">Option 2</option>
+                                        <option value="3">Option 3</option> -->
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Programme Group</label>
+                                </div>
+                            </div>
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" required id="prg_cls">
+                                        <option value="" disabled selected></option>
+                                        <!-- <option value="1">Option 1</option>
+                                        <option value="2">Option 2</option>
+                                        <option value="3">Option 3</option> -->
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Programme Class</label>
+                                </div>
+                            </div>
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" required id="prg">
+                                        <!-- <option value="" disabled selected></option>
+                                        <option value="1">Option 1</option>
+                                        <option value="2">Option 2</option>
+                                        <option value="3">Option 3</option> -->
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Programme</label>
+                                </div>
+                            </div>
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" required id="semester">
+                                        <!-- <option value="" disabled selected></option>
+                                        <option value="1">Option 1</option>
+                                        <option value="2">Option 2</option>
+                                        <option value="3">Option 3</option> -->
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Semester</label>
+                                </div>
+                            </div>
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" required id="academic_year">
+                                        <option value="" disabled selected></option>
+                                        <!-- <option value="1">Option 1</option>
+                                        <option value="2">Option 2</option>
+                                        <option value="3">Option 3</option> -->
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Academic Year</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12" style="text-align: right; padding: 0px;">
+                            <button class="mt-1 btn btn-danger mb-1" type="reset" onclick="clrbtn()">Reset</button>
+
+                            <!-- <button class="mt-1 btn btn-danger mb-1" type="reset" id="reset">Reset</button> -->
+                            <button class="mt-1 btn btn-primary mb-1" type="button" id="submit_button">Submit</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="row layout-top-spacing listdiv">
+                    <div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0">
+                        <div class="widget-content br-6">
+                            <div class="table-responsive mb-4 mt-3" style="overflow-x: visible;">
+                                
+                                    <table id="style-2" class="table style-2 mt-3">
+                                        <thead>
+                                            <tr>
+                                                <th class="checkbox-column" onclick="check()">Record Id</th>
+                                                <th class="text-center">Sl.No.</th>
+                                                <th class="text-center">College</th>
+                                                <th class="text-center">Programme</th>
+                                                <th class="text-center">Course</th>
+                                                <th class="text-center">Teacher</th>
+                                                <th class="text-center">Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="append-data">
+                                            <!-- <tr>
+                                                <td class="text-center">1</td>
+                                                <td>Lorem ipsum dolor sit, amet consectetur adipisicing
+                                                    elit.(000)</td>
+                                                <td>Lorem ipsum dolor sit, amet consectetur adipisicing
+                                                    elit.(000)</td>
+                                                <td class="text-center">000</td>
+                                            </tr> -->
+                                        </tbody>
+                                    </table>
+                                
+                            </div>
+                            <div id="dbl" class="col" style="text-align: center; margin-top: 30px">
+                                <!-- <button class="btn mb-4 btn-primary">Print</button> -->
+                                <button class="btn btn-primary mt-3 mb-2" type="button" id="ce_report" data-toggle="modal" data-target=".bd-example-modal-lgsb">View</button>
+                                <button class="btn btn-primary mt-3 mb-2" type="button" id="ce_final_report" data-toggle="modal" data-target=".bd-example-modal-lgsd">Final Report</button>
+                                <!-- <button class="btn btn-primary mt-3 mb-2" type="button" id= "exportData">Export to CSV</button> -->
+                                <button class="btn btn-primary mt-3 mb-2" type="button" id= "ce_approval">Approve</button>
+
+                                <!-- <button class="btn btn-primary mt-3 mb-2">Export to CSV</button> -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal fade bd-example-modal-lgsb" tabindex="-1" role="dialog"
+                    aria-labelledby="myLargeModalLabel" aria-hidden="true" id="modal_id4">
+                    <div class="modal-dialog modal-lg landscape-view" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header bg-primary">
+                                <div class="col row" style="text-align: center;">
+                                    <!-- <div>
+                                                                <img src="{% static '{% static ' %}'assets/img/90x90.jpg' %}" width="50px;" height="50px;" style="border-radius: 5px;" class="navbar-logo" alt="logo">
+                                                            </div> -->
+                                    <div class="col" style="padding: 1% 0px 1% 0px;">
+                                        <span style="margin: auto; font-size: 18px;">
+                                            Course Wise Teacher Report View
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-body" style="padding: 30px">
+                                <table style="margin-bottom: 10px;" id='ce_view_table'>
+                                    <tr style="text-align: center; font-size: 14px;">
+                   
+                                    </tr>
+                                    <tr style="text-align: left; font-size: 14px;">
+                                        <td class="space" >Programme</td>
+                                        <td class="space"style="text-align: ">&nbsp;&nbsp;:&nbsp;&nbsp;</td>
+                                        <td class="space" id="ce_view_programme" style = "font-weight:bold;">B.Ed. Mathematics</td>
+                                        <td class="space" style="text-align: right;"></td>
+                                        <td class="space" style="text-align: right;"></td>
+                                        <td class="space" style="text-align: right;"></td>
+                                    </tr>
+                                    <tr style="text-align: left; font-size: 14px;">
+                                        <td class="space" >Semester</td>
+                                        <td class="space" >&nbsp;&nbsp;:&nbsp;&nbsp;</td>
+                                        <td class="space" id="ce_view_sem" style = "font-weight:bold;">2</td>    
+                                    </tr>
+                                    <tr style="text-align: left; font-size: 14px;">
+                                        <td class="space">Academic Year</td>
+                                        <td class="space">&nbsp;&nbsp;:&nbsp;&nbsp;</td>
+                                        <td class="space" id="ce_view_acad_year" style = "font-weight:bold;">2022</td>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="6" style="text-align: center; font-size: 19px; padding: 20px 0px 10px;" class="text-center">Course-wise Teacher Report</th>
+                                    </tr>
+                                </table>
+                                <table class="border" id='tcr_crs_report' style="text-align: center; font-size: 13px;">
+                                    <tr>
+                                        <th class="border pth" rowspan="2">Sl.No.</th>
+                                        <th class="border pth" rowspan="2">College Name</th>
+                                        <th class="border pth" rowspan="2">College Code</th>
+                                        <th class="border pth" rowspan="2">Programme</th>
+                                        <th class="border pth" rowspan="2">Teacher Name</th>
+                                        <th class="border pth" rowspan="2">Department</th>
+                                        <th class="border pth" rowspan="2">Designation</th>
+                                        <th class="border pth" rowspan="2">Subject Category</th>
+                                        <th class="border pth" rowspan="2">Mobile Number</th>
+                                        <th class="border pth" rowspan="2">Email</th>
+                                        <th class="border pth" colspan="3">Experience</th>
+                                        <th class="border pth" rowspan="2">Date of Joining</th>
+                                        <th class="border pth" rowspan="2">Date of Retirement</th>
+                                        <th class="border pth" rowspan="2">Camp Preference</th>
+                                        <th class="border pth" rowspan="2">Course</th>
+                                        <th class="border pth" rowspan="2">Course Code</th>
+                                        <th class="border pth" rowspan="2">Status</th>
+                                    </tr>
+                                    <tr>
+                                        <th class="border pth">UG</th>
+                                        <th class="border pth">PG</th>
+                                        <th class="border pth">Industrial</th>
+                                    </tr>
+                                    <tbody id="preview-table">
+                                              
+                                    </tbody>
+                                </table>
+                                <div class="modal-footer">
+                                    <button class="btn btn-primary" data-dismiss="modal">Cancel</button>
+                                    <!-- <button class="btn btn-primary" data-dismiss="modal" id="ce_removal">Remove</button> -->
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </div>        
+                </div>
+                <div class="modal fade bd-example-modal-lgsd" tabindex="-1" role="dialog"
+                    aria-labelledby="myLargeModalLabel" aria-hidden="true" id="modal_id5">
+                    <div class="modal-dialog modal-lg landscape-view" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header bg-primary">
+                                <div class="col row" style="text-align: center;">
+                                    <!-- <div>
+                                                                <img src="{% static '{% static ' %}'assets/img/90x90.jpg' %}" width="50px;" height="50px;" style="border-radius: 5px;" class="navbar-logo" alt="logo">
+                                                            </div> -->
+                                    <div class="col" style="padding: 1% 0px 1% 0px;">
+                                        <span style="margin: auto; font-size: 18px;">
+                                            Course-wise Teacher Final Report
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-body" style="padding: 30px">
+                                <table style="margin-bottom: 10px;" id='ce_approved_table'>
+                                    <tr style="text-align: center; font-size: 14px;">
+                   
+                                    </tr>
+                                    <tr style="text-align: left; font-size: 14px;">
+                                        <td class="space" >Programme</td>
+                                        <td class="space"style="text-align: ">&nbsp;&nbsp;:&nbsp;&nbsp;</td>
+                                        <td class="space" id="ce_approve_programme" style = "font-weight:bold;">B.Ed. Mathematics</td>
+                                        <td class="space" style="text-align: right;"></td>
+                                        <td class="space" style="text-align: right;"></td>
+                                        <td class="space" style="text-align: right;"></td>
+                                    </tr>
+                                    <tr style="text-align: left; font-size: 14px;">
+                                        <td class="space" >Semester</td>
+                                        <td class="space" >&nbsp;&nbsp;:&nbsp;&nbsp;</td>
+                                        <td class="space" id="ce_approve_sem" style = "font-weight:bold;">2</td>    
+                                    </tr>
+                                    <tr style="text-align: left; font-size: 14px;">
+                                        <td class="space">Academic Year</td>
+                                        <td class="space">&nbsp;&nbsp;:&nbsp;&nbsp;</td>
+                                        <td class="space" id="ce_approve_acad_year" style = "font-weight:bold;">2022</td>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="6" style="text-align: center; font-size: 19px; padding: 20px 0px 10px;">Course-wise Teacher Final Report</th>
+                                    </tr>
+                                </table>
+                                <table class="border" id='tcr_crs_approved_report' style="text-align: center; font-size: 13px;">
+                                    <tr>
+                                        <th class="border pth" rowspan="2">Sl.No.</th>
+                                        <th class="border pth" rowspan="2">College Name</th>
+                                        <th class="border pth" rowspan="2">College Code</th>
+                                        <th class="border pth" rowspan="2">Programme</th>
+                                        <th class="border pth" rowspan="2">Teacher Name</th>
+                                        <th class="border pth" rowspan="2">Department</th>
+                                        <th class="border pth" rowspan="2">Designation</th>
+                                        <th class="border pth" rowspan="2">Subject Category</th>
+                                        <th class="border pth" rowspan="2">Mobile Number</th>
+                                        <th class="border pth" rowspan="2">Email</th>
+                                        <th class="border pth" colspan="3">Experience</th>
+                                        <th class="border pth" rowspan="2">Date of Joining</th>
+                                        <th class="border pth" rowspan="2">Date of Retirement</th>
+                                        <th class="border pth" rowspan="2">Camp Preference</th>
+                                        <th class="border pth" rowspan="2">Course</th>
+                                        <th class="border pth" rowspan="2">Course Code</th>
+                                        <th class="border pth" rowspan="2">Status</th>
+                                    </tr>
+                                    <tr>
+                                        <th class="border pth">UG</th>
+                                        <th class="border pth">PG</th>
+                                        <th class="border pth">Industrial</th>
+                                    </tr>
+                                    <tbody id="preview-table_report">
+                                              
+                                    </tbody>
+                                </table>
+                                <div class="modal-footer">
+                                    <button class="btn btn-primary" data-dismiss="modal">Cancel</button>
+                                    <button class="btn btn-primary" data-dismiss="modal" id="ce_print_report">Print</button>
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </div>        
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--  END CONTENT AREA  -->
+
+
+<!-- END MAIN CONTAINER -->
+{% endblock content %}
+
+{% block head %}
+<script src="{% static 'plugins/highlight/highlight.pack.js' %}"></script>
+<script src="{% static 'assets/js/custom.js' %}"></script>
+<!-- END GLOBAL MANDATORY SCRIPTS -->
+
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+<script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+<script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+
+<script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+<script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+
+
+
+<script src="plugins/highlight/highlight.pack.js"></script>
+<script src="assets/js/custom.js"></script>
+<!-- END GLOBAL MANDATORY SCRIPTS -->
+
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+<script src="assets/js/scrollspyNav.js"></script>
+<script src="plugins/noUiSlider/nouislider.min.js"></script>
+
+<script src="plugins/noUiSlider/custom-nouiSlider.js"></script>
+<script src="plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js"></script>
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+<script>
+    function check() {
+        setTimeout(check, 10);
+    
+        var data_list = [];
+        $("input[name='data_name']:checked").each(function () {
+            var cond = $(this).closest(".checkbox-column").attr("status");
+            data_list.push(cond);
+        });
+    
+        var x = document.getElementById("dbl");
+        
+        if (data_list.length === 0) {
+            x.style.display = "";
+        } else {
+            x.style.display = "block";
+            var view = $('#ce_report');
+            var approval = $('#ce_approval');
+            var ce_report = $('#ce_final_report')
+    
+            if ($.inArray('3', data_list) >= 0 && $.inArray('2', data_list) >= 0 && $.inArray('1', data_list) >= 0) {
+                view.prop('disabled', false);
+                approval.prop('disabled', true);
+                ce_report.prop('disabled', true);
+            }else if($.inArray('3', data_list) >= 0 && $.inArray('2', data_list) >= 0){
+                view.prop('disabled', false);
+                approval.prop('disabled', true);
+                ce_report.prop('disabled', true);
+            }else if($.inArray('3', data_list) >= 0 && $.inArray('1', data_list) >= 0){
+                view.prop('disabled', false);
+                approval.prop('disabled', true);
+                ce_report.prop('disabled', true);
+            }else if($.inArray('2', data_list) >= 0 && $.inArray('1', data_list) >= 0){
+                view.prop('disabled', false);
+                approval.prop('disabled', true);
+                ce_report.prop('disabled', false);
+            }else if ($.inArray('3', data_list) >= 0) {
+                view.prop('disabled', false);
+                approval.prop('disabled', false);
+                ce_report.prop('disabled', true);
+            }else if ($.inArray('2', data_list) >= 0) {
+                view.prop('disabled', true);
+                approval.prop('disabled', true);
+                ce_report.prop('disabled', false);
+            }else if ($.inArray('1', data_list) >= 0) {
+                view.prop('disabled', false);
+                approval.prop('disabled', true);
+                ce_report.prop('disabled', false);
+            }
+        }
+    }
+    function checks() {
+        var x = document.getElementById("dbl");
+        x.style.display = "flex";
+    }
+</script>
+
+<script>
+    $(function () {
+        $('[data-toggle="tooltip"]').tooltip()
+    })
+</script>
+
+<script src="{% static 'plugins/table/datatable/datatables.js' %}"></script>
+    
+    <script>
+        // var e;
+        c1 = $('#style-1').DataTable({
+            headerCallback: function (e, a, t, n, s) {
+                e.getElementsByTagName("th")[0].innerHTML = '<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+            },
+            columnDefs: [{
+                targets: 0, width: "30px", className: "", orderable: !1, render: function (e, a, t, n) {
+                    return '<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+                }
+            }],
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+                "sLengthMenu": "Results :  _MENU_",
+            },
+            "lengthMenu": [10, 20, 50, 100],
+            "pageLength": 10
+        });
+
+        multiCheck(c1);
+
+        c2 = $('#style-2').DataTable({
+            headerCallback: function (e, a, t, n, s) {
+                e.getElementsByTagName("th")[0].innerHTML = '<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+            },
+            columnDefs: [{
+                targets: 0, width: "30px", className: "", orderable: !1, render: function (e, a, t, n) {
+                    return '<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+                }
+            }],
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+                "sLengthMenu": "Results :  _MENU_",
+            },
+            "lengthMenu": [10, 20, 50, 100],
+            "pageLength": 10
+        });
+
+        multiCheck(c2);
+
+        c3 = $('#style-3').DataTable({
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+                "sLengthMenu": "Results :  _MENU_",
+            },
+            "stripeClasses": [],
+            "lengthMenu": [10, 20, 50, 100],
+            "pageLength": 10
+        });
+
+        multiCheck(c3);
+
+    </script>
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME GLOBAL STYLE -->
+    <script src= "{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+    <script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+    <!-- END THEME GLOBAL STYLE -->
+
+    <script>
+    $(document).ready(function() {
+        $('.listdiv').hide();
+        $("#prg_type").change(function(){
+            $("#prg_grp").empty();
+            var prg_typ = $("#prg_type option:selected").val()
+            
+            var token = '{{csrf_token}}';
+            var res = jQuery.ajax
+            ({
+                type: "GET",
+                headers: { "X-CSRFToken": token },
+                url: "{% url 'teacher-count-group-fetch' %}",
+                dataType:"json",
+                data:{
+                    "prg_type":prg_typ
+                },
+                success:(res)=>{
+                    if(res.success == true) {
+                        var prg_grp_data_len = res.data.programmegroup.length
+                        
+                        $("#prg_grp").append('<option value=""></option>')
+                        for(var i=0; i<prg_grp_data_len; i++){
+                            $("#prg_grp").append('<option value="'+res.data.programmegroup[i].id+'">'+res.data.programmegroup[i].title+'</option>')
+                        }
+                    }
+                
+                }
+            })
+        })
+        $("#prg_grp").change(function(){
+            $("#prg_cls").empty();
+            var prg_typ = $("#prg_type option:selected").val()
+            var prg_grp = $("#prg_grp option:selected").val()
+            var token = '{{csrf_token}}';
+            var res = jQuery.ajax
+            ({
+                type:"GET",
+                headers: { "X-CSRFToken": token },
+                url: "{% url 'teacher-count-class-fetch' %}",
+                dataType: "json",
+                data:{
+                    "prg_type":prg_typ,
+                    "prg_grp":prg_grp
+                },
+                success:(res)=>{
+                    if(res.success == true){
+                        var prg_cls_data_len = res.data.programmeclass.length
+
+                        $("#prg_cls").append('<option value=""></option>')
+                        for(var i=0; i<prg_cls_data_len; i++){
+                            $("#prg_cls").append('<option value="'+res.data.programmeclass[i].id+'">'+res.data.programmeclass[i].title+'</option>')
+                        }
+                    }
+                }
+            })
+        })
+        $("#prg_cls").change(function(){
+            $("#prg").empty();
+            var prg_typ = $("#prg_type option:selected").val()
+            var prg_grp = $("#prg_grp option:selected").val()
+            var prg_cls = $("#prg_cls option:selected").val()
+            var token = '{{csrf_token}}';
+            var res = jQuery.ajax
+            ({
+                type:"GET",
+                headers: { "X-CSRFToken": token },
+                url: "{% url 'teacher-count-programme-fetch' %}",
+                dataType: "json",
+                data:{
+                    "prg_type":prg_typ,
+                    "prg_grp":prg_grp,
+                    "prg_cls":prg_cls
+                },
+                success:(res)=>{
+                    if(res.success == true){
+                        var prg_data_len = res.data.programme.length
+
+                        $("#prg").append('<option value=""></option>')
+                        for(var i=0; i<prg_data_len; i++){
+                            $("#prg").append('<option value="'+res.data.programme[i].id+'">'+res.data.programme[i].title+' ('+res.data.programme[i].code+')'+'</option>')
+                        }
+                    }
+                }
+            })
+        })
+        $("#prg").change(function(){
+            $("#semester").empty();
+            var prg = $("#prg option:selected").val()
+            var token = '{{csrf_token}}';
+            var res = jQuery.ajax
+            ({
+                type:"GET",
+                headers: { "X-CSRFToken": token},
+                url: "{% url 'teacher-count-semester-fetch' %}",
+                dataType:"json",
+                data:{
+                    "prg":prg
+                },
+                success:(res)=>{
+                    if(res.success == true){
+                        var sem_data_len = res.data.semester.length
+
+                        $("#semester").append('<option value=""></option>')
+                        for(var i=0; i<sem_data_len; i++){
+                            $("#semester").append('<option value="'+res.data.semester[i].prgsemId+'">'+res.data.semester[i].semId+'</option>')
+                        }
+                    }
+                }
+            })
+        })
+        $("#semester").change(function(){
+            $("#academic_year").empty();
+            var sem = $("#semester option:selected").val()
+            var token = '{{csrf_token}}';
+            var res = jQuery.ajax
+            ({
+                type:"GET",
+                headers: { "X-CSRFToken":token},
+                url:"{% url 'teacher-count-academic-year' %}",
+                dataType:"json",
+                data:{
+                    "semester":sem
+                },
+                success:(res)=>{
+                    if(res.success == true){
+                        var year_data_len = res.data.admissionYear.length
+
+                        $("#academic_year").append('<option value=""></option>')
+                        for(var i=0; i<year_data_len; i++){
+                            $("#academic_year").append('<option value="'+res.data.admissionYear[i].yrId+'">'+res.data.admissionYear[i].admnYr+' ('+res.data.admissionYear[i].acdYr+')'+'</option>')
+                        }
+                    }
+                }
+            })
+        })
+        $("#submit_button").click(function(){
+            $('.listdiv').show();
+            c2.destroy();
+            var prg = $("#prg option:selected").val()
+            var acad_year = $("#academic_year option:selected").val()
+            var sem = $("#semester option:selected").val()
+            var token = '{{csrf_token}}';
+            var res = jQuery.ajax
+            ({
+                type:"POST",
+                headers: { "X-CSRFToken":token},
+                url:"{% url 'teacher-count-course-list'%}",
+                dataType:"json",
+                data:{
+                    'prg':prg,
+                    'year_id':acad_year,
+                    'sem_id':sem
+                },
+                success:(res)=>{
+                    if(res.success == true){
+                        //c3.destroy();
+                        teacherData = res.data.TeacherData;
+                        
+                        var append_data="#append-data"
+                        var tbody2 = $(append_data);
+                        tbody2.empty();
+                       
+                        
+                        teacherData.forEach(function(teacher, i){
+                            var status = teacher.approveStatus
+                            console.log('+++++++++',typeof(status))
+                            var stat;
+                            if (status == '1'){
+                                stat = '<div style="display: inline-flex;"><div class="t-dot bg-success mt-1"></div>&nbsp;CE APPROVED</div>';
+                            }else if(status == '2'){
+                                stat = '<div style="display: inline-flex;"><div class="t-dot bg-warning mt-1"></div>&nbsp;GENERATED</div>';
+                            }else if(status == '3'){
+                                stat = '<div style="display: inline-flex;"><div class="t-dot bg-danger mt-1"></div>&nbsp;NOT APPROVED</div>';
+                            }
+                            
+                            tbody2.append('<tr class="table_row"><td class = "checkbox-column" onclick = "check()" data-id = "'+teacher.teacherId+'" status ="'+teacher.approveStatus+'"></td><td class="text-center">'+(i+1)+'</td><td>'+teacher.colgName+' ('+teacher.colgCode+')'+'</td><td>'+teacher.progTitle+' ('+teacher.progCode+')'+'</td><td>'+teacher.crsTitle+' ('+teacher.crsCode+')'+'</td><td class="text-center">'+teacher.teacherName+'</td><td>'+stat+'</td>'+'</tr>')
+                                
+                        })
+                        c2 = $('#style-2').DataTable({
+                            headerCallback: function (e, a, t, n, s) {
+                                e.getElementsByTagName("th")[0].innerHTML = '<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+                            },
+                            columnDefs: [{
+                                targets: 0, width: "30px", className: "", orderable: !1, render: function (e, a, t, n) {
+                                    return '<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info"  name="data_name" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+                                }
+                            }],
+                            "oLanguage": {
+                                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                                "sSearchPlaceholder": "Search...",
+                                "sLengthMenu": "Results :  _MENU_",
+                            },
+                            "lengthMenu": [5, 10, 20, 50],
+                            "pageLength": 50
+                        });
+                    
+                        multiCheck(c2);
+                    }
+                    else{
+                        Swal({
+                            title:"No Teachers Allocated",
+                            type:"warning",
+                            padding:'2em',
+                        });
+                        
+                    }
+                }
+            })
+        })
+        $("#ce_report").click(function(){
+            var values = new Array();
+            $.each($("input[name='data_name']:checked"),        
+                function () {
+                    values.push($(this).closest(".checkbox-column").attr("data-id"));             
+                });
+            var prg = $("#prg option:selected").val()
+            var acad_year = $("#academic_year option:selected").val()
+            var sem = $("#semester option:selected").val()
+            var token = '{{csrf_token}}';
+            var res = jQuery.ajax({
+                type:"POST",
+                headers: { "X-CSRFToken":token},
+                url:"{% url 'teacher-count-list-report'%}",
+                dataType:"json",
+                data:{
+                    'prg':prg,
+                    'year_id':acad_year,
+                    'sem_id':sem,
+                    'tchr_list':JSON.stringify({ id: values })
+                },
+                success:(res)=>{
+                    if(res.success == true){
+                        $("#ce_view_programme").text(res.data.progName+" ("+res.data.progCode+")")
+                        $("#ce_view_sem").text(res.data.semester)
+                        $("#ce_view_acad_year").text(res.data.admnYear+" ("+res.data.acadYear+")")
+
+
+                        $("#preview-table").empty();
+                        teacherData = res.data.TeacherData
+                        teacherData.forEach(function(teacher,i){
+                            var status = teacher.approveStatus
+                            var stat;
+                            if (status == "3"){
+                                stat = '<div style="display: inline-flex;"></div>&nbsp;NOT APPROVED</div>';
+                            }else if(status == "1"){
+                                stat = '<div style="display: inline-flex;"></div>&nbsp;CE APPROVED</div>';
+                            }else if(status == "2"){
+                                stat = '<div style="display: inline-flex;"></div>&nbsp;GENERATED</div>';
+                            }
+                            var row = '<tr>'+
+                                    '<td class = "text-center">'+(i+1)+'</td>'+
+                                    '<td class = "text-center">'+teacher.colgName+'</td>'+
+                                    '<td class = "text-center">'+teacher.colgCode+'</td>'+
+                                    '<td>'+teacher.progTitle+' ('+teacher.progCode+')'+'</td>'+
+                                    '<td class = "text-center">'+teacher.teacherName+'</td>'+
+                                    '<td class = "text-center">'+teacher.teacherDept+'</td>'+
+                                    '<td class = "text-center">'+teacher.tchrDesig+'</td>'+
+                                    '<td class = "text-center">'+teacher.tchrSubcat+'</td>'+
+                                    '<td class = "text-center">'+teacher.teacherMob+'</td>'+
+                                    '<td class = "text-center">'+teacher.tchrEmail+'</td>'+
+                                    '<td class = "text-center">'+teacher.tchrugYears+' years  '+teacher.tchrugMonths+' months'+'</td>'+
+                                    '<td class = "text-center">'+teacher.tchrpgYears+' years  '+teacher.tchrpgMonths+' months'+'</td>'+
+                                    '<td class = "text-center">'+teacher.tchrotherYears+' years  '+teacher.tchrotherMonths+' months'+'</td>'+
+                                    '<td class = "text-center">'+teacher.tchrJoindate+'</td>'+
+                                    '<td class = "text-center">'+teacher.tchrRelievedate+'</td>'+
+                                    '<td class = "text-center">'+teacher.tchrCamp+'</td>'+
+                                    '<td class = "text-center">'+teacher.crsTitle+'</td>'+
+                                    '<td class = "text-center">'+teacher.crsCode+'</td>'+
+                                    '<td class = "text-center">'+stat+'</td>'+
+                                    '</tr>'
+                            $("#preview-table").append(row);
+                        })   
+                    }
+                }
+            });
+    
+    });
+})  
+</script>
+<script>
+        $("#ce_approval").click(function(){
+            
+            var values = new Array();
+            $.each($("input[name='data_name']:checked"),        
+                function () {
+                    values.push($(this).closest(".checkbox-column").attr("data-id"));             
+                });
+            var prg = $("#prg option:selected").val()
+            var acad_year = $("#academic_year option:selected").val()
+            var sem = $("#semester option:selected").val()
+            Swal({
+                title:"Are you sure?",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, approve it!',
+                padding: '2em'
+            }).then((res)=>{
+                if(res.value){
+                    $.ajax({
+                        url:  "{% url 'teacher-count-teachers-save' %}?format=json",
+                        type: 'POST',
+                        data: {'tchr_list':JSON.stringify({ id: values }),
+                                'prg':prg,
+                                'year_id':acad_year,
+                                'sem_id':sem
+                            },
+                        beforeSend: function(xhr) {
+                        xhr.setRequestHeader("X-CSRFToken", "{{ csrf_token }}");
+                        },
+                    }).done(function(res){
+                        localStorage.setItem("swal",swal({ title:"Success!", 
+                                                            text:res.message,
+                                                            type:"success",
+                                                            showConfirmButton: true
+                                                        }).then(function(){
+                                                                window.location.href = window.location.href;
+                                                                })
+                                            );
+                    localStorage.getItem("swal");
+                    })
+                    .fail(function () {
+                        swal('Oops...', 'Something went wrong!', 'error');
+                    });
+                }
+                
+                
+            })
+        })
+    
+    
+</script>
+<script>
+    $("#ce_final_report").click(function(){
+        var values = new Array();
+        $.each($("input[name='data_name']:checked"),        
+            function () {
+                values.push($(this).closest(".checkbox-column").attr("data-id"));             
+            });
+        var prg = $("#prg option:selected").val()
+        var acad_year = $("#academic_year option:selected").val()
+        var sem = $("#semester option:selected").val()
+        var token = '{{csrf_token}}';
+        var res = jQuery.ajax({
+            type:"POST",
+            headers: { "X-CSRFToken":token},
+            url:"{% url 'teacher-count-teachers-final-report'%}",
+            dataType:"json",
+            data:{
+                'prg':prg,
+                'year_id':acad_year,
+                'sem_id':sem,
+                'tchr_list':JSON.stringify({ id: values })
+            },
+            success:(res)=>{
+                if(res.success == true){
+                    $("#ce_approve_programme").text(res.data.prgName+" ("+res.data.prgCode+")")
+                    $("#ce_approve_sem").text(res.data.semester)
+                    $("#ce_approve_acad_year").text(res.data.admnYear+" ("+res.data.acadYear+")")
+
+
+                    $("#preview-table_report").empty();
+                    teacherData = res.data.TeacherData
+                    teacherData.forEach(function(teacher,i){
+                        var status = teacher.status
+                        var stat;
+                        if (status == "CE APPROVED"){
+                            stat = '<div style="display: inline-flex;"></div>&nbsp;CE APPROVED</div>';
+                        }else{
+                            stat = '<div style="display: inline-flex;"></div>&nbsp;NOT APPROVED</div>';
+                        }
+                        var row = '<tr>'+
+                                '<td class = "text-center">'+(i+1)+'</td>'+
+                                '<td class = "text-center">'+teacher.collegeName+'</td>'+
+                                '<td class = "text-center">'+teacher.collegeCode+'</td>'+
+                                '<td>'+teacher.programmeTitle+'</td>'+
+                                '<td class = "text-center">'+teacher.teacherName+'</td>'+
+                                '<td class = "text-center">'+teacher.teacherDepartment+'</td>'+
+                                '<td class = "text-center">'+teacher.teacherDesignation+'</td>'+
+                                '<td class = "text-center">'+teacher.teacherSubcat+'</td>'+
+                                '<td class = "text-center">'+teacher.teacherMobile+'</td>'+
+                                '<td class = "text-center">'+teacher.teacherEmail+'</td>'+
+                                '<td class = "text-center">'+teacher.teacherUg+'</td>'+
+                                '<td class = "text-center">'+teacher.teacherPg+'</td>'+
+                                '<td class = "text-center">'+teacher.teacherOth+'</td>'+
+                                '<td class = "text-center">'+teacher.teacherJoindate+'</td>'+
+                                '<td class = "text-center">'+teacher.teacherRelievedate+'</td>'+
+                                '<td class = "text-center">'+teacher.teacherCamp+'</td>'+
+                                '<td class = "text-center">'+teacher.courseName+'</td>'+
+                                '<td class = "text-center">'+teacher.courseCode+'</td>'+
+                                '<td class = "text-center">'+stat+'</td>'+
+                                '</tr>'
+                        $("#preview-table_report").append(row);
+                    })
+                }
+            }
+        })
+    })
+</script>
+<script>
+    $("#ce_print_report").click(function(){
+        var modalContent = $('#modal_id5 .modal-content').clone();
+        modalContent.find('.modal-footer').remove();
+
+        var currentDate = new Date();
+        var dateString = currentDate.toLocaleDateString();
+
+        var additionalContent = `
+                <table style="width: 100%; margin-bottom: 10px;">
+                    <tr>
+                        <td colspan="3" style="text-align: right; font-size: 12px;">Date of Print: ${dateString}</td>
+                    </tr>
+                </table>`;
+        
+        var printContent = $('<div></div>').append(additionalContent).append(modalContent);
+        var printWindow = window.open('', '_blank', 'width=1000,height=800');
+
+        // Write the modal content to the new window
+        printWindow.document.write('<html><head><title>Course-wise Teacher Report</title>');
+        // Optional: Add your CSS files or inline styles here
+        printWindow.document.write('<style>');
+        printWindow.document.write('@page { size: A4 landscape; margin: 10mm;}');
+        printWindow.document.write('body { font-family: Arial, sans-serif; margin: 20px; }');
+        printWindow.document.write('.modal-header { background-color: #007bff; color: black; text-align: center; padding: 10px; }');
+        printWindow.document.write('.modal-body { padding: 10px; }');
+        printWindow.document.write('table { width: 100%; border-collapse: collapse; margin-top: 15px; }');
+        printWindow.document.write('th, td { padding: 5px; text-align: left; }');
+        printWindow.document.write('th { background-color: #f2f2f2; }');
+        printWindow.document.write('table.border th , table.border td { border: 1px solid #ddd; }'); // Specific table with course details
+        printWindow.document.write('table.no-border, table.no-border td { border: none; }');// Remove borders for other tables
+        printWindow.document.write('table#tcr_crs_approved_report th { text-align: center; }');
+        printWindow.document.write('</style>');
+        printWindow.document.write('</head><body>');
+        printWindow.document.write(printContent.html());
+        printWindow.document.write('</body></html>');
+
+        // Close the document to finish the writing process
+        printWindow.document.close();
+
+        // Print the window
+        printWindow.print();
+
+        // Close the print window after printing
+        printWindow.onafterprint = function() {
+            printWindow.close();
+        };
+
+    })
+</script>
+
+{%endblock head%}
+    

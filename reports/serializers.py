@@ -135,3 +135,32 @@ class ExamineWebCampScheduleSerializer(serializers.ModelSerializer):
             "created_by": {"write_only": True},
             "updated_by": {"write_only": True},
         }
+
+class ProgrammeClassSerializer(serializers.ModelSerializer):
+    class Meta :
+    
+        model = ProgrammeClassMaster
+
+        fields = ["id","title","code"]
+
+        extra_kwargs ={
+            'created_on': {'write_only': True},
+            'updated_on': {'write_only': True},
+            'created_by': {'write_only': True},
+            'updated_by': {'write_only': True},
+        }
+
+class ProgrammeFetchSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        
+        model = Programme
+
+        fields = ["id","title","code"]
+
+        extra_kwargs ={
+            'created_on': {'write_only': True},
+            'updated_on': {'write_only': True},
+            'created_by': {'write_only': True},
+            'updated_by': {'write_only': True},
+        }
