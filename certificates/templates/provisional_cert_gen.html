@@ -1267,13 +1267,11 @@
             
             // MPES------------------- SPECIALIZATION-------------------------------------------------------------------------------
             var sports = curr_candidate.sportsMpes
-            let sportsMpes = sports.match(/Sports Specialization\(([^)]+)\)/);
+            let sportsMpes = sports.match(/Sports Specialization\((.*)\)/);
             sportsMpes = sportsMpes ? sportsMpes[1] : sports;
             
             var subject = curr_candidate.subjectMpes
-           
-            
-            let subjectMpes = subject.match(/Subject Specialization\(([^)]+)\)/);
+            let subjectMpes = subject.match(/Subject Specialization\((.*)\)/);
             subjectMpes = subjectMpes ? subjectMpes[1] : subject;
             
             
