@@ -525,7 +525,7 @@ class StudentsList(APIView):    #students list api
             course_id = request.data["course_id"]
 
             ### Course with different course param ###
-            viva_courses = ["BAHE 114"]
+            viva_courses = ["BAHE 114","BAHE 144"]
             ### The courses inside the list needs additional plvf marks. ###
             additnl_mrk_cors_lst = ["MMCJ C16",]
 
