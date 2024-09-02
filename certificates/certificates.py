@@ -309,7 +309,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13
-                    # ,student_semester__student_details__candidate_code='59521946031'
+                    # ,student_semester__student_details__candidate_code='95822500007'
                    
                 )
                 .all().exclude(status_id=5)
@@ -1299,9 +1299,7 @@ class ConsolidatedMarkListGenerate(APIView):
                             student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
                         ).all()
                         sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
-                        for i in sgpaserilizer.data:
-                            print(i)
-                            print()
+                        
                         ####----------------semwise mnth and year of paassing--------
                         sem_list = [
                             int(x.colg_batch_prgm_sem.prgm_semester.semester.title) 
@@ -1456,10 +1454,13 @@ class ConsolidatedMarkListGenerate(APIView):
                                 # credit_points+=float(crd["credit_points"])
                             
                             cgpa = totalcredpoints / credit
-                            
-                            cgpa = "{:.4f}".format(cgpa)[:-1]
+                           
+                                                       
+                            cgpa = "{:.4f}".format(cgpa)  # Format CGPA to four decimal places
+                            cgpa = float(cgpa)  # Convert formatted string back to float
+                            cgpa = "{:.3f}".format(cgpa)  # Format it to three decimal places
 
-                            
+     
                             final_Grdae=finalMpesGrade(cgpa)
                             mark_dict_list["final_grade"]=final_Grdae
                             mark_dict_list["cgpa"]=cgpa
@@ -1503,6 +1504,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     # sgpa_mark = sgpa_mark_filter(list(sgpaserilizer.data))
                     
                     sgpa_mark.sort(key=lambda x: int(x.get("semester", 0)))
+                   
                     total_awarded_mark = float(sgpa_mark[0]['total'])
                     mark_dict_list = {
                         "status": cgpa_status,
@@ -2285,7 +2287,7 @@ class ConsolidatedMarkListGenerate(APIView):
                                     i['grade_point'] = j['grade_point']
 
                
-                print(grand_total)
+               
                 data = {
                     "candidate_name": fullname,
                     "candidate_code": candidate_code,
@@ -19423,7 +19425,10 @@ class MarklistPortal(APIView):
                                         # credit_points+=float(crd["credit_points"])
                                     
                                     cgpa = totalcredpoints / credit
-                                    cgpa = "{:.4f}".format(cgpa)[:-1]
+
+                                    cgpa = "{:.4f}".format(cgpa)  # Format CGPA to four decimal places
+                                    cgpa = float(cgpa)  # Convert formatted string back to float
+                                    cgpa = "{:.3f}".format(cgpa)  # Format it to three decimal places
 
                                     
                                     final_Grdae=finalMpesGrade(cgpa)
@@ -26653,7 +26658,9 @@ class ConsolidatedPortal(APIView):
                                     # credit_points+=float(crd["credit_points"])
                                 
                                 cgpa = totalcredpoints / credit
-                                cgpa = "{:.4f}".format(cgpa)[:-1]
+                                cgpa = "{:.4f}".format(cgpa)  # Format CGPA to four decimal places
+                                cgpa = float(cgpa)  # Convert formatted string back to float
+                                cgpa = "{:.3f}".format(cgpa)  # Format it to three decimal places
 
                                 
                                 final_Grdae=finalMpesGrade(cgpa)
