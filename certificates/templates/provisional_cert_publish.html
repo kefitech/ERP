@@ -784,11 +784,13 @@
                                 var prgm_name = candidate.programmeName;
                                 var pgmClsId = candidate.pgmClsId
                                 // MPES------------------- SPECIALIZATION-------------------------------------------------------------------------------
-                                var sports = candidate.sportsMpes
-                                let sportsMpes = sports.replace(/Sports Specialization\(([^)]+)\)/, '$1');
-                                console.log(sportsMpes);
-                                var subject = candidate.subjectMpes
-                                let subjectMpes = subject.replace(/Subject Specialization\(([^)]+)\)/, '$1');
+                                var sports = candidate.sportsMpes;
+                                let sportsMpes = sports.replace(/Sports Specialization\((.*)\)/, '$1');
+                                
+
+                                var subject = candidate.subjectMpes;
+                                let subjectMpes = subject.replace(/Subject Specialization\((.*)\)/, '$1');
+                                
 
 
 
