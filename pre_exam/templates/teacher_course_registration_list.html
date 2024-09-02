@@ -644,19 +644,19 @@
         else{
             var x = document.getElementById("dbl");
         x.style.display = "block";
-        if ($.inArray('ACTIVE', data_list) >= 0 && $.inArray('PENDING', data_list) >= 0 )  {
+        if ($.inArray('1', data_list) >= 0 && $.inArray('2', data_list) >= 0 )  {
 
         $('#extend_button').prop('disabled',true );
         $('#extend_date').prop('disabled', true);
 
         }
-        else if ($.inArray('ACTIVE', data_list) >= 0 )  {
+        else if ($.inArray('1', data_list) >= 0 )  {
         $('#extend_button').prop('disabled', true);
         $('#extend_date').prop('disabled', false);
 
         
         }
-        else if ($.inArray('PENDING', data_list) >= 0 )  {
+        else if ($.inArray('2', data_list) >= 0 )  {
         $('#extend_button').prop('disabled', false);
         $('#extend_date').prop('disabled', true);
 
