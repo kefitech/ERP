@@ -14193,7 +14193,15 @@ class GenerateUGConsolidate(APIView):
 
                             grade=find_honours_grade(percentage)
 
+                         # BPED part wise course classification  
+                        if (prg_class_id == 17 and prgm_type_id == 8):
+
+                            partwisedata=Bped_part_classify(finalmarkdata)
+
+                            bpedcgpa,bpedgrade=Bped_GradeCGPA(partwisedata)
+
                             
+                         
 
 
                         data = {
@@ -14246,7 +14254,10 @@ class GenerateUGConsolidate(APIView):
                             "consolgradecard":consolgradecard if prgm_type_id == 7 and prg_grp_id ==3 else "",
                             # "apprvl_date": signed_date,
                             "finalgrade":grade if prg_class_id == 7 and prgm_type_id == 12 else "",
-                            "percentage":percentage if prg_class_id == 7 and prgm_type_id == 12 else ""
+                            "percentage":percentage if prg_class_id == 7 and prgm_type_id == 12 else "",
+                            "partwisedata":partwisedata if prg_class_id == 17 and prgm_type_id == 8 else "",
+                            "bpedcgpa":bpedcgpa if prg_class_id == 17 and prgm_type_id == 8 else "",
+                            "bpedgrade":bpedgrade if prg_class_id == 17 and prgm_type_id == 8 else "",
                         }
                        
 
@@ -20879,7 +20890,17 @@ class ConsolidatedPortal(APIView):
 
 
             #---------------------------- New-Gen UG ----------------------------#
-            if (prgm_group_id == 3 and prgm_type_id==7) or (program_class in [B_TECH]) or  (program_class in LLB_LIST) or (program_class in [BA_HON] and prgm_type_id == 12):
+            if (
+                (prgm_group_id == 3 and prgm_type_id == 7) or
+                (program_class in [B_TECH]) or
+                (program_class in LLB_LIST) or
+                (program_class in [BA_HON] and prgm_type_id == 12) or
+                (prgm_class_id == 17 and prgm_type_id == 8)
+            ):
+    
+                
+                
+                
                 prg_sem = ProgrammeSemester.objects.filter(
                             programme=programme
                         ).last()
@@ -23350,29 +23371,30 @@ class ConsolidatedPortal(APIView):
                  
 
                                 
-                        semtotalmax={}
-                        for i in finalmarkdata:
-                            
-                            if i["external_max"] == "-" or i["external_max"] == 0.0:
+                        if prg_class_id !=17 and prgm_type_id != 8:         
+                            semtotalmax={}
+                            for i in finalmarkdata:
+                                
+                                if i["external_max"] == "-" or i["external_max"] == 0.0:
 
-                                i["max_marks"] = i["intern_max"]
-                            elif i["intern_max"] == "-" or i["intern_max"] == 0.0:
+                                    i["max_marks"] = i["intern_max"]
+                                elif i["intern_max"] == "-" or i["intern_max"] == 0.0:
 
-                                i["max_marks"] = i["external_max"]
+                                    i["max_marks"] = i["external_max"]
 
-                            elif i["external_max"] !="-" or i["external_max"] !=0.0 and i["intern_max"]!="-" or i["intern_max"]!=0.0:
-                                i["max_marks"] = i["external_max"] + i["intern_max"]
-                            
-                            semester = i['semesters']
+                                elif i["external_max"] !="-" or i["external_max"] !=0.0 and i["intern_max"]!="-" or i["intern_max"]!=0.0:
+                                    i["max_marks"] = i["external_max"] + i["intern_max"]
+                                
+                                semester = i['semesters']
 
-                            # Aggregate the max_marks for each semester
-                            if semester not in semtotalmax:
-                                semtotalmax[semester] = 0.0
+                                # Aggregate the max_marks for each semester
+                                if semester not in semtotalmax:
+                                    semtotalmax[semester] = 0.0
 
-                            semtotalmax[semester] += i["max_marks"]
-                        grandtotal_max=0
-                        for total in semtotalmax.values():
-                            grandtotal_max += total
+                                semtotalmax[semester] += i["max_marks"]
+                            grandtotal_max=0
+                            for total in semtotalmax.values():
+                                grandtotal_max += total
                         
                         
                         grand_total = 0.0
@@ -23392,6 +23414,12 @@ class ConsolidatedPortal(APIView):
 
                             grade=find_honours_grade(percentage)
 
+                       
+                        if (prg_class_id == 17 and prgm_type_id == 8):
+
+                            partwisedata=Bped_part_classify(finalmarkdata)
+
+                            bpedcgpa,bpedgrade=Bped_GradeCGPA(partwisedata)
                         
                         
                         data = {
@@ -23450,9 +23478,13 @@ class ConsolidatedPortal(APIView):
                             "grandtotal_words": grandtotal_words if program_class in LLB_LIST + [BA_HON] else "",
 
                             # "apprvl_date": signed_date,
-                            "semtotalmax":semtotalmax,
+                            "semtotalmax":semtotalmax if prgm_type_id != 8 else "",
                             "finalgrade":grade if prg_class_id == 7 and prgm_type_id == 12 else "",
-                            "percentage":percentage if prg_class_id == 7 and prgm_type_id == 12 else ""
+                            "percentage":percentage if prg_class_id == 7 and prgm_type_id == 12 else "",
+                            "partwisedata":partwisedata if prg_class_id == 17 and prgm_type_id == 8 else "",
+                            "bpedcgpa":bpedcgpa if prg_class_id == 17 and prgm_type_id == 8 else "",
+                            "bpedgrade":bpedgrade if prg_class_id == 17 and prgm_type_id == 8 else "",
+                           
                            
                            
                         }
