@@ -1387,7 +1387,167 @@
             </tr>
         </table>
     </section>
+    <section class="bped_consolidated">
+        <table>
+          <tr>
+            <th style="text-align: left; width: 25% !important;"><img
+                    src="{% static 'assets/img/qr.png' %}" width="75px;" height="75px;"
+                    alt="QR not available. Please generate the marklist" id="qr-img">
+            </th>
+            <th style="text-align: center; width: 50% !important;">
+                <img src="{% static 'assets/img/uok_logo.png' %}" width="75px;"
+                    height="75px;">
+            </th>
+            <th style="text-align: right; width: 25% !important;"></th>
+        </tr>
+        <tr>
+            <th colspan="3" style="text-align: center; font-size: 17px; padding: 5px 0px;">UNIVERSITY OF KERALA</th>
+        </tr>
+        <tr style="text-align: center; font-size:10px;">
+            <td colspan="3" style="width: auto; padding: 0px 0px 5px 0px;">
+                Re-accredited&nbsp;by&nbsp;NAAC&nbsp;with&nbsp;A++&nbsp;GRADE</td>
+        </tr>
+        </table>
+        <table style="margin-bottom: 0px;">
+        <!-- <tr style="text-align: left; font-size: 13px;">
+                <td class="space"><code>Serial No.&nbsp;:&nbsp;023</code></td>
+                <td class="space" style="text-align: right;"><code>Thiruvananthapuram</code></td>
+            </tr> -->
+        <tr style="text-align: left; font-size: 13px;">
+            <td class="space"></td>
+            <td class="space" style="text-align: right;" id="bped-date-gen">20-05-2022
+            </td>
+        </tr>
+        </table>
+        <table style="margin-bottom: 10px;">
+        <tr style="text-align: center; font-size: 14px;">
+            <th colspan="6" class="space" style="padding: 0px 10px 0px;">MEMORANDUM</th>
+        </tr>
+        
+        <tr style="text-align: left; font-size: 12px;">
+            <td class="space">Name</td>
+            <td class="space">:</td>
+            <th class="space" id="cand-name-bped">Lorem Ipsum</th>
+            <td class="space" style="text-align: right;">Candidate Code</td>
+            <td class="space" style="text-align: right;">:</td>
+            <td class="space" style="text-align: right;" id="cand-code-bped">960421104091</td>
+        </tr>
+        <tr style="text-align: left; font-size: 12px;">
+            <td class="space" style="width: 20%;">Programme</td>
+            <td class="space" style="width: 3%;">:</td>
+            <td class="space" id="prgm-name-bped">BPED</td>
+            <td class="space" style="text-align: right;">Month & Year</td>
+            <td class="space" style="text-align: right;">:</td>
+            <td class="space" style="text-align: right;" id="month-year-bped">June 2022</td>
+        </tr>
+        <tr>
+            <th colspan="6" style="text-align: center; font-size: 14px; padding: 10px 0px 0px;">CONSOLIDATED
+                STATEMENT OF MARKS CUM GRADES</th>
+        </tr>
+        </table>
+        <table class="border" style="text-align: center; font-size: 11px; position: relative;">
+            <h1 id="watermark">UNIVERSITY OF KERALA</h1>
+            <tr>
+                <th class="border pth">CODE</th>
+                <th class="border pth">COURSE</th>
+                <th class="border pth">CREDIT</th>
+                <th class="border pth">ESE</th>
+                <th class="border pth">CIA</th>
+                <th class="border pth">TOTAL</th>
+                <th class="border pth">GP</th>
+                <th class="border pth">GRADE</th>
+                <th class="border pth">CP</th>
+            </tr>
+           
+            <tbody id="bpedpreview-sem-one">
+            </tbody>
+              
+     
+        </table>
 
+        <table class="border" style="text-align:left; font-size: 11px; width: 400px; margin-right: 400px; margin-top: 10px;">
+            
+            
+            <tr>
+                <th class="border">Parts</th>
+                <th class="border">Total Credits</th>
+                <th class="border">Total Credit Points</th>
+            </tr>
+            <tbody id="bped-preview-marks">
+            </tbody>
+            
+           
+        </table>
+
+        <h6 style="font-size: 12px; margin-top: 10px;">CGPA (Cumulative Grade Point Average)</h6>
+        <h6 style="font-size: 12px; margin-top: 10px;"> CGPA = Total Credit Points of all Semesters / Total Credits of all Semesters</h6>
+        
+        <table class="border" style="text-align: center; font-size: 11px; margin-top: 15px;">
+            <tr>
+                <th class="border">Percentage of Marks</th>
+                <th class="border">CGPA</th>
+                <th class="border">Letter Grade</th>
+            </tr>
+            <tr>
+                <td class="border">90% and Above</td>
+                <td class="border">9 and above</td>
+                <td class="border">A+ Outstanding</td>
+            </tr>
+            <tr>
+                <td class="border">80% to < 90%</td>
+                <td class="border">8 to < 9</td>
+                <td class="border">A Excellent</td>
+            </tr>
+            <tr>
+                <td class="border">70% to < 80%</td>
+                <td class="border">7 to < 8</td>
+                <td class="border">B Very Good</td>
+            </tr>
+            <tr>
+                <td class="border">60% to < 70%</td>
+                <td class="border">6 to < 7</td>
+                <td class="border">C Good</td>
+            </tr>
+            <tr>
+                <td class="border">50% to < 60%</td>
+                <td class="border">5 to < 6</td>
+                <td class="border">D Satisfactory</td>
+            </tr>
+            <tr>
+                <td class="border">40% to < 50%</td>
+                <td class="border">4 to < 5</td>
+                <td class="border">E Adequate</td>
+            </tr>
+            <tr>
+                <td class="border">Below 40%</td>
+                <td class="border">< 4</td>
+                <td class="border">F Failure</td>
+            </tr>
+        </table>
+        
+        
+  
+        <table style="margin-top: 10px;">
+            <tr>
+                <td class="space" style="text-align: left; font-size: 12px;">&nbsp;</td>
+                <td style="text-align: right; font-size: 12px;" rowspan="3"><img src="{% static 'assets/img/CEsigngreen.png' %}" width="150px;"height="60px;" alt="controller's signature" id="sign-img"></td>
+            </tr>
+            <td style="text-align: right; font-size: 13px;" rowspan="3">
+            
+            </td>
+            <tr>
+                <td class="space" style="text-align: left; font-size: 12px;">&nbsp;</td>
+            </tr>
+            <tr>
+                <td class="space" style="text-align: left; font-size: 12px;">&nbsp;</td>
+            </tr>
+            <tr>
+                <td class="space" style="text-align: left; font-size: 13px;"></td>
+                <td style="text-align: right; font-size: 12px;">Controller of Examinations</td>
+            </tr>
+        </table>
+        
+    </section>
 
         <!-- END CONSOLIDATED CERTIFICATE-->
     </div>
@@ -2295,6 +2455,7 @@
         var llbSection = document.querySelector(".llb_consolidated");
         var btechSection = document.querySelector(".btech_consolidated");
         var honoursSection = document.querySelector(".honours_consolidated")
+        var bpedSection = document.querySelector(".bped_consolidated");
 
         if (data.programmeClassId == 15){
 
@@ -2316,6 +2477,7 @@
             llbSection.style.display="none";
             btechSection.style.display="none";
             honoursSection.style.display="none";
+            bpedSection.style.display="none";
 
             $("#cand-code-bed").html(candidate_code);
             $("#cand-name-bed").html(candidate_name);
@@ -2703,6 +2865,7 @@
             llbSection.style.display="none";
             btechSection.style.display="none";
             honoursSection.style.display="none";
+            bpedSection.style.display="none";
 
 
             gradecarddata=data.consolgradecard
@@ -2975,6 +3138,7 @@
             mainSection.style.display = "none";
             llbSection.style.display="none";
             honoursSection.style.display="none";
+            bpedSection.style.display="none";
 
 
             $("#btech-cand-code-ug").html(candidate_code);
@@ -3024,6 +3188,7 @@
             mainSection.style.display = "none";
             btechSection.style.display="none";
             llbSection.style.display="none";
+            bpedSection.style.display="none";
 
             var programme_name = data.programmeClass +"-"+data.programmeName
             var month_year = data.lastExamYear
@@ -3165,6 +3330,115 @@
 
 
         }
+        
+        
+        else if (data.programmeClass == "B.P.Ed" && data.programmeTypeId == 8){
+            
+            pgSection.style.display = "none";
+            mainSection.style.display = "none";
+            btechSection.style.display="none";
+            llbSection.style.display="none";
+            honoursSection.style.display="none";
+            bpedSection.style.display="block";
+
+            var month_year = data.lastExamYear
+            console.log("month-year-bped",month_year)
+            
+
+            $("#cand-code-bped").html(candidate_code);
+            $("#cand-name-bped").html(candidate_name);
+            $("#prgm-name-bped").html("Bachelor of Physical Education");
+            $("#month-year-bped").html(month_year);
+            $("#bped-date-gen").html(apprvl_date);
+
+            (function () {
+                qr = new QRious({
+                    element: document.getElementById("qr-img"),
+                    // size: 97,
+                    value: "https://examerp.keralauniversity.ac.in/verification/"+verify
+
+                });
+            })();
+            var tbody = $("#bpedpreview-sem-one");
+            tbody.empty();
+            
+            var tbody2 = $("#bped-preview-marks");
+            tbody2.empty();
+
+
+            var sgpa_data=data.sgpaList;
+            var semlist = []; 
+
+            var partwisecourse=data.partwisedata
+
+            var cgpa = data.bpedcgpa
+            var grade = data.bpedgrade
+            
+            $.each(sgpa_data, function (index, sgpa) {
+            semlist.push(sgpa.semesterId);
+            tbody.append(`<tr >
+                        <th class="border pth" colspan="12" style="text-align: left;">
+                            &nbsp
+                            SEMESTER : ${sgpa.semesterId} &nbsp - &nbsp SGPA : ${sgpa.sgpa}  </th>
+                        </tr>`);
+            results = results_total.filter((obj) => ('semesterId' in obj) && ($.inArray(obj.semesterId, semlist) !== -1))
+            
+            $.each(results, function (index, result) {
+                tbody.append(`<tr>
+                    <td class="border-l">${result.courseCode}</td>
+                    <td class="border-l" style="text-align: left;">${result.courseName}</td>
+                    <td class="border-l">${result.credits}</td>
+                    <td class="border-l">${result.final}</td>
+                    <td class="border-l">${result.intern}</td>
+                    <td class="border-l">${result.total}</td>
+                    <td class="border-l">${result.gradePoint}</td>
+                    <td class="border-l">${result.grade}</td>
+                    <td class="border-l">${result.creditPoint}</td>
+                    
+                
+                    </tr>`);
+            });
+
+
+            semlist.pop()
+
+            
+
+
+
+            });
+            $.each(partwisecourse, function (index, parts) {
+                
+                tbody2.append(
+                    `
+                        <tr>
+                            <td class="border pth">Part ${index}</td>
+                            <td class="border pth">${parts.totalcredits}</td>
+                            <td class="border pth">${parts.totalcreditpoints}</td>
+                        </tr>
+                    `
+                );
+            });
+
+            tbody2.append(
+                `<tr>
+                    <th class="border pth" style="text-align:left; padding-left:5px;" colspan="3"> 
+                        CGPA : ${cgpa} 
+                    </th>
+                </tr>
+                <tr>
+                    <th class="border pth" style="text-align:left; padding-left:5px;" colspan="3"> 
+                        Grade : ${grade} 
+                    </th>
+                </tr>
+
+                
+                `
+            )
+
+        }
+
+
         else
 
         {   
@@ -3172,6 +3446,7 @@
             mainSection.style.display = "none";
             btechSection.style.display="none";
             honoursSection.style.display="none";
+            bpedSection.style.display="none";
 
 
             var programme_name = data.programmeClass +" - "+data.programmeName
