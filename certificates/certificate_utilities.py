@@ -1036,3 +1036,80 @@ def mpescoursefinallist(finalmarkdata,prgm_type_id):
 
 
 
+#-------------BPED Parts wise course classification--------------------------##
+def Bped_part_classify(finalmarkdata):
+
+    parts = {
+        "A": {"totalcredits": 0, "totalcreditpoints": 0},
+        "B": {"totalcredits": 0, "totalcreditpoints": 0},
+        "C": {"totalcredits": 0, "totalcreditpoints": 0},
+        "D": {"totalcredits": 0, "totalcreditpoints": 0},
+        "E": {"totalcredits": 0, "totalcreditpoints": 0},
+    }
+
+    part_mapping = {
+        "CC": "A",
+        "EC": "A",
+        "PC": "B",
+        "TP": "C",
+        "CA": "D",
+        "IN": "E",
+    }
+
+    for i in finalmarkdata:
+        course_code = i["course_code"]
+        credits = float(i["credits"])
+        credit_point = float(i["credit_point"])
+        
+        for prefix, part in part_mapping.items():
+            if prefix in course_code:
+                parts[part]["totalcredits"] += credits
+                parts[part]["totalcreditpoints"] += credit_point
+                break  # Exit the loop once a match is found
+
+    # Trim totalcreditpoints to 2 decimal places without rounding
+    for part in parts:
+        totalcreditpoints = parts[part]["totalcreditpoints"]
+        parts[part]["totalcreditpoints"] = float(f"{totalcreditpoints:.3f}"[:-1])
+
+    return parts
+
+
+def bped_grade_calc(cgpa):
+
+        if cgpa >= 9:
+            return "A+ Outstanding"
+        elif cgpa >= 8 and cgpa < 9:
+            return "A Excellent"
+        elif cgpa >=7 and cgpa < 8:
+            return "B Very Good"
+        elif cgpa >=6 and cgpa < 7:
+            return "C Good"
+        elif cgpa >=5 and cgpa < 6:
+            return "D Satisfactory"
+        elif cgpa >=4 and cgpa < 5:
+            return "E Adequate"
+        elif cgpa < 4:
+            return "F Failure"
+
+
+
+def Bped_GradeCGPA(partwisedata):
+    totalcredits = 0
+    totalcreditspoints = 0
+
+    for key in partwisedata:
+        totalcredits += partwisedata[key]["totalcredits"]
+        totalcreditspoints += partwisedata[key]["totalcreditpoints"]
+
+    cgpa = totalcreditspoints / totalcredits
+    cgpa = float(f"{cgpa:.3f}"[:-1])
+
+    grade = bped_grade_calc(cgpa)
+
+    
+
+    return cgpa,grade
+
+
+
