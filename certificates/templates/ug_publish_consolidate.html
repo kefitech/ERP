@@ -855,6 +855,9 @@ END CUSTOM STYLE FILE  -->
                             var sgpa_data = data.sgpaList.sgpaMark;
                             var verify = data.verify
                             var gradecard=data.consolgradecard;
+                            var cgpa = data.bpedcgpa
+                            var grade = data.bpedgrade
+                            var partwisecourse=data.partwisedata
 
                             // console.log(results)
                             if ((results.length == 0)) {
@@ -1958,6 +1961,174 @@ END CUSTOM STYLE FILE  -->
 
                                 $("#scroll").append(candidate_cert);
                             }              
+                            
+                                         
+                            else if (data.programmeClass == "B.P.Ed" && data.programmeTypeId == 8){
+                                var candidate_cert = `<section class="main">
+                                   <table>
+                                        <tr>
+                                            <th style="text-align: left; width: 25% !important;"><img
+                                                    src="${qr_data}" width="75px;" height="75px;" id="qr-code"></th>
+                                            <th style="text-align: center; width: 50% !important;"><img
+                                                    src="{% static 'assets/img/uok_logo.png' %}" width="75px;" height="75px;">
+                                            </th>
+                                            <th style="text-align: right; width: 25% !important;"></th>
+                                        </tr>
+                                        <tr>
+                                            <th colspan="3" style="text-align: center; font-size: 19px; padding: 5px 0px;">
+                                                UNIVERSITY OF KERALA</th>
+                                        </tr>
+                                        <tr style="text-align: center; font-size: 11px;">
+                                            <td colspan="3" style="width: auto; padding: 0px 0px 5px 0px;">
+                                                Re-accredited&nbsp;by&nbsp;NAAC&nbsp;with&nbsp;A++&nbsp;GRADE
+                                            </td>
+                                        </tr>
+                                    </table>
+                                    <table style="margin-bottom: 10px;">
+                                    <tr style="text-align: left; font-size: 13px;">
+                                                    <td class="space" style="visibility: hidden;">Serial No.&nbsp;:&nbsp;023
+                                                    </td>
+                                                    <td class="space" style="text-align: right;">
+                                                        Thiruvananthapuram</td>
+                                                </tr>
+                                                <tr style="text-align: left; font-size: 13px;">
+                                                    <td class="space"></td>
+                                                    <td class="space" style="text-align: right;" id="date-gen">${candidate.genDate}</td>
+                                                </tr>
+                                        
+                                        </tr>
+                                    </table>
+                                    <table style="margin-bottom: 10px;">
+                                        <tr style="text-align: center; font-size: 14px;">
+                                            <th colspan="6" class="space" style="padding: 0px 10px 0px;">MEMORANDUM</th>
+                                        </tr>
+                                        <tr style="text-align: left; font-size: 14px;">
+                                            <td class="space"></td>
+                                            <td class="space"></td>
+                                            <th class="space"></th>
+                                            <td class="space" style="text-align: right;"></td>
+                                            <td class="space" style="text-align: right;"></td>
+                                            <td class="space" style="text-align: right;"></td>
+                                        <tr style="text-align: left; font-size: 14px;">
+                                                    <td class="space" style="width: 20%;">Name </td>
+                                                    <td class="space" style="width: 3%;">:</td>
+                                                    <td class="space">${candidate.candidateName}</td>
+                                                
+                                                    <td class="space" style="text-align: right;">Candidate Code
+                                                    </td>
+                                                    <td class="space" style="text-align: right;">:</td>
+                                                    <td class="space" style="text-align: right;" id="exam-code-ug">${candidate.candidateCode}
+                                                    </td>
+                                                </tr>
+                                        
+                                            
+                                        </tr>
+                                        <tr style="text-align: left;">
+                                            <td class="space">Programme</td>
+                                            <td class="space">:</td>
+                                            <th class="space">Bachelor of Physical Education</th>
+                                            <td class="space" style="text-align: right;">Month & Year</td>
+                                            <td class="space" style="text-align: right;">:</td>
+                                            <td class="space" style="text-align: right;">${candidate.lastExamYear}</td>
+                                        </tr>
+                                        <tr>
+                                            <th colspan="6" style="text-align: center; font-size: 14px; padding: 10px 0px 0px;">CONSOLIDATED
+                                                STATEMENT OF GRADES</th>
+                                        </tr>
+                                        </table>
+                                        <table class="border" style="text-align: center; font-size: 11px; position: relative;">
+                                            <h1 id="watermark">UNIVERSITY OF KERALA</h1>
+                                            <tr>
+                                                <th class="border pth">CODE</th>
+                                                <th class="border pth">COURSE</th>
+                                                <th class="border pth">CREDIT</th>
+                                                <th class="border pth">ESE</th>
+                                                <th class="border pth">CIA</th>
+                                                <th class="border pth">TOTAL</th>
+                                                <th class="border pth">GP</th>
+                                                <th class="border pth">GRADE</th>
+                                                <th class="border pth">CP</th>
+                                            </tr>
+                                 
+                                                `
+
+                                            var sgpa_data=data.sgpaList;
+                                    
+                                    var semlist = []; 
+
+                                    $.each(sgpa_data, function (index, sgpa) {
+                                    semlist.push(sgpa.semesterId);
+                                    candidate_cert +=`<tr >
+                                                <th class="border pth" colspan="12" style="text-align: left;">
+                                                   &nbsp
+                                                SEMESTER : ${sgpa.semesterId} &nbsp - &nbsp SGPA : ${sgpa.sgpa}  </th>
+                                                </tr>`
+                                    results = results_total.filter((obj) => ('semesterId' in obj) && ($.inArray(obj.semesterId, semlist) !== -1))
+                                    $.each(results, function (index, result) {
+                                        candidate_cert +=`<tr>
+                                            <td class="border-l">${result.courseCode}</td>
+                                            <td class="border-l" style="text-align: left;">${result.courseName}</td>
+                                            <td class="border-l">${result.credits}</td>
+                                            <td class="border-l">${result.final}</td>
+                                            <td class="border-l">${result.intern}</td>
+                                            <td class="border-l">${result.total}</td>
+                                            <td class="border-l">${result.gradePoint}</td>
+                                            <td class="border-l">${result.grade}</td>
+                                            <td class="border-l">${result.creditPoint}</td>
+                                        
+                                            </tr>`
+                                    });
+
+                                    
+                                    semlist.pop()
+
+                                    
+
+                                });
+                                candidate_cert +=`
+                                    <table class="border" style="text-align:left; font-size: 11px; width: 400px; margin-right: 400px; margin-top: 10px;">
+                                        
+                                        
+                                        <tr>
+                                            <th class="border">Parts</th>
+                                            <th class="border">Total Credits</th>
+                                            <th class="border">Total Credit Points</th>
+                                        </tr>
+                                        
+                                        
+                                    
+                                  `
+
+                                    $.each(partwisecourse, function (index, parts) {
+                                    
+                                    candidate_cert += `
+                                        <tr>
+                                            <td class="border pth">Part ${index}</td>
+                                            <td class="border pth">${parts.totalcredits}</td>
+                                            <td class="border pth">${parts.totalcreditpoints}</td>
+                                        </tr>`
+                                    
+                                
+                                    });
+
+                                    candidate_cert += `
+                                        <tr>
+                                            <th class="border pth" style="text-align:left; padding-left:5px;" colspan="3"> 
+                                                CGPA : ${cgpa} 
+                                            </th>
+                                        </tr>
+                                        <tr>
+                                            <th class="border pth" style="text-align:left; padding-left:5px;" colspan="3"> 
+                                                Grade : ${grade} 
+                                            </th>
+                                        </tr>
+                                    `
+
+                                    
+                                $("#scroll").append(candidate_cert);
+                                }
+                                        
+                        
                             
                             else{
                                 var grandtotal = 0
