@@ -23427,6 +23427,7 @@ class ConsolidatedPortal(APIView):
                             "candidate_code": candidate_code,
                             "user": candidate,
                             "prgm_group_id":prgm_group_id,
+                            "programmeTypeId":prgm_type_id,
                             "programme_name": prgm_name,
                             "programme_code":prg_code,
                             "programme_class":prg_class_name,
