@@ -6276,6 +6276,22 @@ class ConsolidatedTabulationSheet(ListAPIView):
                     res1[x : x + splitedSize]
                     for x in range(0, len(res1), splitedSize)
                 ]
+            elif input_data['programme_type']== ['5'] and input_data['programme_group']== ['4']:
+                cur.execute(
+                    "CALL uok.consolidated_tabulation_css_proc(%s,%s);",
+                    [Json(input_data), "first"],
+                )
+                curfirst = conn.cursor("first")
+                result1 = curfirst.fetchall()
+                res1 = [x[0] for x in result1]
+                student_list = []
+                splitedSize = 10
+                students_splited_list = [
+                    res1[x : x + splitedSize]
+                    for x in range(0, len(res1), splitedSize)
+                ]
+
+
             else:
                 cur.execute(
                     "CALL uok.consolidated_tabulation_proc(%s,%s);",
@@ -6357,6 +6373,28 @@ class ConsolidatedTabulationSheetPrint(ListAPIView):
                 {"student_list": students_splited_list},
                 status_code=status.HTTP_200_OK,
                 template_name="consolidated_tab_bed_print.html")
+            elif input_json["programme_type"]== ["5"] and input_json["programme_group"]== ["4"]:
+                cur.execute(
+                    "CALL uok.consolidated_tabulation_css_proc(%s,%s);",
+                    [Json(input_json), "first"],
+                )
+                curfirst = conn.cursor("first")
+                result1 = curfirst.fetchall()
+                res1 = [x[0] for x in result1]
+                print(res1,'<===result_print')
+                student_list = []
+                splitedSize = 10
+                students_splited_list = [
+                    res1[x : x + splitedSize]
+                    for x in range(0, len(res1), splitedSize)
+                ]
+                return format_response(
+                True,
+                "success",
+                {"student_list": students_splited_list},
+                status_code=status.HTTP_200_OK,
+                template_name="consolidated_student_view_css.html")
+
         except Exception as e:
             logger.error(e, exc_info=True)
             return format_response(
