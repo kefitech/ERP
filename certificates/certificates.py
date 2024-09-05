@@ -309,7 +309,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13
-                    # ,student_semester__student_details__candidate_code='95822500007'
+                    # ,student_semester__student_details__candidate_code='59521941007'
                    
                 )
                 .all().exclude(status_id=5)
@@ -1284,9 +1284,9 @@ class ConsolidatedMarkListGenerate(APIView):
                 if current_semester == final_sem:
                     
                     is_failed = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details,status_id=49).exclude(prgm_sem_course__course__course_type__id=21).exists()
-                    # ch=StudentSemesterCourse.objects.filter(student_semester__student_details=exam_reg.student_semester.student_details)
-                    # for i in ch:
-                    #     print(i.id,"|",i.status_id,"|",i.prgm_sem_course.course.code)
+                    ch=StudentSemesterCourse.objects.filter(student_semester__student_details=exam_reg.student_semester.student_details)
+                    for i in ch:
+                        print(i.id,"|",i.status_id,"|",i.prgm_sem_course.course.code)
                     
                     if not is_failed:
                         stud_det = exam_reg.student_semester.student_details
@@ -4284,7 +4284,7 @@ class UGMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13
-                    # ,student_semester__student_details__candidate_code='41521404017'
+                    # ,student_semester__student_details__candidate_code='47421550053'
                 )
                 .all().exclude(status_id=5)
                 )
@@ -4405,7 +4405,7 @@ class UGMarkListGenerate(APIView):
                         examregcousr = ExamRegistrationCourseMapper.objects.filter(
                             exam_registration__in=examreg,
                             student_semester_course__student_semester__student_details__student__user_id=candidate,
-                        )
+                        ).exclude(status_id__in=EXAM_CANCEL)
 
                         digitfalsenum = set(
                             DigitalFalseNumber.objects.filter(
@@ -18085,7 +18085,7 @@ class MarklistPortal(APIView):
                                 exam_registration__in=examreg,
                                 student_semester_course__student_semester__student_details__student__user_id=candidate
                                 ,student_semester_course__prgm_sem_course__status_id__in=ACTIVE_AND_CLOSED
-                            )
+                            ).exclude(status_id__in=EXAM_CANCEL)
                             # for i in examregcousr:
                             #     print(i.student_semester_course.prgm_sem_course.status_id,"|",i.student_semester_course.prgm_sem_course.id)
 
