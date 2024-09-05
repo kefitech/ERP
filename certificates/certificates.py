@@ -1038,6 +1038,10 @@ class ConsolidatedMarkListGenerate(APIView):
                         digital_false_no=digi_mark,
                         student_semester_course__student_semester__student_details__student__user_id=candidate,
                     ).first()
+                    
+                    if prgm_typeid == 11 and prgm_class_id == 5:
+                        plvfmarkentry=False
+                   
                     if not plvfmarkentry:
                         plvfmarkentry = "NA"
                     else:
