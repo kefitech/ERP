@@ -21577,7 +21577,8 @@ class ConsolidatedPortal(APIView):
                                     "course_type": cours_type,
                                     "max_mark": ext_max_mark,
                                     "min_mark": ext_min_mark,
-                                    "credits": plvf_credits[0]['credits'] if plvf_credits and (program_class not in LLB_LIST) and ((program_class not in BA_HON) and prgm_type_id != 12) else 0,
+                                    "credits": plvf_credits[0]['credits'] if isinstance(plvf_credits, list) and plvf_credits and (program_class not in LLB_LIST) and ((program_class not in BA_HON) and prgm_type_id != 12) else 0,
+
 
 
 
