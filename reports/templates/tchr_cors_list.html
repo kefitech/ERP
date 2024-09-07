@@ -38,6 +38,32 @@
     #add {
         display: none;
     }
+    .clipboard {
+        background-color: #f1f2f3;
+        padding: 20px;
+        border-radius: 6px;
+    }
+    .general-info .info .dropify-wrapper {
+        margin: auto;
+   }
+   .general-info .info .upload p {
+        text-align: center;
+    }
+    input[readonly] + label{
+
+        top: -15px;
+
+        font-size: 14px;
+
+        transform: translateY(0);
+
+        left: 15px;
+
+        opacity: 1;
+
+        color: #8f12a5;
+
+    }
 </style>
 <!--  END CUSTOM STYLE FILE  -->
 <style>
@@ -125,6 +151,18 @@
 <!-- BEGIN PAGE LEVEL STYLES -->
 <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
 <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/dropify/dropify.min.css' %}">
+<link href="{% static 'assets/css/users/account-setting.css' %}" rel="stylesheet" type="text/css' %}" />
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css' %}">
+
+<link href="{% static 'plugins/flatpickr/custom-flatpickr.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css' %}" rel="stylesheet" type="text/css">
+
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/select2/select2.min.css' %}">
+
 <!-- END PAGE LEVEL STYLES -->
 <!-- BEGIN THEME GLOBAL STYLES -->
 <link href="{% static 'plugins/animate/animate.css' %}" rel="stylesheet" type="text/css" />
@@ -792,7 +830,6 @@
                         
                         teacherData.forEach(function(teacher, i){
                             var status = teacher.approveStatus
-                            console.log('+++++++++',typeof(status))
                             var stat;
                             if (status == '1'){
                                 stat = '<div style="display: inline-flex;"><div class="t-dot bg-success mt-1"></div>&nbsp;CE APPROVED</div>';
@@ -944,7 +981,7 @@
                                                             type:"success",
                                                             showConfirmButton: true
                                                         }).then(function(){
-                                                                window.location.href = window.location.href;
+                                                                $("#submit_button").click();
                                                                 })
                                             );
                     localStorage.getItem("swal");

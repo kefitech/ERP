@@ -82,12 +82,13 @@ def get_teacher_department(colgteacher):
     return "NA"
 
 def get_ce_approval_status(tchr_id,acad_yr,sem_id):
-    ce_approval = ControllerApprovedTeacherList.objects.filter(teacher_id = tchr_id, academic_year_id = acad_yr, semester_id = sem_id).first()
-    if ce_approval!= None:
-        if ce_approval.status_id == CONTROLLER_APPROVED:
-            stat = '1'
-        elif ce_approval.status_id == GENERATED:
-            stat = '2'
+    ce_approval = ControllerApprovedTeacherList.objects.filter(teacher_id = tchr_id, academic_year_id = acad_yr, semester_id = sem_id).all()
+    if ControllerApprovedTeacherList.objects.filter(teacher_id = tchr_id, academic_year_id = acad_yr, semester_id = sem_id).exists():
+        for i in ce_approval:
+            if i.status_id == CONTROLLER_APPROVED:
+                stat = '1'
+            elif i.status_id == GENERATED:
+                stat = '2'
     else:
         stat = '3'
     return stat
@@ -251,7 +252,7 @@ class TeacherCountCourseList(ListAPIView):
             for clgprg in Colg_prgm:
                 clg_prgm.append(clgprg.id)
 
-            Teacherhis = TeacherIndexCardStatus.objects.filter(status_id = ACTIVE_STATE).all()
+            Teacherhis = TeacherIndexCardStatus.objects.filter(status_id = ACTIVE_STATE).all().order_by("id")
             teacherlist = []
             for tcr in Teacherhis:
                 teacherlist.append(tcr.teacher.id)
@@ -259,7 +260,7 @@ class TeacherCountCourseList(ListAPIView):
             Colg_tcr_prgm = CollegeTeacherProgramme.objects.filter(
                 college_programm_id__in=clg_prgm,
                 college_teacher__teacher__id__in=teacherlist
-            ).order_by("college_teacher__college__code")
+            ).order_by("college_teacher__college__code","college_teacher__teacher__id")
 
             # Extract IDs
             colgtcr_prg = [clgtcrprg.id for clgtcrprg in Colg_tcr_prgm]
@@ -269,7 +270,7 @@ class TeacherCountCourseList(ListAPIView):
                 teacher_prgm_id__in=colgtcr_prg,
                 academic_year_id=yrid,
                 colg_batch_cors__prgm_cors_sem__programme_semester__semester__id=sem
-            ).order_by("teacher_prgm__college_programm__college_department__college__code")
+            ).order_by("teacher_prgm__college_programm__college_department__college__code","teacher_prgm__college_teacher__teacher__id")
 
             colg_tcr_course = []
             processed_teachers = set()
@@ -353,13 +354,14 @@ class TeacherCountCourseList(ListAPIView):
                     "approve_status":approv_status
                 }
 
+            
             # Combine the detailed and minimal teacher information into one list
             for i in Colg_tchr_prg_crs:
                 tchr_id = i.teacher_prgm.college_teacher.teacher.id
-                if tchr_id not in processed_teachers:
-                    colg_tcr_course.append(fetch_teacher_info(i))
-                    processed_teachers.add(tchr_id)
-
+                colg_tcr_course.append(fetch_teacher_info(i))
+                processed_teachers.add(tchr_id)
+            
+            
             for i in Colg_tcr_prgm:
                 tchr_id = i.college_teacher.teacher.id
                 if tchr_id not in processed_teachers:
@@ -404,7 +406,7 @@ class TeacherCountListReport(ListAPIView):
             Colg_tcr_prgm = CollegeTeacherProgramme.objects.filter(
                 college_programm_id__in=clg_prgm,
                 college_teacher__teacher__id__in=tchr_id
-            ).order_by("college_teacher__college__code")
+            ).order_by("college_teacher__college__code","college_teacher__teacher__id")
 
             # Extract IDs
             colgtcr_prg = [clgtcrprg.id for clgtcrprg in Colg_tcr_prgm]
@@ -414,7 +416,7 @@ class TeacherCountListReport(ListAPIView):
                 teacher_prgm_id__in=colgtcr_prg,
                 academic_year_id=yrid,
                 colg_batch_cors__prgm_cors_sem__programme_semester__semester__id=sem
-            ).order_by("teacher_prgm__college_programm__college_department__college__code")
+            ).order_by("teacher_prgm__college_programm__college_department__college__code","teacher_prgm__college_teacher__teacher__id")
 
             colg_tcr_course = []
             processed_teachers = set()
@@ -501,9 +503,10 @@ class TeacherCountListReport(ListAPIView):
             # Combine the detailed and minimal teacher information into one list
             for i in Colg_tchr_prg_crs:
                 tchr_id = i.teacher_prgm.college_teacher.teacher.id
-                if tchr_id not in processed_teachers:
-                    colg_tcr_course.append(fetch_teacher_info(i))
-                    processed_teachers.add(tchr_id)
+                colg_tcr_course.append(fetch_teacher_info(i))
+                processed_teachers.add(tchr_id)
+
+            
 
             for i in Colg_tcr_prgm:
                 tchr_id = i.college_teacher.teacher.id
@@ -533,47 +536,46 @@ class TeacherCountListCEApproval(ListAPIView):
             list_prg=json.loads(tcr_ids)
             tchr_id=list_prg.get('id')
 
+            unique_teacher_ids = []
+            for i in tchr_id:
+                x = int(i)
+                if x not in unique_teacher_ids:
+                    unique_teacher_ids.append(x)
+            
             Colg_prgm = CollegeProgramme.objects.filter(programme_id = prg).all()
             clg_prgm = []
             for i in Colg_prgm:
                 clg_prgm.append(i.id)
 
 
-            for i in tchr_id:
-                ce_approved_teacher = ControllerApprovedTeacherList.objects.filter(academic_year_id = yrid, semester_id = sem, programme_id=prg, teacher_id = i,status_id = CONTROLLER_APPROVED).first()
-                if ce_approved_teacher:
-                    if ce_approved_teacher.course_allocated_id != None:
-                        return format_response(False,TEACHER_EXISTS,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST)
-                    else:
-                        Colg_tcr_prgm = CollegeTeacherProgramme.objects.filter(college_programm_id__in=clg_prgm,college_teacher__teacher__id=i).first()
-                        colgtcr_prg = Colg_tcr_prgm.id
-                        Colg_tchr_prg_crs = CollegeProgrammeCourseTeacher.objects.filter(teacher_prgm_id=colgtcr_prg, academic_year_id=yrid,colg_batch_cors__prgm_cors_sem__programme_semester__semester__id=sem).first()
-
-                        course = Colg_tchr_prg_crs.colg_batch_cors.prgm_cors_sem.course.id
-
-                        ce_approved_teacher.course_allocated_id = course
-                        ce_approved_teacher.updated_on = updated_on
-                        ce_approved_teacher.updated_by = updated_by
-                        ce_approved_teacher.save()
-                else:
-                    Colg_tcr_prgm = CollegeTeacherProgramme.objects.filter(college_programm_id__in=clg_prgm,college_teacher__teacher__id=i).first()
+            for i in unique_teacher_ids:
+                Colg_tcr_prgm = CollegeTeacherProgramme.objects.filter(college_programm_id__in=clg_prgm,college_teacher__teacher__id=i).first()
+                if Colg_tcr_prgm:
                     colgtcr_prg = Colg_tcr_prgm.id
-                    Colg_tchr_prg_crs = CollegeProgrammeCourseTeacher.objects.filter(teacher_prgm_id=colgtcr_prg, academic_year_id=yrid,colg_batch_cors__prgm_cors_sem__programme_semester__semester__id=sem).first()
-
-                    if Colg_tchr_prg_crs != None:
-                        course = Colg_tchr_prg_crs.colg_batch_cors.prgm_cors_sem.course.id
+                    Colg_tchr_prg_crs = CollegeProgrammeCourseTeacher.objects.filter(teacher_prgm_id=colgtcr_prg, academic_year_id=yrid,colg_batch_cors__prgm_cors_sem__programme_semester__semester__id=sem).all()
+                    
+                    if CollegeProgrammeCourseTeacher.objects.filter(teacher_prgm_id=colgtcr_prg, academic_year_id=yrid,colg_batch_cors__prgm_cors_sem__programme_semester__semester__id=sem).exists():
+                        for j in Colg_tchr_prg_crs:
+                            course = j.colg_batch_cors.prgm_cors_sem.course.id
+                            ControllerApprovedTeacherList.objects.create(academic_year_id = yrid, 
+                                                                        semester_id = sem, 
+                                                                        teacher_id = i,
+                                                                        course_allocated_id = course,
+                                                                        created_by = updated_by,
+                                                                        programme_id = prg,
+                                                                        created_on = timezone.now(),
+                                                                        status_id = CONTROLLER_APPROVED,
+                                                                        comments = "Controller Approved!")
                     else:
-                        course = None
-                    ce_approved_teacher = ControllerApprovedTeacherList.objects.create(academic_year_id = yrid, 
-                                                                                       semester_id = sem, 
-                                                                                       teacher_id = i,
-                                                                                       course_allocated_id = course,
-                                                                                       created_by = updated_by,
-                                                                                       programme_id = prg,
-                                                                                       created_on = timezone.now(),
-                                                                                       status_id = CONTROLLER_APPROVED,
-                                                                                       comments = "Controller Approved!")
-                    ce_approved_teacher.save()
+                        ControllerApprovedTeacherList.objects.create(academic_year_id = yrid, 
+                                                                    semester_id = sem, 
+                                                                    teacher_id = i,
+                                                                    course_allocated_id = None,
+                                                                    created_by = updated_by,
+                                                                    programme_id = prg,
+                                                                    created_on = timezone.now(),
+                                                                    status_id = CONTROLLER_APPROVED,
+                                                                    comments = "Controller Approved!")    
 
             return format_response(True,CE_APPROVAL_COMPLETED,{},status_code=status.HTTP_200_OK,template_name='tchr_cors_list.html')
                 
@@ -662,7 +664,7 @@ class TeacherCountFinalApprovedSectionView(ListAPIView):
             aca_year = academic_year.academic_year
             admn_year = academic_year.admission_year
 
-            ce_teacher = ControllerApprovedTeacherList.objects.filter(teacher_id__in = tchr_id).all()
+            ce_teacher = ControllerApprovedTeacherList.objects.filter(id__in = tchr_id,semester_id = semester).all()
 
             teacher_data = ControllerApprovedTeacherListSerializer(ce_teacher,many=True).data
 
@@ -696,13 +698,15 @@ class TeacherCountReportGenerate(ListAPIView):
             admn_year = academic_year.admission_year
 
             for i in tchr_id:
-                ce_teacher = ControllerApprovedTeacherList.objects.filter(teacher_id = i).first()
-                ce_teacher.status_id = GENERATED
-                ce_teacher.updated_on = updated_on
-                ce_teacher.updated_by = updated_by
-                ce_teacher.save()
-
-
+                
+                ce_teacher = ControllerApprovedTeacherList.objects.filter(id = i,semester_id = semester).first()
+                
+                tcr = ce_teacher.teacher_id
+                    
+                ControllerApprovedTeacherList.objects.filter(id = i,semester_id = semester).update(status_id = GENERATED,
+                                                                                                updated_on = updated_on,
+                                                                                                updated_by = updated_by)
+                    
             return format_response(True,TEACHER_LIST_GENERATED,{},status_code=status.HTTP_200_OK,template_name='cors_wise_tcr_report_section.html')
 
         except Exception as e:
@@ -730,7 +734,7 @@ class TeacherCountGeneratedReport(ListAPIView):
             aca_year = academic_year.academic_year
             admn_year = academic_year.admission_year
 
-            ce_teacher = ControllerApprovedTeacherList.objects.filter(teacher_id__in = tchr_id, status_id = GENERATED).all()
+            ce_teacher = ControllerApprovedTeacherList.objects.filter(id__in = tchr_id, status_id = GENERATED).all()
 
             teacher_data = ControllerApprovedTeacherListSerializer(ce_teacher,many=True).data
 
@@ -954,11 +958,9 @@ class TeacherPreferredCampChange(ListAPIView):
             camp_id = request.data['camp']
             tchr_id = request.data['tcr_id']
             colg_tcr = CollegeTeacher.objects.filter(teacher_id = tchr_id).first()
-            teacher_camp = TeacherCampPreference.objects.filter(college_teacher= colg_tcr).first()
-            teacher_camp.camp_id = camp_id
-            teacher_camp.updated_by = request.user
-            teacher_camp.updated_on = timezone.now()
-            teacher_camp.save()
+            TeacherCampPreference.objects.filter(college_teacher= colg_tcr).update(camp_id = camp_id,
+                                                                                   updated_by = request.user,
+                                                                                   updated_on = timezone.now())
 
             return format_response(True,TEACHER_CAMP_ALLOCATED,{},status_code=status.HTTP_200_OK,template_name="colg_index_card_list.html")
 

@@ -954,7 +954,7 @@
                                 stat = '<div style="display: inline-flex;"><div class="t-dot bg-danger mt-1"></div>&nbsp;TRANSFER INITIATED</div>';
                             }
                             
-                            tbody2.append('<tr class="table_row"><td class = "checkbox-column" onclick = "check()" data-id = "'+teacher.teacherId+'" status ="'+teacher.status+'"></td><td class="text-center">'+(i+1)+'</td><td>'+teacher.collegeName+' ('+teacher.collegeCode+')'+'</td><td>'+teacher.programmeTitle+'</td><td>'+teacher.courseName+' ('+teacher.courseCode+')'+'</td><td class="text-center">'+teacher.teacherName+'</td><td>'+stat+'</td>'+'</tr>')
+                            tbody2.append('<tr class="table_row"><td class = "checkbox-column" onclick = "check()" data-id = "'+teacher.id+'" status ="'+teacher.status+'"></td><td class="text-center">'+(i+1)+'</td><td>'+teacher.collegeName+' ('+teacher.collegeCode+')'+'</td><td>'+teacher.programmeTitle+'</td><td>'+teacher.courseName+' ('+teacher.courseCode+')'+'</td><td class="text-center">'+teacher.teacherName+'</td><td>'+stat+'</td>'+'</tr>')
                                 
                         })
                         c2 = $('#style-2').DataTable({
@@ -1174,13 +1174,13 @@
                                                         type:"success",
                                                         showConfirmButton: true
                                                     }).then(function(){
-                                                            window.location.href = window.location.href;
+                                                            $("#submit_button").click();
                                                             })
                                         );
                 localStorage.getItem("swal");
                 })
                 .fail(function () {
-                    swal('Oops...', 'Something went wrong!', 'error');
+                    swal('Teacher Exists!', 'Teacher already exists in another course for the same semester!', 'error');
                 });
             }
         })
