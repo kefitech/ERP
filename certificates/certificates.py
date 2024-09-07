@@ -6757,7 +6757,7 @@ class UGMarkListGenerate(APIView):
                         student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                         student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                         exam=exam_id,status_id=13
-                        # ,student_semester__student_details__candidate_code='33620170010'
+                        # ,student_semester__student_details__candidate_code='33620138007'
                     )
                     .all().exclude(status_id=5)
                 )
@@ -6843,7 +6843,7 @@ class UGMarkListGenerate(APIView):
                     examregcousr = ExamRegistrationCourseMapper.objects.filter(
                         exam_registration__in=examreg,
                         student_semester_course__student_semester__student_details__student__user_id=candidate,
-                    )
+                    ).exclude(status_id__in=[69,26])
 
                     # f"{examregcousr=}")
 
@@ -7207,6 +7207,7 @@ class UGMarkListGenerate(APIView):
                                     student_semester_course=plvf.digital_false_no.exam_registration_course.student_semester_course
                                 ).first()
                                 if abst.status_id == 25 or abst.status_id == 26:
+                                    
                                     plvf_pass = False
                                     plvffinalmark_dict["externalstatus"] = "Absent"
 
@@ -7547,6 +7548,7 @@ class UGMarkListGenerate(APIView):
                         )
                         .all()
                     )
+                    finalmark_dict={}
                     for mark in not_attended_externals:
                         finalmark_list = 0
                         cours_nme = (
@@ -7589,7 +7591,9 @@ class UGMarkListGenerate(APIView):
                             "externalstatus": "True",
                         }
 
-                    externalmark_list.append(finalmark_dict)
+                    if finalmark_dict:  
+                        externalmark_list.append(finalmark_dict)
+
                     digital_marks_list = []
                     falsenumbermark = FalseNumberMark.objects.filter(
                         digital_false_no_id__in=digitfalsenum
@@ -21577,8 +21581,9 @@ class ConsolidatedPortal(APIView):
                                     "course_type": cours_type,
                                     "max_mark": ext_max_mark,
                                     "min_mark": ext_min_mark,
-                                    "credits": plvf_credits[0]['credits'] if isinstance(plvf_credits, list) and plvf_credits and (program_class not in LLB_LIST) and ((program_class not in BA_HON) and prgm_type_id != 12) else 0,
-
+                                    "credits": plvf_credits[0]['credits'] if (
+                                            plvf_credits and (program_class not in LLB_LIST) and (prgm_type_id != 12)
+                                        ) else 0,
 
 
 
@@ -21588,6 +21593,8 @@ class ConsolidatedPortal(APIView):
                                     "credit_point":plvf_gragdata[0]['credit_point'],
                                     "grade":plvf_gragdata[0]['grade']
                                 }
+                                
+                                
                                 wth_hld = WithHeldStudentsCourse.objects.filter(
                                     digital_false_no=plvf.digital_false_no,
                                     status_id=ACTIVE_STATE,
