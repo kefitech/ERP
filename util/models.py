@@ -4705,5 +4705,14 @@ class TeacherProfileUpdatePeriod(Base):
     academic_year = models.ForeignKey(AdmissionYearMaster,on_delete=models.CASCADE,blank=True,null=True)
 
     class Meta:
-        db_table = "pgd_tchr_prof_update_period"     
+        db_table = "pgd_tchr_prof_update_period"    
+
+class AnswerSheetDamage(Base):
+    answer_sheet_allocate=models.ForeignKey(AnswerSheetAllocate,on_delete=models.CASCADE,null=True,blank=True)
+    answer_sheet_lst=models.ForeignKey(AnswerSheetList,on_delete=models.CASCADE,null=True,blank=True)
+    sheets_damaged=models.IntegerField(null=True,blank=True)
+    sheets_missing=models.IntegerField(null=True,blank=True)
+
+    class Meta:
+        db_table = "pgd_ans_sheet_damage" 
 
