@@ -23386,6 +23386,21 @@ class ConsolidatedPortal(APIView):
                                     max_mark = first_item['max_mark']
                                     i["intern_max"] = max_mark
                  
+                        if program_class in LLB_LIST:
+                            grandtotal_words = digits_to_words(str(int(grand_total)))
+                            grandtotal_max=0
+                            for i in finalmarkdata:
+                                if i["external_max"] == "-":
+                                    i["max_marks"]=i["intern_max"]
+                                elif i["intern_max"] == '-':
+                                    i["max_marks"] = i["external_max"]
+                                else:
+                                    i["max_marks"] = i["intern_max"] + i["external_max"]
+                                grandtotal_max+=i["max_marks"]
+                            elective_courses = [course for course in finalmarkdata if course['course_type'] in ELECTIVE_COURSE_TYPE]
+                            core_courses = [course for course in finalmarkdata if course['course_type'] in CORE_COURSE_TYPE]
+                            internal_courses = [course for course in finalmarkdata if course['course_type'] in INTERNAL_ONLY_COURSE_TYPE]
+                            finalmarkdata = elective_courses + core_courses + internal_courses
 
                                 
                         if prg_class_id !=17 and prgm_type_id != 8:         
