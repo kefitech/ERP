@@ -8053,6 +8053,7 @@ class UGMarkListGenerate(APIView):
                         graderesultstatr = []
                         # f"{external_data=}")
                         for j in external_data:
+                        
                             # "herre...")
                             new_data.append(
                                 {
@@ -8068,6 +8069,8 @@ class UGMarkListGenerate(APIView):
                                     "total": j["total"],
                                     "grade": "ABSENT",
                                     "intern": j["intern"],
+                                    "grade_point":"-",
+                                    "credit_point":"-",
                                 }
                             )
                     finalmarkdata = []
@@ -8108,6 +8111,9 @@ class UGMarkListGenerate(APIView):
                 
                     # (f"{internalmark_list=}")
                     # f"{new_data=}")
+                    for i in grade_list:
+                        print(i)
+                        print()
                     for i in internalmark_list:
                         
                         for j in new_data:
@@ -14692,7 +14698,7 @@ class MarklistPortal(APIView):
                     examregcousr = ExamRegistrationCourseMapper.objects.filter(
                     exam_registration__in=examreg,
                     student_semester_course__student_semester__student_details__student__user_id=candidate,
-                    )
+                    ).exclude(status_id__in=[69,26])
 
                     digitfalsenum = set(
                         DigitalFalseNumber.objects.filter(
