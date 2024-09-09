@@ -309,7 +309,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13
-                    # ,student_semester__student_details__candidate_code='59521941007'
+                    # ,student_semester__student_details__candidate_code='95822500002'
                    
                 )
                 .all().exclude(status_id=5)
@@ -959,6 +959,7 @@ class ConsolidatedMarkListGenerate(APIView):
                         exnl_value = external_mark_dict["external_mark"]
 
                         finalmark_list = float(exnl_value)
+                        
                        
                     else:
                         external_mark_dict = {"external_mark": "NA"}
@@ -1288,9 +1289,9 @@ class ConsolidatedMarkListGenerate(APIView):
                 if current_semester == final_sem:
                     
                     is_failed = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details,status_id=49).exclude(prgm_sem_course__course__course_type__id=21).exists()
-                    ch=StudentSemesterCourse.objects.filter(student_semester__student_details=exam_reg.student_semester.student_details)
-                    for i in ch:
-                        print(i.id,"|",i.status_id,"|",i.prgm_sem_course.course.code)
+                    # ch=StudentSemesterCourse.objects.filter(student_semester__student_details=exam_reg.student_semester.student_details)
+                    # for i in ch:
+                    #     print(i.id,"|",i.status_id,"|",i.prgm_sem_course.course.code)
                     
                     if not is_failed:
                         stud_det = exam_reg.student_semester.student_details
@@ -1725,6 +1726,7 @@ class ConsolidatedMarkListGenerate(APIView):
                             )
                           
                             course_codes.add(j["coure"])
+                          
                 else:
                     is_pass = False
                     is_with_hld = not (
@@ -2132,6 +2134,8 @@ class ConsolidatedMarkListGenerate(APIView):
                 if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
                     finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
                 
+
+              
                 is_pass=True
                 for mrk in finalmarkdata:
                     
@@ -2204,7 +2208,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     if mrk.get("course_min") == 0.0:
                         mrk["course_min"] = "-"
 
-                    if mrk.get("final") == 0.0:
+                    if mrk.get("final") == 0.0 and prgm_class_id != MPES:
                         mrk["final"] = "AB"
                         mrk["total"] = "AB"
 
@@ -2245,7 +2249,7 @@ class ConsolidatedMarkListGenerate(APIView):
                 )
                 # #f"{is_with_hld=}")
                 # #f"{externalmark_list=}")
-                
+               
 
                 finalmarkdata.sort(key=lambda x: x.get("course_code"))
                 if prgm_class_id == PGM_CLASS_CODE_MPES:
