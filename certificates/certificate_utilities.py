@@ -1075,6 +1075,30 @@ def Bped_part_classify(finalmarkdata):
     return parts
 
 
+def CSS_Grade(cgpa):
+    
+    cgpa=float(cgpa)
+
+    if cgpa >=9 and cgpa <= 10:
+        return "O (Outstanding)"
+    elif cgpa >= 8.5 and cgpa < 9:
+        return "A+ (Excellent)"
+    elif cgpa >= 8 and cgpa <8.5:
+        return "A (Very Good)" 
+    elif cgpa >= 7 and cgpa <8:
+        return "B+ (Good)"
+    elif cgpa >= 6 and cgpa <7:
+        return "B (Above Average)"
+    elif cgpa >= 5.5 and cgpa <6:
+        return "C (Average)"
+    elif cgpa >= 5 and cgpa <5.5:
+        return "D (Pass)"
+    elif cgpa < 5:
+        return "F (Fail)"
+    
+
+
+
 def bped_grade_calc(cgpa):
 
         if cgpa >= 9:

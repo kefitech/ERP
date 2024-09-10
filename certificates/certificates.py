@@ -3270,25 +3270,52 @@ class ProvisionalCandidates(APIView):
                             
                             # MPES  SPECIALIZATION------------------------------END-----------------------------------------------------
                   
-                        
-                        if (pgm_grp == PG_PGM and pgm_cls_id != MPES) or pgm_cls_id in [BCOM_LLB, BA_LLB, BBA_LLB, LLB]:
+                        if (prgm_type_id.id == CSS) :
+                           
+
+                            # Extracting sgpa and total_cp from the sgpa_mark_obj_list
+                            sgpa_cp_list = [(float(entry['sgpa']), float(entry['total_cp'])) for entry in sgpa_mark_obj_list]
+
+                            # Calculating the sum of SGPA * total credit points
+                            total_weighted_sgpa = sum(sgpa * cp for sgpa, cp in sgpa_cp_list)
+
+                            # Calculating the total credit points
+                            total_credit_points = sum(cp for _, cp in sgpa_cp_list)
+
+                            # Calculate CGPA by dividing total weighted SGPA by total credit points
+                            if total_credit_points > 0:
+                                CSS_cgpa = total_weighted_sgpa / total_credit_points
+                                CSS_cgpa = float(str(CSS_cgpa)[:str(CSS_cgpa).find('.') + 4])
+                            else:
+                                CSS_cgpa = None
+
+                       
+                        prgm_type=prgm_type_id.id
+                        if (pgm_grp == PG_PGM and pgm_cls_id != MPES and prgm_type != 5) or pgm_cls_id in [BCOM_LLB, BA_LLB, BBA_LLB, LLB]:
+                           
                             if reg_obj:
                                 aggr_mark = reg_obj.parameter_value
-                                grade_class = find_class(aggr_mark, gnd_total,prg_class_id)
-                          
+                                grade_class = find_class(aggr_mark, gnd_total, prg_class_id)
                             else:
-                                # aggr_mark = 5000
-                                return format_response(False,"Aggregate Mark Not Available",{},status_code=status.HTTP_200_OK,)
-                        
-                        elif(pgm_cls_id == MPES):
-                            print(mpes_cgpa)
+                                # If aggregate mark is not available, return a response
+                                return format_response(
+                                    False,
+                                    "Aggregate Mark Not Available",
+                                    {},
+                                    status_code=status.HTTP_200_OK
+                                )
+
+                        elif pgm_cls_id == MPES:
+                            grade_class = finalMpesGrade(mpes_cgpa)
+
+                        elif prgm_type == 5:
+                            grade_class = CSS_Grade(CSS_cgpa)
                             
-                            grade_class = finalMpesGrade(mpes_cgpa)    
-                            
-                        
-                        
+
                         else:
                             grade_class = find_grade_two(stud_det)
+
+
                         
                         ##----------------------Class or Grade Calclulation END----------------------##
                             
@@ -3380,6 +3407,7 @@ class ProvisionalCandidates(APIView):
                             "pgm_cls_id":pgm_cls_id,
                             "sports_mpes":sports_mpes if pgm_cls_id == 18 else "",
                             "subject_mpes":subject_mpes if pgm_cls_id == 18 else "",
+                            "pgmtypeid":prgm_type_id.id
 
 
                         }
