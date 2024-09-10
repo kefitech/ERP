@@ -18317,6 +18317,27 @@ class MarklistPortal(APIView):
                                     crs_prms_value,
                                 )
                             )
+                            core_credit = (
+                                    CourseParamsValue.objects.filter(
+                                        course_id=intern.student_semester_course.prgm_sem_course.course.id,
+                                        course__course_type=13,
+                                        course_parms_programme_type__course_parms__title=
+                                            "Credits",
+                                        
+                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                    )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        credits=Cast(
+                                            "course_parmas_value", FloatField()
+                                        )
+                                    ) 
+                            )
+                            cours_cred = 'None'
+                            for core in core_credit:
+                                cours_cred = core['credits']
+
                             # f"{cours_code=}")
                             # f"{intrl_=}")
                             max_mark = 0
@@ -18332,6 +18353,7 @@ class MarklistPortal(APIView):
                                             "course_type": cours_type,
                                             "internstatus": "True",
                                             "max_mark": "-",
+                                            "credits":cours_cred
                                         }
                                     )
                                     internalmark_list2.append(
@@ -18439,7 +18461,7 @@ class MarklistPortal(APIView):
                                         
                                         internalmark_list.append
                                         # internalmark_list['credits']=core'credits']
-                                
+                                    
                                     internalmark_list.append(
                                         {
                                             "intern": inter,
@@ -18474,7 +18496,6 @@ class MarklistPortal(APIView):
 
                         ##------------------------------ Internal Mark Fetch -END- ------------------------------##
                                 
-
 
                         ##------------------------------ PLVF Mark Fetch ------------------------------##
                                 
@@ -19620,6 +19641,7 @@ class MarklistPortal(APIView):
                                                 
                                         #-- If course already exists with '-' as final(ESA) mark update final mark --#
                                         if inte["course_code"] in external_data_course_codes:
+                                        
                                             extr_data_entry = list(
                                                 filter(
                                                     lambda x: x.get('coure') == inte["course_code"],
@@ -19628,11 +19650,13 @@ class MarklistPortal(APIView):
                                             )[0]
 
                                             if extr_data_entry['final'] == '-':
+                                              
                                                 extr_data_entry['externalstatus'] = ext["externalstatus"]
                                                 extr_data_entry['final'] = ext["final"]
                                                 extr_data_entry['external_max'] = ext.get("max_mark")
                                                 extr_data_entry['external_min'] = ext.get("min_mark")
                                             else:
+                                              
                                                 external_data.append(
                                                     {
 
@@ -19652,6 +19676,7 @@ class MarklistPortal(APIView):
                                                 )
                                                 external_data_course_codes.append(inte["course_code"])
                                         else:
+                                           
                                             external_data.append(
                                                 {
 
@@ -19719,8 +19744,10 @@ class MarklistPortal(APIView):
                                                 if crs_credit:
                                                     credits_l = crs[0].get("credits")
                                                 
-                                                x = float(inte["intern"])
-                                                
+                                                if inte["intern"] == "-":
+                                                    x = inte["intern"]
+                                                else:
+                                                    x = float(inte["intern"])
                                                 external_data.append(
                                                     {
                                                         "externalstatus": 'True',
@@ -20604,7 +20631,7 @@ class MarklistPortal(APIView):
                         if (esa_min == 0.0) or (esa_min == 0):
                             esa_min = "-"
 
-                        print("is_final_sem",is_final_sem)
+                       
                         if course_pass == "PASSED" and is_final_sem == True:
                             grand_total = con_grand_total
                             # grand_total = total_previous + total_awarded
