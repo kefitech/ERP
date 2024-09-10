@@ -549,6 +549,12 @@
                                             <th class="pth" style="text-align: left;" id="mdl-class">:&nbsp;Second
                                                 Class</th>
                                         </tr>
+                                        <tr id="progrm"></tr>
+                                            <td class="pth" style="text-align: left;" id="mdl-course-3">Branch</td>
+                                            <th class="pth" style="text-align: left;" id="css-prgm">
+                                                :&nbsp;Integrated Five Year B.A., LL.B Degree Course
+                                            </th>
+                                        </tr>
                                         <tr id="sports">
                                             <td class="pth" style="text-align: left;"id="mdl-course-0">Sports Specialization</td>
                                             <th class="pth" style="text-align: left;" id="mdl-course-1">
@@ -1263,7 +1269,9 @@
             var date_gen = curr_candidate.publishDate
             var acc_class = curr_candidate.accClass
             var prgm_name = curr_candidate.programmeName;
-            var pgmClsId = curr_candidate.pgmClsId
+            var pgmClsId = curr_candidate.pgmClsId;
+            var pgmType = curr_candidate.pgmtypeid
+            var prgm_class=curr_candidate.prgmClass
             
             // MPES------------------- SPECIALIZATION-------------------------------------------------------------------------------
             var sports = curr_candidate.sportsMpes
@@ -1279,6 +1287,7 @@
             if (pgmClsId == 18) {  // MPES
                msg = `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that the above candidate has passed the <b>Master of Physical Education and Sports</b > (Semester System) with details as shown below.
                `
+               $('#progrm').hide()
                 $("#mdl-candidate").html(`:&nbsp;${cand_name}`)
                 $("#mdl-msg").html(msg)
                 $("#mdl-month-year").html(`:&nbsp;${month_year}`)
@@ -1292,10 +1301,32 @@
                 $("#mdl-course-4").hide()
                 
             }
+            else if (pgmType == 5) {  // css
+               msg = `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+               Certified that the above candidate has passed the <b>${prgm_class}</b > Degree Examination (Under Credit and Semester
+                System) with details as shown below:
+               `
+                $("#mdl-candidate").html(`:&nbsp;${cand_name}`)
+                $("#mdl-msg").html(msg)
+                
+                $("#css-prgm").html(`:&nbsp;${course_name}`)
+                $("#mdl-month-year").html(`:&nbsp;${month_year}`)
+                $("#mdl-cand-code").html(`:&nbsp;${cand_code}`)
+                $("#mdl-date-gen").html(`&nbsp;${date_gen}`)
+                $("#mdl-class-0").html(`Grade`)
+                $("#mdl-class").html(`:&nbsp; ${acc_class}`)
+               
+                $("#mdl-course").hide()
+                $("#mdl-course-4").hide()
+                $('#sports').hide()
+                $('#subject').hide()
+                
+            }
             else{
 
                 msg = `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that the above candidate has passed the <b>${prgm_name}</b > (Semester System) with details as shown below.
             `
+            $('#progrm').hide()
             $('#sports').hide()
             $('#subject').hide()
             $("#mdl-candidate").html(`:&nbsp;${cand_name}`)
