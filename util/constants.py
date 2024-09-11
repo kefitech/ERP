@@ -1474,6 +1474,8 @@ PRGM_NOT_FOUND_CAND_MSG = "Please enter a candidate code that contains in your p
 GRACE_ALREADY_UPLD = "Grace cannot be given twice for a paper for the same type."
 GRACE_SUCESSFULLY_UPLD_MSG = "Grace mark successfully upoaded"
 EMPTY_IP_DATA = "Sorry! You are not given any input data."
+GRACE_SUCESSFULLY_UPDT_MSG = "Grace mark successfully updated."
+GRACE_SUCESSFULLY_APPROVED_MSG = "Grace mark successfully Approved."
 
 # Revaluation==========================================================
 

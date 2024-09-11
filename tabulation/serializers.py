@@ -1543,6 +1543,41 @@ class GraceTypeSerializer(serializers.ModelSerializer):
         }
 
 
+class GraceMarkListSerializer(serializers.ModelSerializer):
+    candidatecode = serializers.CharField(source="student.user.username")
+    candidate = serializers.SerializerMethodField()
+    semester = serializers.CharField(source="exam_registration.student_semester.colg_batch_prgm_sem.prgm_semester.semester.code")
+    exam_id = serializers.CharField(source="exam_registration.exam.id")
+    exam = serializers.SerializerMethodField()
+    status = serializers.CharField(source="status.label")
+
+
+    class Meta:
+        model=StudentExamMapper
+
+        fields=["id","candidatecode","candidate","semester","exam_id","exam","status"]
+
+        extra_kwargs = {
+        'created_on': {'write_only': True},
+        'updated_on': {'write_only': True},
+        'created_by': {'write_only': True},
+        'updated_by': {'write_only': True},
+    
+        }
+
+    def get_candidate(self, obj):
+        try:
+            return obj.student.user.first_name + " " + obj.student.user.last_name
+        except:
+            return "NA"
+
+    def get_exam(self, obj):
+        try:
+            return obj.exam_registration.exam.title + "(" + obj.exam_registration.exam.code + ")"
+        except:
+            return "NA"
+
+
 # ===========================================================GRACE MARK SERIALIZER = END ============================================================== #
 
 class StudRegenerateSerializer(serializers.ModelSerializer):

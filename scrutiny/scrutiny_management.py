@@ -1593,7 +1593,6 @@ class CampWiseScrutinyApplicationBundles(ListAPIView):
             examination_schedule_obj=ExaminationSchedule.objects.filter(exam_id=exam_id,programme_semester_course__programme_semester__programme_id=programme_id,programme_semester_course__programme_semester__semester_id=semester_id).distinct("programme_semester_course__course__id")
             ### Get all courses of program for displaying in the COURSE INDEX ###
             courses=ExaminationScheduleCourseSerializer(examination_schedule_obj,many=True).data
-            print("COURSES ----------------------------------> ",courses)
             # ### Fetch all course codes if 'All' is selected in course ###
             # coursecodelist = []
             # if course == 'All':

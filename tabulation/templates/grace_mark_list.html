@@ -77,7 +77,7 @@
             <nav class="breadcrumb-one" aria-label="breadcrumb">
                 <ol class="breadcrumb bg-white mt-3">
                     <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
-                    <li class="breadcrumb-item active" aria-current="page"><span>Grace Mark</span>
+                    <li class="breadcrumb-item active" aria-current="page"><span>Grace Mark List</span>
                     </li>
                 </ol>
             </nav>
@@ -86,7 +86,7 @@
     <div class="container">
         <div class="pl-4">
             <div class="col mb-4" style="margin: auto;">
-                <div class="filterz">
+                <!-- <div class="filterz">
                     <div class="row form-sec">
                         <div class="col-6 mb-4 mt-1">
                             <input class="input-text" type="tel" required="required">
@@ -98,7 +98,7 @@
                             <button class="mt-3 btn btn-primary mb-1" type="button" onclick="check()">Submit</button>
                         </div>
                     </div>
-                </div>
+                </div> -->
                 <div class="row layout-top-spacing">
                     <div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0">
                         <div class="widget-content br-6">
@@ -109,19 +109,26 @@
                                             <th class="text-center">Sl.No.</th>
                                             <th class="text-center">Candidate&nbsp;Code</th>
                                             <th>Candidate</th>
+                                            <th>Semester</th>
+                                            <th>Examination</th>
                                             <th>Status</th>
                                             <th class="text-center">Actions</th>
                                         </tr>
                                     </thead>
+                                   
                                     <tbody>
-                                        <tr>
-                                            <td class="text-center">1</td>
-                                            <td class="text-center">102146562212</td>
-                                            <td>Varun</td>
+                                        {% if data %}
+                                        {% for item in data %}
+                                        <tr data-candidate-code="{{ item.candidatecode }}" data-semester="{{ item.semester }}" data-exam="{{ item.exam_id }}">
+                                            <td class="text-center">{{ forloop.counter }}</td>
+                                            <td class="text-center">{{ item.candidatecode }}</td>
+                                            <td>{{ item.candidate }}</td>
+                                            <td>{{ item.semester }}</td>
+                                            <td>{{ item.exam }}</td>
                                             <td>
                                                 <div style="display: inline-flex;">
                                                     <div class="t-dot bg-danger mt-1"></div>
-                                                    &nbsp;Pending
+                                                    &nbsp;{{ item.status }}
                                                 </div>
                                             </td>
                                             <td class="text-center">
@@ -144,12 +151,18 @@
                                                         style="will-change: transform;">
                                                         <a class="dropdown-item" href="javascript:void(0);"
                                                             data-toggle="modal"
-                                                            data-target=".bd-example-modal-lg1">Approve</a>
+                                                            data-target=".bd-example-modal-lg1" onclick="approveButton(this)">Approve</a>
                                                     </div>
                                                 </div>
                                             </td>
+
                                         </tr>
+                                        {% endfor %}
+                                        {% endif %}
                                     </tbody>
+                                  
+
+                                    
                                 </table>
                             </div>
                             <!-- Begin modal -->
@@ -170,9 +183,9 @@
                                             <form name="dform">
                                                 <div class="col-12 pl-0 pr-0">
                                                     <div class="media mt-0">
-                                                        <div id="pro_pic"><img class="rounded"
-                                                                src="assets/img/90x90.jpg" alt="pic1"
-                                                                style="width: 100px; height: 100px;">
+                                                        <div><img class="rounded"
+                                                            src="{% static 'assets/img/default-avatar-profile.jpg'%}" alt="pic1"
+                                                            style="width: 125px; height: 125px;" id="pro_pic">
                                                         </div>
                                                         <div class="media-body row">
                                                             <div class="col-12">
@@ -181,9 +194,8 @@
                                                                         <tr>
                                                                             <th colspan="3">
                                                                                 <h4 class="media-heading"
-                                                                                    id="stud_name">
-                                                                                    AMRUTHA A
-                                                                                    M</h4>
+                                                                                    id="nme">
+                                                                                    </h4>
                                                                             </th>
                                                                         </tr>
                                                                     </tbody>
@@ -197,8 +209,8 @@
                                                                                 Candidate Code</th>
                                                                             <td style="padding: 3px;">
                                                                                 &nbsp;:&nbsp;</td>
-                                                                            <td style="padding: 3px;" id="stud_college">
-                                                                                0000000000
+                                                                            <td style="padding: 3px;" id="CandidateCde">
+                                                                                
                                                                             </td>
                                                                         </tr>
                                                                         <tr>
@@ -206,33 +218,24 @@
                                                                                 College</th>
                                                                             <td style="padding: 3px;">
                                                                                 &nbsp;:&nbsp;</td>
-                                                                            <td style="padding: 3px;" id="stud_college">
-                                                                                Lorem
-                                                                                ipsum dolor sit amet
-                                                                                consectetur adipisicing
-                                                                                elit(000)</td>
+                                                                            <td style="padding: 3px;" id="college_nme">
+                                                                                </td>
                                                                         </tr>
                                                                         <tr>
                                                                             <th style="padding: 3px;">
                                                                                 Programme</th>
                                                                             <td style="padding: 3px;">
                                                                                 &nbsp;:&nbsp;</td>
-                                                                            <td style="padding: 3px;" id="stud_college">
-                                                                                Lorem
-                                                                                ipsum dolor sit amet
-                                                                                consectetur adipisicing
-                                                                                elit(000)</td>
+                                                                            <td style="padding: 3px;" id="pgm">
+                                                                                </td>
                                                                         </tr>
                                                                         <tr>
                                                                             <th style="padding: 3px;">
                                                                                 Examination</th>
                                                                             <td style="padding: 3px;">
                                                                                 &nbsp;:&nbsp;</td>
-                                                                            <td style="padding: 3px;" id="stud_college">
-                                                                                Lorem
-                                                                                ipsum dolor sit amet
-                                                                                consectetur adipisicing
-                                                                                elit
+                                                                            <td style="padding: 3px;" id="exm">
+                                                                                
                                                                             </td>
                                                                         </tr>
                                                                         <tr>
@@ -241,9 +244,8 @@
                                                                                 & Year</th>
                                                                             <td style="padding: 3px;">
                                                                                 &nbsp;:&nbsp;</td>
-                                                                            <td style="padding: 3px;" id="stud_college">
-                                                                                June
-                                                                                2023
+                                                                            <td style="padding: 3px;" id="mnthAdYr">
+                                                                                
                                                                             </td>
                                                                         </tr>
                                                                     </tbody>
@@ -268,18 +270,18 @@
                                                         </tr>
                                                     </thead>
                                                     <tbody id="course-list">
-                                                        <tr>
+                                                        <!-- <tr>
                                                             <td class="text-center">1</td>
-                                                            <td class="text-left">000</td>
+                                                            <td class="text-left" id="CrsCode"></td>
                                                             <td class="text-left">Analytic Tools for
                                                                 Statistics</td>
                                                             <td class="text-center">25</td>
                                                             <td class="text-center">62.5</td>
                                                             <td class="text-center">Lorem Ipsum</td>
-                                                            <td class="text-center">000</td>
+                                                            <td class="text-center">000</td> -->
                                                             <!-- <td class="text-center">87.5</td> -->
-                                                        </tr>
-                                                        <tr>
+                                                        <!-- </tr> -->
+                                                        <!-- <tr>
                                                             <td class="text-center">2</td>
                                                             <td class="text-left">000</td>
                                                             <td class="text-left">Probability Theory
@@ -287,9 +289,9 @@
                                                             <td class="text-center">25</td>
                                                             <td class="text-center">67.5</td>
                                                             <td class="text-center">Lorem Ipsum</td>
-                                                            <td class="text-center">000</td>
+                                                            <td class="text-center">000</td> -->
                                                             <!-- <td class="text-center">92.5</td> -->
-                                                        </tr>
+                                                        <!-- </tr> -->
                                                         <!-- <tr>
                                                                                 <td class="text-center text-primary" colspan="2"><strong>Total</strong></td>
                                                                                 <td class="text-center text-primary">000</td>
@@ -305,8 +307,8 @@
                                         <div class="modal-footer">
                                             <button type="button" class="btn" data-dismiss="modal">Close</button>
                                             <button type="button" class="btn btn-primary" data-dismiss="modal"
-                                                data-toggle="modal" data-target=".bd-example-modal-lg2">Edit</button>
-                                            <button type="button" class="btn btn-primary">Approve</button>
+                                                data-toggle="modal" data-target=".bd-example-modal-lg2" onclick="EditViewBtn()">Edit</button>
+                                            <button type="button" class="btn btn-primary" onclick="approveBtn()">Approve</button>
                                         </div>
                                     </div>
                                 </div>
@@ -314,11 +316,11 @@
                             <!-- End modal -->
 
                             <!-- Begin modal -->
-                            <div class="modal fade bd-example-modal-lg2" tabindex="-1" role="dialog"
+                            <div class="modal fade bd-example-modal-lg2" id="EditGrc" tabindex="-1" role="dialog" style="overflow-y: auto;"
                                 aria-labelledby="myLargeModalLabel" aria-hidden="true">
                                 <div class="modal-dialog modal-xl" role="document">
                                     <div class="modal-content">
-                                        <div class="modal-header bg-primary">
+                                        <div class="modal-header bg-primary" style="padding: 5px;">
                                             <div class="col row" style="text-align: center;">
                                                 <div class="col" style="padding: 1% 0px 1% 0px;">
                                                     <span style="margin: auto; font-size: 18px;">Grace
@@ -331,9 +333,9 @@
                                             <form name="dform">
                                                 <div class="col-12 pl-0 pr-0">
                                                     <div class="media mt-0">
-                                                        <div id="pro_pic"><img class="rounded"
+                                                        <div><img class="rounded"
                                                                 src="assets/img/90x90.jpg" alt="pic1"
-                                                                style="width: 100px; height: 100px;">
+                                                                style="width: 100px; height: 100px;" id="stud_pro_pic">
                                                         </div>
                                                         <div class="media-body row">
                                                             <div class="col-12">
@@ -342,9 +344,8 @@
                                                                         <tr>
                                                                             <th colspan="3">
                                                                                 <h4 class="media-heading"
-                                                                                    id="stud_name">
-                                                                                    AMRUTHA A
-                                                                                    M</h4>
+                                                                                    id="StudName">
+                                                                                    </h4>
                                                                             </th>
                                                                         </tr>
                                                                     </tbody>
@@ -358,8 +359,8 @@
                                                                                 Candidate Code</th>
                                                                             <td style="padding: 3px;">
                                                                                 &nbsp;:&nbsp;</td>
-                                                                            <td style="padding: 3px;" id="stud_college">
-                                                                                0000000000
+                                                                            <td style="padding: 3px;" id="StudCandidateCode">
+                                                                                
                                                                             </td>
                                                                         </tr>
                                                                         <tr>
@@ -367,33 +368,24 @@
                                                                                 College</th>
                                                                             <td style="padding: 3px;">
                                                                                 &nbsp;:&nbsp;</td>
-                                                                            <td style="padding: 3px;" id="stud_college">
-                                                                                Lorem
-                                                                                ipsum dolor sit amet
-                                                                                consectetur adipisicing
-                                                                                elit(000)</td>
+                                                                            <td style="padding: 3px;" id="StudCollege">
+                                                                                </td>
                                                                         </tr>
                                                                         <tr>
                                                                             <th style="padding: 3px;">
                                                                                 Programme</th>
                                                                             <td style="padding: 3px;">
                                                                                 &nbsp;:&nbsp;</td>
-                                                                            <td style="padding: 3px;" id="stud_college">
-                                                                                Lorem
-                                                                                ipsum dolor sit amet
-                                                                                consectetur adipisicing
-                                                                                elit(000)</td>
+                                                                            <td style="padding: 3px;" id="StudPgm">
+                                                                                </td>
                                                                         </tr>
                                                                         <tr>
                                                                             <th style="padding: 3px;">
                                                                                 Examination</th>
                                                                             <td style="padding: 3px;">
                                                                                 &nbsp;:&nbsp;</td>
-                                                                            <td style="padding: 3px;" id="stud_college">
-                                                                                Lorem
-                                                                                ipsum dolor sit amet
-                                                                                consectetur adipisicing
-                                                                                elit
+                                                                            <td style="padding: 3px;" id="StudExam">
+                                                                               
                                                                             </td>
                                                                         </tr>
                                                                         <tr>
@@ -402,9 +394,8 @@
                                                                                 & Year</th>
                                                                             <td style="padding: 3px;">
                                                                                 &nbsp;:&nbsp;</td>
-                                                                            <td style="padding: 3px;" id="stud_college">
-                                                                                June
-                                                                                2023
+                                                                            <td style="padding: 3px;" id="StudMnthAndYear">
+                                                                                
                                                                             </td>
                                                                         </tr>
                                                                     </tbody>
@@ -425,11 +416,10 @@
                                                             <th class="text-center">ESE/ESE</th>
                                                             <th class="text-center">Grace Type</th>
                                                             <th class="text-center">Grace Mark</th>
-                                                            <!-- <th class="text-center">Total</th> -->
                                                         </tr>
                                                     </thead>
-                                                    <tbody id="course-list">
-                                                        <tr>
+                                                    <tbody id="stud-grc-dtls">
+                                                        <!-- <tr>
                                                             <td class="text-center">1</td>
                                                             <td class="text-left">000</td>
                                                             <td class="text-left">Analytic Tools for
@@ -449,9 +439,9 @@
                                                             <td class="text-center"><input
                                                                     style="background-color: white;" type="tel"
                                                                     class="form-control text-center">
-                                                            </td>
+                                                            </td> -->
                                                             <!-- <td class="text-center">87.5</td> -->
-                                                        </tr>
+                                                        <!-- </tr>
                                                         <tr>
                                                             <td class="text-center">2</td>
                                                             <td class="text-left">000</td>
@@ -472,9 +462,9 @@
                                                             <td class="text-center"><input
                                                                     style="background-color: white;" type="tel"
                                                                     class="form-control text-center">
-                                                            </td>
+                                                            </td> -->
                                                             <!-- <td class="text-center">92.5</td> -->
-                                                        </tr>
+                                                        <!-- </tr> -->
                                                         <!-- <tr>
                                                                                 <td class="text-center text-primary" colspan="2"><strong>Total</strong></td>
                                                                                 <td class="text-center text-primary">000</td>
@@ -489,7 +479,7 @@
                                         </div>
                                         <div class="modal-footer">
                                             <button type="button" class="btn" data-dismiss="modal">Close</button>
-                                            <button type="button" class="btn btn-primary">Submit</button>
+                                            <button type="button" class="btn btn-primary" onclick="UpdateSubmit()">Submit</button>
                                         </div>
                                     </div>
                                 </div>
@@ -639,6 +629,383 @@
             }
         })
     })
+
+    var globalSemester;  
+    var globalExamId;  
+    
+
+    function approveButton(element) {
+        var row = element.closest('tr');
+        var candidateCodeData = row.getAttribute('data-candidate-code');
+        var semesterData = row.getAttribute('data-semester');
+        var examIdData = row.getAttribute('data-exam');
+
+        var data = {
+        }
+        data['candidateCode'] = candidateCodeData;
+        data['semester'] = semesterData;
+        data['examId'] = examIdData;
+
+        var res = jQuery.ajax
+        ({
+            headers: {
+                'Accept': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json',
+            },
+            type:"POST",
+            url: "{% url 'grace-mark-stud-mrk-list' %}",
+            dataType: "json",
+            data: JSON.stringify(data),
+
+            success: renderlist,
+
+            error: function (response) {
+                // var x = document.getElementById("dbl");
+                // x.style.display = "none";
+
+                swal({
+                    title: "Oops!",
+                    type: 'error',
+                    text: 'Sorry! something went wrong',
+                    padding: '2em'
+                })
+
+            }
+
+        });
+
+        function renderlist(response) {
+            globalSemester = response.data.StudentDetails.semester;
+            globalExamId = response.data.StudentDetails.examid;
+            $("#nme").empty();
+            $("#CandidateCde").empty();
+            $("#college_nme").empty();
+            $("#pgm").empty();
+            $("#exm").empty();
+            $("#mnthAdYr").empty();
+            $('#course-list').empty();
+            $("#nme").append(response.data.StudentDetails.name);
+            $("#CandidateCde").append(response.data.StudentDetails.candidateCode);
+            $("#college_nme").append(response.data.StudentDetails.college);
+            $("#pgm").append(response.data.StudentDetails.programme);
+            $("#exm").append(response.data.StudentDetails.examination);
+            $("#mnthAdYr").append(response.data.StudentDetails.monthAndYear);
+
+            if (response.data.StudentDetails.photoUrl) {
+                    document.getElementById('pro_pic').src = "data:image;base64," + response.data.StudentDetails.photoUrl;
+            }
+            else {
+                document.getElementById('pro_pic').src = "{% static 'assets/img/default-avatar-profile.jpg' %}"
+            }
+
+            for (i = 0; i < response.data.studentMarkViewListingData.length; i++) {
+                $('#course-list').append('<tr id=' + response.data.studentMarkViewListingData[i].DfmId + '>' +
+                    '<td class="text-center">' + (i + 1) + '</td>' +
+                    '<td class="text-center" id="CrsCode">' + response.data.studentMarkViewListingData[i].code + '</td>' +
+                    '<td class="text-center" id="CrsName">' + response.data.studentMarkViewListingData[i].courseName + '</td>' +
+                    '<td class="text-center" id="esaMrk">' + response.data.studentMarkViewListingData[i].ESAMark + '</td>' +
+                    '<td class="text-center" id="caMrk">' + response.data.studentMarkViewListingData[i].CAMark + '</td>' +
+                    '<td class="text-center" id=' + response.data.studentMarkViewListingData[i].graceTypeId + '>' + response.data.studentMarkViewListingData[i].graceType + '</td>' +
+                    '<td class="text-center" id="grcMrk">' + response.data.studentMarkViewListingData[i].graceMark + '</td>' +
+                    '</tr>')
+            }
+        }
+    }
+
+
+    function EditViewBtn() {
+
+        var data = {
+        }
+        data['candidateCode'] = $('#CandidateCde').text();
+        data['semester'] = globalSemester;
+        data['examId'] = globalExamId;
+
+        var res = jQuery.ajax
+        ({
+            headers: {
+                'Accept': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json',
+            },
+            type:"POST",
+            url: "{% url 'grace-mark-stud-mrk-list' %}",
+            dataType: "json",
+            data: JSON.stringify(data),
+
+            success: renderlist,
+
+            error: function (response) {
+                // var x = document.getElementById("dbl");
+                // x.style.display = "none";
+
+                swal({
+                    title: "Oops!",
+                    type: 'error',
+                    text: 'Sorry! something went wrong',
+                    padding: '2em'
+                })
+
+            }
+
+        });
+
+        function renderlist(response) {
+            $("#StudName").empty();
+            $("#StudCandidateCode").empty();
+            $("#StudCollege").empty();
+            $("#StudPgm").empty();
+            $("#StudExam").empty();
+            $("#StudMnthAndYear").empty();
+            $('#stud-grc-dtls').empty();
+            $("#StudName").append(response.data.StudentDetails.name);
+            $("#StudCandidateCode").append(response.data.StudentDetails.candidateCode);
+            $("#StudCollege").append(response.data.StudentDetails.college);
+            $("#StudPgm").append(response.data.StudentDetails.programme);
+            $("#StudExam").append(response.data.StudentDetails.examination);
+            $("#StudMnthAndYear").append(response.data.StudentDetails.monthAndYear);
+
+            if (response.data.StudentDetails.photoUrl) {
+                    document.getElementById('stud_pro_pic').src = "data:image;base64," + response.data.StudentDetails.photoUrl;
+            }
+            else {
+                document.getElementById('stud_pro_pic').src = "{% static 'assets/img/default-avatar-profile.jpg' %}"
+            }
+
+            for (i = 0; i < response.data.studentMarkViewListingData.length; i++) {
+                $('#stud-grc-dtls').append('<tr id=' + response.data.studentMarkViewListingData[i].DfmId + '>' +
+                    '<td class="text-center">' + (i + 1) + '</td>' +
+                    '<td class="text-center" id="StudCrsCode">' + response.data.studentMarkViewListingData[i].code + '</td>' +
+                    '<td class="text-center" id="StudCrsName">' + response.data.studentMarkViewListingData[i].courseName + '</td>' +
+                    '<td class="text-center" id="StudesaMrk">' + response.data.studentMarkViewListingData[i].ESAMark + '</td>' +
+                    '<td class="text-center" id="StudcaMrk">' + response.data.studentMarkViewListingData[i].CAMark + '</td>' +
+                    '<td class="text-center"><select size="1" class="form-control gracetype" id="GraceType" style="min-width: 200px;"></select></td>' +
+                    '<td class="text-left"><input style="background-color: white; text-align: center;"type="number" class="form-control"><p class="text-danger" style="display: none;"></p></td>' +
+                    '</tr>')
+            }
+
+            var gracetypevar = $("#stud-grc-dtls tr")
+                gracetypevar.each(function (j, element) {
+                    $(element).find("select").append('<option value=""></option>')
+                    $.each(response.data.GraceType, function (j, value) {
+                        $(element).find("select").append('<option value="' + value.id + '">' + value.name + '</option>');
+                    });
+            }) 
+        }
+    }
+
+
+function UpdateSubmit() {
+
+    input_data = []
+
+    $('#stud-grc-dtls tr').each(function (index, tr) {
+        if ($(tr).find("td:eq(5) select#GraceType").val() != "")
+            if ($(tr).find("td:eq(6) input[type='number']").val() != "") {
+                input_dict = { "dfmId": $(tr).attr("id"), "graceType": $(tr).find("td:eq(5) select#GraceType").val(), "graceMark": $(tr).find("td:eq(6) input[type='number']").val() }
+                input_data.push(input_dict)
+            }
+    })
+    
+    blockUI();
+    var res = jQuery.ajax
+        ({
+            headers: {
+                'Accept': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json',
+            },
+            type:"POST",
+            url: "{% url 'grace-mark-update' %}",
+            dataType: "json",
+            data: JSON.stringify({
+                "grace_mark_list": input_data
+            }),
+            success: renderlist,
+
+            error: function (response) {
+                // var x = document.getElementById("dbl");
+                // x.style.display = "none";
+
+                swal({
+                    title: "Oops!",
+                    type: 'error',
+                    text: 'Sorry! something went wrong',
+                    padding: '2em'
+                })
+
+            }
+
+        });
+
+    function renderlist(res) {
+        unblockUI();
+        if (res.success == true) {
+            swal({
+                title: 'Done!',
+                text: res.message,
+                type: 'success',
+                padding: '2em',
+            }).then(() => {
+                $("#StudName").empty();
+                $("#StudCandidateCode").empty();
+                $("#StudCollege").empty();
+                $("#StudPgm").empty();
+                $("#StudExam").empty();
+                $("#StudMnthAndYear").empty();
+                $('#stud-grc-dtls').empty();
+                $("#StudName").append(response.data.StudentDetails.name);
+                $("#StudCandidateCode").append(response.data.StudentDetails.candidateCode);
+                $("#StudCollege").append(response.data.StudentDetails.college);
+                $("#StudPgm").append(response.data.StudentDetails.programme);
+                $("#StudExam").append(response.data.StudentDetails.examination);
+                $("#StudMnthAndYear").append(response.data.StudentDetails.monthAndYear);
+                window.location.reload();
+            });
+        }
+        else {
+            swal({
+                title: "Oops!",
+                type: 'error',
+                text: res.message,
+                padding: '2em'
+            })
+        }
+    }
+}
+
+
+$('#stud-grc-dtls').on('change', 'select.gracetype', function () {
+        var $row = $(this).closest('tr');
+        $row.find('td:eq(-1) input[type="number"]').val('');
+    });
+
+$('#stud-grc-dtls').on('blur', 'input[type="number"]', function () {
+        var $row = $(this).closest('tr');
+        var rowId = $row.attr('id');
+        var inputValue = $(this).val();
+        var graceType = $row.find('.gracetype').val();
+        input_data = [{
+                dfmId: rowId,
+                graceType: graceType,
+                graceMark: inputValue
+            }]
+        
+            // if (inputValue.toString().includes('.')) {
+            //     swal({
+            //         title: "Oops!",
+            //         type: 'error',
+            //         text: "Mark Must be a whole number",
+            //         padding: '2em'
+            //     })
+            //     $row.find('td:eq(-1) input[type="number"]').val(''); 
+            // }
+
+        $.ajax({
+            headers: {
+                'Accept': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json',
+            },
+            url: "{% url 'grace-mark-updte-eligibility-check' %}",
+            method: 'POST',
+            data: JSON.stringify({
+                    "grace_mark_list": input_data
+                }),
+            success: function (res) {
+                if (res.success == false) {
+                    swal({
+                        title: 'Done!',
+                        text: res.message,
+                        type: 'success',
+                        padding: '2em',
+                    });
+                    $row.find('td:eq(-1) input[type="number"]').val(''); 
+                    $row.find('td:eq(-2) select.gracetype').val('');
+                }
+                
+            },
+            error: function (error) {
+                swal({
+                    title: "Oops!",
+                    type: 'error',
+                    text: error.message,
+                    padding: '2em'
+                })
+                $row.find('td:eq(-1) input[type="number"]').val(''); 
+                $row.find('td:eq(-2) select.gracetype').val('');
+            }
+        });
+    });
+
+
+function approveBtn() {
+    
+    input_data = []
+
+    $('#course-list tr').each(function (index, tr) {
+        input_dict = { "dfmId": $(tr).attr("id"), "graceTypeId": $(tr).find("td:eq(5)").attr("id") }
+        input_data.push(input_dict)
+    })
+    
+    blockUI();
+    var res = jQuery.ajax
+        ({
+            headers: {
+                'Accept': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json',
+            },
+            type:"POST",
+            url: "{% url 'grace-mark-aprv' %}",
+            dataType: "json",
+            data: JSON.stringify({
+                "grace_mark_dtls": input_data
+            }),
+            success: renderlist,
+
+            error: function (response) {
+                // var x = document.getElementById("dbl");
+                // x.style.display = "none";
+
+                swal({
+                    title: "Oops!",
+                    type: 'error',
+                    text: 'Sorry! something went wrong',
+                    padding: '2em'
+                })
+
+            }
+
+        });
+
+    function renderlist(res) {
+        unblockUI();
+        if (res.success == true) {
+            swal({
+                title: 'Done!',
+                text: res.message,
+                type: 'success',
+                padding: '2em',
+            }).then(() => {
+
+                $('#course-list').empty();
+                window.location.reload();
+            });
+        }
+        else {
+            swal({
+                title: "Oops!",
+                type: 'error',
+                text: res.message,
+                padding: '2em'
+            })
+        }
+    }
+}
+
+
 </script>
 
 {% endblock head %}
