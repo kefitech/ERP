@@ -109,7 +109,9 @@ urlpatterns=[
     path('grace-mark-upload', grace_mark.GraceMarkUpload.as_view(),name='grace-mark-upload'),
     path('grace-mark-eligibility-check', grace_mark.GraceEligibilityCheck.as_view(),name='grace-mark-eligibility-check'),
     path('grace-mark-list', grace_mark.GraceMarkList.as_view(),name='grace-mark-list'),
-
+    path('grace-mark-update', grace_mark.GraceMarkUpdate.as_view(),name='grace-mark-update'),
+    path('grace-mark-updte-eligibility-check', grace_mark.GraceUpdateEligibilityCheck.as_view(),name='grace-mark-updte-eligibility-check'),
+    path('grace-mark-aprv', grace_mark.GraceMarkApprove.as_view(),name='grace-mark-aprv'),
 
     path('ranklist-top-three', rank_register.RankGenerateview.as_view(), name='ranklist-top-three'),
     path('programmegroup-fetch', rank_register.FetchPgrmGroup.as_view(), name='programmegroup-fetch'),
