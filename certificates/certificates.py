@@ -415,7 +415,7 @@ class ConsolidatedMarkListGenerate(APIView):
                
             
                 #######  exam registration course with smp #######
-
+                
                 examregcoursesmp =  ExamRegistrationCourseMapper.objects.filter(
                     exam_registration__in=examreg,
                     student_semester_course__student_semester__student_details__student__user_id=candidate
@@ -486,6 +486,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     )
                 )
 
+                
                 # courses = set(
                 #     (
                 #         examregcousr.select_related(
@@ -2137,7 +2138,9 @@ class ConsolidatedMarkListGenerate(APIView):
 
               
                 is_pass=True
+               
                 for mrk in finalmarkdata:
+                   
                     
                     is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
                     
@@ -6798,6 +6801,8 @@ class UGMarkListGenerate(APIView):
 
                 student_semesters = examregs.values_list("student_semester")
 
+                current_examcode = exam_id.code
+
                 mark_list_type = MarkListTypeMaster.objects.filter(
                     name="CONSOLIDATED"
                 ).first()
@@ -7023,14 +7028,57 @@ class UGMarkListGenerate(APIView):
                             max_mark = intrl_[0].get("max_mark")
 
                         if intern:
-                            # ("intern enteered")
+                            
+                            check_intern_improv = intern.internal_mark_type
+                            if check_intern_improv:
+                                print("yes")
 
-                            lenth = len(intern.internal_mark) - 1
-                            myStr = intern.internal_mark[2:lenth]
+                                studsemcrs= intern.student_semester_course.id
+                                
+                                
+                                examcrs = ExamRegistrationCourseMapper.objects.filter(
+                                 student_semester_course=studsemcrs
+                                ).exclude(status_id__in=[69,26])
 
-                            decrypted_message = f_mark.decrypt(
-                                (str(myStr).encode())
-                            )
+                                for extype in examcrs:
+                                    if extype.exam_type.id == 3:
+                                        exmreg_id = extype.exam_registration.id
+                                        
+                                        
+                                        # Ensure you get a single instance of ExamRegistration
+                                        exam_registration = ExamRegistration.objects.get(id=exmreg_id)
+                                        
+                                        # Now get the single instance of Examination
+                                        exam_code = Examination.objects.get(id=exam_registration.exam.id).code
+                                        
+                                        current_examcode=int(current_examcode)
+                                        exam_code=int(exam_code)
+
+                                       
+                                        if current_examcode > exam_code:
+
+                                            lenth = len(intern.internal_mark) - 1
+                                            myStr = intern.internal_mark[2:lenth]
+
+                                            decrypted_message = f_mark.decrypt(
+                                                (str(myStr).encode())
+                                            )
+                                        else :
+
+                                            lenth = len(intern.old_internal) - 1
+                                            myStr = intern.old_internal[2:lenth]
+
+                                            decrypted_message = f_mark.decrypt(
+                                                (str(myStr).encode())
+                                            )
+                            
+                            else :    
+                                lenth = len(intern.internal_mark) - 1
+                                myStr = intern.internal_mark[2:lenth]
+
+                                decrypted_message = f_mark.decrypt(
+                                    (str(myStr).encode())
+                                )
                             internal_mark_dict = {
                                 "internal_mark": decrypted_message.decode()
                             }
@@ -8143,9 +8191,7 @@ class UGMarkListGenerate(APIView):
                 
                     # (f"{internalmark_list=}")
                     # f"{new_data=}")
-                    for i in grade_list:
-                        print(i)
-                        print()
+            
                     for i in internalmark_list:
                         
                         for j in new_data:
@@ -14723,7 +14769,8 @@ class MarklistPortal(APIView):
                 candidate_code = (
                     exam_reg.student_semester.student_details.student.user.username
                 )
-                
+                current_examcode = exam_id.code
+
                 ##----------------------------- NEWGEN UG -----------------------------##
                 if programme.programme_type_id == 7 and programme.programme_group_id == 3:
                     
@@ -14816,12 +14863,58 @@ class MarklistPortal(APIView):
                         if intern:
                             # ("intern enteered")
 
-                            lenth = len(intern.internal_mark) - 1
-                            myStr = intern.internal_mark[2:lenth]
+                            check_intern_improv = intern.internal_mark_type
+                            if check_intern_improv:
 
-                            decrypted_message = f_mark.decrypt(
-                                (str(myStr).encode())
-                            )
+                                studsemcrs= intern.student_semester_course.id
+                                
+                                
+                                examcrs = ExamRegistrationCourseMapper.objects.filter(
+                                 student_semester_course=studsemcrs
+                                ).exclude(status_id__in=[69,26])
+
+                                for extype in examcrs:
+                                    
+                                    if extype.exam_type.id == 3:
+                                        exmreg_id = extype.exam_registration.id
+                                        
+                                        
+                                        # Ensure you get a single instance of ExamRegistration
+                                        exam_registration = ExamRegistration.objects.get(id=exmreg_id)
+                                        
+                                        # Now get the single instance of Examination
+                                        exam_code = Examination.objects.get(id=exam_registration.exam.id).code
+                                        
+                                        current_examcode=int(current_examcode)
+                                        exam_code=int(exam_code)
+
+                                        if current_examcode > exam_code:
+
+                                            lenth = len(intern.internal_mark) - 1
+                                            myStr = intern.internal_mark[2:lenth]
+
+                                            decrypted_message = f_mark.decrypt(
+                                                (str(myStr).encode())
+                                            )
+                                        else :
+
+                                            lenth = len(intern.old_internal) - 1
+                                            myStr = intern.old_internal[2:lenth]
+
+                                            decrypted_message = f_mark.decrypt(
+                                                (str(myStr).encode())
+                                            )
+                            
+                            else :    
+
+                                lenth = len(intern.internal_mark) - 1
+                                myStr = intern.internal_mark[2:lenth]
+
+                                decrypted_message = f_mark.decrypt(
+                                    (str(myStr).encode())
+                                )
+
+
                             internal_mark_dict = {
                                 "internal_mark": decrypted_message.decode()
                             }
