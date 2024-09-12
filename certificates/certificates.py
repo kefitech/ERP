@@ -309,7 +309,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13
-                    # ,student_semester__student_details__candidate_code='95822500002'
+                    # ,student_semester__student_details__candidate_code='98622655003'
                    
                 )
                 .all().exclude(status_id=5)
@@ -1287,7 +1287,7 @@ class ConsolidatedMarkListGenerate(APIView):
                 # print("-----------------------------")
 
                 
-                if current_semester == final_sem:
+                if current_semester == final_sem and prgm_typeid != 5:
                     
                     is_failed = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details,status_id=49).exclude(prgm_sem_course__course__course_type__id=21).exists()
                     # ch=StudentSemesterCourse.objects.filter(student_semester__student_details=exam_reg.student_semester.student_details)
@@ -19432,7 +19432,8 @@ class MarklistPortal(APIView):
                         semwisemnthandyear=[]
 
                         ##------------------------------------ SGPA Fetch ------------------------------------##
-                        if current_semester == final_sem:
+                        if current_semester == final_sem and prgm_type_id != 5:
+
                             is_failed = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details,status_id=49).exclude(prgm_sem_course__course__course_type__id=21).exists()
                             if not is_failed:
                                 cgpa_status = 'True'
