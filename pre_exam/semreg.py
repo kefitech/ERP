@@ -26,8 +26,10 @@ from rest_framework.filters import (
     SearchFilter,
     OrderingFilter
 )
-
 from iteration_utilities import unique_everseen
+
+
+
 # from rest_framework.reverse import reverse
 
 # logger = logging.getLogger('django')
@@ -309,30 +311,41 @@ class SemesterrRegistrationList(ListAPIView):
                 if subsectprg.programme not in prgm:
                     prgm.append(subsectprg.programme)
 
-            semreg_obj=SemesterRegistration.objects.filter(status_id__in=states,programme_semester__programme__in=prgm).all().order_by('-created_on','programme_semester__programme__code')
-            semregser=SemesterRegistrationListSerializer(semreg_obj,many=True)            
+            # semreg_obj=SemesterRegistration.objects.filter(status_id__in=states,programme_semester__programme__in=prgm).all().order_by('-created_on','programme_semester__programme__code')
+            # print("semreg_objsemreg_objsemreg_objsemreg_obj",semreg_obj)
+            # semregser=SemesterRegistrationListSerializer(semreg_obj,many=True)  
 
 
-            for sem in semreg_obj:
-                if sem.status not in sem_status:
-                    sem_status.append(sem.status)
-                if sem.admission_year not in sem_adm:
-                    sem_adm.append(sem.admission_year)
-                if sem.programme_semester.programme.programme_group not in sem_grp:
-                    sem_grp.append(sem.programme_semester.programme.programme_group)
-                if sem.programme_semester.programme.programme_class not in sem_cls:
-                    sem_cls.append(sem.programme_semester.programme.programme_class)   
-                if sem.programme_semester.programme.programme_type not in sem_typ:
-                    sem_typ.append(sem.programme_semester.programme.programme_type)   
+            # for sem in semreg_obj:
+            #     if sem.status not in sem_status:
+            #         sem_status.append(sem.status)
+            #     if sem.admission_year not in sem_adm:
+            #         sem_adm.append(sem.admission_year)
+            #     if sem.programme_semester.programme.programme_group not in sem_grp:
+            #         sem_grp.append(sem.programme_semester.programme.programme_group)
+            #     if sem.programme_semester.programme.programme_class not in sem_cls:
+            #         sem_cls.append(sem.programme_semester.programme.programme_class)   
+            #     if sem.programme_semester.programme.programme_type not in sem_typ:
+            #         sem_typ.append(sem.programme_semester.programme.programme_type)   
 
-                if sem.programme_semester.semester.title not in sem_sem:
-                    sem_sem.append(sem.programme_semester.semester.title)   
-                schemesyllabus=SchemeSyllabusYear.objects.filter(admission_year__in=sem_adm)
-                for sch in schemesyllabus:
-                    if sch.scheme.title not in sem_sch:
-                        sem_sch.append(sch.scheme.title)
+            #     if sem.programme_semester.semester.title not in sem_sem:
+            #         sem_sem.append(sem.programme_semester.semester.title)   
+            #     schemesyllabus=SchemeSyllabusYear.objects.filter(admission_year__in=sem_adm)
+            #     for sch in schemesyllabus:
+            #         if sch.scheme.title not in sem_sch:
+            #             sem_sch.append(sch.scheme.title)
+            prog_obj=Programme.objects.all()
+            pgm_type_list=[i.programme_type.title  for i in prog_obj]
+            pgm_type=list(unique_everseen(pgm_type_list))
+            prgm_group=ProgrammeGroupMaster.objects.all().exclude(title='INDUSTRIAL')
+            prog_group_lst=[i.title for i in prgm_group]
 
-            return format_response(True,EXAM_FETCH_SUCCESS_MSG,data={"semreg_list":semregser.data,"prg_cls":sem_cls,"prg_grp":sem_grp,'prg_typ':sem_typ,'admission_year':sem_adm,'status':sem_status,'semester':sem_sem,'scheme':sem_sch},status_code=status.HTTP_200_OK,template_name="semregistrationlist.html")
+           
+            # Filter out dictionaries with specific titles
+
+            # return format_response(True,EXAM_FETCH_SUCCESS_MSG,data={"semreg_list":semregser.data,"prg_cls":sem_cls,"prg_grp":sem_grp,'prg_typ':pgm_type_filtered,'admission_year':sem_adm,'status':sem_status,'semester':sem_sem,'scheme':sem_sch},status_code=status.HTTP_200_OK,template_name="semregistrationlist.html")
+            return format_response(True,EXAM_FETCH_SUCCESS_MSG,data={'prg_typ':pgm_type,"prg_grp":prog_group_lst},status_code=status.HTTP_200_OK,template_name="semregistrationlist.html")
+
 
         except Exception as e:
             logger.error(e,exc_info=True)
@@ -350,9 +363,23 @@ class SemesterrRegistrationList(ListAPIView):
             semester = request.data.get('semester')
             scheme = request.data.get('scheme')
 
-            queryset=SemesterRegistration.objects.filter(status_id__in=states).all()     
-            semreg_obj=SemesterRegistration.objects.filter(status_id__in=states).all()
+            queryset=SemesterRegistration.objects.filter(status_id__in=states).all() 
             srch=request.data.get('search')
+            # srch_btach=srch[3]
+            # print("---------",srch_btach)
+            # srch_batch_filt=srch_btach[6:]
+            # print("---------ppppppppp",srch_batch_filt)
+            # srch.pop(3)
+            # srch.append(srch_batch_filt)
+            # Extract and process the required batch info
+            srch_batch_filt = srch.pop(3)[6:]
+            # Append the filtered batch info back to the list
+            srch.append(srch_batch_filt)
+            srch_prog_id=srch.pop(2)
+            prog_class_obj=ProgrammeClassMaster.objects.get(id=srch_prog_id).title
+            srch.append(prog_class_obj)
+           
+
             start_date = request.data.get('startdate_search')
             end_date= request.data.get('enddate_search')
             if scheme:            
@@ -383,14 +410,67 @@ class SemesterrRegistrationList(ListAPIView):
                     ).distinct()
 
             if semester:            
-                    queryset=queryset.filter(Q(programme_semester__semester__title__icontains=semester)).distinct()            
+                    queryset=queryset.filter(Q(programme_semester__semester__title__icontains=semester)).distinct()
             queryset=self.filter_queryset(queryset)  
             serializer_class = SemesterRegistrationListSerializer(queryset,many=True)   
             return format_response(True,EXAM_FETCH_SUCCESS_MSG,data={"semreg_list":serializer_class.data},status_code=status.HTTP_200_OK,template_name="semregistrationlist.html")
         except Exception as e:
             logger.error(e,exc_info=True)
             return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+class SemesterRegistrationProgramClassFetch(ListAPIView):
+    def post(self,request):
+        try:
+            pgm_typ=request.data.get('programme_type')
+            pgm_grp=request.data.get('programme_group')
+            programme_obj=Programme.objects.filter(programme_type__title=pgm_typ,programme_group__title=pgm_grp).order_by('code').all().distinct()
+            programmes_list=[{"prog_class_id":i.programme_class.id,"prog_class":i.programme_class.title} for  i in programme_obj]
+            programmes_filter=list(unique_everseen(programmes_list))
 
+            # programmes=ExamRegCountPrgmGroupSerializer(programme_obj,many=True).data
+            # print("programmesprogrammesprogrammes",programmes)
+            data={
+                "pgm_classes":programmes_filter,
+            }
+            return format_response(
+            True,
+            FETCH_SUCCESS_MSG,
+            data =data,
+            status_code=status.HTTP_200_OK,
+            template_name='semregistrationlist.html'
+            )
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='semregistrationlist.html')
+class SemesterRegistrationProgramBatchFetch(ListAPIView):
+    def post(self,request):
+        try:
+            pgm_obj=request.data.get('programme_class_id')
+            prog_obj=Programme.objects.filter(programme_class_id=pgm_obj).first()
+            prog_dem_obj=ProgrammeSemester.objects.filter(programme=prog_obj).all()
+            prog_id=[prog_id.id for prog_id in prog_dem_obj]
+            prog_sem=[prog_sem.semester.code for prog_sem in prog_dem_obj]
+            progm_batch_obj=CollegeBatchProgramme.objects.filter(college_programm__programme=prog_obj)
+            prog_batch=[i.batch.title   for i in progm_batch_obj]
+            prog_batch=list(unique_everseen(prog_batch))
+            prog_course_sem=ProgrammeCourseSemester.objects.filter(programme_semester_id__in=prog_id)
+            prog_scheme_list=[prog_scheme.scheme.name for prog_scheme in prog_course_sem]
+            prog_scheme=list(unique_everseen(prog_scheme_list))
+            data={
+                "pgm_batch":prog_batch,
+                "prog_sem":prog_sem,
+                "prog_scheme":prog_scheme
+            }
+            return format_response(
+            True,
+            FETCH_SUCCESS_MSG,
+            data =data,
+            status_code=status.HTTP_200_OK,
+            template_name='semregistrationlist.html'
+            )
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='semregistrationlist.html')
+    
 
 class Schemewiseadmissionyear(ListAPIView):
     def get(self,request):
@@ -1001,7 +1081,6 @@ class TeacherProfileUpdateDateDelete(ListAPIView):
             
 
             
-
 
 
 

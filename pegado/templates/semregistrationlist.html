@@ -83,6 +83,25 @@
         color: black !important;
     }
 </style>
+<style>
+    .table-container {
+      max-width: 100%;
+      overflow-x: auto;
+    }
+  
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+  
+    th, td {
+      padding: 10px;
+      text-align: left;
+      white-space: nowrap; /* Prevents text from wrapping */
+    }
+  
+   
+  </style>
 <!-- BEGIN PAGE LEVEL STYLES -->
 <!-- BEGIN PAGE LEVEL STYLES -->
 <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
@@ -139,7 +158,7 @@
                                     <select class="select-text" id="prgm_type" name="search" required>
                                         <option value="" disabled selected></option>
                                         {% for cls in data.prg_typ %}
-                                        <option value="{{cls.title}}">{{cls.title}}</option>
+                                        <option value="{{cls}}">{{cls}}</option>
                                         {% endfor %}
                     
                                     </select>
@@ -152,11 +171,10 @@
                                 <div class="select">
                                     <select class="select-text" id="prgm_group" name="search" required>
                                         <option value="" disabled selected></option>
-                    
                                         {% for grp in data.prg_grp %}
-                                        <option value="{{grp.title}}">{{grp.title}}</option>
+                                            <option value="{{grp}}">{{grp}}</option>
                                         {% endfor %}
-                    
+                        
                     
                                     </select>
                                     <span class="select-highlight"></span>
@@ -167,11 +185,6 @@
                             <div class="col-4 mb-4 mt-1">
                                 <div class="select">
                                     <select class="select-text" id="prgm_class" name="search" required>
-                                        <option value="" disabled selected></option>
-                                        {% for cls in data.prg_cls %}
-                                        <option value="{{cls.title}}">{{cls.title}}</option>
-                                        {% endfor %}
-                    
                                     </select>
                                     <span class="select-highlight"></span>
                                     <span class="select-bar"></span>
@@ -183,10 +196,6 @@
                             <div class="col-4 mb-4 mt-1">
                                 <div class="select">
                                     <select class="select-text" id="adm_list" name="search" required>
-                                        <option value="" disabled selected></option>
-                                        {% for adm in data.admission_year %}
-                                        <option value="{{adm.admission_year}}">{{adm.admission_year}}</option>
-                                        {% endfor %}
                                     </select>
                                     <span class="select-highlight"></span>
                                     <span class="select-bar"></span>
@@ -196,10 +205,7 @@
                             <div class="col-4 mb-4 mt-1">
                                 <div class="select">
                                     <select class="select-text prgm_list" id="sem_list" name="semester" required>
-                                        <option value="" disabled selected></option>
-                                        {% for sem in data.semester %}
-                                        <option value="{{sem.title}}">{{sem.title}}</option>
-                                        {% endfor %}
+                                       
                                     </select>
                                     <span class="select-highlight"></span>
                                     <span class="select-bar"></span>
@@ -210,9 +216,8 @@
                                 <div class="select">
                                     <select class="select-text prgm_list" id="status_list" name="search" required>
                                         <option value="" disabled selected></option>
-                                        {% for stat in data.status %}
-                                        <option value="{{stat}}">{{stat.label}}</option>
-                                        {% endfor %}
+                                        <option value="ACTIVE">ACTIVE_STATE</option>
+                                        <option value="PENDING">PENDING_STATE</option>
                                     </select>
                                     <span class="select-highlight"></span>
                                     <span class="select-bar"></span>
@@ -261,7 +266,7 @@
                             <div class="widget-content br-6">
                     
                     
-                                <div class="table-responsive mt-3 mb-4">
+                                <div class="table-container  table-responsive mt-3 mb-4">
                                     <table id="style-2" class="table style-2 mt-3">
                                         <thead>
                                             <tr>
@@ -277,7 +282,7 @@
                     
                                         </thead>
                                         <tbody id="semreg_body">
-                                            {% for i in data.semreg_list %}
+                                            <!-- {% for i in data.semreg_list %}
                     
                                             <tr>
                     
@@ -378,7 +383,7 @@
                     
                                             </tr>
                     
-                                            {% endfor %}
+                                            {% endfor %} -->
                                         </tbody>
                                     </table>
                                 </div>
@@ -1670,7 +1675,9 @@ if (result.value) {
 
             var prgm_type = $("#prgm_type").val()
             var prgm_group = $("#prgm_group").val()
+
             var prgm_class = $("#prgm_class").val()
+
             var scheme_list = $("#scheme_list").val()
             var sem_list = $("#sem_list").val()
             // var course_list = $("#course_list").val()
@@ -1711,7 +1718,7 @@ if (result.value) {
                             if(semreg.status=="ACTIVE"){
 
                                 var bdg = "success"
-                                var dropdown='<a class="dropdown-item" href="javascript:void(0);"data-toggle="modal"   data-target=".bd-example-modal-lgs" data-url='+semreg_id+' >View</a>'
+                                var dropdown='<a class="dropdown-item" href="javascript:void(0);"data-toggle="modal" data-target=".bd-example-modal-lgs" data-url='+semreg_id+' >View</a>'
 
                             }
                             if(semreg.status=="PENDING"){
@@ -1721,7 +1728,28 @@ if (result.value) {
 
                             }
 
-                            $("#semreg_body").append('<tr><td class="checkbox-column" onchange="check()" data-id='+semreg.id+' status_id='+semreg.status+'></td><td class="text-center">' +num+ '</td>><td data-toggle="modal" data-target=".bd-example-modal-lgs" data-url='+semreg_id+' class="text-center">'+semreg.programmeTitle+'</td><td data-toggle="modal" data-target=".bd-example-modal-lgs" data-url='+semreg_id+' class="text-center">'+semreg.semesterTitle+'</td>><td data-toggle="modal" data-target=".bd-example-modal-lgs" data-url='+semreg_id+' class="text-center">'+semreg.startDate+'</td><td data-toggle="modal" data-target=".bd-example-modal-lgs" data-url='+semreg_id+' class="text-center">'+semreg.endDate+'</td><td><div style="display: inline-flex;"><div class="t-dot bg-'+bdg+' mt-1"></div>&nbsp;&nbsp;'+semreg.status+'</div></td><td class="text-center"><div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button"id="dropdownMenuLink5" data-toggle="dropdown"aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24"height="24" viewBox="0 0 24 24" fill="none"stroke="currentColor" stroke-width="2"stroke-linecap="round" stroke-linejoin="round"class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content"aria-labelledby="dropdownMenuLink5"style="will-change: transform;">'+dropdown+'</div></td></tr>')
+                            // $("#semreg_body").append('<tr><td class="checkbox-column" onchange="check()" data-id='+semreg.id+' status_id='+semreg.status+'></td><td class="text-center">' +num+ '</td>><td data-toggle="modal" data-target=".bd-example-modal-lgs" data-url='+semreg_id+' class="text-center">'+semreg.programmeTitle+'</td><td data-toggle="modal" data-target=".bd-example-modal-lgs" data-url='+semreg_id+' class="text-center">'+semreg.semesterTitle+'</td>><td data-toggle="modal" data-target=".bd-example-modal-lgs" data-url='+semreg_id+' class="text-center">'+semreg.startDate+'</td><td data-toggle="modal" data-target=".bd-example-modal-lgs" data-url='+semreg_id+' class="text-center">'+semreg.endDate+'</td><td><div style="display: inline-flex;"><div class="t-dot bg-'+bdg+' mt-1"></div>&nbsp;&nbsp;'+semreg.status+'</div></td><td class="text-center"><div class="dropdown custom-dropdown"><a class="dropdown-toggle" href="#" role="button"id="dropdownMenuLink5" data-toggle="dropdown"aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24"height="24" viewBox="0 0 24 24" fill="none"stroke="currentColor" stroke-width="2"stroke-linecap="round" stroke-linejoin="round"class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></a><div class="dropdown-menu widget-content"aria-labelledby="dropdownMenuLink5"style="will-change: transform;">'+dropdown+'</div></td></tr>')
+                            $("#semreg_body").append(
+                                '<tr>' +
+                                    '<td class="checkbox-column" onchange="check()" data-id="' + semreg.id + '" status_id="' + semreg.status + '"></td>' +
+                                    '<td class="text-center">' + num + '</td>' +
+                                    '<td data-toggle="modal" data-target=".bd-example-modal-lgs" data-url="' + semreg_id + '" class="text-center">' + semreg.programmeTitle + '</td>' +
+                                    '<td data-toggle="modal" data-target=".bd-example-modal-lgs" data-url="' + semreg_id + '" class="text-center">' + semreg.admissionYear + '</td>' +  // New <td> added for admission_year
+                                    '<td data-toggle="modal" data-target=".bd-example-modal-lgs" data-url="' + semreg_id + '" class="text-center">' + semreg.semesterTitle + '</td>' +
+                                    '<td data-toggle="modal" data-target=".bd-example-modal-lgs" data-url="' + semreg_id + '" class="text-center">' + semreg.startDate + '</td>' +
+                                    '<td data-toggle="modal" data-target=".bd-example-modal-lgs" data-url="' + semreg_id + '" class="text-center">' + semreg.endDate + '</td>' +
+                                    '<td><div style="display: inline-flex;"><div class="t-dot bg-' + bdg + ' mt-1"></div>&nbsp;&nbsp;' + semreg.status + '</div></td>' +
+                                    '<td class="text-center"><div class="dropdown custom-dropdown">' +
+                                        '<a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">' +
+                                            '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal">' +
+                                                '<circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle>' +
+                                            '</svg>' +
+                                        '</a>' +
+                                        '<div class="dropdown-menu widget-content" aria-labelledby="dropdownMenuLink5" style="will-change: transform;">' + dropdown + '</div>' +
+                                    '</div></td>' +
+                                '</tr>'
+                            );
+
 
                         });
                         c2 = $('#style-2').DataTable({
@@ -1763,6 +1791,81 @@ if (result.value) {
             swal("select filter", "please select at least one filter", "warning");
         }
     })
+    $("#prgm_group").change(function (e) {
+                e.preventDefault(); 
+                $("#submit_button").prop('disabled', true);
+       
+            var programme_group = $("#prgm_group option:selected").val();
+            var programme_type=$("#prgm_type option:selected").val();
+            console.log("programme_groupprogramme_group",programme_group)
+            console.log("programme_typeprogramme_type",programme_type)
+            // var programme_class_id =programme_id.split(/\s*\|\s*/);
+            // var programme_class_id =parseInt(programme_group_ids[0]);
+            var token = '{{csrf_token}}';
+            var res = jQuery.ajax({
+              type:"POST",
+              url:"{% url 'SemesterRegistrationProgramClassFetch' %}?format=json",
+              dataType:"json",
+              headers: { "X-CSRFToken": token },
+              data:{
+                  "programme_group":programme_group,
+                  "programme_type":programme_type
+                },
+              success:renderlist
+            });
+            function renderlist(res) {
+                console.log("llll",res.data)
+          
+                var prog_class_len = res.data.pgmClasses.length
+                $("#prgm_class").empty();
+                $("#prgm_class").append('<option value="" disabled selected></option>')
+                for (var i = 0; i < prog_class_len; ++i) {
+                    $("#prgm_class").append('<option  value="' + res.data.pgmClasses[i].progClassId + '">' + res.data.pgmClasses[i].progClass + '</option>')
+                }
+               
+            }
+        });
+        $("#prgm_class").change(function (e) {
+                e.preventDefault(); 
+                $("#submit_button").prop('disabled', true);
+       
+            var programme_class_id=$("#prgm_class option:selected").val();
+            // var programme_class_id =programme_id.split(/\s*\|\s*/);
+            // var programme_class_id =parseInt(programme_group_ids[0]);
+            var token = '{{csrf_token}}';
+            var res = jQuery.ajax({
+              type:"POST",
+              url:"{% url 'SemesterRegistrationProgramBatchFetch' %}?format=json",
+              dataType:"json",
+              headers: { "X-CSRFToken": token },
+              data:{
+                  "programme_class_id":programme_class_id,
+                },
+              success:renderlist
+            });
+            function renderlist(res) {
+          
+                var prog_batch_len = res.data.pgmBatch.length
+                var prog_sem_len = res.data.progSem.length
+                var prog_scheme_len = res.data.progScheme.length
+                $("#adm_list").empty();
+                $("#adm_list").append('<option value="" disabled selected></option>')
+                for (var i = 0; i < prog_batch_len; ++i) {
+                    $("#adm_list").append('<option  value="' + res.data.pgmBatch[i] + '">' + res.data.pgmBatch[i] + '</option>')
+                }
+                $("#sem_list").empty();
+                $("#sem_list").append('<option value="" disabled selected></option>')
+                for (var i = 0; i < prog_sem_len; ++i) {
+                    $("#sem_list").append('<option  value="' + res.data.progSem[i] + '">' + res.data.progSem[i] + '</option>')
+                }
+                $("#scheme_list").empty();
+                $("#scheme_list").append('<option value="" disabled selected></option>')
+                for (var i = 0; i < prog_scheme_len; ++i) {
+                    $("#scheme_list").append('<option  value="' + res.data.progScheme[i] + '">' + res.data.progScheme[i] + '</option>')
+                }
+               
+            }
+        });
 </script>
 
 <td class="text-center"></td>
@@ -1785,6 +1888,8 @@ if (result.value) {
       $('.date-class').attr('type', 'text');
 
       $('.date-class').attr('type', 'text');
+      location.reload();
+
 
      
 
