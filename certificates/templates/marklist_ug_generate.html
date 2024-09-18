@@ -222,6 +222,17 @@
                                 <label class="select-label">Examination</label>
                             </div>
                         </div>
+                        <div class="col-4 mb-4 mt-1">
+                            <div class="select">
+                                <select class="select-text" required id="students">
+                                    <option value="" disabled selected></option>
+                                    
+                                </select>
+                                <span class="select-highlight"></span>
+                                <span class="select-bar"></span>
+                                <label class="select-label">Students</label>
+                            </div>
+                        </div>
                     </div>
                     <div class="col-12" style="text-align: right; padding: 0px;">
                         <button class="mt-1 btn btn-danger mb-1" type="reset" id="reset">Reset</button>
@@ -2067,8 +2078,56 @@
         });
 
         $("#exams").change(function () {
+            // var prgm_sem = '88'
             $("#submit").prop('disabled', false)
+            var prgm = $("#prgms").val();
+            var exam = $("#exams").val();
+            var clg = $("#clgs").val();
+
+            var token = '{{csrf_token}}';
+            var url = "{% url 'fetch-students' %}?format=json";
+            var res = $.ajax
+                ({
+                    headers: { "X-CSRFToken": token },
+                    type: "post",
+                    url: url,
+                    dataType: "json",
+                    data: {
+                        "prgm": prgm,
+                        "exam": exam,
+                        "clg": clg,
+                    },
+                    success: (res) => {
+                        console.log(res.data)
+                        if (res.success == true) {
+                            var data = res.data;
+                            var students = data.students;
+                            
+                            // console.log(data)
+                            $("#students").empty();
+                            $("#students").append('<option value="" disabled selected></option>');
+
+                            $.each(students, function (index, student) {
+
+                               
+                                $("#students").append(`<option value="${student.candidateCode}">${student.candidateCode}</option>`);
+
+                            })
+
+
+                        }
+
+
+                        // }
+                    }
+
+
+                });
         })
+
+        $("#students").change(function () {
+            $("#submit").prop('disabled', false)
+        });
 
         var total_data = '';
 
@@ -2080,6 +2139,7 @@
             var clg = $("#clgs").val();
             var prgm_sem = $("#semesters").val()
             var scheme = $('#schemes').val();
+            var cancode = $("#students").val()
             
             // TEST
             // prgm= 11
@@ -2100,7 +2160,8 @@
                         "exam": exam,
                         "clg": clg,
                         'prgm_sem': prgm_sem,
-                        'scheme':scheme
+                        'scheme':scheme,
+                        "cancode":cancode
 
 
                     },

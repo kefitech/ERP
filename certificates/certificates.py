@@ -4301,6 +4301,7 @@ class UGMarkListGenerate(APIView):
             program_class_id=programme.programme_class_id
             program_class=programme.programme_class.title
             exam_id = Examination.objects.filter(id=exam_data).first()
+            cand_code=request.data.get("cancode")
             rslt_sts = ResultPublish.objects.filter(
                 exam_id=exam_data, status__label="RESULT PUBLISHED"
             ).first()
@@ -4317,16 +4318,33 @@ class UGMarkListGenerate(APIView):
             ###--------------------------- B.Tech -and LLB ----and BA Honours----------------------###
             if program_class_id in [B_TECH,BCOM_LLB,BA_LLB,BBA_LLB,LLB] or (program_class_id == 7 and prgm_type_id == 12):
                
-                examregs = (
-                ExamRegistration.objects.select_related("student_semester")
-                .filter(
-                    student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
-                    student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
-                    exam=exam_id,status_id=13
-                    # ,student_semester__student_details__candidate_code='47421550053'
-                )
-                .all().exclude(status_id=5)
-                )
+                
+
+
+                if cand_code:
+                    examregs = (
+                    ExamRegistration.objects.select_related("student_semester")
+                    .filter(
+                        student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
+                        student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
+                        exam=exam_id,status_id=13
+                        ,student_semester__student_details__candidate_code=cand_code
+                    )
+                    .all().exclude(status_id=5)
+                    )
+                else:
+                
+                    examregs = (
+                    ExamRegistration.objects.select_related("student_semester")
+                    .filter(
+                        student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
+                        student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
+                        exam=exam_id,status_id=13
+                        # ,student_semester__student_details__candidate_code='47422551076'
+                    )
+                    .all().exclude(status_id=5)
+                    )
+               
                 complete_data = []
                 student_semesters = examregs.values_list("student_semester")
 
@@ -6792,7 +6810,7 @@ class UGMarkListGenerate(APIView):
                         student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                         student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                         exam=exam_id,status_id=13
-                        # ,student_semester__student_details__candidate_code='33620138007'
+                        # ,student_semester__student_details__candidate_code='13220141028'
                     )
                     .all().exclude(status_id=5)
                 )
@@ -11054,6 +11072,7 @@ class GenerateUGConsolidate(APIView):
                                     external_data,
                                 )
                             )
+                            
 
                             for i in grade_list:
                                 for j in external_data:
@@ -13393,6 +13412,7 @@ class GenerateUGConsolidate(APIView):
                                     external_data,
                                 )
                             )
+                            print(ungraded_courses)
                            
                             for i in grade_list:
                                 for j in external_data:
@@ -21758,6 +21778,7 @@ class ConsolidatedPortal(APIView):
                                     digital_false_no=plvf.digital_false_no,
                                     status_id=ACTIVE_STATE,
                                 )
+                                print("wth_hld",wth_hld)
                                 # f"plvf{wth_hld=}")
                                 if wth_hld:
                                     plvf_pass = False
