@@ -4717,3 +4717,10 @@ class AnswerSheetDamage(Base):
     class Meta:
         db_table = "pgd_ans_sheet_damage" 
 
+class AnswerSheetUsed(Base):
+    college=models.ForeignKey(AffiliatedCollege,on_delete=models.CASCADE,blank=False,null=False)
+    answer_sheet=models.ForeignKey(AnswerSheetList,on_delete=models.CASCADE,blank=False,null=False)
+    sheets_used=models.IntegerField(null=False,blank=False)
+
+    class Meta:
+        db_table = "pgd_ans_sheet_used"
