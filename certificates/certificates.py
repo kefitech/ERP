@@ -9765,9 +9765,15 @@ class GenerateUGConsolidate(APIView):
             exam_code = exam.code
             student_semesters = examregs.values_list("student_semester")
             
-            std_cert_type = MarkListTypeMaster.objects.filter(
-                code=CONSOLIDATED_ORIGINAL
-            ).first()
+            if prgm_type_id == 5  and prg_grp_id == 4:
+                std_cert_type = MarkListTypeMaster.objects.filter(
+                code=CSS_CONSOLIDATED
+                ).first()
+            
+            else:
+                std_cert_type = MarkListTypeMaster.objects.filter(
+                    code=CONSOLIDATED_ORIGINAL
+                ).first()
             # std_cert_type = StudentMarkList.objects.filter(
             #     name="CONSOLIDATED"
             # ).first()
@@ -9869,6 +9875,7 @@ class GenerateUGConsolidate(APIView):
                 
                 
                 if not is_failed :
+                   
                     if prg_class_id == 15 :
                         sgpa_mrk = SGPA.objects.filter(
                             student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
@@ -11912,6 +11919,2329 @@ class GenerateUGConsolidate(APIView):
                         complete_data = list(unique_everseen(complete_data))
                     
                     
+                    
+                    elif prgm_type_id == 5  and prg_grp_id == 4:
+                        
+                        sgpa_mrk = SGPA.objects.filter(
+                            student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
+                            student_semester__student_details=stud_det,
+                        ).values_list("sgpa", flat=True)
+
+                        internalmark_list = []
+                        internalmark_list2 = []
+                        examlist = ExamRegistrationCourseMapper.objects.filter(
+                        # exam_registration__in=examreg,
+                        student_semester_course__in=std_sem_crs,
+                        student_semester_course__student_semester__student_details__student__user_id=candidate,
+                        ).values_list("exam_registration__exam__id", flat=True).distinct().exclude(status_id__in=EXAM_CANCEL)
+
+                        res_published = ResultPublish.objects.filter(
+                            exam_id__in=examlist, status__label="RESULT PUBLISHED"
+                        ).all()
+
+                        exm_published = [x.exam.id for x in res_published]
+
+                        examregcousr = ExamRegistrationCourseMapper.objects.filter(
+                            student_semester_course__in = std_sem_crs,
+                            exam_registration__exam_id__in = exm_published, 
+                            student_semester_course__student_semester__student_details__student__user_id = candidate
+                        ).exclude( Q(status_id__in=[25,26] or EXAM_CANCEL ) | Q(status__isnull=True)).all()
+
+
+                        digitfalsenum_raw = set(
+                        DigitalFalseNumber.objects.filter(
+                            exam_registration_course__in=examregcousr
+                        ).values_list("id", flat=True)
+                        )
+                         ### Compare and remove low mark dfms ###
+                        digitfalsenum = dfm_obj_filter(digitfalsenum_raw)
+
+                        examid=ExamRegistration.objects.filter(student_semester__id__in=set(student_semester_list)).distinct()
+                        for examreg in examid :
+                            exam_id_list.append(examreg.exam.id)
+                        exmprgmsemeters = ExamProgrammeSemesterMapping.objects.filter(
+                            exam__in=exam_id_list
+                        # programme_semester__semester__in=set(student_semester_list)
+                        )
+                        # -----------------------------------
+                        for exmprgmsemeter in exmprgmsemeters:
+                            examsem_list.append(exmprgmsemeter.programme_semester.semester.id)
+                            examprgm_id.append(exmprgmsemeter.programme_semester.programme.id)
+
+
+
+  #--------------------------- Internal Marks and Parameters Fetch ---------------------------#
+                        internalmark = (
+                        StudentSemesterCourseInternalMark.objects.select_related(
+                            "student_semester_course",
+                            "student_semester_course__prgm_sem_course",
+                            "student_semester_course__prgm_sem_course__course",
+                            "student_semester_course__prgm_sem_course__course__course_type",
+                        )
+                        .filter(
+                            student_semester_course__student_semester__student_details__student__user_id=candidate,
+                            student_semester_course__student_semester__colg_batch_prgm_sem__prgm_semester__semester_id__in=examsem_list,
+                            student_semester_course__student_semester__in=set(student_semester_list),
+                        )
+                        .all()
+                        .order_by(
+                            "student_semester_course__prgm_sem_course__course_order"
+                        )
+                        )
+
+                        courses = set(
+                            (
+                                examregcousr.select_related(
+                                    "student_semester_course__prgm_sem_course"
+                                )
+                                .all()
+                                .values_list(
+                                    "student_semester_course__prgm_sem_course__course__id",
+                                    flat=True,
+                                )
+                            )
+                        )
+            
+                        crs_prms_value = (
+                            CourseParamsValue.objects.filter(
+                                course_id__in=courses,
+                                course_parms_programme_type__course_parms__title="Internal Marks",
+                                course_parms_programme_type__programme_type_id=prgm_type_id,
+                            )
+                            .values("course__code")
+                            .order_by("course__code")
+                            .annotate(
+                                mrk_flt=Cast("course_parmas_value", FloatField())
+                            )
+                            .annotate(max_mark=Sum("mrk_flt"))
+                        )
+                    
+                        type_credit = (
+                                CourseParamsValue.objects.filter(
+                                    course_id__in=courses,
+                                    course_parms_programme_type__course_parms__title=
+                                        "Credits",
+                                    
+                                    course_parms_programme_type__programme_type_id=prgm_type_id,
+                                )
+                                .values("course__code")
+                                .order_by("course__code")
+                                .annotate(
+                                    mrk_flt=Cast(
+                                        "course_parmas_value", FloatField()
+                                    )
+                                )
+                                
+                            )
+                        
+                       #--------------------------- Internal Mark END ---------------------------#
+
+
+                        #--------------------------- Grade Card and Prameters Fetch ---------------------------#
+                        grade_card=GradeCard.objects.filter(digital_false_no__in=digitfalsenum,status_id=48).exclude(status_id__in = EXAM_CANCEL)
+                        # print(grade_card,'gradecard',candidate_code)
+                        gradecard_ser=GradeCardSerializer(grade_card,many=True).data
+                        for intern in internalmark:
+                            core_credit = (
+                                CourseParamsValue.objects.filter(
+                                    course_id=intern.student_semester_course.prgm_sem_course.course.id,
+                                    course__course_type=13,
+                                    course_parms_programme_type__course_parms__title=
+                                        "Credits",
+                                    
+                                    course_parms_programme_type__programme_type_id=prgm_type_id,
+                                )
+                                .values("course__code")
+                                .order_by("course__code")
+                                .annotate(
+                                    credits=Cast(
+                                        "course_parmas_value", FloatField()
+                                    )
+                                )
+                                
+                            )
+                        
+                            cours_cred = None 
+                            prgm_sem_value_type=None
+                            prgm_sem_value = (
+                                ProgrammeSemesterCourseType.objects.filter(
+                                    comments=intern.student_semester_course.prgm_sem_course.course.code,
+                                    programme_course_semester__programme_semester__programme__programme_type__id = prgm_type_id,
+                                )
+                                .values("comments","course_type_id")
+                                .order_by("comments")
+                            
+                            ).distinct()
+                            # print(prgm_sem_value,'prgm_sem_value')
+                            for core in core_credit:
+                                cours_cred = core['credits'] 
+                            for core in core_credit:
+                                cours_cred = core['credits']
+                            cours_name = (
+                                intern.student_semester_course.prgm_sem_course.course.title
+                            )
+                            cours_code = (
+                                intern.student_semester_course.prgm_sem_course.course.code
+                            )
+                            # cours_type = (
+                            #     intern.student_semester_course.prgm_sem_course.course.course_type.id
+                            # )
+                            semesters = (
+                                intern.student_semester_course.prgm_sem_course.programme_semester.semester.title
+                            )
+                            semester_id = (
+                                intern.student_semester_course.prgm_sem_course.programme_semester.semester.id
+                            )
+                            for crs_type in ProgrammeSemesterCourseType.objects.filter(programme_course_semester__programme_semester__semester__id=semester_id):
+                                # print(semester_id,crs_type.course_type_id.id,'sem_crs')
+                                cours_type=crs_type.course_type.id
+                            # (f"{cours_code=}")
+                            # print(cours_type,'cours_type')
+                            intrl_ = tuple(
+                                filter(
+                                    lambda x: x.get("course__code") == cours_code,
+                                    crs_prms_value,
+                                )
+                            )
+                            credit_val = list(
+                                filter(
+                                    lambda x: x.get("credits") == credits,
+                                    internalmark_list,
+                                )
+                            )
+                        # print(credit_val,'vaal')
+                        # f"{cours_code=}")
+                        # f"{intrl_=}")
+                            cours_type = (
+                                intern.student_semester_course.prgm_sem_course.course.course_type.id
+                            )
+                        # f"{cours_code=}")
+                        # f"{intrl_=}")
+                            max_mark = 0
+                            if intrl_:
+                                max_mark = intrl_[0].get("max_mark")
+
+                            if intern:
+                                # ("intern enteered")
+
+                                lenth = len(intern.internal_mark) - 1
+                                myStr = intern.internal_mark[2:lenth]
+
+                                decrypted_message = f_mark.decrypt(
+                                    (str(myStr).encode())
+                                )
+                                internal_mark_dict = {
+                                    "internal_mark": decrypted_message.decode()
+                                }
+
+                                intrr_value = internal_mark_dict["internal_mark"]
+                                inter = float(intrr_value)
+                                intrr_vale = list(
+                                    filter(
+                                        lambda x: x.get("course_code") == cours_code,
+                                        internalmark_list,
+                                    )
+                                )
+                                if intrr_vale:
+                                    inter_value_dict = intrr_vale[0]
+                                    inter_value_dict["intern"] += inter
+
+                                else:
+                                    for core in core_credit :
+                                    # print(core['credits'],'crr')
+                                        creditt=core['credits']
+                                    # print(creditt,'coreeeee')
+                                        internalmark_list.append
+                                    internalmark_list.append(
+                                        {
+                                            "intern": inter,
+                                            "course_name": cours_name,
+                                            "course_code": cours_code,
+                                            "course_type": cours_type,
+                                            "internstatus": "True",
+                                            "max_mark": max_mark,
+                                            "credits":cours_cred,
+                                            "semesters":int(semesters),
+                                            "semester_id":int(semester_id)
+                                        }
+                                    )
+                                    internalmark_list2.append(
+                                        {
+                                            "intern": inter,
+                                            "course_name": cours_name,
+                                            "course_code": cours_code,
+                                            "course_type": cours_type,
+                                            "internstatus": "True",
+                                            "max_mark": max_mark,
+                                            "credits":cours_cred,
+                                            "semesters":int(semesters),
+                                            "semester_id":int(semester_id)
+                                        }
+                                    )
+
+                            else:
+                                intrr_value = {
+                                    "intrr_value": "NA",
+                                    "internstatus": "False",
+                                }
+                                internalmark_list.append(internal_mark_dict)
+
+                        # print(internalmark_list,'internalmark_list')
+                       
+                    #----------------------------------- Grade Card END --------------------------------------#
+                        externalmark_list = []
+                        # ==============PLVF Mark ===========================#
+                        # print(candidate,'candidate')
+                        # print(digitfalsenum,'digitfalsenum')
+                        plvfmarkentry = PLVFMarkEntry.objects.filter(
+                            digital_false_no_id__in=digitfalsenum,
+                            student_semester_course__student_semester__student_details__student__user_id=candidate,
+                        )
+                        attended_plvf = set()
+                        if not plvfmarkentry:
+                            plvfmarkentry = "NA"
+
+                        ##################################
+
+                        else:
+                            crs_prms_value = (
+                                CourseParamsValue.objects.filter(
+                                    course_id__in=courses,
+                                    course_parms_programme_type__course_parms__title="External Marks",
+                                    course_parms_programme_type__programme_type_id=prgm_type_id,
+                                )
+                                .values("course__code")
+                                .order_by("course__code")
+                                .annotate(
+                                mrk_flt=Cast("course_parmas_value", FloatField())
+                                )
+                                .annotate(max_mark=Sum("mrk_flt"))
+                            )
+                            
+                            crs_prms_value_viva=""
+                            if (prg_class_id == 7 and prgm_type_id == 12):
+
+                                crs_prms_value_viva = (
+                                    CourseParamsValue.objects.filter(
+                                        course_id__in=courses,
+                                        course_parms_programme_type__course_parms__title="Max Viva Mark",
+                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                    )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        mrk_flt=Cast("course_parmas_value", FloatField())
+                                    )
+                                    .annotate(max_mark=Sum("mrk_flt"))
+                                )
+                            
+                        
+
+                            crs_prms_value_dict = {item['course__code']: item for item in crs_prms_value}
+                            crs_prms_value_viva_dict = {item['course__code']: item for item in crs_prms_value_viva}
+
+                            # Initialize an empty dictionary to store combined results
+                            combined_results = {}
+
+                            # Loop through the exr dictionary
+                            for course_code, exr_item in crs_prms_value_dict.items():
+                                if course_code in crs_prms_value_viva_dict:
+                                    # If the course code exists in both dictionaries, combine the marks
+                                    viva_item = crs_prms_value_viva_dict[course_code]
+                                    combined_results[course_code] = {
+                                        'course__code': course_code,
+                                        'mrk_flt': (exr_item['mrk_flt'] + viva_item['mrk_flt']),
+                                        'max_mark': (exr_item['max_mark'] + viva_item['max_mark'])
+                                    }
+                                else:
+                                    # If the course code exists only in exr dictionary, add it as is
+                                    combined_results[course_code] = exr_item
+                            # Convert the combined results back to a list of dictionaries
+                            crs_prms_value = list(combined_results.values())
+                            
+
+
+
+
+
+
+                            crs_prms_value_esa = (
+                                CourseParamsValue.objects.filter(
+                                    course_id__in=courses,
+                                    course_parms_programme_type__course_parms__title="ESA Pass Minimum",
+                                    course_parms_programme_type__programme_type_id=prgm_type_id,
+                                )
+                                .values("course__code")
+                                .order_by("course__code")
+                                .annotate(
+                                    mrk_flt=Cast("course_parmas_value", FloatField())
+                                )
+                                .annotate(min_mark=Sum("mrk_flt"))
+                            )
+                        
+
+                            plvf_pass = True
+
+                            for plvf in plvfmarkentry:
+                                plvffinalmark_list = 0
+                                digi_false = plvf.digital_false_no
+                                attended_plvf.add(digi_false.id)
+                                # =====================PLVF Student Grace Mark Decryptions =========================#
+                                studgracemark = StudentGraceMark.objects.filter(
+                                    digital_false_no=digi_false
+                                ).first()
+
+                                if not studgracemark:
+                                    studgracemark = "NA"
+
+                                else:
+                                    stud_grc_value = 0
+
+                                    lenth = len(studgracemark.mark) - 1
+                                    mystudgrace = studgracemark.mark[2:lenth]
+
+                                    decrypted_message = f_mark.decrypt(
+                                        (str(mystudgrace).encode())
+                                    )
+                                    studgrace_mark_dict = {
+                                        "studgrace_mark": decrypted_message.decode()
+                                    }
+
+                                    stud_grc_value = studgrace_mark_dict[
+                                        "studgrace_mark"
+                                    ]
+                                    plvffinalmark_list = float(
+                                        plvffinalmark_list
+                                    ) + float(stud_grc_value)
+                                # ------------------------------PLVF Mark Decryptions--------------------------#
+                                cours_name = (
+                                    plvf.student_semester_course.prgm_sem_course.course.title
+                                )
+                                cours_code = (
+                                    plvf.student_semester_course.prgm_sem_course.course.code
+                                )
+                                # cours_type = (
+                                #     plvf.student_semester_course.prgm_sem_course.course.course_type.id
+                                # )
+                                semesters=(
+                                    plvf.student_semester_course.prgm_sem_course.programme_semester.semester.title
+                                    )
+                                semester_id = (
+                                        plvf.student_semester_course.prgm_sem_course.programme_semester.semester.id
+                                )
+                                for crs_type in ProgrammeSemesterCourseType.objects.filter(programme_course_semester__programme_semester__semester__id=semester_id):
+                                    # print(semester_id,crs_type.course_type_id.id,'plvfsem_crs')
+                                    cours_type=crs_type.course_type.id
+                                # print(cours_name,'cours_name')
+                                crs_prms_credit = (
+                                CourseParamsValue.objects.filter(
+                                    course_id=plvf.student_semester_course.prgm_sem_course.course.id,
+                                    
+                                    course_parms_programme_type__course_parms__title=
+                                        "Credits",
+                                    
+                                    course_parms_programme_type__programme_type_id=prgm_type_id,
+                                )
+                                .values("course__code")
+                                .order_by("course__code")
+                                .annotate(
+                                    credits=Cast(
+                                        "course_parmas_value", FloatField()
+                                    )
+                                )
+                                
+                                )
+                                # print(crs_prms_credit,'plvfmrk')
+                            
+                                plvf_value = 0
+                                # with open("pvt_key_me.pem", "r") as privatefile:
+                                #     private_key = privatefile.read()
+
+                                # f = Fernet(private_key.encode())
+
+                                lenth = len(plvf.mark) - 1
+                                plvfmark = plvf.mark[2:lenth]
+
+                                decrypted_message = f_mark.decrypt(
+                                    (str(plvfmark).encode())
+                                )
+                                plvf_mark_dict = {
+                                    "plvf_mark": decrypted_message.decode()
+                                }
+
+                                plvf_value = plvf_mark_dict["plvf_mark"]
+                                plvffinalmark_list = float(plvffinalmark_list) + float(
+                                    plvf_value
+                                )
+
+                                extrl_ = tuple(
+                                    filter(
+                                        lambda x: x.get("course__code") == cours_code,
+                                        crs_prms_value,
+                                    )
+                                )
+                                ext_max_mark = 0
+                                if extrl_:
+                                    ext_max_mark = extrl_[0].get("max_mark")
+
+                                m_extrl_ = tuple(
+                                    filter(
+                                        lambda x: x.get("course__code") == cours_code,
+                                        crs_prms_value_esa,
+                                    )
+                                )
+                                gradecard = GradeCard.objects.filter(
+                                digital_false_no=digi_false
+                                )
+                                gradeserializer = GradeCardSerializer(gradecard, many=True)
+
+                                plvf_gragdata = gradeserializer.data
+                                # for grd in plvf_gragdata:
+                                #     grade_list.append(
+                                #     {
+                                #         "grade": grd["grade"],
+                                #         "grade_status": grd["status"],
+                                #         "grade_couser": grd["course_code"],
+                                #         "grade_course_type": grd["course_type"],
+                                #         "total": grd["description"],
+                                #         "grade_point":grd['grade_point'],
+                                #         "credit_point":grd['credit_point'],
+                                #     }
+                                # )
+                                # print(plvf_gragdata[0]['grade_point'],'plvf_gragdata')
+                                ext_min_mark = 0
+                                if m_extrl_:
+                                    ext_min_mark = m_extrl_[0].get("min_mark")
+
+                                plvf_credit = tuple(
+                                filter(
+                                    lambda x: x.get("course__code") == cours_code,
+                                    crs_prms_credit,
+                                )
+                                
+                                )
+                                
+                                plvf_credits = 0
+                                if plvf_credit:
+                                    plvf_credits = plvf_credit[0].get("credits")
+                                # print(plvf_credit)
+                                plvffinalmark_dict = {
+                                    "final": plvffinalmark_list,
+                                    "course_name": cours_name,
+                                    "course_code": cours_code,
+                                    "course_type": cours_type,
+                                    "max_mark": ext_max_mark,
+                                    "min_mark": ext_min_mark,
+                                    "credits":plvf_credits,
+                                    "semesters":int(semesters),
+                                    "semester_id":int(semester_id),
+                                    "grade_point":plvf_gragdata[0]['grade_point'],
+                                    "credit_point":plvf_gragdata[0]['credit_point'],
+                                    "grade":plvf_gragdata[0]['grade']
+                                }
+                                # print(plvffinalmark_dict,'plvffinalmark_data')
+                                wth_hld = WithHeldStudentsCourse.objects.filter(
+                                    digital_false_no=plvf.digital_false_no,
+                                    status_id=ACTIVE_STATE,
+                                )
+                                # f"plvf{wth_hld=}")
+                                if wth_hld:
+                                    plvf_pass = False
+                                    plvffinalmark_dict["externalstatus"] = False
+                                else:
+                                    plvffinalmark_dict["externalstatus"] = True
+                                    abst = ExamRegistrationCourseMapper.objects.filter(
+                                        student_semester_course=plvf.digital_false_no.exam_registration_course.student_semester_course
+                                    ).first()
+                                    if abst.status_id == 25 or abst.status_id == 26:
+                                        plvf_pass = False
+                                        plvffinalmark_dict["externalstatus"] = "Absent"
+
+                                externalmark_list.append(plvffinalmark_dict)
+                                # print(externalmark_list,'exter')
+
+                        digis = (
+                        DigitalFalseNumber.objects.select_related(
+                            "exam_registration_course__student_semester_course__prgm_sem_course__course__course_type"
+                        )
+                        .filter(
+                            id__in=digitfalsenum,
+                            exam_registration_course__student_semester_course__student_semester__student_details__student__user_id=candidate,
+                            exam_registration_course__student_semester_course__prgm_sem_course__course__course_type__title__in=[
+                                "Project/Dissertation",
+                                "Practical",
+                                "Viva voce",
+                                "Field Practicum",
+                            ],
+                        )
+                        .exclude(id__in=attended_plvf)
+                        .all()
+                        )
+                        is_pass = True
+                        falsenumark = (
+                        FalseNumberMark.objects.select_related(
+                            "digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course__course_type"
+                        )
+                        .filter(digital_false_no_id__in=digitfalsenum)
+                        .all()
+                        )
+
+                        crs_prms_value_exr = (
+                        CourseParamsValue.objects.filter(
+                            course_id__in=courses,
+                            course_parms_programme_type__course_parms__title="External Marks",
+                            course_parms_programme_type__programme_type_id=prgm_type_id,
+                        )
+                        .values("course__code")
+                        .order_by("course__code")
+                        .annotate(
+                            mrk_flt=Cast("course_parmas_value", FloatField())
+                        )
+                        .annotate(max_mark=Sum("mrk_flt"))
+                        )
+
+                        crs_prms_value_viva=""
+                        if (prg_class_id == 7 and prgm_type_id == 12):
+
+                            crs_prms_value_viva = (
+                                CourseParamsValue.objects.filter(
+                                    course_id__in=courses,
+                                    course_parms_programme_type__course_parms__title="Max Viva Mark",
+                                    course_parms_programme_type__programme_type_id=prgm_type_id,
+                                )
+                                .values("course__code")
+                                .order_by("course__code")
+                                .annotate(
+                                    mrk_flt=Cast("course_parmas_value", FloatField())
+                                )
+                                .annotate(max_mark=Sum("mrk_flt"))
+                            )
+                    
+                        crs_prms_value_exr_dict = {item['course__code']: item for item in crs_prms_value_exr}
+                        crs_prms_value_viva_dict = {item['course__code']: item for item in crs_prms_value_viva}
+
+                        # Initialize an empty dictionary to store combined results
+                        combined_results = {}
+
+                        # Loop through the exr dictionary
+                        for course_code, exr_item in crs_prms_value_exr_dict.items():
+                            if course_code in crs_prms_value_viva_dict:
+                                # If the course code exists in both dictionaries, combine the marks
+                                viva_item = crs_prms_value_viva_dict[course_code]
+                                combined_results[course_code] = {
+                                    'course__code': course_code,
+                                    'mrk_flt': (exr_item['mrk_flt'] + viva_item['mrk_flt']),
+                                    'max_mark': (exr_item['max_mark'] + viva_item['max_mark'])
+                                }
+                            else:
+                                # If the course code exists only in exr dictionary, add it as is
+                                combined_results[course_code] = exr_item
+                        # Convert the combined results back to a list of dictionaries
+                        crs_prms_value_exr = list(combined_results.values())
+                        
+
+                        crs_prms_value_esa = (
+                        CourseParamsValue.objects.filter(
+                            course_id__in=courses,
+                            course_parms_programme_type__course_parms__title="ESA Pass Minimum",
+                            course_parms_programme_type__programme_type_id=prgm_type_id,
+                        )
+                        .values("course__code")
+                        .order_by("course__code")
+                        .annotate(
+                            mrk_flt=Cast("course_parmas_value", FloatField())
+                        )
+                        .annotate(min_mark=Sum("mrk_flt"))
+                        )
+                        core_credit = (
+                                CourseParamsValue.objects.filter(
+                                    course_id__in=courses,
+                                    course_parms_programme_type__course_parms__title=
+                                        "Credits",
+                                    
+                                    course_parms_programme_type__programme_type_id=prgm_type_id,
+                                )
+                                .values("course__code")
+                                .order_by("course__code")
+                                .annotate(
+                                    credits=Cast(
+                                        "course_parmas_value", FloatField()
+                                    )
+                                )
+                                
+                            )
+                        
+                        crs_prms_value_credits = (
+                                CourseParamsValue.objects.filter(
+                                    course_id__in=courses,
+                                    course_parms_programme_type__course_parms__title=
+                                        "Credits",
+                                    
+                                    course_parms_programme_type__programme_type_id=prgm_type_id,
+                                )
+                                .values("course__code")
+                                .order_by("course__code")
+                                .annotate(
+                                    credits=Cast(
+                                        "course_parmas_value", FloatField()
+                                    )
+                                )
+                                
+                            )
+                    
+
+                        # print(courses,'courses','plvf')
+                    
+                        
+                        # print(crs_prms_value_credits,courses)
+                        attended_externals = set()
+                        for mark in falsenumark:
+                            attended_externals.add(mark.digital_false_no.id)
+                            finalmark_list = 0
+                            digi_mark = mark.digital_false_no
+
+                            cours_nme = (
+                                mark.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.title
+                            )
+                            cours_code = (
+                                mark.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.code
+                            )
+                            # cours_type = (
+                            #     mark.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.course_type.id
+                            # )
+                            semesters=(
+                                mark.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.semester.title
+                                )
+                            semester_id = (
+                                        mark.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.semester.id
+                            )
+                            for crs_type in ProgrammeSemesterCourseType.objects.filter(programme_course_semester__programme_semester__semester__id=semester_id):
+                                # print(semester_id,crs_type.course_type.id,'sem_crs')
+                                cours_type=crs_type.course_type.id
+                            extrl_ = tuple(
+                                filter(
+                                    lambda x: x.get("course__code") == cours_code,
+                                    crs_prms_value_exr,
+                                )
+                            )
+                            ext_max_mark = 0
+                            if extrl_:
+                                ext_max_mark = extrl_[0].get("max_mark")
+                            m_extrl_ = tuple(
+                                filter(
+                                    lambda x: x.get("course__code") == cours_code,
+                                    crs_prms_value_esa,
+                                )
+                            )
+                            ext_min_mark = 0
+                            if m_extrl_:
+                                ext_min_mark = m_extrl_[0].get("min_mark")
+                            credit_credit = (
+                                CourseParamsValue.objects.filter(
+                                    course_id=mark.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.id,
+                                    course_parms_programme_type__course_parms__title=
+                                        "Credits",
+                                    
+                                    course_parms_programme_type__programme_type_id=prgm_type_id,
+                                )
+                                .values("course__code")
+                                .order_by("course__code")
+                                .annotate(
+                                    credits=Cast(
+                                        "course_parmas_value", FloatField()
+                                    )
+                                )
+                                
+                            )
+                        
+                            # )
+                            credits_extrl_ = tuple(
+                                    filter(
+                                        lambda x: x.get("course__code") == cours_code,
+                                        crs_prms_value_credits,
+                                    )
+                            )
+
+                            # print(credits_extrl_,'crs_prms_value_credits')
+
+                            #-----scrutiny object-----------------------------------------------------------
+
+                            RevaluationCourseObjScrutiny=RevaluationCourse.objects.filter(digital_false_no=mark.digital_false_no,revaluation_application__revaluation_application_type__code=REV_APPLN_TYPE_SCRUTINY,status_id=RESULT_GENERATED).first()
+                            #------------------------------------If revaluation marks exist, Revaluation marks will be taken instead of regular marks  - start ---------------------
+
+                            RevaluationCourseObj=RevaluationCourse.objects.filter(digital_false_no=mark.digital_false_no,revaluation_application__revaluation_application_type__code=REVALUATION_APPLICATION,status_id=RESULT_GENERATED).first()
+                            if RevaluationCourseObj and RevaluationCourseObj.new_mark != 0 and RevaluationCourseObj.new_mark !="NA" and RevaluationCourseObj.new_mark is not None :
+                                lenth = len(RevaluationCourseObj.new_mark) - 1
+                                mymark = RevaluationCourseObj.new_mark[2:lenth]
+
+                                decrypted_message = f_mark.decrypt(
+                                    (str(mymark).encode())
+                                )
+                                external_mark_dict = {
+                                    "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
+                                }
+                                exnl_value = external_mark_dict["external_mark"]
+                                rev_mark = float(exnl_value)
+                                finalmark_list = float(exnl_value)
+
+                            #------------------------If revaluation marks exist, Revaluation marks will be taken instead of regular marks  - end ------------------------------------------------------------------------
+
+
+                            #---If scrutiny marks exist, greater of 3 marks will be taken - start--------------------------------------------------------------------------------------------
+
+                            elif RevaluationCourseObjScrutiny and RevaluationCourseObjScrutiny.new_mark != 0 and RevaluationCourseObjScrutiny.new_mark !="NA" and RevaluationCourseObjScrutiny.new_mark is not None :
+
+                                    lenth = len(RevaluationCourseObjScrutiny.new_mark) - 1
+                                    mymark = RevaluationCourseObjScrutiny.new_mark[2:lenth]
+                                    decrypted_message = f_mark.decrypt(
+                                        (str(mymark).encode())
+                                    )
+                                    external_mark_dict = {
+                                        "external_mark": (float(decrypted_message.decode()))
+                                    }
+                                    exnl_value = external_mark_dict["external_mark"]
+                                    scrutiny_mark = float(exnl_value)
+
+                                    #---esa mark------------------------------------
+
+                                    lenth = len(mark.mark) - 1
+                                    mymark = mark.mark[2:lenth]
+
+                                    decrypted_message = f_mark.decrypt(
+                                        (str(mymark).encode())
+                                    )
+                                    external_mark_dict = {
+                                        "external_mark": decrypted_message.decode()
+                                    }
+
+                                    exnl_value = external_mark_dict["external_mark"]
+                                    final_mark = float(exnl_value)
+
+                                    #----------------------------
+                                    if scrutiny_mark >= final_mark and scrutiny_mark >= rev_mark:
+                                        finalmark_list = scrutiny_mark
+                                    elif final_mark >= scrutiny_mark and final_mark >= rev_mark:
+                                        finalmark_list = final_mark
+                                    else:
+                                        finalmark_list = rev_mark
+                            #---If scrutiny marks exist, greater of 3 marks will be taken - end--------------------------------------------------------------------------------------------
+
+                            elif mark:
+                                # with open("pvt_key_me.pem", "r") as privatefile:
+                                #     private_key = privatefile.read()
+
+                                # f = Fernet(private_key.encode())
+
+                                lenth = len(mark.mark) - 1
+                                mymark = mark.mark[2:lenth]
+
+                                decrypted_message = f_mark.decrypt(
+                                    (str(mymark).encode())
+                                )
+                                external_mark_dict = {
+                                    "external_mark": decrypted_message.decode()
+                                }
+                                
+                                exnl_value = external_mark_dict["external_mark"]
+
+                                finalmark_list = float(exnl_value)
+                            
+                            else:
+                                external_mark_dict = {"external_mark": "NA"}
+
+
+                            studmodemark = StudentModerationMark.objects.filter(
+                                digital_false_no=digi_mark
+                            ).all()
+
+                            if not studmodemark:
+                                studmodemark = "NA"
+
+                            else:
+                                stud_value = 0
+                            # with open("pvt_key_me.pem", "r") as privatefile:
+                            #     private_key = privatefile.read()
+
+                            # f = Fernet(private_key.encode())
+
+                                # lenth = len(studmodemark.mark) - 1
+                                # mystudmark = studmodemark.mark[2:lenth]
+
+                                # decrypted_message = f_mark.decrypt(
+                                # (str(mystudmark).encode())
+                                # )
+                                studmoder_mark_dict = {
+                                    "studexternal_mark": sum(mark_decrypt(mod.mark) for mod in studmodemark)
+                                }
+
+                                stud_value = studmoder_mark_dict["studexternal_mark"]
+
+                                finalmark_list = float(finalmark_list) + float(
+                                    stud_value
+                                )
+                            studgracemark = StudentGraceMark.objects.filter(
+                                digital_false_no=digi_mark
+                            ).first()
+
+                            if not studgracemark:
+                                studgracemark = "NA"
+
+                            else:
+                                stud_grc_value = 0
+                                lenth = len(studgracemark.mark) - 1
+                                mystudgrace = studgracemark.mark[2:lenth]
+
+                                decrypted_message = f_mark.decrypt(
+                                    (str(mystudgrace).encode())
+                                )
+                                studgrace_mark_dict = {
+                                    "studgrace_mark": decrypted_message.decode()
+                                }
+
+                                stud_grc_value = studgrace_mark_dict["studgrace_mark"]
+                                finalmark_list = float(finalmark_list) + float(
+                                    stud_grc_value
+                                )
+                                
+                            plvfmarkentry = PLVFMarkEntry.objects.filter(
+                                digital_false_no=digi_mark,
+                                student_semester_course__student_semester__student_details__student__user_id=candidate,
+                            ).first()
+                            if not plvfmarkentry:
+                                plvfmarkentry = "NA"
+                            else:
+                                plvf_value = 0
+                            # with open("pvt_key_me.pem", "r") as privatefile:
+                            #     private_key = privatefile.read()
+
+                            # f = Fernet(private_key.encode())
+
+                                lenth = len(plvfmarkentry.mark) - 1
+                                plvfmark = plvfmarkentry.mark[2:lenth]
+
+                                decrypted_message = f_mark.decrypt(
+                                    (str(plvfmark).encode())
+                                )
+                                plvf_mark_dict = {
+                                    "plvf_mark": decrypted_message.decode()
+                                }
+
+                                plvf_value = plvf_mark_dict["plvf_mark"]
+
+                                if prg_class_id == 7 and prgm_type_id == 12:
+                                    finalmark_list = (float(finalmark_list)  ,float(
+                                    plvf_value
+                                    ))
+                                    
+                                else:
+                                    finalmark_list = float(finalmark_list) + float(
+                                        plvf_value
+                                    )
+                                    
+                            extre_vale = list(
+                                filter(
+                                    lambda x: x.get("course_code") == cours_code,
+                                    externalmark_list,
+                                )
+                            )
+                            gradecard = GradeCard.objects.filter(
+                                digital_false_no=digi_mark
+                            )
+                            gradeserializer = GradeCardSerializer(gradecard, many=True)
+
+                            plvf_gragdata = gradeserializer.data
+
+                            if extre_vale:
+                                extr_value_dict = extre_vale[0]
+                                
+                                if cours_type in [7,14,24,25]:
+                                    
+                                    extr_value_dict["final"]=extr_value_dict["final"]
+                                else:
+                                    extr_value_dict["final"] += finalmark_list
+                            else:
+                                finalmark_dict = {
+                                    "final": finalmark_list,
+                                    "course_name": cours_nme,
+                                    "course_code": cours_code,
+                                    "course_type": cours_type,
+                                    "max_mark": ext_max_mark,
+                                    "min_mark": ext_min_mark,
+                                    "semesters":int(semesters),
+                                    "credits":credits_extrl_,
+                                    "semester_id":int(semester_id),
+                                    "credit_point":plvf_gragdata[0]["credit_point"],
+                                    "grade_point":plvf_gragdata[0]["grade_point"]
+                                }
+                                # print(finalmark_dict,'finalmark')
+                            # (f"{finalmark_dict=}")
+                            d_f_no = FalseNumberMark.objects.filter(id=mark.id).last()
+                            wth_hld = WithHeldStudentsCourse.objects.filter(
+                                digital_false_no=d_f_no.digital_false_no,
+                                status_id=ACTIVE_STATE,
+                            )
+                            # #f"{wth_hld=}")
+                            if wth_hld:
+                                finalmark_dict["externalstatus"] = False
+                            else:
+                                finalmark_dict["externalstatus"] = True
+                                abst = ExamRegistrationCourseMapper.objects.filter(
+                                    student_semester_course=mark.digital_false_no.exam_registration_course.student_semester_course
+                                ).first()
+                                if abst.status_id == 25 or abst.status_id == 26:
+                                    finalmark_dict["externalstatus"] = "Absent"
+                            externalmark_list.append(finalmark_dict)
+                            # print(externalmark_list,candidate_code,'externalmark_listexternalmark_list')
+                        # -------- Grade card fetching -----------------------------------
+
+                
+                        not_attended_externals = (
+                            DigitalFalseNumber.objects.select_related(
+                                "exam_registration_course__student_semester_course__prgm_sem_course__course__course_type"
+                            )
+                            .filter(
+                                id__in=digitfalsenum,
+                                exam_registration_course__student_semester_course__student_semester__student_details__student__user_id=candidate,
+                            )
+                            .exclude(
+                                id__in=attended_externals,
+                            )
+                            .exclude(
+                                exam_registration_course__student_semester_course__prgm_sem_course__course__course_type__title__in=[
+                                    "Project/Dissertation ",
+                                    "Practical",
+                                    "Viva voce",
+                                    "Field Practicum",
+                                ],
+                            )
+                            .all()
+                        )
+
+                        for mark in not_attended_externals:
+                            finalmark_list = 0
+                            cours_nme = (
+                                mark.exam_registration_course.student_semester_course.prgm_sem_course.course.title
+                            )
+                            cours_code = (
+                                mark.exam_registration_course.student_semester_course.prgm_sem_course.course.code
+                            )
+                            cours_id = (
+                                mark.exam_registration_course.student_semester_course.prgm_sem_course.course.id
+                            )
+                            semesters = (
+                                mark.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.semester.title
+                                )
+                            semester_id = (
+                                        mark.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.semester.id
+                            )
+                            for crs_type in ProgrammeSemesterCourseType.objects.filter(programme_course_semester__programme_semester__semester__id=semester_id):
+                                # print(semester_id,crs_type.course_type.id,'not_attended_externals')
+                                cours_type=crs_type.course_type.id
+                            # print()
+                            extrl_ = tuple(
+                                filter(
+                                    lambda x: x.get("course__code") == cours_code,
+                                    crs_prms_value_exr,
+                                )
+                            )
+                            ext_max_mark = 0
+                            if extrl_:
+                                ext_max_mark = extrl_[0].get("max_mark")
+
+                            m_extrl_ = tuple(
+                                filter(
+                                    lambda x: x.get("course__code") == cours_code,
+                                    crs_prms_value_esa,
+                                )
+                            )
+
+                            credits_extrl_ = tuple(
+                                    filter(
+                                        lambda x: x.get("course__code") == cours_code,
+                                        crs_prms_value_credits,
+                                    )
+                            )
+                            # print(mark.exam_registration_course.student_semester_course.prgm_sem_course.course.id,'non_atttend')
+                            # print(credits_extrl_,'non_atttend_creditss')
+                            gradecard = GradeCard.objects.filter(
+                                digital_false_no__in=digitfalsenum
+                            )
+                            gradeserializer = GradeCardSerializer(gradecard, many=True)
+
+                            plvf_gragdata = gradeserializer.data
+                            ext_min_mark = 0
+                            if m_extrl_:
+                                ext_min_mark = m_extrl_[0].get("min_mark")
+                            plvf_value = 0
+                            finalmark_dict = {
+                                "final": finalmark_list,
+                                "course_name": cours_nme,
+                                "course_code": cours_code,
+                                "course_type": cours_type,
+                                "max_mark": ext_max_mark,
+                                "min_mark": ext_min_mark,
+                                "semesters":int(semesters),
+                                "semester_id":int(semester_id),
+                                "externalstatus": "True",
+                                "credits":credits_extrl_,
+                                "credit_point":plvf_gragdata[0]["credit_point"],
+                                "grade_point":plvf_gragdata[0]["grade_point"]
+                            }
+                            # print(finalmark_dict,'finalmarkdiict')
+
+                            core_credit = (
+                                    CourseParamsValue.objects.filter(
+                                        course_id=cours_id,
+                                        course_parms_programme_type__course_parms__title=
+                                            "Credits",
+                                        
+                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                    )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        credits=Cast(
+                                            "course_parmas_value", FloatField()
+                                        )
+                                    )
+                                    
+                                )
+                            
+                        
+
+
+
+                        # print(finalmark_dict,'finalmark_dict')
+                        externalmark_list.append(finalmark_dict)
+
+                        digital_marks_list = []
+                        falsenumbermark = FalseNumberMark.objects.filter(
+                            digital_false_no_id__in=digitfalsenum
+                        )
+                        for false_mark in falsenumbermark:
+                            # digi_mark=false_mark.digital_false_no
+                            digital_marks_list.append(false_mark.digital_false_no)
+                            # print(digital_marks_list,candidate_code,'digital_marks_list')
+                        if falsenumbermark:
+                            gradecard = GradeCard.objects.filter(
+                                digital_false_no__in=digital_marks_list,status_id=48
+                            )
+                            gradeserializer = GradeCardSerializer(gradecard, many=True)
+
+                        else:
+                            gradecard = GradeCard.objects.filter(
+                                digital_false_no_id__in=digitfalsenum,status_id=48
+                            )
+                            gradeserializer = GradeCardSerializer(gradecard, many=True)
+
+                        grade_list = []
+                        gragdata = gradeserializer.data
+                        for grd in gragdata:
+                            grade_list.append(
+                                {
+                                    "grade": grd["grade"],
+                                    "grade_status": grd["status"],
+                                    "grade_couser": grd["course_code"],
+                                    "grade_course_type": grd["course_type"],
+                                    "credit_point":grd["credit_point"],
+                                    "grade_point":grd["grade_point"],
+                                    "gpa":grd["gpa"],
+                                    "total": grd["description"],
+                                }
+                            )
+                        # print(grade_list,candidate_code,'grr')
+
+                        # ================================PLVF Grade Card Fetching===========================#
+                        
+                        plvf_marks_list = []
+                        plvfmarks = PLVFMarkEntry.objects.filter(
+                            digital_false_no__in=digitfalsenum
+                        )
+            
+                        for plvfmark in plvfmarks:
+                        # digi_mark=false_mark.digital_false_no
+                            plvf_marks_list.append(plvfmark.digital_false_no)
+                        if plvfmarks:
+                            gradecard = GradeCard.objects.filter(
+                                digital_false_no__in=plvf_marks_list
+                            )
+                            gradeserializer = GradeCardSerializer(gradecard, many=True)
+
+                        else:
+                            gradecard = GradeCard.objects.filter(
+                            digital_false_no__in=digitfalsenum
+                        )
+                            gradeserializer = GradeCardSerializer(gradecard, many=True)
+
+                        plvf_gragdata = gradeserializer.data
+                        for grd in plvf_gragdata:
+                            grade_list.append(
+                            {
+                                "grade": grd["grade"],
+                                "grade_status": grd["status"],
+                                "grade_couser": grd["course_code"],
+                                "grade_course_type": grd["course_type"],
+                                "total": grd["description"],
+                                "grade_point":grd['grade_point'],
+                                "credit_point":grd['credit_point'],
+                            }
+                        )
+                        # print(grade_list,'exam_id_list','exam_id_list')
+                        distinct_exam_ids = ExamRegistration.objects.filter(exam__id__in=exam_id_list).values('exam__id').distinct()
+                        exmprgmsemeters = ExamRegistration.objects.filter(
+                            exam__id__in=distinct_exam_ids,
+                            student_semester__student_details=stud_det
+                        ).order_by('exam__id', '-id').distinct('exam__id')
+                        current_semester__list=[]
+                        for semester_title in exmprgmsemeters:
+
+                            current_semester = (
+                                semester_title.student_semester.colg_batch_prgm_sem.prgm_semester.semester.title
+                            )
+                            current_semester__list.append(current_semester)
+                        
+                            prgm_id = semester_title.student_semester.colg_batch_prgm_sem.prgm_semester.programme.id
+                    
+                        prgmsem = (
+                            ProgrammeSemester.objects.filter(programme=prgm_id)
+                            .order_by("semester_id")
+                            .last()
+                        )
+                        final_sem = prgmsem.semester.title
+                        # condition checking current semester equal to final semester
+                        sem_wise_mark = []
+                        is_final_sem = False
+                        sgpa_mark = []
+                        course_pass = "PASSED"
+
+                        if final_sem in current_semester__list: 
+                            cgpa_status = True
+                            mark_dict_list = {"status": cgpa_status}
+
+                            sgpa = SGPA.objects.filter(
+                                student_semester__student_details__student__user_id=candidate,
+                                student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
+                            ).all()
+                            
+                            # (f"{sgpa=}")
+                            sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
+                            is_final_sem = True
+                            sgpa_mark = list(sgpaserilizer.data)
+                            sgpa_mark = sgpa_mark_filter(sgpa_mark)
+                            sem_list = [ int(x.colg_batch_prgm_sem.prgm_semester.semester.title) for x in StudentSemester.objects.filter(student_details = stud_det)]
+                            
+                            mnth_n_yr,exm_cd,exm_nm = final_pass_month_and_year(sem_list,sgpaserilizer)
+                            exam_name = Examination.objects.filter(code=exm_cd).first()
+                            rslt_sts = ResultPublish.objects.filter(exam=exam_name, status__label="RESULT PUBLISHED").first()
+                            date_gen = rslt_sts.date.strftime("%d-%m-%Y")
+                            failed_sgpa = list(
+                                filter(lambda x: x.get("status") != 48, sgpa_mark)
+                            )
+                            if failed_sgpa != []:
+                                course_pass = "FAILED"
+
+                            sgpa_mark.sort(key=lambda x: int(x.get("semester", 0)))
+
+                            sem_wise_courses =list(
+                                StudentSemesterCourse.objects.filter(
+                                    student_semester__student_details__student__user_id=candidate,
+                                    prgm_sem_course__programme_semester__programme_id=prgm_id,
+                                ).values(
+                                    course=F(
+                                        "prgm_sem_course__course"
+                                    ),
+                                    semester=F(
+                                        "student_semester__colg_batch_prgm_sem__prgm_semester__semester__title"
+                                    ),
+                                )
+                            )
+                            sem_dic = {}
+                            #----------SemWise allocation-----------------#
+
+
+                            for sem_wise_course in sem_wise_courses:
+                                semester = sem_wise_course.get("semester")
+                                semester_id = sem_wise_course.get("semester_id")
+                                course = sem_wise_course.get("course")
+
+                                semester_courses = sem_dic.get(semester, [])
+
+                                semester_courses.append(course)
+                                sem_dic[semester] = semester_courses
+
+                            
+                           
+
+                            for key, val in sem_dic.items():
+                                # val is the list of course IDs, and we want to ensure all elements in val are accessed
+                                
+                                
+                                # Ensure you process the whole list in val
+                                crs_temp = (
+                                    CourseParamsValue.objects.filter(
+                                        course_id__in=val,  # This will use the entire list of course IDs
+                                        course_parms_programme_type__course_parms__title__in=[
+                                            "Internal Marks",
+                                            "External Marks",
+                                        ],
+                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                    )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        mrk_flt=Cast("course_parmas_value", FloatField())
+                                    )
+                                    .aggregate(max_mark=Sum("mrk_flt"))
+                                )
+
+                                course_temp_esa = (
+                                    CourseParamsValue.objects.filter(
+                                        course_id__in=val,  # Again, filtering using all course IDs in val
+                                        course_parms_programme_type__course_parms__title__in=[
+                                            "Course Pass Minimum",
+                                        ],
+                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                    )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        mrk_flt=Cast("course_parmas_value", FloatField())
+                                    )
+                                    .aggregate(min_mark=Sum("mrk_flt"))
+                                )
+
+                                course_temp_credits = (
+                                    CourseParamsValue.objects.filter(
+                                        course_id__in=val,  # Ensure you use the full list of course IDs
+                                        course_parms_programme_type__course_parms__title__in=[
+                                            "Credits",
+                                        ],
+                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                    )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        mrk_flt=Cast("course_parmas_value", FloatField())
+                                    )
+                                    .aggregate(credits=Sum("mrk_flt"))
+                                )
+
+                                tmp_dict = {}
+                                tmp_lst = list(
+                                    filter(
+                                        lambda x: x.get("semester") == key,sgpa_mark
+                                    )
+                                )
+                                if tmp_lst:
+                                    tmp_dict = tmp_lst[0]
+                                    tmp_dict["max_mark"] = crs_temp["max_mark"]
+                                    tmp_dict["credits"] = course_temp_credits["credits"]
+                                    tmp_dict["min_mark"] = course_temp_esa["min_mark"]
+                                    
+                                    mark_dict_list = {
+                                        "status": cgpa_status,
+                                        "sgpa_mark": sgpa_mark,
+                                    }
+                                
+
+                            if prgm_type_id == 5 and prg_grp_id == 4:
+                                totalcredpoints=0
+                                electivecreditpoints=0
+                                corecreditpoints=0
+                                for sgpa in mark_dict_list['sgpa_mark']:
+                                    print(sgpa)
+                                   
+                                    corecreditpoints += float(sgpa["core_credits_earned"])
+                                    electivecreditpoints += float(sgpa["elective_credits_earned"])
+                                        
+                                    totalcredpoints += float(sgpa['total_cp'])
+                    
+                                    
+                                    # Trim to 2 decimal places without rounding
+                                totalcredpoints_str = "{:.2f}".format(totalcredpoints)
+
+                                    # If you need it back as a float
+                                totalcredpoints = float(totalcredpoints_str)
+
+                                    
+                                credit=0
+                                credit_points=0
+                                for crd in mark_dict_list['sgpa_mark']:
+                                
+                                    credit+=float(crd["credits"])
+                                        # credit_points+=float(crd["credit_points"])
+                                    
+                                cgpa = totalcredpoints / credit
+                                
+                                                            
+                                cgpa = "{:.2f}".format(cgpa)                                     
+                                
+                                final_Grdae=CSS_Grade(cgpa)
+                                
+                                mark_dict_list["final_grade"]=final_Grdae
+                                mark_dict_list["cgpa"]=cgpa
+
+                                mark_dict_list["totalcredpoints"]=totalcredpoints
+                        
+                        
+                        else :
+                            cgpa_status = False
+
+                            sgpa = SGPA.objects.filter(
+                                student_semester__student_details__student__user_id=candidate,
+                                student_semester__colg_batch_prgm_sem__prgm_semester__semester_id__in=examsem_list,
+                            )
+                            sgpaserilizer = SGPASerializer(sgpa, many=True)
+                            is_final_sem = False
+
+                            sgpa_mark = list(sgpaserilizer.data)
+                            sgpa_mark.sort(key=lambda x: int(x.get("semester", 0)))
+                            mark_dict_list = {
+                                "status": cgpa_status,
+                                "sgpa_mark": sgpa_mark,
+                            }
+
+
+                        external_data = []
+                        new_data = []
+                        finalmarkdata = []
+                        exam_datas=[]
+                        for exmprgmsemeter in exmprgmsemeters :
+                            exam_datas.append(
+                                {
+
+                                "exam_name":exmprgmsemeter.exam.title ,
+                                "exam_code":exmprgmsemeter.exam.code ,
+                                "exam_year":exmprgmsemeter.exam.year,
+                                "exam_months":exmprgmsemeter.exam.month,
+                                "semester_id" :exmprgmsemeter.student_semester.colg_batch_prgm_sem.prgm_semester.semester.id,
+                                "semester": current_semester 
+
+                                }
+
+                                )
+                        if len(externalmark_list) > 0:
+                            course_codes = set()
+                            for ext in externalmark_list:
+
+                                for inte in internalmark_list:
+                                    if ext["course_code"] == inte["course_code"]:
+
+                                        
+                                        
+                                        if prg_class_id == BA_HON and isinstance(ext["final"], tuple):
+                                           
+                                            x = ext["final"]
+                                        else:
+                                            x = float(ext["final"]) + float(inte["intern"])
+                                        
+                                        external_data.append(
+                                            {
+                                                "externalstatus": ext[
+                                                    "externalstatus"
+                                                ],
+                                                "course_name": inte["course_name"],
+                                                "total": x,
+                                                "intern": inte["intern"],
+                                                "intern_max": inte.get("max_mark"),
+                                                "final": ext["final"],
+                                                "external_max": ext.get("max_mark"),
+                                                "external_min": ext.get("min_mark"),
+                                                "coure": inte["course_code"],
+                                                "credits": inte["credits"],
+                                                "semesters":inte["semesters"],
+                                                "semester_id":inte["semester_id"],
+                                                "course_type": inte["course_type"],
+                                                "credits":ext.get("credits"),
+                                            }
+                                        )
+                                    else:
+                                        # "in else")
+                                        if inte["course_type"] == 13:
+                                            # f"{inte=}")
+                                            # f"{ext=}")
+
+                                            crs = (
+                                                CourseParamsValue.objects.filter(
+                                                    course__code=inte.get(
+                                                        "course_code"
+                                                    ),
+                                                    course_parms_programme_type__course_parms__title="Internal Marks",
+                                                    course_parms_programme_type__programme_type_id=prgm_type_id,
+                                                )
+                                                .values("course__code")
+                                                .order_by("course__code")
+                                                .annotate(
+                                                    mrk_flt=Cast(
+                                                        "course_parmas_value",
+                                                        FloatField(),
+                                                    )
+                                                )
+                                                .annotate(max_mark=Sum("mrk_flt"))
+                                            )
+
+                                            intern_max = "-"
+                                            intern_min = "="
+                                            if crs:
+                                                intern_max = crs[0].get("max_mark")
+                                            # f"{intern_max=}")
+                                            x = float(inte["intern"])
+                                            external_data.append(
+                                                {
+                                                    "externalstatus": True,
+                                                    "course_name": inte["course_name"],
+                                                    "total": x,
+                                                    "intern": inte["intern"],
+                                                    "intern_max": intern_max,
+                                                    "final": "-",
+                                                    "external_max": "-",
+                                                    "external_min": "-",
+                                                    "credits": inte["credits"],
+                                                    "coure": inte["course_code"],
+                                                    "semesters":inte["semesters"],
+                                                    "semester_id":inte["semester_id"],
+                                                    "course_type": inte["course_type"],
+                                                }
+                                            )
+                            
+                            graderesultstatr = []
+                            # f"{external_data=}")
+                            graded_courses = set(
+                                map(lambda x: x.get("grade_couser"), grade_list)
+                            )
+                            ungraded_courses = list(
+                                filter(
+                                    lambda x: x.get("coure") not in graded_courses,
+                                    external_data,
+                                )
+                            )
+                           
+                            for i in grade_list:
+                                for j in external_data:
+                                    if i["grade_couser"] == j["coure"]:
+                                        graderesultstatr.append(i["grade_status"])
+                                        if j["coure"] not in course_codes:
+                                            # lenth = len(i["total"]) - 1
+                                            # plvfmark = i["total"][2:lenth]
+                                            # decrypted_message = f_mark.decrypt(
+                                            #     (str(plvfmark).encode())
+                                            # )
+
+                                            new_data.append(
+                                                {
+                                                    "externalstatus": j[
+                                                        "externalstatus"
+                                                    ],
+                                                    "final": j["final"],
+                                                    "external_max": j.get(
+                                                        "external_max"
+                                                    ),
+                                                    "external_min": j.get(
+                                                        "external_min"
+                                                    ),
+                                                    "course_name": j["course_name"],
+                                                    "course_code": j["coure"],  
+                                                    "course_type": j["course_type"],
+                                                    "gradestatus": i["grade_status"],
+                                                    "total": i["total"],
+                                                    "grade": i["grade"],
+                                                    "intern": j["intern"],
+                                                    "semesters":j["semesters"],
+                                                    "semester_id":j["semester_id"],
+                                                    "credit_point":i['credit_point'],
+                                                    "grade_point":i['grade_point']
+                                                }
+                                            )
+                                        course_codes.add(j["coure"])
+                                    if j["course_type"] == 13:
+                                        if j["coure"] not in course_codes:
+                                            crs = (
+                                                CourseParamsValue.objects.filter(
+                                                    course__code=inte.get(
+                                                        "course_code"
+                                                    ),
+                                                    course_parms_programme_type__course_parms__title="Internal Marks",
+                                                    course_parms_programme_type__programme_type_id=prgm_type_id,
+                                                )
+                                                .values("course__code")
+                                                .order_by("course__code")
+                                                .annotate(
+                                                    mrk_flt=Cast(
+                                                        "course_parmas_value",
+                                                        FloatField(),
+                                                    )
+                                                )
+                                                .annotate(max_mark=Sum("mrk_flt"))
+                                            )
+
+                                            intern_max = "-"
+                                            intern_min = "="
+                                            if crs:
+                                                intern_max = crs[0].get("max_mark")
+                                            # f"{intern_max=}")
+
+                                            new_data.append(
+                                                {
+                                                    "externalstatus": j[
+                                                        "externalstatus"
+                                                    ],
+                                                    "final": j["final"],
+                                                    "external_max": "-",
+                                                    "external_min": "-",
+                                                    "internal_max": intern_max,
+                                                    "course_name": j["course_name"],
+                                                    "course_code": j["coure"],
+                                                    "course_type": j["course_type"],
+                                                    "gradestatus": "PASS",
+                                                    "total": j["total"],
+                                                    "grade": "",
+                                                    "intern": j["intern"],
+                                                    "semesters":j["semesters"],
+                                                    "semester_id":j["semester_id"],
+                                                    "credit_point":i['credit_point'],
+                                                    "grade_point":i['grade_point']
+                                                }
+                                            )
+                                        course_codes.add(j["coure"])
+
+                                for j in ungraded_courses:
+                                
+                                    if j["final"] == 0 :
+                                        total_maark=0
+                                    else :
+                                        total_maark = decrypted_message.decode(),
+
+                                    new_data.append(
+                                        {
+                                            "externalstatus": j["externalstatus"],
+                                            "final": j["final"],
+                                            "external_max": j.get("external_max"),
+                                            "external_min": j.get("external_min"),
+                                            "course_name": j["course_name"],
+                                            "course_code": j["coure"],
+                                            "course_type": j["course_type"],
+                                            "gradestatus": i["grade_status"],
+                                            "total":total_maark,
+                                            "grade": "FAIL",
+                                            "intern": j["intern"],
+                                            "semesters":j["semesters"],
+                                            "semester_id":j["semester_id"],
+                                            "credit_point":i['credit_point'],
+                                            "grade_point":i['grade_point']
+                                        }
+                                    )
+                                    course_codes.add(j["coure"])
+
+                        else :
+                            is_pass = False
+                            is_with_hld = not (
+                                all(
+                                    map(
+                                        lambda x: (x.get("externalstatus")),
+                                        externalmark_list,
+                                    )
+                                )
+                            )
+                            # #f"{is_with_hld=}")
+                            finalmarkdata.sort(key=lambda x: x.get("course_code"))
+                            data = {
+                                "candidate_name": fullname,
+                                "candidate_code": candidate_code,
+                                "user": candidate,
+                                "programme_name": prgm_name,
+                                "semester": current_semester,
+                                "is_final_sem": is_final_sem,
+                                "intern_mark": internalmark_list,
+                                "internal_data": finalmarkdata,
+                                "sgpa_list": mark_dict_list,
+                                "internalmark_list2": internalmark_list2,
+                                "exam_data": exam_datas,
+                                "grade_list": grade_list,
+                                "externalmark_list": externalmark_list,
+                                "ca_awarded": 0,
+                                "ca_max": 0,
+                                "ca_min": 0,
+                                "esa_awarded": 0,
+                                "esa_max": 0,
+                                "esa_min": 0,
+                                "total_awarded": 0,
+                                "total_max": 0,
+                                "total_min": 0,
+                                "result_status": "WITH HELD"
+                                if is_with_hld
+                                else "PASSED"
+                                if is_pass
+                                else (
+                                    "FAILED"
+                                    if (len(finalmarkdata) > 0)
+                                    else "EXTERNL MARK ENTRY EMPTY"
+                                ),
+                                "semester_marks": sem_wise_mark,
+                                "grand_total": 0,
+                                "generation_status": generation_status,
+                                "exam_reg": exam_reg.id,
+                                "verify": encrypted_message,
+                                "sign": sign,
+                                "gen_date": date_gen,
+                                "course_pass": "FAILED"
+                                # "apprvl_date": signed_date,
+                            }
+                            # #f"{internalmark_list=}")
+                            for inte in internalmark_list:
+                                # (f"{inte=}")
+                                # #"III")
+                                external_data.append(
+                                    {
+                                        "externalstatus": "ABSENT",
+                                        "course_name": inte["course_name"],
+                                        "total": "-",
+                                        "intern": inte["intern"],
+                                        "intern_max": inte.get("max_mark"),
+                                        "final": "-",
+                                        "external_max": "-",
+                                        "external_min": "-",
+                                        "max_mark": "-",
+                                        "coure": inte["course_code"],
+                                        "course_type": inte["course_type"],
+                                        "semesters":inte["semesters"]
+                                    }
+                                )
+                            graderesultstatr = []
+                            # f"{external_data=}")
+                            for j in external_data:
+                                # "herre...")
+                                new_data.append(
+                                    {
+                                        "user": int(request.user.id),
+                                        "externalstatus": j["externalstatus"],
+                                        "final": j["final"],
+                                        "external_max": j.get("external_max"),
+                                        "external_min": j.get("external_min"),
+                                        "course_name": j["course_name"],
+                                        "course_code": j["coure"],
+                                        "course_type": j["course_type"],
+                                        "gradestatus": "ABSENT",
+                                        "total": j["total"],
+                                        "grade": "ABSENT",
+                                        "intern": j["intern"],
+                                        "semesters":j["semesters"],
+                                        "semester_id":j["semester_id"],
+                                    }
+                                )
+
+                        finalmarkdata = []
+                        coursecodeslist = set()
+                        # Course Pass Minimum
+                        crs_prms_value = (
+                            CourseParamsValue.objects.filter(
+                                course_id__in=courses,
+                                course_parms_programme_type__course_parms__title="Course Pass Minimum",
+                                course_parms_programme_type__programme_type_id=prgm_type_id,
+                            )
+                            .values("course__code")
+                            .order_by("course__code")
+                            .annotate(
+                                mrk_flt=Cast("course_parmas_value", FloatField())
+                            )
+                            .annotate(min_mark=Sum("mrk_flt"))
+                        )
+                        crs_prms_credits = (
+                        CourseParamsValue.objects.filter(
+                            course_id__in=courses,
+                            course_parms_programme_type__course_parms__title="Credits",
+                            course_parms_programme_type__programme_type_id=prgm_type_id,
+                        )
+                        .values("course__code")
+                        .order_by("course__code")
+                        .annotate(
+                            mrk_flt=Cast(
+                                "course_parmas_value", FloatField()
+                            )
+                        )
+                        .annotate(credits=Sum("mrk_flt"))
+                    )
+                        # (f"{internalmark_list=}")
+                        # f"{new_data=}")
+                        for i in internalmark_list:
+                            for j in new_data:
+                                if i["course_code"] == j["course_code"]:
+                                    # ("TTTT")
+                                    crs_extrl_ = tuple(
+                                        filter(
+                                            lambda x: x.get("course__code")
+                                            == i["course_code"],
+                                            crs_prms_value,
+                                        )
+                                    )
+                                    crs_min_mark = 0
+                                    if crs_extrl_:
+                                        crs_min_mark = crs_extrl_[0].get("min_mark")
+                                    crs_credits_extrl_ = tuple(
+                                                filter(
+                                                    lambda x: x.get("course__code")
+                                                    == i["course_code"],
+                                                    crs_prms_credits,
+                                                )
+                                            )
+                                    
+                                    crs_credits = 0
+                                    if crs_credits_extrl_:
+                                        crs_credits = crs_credits_extrl_[0].get("credits")
+
+
+                                    if i["course_code"] not in coursecodeslist:
+                                        finalmarkdata.append(
+                                            {
+                                                "externalstatus": i["internstatus"],
+                                                "final": j["final"],
+                                                "external_max": j.get("external_max"),
+                                                "external_min": j.get("external_min"),
+                                                "course_name": i["course_name"],
+                                                "course_code": i["course_code"],
+                                                "course_type": i["course_type"],
+                                                "gradestatus": j["gradestatus"],
+                                                "credit_point":j['credit_point'],
+                                                "semesters":i["semesters"],
+                                                "semester_id":i["semester_id"],
+                                                "grade_point":j['grade_point'],
+                                                "total": j["total"],
+                                                "grade": j["grade"],
+                                                "intern": i["intern"],
+                                                "intern_max": i.get("max_mark")
+                                                if i.get("course_type") != 13
+                                                else j.get("internal_max"),
+                                                "course_min": crs_min_mark,
+                                                "credits": crs_credits
+                                                if i.get("course_type") != 13
+                                                else i.get("credits")
+                                            }
+                                        )
+                                        # print(finalmarkdata,'finalmark')
+                                        coursecodeslist.add(i["course_code"])
+                        for i in internalmark_list:
+                            # print(i,'internamiiii')
+                            for j in new_data:
+                                # print(j,'newdaaataa')
+                                if i["course_code"] != j["course_code"]:
+                                    # ("TTTT")
+                                    crs_extrl_ = tuple(
+                                        filter(
+                                            lambda x: x.get("course__code")
+                                            == i["course_code"],
+                                            crs_prms_value,
+                                        )
+                                    )
+                                    crs_min_mark = 0
+                                    if crs_extrl_:
+                                        crs_min_mark = crs_extrl_[0].get("min_mark")
+
+                                    crs_credits_extrl_ = tuple(
+                                                    filter(
+                                                        lambda x: x.get("course__code")
+                                                        == i["course_code"],
+                                                        crs_prms_credits,
+                                                    )
+                                                )
+                                    crs_credits = 0
+                                    if crs_credits_extrl_:
+                                        crs_credits = crs_credits_extrl_[0].get("credits")
+
+                                    if i["course_code"] not in coursecodeslist:
+                                        finalmarkdata.append(
+                                            {
+                                                "externalstatus": i["internstatus"],
+                                                "final": j["final"],
+                                                "external_max": j.get("external_max"),
+                                                "external_min": j.get("external_min"),
+                                                "course_name": i["course_name"],
+                                                "course_code": i["course_code"],
+                                                "course_type": i["course_type"],
+                                                "semesters":i["semesters"],
+                                                "semester_id":i["semester_id"],
+                                                "gradestatus": j["gradestatus"],
+                                                "total": j["total"],
+                                                "grade": j["grade"],
+                                                "intern": i["intern"],
+                                                "credit_point":j['credit_point'],
+                                                "grade_point":j['grade_point'],
+                                                "intern_max": i.get("max_mark")
+                                                if i.get("course_type") != 13
+                                                else j.get("internal_max"),
+                                                "course_min": crs_min_mark,
+                                                "credits": crs_credits
+                                                if i.get("course_type") != 13
+                                                else i.get("credits")
+
+                                            }
+                                        )
+                                        coursecodeslist.add(i["course_code"])
+                        for i in internalmark_list:
+                            for j in new_data:
+                                crs_extrl_ = tuple(
+                                    filter(
+                                        lambda x: x.get("course__code")
+                                        == j["course_code"],
+                                        crs_prms_value,
+                                    )
+                                )
+                                crs_min_mark = 0
+                                if crs_extrl_:
+                                    crs_min_mark = crs_extrl_[0].get("min_mark")
+                                if crs_credits_extrl_:
+                                    crs_credits = crs_credits_extrl_[0].get("credits")
+
+
+                                if i["course_code"] not in coursecodeslist:
+                                    if i["course_type"] == 13:
+                                        grades = ""
+                                        gradestatus = "PASS"
+                                    else:
+                                        percentage = (int(i["intern"]) / 100) * 100
+                                        gpoints = percentage / 10
+
+                                        if gpoints >= 9.0:
+                                            grades = "A+"
+                                        if gpoints >= 8.0 and gpoints < 9.0:
+                                            grades = "A"
+                                        if gpoints >= 7.0 and gpoints < 8.0:
+                                            grades = "B"
+                                        if gpoints >= 6.0 and gpoints < 7.0:
+                                            grades = "C"
+                                        if gpoints >= 5.0 and gpoints < 6.0:
+                                            grades = "D"
+                                        if gpoints >= 4.0 and gpoints < 5.0:
+                                            grades = "E"
+                                        if gpoints < 4.0:
+                                            grades = "F"
+                                        if (int(i["intern"]) / 100) * 100 >= 50:
+                                            gradestatus = "PASS"
+                                        else:
+                                            gradestatus = "FAIL"
+
+                                        finalmarkdata.append(
+                                            {
+                                                "externalstatus": i["internstatus"],
+                                                "final": "-",
+                                                "external_max": "-",
+                                                "external_min": "-",
+                                                "course_name": i["course_name"],
+                                                "course_code": i["course_code"],
+                                                "course_type": i["course_type"],
+                                                "semesters":i["semesters"],
+                                                "semester_id":i["semester_id"],
+                                                "gradestatus": gradestatus,
+                                                "total": i["intern"],
+                                                "grade": grades,
+                                                "intern": i["intern"],
+                                                "intern_max": i.get("max_mark"),
+                                                "course_min": crs_min_mark,
+                                                "credits":i["credits"],
+                                                "grade_point":j['grade_point'],
+                                            }
+                                        )
+                                        coursecodeslist.add(i["course_code"])
+
+
+
+                        ca_awarded = 0.0
+                        ca_max=0.0
+                        ca_min = 0.0
+
+                        esa_awarded = 0.0
+                        esa_max=0.0
+                        esa_min=0.0 
+
+                        total_awarded = 0.0
+                        total_max=0.0
+                        total_min=0.0
+                        total_previous=0.0
+                    
+
+                        for mrk_ in sgpa_mark:
+                            if mrk_.get("semester"):
+                                if (mrk_.get("semester") != current_semester) and (
+                                    mrk_.get("total") != ""
+                                ):
+                                    total_previous += float(mrk_.get("total"))
+                        # f"{externalmark_list=}")
+
+                        for digi in digis:
+                            is_pass = False
+                            digi_false = digi.id
+                            for crs_type in ProgrammeSemesterCourseType.objects.filter(programme_course_semester__programme_semester__semester__id=digi.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.semester.id):
+                                cours_type=crs_type.course_type.id
+                            # cours_type = (
+                            #     digi.exam_registration_course.student_semester_course.prgm_sem_course.course.course_type.id
+                            # )
+
+                            # f"{cours_type=}")
+                            studgracemark = StudentGraceMark.objects.filter(
+                                digital_false_no=digi_false
+                            ).first()
+
+                            if not studgracemark:
+                                studgracemark = "NA"
+
+                            else:
+                                stud_grc_value = 0
+                                # with open("pvt_key_me.pem", "r") as privatefile:
+                                #     private_key = privatefile.read()
+
+                                # f = Fernet(private_key.encode())
+
+                                lenth = len(studgracemark.mark) - 1
+                                mystudgrace = studgracemark.mark[2:lenth]
+
+                                decrypted_message = f_mark.decrypt(
+                                    (str(mystudgrace).encode())
+                                )
+                                studgrace_mark_dict = {
+                                    "studgrace_mark": decrypted_message.decode()
+                                }
+
+                                stud_grc_value = studgrace_mark_dict["studgrace_mark"]
+                                plvffinalmark_list = float(plvffinalmark_list) + float(
+                                    stud_grc_value
+                                )
+                            # ------------------------------PLVF Mark Decryptions--------------------------#
+                            cours_name = (
+                                digi.exam_registration_course.student_semester_course.prgm_sem_course.course.title
+                            )
+                            cours_code = (
+                                digi.exam_registration_course.student_semester_course.prgm_sem_course.course.code
+                            )
+                            # cours_type = (
+                            #     digi.exam_registration_course.student_semester_course.prgm_sem_course.course.course_type.id
+                            # )
+                            semesters=(
+                                digi.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.semester.title
+                                )
+                            semester_id=(
+                                digi.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.semester.id
+                                )
+                            for crs_type in ProgrammeSemesterCourseType.objects.filter(programme_course_semester__programme_semester__semester__id=digi.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.semester.id):
+                                
+                                
+                                # print(semester_id,crs_type.course_type_id.id)
+                                cours_type=crs_type.course_type.id
+                            # print(semester_id,cours_type,'sem_crs')
+
+                            plvf_value = 0
+                            # with open("pvt_key_me.pem", "r") as privatefile:
+                            #     private_key = privatefile.read()
+
+                            # f = Fernet(private_key.encode())
+
+                            plvf_value = 0.0  # plvf_mark_dict["plvf_mark"]
+                            plvffinalmark_list = 0.0
+
+                            extrl_ = tuple(
+                                filter(
+                                    lambda x: x.get("course__code") == cours_code,
+                                    crs_prms_value,
+                                )
+                            )
+                            ext_max_mark = 0
+                            if extrl_:
+                                ext_max_mark = extrl_[0].get("max_mark", 0.0)
+
+                            m_extrl_ = tuple(
+                                filter(
+                                    lambda x: x.get("course__code") == cours_code,
+                                    crs_prms_value_esa,
+                                )
+                            )
+                            ext_min_mark = 0
+                            if m_extrl_:
+                                ext_min_mark = m_extrl_[0].get("min_mark")
+
+                            plvffinalmark_dict = {
+                                "final": plvffinalmark_list,
+                                "course_name": cours_name,
+                                "course_code": cours_code,
+                                "course_type": cours_type,
+                                "max_mark": ext_max_mark,
+                                "min_mark": ext_min_mark,
+                                "semesters":semesters,
+                                "semester_id":semester_id,
+                                "grade_status": "ABSENT",
+                            }
+                            wth_hld = WithHeldStudentsCourse.objects.filter(
+                                digital_false_no=digi.id,
+                                status_id=ACTIVE_STATE,
+                            )
+                            # f"plvf{wth_hld=}")
+                            if wth_hld:
+                                plvffinalmark_dict["externalstatus"] = False
+                            else:
+                                plvffinalmark_dict["externalstatus"] = True
+                                abst = ExamRegistrationCourseMapper.objects.filter(
+                                    student_semester_course=digi.exam_registration_course.student_semester_course
+                                ).first()
+                                if abst.status_id == 25 or abst.status_id == 26:
+                                    plvffinalmark_dict["externalstatus"] = "Absent"
+                            externalmark_list.append(plvffinalmark_dict)
+                        # "Y")
+                        # f"{externalmark_list=}")
+
+                        for extr_mrk in externalmark_list:
+                            # f"{extr_mrk=}")
+                            temp_ex = list(
+                                filter(
+                                    lambda x: x.get("course_code")
+                                    == extr_mrk.get("course_code"),
+                                    finalmarkdata,
+                                )
+                            )
+                            # print(temp_ex,'temp_ex')
+                            if temp_ex == []:
+                                finalmarkdata.append(
+                                    {
+                                        "externalstatus": "True",
+                                        "final": extr_mrk.get("final", "-"),
+                                        "external_max": extr_mrk.get("max_mark", "-"),
+                                        "external_min": extr_mrk.get("min_mark", "-"),
+                                        "course_name": extr_mrk.get(
+                                            "course_name", "-"
+                                        ),
+                                        "course_code": extr_mrk.get(
+                                            "course_code", "-"
+                                        ),
+                                        "semesters" : extr_mrk.get(
+                                            "semesters", "-"
+                                        ),
+                                        "semester_id" : extr_mrk.get(
+                                            "semester_id", "-"
+                                        ),
+                                        "course_type": extr_mrk.get("course_type"),
+                                        "gradestatus": "PASS"
+                                        if extr_mrk.get("final", -1)
+                                        >= extr_mrk.get("min_mark", "0")
+                                        else "FAIL",
+                                        "total": extr_mrk.get("final", "-"),
+                                        "grade":extr_mrk.get("grade", "-"),
+                                        "intern": extr_mrk.get("intern", "-"),
+                                        "grade_point":extr_mrk.get("grade_point", "-"),
+                                        "credit_point": extr_mrk.get("credit_point", "-"),
+                                        "intern": extr_mrk.get("intern", "-"),
+                                        "intern_max":extr_mrk.get("intern_max", "-"),
+                                        "course_min": extr_mrk.get("min_mark", "-"),
+                                        "credits": extr_mrk.get("credits", "-")
+                                    }
+                                )
+
+                        plvf_course_types = {15,16}
+                        plvf_courses_list = list(
+                            filter(
+                                lambda x: x.get("course_type") in plvf_course_types,
+                                finalmarkdata,
+                            )
+                        )
+                        plvf_pass = (
+                            len(plvf_courses_list) > 0
+                            and len(
+                                list(
+                                    filter(
+                                        lambda x: (x.get("gradestatus") != "PASS"),
+                                        plvf_courses_list,
+                                    )
+                                )
+                            )
+                            == 0
+                        )
+
+                        for mrk in finalmarkdata:
+                            # (f"{is_pass=}")
+                            # (f"{mrk.get('externalstatus')=}")
+                            is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
+                            intern_ = mrk.get("intern", 0.0)
+                            intern_max = mrk.get("intern_max", 0.0)
+                            intern_min = mrk.get("intern_min", 0.0)
+                            if intern_ != "-":
+                                ca_awarded += intern_
+                            if intern_max != "-":
+                                # intern_max)
+                                ca_max += intern_max
+                            if intern_min != "-":
+                                ca_min += intern_min
+
+                            if mrk.get("final") == "-":
+                                esa_awarded += 0.0
+                                if mrk.get("grade") == "ABSENT":
+                                    mrk["final"] = "AB"
+                            else:
+                                if prg_class_id == BA_HON and isinstance(mrk.get("final"), tuple):
+                                    # esa_awarded += mrk.get("final", 0.0)
+                                    final_tuple = mrk.get("final", (0.0, 0.0))
+                                    first_val=final_tuple[0]
+                                    second_val=final_tuple[1]
+
+                                    esa_awarded = esa_awarded +  first_val + second_val
+                                
+                                    
+                                else:
+                                
+                                    esa_awarded += mrk.get("final", 0.0)
+                            if (
+                                mrk.get("external_max", "-") == "-"
+                                or mrk.get("external_max") is None
+                            ):
+                                esa_max += 0.0
+                            else:
+                                esa_max += mrk.get("external_max", 0)
+
+                            if mrk.get("external_min") == "-":
+                                esa_min += 0.0
+                            else:
+                                esa_min += mrk.get("external_min")
+
+                            if mrk.get("total") == "-":
+                                total_awarded += 0.0
+                            else:
+                                total_awarded +=0
+                            if mrk.get("external_max") == "-":
+                                if mrk.get("intern_max") == "-":
+                                    total_max += 0.0
+                                else:
+                                    total_max += mrk.get("intern_max")
+                            else:
+                                if mrk.get("intern_max") == "-":
+                                    if mrk.get("external_max") is None:
+                                        total_max += 0
+                                    else:
+                                        total_max += mrk.get("external_max")
+                                else:
+                                    total_max += mrk.get("external_max") + mrk.get(
+                                        "intern_max"
+                                    )
+                            if mrk.get("course_min") == "-":
+                                total_min += 0.0
+                            else:
+                                total_min += mrk.get("course_min")
+
+                            # #f"{total_min=}")
+                            # #f"{mrk.get('intern_min')=}")
+                            # #f"{mrk.get('external_min')=}")
+                            if mrk.get("external_min") == 0.0:
+                                mrk["external_min"] = "-"
+
+                            if mrk.get("course_min") == 0.0:
+                                mrk["course_min"] = "-"
+
+                            if mrk.get("final") == 0.0:
+                                mrk["final"] = "AB"
+
+                            if mrk.get("external_max") == 0.0:
+                                mrk["external_max"] = "-"
+                            if mrk.get("total") == 0.0:
+                                mrk["total"] = "-"
+                            if mrk.get("total_min") == 0.0:
+                                mrk["total_min"] = "-"
+                            if mrk.get("total_max") == 0.0:
+                                mrk["total_max"] = "-"
+
+                        if (ca_min == 0.0) or (ca_min == 0):
+                            ca_min = "-"
+                        if (esa_min == 0.0) or (esa_min == 0):
+                            esa_min = "-"
+
+                        if course_pass == "PASSED":
+                            grand_total = total_previous + total_awarded
+                        else:
+                            grand_total = total_awarded
+
+                        # #f"{externalmark_list=}")
+
+                        is_with_hld = not (
+                            all(
+                                map(
+                                    lambda x: (x.get("externalstatus")),
+                                    externalmark_list,
+                                )
+                            )
+                        )
+                        
+                        finalmarkdata.sort(key=lambda x: x.get("course_code"))
+                        finalmarkdata=sorted(finalmarkdata, key=lambda x: x['semester_id'])
+                        
+                        for i in finalmarkdata:
+                            
+                            for crs in grade_list:
+                                if i["course_code"] == crs["grade_couser"]:
+                                    i["grade"] = crs["grade"]
+                            
+
+                           
+                            if isinstance(i.get('credits'), tuple):
+                                
+                                i['credits'] = i['credits'][0]['credits']  
+                            
+                            
+                            
+
+
+                        data = {
+                            "candidate_name": fullname,
+                            "candidate_code": candidate_code,
+                            "user": candidate,
+                            "programme_name": prgm_name,
+                            "programme_class":prg_class,
+                            "programme_group_id":prg_grp_id,
+                            "programme_type_id":prgm_type_id,
+                            "semester": current_semester,
+                            "is_final_sem": is_final_sem,
+                            "intern_mark": internalmark_list,
+                            "internal_data": finalmarkdata,
+                            "last_exam_year":mnth_n_yr,
+                            "sgpa_list": mark_dict_list if prgm_type_id == 7 and prg_grp_id ==3 else sorted(mark_dict_list['sgpa_mark'],key=lambda x:x['semester_id']),
+                            "internalmark_list2": internalmark_list2,
+
+                            "exam_data": sorted(exam_datas, key=lambda x: x['semester_id']),
+                            "grade_list": grade_list,
+                            "externalmark_list": externalmark_list,
+                            "ca_awarded": ca_awarded,
+                            "ca_max": ca_max,
+                            "ca_min": ca_min,
+                            "esa_awarded": esa_awarded,
+                            "esa_max": esa_max,
+                            "esa_min": esa_min,
+                            "total_awarded": total_awarded,
+                            "total_max": total_max,
+                            "total_min": total_min,
+                            "result_status": "WITH HELD"
+                            if is_with_hld
+                            else "PASSED"
+                            if is_pass
+                            else (
+                                "FAILED"
+                                if (len(finalmarkdata) > 0)
+                                else "EXTERNL MARK ENTRY EMPTY"
+                            ),
+                            "semester_marks": sem_wise_mark,
+                            "grand_total": int(grand_total+0.5)
+                            if is_final_sem
+                            else grand_total,
+                            "generation_status": generation_status,
+                            "exam_reg": exam_reg.id,
+                            "verify": encrypted_message,
+                            "sign": sign,
+                            "gen_date": date_gen,
+                            "course_pass": course_pass,
+                            "csscgpa":cgpa,
+                            "finalgradecss":final_Grdae,
+                            "corecreditpoints":corecreditpoints,
+                            "electivecreditpoints":electivecreditpoints
+                            
+                            # "apprvl_date": signed_date,
+                           
+                        }
+                       
+
+                        complete_data.append(data)
+                        complete_data = list(unique_everseen(complete_data))
+                                     
+                  
+               
                     
                     else :
                         
@@ -14424,9 +16754,25 @@ class UGConsolidate(APIView):
             # )
             # m_.save()
 
-            mark_list_type = MarkListTypeMaster.objects.filter(
-                code=CONSOLIDATED_ORIGINAL
-            ).first()
+            programme = Programme.objects.filter(id=prgm).first()
+            prgm_dur_count=programme.programme_duration_count
+            prgm_name = programme.name
+            prg_class = programme.programme_class.title
+            prg_class_id = programme.programme_class.id
+            prgm_code = programme.code
+            prg_grp = programme.programme_group.title
+            prg_grp_id = programme.programme_group.id
+            prgm_type_id =  programme.programme_type.id
+            prg_class_name =programme.programme_class.title
+            
+            if prgm_type_id == 5 and prg_grp_id == 4:
+                mark_list_type = MarkListTypeMaster.objects.filter(
+                code=CSS_CONSOLIDATED
+                ).first()
+            else:
+                mark_list_type = MarkListTypeMaster.objects.filter(
+                    code=CONSOLIDATED_ORIGINAL
+                ).first()
 
             if mark_list_type is None:
                 return format_response(
@@ -14455,11 +16801,20 @@ class UGConsolidate(APIView):
                     template_name="ug_generate_consolidate.html",
                 )
 
-            exiting_mark_list = list(
-                StudentMarkList.objects.filter(
-                    exam_registration_id__in=exam_reg_ids,is_consolidated=True
-                ).values_list("exam_registration_id", flat=True)
-            )
+            if prg_grp_id == 4 and prgm_type_id == 5:
+                exiting_mark_list = list(
+                    StudentMarkList.objects.filter(
+                        exam_registration_id__in=exam_reg_ids,
+                        mark_list_type__code=CSS_CONSOLIDATED
+                    ).values_list("exam_registration_id", flat=True)
+                )
+            
+            else:
+                exiting_mark_list = list(
+                    StudentMarkList.objects.filter(
+                        exam_registration_id__in=exam_reg_ids,is_consolidated=True
+                    ).values_list("exam_registration_id", flat=True)
+                )
             # #f"{exam_reg_ids=}")
             exam_reg_ids = set(exam_reg_ids) - set(exiting_mark_list)
             # #f"{exiting_mark_list=}")
@@ -21085,7 +23440,8 @@ class ConsolidatedPortal(APIView):
                 (program_class in [B_TECH]) or
                 (program_class in LLB_LIST) or
                 (program_class in [BA_HON] and prgm_type_id == 12) or
-                (prgm_class_id == 17 and prgm_type_id == 8)
+                (prgm_class_id == 17 and prgm_type_id == 8) or
+                (prgm_type_id == 5)
             ):
     
                 
@@ -21138,9 +23494,19 @@ class ConsolidatedPortal(APIView):
                 exam_code = exam.code
                 student_semesters = examregs.values_list("student_semester")
                     
-                std_cert_type = MarkListTypeMaster.objects.filter(
-                        code=CONSOLIDATED_ORIGINAL
-                    ).first()
+                                    
+                if prgm_type_id == 5:
+
+                    std_cert_type = MarkListTypeMaster.objects.filter(
+                            code=CSS_CONSOLIDATED
+                        ).first()
+
+                else:
+                    std_cert_type = MarkListTypeMaster.objects.filter(
+                            code=CONSOLIDATED_ORIGINAL
+                        ).first()
+                    
+
                     # std_cert_type = StudentMarkList.objects.filter(
                     #     name="CONSOLIDATED"
                     # ).first()
@@ -22496,12 +24862,53 @@ class ConsolidatedPortal(APIView):
                                 if tmp_lst:
                                     tmp_dict = tmp_lst[0]
                                     tmp_dict["max_mark"] = crs_temp["max_mark"]
-                                    tmp_dict["credits"] = course_temp_credits["credits"]
+                                    tmp_dict["credits"] = course_temp_credits["credits"] if prgm_type_id !=5 else 0
                                     tmp_dict["min_mark"] = course_temp_esa["min_mark"]
                                     mark_dict_list = {
                                         "status": cgpa_status,
                                         "sgpa_mark": sgpa_mark,
                                     }
+
+                                if prgm_type_id == 5 and prgm_group_id == 4:
+                                    totalcredpoints=0
+                                    electivecreditpoints=0
+                                    corecreditpoints=0
+                                    for sgpa in mark_dict_list['sgpa_mark']:
+                                        
+                                    
+                                        corecreditpoints += float(sgpa["core_credits_earned"])
+                                        electivecreditpoints += float(sgpa["elective_credits_earned"])
+                                        sgpa["credits"] = float(sgpa["core_credits_earned"]) + float(sgpa["elective_credits_earned"])
+                                        totalcredpoints += float(sgpa['total_cp'])
+                        
+                                        
+                                        # Trim to 2 decimal places without rounding
+                                    totalcredpoints_str = "{:.2f}".format(totalcredpoints)
+
+                                        # If you need it back as a float
+                                    totalcredpoints = float(totalcredpoints_str)
+
+                                        
+                                    credit=0
+                                    credit_points=0
+                                    for crd in mark_dict_list['sgpa_mark']:
+                                    
+                                        credit += crd["credits"] 
+                                            # credit_points+=float(crd["credit_points"])
+                                        
+                                    cgpa = totalcredpoints / credit
+                                    
+                                                                
+                                    cgpa = "{:.2f}".format(cgpa)                                     
+                                    
+                                    final_Grdae=CSS_Grade(cgpa)
+                                    
+                                    mark_dict_list["final_grade"]=final_Grdae
+                                    mark_dict_list["cgpa"]=cgpa
+
+                                    mark_dict_list["totalcredpoints"]=totalcredpoints
+                        
+                        
                         else :
                             cgpa_status = False
 
@@ -23633,6 +26040,51 @@ class ConsolidatedPortal(APIView):
 
                             bpedcgpa,bpedgrade=Bped_GradeCGPA(partwisedata)
                         
+
+                        if prgm_type_id == 5:
+                            
+                            for i in finalmarkdata:
+
+                                crs=CourseMaster.objects.filter(code=i["course_code"]).first()
+                                
+                                
+                                crs_type=crs.course_type.id
+                                i["course_type"]=crs_type
+                        
+
+                                for j in grade_list:
+                                    
+                                    if i["course_code"] == j["grade_couser"]:
+                                        i["total"] = j["total"]
+                                        i["grade_point"] = j["grade_point"]
+                                        i["grade"] = j["grade"]
+
+                                        if i["credits"] == "-":
+                                        
+                                            course_temp_credits = (
+                                                    CourseParamsValue.objects.filter(
+                                                        course__code=i["course_code"],
+                                                        course_parms_programme_type__course_parms__title__in=[
+                                                            "Credits",
+                                                        ],
+                                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                                    )
+                                                    .values("course__code")
+                                                    .order_by("course__code")
+                                                    .annotate(
+                                                        mrk_flt=Cast(
+                                                            "course_parmas_value", FloatField()
+                                                        )
+                                                    )
+                                                    .aggregate(credits=Sum("mrk_flt"))
+                                                )
+                                            
+                                            i["credits"]=course_temp_credits["credits"]
+                            
+                           
+
+
+                        
                         
                         data = {
                             "candidate_name": fullname,
@@ -23697,6 +26149,13 @@ class ConsolidatedPortal(APIView):
                             "partwisedata":partwisedata if prg_class_id == 17 and prgm_type_id == 8 else "",
                             "bpedcgpa":bpedcgpa if prg_class_id == 17 and prgm_type_id == 8 else "",
                             "bpedgrade":bpedgrade if prg_class_id == 17 and prgm_type_id == 8 else "",
+                            "csscgpa":cgpa if prgm_type_id == 5 else "",
+                            "finalgradecss":final_Grdae if prgm_type_id == 5 else "",
+                            "corecreditpoints":corecreditpoints if prgm_type_id == 5 else "",
+                            "electivecreditpoints":electivecreditpoints if prgm_type_id == 5 else "",
+                            "totalcredpoints":totalcredpoints if prgm_type_id == 5 else ""
+                           
+                           
                            
                            
                            
@@ -25816,7 +28275,7 @@ class ConsolidatedPortal(APIView):
 
 
             #---------------------------- PG ----------------------------#
-            elif prgm_group_id==4:
+            elif prgm_type_id != 5 and prgm_group_id==4:
                 user=User.objects.get(username=user).id
                 prg_sem = ProgrammeSemester.objects.filter(
                 programme=programme
