@@ -207,6 +207,7 @@ def dfm_obj_filter(digitfalsenum):
             [ele.prgm_sem_course.course.code for ele,count in crs_counts.items() if count>1]
         )
     ) 
+
     
     ##-- Eliminates all unwanted DFMS --##
     dfm_obj_list =list(
@@ -219,6 +220,7 @@ def dfm_obj_filter(digitfalsenum):
             dfm_raw_obj_lst
         )
     )
+   
     
 
     if dfm_obj_list != []:
@@ -247,7 +249,7 @@ def dfm_obj_filter(digitfalsenum):
                         
                     )
                 )
-                
+               
 
                 if dfm_tupl != []:
                     ##---- Create a list with a tuple of DigitalFalseNumber objects and total mark of that course ----##
@@ -271,7 +273,7 @@ def dfm_obj_filter(digitfalsenum):
                     if mark_list == []:
                         flno_lst = [ x for x in FalseNumberMark.objects.filter(digital_false_no__in=dfm_tupl) ]
                         mark_list = [float(mark_decrypt(x.mark) ) for x in flno_lst ]
-                    
+                        print("mark_list",mark_list)
 
                     mark_list.extend(
                         [mark_decrypt(grc.mark) for grc in StudentGraceMark.objects.filter(digital_false_no__in=dfm_tupl)]
@@ -313,6 +315,7 @@ def dfm_obj_filter(digitfalsenum):
                         mark = sum(mark_list)
                         data_lst = [dfm_tupl,mark]
                         fin_dfm_data.append(data_lst)
+                        
 
                     elif not is_practical_or_intrnal:
                         ##-- Get dfms of other exams --##
@@ -358,11 +361,17 @@ def dfm_obj_filter(digitfalsenum):
             ##------ 2nd Priority -> lowest DigitalFalseNumber.id
             mark_list_sorted_new = sorted(
                 fin_dfm_data,
-                key= lambda x : (-x[1],min(i.id for i in x[0]))
+                key=lambda x: (-x[1], max(i.id for i in x[0]))
             )
-            
-            removable_dfmid_lst.extend(y.id for x in mark_list_sorted_new[1:] for y in x[0])
 
+            # Initialize the list for removable IDs
+            
+
+            # Collect the IDs from the first and last elements
+            removable_dfmid_lst.append(mark_list_sorted_new[0][0][0].id)  # ID of the first element
+            removable_dfmid_lst.append(mark_list_sorted_new[-1][0][0].id) # ID of the last element
+
+           
         finalized_list = [x for x in digitfalsenum if x not in removable_dfmid_lst]
         
     else:
