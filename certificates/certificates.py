@@ -12320,18 +12320,18 @@ class GenerateUGConsolidate(APIView):
                                 cours_code = (
                                     plvf.student_semester_course.prgm_sem_course.course.code
                                 )
-                                # cours_type = (
-                                #     plvf.student_semester_course.prgm_sem_course.course.course_type.id
-                                # )
+                                cours_type = (
+                                    plvf.student_semester_course.prgm_sem_course.course.course_type.id
+                                )
                                 semesters=(
                                     plvf.student_semester_course.prgm_sem_course.programme_semester.semester.title
                                     )
                                 semester_id = (
                                         plvf.student_semester_course.prgm_sem_course.programme_semester.semester.id
                                 )
-                                for crs_type in ProgrammeSemesterCourseType.objects.filter(programme_course_semester__programme_semester__semester__id=semester_id):
-                                    # print(semester_id,crs_type.course_type_id.id,'plvfsem_crs')
-                                    cours_type=crs_type.course_type.id
+                                # for crs_type in ProgrammeSemesterCourseType.objects.filter(programme_course_semester__programme_semester__semester__id=semester_id):
+                                #     # print(semester_id,crs_type.course_type_id.id,'plvfsem_crs')
+                                #     cours_type=crs_type.course_type.id
                                 # print(cours_name,'cours_name')
                                 crs_prms_credit = (
                                 CourseParamsValue.objects.filter(
