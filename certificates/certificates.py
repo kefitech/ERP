@@ -12606,18 +12606,18 @@ class GenerateUGConsolidate(APIView):
                             cours_code = (
                                 mark.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.code
                             )
-                            # cours_type = (
-                            #     mark.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.course_type.id
-                            # )
+                            cours_type = (
+                                mark.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.course_type.id
+                            )
                             semesters=(
                                 mark.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.semester.title
                                 )
                             semester_id = (
                                         mark.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.semester.id
                             )
-                            for crs_type in ProgrammeSemesterCourseType.objects.filter(programme_course_semester__programme_semester__semester__id=semester_id):
-                                # print(semester_id,crs_type.course_type.id,'sem_crs')
-                                cours_type=crs_type.course_type.id
+                            # for crs_type in ProgrammeSemesterCourseType.objects.filter(programme_course_semester__programme_semester__semester__id=semester_id):
+                            #     # print(semester_id,crs_type.course_type.id,'sem_crs')
+                            #     cours_type=crs_type.course_type.id
                             extrl_ = tuple(
                                 filter(
                                     lambda x: x.get("course__code") == cours_code,
