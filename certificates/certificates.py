@@ -28961,7 +28961,7 @@ class ConsolidatedPortal(APIView):
 
                         if extre_vale:
                             extr_value_dict = extre_vale[0]
-                            if cours_type==7:
+                            if cours_type==7 or cours_type in [24,25]:
                                 extr_value_dict["final"]=extr_value_dict["final"]
                             else:
                                 extr_value_dict["final"] += finalmark_list
@@ -30127,8 +30127,8 @@ class ConsolidatedPortal(APIView):
                         "user": candidate,
                         "programme_name": prgm_name,
                         "prgm_group_id":prgm_group_id,
-                        "prgm_type_id":prgm_type_id,
-                        "program_class_id":program_class,
+                        "programmeTypeId":prgm_type_id,
+                        "prgClassId":program_class,
                         "program_class":prg_class_name,
                         "semester": current_semester,
                         "is_final_sem": is_final_sem,
