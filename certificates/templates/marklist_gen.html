@@ -2389,25 +2389,42 @@
                 results = results_total
                
 
-                results.sort((a, b) => {
-                    const order = [10, 24, 11, 26, 6, 25];
-                    return order.indexOf(a.courseType) - order.indexOf(b.courseType);
-                });
+                // results.sort((a, b) => {
+                //     const order = [10, 24, 11, 26, 6, 25];
+                //     return order.indexOf(a.courseType) - order.indexOf(b.courseType);
+                // });
 
-                // Then, sort alphabetically within each group of courseType, ignoring spaces
-                results.sort((a, b) => {
-                    const order = [10, 24, 11, 26, 6,  25];
-                    const typeDiff = order.indexOf(a.courseType) - order.indexOf(b.courseType);
-                    if (typeDiff === 0) {
-                        // Remove spaces before comparing
-                        const codeA = a.courseCode.replace(/\s+/g, '');
-                        const codeB = b.courseCode.replace(/\s+/g, '');
-                        return codeA.localeCompare(codeB);
-                    } else {
-                        return typeDiff;
-                    }
-                });
+                // // Then, sort alphabetically within each group of courseType, ignoring spaces
+                // results.sort((a, b) => {
+                //     const order = [10, 24, 11, 26, 6,  25];
+                //     const typeDiff = order.indexOf(a.courseType) - order.indexOf(b.courseType);
+                //     if (typeDiff === 0) {
+                //         // Remove spaces before comparing
+                //         const codeA = a.courseCode.replace(/\s+/g, '');
+                //         const codeB = b.courseCode.replace(/\s+/g, '');
+                //         return codeA.localeCompare(codeB);
+                //     } else {
+                //         return typeDiff;
+                //     }
+                // });
 
+                results.sort((a, b) => {
+                const order = [10, 24, 11, 26, 6, 25];
+                
+                // Map 24 to 10 to treat them as the same priority
+                const mapCourseType = (type) => type === 24 ? 10 : type;
+
+                const typeDiff = order.indexOf(mapCourseType(a.courseType)) - order.indexOf(mapCourseType(b.courseType));
+
+                if (typeDiff === 0) {
+                    // Remove spaces before comparing courseCode alphabetically
+                    const codeA = a.courseCode.replace(/\s+/g, '');
+                    const codeB = b.courseCode.replace(/\s+/g, '');
+                    return codeA.localeCompare(codeB);
+                } else {
+                    return typeDiff;
+                }
+                });
 
                 
                 
