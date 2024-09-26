@@ -23100,8 +23100,9 @@ class MarklistPortal(APIView):
                         if (esa_min == 0.0) or (esa_min == 0):
                             esa_min = "-"
 
-                       
-                        if course_pass == "PASSED" and is_final_sem == True:
+                      
+                        if course_pass == "PASSED" and is_final_sem == 'True':
+                           
                             grand_total = con_grand_total
                             # grand_total = total_previous + total_awarded
                         else:
@@ -23334,7 +23335,7 @@ class MarklistPortal(APIView):
                                         i["total"]=j["total"]
                                         grand_total+=i["total"]
                         
-                        
+                        print("grand_total",grand_total)
                         data = {
                             "candidate_name": fullname,
                             "candidate_code": candidate_code,
