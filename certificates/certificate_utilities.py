@@ -365,12 +365,16 @@ def dfm_obj_filter(digitfalsenum):
             )
 
             # Initialize the list for removable IDs
+           
+
+            # # Collect the IDs from the first and last elements
+            # removable_dfmid_lst.append(mark_list_sorted_new[0][0][0].id)  # ID of the first element
+            # removable_dfmid_lst.append(mark_list_sorted_new[-1][0][0].id) # ID of the last element
+
+            if mark_list_sorted_new:
+                removable_dfmid_lst.append(mark_list_sorted_new[0][0][0].id)  # ID of the first element
+                removable_dfmid_lst.append(mark_list_sorted_new[-1][0][0].id) # ID of the last element
             
-
-            # Collect the IDs from the first and last elements
-            removable_dfmid_lst.append(mark_list_sorted_new[0][0][0].id)  # ID of the first element
-            removable_dfmid_lst.append(mark_list_sorted_new[-1][0][0].id) # ID of the last element
-
            
         finalized_list = [x for x in digitfalsenum if x not in removable_dfmid_lst]
         
