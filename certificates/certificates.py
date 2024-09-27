@@ -8733,6 +8733,8 @@ class UGMarkListGenerate(APIView):
                         colg_batch_prgm_stud = exam_reg.student_semester.colg_batch_prgm_sem.college_batch_prgm
                         attendance_upload = AttendanceUpload.objects.filter(colg_batch_prgm__college_programm__college_department__college__id=clg_id,prgm_semester__id=prgm_sem,colg_batch_prgm=colg_batch_prgm_stud).first()
                         attendance_clg_wrk_days = AttendanceCollegeWorkingDays.objects.filter(attendance=attendance_upload).first()
+                        
+
                         total_no_of_working_days=attendance_clg_wrk_days.total_no_of_working_days
                         student_attandances=AttendanceStudents.objects.filter(attendance_colg_working_day=attendance_clg_wrk_days.id,student__user__id=candidate)
                         for student_attandance in student_attandances :
@@ -18572,6 +18574,7 @@ class MarklistPortal(APIView):
                         
                             
                         if temp_ex == []:
+                            
 
                             finalmarkdata.append(
                                 {
@@ -18603,6 +18606,7 @@ class MarklistPortal(APIView):
                                  
                                 }
                             )
+                            
 
                     plvf_course_types = {8, 9, 19}
                     plvf_courses_list = list(
@@ -18701,6 +18705,10 @@ class MarklistPortal(APIView):
                             mrk["total_min"] = "-"
                         if mrk.get("total_max") == 0.0:
                             mrk["total_max"] = "-"
+                        
+                        if mrk.get("grade") == "FAIL":
+  
+                            mrk["gradestatus"] = "FAIL"
 
                     if (ca_min == 0.0) or (ca_min == 0):
                         ca_min = "-"
@@ -18726,6 +18734,7 @@ class MarklistPortal(APIView):
                     
                     _ = list(map(lambda x: x.pop("total", -1), grade_list))
                     finalmarkdata.sort(key=lambda x: x.get("course_code"))
+                    
                     
                     
                     data = {
