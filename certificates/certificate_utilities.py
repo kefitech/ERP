@@ -361,19 +361,27 @@ def dfm_obj_filter(digitfalsenum):
             ##------ 2nd Priority -> lowest DigitalFalseNumber.id
             mark_list_sorted_new = sorted(
                 fin_dfm_data,
-                key=lambda x: (-x[1], max(i.id for i in x[0]))
+                key= lambda x : (-x[1],min(i.id for i in x[0]))
             )
+            
+            removable_dfmid_lst.extend(y.id for x in mark_list_sorted_new[1:] for y in x[0])
 
-            # Initialize the list for removable IDs
+
+            # mark_list_sorted_new = sorted(
+            #     fin_dfm_data,
+            #     key=lambda x: (-x[1], max(i.id for i in x[0]))
+            # )
+
+            # # Initialize the list for removable IDs
            
 
-            # # Collect the IDs from the first and last elements
-            # removable_dfmid_lst.append(mark_list_sorted_new[0][0][0].id)  # ID of the first element
-            # removable_dfmid_lst.append(mark_list_sorted_new[-1][0][0].id) # ID of the last element
+            # # # Collect the IDs from the first and last elements
+            # # removable_dfmid_lst.append(mark_list_sorted_new[0][0][0].id)  # ID of the first element
+            # # removable_dfmid_lst.append(mark_list_sorted_new[-1][0][0].id) # ID of the last element
 
-            if mark_list_sorted_new:
-                removable_dfmid_lst.append(mark_list_sorted_new[0][0][0].id)  # ID of the first element
-                removable_dfmid_lst.append(mark_list_sorted_new[-1][0][0].id) # ID of the last element
+            # if mark_list_sorted_new:
+            #     removable_dfmid_lst.append(mark_list_sorted_new[0][0][0].id)  # ID of the first element
+            #     removable_dfmid_lst.append(mark_list_sorted_new[-1][0][0].id) # ID of the last element
             
            
         finalized_list = [x for x in digitfalsenum if x not in removable_dfmid_lst]
