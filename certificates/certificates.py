@@ -8297,32 +8297,75 @@ class UGMarkListGenerate(APIView):
                                     crs_credits = crs_credits_extrl_[0].get("credits")
 
                                 if i["course_code"] not in coursecodeslist:
-                                    finalmarkdata.append(
-                                        {
-                                            "externalstatus": i["internstatus"],
-                                            "final": j["final"],
-                                            "external_max": j.get("external_max"),
-                                            "external_min": j.get("external_min"),
-                                            "course_name": i["course_name"],
-                                            "course_code": i["course_code"],
-                                            "course_type": i["course_type"],
-                                            "gradestatus": j["gradestatus"],
-                                            "total": j["total"],
-                                            "grade": j["grade"],
-                                            "intern": i["intern"],
-                                            "credit_point":j['credit_point'],
-                                            "grade_point":j['grade_point'],
-                                            "intern_max": i.get("max_mark")
-                                            if i.get("course_type") != 13
-                                            else j.get("internal_max"),
-                                            "course_min": crs_min_mark,
-                                            "credits": crs_credits
-                                            if i.get("course_type") != 13
-                                            else i.get("credits")
+                                    
+                                    for crs in examregcousr:
+                                        
+                                        if crs.status.id == 25:
 
-                                        }
-                                    )
-                                    coursecodeslist.add(i["course_code"])
+                                            finalmarkdata.append(
+                                                {
+                                                    "externalstatus": i["internstatus"],
+                                                    "final": "-",
+                                                    "external_max": j.get("external_max"),
+                                                    "external_min": j.get("external_min"),
+                                                    "course_name": i["course_name"],
+                                                    "course_code": i["course_code"],
+                                                    "course_type": i["course_type"],
+                                                    "gradestatus": j["gradestatus"],
+                                                    "total":"-",
+                                                    "grade": "ABSENT",
+                                                    "intern": i["intern"],
+                                                    "credit_point":"-",
+                                                    "grade_point":"-",
+                                                    "intern_max": i.get("max_mark")
+                                                    if i.get("course_type") != 13
+                                                    else j.get("internal_max"),
+                                                    "course_min": crs_min_mark,
+                                                    "credits": crs_credits
+                                                    if i.get("course_type") != 13
+                                                    else i.get("credits")
+
+                                                }
+                                            )
+
+                                            coursecodeslist.add(i["course_code"])
+
+                                           
+                                    if i["course_code"] not in coursecodeslist:
+                                        
+                                        finalmarkdata.append(
+                                            {
+                                                "externalstatus": i["internstatus"],
+                                                "final": j["final"],
+                                                "external_max": j.get("external_max"),
+                                                "external_min": j.get("external_min"),
+                                                "course_name": i["course_name"],
+                                                "course_code": i["course_code"],
+                                                "course_type": i["course_type"],
+                                                "gradestatus": j["gradestatus"],
+                                                "total": j["total"],
+                                                "grade": j["grade"],
+                                                "intern": i["intern"],
+                                                "credit_point":j['credit_point'],
+                                                "grade_point":j['grade_point'],
+                                                "intern_max": i.get("max_mark")
+                                                if i.get("course_type") != 13
+                                                else j.get("internal_max"),
+                                                "course_min": crs_min_mark,
+                                                "credits": crs_credits
+                                                if i.get("course_type") != 13
+                                                else i.get("credits")
+
+                                            }
+                                        )
+
+                                    
+                                    
+                                        coursecodeslist.add(i["course_code"])
+
+                    
+                    
+
 
                     
                     for i in internalmark_list:
@@ -18414,11 +18457,14 @@ class MarklistPortal(APIView):
                                             "course_code": i["course_code"],
                                             "course_type": i.get("course_type"),
                                             "gradestatus": gradestatus,
-                                            "total": i["intern"],
-                                            "grade": grades,
+                                            "total": "-",
+                                            "grade": 'ABSENT',
                                             "intern": i["intern"],
                                             "intern_max": i.get("max_mark"),
                                             "course_min": crs_min_mark,
+                                            "credits":crs_credits,
+                                            "credit_point":"-",
+                                            "grade_point":"-"
 
                                         }
                                     )
@@ -18572,6 +18618,11 @@ class MarklistPortal(APIView):
                             for crs_val in crs_prms_credits:
                                 crsval=crs_val['course_parmas_value']
                         
+
+                            if extr_mrk.get("grade_status") == "ABSENT":
+                                credit_points="-"
+                                grade_points="-"
+                                gr_d="-"
                             
                         if temp_ex == []:
                             
