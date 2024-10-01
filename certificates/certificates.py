@@ -309,7 +309,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13
-                    # ,student_semester__student_details__candidate_code='98622655003'
+                    # ,student_semester__student_details__candidate_code='91922619005'
                    
                 )
                 .all().exclude(status_id=5)
@@ -3906,8 +3906,7 @@ class PercentageCertificate(APIView):
                         perc_dic={}
                         perc_dic = {}
                         for i in sgpa_mark:
-                            print(i)
-                            print()
+                           
                             sem = i["semester"]
                             perc = float(i["sgpa"]) * 10
                             percentage_wise = "{:.3f}".format(perc)
@@ -8295,38 +8294,44 @@ class UGMarkListGenerate(APIView):
                                 crs_credits = 0
                                 if crs_credits_extrl_:
                                     crs_credits = crs_credits_extrl_[0].get("credits")
-
+                                
+                                crs_code=[]
                                 if i["course_code"] not in coursecodeslist:
                                     
                                     for crs in examregcousr:
-                                        
-                                        if crs.status.id == 25:
+                                  
+                                        if crs.status.id == 25 :
 
-                                            finalmarkdata.append(
-                                                {
-                                                    "externalstatus": i["internstatus"],
-                                                    "final": "-",
-                                                    "external_max": j.get("external_max"),
-                                                    "external_min": j.get("external_min"),
-                                                    "course_name": i["course_name"],
-                                                    "course_code": i["course_code"],
-                                                    "course_type": i["course_type"],
-                                                    "gradestatus": j["gradestatus"],
-                                                    "total":"-",
-                                                    "grade": "ABSENT",
-                                                    "intern": i["intern"],
-                                                    "credit_point":"-",
-                                                    "grade_point":"-",
-                                                    "intern_max": i.get("max_mark")
-                                                    if i.get("course_type") != 13
-                                                    else j.get("internal_max"),
-                                                    "course_min": crs_min_mark,
-                                                    "credits": crs_credits
-                                                    if i.get("course_type") != 13
-                                                    else i.get("credits")
+                                            if i["course_code"] not in crs_code:
+                                            
+                                            
+                                                finalmarkdata.append(
+                                                    {
+                                                        "externalstatus": i["internstatus"],
+                                                        "final": "-",
+                                                        "external_max": j.get("external_max"),
+                                                        "external_min": j.get("external_min"),
+                                                        "course_name": i["course_name"],
+                                                        "course_code": i["course_code"],
+                                                        "course_type": i["course_type"],
+                                                        "gradestatus": j["gradestatus"],
+                                                        "total":"-",
+                                                        "grade": "ABSENT",
+                                                        "intern": i["intern"],
+                                                        "credit_point":"-",
+                                                        "grade_point":"-",
+                                                        "intern_max": i.get("max_mark")
+                                                        if i.get("course_type") != 13
+                                                        else j.get("internal_max"),
+                                                        "course_min": crs_min_mark,
+                                                        "credits": crs_credits
+                                                        if i.get("course_type") != 13
+                                                        else i.get("credits")
 
-                                                }
-                                            )
+                                                    }
+                                                )
+                                            
+                                                crs_code.append(i["course_code"])
 
                                             coursecodeslist.add(i["course_code"])
 
@@ -8794,7 +8799,9 @@ class UGMarkListGenerate(APIView):
                         totalcredits = 0
                         totalcreditpoints = 0
                         for i in finalmarkdata:
-                            totalcreditpoints += float(i["credit_point"])
+                            
+                            if i["credit_point"] !="-":
+                                totalcreditpoints += float(i["credit_point"])
                             totalcredits += float(i["credits"])
                         
                     
