@@ -196,6 +196,16 @@ def dfm_obj_filter(digitfalsenum):
     """
     Returns DigitalFalseNumber objects with distinct student_semester_course with highest mark.
     """
+    
+    grdcard_status=GradeCard.objects.filter(
+        digital_false_no__in=digitfalsenum
+    ).exclude(status_id=49)
+
+    digitfalsenum=set()
+    for i in grdcard_status:
+        
+        digitfalsenum.add(i.digital_false_no.id)
+
     dfm_raw_obj_lst = DigitalFalseNumber.objects.filter(id__in=digitfalsenum)
     
     stu_sm_crs_list = [x.exam_registration_course.student_semester_course for x in dfm_raw_obj_lst]
@@ -363,9 +373,10 @@ def dfm_obj_filter(digitfalsenum):
                 fin_dfm_data,
                 key= lambda x : (-x[1],min(i.id for i in x[0]))
             )
+            print("mark_list_sorted_new",mark_list_sorted_new)
             
             removable_dfmid_lst.extend(y.id for x in mark_list_sorted_new[1:] for y in x[0])
-
+            print("removable_dfmid_lst",removable_dfmid_lst)
 
             # mark_list_sorted_new = sorted(
             #     fin_dfm_data,
