@@ -160,8 +160,6 @@ class ScrutinyApplicationPrintSerializer(serializers.ModelSerializer):
             ser_len = len(rev_crs_det)
             for indx in range(ser_len):
                 rev_crs_det[indx].update(eval_det[indx])
-
-            
             return rev_crs_det
         except Exception as e:
             logger.error(e, exc_info=True)
@@ -287,7 +285,9 @@ class ScruitinyCourseDataSerializer(serializers.ModelSerializer):
     def get_camp_id(self,obj):
         try:
             # revaluationcourse__digital_false_no__bundlecandidatemapper__bundle__bundlecamp__sub_camp__id__in
-            bnd_cnd_mpper = BundleCandidateMapper.objects.filter(digital_false_no= obj.digital_false_no,status_id = DELIVERED_TO_CAMP).last()
+            # bnd_cnd_mpper = BundleCandidateMapper.objects.filter(digital_false_no= obj.digital_false_no,status_id = DELIVERED_TO_CAMP).last()
+            bnd_cnd_mpper = BundleCandidateMapper.objects.filter(digital_false_no= obj.digital_false_no,status_id__in = [ACTIVE_STATE,DELIVERED_TO_CAMP]).last()
+
             bndl = bnd_cnd_mpper.bundle
             bund_cmp = BundleCamp.objects.filter(bundle=bndl).last()
             return str(bund_cmp.sub_camp.id)
@@ -329,6 +329,7 @@ class ScrutinyEvaluationDetailsSerializer(serializers.ModelSerializer):
             dfm_id = obj.digital_false_no
             bund_cand = BundleCandidateMapper.objects.filter(digital_false_no = dfm_id, status_id__in = (ACTIVE_STATE, BUNDLE_HOLD)).order_by('bundle_id')
             bund_list = [x.bundle.bundle_code for x in bund_cand if x.bundle.exam_center is None]
+
 
             ### In case of PG 3rd evaluation multiple bundle codes are possible ###
             bundle_code["eval1"] = bundle_code["eval2"] = bund_list[0]
