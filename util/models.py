@@ -3098,6 +3098,7 @@ class StudentSemesterCourseInternalMark(Base):
     is_locked=models.BooleanField(default=False)
     old_internal = models.CharField(max_length=500,null=True,blank=True)
     internal_mark_type = models.ForeignKey(ExamRegistrationTypeMaster,on_delete=models.CASCADE,null=True,blank=True)
+    exam = models.ForeignKey(Examination,on_delete=models.CASCADE,null=True,blank=True)
 
     class Meta:
         db_table = "pgd_std_int_mark"
