@@ -385,6 +385,7 @@ urlpatterns = [
     path('teacher_profile_update_date_delete',semreg.TeacherProfileUpdateDateDelete.as_view(),name='teacher_profile_update_date_delete'),
   #============================Semester Registration ===============================================================#
   path('Semester-Registration-Program-ClassFetch',semreg.SemesterRegistrationProgramClassFetch.as_view(), name='SemesterRegistrationProgramClassFetch'),
+  path('Semester-Registration-ProgramFetch',semreg.SemesterRegistrationProgramFetch.as_view(), name='SemesterRegistrationProgramFetch'),
   path('Semester-Registration-ProgramBatch-Fetch',semreg.SemesterRegistrationProgramBatchFetch.as_view(), name='SemesterRegistrationProgramBatchFetch'),
 
 
