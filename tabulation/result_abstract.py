@@ -108,6 +108,13 @@ class ResultAbstractPrint(ListAPIView):
                 res_abs=[x[0] for x in result if x[0].get('examcode')==examcode]
                 currentdate=datetime.now().strftime("%d/%m/%Y")
                 return format_response(True,"success",data={"result":res_abs,'currentdate':currentdate},status_code=status.HTTP_200_OK,template_name='result_abstract_print_newgen_pg.html')
+            elif input_data['programme_type'] == ['8'] and input_data['programme_class'] == ['15'] :
+                cur.execute("CALL uok.result_abstract_proc(%s,%s);",[Json(input_data),'result'])                            
+                cur2 = conn.cursor('result')
+                result = cur2.fetchall()
+                res_abs=[x[0] for x in result if x[0].get('examcode')==examcode]
+                currentdate=datetime.now().strftime("%d/%m/%Y")
+                return format_response(True,"success",data={"result":res_abs,'currentdate':currentdate},status_code=status.HTTP_200_OK,template_name='result_abstract_print_newgen_pg.html')
             elif input_data['programme_type'] == ['8'] and input_data['programme_class'] == ['16'] :
                 cur.execute("CALL uok.result_abstract_proc(%s,%s);",[Json(input_data),'result'])                            
                 cur2 = conn.cursor('result')
