@@ -425,8 +425,11 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="modal-body" style="padding: 30px">
 
+                            <div class="modal-body" style="padding: 30px">
+                               
+                               
+                               
 
                                 <section class="PgPercentage">
                                     <table>
@@ -470,63 +473,47 @@
                                                 Percentage Certificate</th>
                                         </tr>
                                     </table>
-
-
-                                    <table style="margin-bottom: 10px;">
-                                        
-                                        <tr style="text-align: left; font-size: 14px;">
-                                            <td class="space">Candidate</td>
-                                            <td class="space">:</td>
-                                            <th class="space" id="pg-cand-name">Lorem Ipsum</th>
+                                    <table>
+                                        <tr>
+                                            <td class="pth" style="text-align: left;">Issued to &nbsp;:</td>
                                             
+                                            <th class="pth" style="text-align: left; min-width: 400px !important;" id="pg-cand-name"></th>
                                         </tr>
-                                        <tr style="text-align: left; font-size: 14px;">
-                                            <td class="space" style="width: 20%;">Candidate Code</td>
-                                            <td class="space" style="width: 3%;">:</td>
-                                            <td class="space" id="pg-cand-code">960421104091</td>
-                                            
+                                        <tr>
+                                            <td colspan="2" class="pth1" style="text-align: left; line-height: 2;" id="bed-mdl-msg">
+                                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that the above candidate has
+                                                passed the <b id="pg-prgm-title"></b> programme with <b id="pg-class"></b>  and details shown below :</td>
                                         </tr>
-                                        <tr style="text-align: left; font-size: 14px;">
-                                            <td class="space">Programme</td>
-                                            <td class="space">:</td>
-                                            <td class="space" id="pg-prgm-title">Prgm name
-                                            </td>
-                                           
+    
+                                    </table>
+                                    
+                                    <table style="margin-bottom: 10px; margin-top: 25px; width: 100%; font-size: 14px; border-collapse: collapse;">
+                                        <tr>
+                                            <td class="space" style="width: 30%; padding: 5px 10px;">Candidate Code</td>
+                                            <td class="space" style="width: 5%;">:</td>
+                                            <td class="space" id="pg-cand-code" style="width: 65%; padding: 5px 10px;">960421104091</td>
                                         </tr>
-                                        
-                                       
-                                        <tr style="text-align: left; font-size: 14px;">
-                                            <td class="space" >Month & Year
-                                            </td>
-                                            <td class="space" >:</td>
-                                            <td class="space"  id="pg-month-year">June 2022</td>
+                                        <tr>
+                                            <td class="space" style="width: 30%; padding: 5px 10px;">Month and Year of Examination</td>
+                                            <td class="space" style="width: 5%;">:</td>
+                                            <td class="space" id="pg-month-year" style="width: 65%; padding: 5px 10px;">June 2022</td>
                                         </tr>
-                                        <tr style="text-align: left; font-size: 14px;">
-                                            <td class="space" >Percentage
-                                            </td>
-                                            <td class="space" >:</td>
-                                            <td class="space"  id="pg-perc">June 2022</td>
+                                        <tr>
+                                            <td class="space" style="width: 30%; padding: 5px 10px;">Aggregate Percentage</td>
+                                            <td class="space" style="width: 5%;">:</td>
+                                            <td class="space" id="pg-perc" style="width: 65%; padding: 5px 10px;">June 2022</td>
                                         </tr>
-                                        <tr style="text-align: left; font-size: 14px;">
-                                            <td class="space" >Class
-                                            </td>
-                                            <td class="space" >:</td>
-                                            <td class="space"  id="pg-class">class </td>
-                                        </tr>
-                                        
-                                       </table>
+                                    </table>
 
-                                        <p style="text-align: center;  " class="space">Certified that the semester wise Percentage of marks secured by the above
-                                            candidate for the PG Degree Examination up to 4th semester are as shown below:
-                                        </p>
-
-                                        <table class="border" style="text-align: center; font-size: 13px;">
+                                        
+                                        <table class="border" style="text-align: center; font-size: 13px;  width: 500px; margin-top: 15px;">
 
                                             
 
                                             <thead>
                                                 <tr>
                                                     <th class="border pth" rowspan="2">Semester</th>
+                                                    <th class="border pth" rowspan="2">SGPA</th>
                                                     <th class="border pth" rowspan="2">Percentage of Marks</th>
                                                     
         
@@ -540,23 +527,27 @@
     
                                                 <tr>
                                                     <td class="border pth">Semester 1 of Four</td>
+                                                    <td class="border pth" id="sem-one-mark">-</td>
                                                     <td class="border pth" id="sem-one">-</td>
                                                 </tr>
                                                 <tr>
                                                     <td class="border pth">Semester 2 of Four</td>
+                                                    <td class="border pth" id="sem-two-mark">-</td>
                                                     <td class="border pth" id="sem-two">-</td>
                                                 </tr>
                                                 <tr>
                                                     <td class="border pth">Semester 3 of Four</td>
+                                                    <td class="border pth" id="sem-three-mark">-</td>
                                                     <td class="border pth" id="sem-three">-</td>
                                                 </tr>
                                                 <tr>
                                                     <td class="border pth">Semester 4 of Four</td>
+                                                    <td class="border pth" id="sem-four-mark">-</td>
                                                     <td class="border pth" id="sem-four">-</td>
                                                 </tr>
                                                 <tr>
-                                                    <td class="border pth">Percentage of Aggregate Marks</td>
-                                                    <td class="border pth" id="perc-total">-</td>
+                                                    <td  colspan="2"><b>Percentage of Aggregate Marks /&nbsp; CGPA :</b></td>
+                                                    <td  ><b id="perc-total"></b></td>
                                                 </tr>
                                                 
                                             </tbody>
@@ -629,7 +620,7 @@
                                         </tr>
                                         <tr style="text-align: left; font-size: 13px;">
                                             <td class="space"></td>
-                                            <td class="space" style="text-align: right;" id="ug-date-gen">date of
+                                            <td class="space" style="text-align: right;" id="bedug-date-gen">date of
                                                 generation</td>
                                         </tr>
                                         <tr>
@@ -639,52 +630,52 @@
                                         </tr>
                                     </table>
 
+                                    <table>
+                                        <tr>
+                                            <td class="pth" style="text-align: left;">Issued to &nbsp;:</td>
+                                            
+                                            <th class="pth" style="text-align: left; min-width: 400px !important;" id="bedug-cand-name"></th>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="2" class="pth1" style="text-align: left; line-height: 2;" id="bed-mdl-msg">
+                                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that the above candidate has
+                                                passed the <b id="bedug-prgm-title"></b> programme with <b id="bedug-main-class"></b>  and details shown below :</td>
+                                        </tr>
+    
+                                    </table>
+
 
                                     <table style="margin-bottom: 10px;">
                                         
-                                        <tr style="text-align: left; font-size: 14px;">
-                                            <td class="space">Candidate</td>
-                                            <td class="space">:</td>
-                                            <th class="space" id="ug-cand-name">Lorem Ipsum</th>
-                                            
-                                        </tr>
+                                        
                                         <tr style="text-align: left; font-size: 14px;">
                                             <td class="space" style="width: 20%;">Candidate Code</td>
                                             <td class="space" style="width: 3%;">:</td>
-                                            <td class="space" id="ug-cand-code">960421104091</td>
+                                            <td class="space" id="bedug-cand-code">960421104091</td>
                                             
                                         </tr>
-                                        <tr style="text-align: left; font-size: 14px;">
-                                            <td class="space">Programme</td>
-                                            <td class="space">:</td>
-                                            <td class="space" id="ug-prgm-title">Prgm name
-                                            </td>
-                                           
-                                        </tr>
                                         
-                                       
+            
                                         <tr style="text-align: left; font-size: 14px;">
-                                            <td class="space" >Month & Year
+                                            <td class="space" >Month and Year of Examination
                                             </td>
                                             <td class="space" >:</td>
-                                            <td class="space"  id="ug-month-year">June 2022</td>
+                                            <td class="space"  id="bedug-month-year">June 2022</td>
                                         </tr>
+
                                         <tr style="text-align: left; font-size: 14px;">
-                                            <td class="space" >Percentage
+                                            <td class="space" >Aggregate Percentage
                                             </td>
                                             <td class="space" >:</td>
-                                            <td class="space"  id="ug-perc">June 2022</td>
+                                            <td class="space"  id="bedug-perc">June 2022</td>
                                         </tr>
                                         
                                         
                                        </table>
 
-                                        <p  class="space">
-                                            Certified that the semester wise percentage of marks secured by the above candidate for the Choice
-                                            Based Credit and Semester System Degree Examination for the six semesters are as shown below:
-                                        </p>
+                                        
 
-                                        <table class="border" style="text-align: center; font-size: 13px; width: 100%;">
+                                        <table class="border" style="text-align: center; font-size: 13px;  width: 500px; margin-top: 15px;">
                                             <thead>
                                                 <tr>
                                                     <th class="border pth" rowspan="2" style="width: 33.33%;">Semester</th>
@@ -714,7 +705,7 @@
                                                     <td class="border pth" id="bedfourmark" style="width: 33.33%;">-</td>
                                                 </tr>
                                                 <tr>
-                                                    <td class="border pth" style="width: 33.33%;"><strong>CCPA</strong></td>
+                                                    <td class="border pth" style="width: 33.33%;"><strong>Percentage of CCPA</strong></td>
                                                     <td class="border pth" id="bed-perc-total" style="width: 33.33%;">-</td>
                                                     <td class="border pth" id="bed-perc" style="width: 33.33%;">-</td>
                                                 </tr>
@@ -798,38 +789,41 @@
                                         </tr>
                                     </table>
 
-
-                                    <table style="margin-bottom: 10px;">
-                                        
-                                        <tr style="text-align: left; font-size: 14px;">
-                                            <td class="space">Candidate</td>
-                                            <td class="space">:</td>
-                                            <th class="space" id="newug-cand-name">Lorem Ipsum</th>
+                                    <table>
+                                        <tr>
+                                            <td class="pth" style="text-align: left;">Issued to &nbsp;:</td>
                                             
+                                            <th class="pth" style="text-align: left; min-width: 400px !important;" id="newug-cand-name"></th>
                                         </tr>
+                                        <tr>
+                                            <td colspan="2" class="pth1" style="text-align: left; line-height: 2;" id="bed-mdl-msg">
+                                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that the above candidate has
+                                                passed the <b id="newug-prgm-title"></b> programme with <b id="ug-grade"></b>  and details shown below :</td>
+                                        </tr>
+    
+                                    </table>
+
+
+                                    <table style="margin-bottom: 10px; margin-top: 25px; width: 100%; font-size: 14px; border-collapse: collapse;">
+                                        
+                                       
                                         <tr style="text-align: left; font-size: 14px;">
                                             <td class="space" style="width: 20%;">Candidate Code</td>
                                             <td class="space" style="width: 3%;">:</td>
                                             <td class="space" id="newug-cand-code">960421104091</td>
                                             
                                         </tr>
-                                        <tr style="text-align: left; font-size: 14px;">
-                                            <td class="space">Programme</td>
-                                            <td class="space">:</td>
-                                            <td class="space" id="newug-prgm-title">Prgm name
-                                            </td>
-                                           
-                                        </tr>
+                                        
                                         
                                        
                                         <tr style="text-align: left; font-size: 14px;">
-                                            <td class="space" >Month & Year
+                                            <td class="space" >Month and Year of Examination
                                             </td>
                                             <td class="space" >:</td>
                                             <td class="space"  id="newug-month-year">June 2022</td>
                                         </tr>
                                         <tr style="text-align: left; font-size: 14px;">
-                                            <td class="space" >Percentage
+                                            <td class="space" >Aggregate Percentage
                                             </td>
                                             <td class="space" >:</td>
                                             <td class="space"  id="newug-mrk">June 2022</td>
@@ -838,12 +832,9 @@
                                         
                                        </table>
 
-                                        <p  class="space">
-                                            Certified that the semester wise percentage of marks secured by the above candidate for the Choice
-                                            Based Credit and Semester System Degree Examination for the six semesters are as shown below:
-                                        </p>
+                                        
 
-                                        <table class="border" style="text-align: center; font-size: 13px; width: 100%;">
+                                        <table class="border" style="text-align: center; font-size: 13px;  width: 500px; margin-top: 15px;">
                                             <thead>
                                                 <tr>
                                                     <th class="border pth" rowspan="2" style="width: 33.33%;">Semester</th>
@@ -883,15 +874,15 @@
                                                     <td class="border pth" id="newugsixmark" style="width: 33.33%;">-</td>
                                                 </tr>
                                                 <tr>
-                                                    <td class="border pth" style="width: 33.33%;"><strong>CCPA</strong></td>
-                                                    <td class="border pth" id="newug-perc-total" style="width: 33.33%;">-</td>
-                                                    <td class="border pth" id="newug-perc-mrk" style="width: 33.33%;">-</td>
+                                                    <td class="border bottom" style="width: 33.33%;" colspan="2"><strong> Aggregate Percentgae of CCPA :</strong></td>
+                                                    
+                                                    <td class="border bottom" id="newug-perc-mrk" style="width: 33.33%;">-</td>
                                                     
                                                 </tr>
                                                 <tr>
-                                                    <td class="border pth" style="width: 33.33%;"><strong>CCPA(S)</strong></td>
-                                                    <td class="border pth" id="newug-total-ccps" style="width: 33.33%;">-</td>
-                                                    <td class="border pth" id="newug-perc-ccps" style="width: 33.33%;">-</td>
+                                                    <td  class="border bottom" style="width: 33.33%;" colspan="2"><strong> Aggregate Percentgae of CCPA(S) :</strong></td>
+                                                    
+                                                    <td  class="border bottom" id="newug-perc-ccps" style="width: 33.33%;">-</td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -929,6 +920,139 @@
                                     
 
                                 </section>
+
+                                 <section class="UgPercentage">
+                                    <table>
+                                        <tr>
+                                            <th style="text-align: left; width: 25% !important;"><img
+                                                    src="{% static 'assets/img/qr.png' %}" width="75px;" height="75px;"
+                                                    alt="QR not available. Please generate the marklist" id="qr-img">
+                                            </th>
+                                            <th style="text-align: center; width: 50% !important;"><img
+                                                    src="{% static 'assets/img/uok_logo.png' %}" width="75px;"
+                                                    height="75px;"></th>
+                                            <th style="text-align: right; width: 25% !important;"></th>
+                                        </tr>
+                                        <tr>
+                                            <th colspan="3"
+                                                style="text-align: center; font-size: 19px; padding: 5px 0px;">
+                                                UNIVERSITY OF KERALA</th>
+                                        </tr>
+                                        <tr style="text-align: center; font-size: 11px;">
+                                            <td colspan="3" style="width: auto; padding: 0px 0px 5px 0px;">
+                                                Re-accredited&nbsp;by&nbsp;NAAC&nbsp;with&nbsp;A++&nbsp;GRADE
+                                            </td>
+                                        </tr>
+                                    </table>
+
+                                    <table style="margin-bottom: 8px;">
+                                        <tr style="text-align: left; font-size: 13px;">
+                                            <td class="space" style="visibility: hidden;">Serial No.&nbsp;:&nbsp;023
+                                            </td>
+                                            <td class="space" style="text-align: right;">
+                                                Thiruvananthapuram</td>
+                                        </tr>
+                                        <tr style="text-align: left; font-size: 13px;">
+                                            <td class="space"></td>
+                                            <td class="space" style="text-align: right;" id="ug-date-gen">date of
+                                                generation</td>
+                                        </tr>
+                                        <tr>
+                                            <th colspan="6"
+                                                style="text-align: center; font-size: 19px; padding: 20px 0px 10px; margin-bottom: 10px;">
+                                                Percentage Certificate</th>
+                                        </tr>
+                                    </table>
+                                    <table>
+                                        <tr>
+                                            <td class="pth" style="text-align: left;">Issued to &nbsp;:</td>
+                                            
+                                            <th class="pth" style="text-align: left; min-width: 400px !important;" id="ug-cand-name"></th>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="2" class="pth1" style="text-align: left; line-height: 2;" id="bed-mdl-msg">
+                                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that the above candidate has
+                                                passed the <b id="ug-prgm-title"></b> programme with <b id="ug-main-class"></b>  and details shown below :</td>
+                                        </tr>
+    
+                                    </table>
+                                    
+                                    <table style="margin-bottom: 10px; margin-top: 25px; width: 100%; font-size: 14px; border-collapse: collapse;">
+                                        <tr>
+                                            <td class="space" style="width: 30%; padding: 5px 10px;">Candidate Code</td>
+                                            <td class="space" style="width: 5%;">:</td>
+                                            <td class="space" id="ug-cand-code" style="width: 65%; padding: 5px 10px;">960421104091</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="space" style="width: 30%; padding: 5px 10px;">Month and Year of Examination</td>
+                                            <td class="space" style="width: 5%;">:</td>
+                                            <td class="space" id="ug-month-year" style="width: 65%; padding: 5px 10px;">June 2022</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="space" style="width: 30%; padding: 5px 10px;">Aggregate Percentage</td>
+                                            <td class="space" style="width: 5%;">:</td>
+                                            <td class="space" id="ug-perc" style="width: 65%; padding: 5px 10px;">June 2022</td>
+                                        </tr>
+                                    </table>
+
+                                        
+                                        <table class="border" style="text-align: center; font-size: 13px;  width: 500px; margin-top: 15px;">
+
+                                            
+
+                                            <thead>
+                                                <tr>
+                                                    <th class="border pth" rowspan="2">Semester</th>
+                                                    <th class="border pth" rowspan="2">SGPA</th>
+                                                    <th class="border pth" rowspan="2">Percentage of Marks</th>
+                                                    
+        
+                                                </tr>
+                                            </thead>
+                                            
+                                           
+                                           
+                                            
+                                            <tbody id="ug-preview-sem-one">
+    
+                                              
+                                                
+                                            </tbody>
+
+
+                                    </table>
+                                    <table style="page-break-after: always; margin-top: 10px;">
+                                        <tr>
+                                            <td class="space"
+                                                style="text-align: left; font-size: 13px; visibility: hidden;">Prepared
+                                                by :
+                                                Lorem Ipsum</td>
+                                            <td style="text-align: right; font-size: 13px;" rowspan="3">
+                                                <img src="{% static 'assets/img/profile.png' %}" width="150px;"
+                                                    height="60px;" alt="controller's signature" id="sign-img">
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="space"
+                                                style="text-align: left; font-size: 13px; visibility: hidden;">Checked
+                                                by :
+                                                Lorem Ipsum</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="space"
+                                                style="text-align: left; font-size: 13px; visibility: hidden;">Section
+                                                Officer : Lorem Ipsum</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="space" style="text-align: left; font-size: 13px;"></td>
+                                            <td style="text-align: right; font-size: 15px;">Controller
+                                                of Examinations</td>
+                                        </tr>
+                                    </table>
+
+                                    
+
+                                </section> 
                           
                                
                             
@@ -1773,22 +1897,32 @@
             var sign = data.sign;
             var verify = data.verify;
             var apprvl_date = data.genDate //data.apprvlDate.toString()
-            console.log(apprvl_date)
+           
             var ccpaPer=data.ccpaPer
             
             var PgSection = document.querySelector(".PgPercentage");
             var UgBedSection = document.querySelector(".UgBedPercentage");
             
             var NewUgSection = document.querySelector(".NewGenPercentage");
-         
+            
+            var UgSection = document.querySelector(".UgPercentage");
+            var dataper=data.percSem
 
             if(data.prgmgroup == 4 ){
                 
+                if (data.prgmClass === 'MPES' || data.prgmType == 5 )  {
+                    
+                    $("#pg-class").text(stdclass + " Grade");
+                } else {
+                    $("#pg-class").text(stdclass + " Class");
+                }
 
-                console.log("inside")
+                console.log(data)
                 PgSection.style.display="block"
                 UgBedSection.style.display="none"
                 NewUgSection.style.display="none"
+                UgSection.style.display="none"
+
                 $("#pg-prgm-title").html(programme_name);
 
 
@@ -1797,18 +1931,25 @@
                 $("#pg-sem-title").html(semester);
                 $("#pg-cand-name").html(candidate_name);
                 $("#pg-perc").html(Percentage);
-                $("#pg-class").html(stdclass);
+               
                 $("#pg-month-year").html(month_year);
                 $("#sign-img").attr('src', sign);
 
-                // var tbody = $("#csspreview-css");
-                // tbody.empty();
+               
+               
+                $("#sem-one-mark").html(Math.round(data.perclist[1] * 10) / 100);
+                $("#sem-two-mark").html(Math.round(data.perclist[2] * 10) / 100);
+                $("#sem-three-mark").html(Math.round(data.perclist[3] * 10) / 100);
+                $("#sem-four-mark").html(Math.round(data.perclist[4] * 10) / 100);
 
                 $("#sem-one").html(data.perclist[1]);
                 $("#sem-two").html(data.perclist[2]);
                 $("#sem-three").html(data.perclist[3]);
                 $("#sem-four").html(data.perclist[4]);
                 $("#perc-total").html(data.pectotal);
+
+              
+
                 (function () {
                     qr = new QRious({
                         element: document.getElementById("qr-img"),
@@ -1825,17 +1966,24 @@
                 PgSection.style.display="none"
                 UgBedSection.style.display="block"
                 NewUgSection.style.display="none"
+                UgSection.style.display="none"
 
-                $("#ug-prgm-title").html(programme_name);
-
-
-                $("#ug-date-gen").html(apprvl_date)
-                $("#ug-cand-code").html(candidate_code);
-                $("#ug-sem-title").html(semester);
-                $("#ug-cand-name").html(candidate_name);
-                $("#ug-perc").html(ccpaPer);
+                $("#bedug-prgm-title").html(programme_name);
                 
-                $("#ug-month-year").html(month_year);
+                
+                
+
+                $("#bedug-date-gen").html(apprvl_date)
+                $("#bedug-cand-code").html(candidate_code);
+                $("#bedug-sem-title").html(semester);
+                $("#bedug-cand-name").html(candidate_name);
+                $("#bedug-perc").html(ccpaPer);
+
+                
+                $("#bedug-main-class").text(stdclass + " Grade");
+
+                
+                $("#bedug-month-year").html(month_year);
                 $("#sign-img").attr('src', sign);
                 
                 $("#bed-one").html(data.sgpaMark[1]);
@@ -1853,6 +2001,10 @@
                 $("#bed-perc").html(data.ccpaPer);
                 
 
+                $("#pgpreview").empty();
+
+               
+
 
             }
 
@@ -1862,9 +2014,10 @@
                 PgSection.style.display="none"
                 UgBedSection.style.display="none"
                 NewUgSection.style.display="block"
+                UgSection.style.display="none"
 
                 $("#newug-prgm-title").html(programme_name);
-
+                $("#ug-grade").text(stdclass + " Grade");
 
                 $("#newug-date-gen").html(apprvl_date)
                 $("#newug-cand-code").html(candidate_code);
@@ -1900,7 +2053,57 @@
                 
             }
 
+            else if(data.prgmgroup == 3 ) {
+
+                PgSection.style.display="none"
+                UgBedSection.style.display="none"
+                NewUgSection.style.display="none"
+                UgSection.style.display="block"
+
+                $("#ug-prgm-title").html(programme_name);
+                $("#ug-grade").text(stdclass + " Grade");
+
+                $("#ug-date-gen").html(apprvl_date)
+                $("#ug-cand-code").html(candidate_code);
+                $("#ug-sem-title").html(semester);
+                $("#ug-cand-name").html(candidate_name);
                 
+                $("#ug-perc").html(data.ccpaTotal);
+                
+                if (data.prgmClass=="LLB"){
+                    $("#ug-main-class").text(stdclass);
+                }
+                else{
+                    $("#ug-main-class").text(stdclass + " Grade");
+                }
+                var tbody = $("#ug-preview-sem-one");
+                tbody.empty();
+
+                $.each(dataper, function (index, sperc) {
+
+                    tbody.append(`<tr>
+                    <td class="border pth">${index}</td>
+                    <td class="border pth" style="text-align: center;">${Math.round((sperc / 10) * 100) / 100}</td>
+                    <td class="border pth">${sperc}</td>
+                   
+                
+                    </tr>`);
+                })
+
+                tbody.append(`<tr colspan>
+                    <td class="border pth" colspan="2"><strong>Aggregate Percentage :</strong></td>
+                    <td class="border pth" ><strong>${data.ccpaTotal}</strong></td>
+                
+                    </tr>`);
+
+
+
+                $("#ug-mrk").html(data.ccpaTotal*10);
+                
+                $("#ug-month-year").html(month_year);
+                $("#ug-img").attr('src', sign);
+
+            }
             
                 
 
