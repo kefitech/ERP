@@ -375,9 +375,9 @@ class SemesterrRegistrationList(ListAPIView):
             srch_batch_filt = srch.pop(3)[6:]
             # Append the filtered batch info back to the list
             srch.append(srch_batch_filt)
-            srch_prog_id=srch.pop(2)
-            prog_class_obj=ProgrammeClassMaster.objects.get(id=srch_prog_id).title
-            srch.append(prog_class_obj)
+            # srch_prog_id=srch.pop(2)
+            # prog_class_obj=ProgrammeClassMaster.objects.get(id=srch_prog_id).title
+            # srch.append(prog_class_obj)
            
 
             start_date = request.data.get('startdate_search')
@@ -395,7 +395,7 @@ class SemesterrRegistrationList(ListAPIView):
                         Q(admission_year__admission_year__icontains=query)|
                         Q(programme_semester__programme__programme_type__title__icontains=query)|
                         Q(programme_semester__programme__programme_group__title__icontains=query)|
-                        Q(programme_semester__programme__programme_class__title__icontains=query)|
+                        Q(programme_semester__programme__name__icontains=query)|
                         Q(status__label__icontains=query)
                     ).distinct()
             if start_date:
@@ -441,19 +441,49 @@ class SemesterRegistrationProgramClassFetch(ListAPIView):
         except Exception as e:
             logger.error(e,exc_info=True)
             return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='semregistrationlist.html')
-class SemesterRegistrationProgramBatchFetch(ListAPIView):
+class SemesterRegistrationProgramFetch(ListAPIView):
     def post(self,request):
         try:
             pgm_obj=request.data.get('programme_class_id')
-            prog_obj=Programme.objects.filter(programme_class_id=pgm_obj).first()
-            prog_dem_obj=ProgrammeSemester.objects.filter(programme=prog_obj).all()
+            prog_obj=Programme.objects.filter(programme_class_id=pgm_obj)
+            # prog_dem_obj=ProgrammeSemester.objects.filter(programme=prog_obj).all()
+            # prog_id=[prog_id.id for prog_id in prog_dem_obj]
+            # prog_sem=[prog_sem.semester.code for prog_sem in prog_dem_obj]
+            prog_name=[prog_sem.name for prog_sem in prog_obj]
+            # progm_batch_obj=CollegeBatchProgramme.objects.filter(college_programm__programme=prog_obj)
+            # prog_batch=[i.batch.title   for i in progm_batch_obj]
+            # prog_batch=list(unique_everseen(prog_batch))
+            # prog_course_sem=ProgrammeCourseSemester.objects.filter(programme_semester_id__in=prog_id)
+            # prog_scheme_list=[prog_scheme.scheme.name for prog_scheme in prog_course_sem]
+            # prog_scheme=list(unique_everseen(prog_scheme_list))
+            data={
+                # "pgm_batch":prog_batch,
+                "prog_name":prog_name
+                # "prog_scheme":prog_scheme
+            }
+            return format_response(
+            True,
+            FETCH_SUCCESS_MSG,
+            data =data,
+            status_code=status.HTTP_200_OK,
+            template_name='semregistrationlist.html'
+            )
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='semregistrationlist.html')
+class SemesterRegistrationProgramBatchFetch(ListAPIView):
+    def post(self,request):
+        try:
+            pgm_obj=request.data.get('programme')
+            prog_obj=Programme.objects.filter(name=pgm_obj).first()
+            prog_dem_obj = ProgrammeSemester.objects.filter(programme=prog_obj).order_by('semester').all()
             prog_id=[prog_id.id for prog_id in prog_dem_obj]
             prog_sem=[prog_sem.semester.code for prog_sem in prog_dem_obj]
             progm_batch_obj=CollegeBatchProgramme.objects.filter(college_programm__programme=prog_obj)
             prog_batch=[i.batch.title   for i in progm_batch_obj]
             prog_batch=list(unique_everseen(prog_batch))
             prog_course_sem=ProgrammeCourseSemester.objects.filter(programme_semester_id__in=prog_id)
-            prog_scheme_list=[prog_scheme.scheme.name for prog_scheme in prog_course_sem]
+            prog_scheme_list = [prog_scheme.scheme.name for prog_scheme in prog_course_sem if prog_scheme.scheme is not None]
             prog_scheme=list(unique_everseen(prog_scheme_list))
             data={
                 "pgm_batch":prog_batch,
@@ -469,8 +499,7 @@ class SemesterRegistrationProgramBatchFetch(ListAPIView):
             )
         except Exception as e:
             logger.error(e,exc_info=True)
-            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='semregistrationlist.html')
-    
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='semregistrationlist.html')  
 
 class Schemewiseadmissionyear(ListAPIView):
     def get(self,request):

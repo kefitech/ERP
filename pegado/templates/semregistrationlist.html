@@ -195,6 +195,16 @@
                         <div class="row form-sec">
                             <div class="col-4 mb-4 mt-1">
                                 <div class="select">
+                                    <select class="select-text prgm_list" id="program_name" name="program_name" required>
+                                       
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Programe</label>
+                                </div>
+                            </div>
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
                                     <select class="select-text" id="adm_list" name="search" required>
                                     </select>
                                     <span class="select-highlight"></span>
@@ -212,6 +222,9 @@
                                     <label class="select-label">Semester</label>
                                 </div>
                             </div>
+                            
+                        </div>
+                        <div class="row form-sec">
                             <div class="col-4 mb-4 mt-1">
                                 <div class="select">
                                     <select class="select-text prgm_list" id="status_list" name="search" required>
@@ -224,8 +237,6 @@
                                     <label class="select-label">Status</label>
                                 </div>
                             </div>
-                        </div>
-                        <div class="row form-sec">
                             <div class="col-4 mb-4 mt-1">
                                 <div class="select">
                                     <select class="select-text prgm_list" id="scheme_list" name="scheme" required>
@@ -239,6 +250,8 @@
                                     <label class="select-label">Scheme</label>
                                 </div>
                             </div>
+                            
+                            
                     
                             <div class="col-4 mb-4 mt-1" style="background-color: #FFFFFF;">
                                 <input class="input-text date-class" type="text" id="startDateList" onfocus="(this.type='date')"
@@ -1676,7 +1689,7 @@ if (result.value) {
             var prgm_type = $("#prgm_type").val()
             var prgm_group = $("#prgm_group").val()
 
-            var prgm_class = $("#prgm_class").val()
+            var prgm = $("#program_name").val()
 
             var scheme_list = $("#scheme_list").val()
             var sem_list = $("#sem_list").val()
@@ -1686,7 +1699,7 @@ if (result.value) {
             var startDateList = $("#startDateList").val()
             var endDateList = $("#endDateList").val()
 
-           search_list.push(prgm_type,prgm_group,prgm_class,adm_list,status_list)
+           search_list.push(prgm_type,prgm_group,prgm,adm_list,status_list)
         //    date_search.push(startDateList,endDateList)
 
 
@@ -1835,11 +1848,52 @@ if (result.value) {
             var token = '{{csrf_token}}';
             var res = jQuery.ajax({
               type:"POST",
-              url:"{% url 'SemesterRegistrationProgramBatchFetch' %}?format=json",
+              url:"{% url 'SemesterRegistrationProgramFetch' %}?format=json",
               dataType:"json",
               headers: { "X-CSRFToken": token },
               data:{
                   "programme_class_id":programme_class_id,
+                },
+              success:renderlist
+            });
+            function renderlist(res) {
+          
+                // var prog_batch_len = res.data.pgmBatch.length
+                var prog_name_len = res.data.progName.length
+                // var prog_scheme_len = res.data.progScheme.length
+                // $("#adm_list").empty();
+                // $("#adm_list").append('<option value="" disabled selected></option>')
+                // for (var i = 0; i < prog_batch_len; ++i) {
+                //     $("#adm_list").append('<option  value="' + res.data.pgmBatch[i] + '">' + res.data.pgmBatch[i] + '</option>')
+                // }
+                $("#program_name").empty();
+                $("#program_name").append('<option value="" disabled selected></option>')
+                for (var i = 0; i < prog_name_len; ++i) {
+                    $("#program_name").append('<option  value="' + res.data.progName[i] + '">' + res.data.progName[i] + '</option>')
+                }
+                // $("#scheme_list").empty();
+                // $("#scheme_list").append('<option value="" disabled selected></option>')
+                // for (var i = 0; i < prog_scheme_len; ++i) {
+                //     $("#scheme_list").append('<option  value="' + res.data.progScheme[i] + '">' + res.data.progScheme[i] + '</option>')
+                // }
+               
+            }
+        });
+        $("#program_name").change(function (e) {
+                e.preventDefault(); 
+                $("#submit_button").prop('disabled', true);
+       
+            var programme_id=$("#program_name option:selected").val();
+            // var programme_class_id =programme_id.split(/\s*\|\s*/);
+            // var programme_class_id =parseInt(programme_group_ids[0]);
+            var token = '{{csrf_token}}';
+            var res = jQuery.ajax({
+              type:"POST",
+              url:"{% url 'SemesterRegistrationProgramBatchFetch' %}?format=json",
+              dataType:"json",
+              headers: { "X-CSRFToken": token },
+              data:{
+                  "programme":programme_id,
                 },
               success:renderlist
             });
