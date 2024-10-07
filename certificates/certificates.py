@@ -9485,105 +9485,105 @@ class UG_ProvisionalCandidates(APIView):
                     is_failed = StudentSemesterCourse.objects.filter(
                         student_semester__student_details = exam_reg.student_semester.student_details, status_id = 49
                         ).exists()
-                    examid=ExamRegistration.objects.filter(student_semester__student_details=stud_det).distinct()
                     
-                    exam_id_list=[]
-                    data_col_list=[]
-                    result_gen_status_list=[]
-                    for examreg in examid :
-                            exam_id_list.append(examreg.exam.id)
-                    
-                    sgpa = SGPA.objects.filter(
-                        student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
-                        student_semester__student_details=stud_det,
-                    ).all().order_by("exam_reg__exam__id")
-                    sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
-                    sgpa_mark_obj_list = sorted(sgpa_mark_filter(list(sgpaserilizer.data)), key=lambda x: x['semester_id'])
-
-
-
-                    student_sems=SGPA.objects.filter(
-                        student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
-                        student_semester__student_details=stud_det,status_id=48
-                    ).values_list("student_semester", flat=True).order_by('student_semester__colg_batch_prgm_sem__prgm_semester__semester').distinct()
-                    numbers = [item['sgpa'] for item in sgpa_mark_obj_list]
-                    stud_semm=[str(number) for number in student_sems.values_list('student_semester', flat=True)]
-                    credit=0
-                    creditslist=[]
-                    for studsemid in stud_semm:
-                        studcors=StudentSemesterCourse.objects.filter(student_semester__id=studsemid).values_list("prgm_sem_course__course__id", flat=True)
-                        corslist=[]
-                        for i in studcors:
-                            corslist.append(i)
+                    if not is_failed:
+                        examid=ExamRegistration.objects.filter(student_semester__student_details=stud_det).distinct()
                         
-                        type_credit =  (
-                            CourseParamsValue.objects.filter(
-                                course_id__in=corslist,
-                                course_parms_programme_type__course_parms__title__in=[
-                                    "Credits",
-                                ],
-                            )
-                            .values("course__code")
-                            .order_by("course__code")
-                            .annotate(
-                                mrk_flt=Cast(
-                                    "course_parmas_value", FloatField()
+                        exam_id_list=[]
+                        data_col_list=[]
+                        result_gen_status_list=[]
+                        for examreg in examid :
+                                exam_id_list.append(examreg.exam.id)
+                        
+                        sgpa = SGPA.objects.filter(
+                            student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
+                            student_semester__student_details=stud_det,
+                        ).all().order_by("exam_reg__exam__id")
+                        sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
+                        sgpa_mark_obj_list = sorted(sgpa_mark_filter(list(sgpaserilizer.data)), key=lambda x: x['semester_id'])
+
+
+
+                        student_sems=SGPA.objects.filter(
+                            student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
+                            student_semester__student_details=stud_det,status_id=48
+                        ).values_list("student_semester", flat=True).order_by('student_semester__colg_batch_prgm_sem__prgm_semester__semester').distinct()
+                        numbers = [item['sgpa'] for item in sgpa_mark_obj_list]
+                        stud_semm=[str(number) for number in student_sems.values_list('student_semester', flat=True)]
+                        credit=0
+                        creditslist=[]
+                        for studsemid in stud_semm:
+                            studcors=StudentSemesterCourse.objects.filter(student_semester__id=studsemid).values_list("prgm_sem_course__course__id", flat=True)
+                            corslist=[]
+                            for i in studcors:
+                                corslist.append(i)
+                            
+                            type_credit =  (
+                                CourseParamsValue.objects.filter(
+                                    course_id__in=corslist,
+                                    course_parms_programme_type__course_parms__title__in=[
+                                        "Credits",
+                                    ],
                                 )
+                                .values("course__code")
+                                .order_by("course__code")
+                                .annotate(
+                                    mrk_flt=Cast(
+                                        "course_parmas_value", FloatField()
+                                    )
+                                )
+                                .aggregate(credits=Sum("mrk_flt"))
                             )
-                            .aggregate(credits=Sum("mrk_flt"))
+                            creditslist.append(type_credit)
+                        creditlist=[item['credits'] for item in creditslist]
+                        result=[round((float(a) * float(b)),4) for a,b in zip(creditlist,numbers)]
+                        credittotal= sum(creditlist)
+                        totalmrk=round((sum(result)),4)
+                        gpoint=totalmrk/credittotal
+                        ug_grade=find_grade_ug(prgm_type,prg_grp_id,prg_class_id,gpoint)
+
+                        
+                        if is_failed:
+                            result_status = "FAILED"
+                        else:
+                            result_status = "PASSED"
+
+                        sem_list = [
+                                    int(x.colg_batch_prgm_sem.prgm_semester.semester.title) 
+                                    for x in StudentSemester.objects.filter(student_details = stud_det)
+                                ]
+                        
+                        mnth_n_yr,exm_cd,exm_nm = final_pass_month_and_year(sem_list,sgpaserilizer)          
+                        data = {
+                            "stud_det": stud_detail_id,
+                            "candidate_code": candidate_code,
+                            "candidate_name": fullname,
+                            "result_status": result_status,
+                            "prgm_class":prg_class,
+                            "generation_status": generation_status,
+                            "date_gen": date_gen,
+                            "programme_name": prgm_name,
+                            "programme_class":prg_class_id,
+                            "programme_type_id":programme.programme_type.id,
+                            "programme_type_name":programme.programme_type.title,
+                            "prgramme_duration":prgm_dur_count,
+                            "exam_code": exm_cd,
+                            "candidate_code": candidate_code,
+                            "month_year": mnth_n_yr,
+                            "exam_name": exm_nm,
+                            "user": candidate,
+                            "course_name": course_name,
+                            "sign": sign,
+                            "grade":ug_grade,
+                            "publish_date":publish_date,
+                            "verify": encrypted_message,
+                        }
+                        complete_data.append(data)
+                    complete_data = list(
+                        filter(
+                            lambda x: x.get("result_status") == "PASSED", complete_data
                         )
-                        creditslist.append(type_credit)
-                    creditlist=[item['credits'] for item in creditslist]
-                    result=[round((float(a) * float(b)),4) for a,b in zip(creditlist,numbers)]
-                    credittotal= sum(creditlist)
-                    totalmrk=round((sum(result)),4)
-                    gpoint=totalmrk/credittotal
-                    ug_grade=find_grade_ug(prgm_type,prg_grp_id,prg_class_id,gpoint)
-
-                    
-                    if is_failed:
-                        result_status = "FAILED"
-                    else:
-                        result_status = "PASSED"
-
-                    sem_list = [
-                                int(x.colg_batch_prgm_sem.prgm_semester.semester.title) 
-                                for x in StudentSemester.objects.filter(student_details = stud_det)
-                            ]
-
-                    mnth_n_yr,exm_cd,exm_nm = final_pass_month_and_year(sem_list,sgpaserilizer
-                    
-                    )          
-                    data = {
-                        "stud_det": stud_detail_id,
-                        "candidate_code": candidate_code,
-                        "candidate_name": fullname,
-                        "result_status": result_status,
-                        "prgm_class":prg_class,
-                        "generation_status": generation_status,
-                        "date_gen": date_gen,
-                        "programme_name": prgm_name,
-                        "programme_class":prg_class_id,
-                        "programme_type_id":programme.programme_type.id,
-                        "programme_type_name":programme.programme_type.title,
-                        "prgramme_duration":prgm_dur_count,
-                        "exam_code": exm_cd,
-                        "candidate_code": candidate_code,
-                        "month_year": mnth_n_yr,
-                        "exam_name": exm_nm,
-                        "user": candidate,
-                        "course_name": course_name,
-                        "sign": sign,
-                        "grade":ug_grade,
-                        "publish_date":publish_date,
-                        "verify": encrypted_message,
-                    }
-                    complete_data.append(data)
-                complete_data = list(
-                    filter(
-                        lambda x: x.get("result_status") == "PASSED", complete_data
                     )
-                )
 
                 return format_response(
                     True,
