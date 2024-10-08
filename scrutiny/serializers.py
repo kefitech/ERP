@@ -354,7 +354,7 @@ class ScrutinyEvaluationDetailsSerializer(serializers.ModelSerializer):
             
             dfm_id = obj.digital_false_no
             bund_cand = BundleCandidateMapper.objects.filter(digital_false_no = dfm_id, status_id__in = (ACTIVE_STATE, BUNDLE_HOLD))
-            seq_list = [x.sequence_no for x in bund_cand]
+            seq_list = [x.sequence_no for x in bund_cand if x.bundle.exam_center is None]
             
             ### In case of PG 3rd evaluation multiple sequence number are possible ###
             Sequence_number["eval1"]= Sequence_number["eval2"] = seq_list[0]
