@@ -2422,6 +2422,7 @@
             var llbSection = document.querySelector(".llb");
             var bpedSection = document.querySelector(".bped");
             var honorsSection = document.querySelector(".honors")
+            console.log(data)
 
             if (data.prgmTypeId == 7 && data.prgmGroupId == 3) {
                 $("#bedmod_tbl").hide();
@@ -2650,7 +2651,7 @@
                             <td class="border-l">${result.intern}</td>
                             `+(isAbsent?`<td class="border-l">-</td>`:`<td class="border-l">${result.total}</td>`)+`
                             `+(isAbsent?`<td class="border-l">-</td>`:`<td class="border-l">${result.gradePoint}</td>`)+`
-                            `+(isAbsent?`<td class="border-l">-</td>`:`<td class="border-l">${grades}</td>`)+`
+                            `+(isAbsent?`<td class="border-l">-</td>`:`<td class="border-l">${result.grade}</td>`)+`
                             `+(isAbsent?`<td class="border-l">-</td>`:`<td class="border-l">${result.creditPoint}</td>`)+`
                         </tr>`
                     )
@@ -2791,7 +2792,7 @@
                             <td class="border-l">${result.intern}</td>
                             `+(isAbsent?`<td class="border-l">-</td>`:`<td class="border-l">${result.total}</td>`)+`
                             `+(isAbsent?`<td class="border-l">-</td>`:`<td class="border-l">${result.gradePoint}</td>`)+`
-                            `+(isAbsent?`<td class="border-l">-</td>`:`<td class="border-l">${grades}</td>`)+`
+                            `+(isAbsent?`<td class="border-l">-</td>`:`<td class="border-l">${result.grade}</td>`)+`
                             `+(isAbsent?`<td class="border-l">-</td>`:`<td class="border-l">${result.creditPoint}</td>`)+`
                            </tr>`
                     )
