@@ -422,9 +422,12 @@ class ConsolidatedMarkListGenerate(APIView):
                     ,student_semester_course__prgm_sem_course__status_id=ACTIVE_STATE,status_id=26
                 )
                 examregsmplist=[]
+                examcrssmplist=[]
                 for i in examregcoursesmp:
                    examregsmplist.append(i.student_semester_course.id)
+                   examcrssmplist.append(i.student_semester_course.prgm_sem_course.course.code)
 
+                
                 
                 
 
@@ -462,6 +465,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     )
                 ).exclude(student_semester_course__id__in=examregsmplist)
 
+                
                 
 
 
@@ -2299,6 +2303,19 @@ class ConsolidatedMarkListGenerate(APIView):
 
                
                
+                # course cancel items to remove
+                items_to_remove = [crs for crs in finalmarkdata if crs["course_code"] in examcrssmplist]
+
+                # Remove the collected items from finalmarkdata
+                for crs in items_to_remove:
+                    finalmarkdata.remove(crs)
+                
+
+
+
+
+
+
                 data = {
                     "candidate_name": fullname,
                     "candidate_code": candidate_code,
@@ -20978,9 +20995,13 @@ class MarklistPortal(APIView):
                                 student_semester_course__student_semester__student_details__student__user_id=candidate
                                 ,student_semester_course__prgm_sem_course__status_id__in=ACTIVE_AND_CLOSED,status_id=26
                             )
+
+                            examcrssmplist=[]
+                            
                             
                             for i in examregcoursesmp:
                                 examregsmplist.append(i.student_semester_course.id)
+                                examcrssmplist.append(i.student_semester_course.prgm_sem_course.course.code)
 
 
 
@@ -23703,7 +23724,17 @@ class MarklistPortal(APIView):
                                         i["total"]=j["total"]
                                         grand_total+=i["total"]
                         
-                        print("grand_total",grand_total)
+                       
+                       
+                        # crs cancel items to remove
+                        items_to_remove = [crs for crs in finalmarkdata if crs["course_code"] in examcrssmplist]
+
+                        # Remove the collected items from finalmarkdata
+                        for crs in items_to_remove:
+                            finalmarkdata.remove(crs)
+                        
+                        
+                        
                         data = {
                             "candidate_name": fullname,
                             "candidate_code": candidate_code,
