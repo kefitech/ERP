@@ -3163,7 +3163,7 @@ class ProvisionalCandidates(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam,
-                    # student_semester__student_details__candidate_code="95822500003"
+                    # student_semester__student_details__candidate_code="94422638002"
 
                 )
                 .all().order_by("student_semester__student_details__candidate_code")
@@ -3274,23 +3274,142 @@ class ProvisionalCandidates(APIView):
                             # MPES  SPECIALIZATION------------------------------END-----------------------------------------------------
                   
                         if (prgm_type_id.id == CSS) :
+                
+                            sem_wise_courses =list(
+                                StudentSemesterCourse.objects.filter(
+                                    student_semester__student_details__student__user_id=candidate,
+                                    prgm_sem_course__programme_semester__programme_id=prgm_id,
+                                ).values(
+                                    course=F(
+                                        "prgm_sem_course__course"
+                                    ),
+                                    semester=F(
+                                        "student_semester__colg_batch_prgm_sem__prgm_semester__semester__title"
+                                    ),
+                                )
+                            )
+                            sem_dic = {}
+                            #----------SemWise allocation-----------------#
+
+
+                            for sem_wise_course in sem_wise_courses:
+                                semester = sem_wise_course.get("semester")
+                                semester_id = sem_wise_course.get("semester_id")
+                                course = sem_wise_course.get("course")
+
+                                semester_courses = sem_dic.get(semester, [])
+
+                                semester_courses.append(course)
+                                sem_dic[semester] = semester_courses
+
+                            
                            
 
-                            # Extracting sgpa and total_cp from the sgpa_mark_obj_list
-                            sgpa_cp_list = [(float(entry['sgpa']), float(entry['total_cp'])) for entry in sgpa_mark_obj_list]
+                            for key, val in sem_dic.items():
+                                # val is the list of course IDs, and we want to ensure all elements in val are accessed
+                                
+                                
+                                # Ensure you process the whole list in val
+                                crs_temp = (
+                                    CourseParamsValue.objects.filter(
+                                        course_id__in=val,  # This will use the entire list of course IDs
+                                        course_parms_programme_type__course_parms__title__in=[
+                                            "Internal Marks",
+                                            "External Marks",
+                                        ],
+                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                    )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        mrk_flt=Cast("course_parmas_value", FloatField())
+                                    )
+                                    .aggregate(max_mark=Sum("mrk_flt"))
+                                )
 
-                            # Calculating the sum of SGPA * total credit points
-                            total_weighted_sgpa = sum(sgpa * cp for sgpa, cp in sgpa_cp_list)
+                                course_temp_esa = (
+                                    CourseParamsValue.objects.filter(
+                                        course_id__in=val,  # Again, filtering using all course IDs in val
+                                        course_parms_programme_type__course_parms__title__in=[
+                                            "Course Pass Minimum",
+                                        ],
+                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                    )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        mrk_flt=Cast("course_parmas_value", FloatField())
+                                    )
+                                    .aggregate(min_mark=Sum("mrk_flt"))
+                                )
 
-                            # Calculating the total credit points
-                            total_credit_points = sum(cp for _, cp in sgpa_cp_list)
+                                course_temp_credits = (
+                                    CourseParamsValue.objects.filter(
+                                        course_id__in=val,  # Ensure you use the full list of course IDs
+                                        course_parms_programme_type__course_parms__title__in=[
+                                            "Credits",
+                                        ],
+                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                    )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        mrk_flt=Cast("course_parmas_value", FloatField())
+                                    )
+                                    .aggregate(credits=Sum("mrk_flt"))
+                                )
 
-                            # Calculate CGPA by dividing total weighted SGPA by total credit points
-                            if total_credit_points > 0:
-                                CSS_cgpa = total_weighted_sgpa / total_credit_points
-                                CSS_cgpa = float(str(CSS_cgpa)[:str(CSS_cgpa).find('.') + 4])
-                            else:
-                                CSS_cgpa = None
+                                tmp_dict = {}
+                                tmp_lst = list(
+                                    filter(
+                                        lambda x: x.get("semester") == key,sgpa_mark_obj_list
+                                    )
+                                )
+                                if tmp_lst:
+                                    tmp_dict = tmp_lst[0]
+                                    tmp_dict["max_mark"] = crs_temp["max_mark"]
+                                    tmp_dict["credits"] = course_temp_credits["credits"]
+                                    tmp_dict["min_mark"] = course_temp_esa["min_mark"]
+                                    
+                                    mark_dict_list = {
+                                       
+                                        "sgpa_mark": sgpa_mark_obj_list,
+                                    }
+                                
+
+
+                            
+                            totalcredpoints=0
+                            electivecreditpoints=0
+                            corecreditpoints=0
+                            for sgpa in mark_dict_list["sgpa_mark"]:
+                                   
+                                corecreditpoints += float(sgpa["core_credits_earned"])
+                                electivecreditpoints += float(sgpa["elective_credits_earned"])
+                                        
+                                totalcredpoints += float(sgpa['total_cp'])
+                    
+                                    
+                                    # Trim to 2 decimal places without rounding
+                            totalcredpoints_str = "{:.2f}".format(totalcredpoints)
+
+                                    # If you need it back as a float
+                            totalcredpoints = float(totalcredpoints_str)
+
+                                    
+                            credit=0
+                            credit_points=0
+                            for crd in mark_dict_list["sgpa_mark"]:
+                                
+                                credit+=float(crd["credits"])
+                                        # credit_points+=float(crd["credit_points"])
+                                    
+                            cgpa = totalcredpoints / credit
+                                
+                                                            
+                            cgpa = "{:.2f}".format(cgpa)                                     
+                                
+                           
 
                        
                         prgm_type=prgm_type_id.id
@@ -3312,8 +3431,7 @@ class ProvisionalCandidates(APIView):
                             grade_class = finalMpesGrade(mpes_cgpa)
 
                         elif prgm_type == 5:
-                            grade_class = CSS_Grade(CSS_cgpa)
-                            
+                            grade_class = CSS_Grade(cgpa)
 
                         else:
                             grade_class = find_grade_two(stud_det)
