@@ -9109,8 +9109,10 @@ class UGMarkListGenerate(APIView):
                             attnd_grade=student_attandance.stud_att_grade
                             
                     ## Improvement and Supplementary Course Filter ###
-                    if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
-                        finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
+                    
+                    if examregcousr:
+                        if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
+                            finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
 
                     # FOR BPED COURSE  
                     if program_class_id == BPED:
