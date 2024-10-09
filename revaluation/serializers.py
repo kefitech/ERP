@@ -1087,7 +1087,7 @@ class RevaluationScrutinyListSerializer(serializers.ModelSerializer):
 
     def get_scrutiny(self,obj):
         try:
-            scr_status = RevaluationCourse.objects.filter(digital_false_no = obj.digital_false_no,revaluation_application__revaluation_application_type__code = REV_APPLN_TYPE_SCRUTINY ).exists()
+            scr_status = RevaluationCourse.objects.filter(digital_false_no = obj.digital_false_no,revaluation_application__revaluation_application_type__code = REV_APPLN_TYPE_SCRUTINY,revaluation_application__status_id=ACTIVE_STATE).exists()
             return scr_status
         except Exception as e:
             logger.error(e,exc_info=True)
