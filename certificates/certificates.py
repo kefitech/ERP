@@ -7217,6 +7217,21 @@ class UGMarkListGenerate(APIView):
                         student_semester_course__student_semester__student_details__student__user_id=candidate,
                     ).exclude(status_id__in=[69,26])
 
+
+                    examregcoursesmp =  ExamRegistrationCourseMapper.objects.filter(
+                        exam_registration__in=examreg,
+                        student_semester_course__student_semester__student_details__student__user_id=candidate
+                        ,student_semester_course__prgm_sem_course__status_id=ACTIVE_STATE,status_id=26
+                    )
+
+                    examregsmplist=[]
+                    examcrssmplist=[]
+                    for i in examregcoursesmp:
+                        examregsmplist.append(i.student_semester_course.id)
+                        examcrssmplist.append(i.student_semester_course.prgm_sem_course.course.code)
+
+                    
+
                     # f"{examregcousr=}")
 
                     digitfalsenum = set(
@@ -8282,6 +8297,7 @@ class UGMarkListGenerate(APIView):
                                                 "credits":j["credits"]
                                             }
                                         )
+                                        
                                     course_codes.add(j["coure"])
                                 if j["course_type"] == 13:
                                     
@@ -8975,6 +8991,8 @@ class UGMarkListGenerate(APIView):
                     )
                     
                     for mrk in finalmarkdata:
+
+                        
                         # (f"{is_pass=}")
                         # (f"{mrk.get('externalstatus')=}")
                         is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
@@ -9124,6 +9142,13 @@ class UGMarkListGenerate(APIView):
                                 totalcreditpoints += float(i["credit_point"])
                             totalcredits += float(i["credits"])
                         
+                    
+                    # course cancel items to remove
+                    items_to_remove = [crs for crs in finalmarkdata if crs["course_code"] in examcrssmplist]
+
+                    # Remove the collected items from finalmarkdata
+                    for crs in items_to_remove:
+                        finalmarkdata.remove(crs)
                     
                     data = {
                         "candidate_name": fullname,
@@ -19180,7 +19205,19 @@ class MarklistPortal(APIView):
                     examregcousr = ExamRegistrationCourseMapper.objects.filter(
                         exam_registration__in=examreg,
                         student_semester_course__student_semester__student_details__student__user_id=candidate,
-                        )
+                        ).exclude(status_id__in=[69,26])
+
+                    examregcoursesmp =  ExamRegistrationCourseMapper.objects.filter(
+                        exam_registration__in=examreg,
+                        student_semester_course__student_semester__student_details__student__user_id=candidate
+                        ,student_semester_course__prgm_sem_course__status_id=ACTIVE_STATE,status_id=26
+                    )
+
+                    examregsmplist=[]
+                    examcrssmplist=[]
+                    for i in examregcoursesmp:
+                        examregsmplist.append(i.student_semester_course.id)
+                        examcrssmplist.append(i.student_semester_course.prgm_sem_course.course.code)
 
                
 
@@ -20848,6 +20885,13 @@ class MarklistPortal(APIView):
                             totalcreditpoints += float(i["credit_point"])
                             totalcredits += float(i["credits"])
                        
+                    
+                    # crs cancel items to remove
+                    items_to_remove = [crs for crs in finalmarkdata if crs["course_code"] in examcrssmplist]
+
+                        # Remove the collected items from finalmarkdata
+                    for crs in items_to_remove:
+                        finalmarkdata.remove(crs)
 
 
 
