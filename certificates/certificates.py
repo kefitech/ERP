@@ -10302,6 +10302,18 @@ class GenerateUGConsolidate(APIView):
                         student_semester_course__student_semester__student_details__student__user_id=candidate,
                         ).exclude( Q(status_id__in=[25,26]) | Q(status__isnull=True)).distinct()
 
+                       
+                        examregcoursesmp =  ExamRegistrationCourseMapper.objects.filter(
+                          
+                            student_semester_course__student_semester__student_details__student__user_id=candidate
+                            ,student_semester_course__prgm_sem_course__status_id=ACTIVE_STATE,status_id=26
+                        )
+                      
+                       
+                        examcrssmplist=[]
+                        for i in examregcoursesmp:
+                            
+                            examcrssmplist.append(i.student_semester_course.prgm_sem_course.course.code)
 
 
                         digitfalsenum_raw = set(
@@ -12250,6 +12262,17 @@ class GenerateUGConsolidate(APIView):
                             data_dict = {'semester_id': semester_id, 'attendgrade': grade}
                             reformatted_data.append(data_dict)
                         
+
+
+                        # course cancel items to remove
+                        items_to_remove = [crs for crs in finalmarkdata if crs["course_code"] in examcrssmplist]
+                        
+                        # Remove the collected items from finalmarkdata
+                        for crs in items_to_remove:
+                            finalmarkdata.remove(crs)
+
+
+
                         data = {
                             "candidate_name": fullname,
                             "candidate_code": candidate_code,
@@ -26788,6 +26811,21 @@ class ConsolidatedPortal(APIView):
                             student_semester_course__student_semester__student_details__student__user_id=candidate,
                             ).exclude( Q(status_id__in=[25,26] or EXAM_CANCEL) | Q(status__isnull=True)).distinct()
 
+
+                            examregcoursesmp =  ExamRegistrationCourseMapper.objects.filter(
+                          
+                                student_semester_course__student_semester__student_details__student__user_id=candidate
+                                ,student_semester_course__prgm_sem_course__status_id=ACTIVE_STATE,status_id=26
+                            )
+                        
+                        
+                            examcrssmplist=[]
+                            for i in examregcoursesmp:
+                                
+                                examcrssmplist.append(i.student_semester_course.prgm_sem_course.course.code)
+
+                            
+
                             digitfalsenum_raw = set(
                             DigitalFalseNumber.objects.filter(
                                 exam_registration_course__in=examregcousr
@@ -28641,6 +28679,14 @@ class ConsolidatedPortal(APIView):
                             ccpa=float("{:.3f}".format(round((bedcgpa/tcredit),3)))
                             bedpercentage=float("{:.2f}".format(round((ccpa*10),2)))
                             bedpercentagegrade=find_grade_ug(prg_type,prg_grp,prg_class,ccpa)
+
+                            # course cancel items to remove
+                            items_to_remove = [crs for crs in finalmarkdata if crs["course_code"] in examcrssmplist]
+                            
+                            # Remove the collected items from finalmarkdata
+                            for crs in items_to_remove:
+                                finalmarkdata.remove(crs)
+
 
                             data = {
                                 "candidate_name": fullname,
