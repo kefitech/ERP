@@ -7315,7 +7315,14 @@ class UGMarkListGenerate(APIView):
                             )
                     
                     for intern in internalmark:
+                        course_code_ca=[]
+                        ca_examid=''
+                        if intern.exam:
+                            course_code_ca.append(intern.student_semester_course.prgm_sem_course.course.code)
+                            ca_examid=intern.exam.id
+
                         
+                       
                         core_credit = (
                                 CourseParamsValue.objects.filter(
                                     course_id=intern.student_semester_course.prgm_sem_course.course.id,
@@ -7381,7 +7388,7 @@ class UGMarkListGenerate(APIView):
                             
                             check_intern_improv = intern.internal_mark_type
                             if check_intern_improv:
-                                print("yes")
+                               
 
                                 studsemcrs= intern.student_semester_course.id
                                 
@@ -7390,37 +7397,84 @@ class UGMarkListGenerate(APIView):
                                  student_semester_course=studsemcrs
                                 ).exclude(status_id__in=[69,26])
 
-                                for extype in examcrs:
-                                    if extype.exam_type.id == 3:
-                                        exmreg_id = extype.exam_registration.id
+                                if not examcrs:
+                                    
+                                    if intern.exam:
+
+                                        exmreg_id=intern.exam.id
                                         
+
                                         
-                                        # Ensure you get a single instance of ExamRegistration
-                                        exam_registration = ExamRegistration.objects.get(id=exmreg_id)
                                         
                                         # Now get the single instance of Examination
-                                        exam_code = Examination.objects.get(id=exam_registration.exam.id).code
+                                        exam_code = Examination.objects.get(id=exmreg_id).code
                                         
                                         current_examcode=int(current_examcode)
                                         exam_code=int(exam_code)
 
                                        
-                                        if current_examcode > exam_code:
+
+                                       
+                                        if current_examcode >= exam_code:
 
                                             lenth = len(intern.internal_mark) - 1
                                             myStr = intern.internal_mark[2:lenth]
-
+                                           
                                             decrypted_message = f_mark.decrypt(
                                                 (str(myStr).encode())
                                             )
                                         else :
 
-                                            lenth = len(intern.old_internal) - 1
-                                            myStr = intern.old_internal[2:lenth]
+                                            if intern.old_internal == "AB":
 
-                                            decrypted_message = f_mark.decrypt(
-                                                (str(myStr).encode())
-                                            )
+                                                decrypted_message="AB"
+                                            
+                                            else:
+
+                                                lenth = len(intern.old_internal) - 1
+                                                myStr = intern.old_internal[2:lenth]
+                                               
+                                                decrypted_message = f_mark.decrypt(
+                                                    (str(myStr).encode())
+                                                )
+                            
+                                       
+
+                                else:
+
+                                    for extype in examcrs:
+                                       
+                                        if extype.exam_type.id == 3:
+                                         
+                                            exmreg_id = extype.exam_registration.id
+                                            
+                                            
+                                            # Ensure you get a single instance of ExamRegistration
+                                            exam_registration = ExamRegistration.objects.get(id=exmreg_id)
+                                            
+                                            # Now get the single instance of Examination
+                                            exam_code = Examination.objects.get(id=exam_registration.exam.id).code
+                                            
+                                            current_examcode=int(current_examcode)
+                                            exam_code=int(exam_code)
+
+                                        
+                                            if current_examcode > exam_code:
+
+                                                lenth = len(intern.internal_mark) - 1
+                                                myStr = intern.internal_mark[2:lenth]
+                                              
+                                                decrypted_message = f_mark.decrypt(
+                                                    (str(myStr).encode())
+                                                )
+                                            else :
+
+                                                lenth = len(intern.old_internal) - 1
+                                                myStr = intern.old_internal[2:lenth]
+                                               
+                                                decrypted_message = f_mark.decrypt(
+                                                    (str(myStr).encode())
+                                                )
                             
                             else :    
                                 lenth = len(intern.internal_mark) - 1
@@ -7429,20 +7483,39 @@ class UGMarkListGenerate(APIView):
                                 decrypted_message = f_mark.decrypt(
                                     (str(myStr).encode())
                                 )
-                            internal_mark_dict = {
-                                "internal_mark": decrypted_message.decode()
-                            }
+
+                            if decrypted_message == "AB":
+
+                                internal_mark_dict = {
+                                "internal_mark": decrypted_message
+                                }
+                            
+                            else:
+
+                                internal_mark_dict = {
+                                    "internal_mark": decrypted_message.decode()
+                                }
 
                             intrr_value = internal_mark_dict["internal_mark"]
-                            inter = float(intrr_value)
+                           
+                            if intrr_value:
+                                if intrr_value == "AB":
+                                    
+                                    inter = intrr_value
+                                else:
+                                    inter = float(intrr_value)
                             
+                            
+                                
                             intrr_vale = list(
                                 filter(
                                     lambda x: x.get("course_code") == cours_code,
                                     internalmark_list,
                                 )
                             )
+                            
                             if intrr_vale:
+                                
                                 inter_value_dict = intrr_vale[0]
                                 inter_value_dict["intern"] += inter
 
@@ -8227,7 +8300,10 @@ class UGMarkListGenerate(APIView):
                                         if crs:
                                             intern_max = crs[0].get("mrk_flt")
                                         # f"{intern_max=}")
-                                        x = float(inte["intern"])
+                                        if inte["intern"] == "AB":
+                                            x=inte["intern"]
+                                        else:
+                                            x = float(inte["intern"])
                                         
                                         external_data.append(
                                             {
@@ -8989,87 +9065,128 @@ class UGMarkListGenerate(APIView):
                         )
                         == 0
                     )
+
+
+                    # code for CA Supplymentry -----------------------------------------------------
+
+                    if not examregcousr.exists():
+
+                        if ca_examid:
+                            
+                              
+                            finalmarkdata = [mrk for mrk in finalmarkdata if mrk.get('course_code') in course_code_ca]
+
+                            crs_prms_value = (
+                            CourseParamsValue.objects.filter(
+                                course__code__in=course_code_ca,
+                                course_parms_programme_type__course_parms__title="Internal Marks",
+                                course_parms_programme_type__programme_type_id=prgm_type_id,
+                            )
+                            .values("course__code")
+                            .order_by("course__code")
+                            .annotate(
+                                mrk_flt=Cast("course_parmas_value", FloatField())
+                            )
+                            .annotate(max_mark=Sum("mrk_flt"))
+                            )
+
+                            for cr in crs_prms_value:
+                                for crscode in finalmarkdata:
+                                    
+                                    if cr["course__code"] == crscode["course_code"]:
+
+                                        crscode["intern_max"] = cr["max_mark"]
+
+
+                            
+                           
+                       
+                    else : 
                     
-                    for mrk in finalmarkdata:
+                        for mrk in finalmarkdata:
 
-                        
-                        # (f"{is_pass=}")
-                        # (f"{mrk.get('externalstatus')=}")
-                        is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
-                        intern_ = mrk.get("intern", 0.0)
-                        intern_max = mrk.get("intern_max", 0.0)
-                        intern_min = mrk.get("intern_min", 0.0)
-                        if intern_ != "-":
-                            ca_awarded += intern_
-                        if intern_max != "-":
-                            # intern_max)
-                            ca_max += intern_max
-                        if intern_min != "-":
-                            ca_min += intern_min
+                            
+                            # (f"{is_pass=}")
+                            # (f"{mrk.get('externalstatus')=}")
+                            is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
+                            intern_ = mrk.get("intern", 0.0)
+                            intern_max = mrk.get("intern_max", 0.0)
+                            intern_min = mrk.get("intern_min", 0.0)
+                            if intern_ != "-" and intern_ != "AB":
+                                
+                                ca_awarded += intern_
+                            if intern_max != "-":
+                                # intern_max)
+                                ca_max += intern_max
+                            if intern_min != "-":
+                                ca_min += intern_min
 
-                        if mrk.get("final") == "-":
-                            esa_awarded += 0.0
-                            if mrk.get("grade") == "ABSENT":
-                                mrk["final"] = "AB"
-                        else:
-                            esa_awarded += mrk.get("final", 0.0)
-                        if (
-                            mrk.get("external_max", "-") == "-"
-                            or mrk.get("external_max") is None
-                        ):
-                            esa_max += 0.0
-                        else:
-                            esa_max += mrk.get("external_max", 0)
+                            
 
-                        if mrk.get("external_min") == "-":
-                            esa_min += 0.0
-                        else:
-                            esa_min += mrk.get("external_min")
-
-                        if mrk.get("total") == "-":
-                            total_awarded += 0.0
-                        else:
-                            total_awarded += float(mrk.get("total", 0.0))
-                        if mrk.get("external_max") == "-":
-                            if mrk.get("intern_max") == "-":
-                                total_max += 0.0
+                            if mrk.get("final") == "-":
+                                esa_awarded += 0.0
+                                if mrk.get("grade") == "ABSENT":
+                                    mrk["final"] = "AB"
                             else:
-                                total_max += mrk.get("intern_max")
-                        else:
-                            if mrk.get("intern_max") == "-":
-                                if mrk.get("external_max") is None:
-                                    total_max += 0
+                                esa_awarded += mrk.get("final", 0.0)
+                            if (
+                                mrk.get("external_max", "-") == "-"
+                                or mrk.get("external_max") is None
+                            ):
+                                esa_max += 0.0
+                            else:
+                                esa_max += mrk.get("external_max", 0)
+
+                            if mrk.get("external_min") == "-":
+                                esa_min += 0.0
+                            else:
+                                esa_min += mrk.get("external_min")
+
+                            if mrk.get("total") == "-" or mrk.get("total") == "AB":
+                                total_awarded += 0.0
+                            else:
+                                
+                                total_awarded += float(mrk.get("total", 0.0))
+                            if mrk.get("external_max") == "-":
+                                if mrk.get("intern_max") == "-":
+                                    total_max += 0.0
                                 else:
-                                    total_max += mrk.get("external_max")
+                                    total_max += mrk.get("intern_max")
                             else:
-                                total_max += mrk.get("external_max") + mrk.get(
-                                    "intern_max"
-                                )
-                        if mrk.get("course_min") == "-":
-                            total_min += 0.0
-                        else:
-                            total_min += mrk.get("course_min")
+                                if mrk.get("intern_max") == "-":
+                                    if mrk.get("external_max") is None:
+                                        total_max += 0
+                                    else:
+                                        total_max += mrk.get("external_max")
+                                else:
+                                    total_max += mrk.get("external_max") + mrk.get(
+                                        "intern_max"
+                                    )
+                            if mrk.get("course_min") == "-":
+                                total_min += 0.0
+                            else:
+                                total_min += mrk.get("course_min")
 
-                        # #f"{total_min=}")
-                        # #f"{mrk.get('intern_min')=}")
-                        # #f"{mrk.get('external_min')=}")
-                        if mrk.get("external_min") == 0.0:
-                            mrk["external_min"] = "-"
+                            # #f"{total_min=}")
+                            # #f"{mrk.get('intern_min')=}")
+                            # #f"{mrk.get('external_min')=}")
+                            if mrk.get("external_min") == 0.0:
+                                mrk["external_min"] = "-"
 
-                        if mrk.get("course_min") == 0.0:
-                            mrk["course_min"] = "-"
+                            if mrk.get("course_min") == 0.0:
+                                mrk["course_min"] = "-"
 
-                        if mrk.get("final") == 0.0:
-                            mrk["final"] = "AB"
+                            if mrk.get("final") == 0.0:
+                                mrk["final"] = "AB"
 
-                        if mrk.get("external_max") == 0.0:
-                            mrk["external_max"] = "-"
-                        if mrk.get("total") == 0.0:
-                            mrk["total"] = "-"
-                        if mrk.get("total_min") == 0.0:
-                            mrk["total_min"] = "-"
-                        if mrk.get("total_max") == 0.0:
-                            mrk["total_max"] = "-"
+                            if mrk.get("external_max") == 0.0:
+                                mrk["external_max"] = "-"
+                            if mrk.get("total") == 0.0 or mrk.get("total") == "AB":
+                                mrk["total"] = "-"
+                            if mrk.get("total_min") == 0.0:
+                                mrk["total_min"] = "-"
+                            if mrk.get("total_max") == 0.0:
+                                mrk["total_max"] = "-"
 
                     if (ca_min == 0.0) or (ca_min == 0):
                         ca_min = "-"
@@ -19229,6 +19346,8 @@ class MarklistPortal(APIView):
                         exam_registration__in=examreg,
                         student_semester_course__student_semester__student_details__student__user_id=candidate,
                         ).exclude(status_id__in=[69,26])
+                    
+                    
 
                     examregcoursesmp =  ExamRegistrationCourseMapper.objects.filter(
                         exam_registration__in=examreg,
@@ -19304,6 +19423,13 @@ class MarklistPortal(APIView):
                     
                     for intern in internalmark:
 
+                        course_code_ca=[]
+                        ca_examid=''
+                        if intern.exam:
+                            course_code_ca.append(intern.student_semester_course.prgm_sem_course.course.code)
+                            ca_examid=intern.exam.id
+
+
                         core_credit = (
                                 CourseParamsValue.objects.filter(
                                     course_id=intern.student_semester_course.prgm_sem_course.course.id,
@@ -19349,20 +19475,130 @@ class MarklistPortal(APIView):
                             max_mark = intrl_[0].get("max_mark")
 
                         if intern:
-                            # ("intern enteered")
+                            
+                            check_intern_improv = intern.internal_mark_type
+                            if check_intern_improv:
+                               
 
-                            lenth = len(intern.internal_mark) - 1
-                            myStr = intern.internal_mark[2:lenth]
+                                studsemcrs= intern.student_semester_course.id
+                                
+                                
+                                examcrs = ExamRegistrationCourseMapper.objects.filter(
+                                 student_semester_course=studsemcrs
+                                ).exclude(status_id__in=[69,26])
 
-                            decrypted_message = f_mark.decrypt(
-                                (str(myStr).encode())
-                            )
-                            internal_mark_dict = {
-                                "internal_mark": decrypted_message.decode()
-                            }
+                                if not examcrs:
+                                    
+                                    if intern.exam:
+
+                                        exmreg_id=intern.exam.id
+                                        
+
+                                        
+                                        
+                                        # Now get the single instance of Examination
+                                        exam_code = Examination.objects.get(id=exmreg_id).code
+                                        
+                                        current_examcode=int(current_examcode)
+                                        exam_code=int(exam_code)
+
+                                       
+
+                                       
+                                        if current_examcode >= exam_code:
+
+                                            lenth = len(intern.internal_mark) - 1
+                                            myStr = intern.internal_mark[2:lenth]
+                                           
+                                            decrypted_message = f_mark.decrypt(
+                                                (str(myStr).encode())
+                                            )
+                                        else :
+
+                                            if intern.old_internal == "AB":
+
+                                                decrypted_message="AB"
+                                            
+                                            else:
+
+                                                lenth = len(intern.old_internal) - 1
+                                                myStr = intern.old_internal[2:lenth]
+                                               
+                                                decrypted_message = f_mark.decrypt(
+                                                    (str(myStr).encode())
+                                                )
+                            
+                                       
+
+                                else:
+
+                                    for extype in examcrs:
+                                       
+                                        if extype.exam_type.id == 3:
+                                         
+                                            exmreg_id = extype.exam_registration.id
+                                            
+                                            
+                                            # Ensure you get a single instance of ExamRegistration
+                                            exam_registration = ExamRegistration.objects.get(id=exmreg_id)
+                                            
+                                            # Now get the single instance of Examination
+                                            exam_code = Examination.objects.get(id=exam_registration.exam.id).code
+                                            
+                                            current_examcode=int(current_examcode)
+                                            exam_code=int(exam_code)
+
+                                        
+                                            if current_examcode > exam_code:
+
+                                                lenth = len(intern.internal_mark) - 1
+                                                myStr = intern.internal_mark[2:lenth]
+                                              
+                                                decrypted_message = f_mark.decrypt(
+                                                    (str(myStr).encode())
+                                                )
+                                            else :
+
+                                                lenth = len(intern.old_internal) - 1
+                                                myStr = intern.old_internal[2:lenth]
+                                               
+                                                decrypted_message = f_mark.decrypt(
+                                                    (str(myStr).encode())
+                                                )
+                            
+                            else :    
+                                lenth = len(intern.internal_mark) - 1
+                                myStr = intern.internal_mark[2:lenth]
+
+                                decrypted_message = f_mark.decrypt(
+                                    (str(myStr).encode())
+                                )
+
+
+
+                            
+                            if decrypted_message == "AB":
+
+                                internal_mark_dict = {
+                                "internal_mark": decrypted_message
+                                }
+                            
+                            else:
+
+                                internal_mark_dict = {
+                                    "internal_mark": decrypted_message.decode()
+                                }
 
                             intrr_value = internal_mark_dict["internal_mark"]
-                            inter = float(intrr_value)
+                            if intrr_value:
+                                if intrr_value == "AB":
+                                    
+                                    inter = intrr_value
+                                else:
+                                    inter = float(intrr_value)
+                            
+                            
+                            
                             intrr_vale = list(
                                 filter(
                                     lambda x: x.get("course_code") == cours_code,
@@ -20100,7 +20336,10 @@ class MarklistPortal(APIView):
                                         if crs:
                                             intern_max = crs[0].get("mrk_flt")
                                     # f"{intern_max=}")
-                                        x = float(inte["intern"])
+                                        if inte["intern"] == "AB":
+                                            x=inte["intern"]
+                                        else:
+                                            x = float(inte["intern"])
                                        
                                         
                                         external_data.append(
@@ -20327,6 +20566,7 @@ class MarklistPortal(APIView):
                         graderesultstatr = []
                        
                         for j in external_data:
+                            
                             # "herre...")
                             new_data.append(
                                 {
@@ -20341,8 +20581,8 @@ class MarklistPortal(APIView):
                                     "gradestatus": "ABSENT",
                                     "total": j["total"],
                                     "grade": "ABSENT",
-                                    "grade_point": j["grade_point"],
-                                "   credit_point": j["credit_point"],
+                                    "grade_point": "-",
+                                    "credit_point": "-",
                                     "intern": j["intern"],
                                 }
                             )
@@ -20754,87 +20994,128 @@ class MarklistPortal(APIView):
                         )
                         == 0
                     )
-                    if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
-                        finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
-                    for mrk in finalmarkdata:
-                        # (f"{is_pass=}")
-                        # (f"{mrk.get('externalstatus')=}")
-                        is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
-                        intern_ = mrk.get("intern", 0.0)
-                        intern_max = mrk.get("intern_max", 0.0)
-                        intern_min = mrk.get("intern_min", 0.0)
-                        intern_min = mrk.get("intern_min", 0.0)
-                        if intern_ != "-":
-                            ca_awarded += intern_
+                    if examregcousr:
+                        if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
+                            finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
+
+
+
+                    # code for CA Supplymentry -----------------------------------------------------
+
+                    if not examregcousr.exists():
+
+                        if ca_examid:
+                            
+                              
+                            finalmarkdata = [mrk for mrk in finalmarkdata if mrk.get('course_code') in course_code_ca]
+
+                            crs_prms_value = (
+                            CourseParamsValue.objects.filter(
+                                course__code__in=course_code_ca,
+                                course_parms_programme_type__course_parms__title="Internal Marks",
+                                course_parms_programme_type__programme_type_id=prgm_type_id,
+                            )
+                            .values("course__code")
+                            .order_by("course__code")
+                            .annotate(
+                                mrk_flt=Cast("course_parmas_value", FloatField())
+                            )
+                            .annotate(max_mark=Sum("mrk_flt"))
+                            )
+
+                            for cr in crs_prms_value:
+                                for crscode in finalmarkdata:
+                                    
+                                    if cr["course__code"] == crscode["course_code"]:
+
+                                        crscode["intern_max"] = cr["max_mark"]
+
+
+                            
+                           
                        
-                        if intern_max != "-" :
-                            # intern_max)
-                            ca_max += intern_max
-                        if intern_min != "-":
-                            ca_min += intern_min
-                        if mrk.get("final") == "-":
-                            esa_awarded += 0.0
-                            if mrk.get("grade") == "ABSENT":
-                                mrk["final"] = "AB"
-                        else:
-                            esa_awarded += mrk.get("final", 0.0)
-                        if (
-                            mrk.get("external_max", "-") == "-"
-                            or mrk.get("external_max") is None
-                        ):
-                            esa_max += 0.0
-                        else:
-                            esa_max += mrk.get("external_max", 0)
+                    else : 
+                    
 
-                        if mrk.get("external_min") == "-":
-                            esa_min += 0.0
-                        else:
-                            esa_min += mrk.get("external_min")
-
-                        if mrk.get("total") == "-":
-                            total_awarded += 0.0
-                        else:
-                            total_awarded += float(mrk.get("total", 0.0))
-                        if mrk.get("external_max") == "-":
-                            if mrk.get("intern_max") == "-":
-                                total_max += 0.0
+                        for mrk in finalmarkdata:
+                            # (f"{is_pass=}")
+                            # (f"{mrk.get('externalstatus')=}")
+                            is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
+                            intern_ = mrk.get("intern", 0.0)
+                            intern_max = mrk.get("intern_max", 0.0)
+                            intern_min = mrk.get("intern_min", 0.0)
+                            intern_min = mrk.get("intern_min", 0.0)
+                            if intern_ != "-" and intern_ != "AB":
+                                ca_awarded += intern_
+                        
+                            if intern_max != "-" :
+                                # intern_max)
+                                ca_max += intern_max
+                            if intern_min != "-":
+                                ca_min += intern_min
+                            if mrk.get("final") == "-":
+                                esa_awarded += 0.0
+                                if mrk.get("grade") == "ABSENT":
+                                    mrk["final"] = "AB"
                             else:
-                                total_max += mrk.get("intern_max")
-                        else:
-                            if mrk.get("intern_max") == "-":
-                                if mrk.get("external_max") is None:
-                                    total_max += 0
+                                esa_awarded += mrk.get("final", 0.0)
+                            if (
+                                mrk.get("external_max", "-") == "-"
+                                or mrk.get("external_max") is None
+                            ):
+                                esa_max += 0.0
+                            else:
+                                esa_max += mrk.get("external_max", 0)
+
+                            if mrk.get("external_min") == "-":
+                                esa_min += 0.0
+                            else:
+                                esa_min += mrk.get("external_min")
+
+                            if mrk.get("total") == "-" or mrk.get("total") == "AB":
+                                total_awarded += 0.0
+                            else:
+                                total_awarded += float(mrk.get("total", 0.0))
+                            if mrk.get("external_max") == "-":
+                                if mrk.get("intern_max") == "-":
+                                    total_max += 0.0
                                 else:
-                                    total_max += mrk.get("external_max")
+                                    total_max += mrk.get("intern_max")
                             else:
-                                total_max += mrk.get("external_max") + mrk.get(
-                                    "intern_max"
-                                )
-                        if mrk.get("course_min") == "-":
-                            total_min += 0.0
-                        else:
-                            total_min += mrk.get("course_min")
+                                if mrk.get("intern_max") == "-":
+                                    if mrk.get("external_max") is None:
+                                        total_max += 0
+                                    else:
+                                        total_max += mrk.get("external_max")
+                                else:
+                                    total_max += mrk.get("external_max") + mrk.get(
+                                        "intern_max"
+                                    )
+                            if mrk.get("course_min") == "-":
+                                total_min += 0.0
+                            else:
+                                total_min += mrk.get("course_min")
 
-                        # #f"{total_min=}")
-                        # #f"{mrk.get('intern_min')=}")
-                        # #f"{mrk.get('external_min')=}")
-                        if mrk.get("external_min") == 0.0:
-                            mrk["external_min"] = "-"
+                            # #f"{total_min=}")
+                            # #f"{mrk.get('intern_min')=}")
+                            # #f"{mrk.get('external_min')=}")
+                            if mrk.get("external_min") == 0.0:
+                                mrk["external_min"] = "-"
 
-                        if mrk.get("course_min") == 0.0:
-                            mrk["course_min"] = "-"
+                            if mrk.get("course_min") == 0.0:
+                                mrk["course_min"] = "-"
 
-                        if mrk.get("final") == 0.0:
-                            mrk["final"] = "AB"
+                            if mrk.get("final") == 0.0:
+                                mrk["final"] = "AB"
 
-                        if mrk.get("external_max") == 0.0:
-                            mrk["external_max"] = "-"
-                        if mrk.get("total") == 0.0:
-                            mrk["total"] = "-"
-                        if mrk.get("total_min") == 0.0:
-                            mrk["total_min"] = "-"
-                        if mrk.get("total_max") == 0.0:
-                            mrk["total_max"] = "-"
+                            if mrk.get("external_max") == 0.0:
+                                mrk["external_max"] = "-"
+                            if mrk.get("total") == 0.0 or mrk.get("total") == "AB":
+                                mrk["total"] = "-"
+                            if mrk.get("total_min") == 0.0:
+                                mrk["total_min"] = "-"
+                            if mrk.get("total_max") == 0.0:
+                                mrk["total_max"] = "-"
 
                     if (ca_min == 0.0) or (ca_min == 0):
                         ca_min = "-"

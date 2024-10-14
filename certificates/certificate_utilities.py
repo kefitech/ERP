@@ -620,6 +620,11 @@ def find_class(agr_total, gnd_total,prg_class_id):
 
 
 def find_gpa_bed(prg_type, prg_grp, prg_class, ca, totalec):
+   
+   
+    if ca == 'AB':
+        
+        return 0.0
 
     if prg_type == 8 and prg_grp == 3 and prg_class == 15:
 
