@@ -13811,7 +13811,12 @@ class GenerateUGConsolidate(APIView):
                                 cgpa = totalcredpoints / credit
                                 
                                                             
-                                cgpa = "{:.2f}".format(cgpa)                                     
+                                cgpa = (cgpa * 100 + 0.5) // 1 / 100
+                                cgpa = "{:.2f}".format(cgpa)
+
+                               
+
+                                                                 
                                 
                                 final_Grdae=CSS_Grade(cgpa)
                                 
@@ -25649,7 +25654,9 @@ class ConsolidatedPortal(APIView):
                                     cgpa = totalcredpoints / credit
                                     
                                                                 
-                                    cgpa = "{:.2f}".format(cgpa)                                     
+                                    cgpa = (cgpa * 100 + 0.5) // 1 / 100
+                                    cgpa = "{:.2f}".format(cgpa)
+                           
                                     
                                     final_Grdae=CSS_Grade(cgpa)
                                     
