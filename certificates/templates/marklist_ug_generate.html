@@ -3874,12 +3874,28 @@
                 results_plvf = results_total.filter((obj) => (!('courseType' in obj)) || ($.inArray(obj.courseType, plvf_course_types) !== -1))
                 console.log(results_plvf)
 
+                theory = results_total.filter(obj => 
+                    obj.hasOwnProperty('courseCode') && obj.courseCode.includes("CC")
+                    );
+                
+                practicum = results_total.filter(obj => 
+                    obj.hasOwnProperty('courseCode') && obj.courseCode.includes("PC")
+                    );
+                
+                Teaching = results_total.filter(obj => 
+                    obj.hasOwnProperty('courseCode') && obj.courseCode.includes("TP")
+                    );
+                
+                Internship = results_total.filter(obj => 
+                    obj.hasOwnProperty('courseCode') && obj.courseCode.includes("IN")
+                    );
+
                 tbody.append(
                         `<tr>
                             <th colspan="12" style="border: 1px solid gray; text-align:center">Part A: Theory Course</th>
                         </tr>`
                     )
-                $.each(results, function (index, result) {
+                $.each(theory, function (index, result) {
                     tbody.append(
                         `<tr>
                             <td class="border-l">${result.courseCode}</td>
@@ -3902,7 +3918,7 @@
                             <th colspan="12" style="border: 1px solid gray; text-align:center">Part B: Practicum</th>
                         </tr>`
                     )
-                $.each(results_plvf, function (index, result) {
+                $.each(practicum, function (index, result) {
                 tbody.append(
                     `<tr>
                         <td class="border-l">${result.courseCode}</td>
@@ -3919,7 +3935,55 @@
                         <td class="border-l">${result.creditPoint}</td>
                     </tr>`
                 )
-            });
+                });
+
+                tbody.append(
+                        `<tr>
+                            <th colspan="12" style="border: 1px solid gray; text-align:center">Part C: Teaching Practice</th>
+                        </tr>`
+                    )
+                $.each(Teaching, function (index, result) {
+                tbody.append(
+                    `<tr>
+                        <td class="border-l">${result.courseCode}</td>
+                        <td class="border-l" style="text-align: left;">${result.courseName}</td>
+                        <td class="border-l">${result.credits}</td>
+                        <td class="border-l">${result.intern}</td>
+                        <td class="border-l">${result.final}</td>
+                        <td class="border-l">${result.total}</td>
+                        <td class="border-l">${result.internMax}</td>
+                        <td class="border-l">${result.externalMax}</td>
+                        <td class="border-l">${result.internMax + result.externalMax}</td>
+                        <td class="border-l">${result.grade}</td>
+                        <td class="border-l">${result.gradePoint}</td>
+                        <td class="border-l">${result.creditPoint}</td>
+                    </tr>`
+                )
+                });
+
+                tbody.append(
+                        `<tr>
+                            <th colspan="12" style="border: 1px solid gray; text-align:center">Part E: Internship</th>
+                        </tr>`
+                    )
+                $.each(Internship, function (index, result) {
+                tbody.append(
+                    `<tr>
+                        <td class="border-l">${result.courseCode}</td>
+                        <td class="border-l" style="text-align: left;">${result.courseName}</td>
+                        <td class="border-l">${result.credits}</td>
+                        <td class="border-l">${result.intern}</td>
+                        <td class="border-l">${result.final}</td>
+                        <td class="border-l">${result.total}</td>
+                        <td class="border-l">${result.internMax}</td>
+                        <td class="border-l">${result.externalMax}</td>
+                        <td class="border-l">${result.internMax + result.externalMax}</td>
+                        <td class="border-l">${result.grade}</td>
+                        <td class="border-l">${result.gradePoint}</td>
+                        <td class="border-l">${result.creditPoint}</td>
+                    </tr>`
+                )
+                });
 
             if (data.resultStatus=="PASSED"){
                 sgpa = data.sgpaList.sgpaMark[0].sgpa
