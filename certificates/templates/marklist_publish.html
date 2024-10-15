@@ -2345,13 +2345,15 @@ END CUSTOM STYLE FILE  -->
                                     }
                                 }
 
+                                // <th style="border-top: 1px solid gray; text-align:right" class="pth" colspan="9">
+                                //     ${grnd_total_html}</th>
+
 
                                 candidate_cert +=
                                     `<tr>
                                         <th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="2">
                                             Result : ${data.resultStatus}</th>
-                                        <th style="border-top: 1px solid gray; text-align:right" class="pth" colspan="9">
-                                           ${grnd_total_html}</th>
+                                        
                                     </tr>`+(isMCA?`<tr>
                                 <td style="text-align:left" class="pth" colspan="2">
                                     </td>

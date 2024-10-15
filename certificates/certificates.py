@@ -419,7 +419,7 @@ class ConsolidatedMarkListGenerate(APIView):
                 examregcoursesmp =  ExamRegistrationCourseMapper.objects.filter(
                     exam_registration__in=examreg,
                     student_semester_course__student_semester__student_details__student__user_id=candidate
-                    ,student_semester_course__prgm_sem_course__status_id=ACTIVE_STATE,status_id=26
+                    ,student_semester_course__prgm_sem_course__status_id=ACTIVE_STATE,status_id__in=[26,69]
                 )
                 examregsmplist=[]
                 examcrssmplist=[]
@@ -9215,20 +9215,22 @@ class UGMarkListGenerate(APIView):
                     # Convert the filtered_courses to a list if needed
                     filtered_courses = list(filtered_courses)
                     
-                    for course in filtered_courses:
+                    if program_class_id == 15 :
+                        for course in filtered_courses:
+                                
+                                
+                                prg_type=prgm_type
+                                prg_grp=prgm_group_id
+                                prg_class=program_class_id
+                                ca=course["intern"]
+                                totalec=course["intern_max"]
 
-                            
-                            prg_type=prgm_type
-                            prg_grp=prgm_group_id
-                            prg_class=program_class_id
-                            ca=course["intern"]
-                            totalec=course["intern_max"]
-
-                            gpoint=find_gpa_bed(prg_type, prg_grp, prg_class, ca, totalec)
-                            course["grade_point"]=gpoint
-                            course["credit_point"] = round(gpoint * course['credits'], 2)
-                            ug_grade=find_grade_ug(prg_type,prg_grp,prg_class,gpoint)
-                            course["grade"]=ug_grade
+                                gpoint=find_gpa_bed(prg_type, prg_grp, prg_class, ca, totalec)
+                                course["grade_point"]=gpoint
+                                course["credit_point"] = round(gpoint * course['credits'], 2)
+                                ug_grade=find_grade_ug(prg_type,prg_grp,prg_class,gpoint)
+                                course["grade"]=ug_grade
+                    
                     attnd_grade="-"
                     if program_class_id == 15 :
                         colg_batch_prgm_stud = exam_reg.student_semester.colg_batch_prgm_sem.college_batch_prgm
@@ -21360,7 +21362,7 @@ class MarklistPortal(APIView):
                             examregcoursesmp =  ExamRegistrationCourseMapper.objects.filter(
                                 exam_registration__in=examreg,
                                 student_semester_course__student_semester__student_details__student__user_id=candidate
-                                ,student_semester_course__prgm_sem_course__status_id__in=ACTIVE_AND_CLOSED,status_id=26
+                                ,student_semester_course__prgm_sem_course__status_id__in=ACTIVE_AND_CLOSED,status_id__in=[26,69]
                             )
 
                             examcrssmplist=[]
