@@ -1,0 +1,274 @@
+
+
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <style>
+        table {
+            margin: auto;
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .border {
+            border: 1px solid gray;
+            text-align: center;
+        }
+
+        .borderz {
+            border: 1px solid gray;
+            text-align: center;
+        }
+
+        .borderb {
+            border-bottom: 1px solid gray;
+            text-align: center;
+        }
+
+        .cent {
+            text-align: center;
+        }
+
+        .text-left {
+            text-align: left !important;
+        }
+
+        .border-l {
+            /* border-left: 1px solid gray; */
+            border: 1px solid gray;
+            padding: 2px;
+            text-align: center;
+        }
+
+        .border-qr {
+            border: 1px solid gray;
+            padding: 12px 5px 7px;
+            text-align: center;
+        }
+
+        .pth {
+            padding: 5px;
+        }
+
+        .inst {
+            border: none;
+            font-size: 15px;
+            text-align: left;
+            margin-top: 20px;
+            margin-bottom: 40px;
+        }
+
+        .inst-t {
+            padding: 7px 0px;
+        }
+
+        .inst-th {
+            padding: 5px 0px;
+        }
+
+        .space {
+            padding: 3px 0px;
+        }
+
+        .space1 {
+            padding: 2px 5px;
+            /* border: 1px solid gray; */
+        }
+
+        /* Hide scrollbar for Chrome, Safari and Opera */
+        body::-webkit-scrollbar {
+            display: none;
+            width: 0;
+            height: 0;
+            background: transparent;
+        }
+
+        /* Hide scrollbar for IE, Edge and Firefox */
+        html,
+        body {
+            -ms-overflow-style: none;
+            /* IE and Edge */
+            scrollbar-width: none;
+            /* Firefox */
+        }
+
+        @media print {
+            @page {
+                size: A4 landscape;
+                /* auto is default landscape; */
+                margin: 0.4in !important;
+            }
+        }
+
+        .circleFail {
+            border: 1px solid red;
+            border-radius: 50%;
+            padding: 1px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- BEGIN -->
+    {% for j in data.student_list %}
+    <section class="main">
+        <table>
+            <tr>
+                <th style="text-align: center;"><img src="{% static 'assets/img/uok_logo.png' %}" width="75px;" height="75px;"></th>
+            </tr>
+            <tr>
+                <th style="text-align: center; font-size: 19px; padding: 5px 0px;">UNIVERSITY OF KERALA</th>
+            </tr>
+            <tr style="text-align: center; font-size: 11px;">
+                <td style="width: auto; padding: 0px 0px 5px 0px;">
+                    Re-accredited&nbsp;by&nbsp;NAAC&nbsp;with&nbsp;A++&nbsp;GRADE</td>
+            </tr>
+            <tr>
+                <th colspan="4" style="text-align: center; font-size: 16px; padding: 10px 0px 5px;">Consolidated Tabulation Marks</th>
+            </tr>
+        </table>
+        <table style="margin-bottom: 5px;">
+            {% with datalist=j|first %}
+            <tr style="text-align: left; font-size: 13px;">
+                <td class="space">College</td>
+                <td class="space">&nbsp;:&nbsp;</td>
+                <td class="space">{{datalist.collegename}}({{datalist.collegecode}})</td>
+                <td class="space">Exam Code</td>
+                <td class="space">&nbsp;:&nbsp;</td>
+                <td class="space">{{datalist.examcode}}</td>
+            </tr>
+            <tr style="text-align: left; font-size: 13px;">
+                <td class="space">Programme</td>
+                <td class="space">&nbsp;:&nbsp;</td>
+                <td class="space">{{datalist.prgmname}}({{datalist.prgmcode}})</td>
+                <td class="space">Scheme</td>
+                <td class="space">&nbsp;:&nbsp;</td>
+                <td class="space">{{datalist.schemename}}</td>
+            </tr>
+            <tr style="text-align: left; font-size: 13px;">
+                <td class="space">Month & Year</td>
+                <td class="space">&nbsp;:&nbsp;</td>
+                <td class="space">{{datalist.exammonth}}&nbsp;{{datalist.examyear}}</td>
+                <td class="space">Semester</td>
+                <td class="space">&nbsp;:&nbsp;</td>
+                <td class="space">{{datalist.semester}}</td>
+            </tr>
+            {% endwith %}
+
+        </table>
+        <table class="border" style="text-align: center; font-size: 13px; margin-bottom: 10px;">
+            <tr>
+                <th class="border pth">Candidate Code</th>
+                <th class="border pth">Name of the Candidate</th>
+                <th class="border pth">SGPA (Sem1)</th>
+                <th class="border pth">SGPA (Sem2)</th>
+                <th class="border pth">SGPA (Sem3)</th>
+                <th class="border pth">SGPA (Sem4)</th>
+                <th class="border pth">SGPA (Sem5)</th>
+                <th class="border pth">SGPA (Sem6)</th>
+                <th class="border pth">SGPA (Sem7)</th>
+                <th class="border pth">SGPA (Sem8)</th>
+                <th class="border pth">CGPA</th>
+                <th class="border pth">Course Total</th>
+                <th class="border pth">Class</th>
+                       
+            </tr>
+            {% for i in j %}
+                <tr>
+                    <td class="border-l">{{i.candidate_code}}</td>
+                    <td class="border-l text-left">{{i.candidate|upper}}</td>                    
+                    {% if i.sem1_status == "F"%}
+                        <td class="border-l">-</td>
+                    {% else %}
+                        <td class="border-l">{{i.sgpa_1}}</td>
+                    {% endif %}
+
+                    {% if i.sem2_status == "F"%}
+                        <td class="border-l">-</td>
+                    {% else %}
+                        <td class="border-l">{{i.sgpa_2}}</td>
+                    {% endif %}
+
+                    {% if i.sem3_status == "F"%}
+                        <td class="border-l">-</td>
+                    {% else %}
+                        <td class="border-l">{{i.sgpa_3}}</td>
+                    {% endif %}
+
+                    {% if i.sem4_status == "F"%}
+                        <td class="border-l">-</td>
+                    {% else %}
+                        <td class="border-l">{{i.sgpa_4}}</td>
+                    {% endif %}
+                    
+                    {% if i.sem5_status == "F"%}
+                    <td class="border-l">-</span></td>
+                    {% else %}
+                        <td class="border-l">{{i.sgpa_5}}</td>
+                    {% endif %}
+
+                    {% if i.sem6_status == "F"%}
+                        <td class="border-l">-</td>
+                    {% else %}
+                        <td class="border-l">{{i.sgpa_6}}</td>
+                    {% endif %}
+
+                    {% if i.sem7_status == "F"%}
+                    <td class="border-l">-</span></td>
+                    {% else %}
+                        <td class="border-l">{{i.sgpa_7}}</td>
+                    {% endif %}
+
+                    {% if i.is_passed_count == "Failed" %}
+                        <td class="border-l">-</td>
+                    {% else %}
+                        <td class="border-l">{{i.sgpa}}</td>
+                    {% endif %}
+
+                    {% if i.final_status == "FAILED" %}
+                        <td class="border-l">-</td>
+                    {% else %}
+                        <td class="border-l">{{i.cgpa}}</td>
+                    {% endif %}
+
+                    {% if i.final_status == "FAILED" %}
+                        <td class="border-l">-</td>
+                    {% else %}
+                        <td class="border-l">{{i.course_total}}</td>
+                    {% endif %}
+                    <td class="border-l">{{i.final_class}}</td>
+                    
+                </tr>
+            {% endfor %}
+        </table>
+
+        <table style="page-break-after: always;">
+            <tr>
+                <td style="text-align: right; padding: 0px 0px 0px 0px; font-size: 15px;">Controller of Examinations</td>
+            </tr>
+        </table>
+    </section>
+    {% endfor %}
+    <!-- END -->
+</body>
+
+</html>
+
+<script src="{% static 'assets/js/libs/jquery-3.1.1.min.js' %}"></script>
+<script src="{% static 'assets/js/qr.js' %}"></script>
+<script type="text/javascript" src="{% static 'assets/js/jquery.qrcode.min.js' %}"></script>
+
+  <script>
+    $(document).ready(function () {
+        
+            
+            window.print(); 
+        
+
+    });
+    </script>

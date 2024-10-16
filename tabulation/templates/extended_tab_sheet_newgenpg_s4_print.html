@@ -170,8 +170,8 @@
                     {% for k in j.0.coursedetails %}
                     <th class="border pth">CE</th>
                     <th class="border pth">ESE</th>
+                    <th class="border pth">Scru.</th>
                     <th class="border pth">Imp</th>
-                    <th class="border pth">Part</th>
                     <th class="border pth">Mod</th>
                     <th class="border pth">GM</th>
                     <th class="border pth">Total</th>
@@ -209,9 +209,12 @@
 
                         {% endif %}
                         
-                        <!-- imp -->
+                        {% if m.scrunity_mark %}
+                        <td class="border-l">{{m.scrunity_mark}}</span></td>
+                        {% else %}
                         <td class="border-l">-</td>
-                        <!-- Part -->
+                        {% endif %}
+                        <!-- imp -->
                         <td class="border-l">-</td>
 
                         <!-- Mod -->
@@ -369,8 +372,8 @@
                     {% for k in j.0.coursedetails %}
                     <th class="border pth">CE</th>
                     <th class="border pth">ESE</th>
+                    <th class="border pth">Scru.</th>
                     <th class="border pth">Imp</th>
-                    <th class="border pth">Part</th>
                     <th class="border pth">Mod</th>
                     <th class="border pth">GM</th>
                     <th class="border pth">Total</th>
@@ -407,9 +410,12 @@
 
                         {% endif %}
 
-                        <!-- Imp -->
+                        {% if m.scrunity_mark %}
+                        <td class="border-l">{{m.scrunity_mark}}</span></td>
+                        {% else %}
                         <td class="border-l">-</td>
-                        <!-- Part -->
+                        {% endif %}
+                        <!-- imp -->
                         <td class="border-l">-</td>
                         
 
