@@ -6244,7 +6244,6 @@ class ConsolidatedTabulationSheet(ListAPIView):
     def post(self, request):
         try:
             input_data = request.data["data_col_list"]
-            print(input_data)
             params = config_uat2()
             conn = psycopg2.connect(**params)
             cur = conn.cursor()
@@ -6253,6 +6252,20 @@ class ConsolidatedTabulationSheet(ListAPIView):
                     "CALL uok.consolidated_tabulation_proc(%s,%s);",
                     [Json(input_data), "first"],
                 )
+                curfirst = conn.cursor("first")
+                result1 = curfirst.fetchall()
+                res1 = [x[0] for x in result1]
+                student_list = []
+                splitedSize = 10
+                students_splited_list = [
+                    res1[x : x + splitedSize]
+                    for x in range(0, len(res1), splitedSize)
+                ]
+            elif input_data['programme_type']== ['8'] and input_data['programme_class']== ['6']:
+                cur.execute(
+                    "CALL uok.consolidated_tabulation_btech_proc(%s,%s);",
+                    [Json(input_data), "first"],
+                )  
                 curfirst = conn.cursor("first")
                 result1 = curfirst.fetchall()
                 res1 = [x[0] for x in result1]
@@ -6339,7 +6352,6 @@ class ConsolidatedTabulationSheetPrint(ListAPIView):
                 curfirst = conn.cursor("first")
                 result1 = curfirst.fetchall()
                 res1 = [x[0] for x in result1]
-                print(res1,'<===result_print')
                 student_list = []
                 splitedSize = 10
                 students_splited_list = [
@@ -6352,6 +6364,26 @@ class ConsolidatedTabulationSheetPrint(ListAPIView):
                 {"student_list": students_splited_list},
                 status_code=status.HTTP_200_OK,
                 template_name="consolidated_tab_new_gen_ug_print.html")
+            elif input_json["programme_type"]== ["8"] and input_json["programme_class"]== ["6"]:
+                cur.execute(
+                    "CALL uok.consolidated_tabulation_btech_proc(%s,%s);",
+                    [Json(input_json), "first"],
+                )
+                curfirst = conn.cursor("first")
+                result1 = curfirst.fetchall()
+                res1 = [x[0] for x in result1]
+                student_list = []
+                splitedSize = 10
+                students_splited_list = [
+                    res1[x : x + splitedSize]
+                    for x in range(0, len(res1), splitedSize)
+                ]
+                return format_response(
+                True,
+                "success",
+                {"student_list": students_splited_list},
+                status_code=status.HTTP_200_OK,
+                template_name="consolidated_student_view_btech.html")
             elif input_json["programme_type"]== ["8"] and input_json["programme_group"]== ["3"]:
                 cur.execute(
                     "CALL uok.consolidated_tabulation_bed_proc(%s,%s);",
@@ -6360,7 +6392,6 @@ class ConsolidatedTabulationSheetPrint(ListAPIView):
                 curfirst = conn.cursor("first")
                 result1 = curfirst.fetchall()
                 res1 = [x[0] for x in result1]
-                print(res1,'<===result_print')
                 student_list = []
                 splitedSize = 10
                 students_splited_list = [
@@ -6381,7 +6412,6 @@ class ConsolidatedTabulationSheetPrint(ListAPIView):
                 curfirst = conn.cursor("first")
                 result1 = curfirst.fetchall()
                 res1 = [x[0] for x in result1]
-                print(res1,'<===result_print')
                 student_list = []
                 splitedSize = 10
                 students_splited_list = [
@@ -6453,7 +6483,6 @@ class RevaluationRevisedSheet(ListAPIView):
             result2 = cursecond.fetchall()
             res2 = [x[0] for x in result2]
             res1 = [x[0] for x in result1]
-            print(res1,"<==res1")
             return format_response(
                 True,
                 "success",
