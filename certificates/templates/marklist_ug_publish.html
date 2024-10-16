@@ -3592,8 +3592,9 @@ padding-bottom: 17px;
                                     results_plvf = results_total.filter((obj) => (!('courseType' in obj)) || ($.inArray(obj.courseType, plvf_course_types) !== -1))
                                     
                                     theory = results_total.filter(obj => 
-                                        obj.hasOwnProperty('courseCode') && obj.courseCode.includes("CC")
-                                        );
+                                        obj.hasOwnProperty('courseCode') && 
+                                        (obj.courseCode.includes("CC") || obj.courseCode.includes("EC"))
+                                    );
                                     
                                     practicum = results_total.filter(obj => 
                                         obj.hasOwnProperty('courseCode') && obj.courseCode.includes("PC")
@@ -3688,11 +3689,16 @@ padding-bottom: 17px;
                                             <th class="border pth">CIA</th>
                                             <th class="border pth">ESE</th>
                                             <th class="border pth">Total</th>
-                                        </tr>
-                                        <tr>
+                                        </tr>`
+                                        if (theory.length > 0) { 
+                                        
+                                        candidate_cert +=
+
+                                        `<tr>
                                             <th colspan="12" style="border: 1px solid gray; text-align:center">Part A: Theory Course</th>
                                         </tr>
                                         `
+                                    }
                                     $.each(theory, function (index, result) {
 
                                         candidate_cert +=
@@ -3716,11 +3722,13 @@ padding-bottom: 17px;
 
                                     });
 
+                                    if (practicum.length > 0) { 
+
                                     candidate_cert += 
                                     `<tr>
                                         <th colspan="12" style="border: 1px solid gray; text-align:center">Part B: Practicum</th>
                                     </tr>`
-
+                                     }
 
                                     $.each(practicum, function (index, result) {
 
@@ -3745,12 +3753,13 @@ padding-bottom: 17px;
 
                                         });
 
+                                        if (Teaching.length > 0) { 
 
                                         candidate_cert += 
                                     `<tr>
                                         <th colspan="12" style="border: 1px solid gray; text-align:center">Part C: Teaching Practice</th>
                                     </tr>`
-
+                                    }
 
                                     $.each(Teaching, function (index, result) {
 
@@ -3774,12 +3783,12 @@ padding-bottom: 17px;
 
 
                                         });
-
+                                        if (Teaching.length > 0) { 
                                         candidate_cert += 
                                     `<tr>
                                         <th colspan="12" style="border: 1px solid gray; text-align:center">Part E: Internship</th>
                                     </tr>`
-
+                                }
 
                                     $.each(Internship, function (index, result) {
 
