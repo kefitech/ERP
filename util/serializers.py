@@ -4419,7 +4419,13 @@ class examregistrationcourseSerializer(serializers.ModelSerializer):
         
         } 
     def get_schedule(self,obj):
-        schedule = ExaminationSchedule.objects.filter(exam_id=self.context['exam_id'], programme_semester_course=obj,status__label__in=["ACTIVE"])
+        # for FYUGP student - begins *******************************************     
+        # schedule = ExaminationSchedule.objects.filter(exam_id=self.context['exam_id'], programme_semester_course=obj,status__label__in=["ACTIVE"])
+        if len(obj.course_num)>=9:
+            schedule = ExaminationSchedule.objects.filter(exam_id=self.context['exam_id'], status__label__in=["ACTIVE"])
+        else:
+            schedule = ExaminationSchedule.objects.filter(exam_id=self.context['exam_id'], programme_semester_course=obj,status__label__in=["ACTIVE"]) 
+        # for FYUGP student - ends *******************************************
         if schedule:
             schedule_serl = ExaminationScheduleSerializer(schedule,many=True)
             return schedule_serl.data

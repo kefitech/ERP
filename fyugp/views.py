@@ -9,8 +9,12 @@ from django.template.loader import get_template
 from util.models import *
 from util.serializers import * 
 import requests, socket, paramiko, os 
-from datetime import datetime
+from datetime import datetime as dt  
+from django.conf import settings
+ 
 
+import json
+ 
 ######################################################################################################
 
 comments = "FYUGP"
@@ -27,7 +31,30 @@ addDateExtension_url = URL+"/addDateExtension"
 delDateExtension_url = URL+"/delDateExtension"
 getInstitutionPlanDetails_url = URL + "/getInstitutionPlanDetails"
 
-
+getProgrammeType_url = URL + "/getProgrammeType"
+getExaminationType_url = URL + "/getExaminationType"
+getQpDeliveryType_url = URL + "/getQpDeliveryType"
+getAdmnYear4Exam_url = URL + "/getAdmnYear4Exam"
+getExaminationPurpose_url = URL + "/getExaminationPurpose"
+addExam_url = URL + "/addExam"
+getExamDetails_url = URL + "/getExamDetails"
+approveExam_url = URL + "/approveExam" 
+deleteExam_url = URL + "/deleteExam" 
+getTimeTableExam_url = URL + "/getTimeTableExam"
+getCourseDistribution_url = URL + "/getCourseDistribution"
+addExamSchedule_url = URL + "/addExamSchedule"
+getExamScheduleDetails_url = URL + "/getExamScheduleDetails"
+getExamScheduleDetailsWithCourse_url = URL + "/getExamScheduleDetailsWithCourse"
+approveExamSchedule_url = URL + "/approveExamSchedule"
+deleteExamSchedule_url = URL + "/deleteExamSchedule"
+ 
+getColDisc_url = URL + "/getColDisc"
+getExamRegisteredCands_url = URL + "/getExamRegisteredCands"
+setHallticketStatus_url = URL + "/setHallticketStatus"
+getStudentSemRegCors_url = URL + "/getStudentSemRegCors"
+getHallticketInstructions_url = URL + "/getHallticketInstructions"
+addHallticket_url = URL + "/addHallticket"
+chkHallticketPublished_url = URL + "/chkHallticketPublished"
 ######################################################################################################
 
 def getuserdetails(request):   
@@ -104,6 +131,158 @@ def getInstitutionPlanDetails(request):
         ip_select = []
     return ip_select
 
+def getProgrammeType(request, user_id):
+    pt_response = requests.post(getProgrammeType_url, headers=headers, json={"user_id":user_id}) 
+    if pt_response.status_code == 200:
+        pt_select = pt_response.json() 
+    else:
+        pt_select = []
+    return pt_select
+
+def getExaminationType(request):
+    et_response = requests.post(getExaminationType_url, headers=headers) 
+    if et_response.status_code == 200:
+        et_select = et_response.json() 
+    else:
+        et_select = []
+    return et_select
+
+def getQpDeliveryType(request):
+    qt_response = requests.post(getQpDeliveryType_url, headers=headers) 
+    if qt_response.status_code == 200:
+        qt_select = qt_response.json() 
+    else:
+        qt_select = []
+    return qt_select
+
+def getAdmnYear4Exam(request):
+    ay_response = requests.post(getAdmnYear4Exam_url, headers=headers) 
+    if ay_response.status_code == 200:
+        ay_select = ay_response.json() 
+    else:
+        ay_select = []
+    return ay_select
+
+def getAdmnYear4Exam(request):
+    ay_response = requests.post(getAdmnYear4Exam_url, headers=headers) 
+    if ay_response.status_code == 200:
+        ay_select = ay_response.json() 
+    else:
+        ay_select = []
+    return ay_select
+
+def getExaminationPurpose(request):
+    ep_response = requests.post(getExaminationPurpose_url, headers=headers) 
+    if ep_response.status_code == 200:
+        ep_select = ep_response.json() 
+    else:
+        ep_select = []
+    return ep_select
+
+def getExamDetails(request):
+    e_response = requests.post(getExamDetails_url, headers=headers) 
+    if e_response.status_code == 200:
+        e_select = e_response.json() 
+    else:
+        e_select = [] 
+    return e_select
+
+def getCourseDistributionExam(request):   
+    notfn_title = request.GET.get('notfn_title') 
+    sem = request.GET.get('sem') 
+    cd_select = getCourseDistribution(request,0,6,sem)   
+    return JsonResponse({'Data': cd_select})
+
+def getCourseDistribution(request, pgm_id, batch_id, semester_id):                                                                 
+    cd_response = requests.post(getCourseDistribution_url, headers=headers, json={"pgm_id":pgm_id, 
+                                                                        "batch_id":batch_id,
+                                                                        "semester_id":semester_id
+                                                                        }) 
+    if cd_response.status_code == 200:
+        cd_select = cd_response.json() 
+    else:
+        cd_select = []  
+    return cd_select
+
+def getExamScheduleDetails(request):
+    notfn_title = request.GET.get('notfn_title') 
+    e_response = requests.post(getExamScheduleDetails_url, headers=headers, json={"notfn_title":notfn_title}) 
+    if e_response.status_code == 200:
+        e_select = e_response.json() 
+    else:
+        e_select = []   
+    return JsonResponse({'Data': e_select})
+
+def getColDisc(request):
+    cd_response = requests.post(getColDisc_url, headers=headers, json={"college_id":0}) 
+    if cd_response.status_code == 200:
+        cd_select = cd_response.json() 
+    else:
+        cd_select = []
+    return cd_select
+
+def getExamRegisteredCands(request):
+    notfn_title = request.GET.get('notfn_title') 
+    prgm_id = request.GET.get('prgm_id')  
+    college_id = request.GET.get('college_id')   
+    regn_status = request.GET.get('regn_status') 
+    rc_response = requests.post(getExamRegisteredCands_url, headers=headers, json={"notfn_title": notfn_title,
+                                                                            "prgm_id": prgm_id,
+                                                                            "college_id":college_id,
+                                                                            "regn_status":regn_status
+                                                                            })   
+    if rc_response.status_code == 200:
+        rc_select = rc_response.json()  
+    else:
+        rc_select = [] 
+    
+    for item in rc_select:
+        prgm_code = item.get('prg_code')  
+        col_code = item.get('col_code')  
+        c_code = item.get('candcod').lower()      
+        image_url = settings.BASE_FILE_PATH + 'media/photo' + item.get('photo_url')  
+        item['image_url'] = image_url
+
+    filtered_rc_select = rc_select 
+    return JsonResponse({'Data': filtered_rc_select})
+
+def getStudentSemRegCors(request):
+    stud_id = request.GET.get('stud_id')  
+    semester_id = request.GET.get('semester_id')
+    stud_response = requests.post(getStudentSemRegCors_url, headers=headers, json={"stud_id":stud_id, 
+                                                                        "semester_id":semester_id
+                                                                        })       
+    if stud_response.status_code == 200:
+        stud_select = stud_response.json()
+    else:
+        stud_response = []
+    return JsonResponse({'Data': stud_select})
+
+def getHallticketInstructions(request):
+    hti_response = requests.post(getHallticketInstructions_url, headers=headers)       
+    if hti_response.status_code == 200:
+        hti_select = hti_response.json()
+    else:
+        hti_response = []
+    return JsonResponse({'Data': hti_select})
+
+def chkHallticketPublished(request):
+    notfn_title = request.GET.get('notfn_title') 
+    prgm_id = request.GET.get('prgm_id')  
+    college_id = request.GET.get('college_id')   
+    chk_response = requests.post(chkHallticketPublished_url, headers=headers, json={"notfn_title": notfn_title,
+                                                                            "prgm_id": prgm_id,
+                                                                            "college_id":college_id
+                                                                            })  
+    if chk_response.status_code == 200:
+        chk_data = chk_response.json()
+        if chk_data:
+            return JsonResponse({'Data': chk_data})  # Returning the array of data
+        else:
+            return JsonResponse({'Data': []})  # Return an empty array if no data
+    else:
+        return JsonResponse({'Data': []}, status=500)
+
 ######################################################################################################    
 
 def DateExtnClgBasket(request):
@@ -159,12 +338,10 @@ def DateExtnClgBasketSubmit(request):
                 college_selected = request.POST.getlist('college')  
                 if selectall == 1:
                     college_id = 0
-                    print('save',comments, sem, yrofadmn, programme_id, college_id, date_from, date_to, created_by_id, group)
                     DateExtnClgBasketSave(request, comments, sem, yrofadmn, programme_id, college_id, date_from, date_to, created_by_id, group)
                 else:            
                     for i in college_selected:
-                        college_id = i
-                         
+                        college_id = i                         
                         DateExtnClgBasketSave(request, comments, sem, yrofadmn, programme_id, college_id, date_from, date_to, created_by_id, group)
 
             else:
@@ -173,8 +350,6 @@ def DateExtnClgBasketSubmit(request):
                 active_from = request.POST.get('activefrom_hidden')
                 active_to = request.POST.get('activeto_hidden')
                 college_id = request.POST.get('college_hidden')
-                print('del',comments, batch_id, programme_id, college_id, active_from, active_to, created_by_id, group_id)
-
                 log_select = addLog(request, created_by_id, 'DateExtnClgBasketDelete',"comments-"+comments+", batch_id-"+str(batch_id)+", programme_id-"+str(programme_id)+", college_id-"+str(college_id)+", active_from-"+str(active_from)+", active_to-"+str(active_to)+", group_id-"+str(group_id))  
                 response = requests.post( delDateExtension_url, headers=headers,json={
                                                         "comments":comments,     
@@ -200,4 +375,448 @@ def DateExtnClgBasketSubmit(request):
             BAD_GATEWAY_ERROR_CODE,
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
+
+# ***********************************************************************************************
+ 
+def ExamConfiguration(request):         
+    try:
+        
+        context = getuserdetails(request)
+        user_id = context['userid']  
+ 
+
+        pt_select=getProgrammeType(request, user_id)
+        et_select=getExaminationType(request)
+        qt_select=getQpDeliveryType(request)
+        ay_select=getAdmnYear4Exam(request)
+        ep_select=getExaminationPurpose(request)
+
+        year = timezone.now().year
+        date_list=[]
+        for y in range(year, year+2):
+            date_list.append(y)   
+        
+        context = {
+            "exam_type_list" : et_select,
+            "qp_delivery_list" : qt_select,
+            "prg_typ" : pt_select,
+            "datelist" : date_list,
+            "ay_select" : ay_select,
+            "exam_purpose_list" : ep_select
+        } 
+        return render(request, 'exam_add_fyugp.html',context)
+    except Exception as e:
+        logger.error(e,exc_info=True)
+        return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+def ExamConfigurationSubmit(request):         
+
+    try:
+        if request.method == 'POST':  
+            context = getuserdetails(request)
+            created_by_id = context['userid']  
+            status_fetch=State.objects.filter(label='PENDING').first()
+            status_id=status_fetch.id
+            prg_type=request.POST.get('prg_type')
+            sem=request.POST.get('sem')            
+            month=request.POST.get('month')
+            year=request.POST.get('year')             
+            exam_type_id=request.POST.get('examType')
+            question_paper_delivery_type_id=request.POST.get('questionPaperDeliveryType')
+            season_id=request.POST.get('season')   
+            order_number=request.POST.get('order_number')
+            notification_title=request.POST.get('notif_title')            
+            notification_date=request.POST.get('notif_date')
+            attendance_upload_end_date=request.POST.get('attendance_upload_end_date')             
+            admission_year_list=request.POST.get('admissionYearList')
+            if admission_year_list:
+                admission_year_array = "{" + ",".join(f"{year.strip()}" for year in admission_year_list.split(',')) + "}"
+            admission_year_list=admission_year_array
+            exam_purpose_list_str=request.POST.get('purposeList')  
+            
+            exam_purpose_list = json.loads(exam_purpose_list_str)
+            formatted_list = []
+            for item in exam_purpose_list:
+                formatted_list.append(f'{{{item["purposeId"]}, "{item["startDate"]}", "{item["endDate"]}"}}')
+            exam_purpose_list = '{' + ', '.join(formatted_list) + '}'
+            my_file = request.FILES.get('myFile')   
+            if my_file:
+                encodedZip = base64.b64encode(my_file.read())
+                pdf = encodedZip.decode('utf-8')   
+                notification_url = pdf            
+            log_select = addLog(request, created_by_id, 'ExamConfigurationSubmit',"comments-"+str(comments)+", prg_type-"+str(prg_type)+
+                                ", sem-"+str(sem)+", month-"+str(month)+", year-"+str(year)+", created_by_id-"+str(created_by_id)+
+                                ", exam_type_id-"+str(exam_type_id)+", question_paper_delivery_type_id-"+str(question_paper_delivery_type_id)+
+                                ", season_id-"+str(season_id)+", status_id-"+str(status_id)+
+                                ", order_number-"+str(order_number)+", notification_title-"+str(notification_title)+
+                                # ", notification_url-"+str(notification_url)+
+                                ", notification_date-"+str(notification_date)+", attendance_upload_end_date-"+str(attendance_upload_end_date)+
+                                ", admission_year_list-"+str(admission_year_list)+", exam_purpose_list-"+str(exam_purpose_list))  
+            response = requests.post( addExam_url, headers=headers,json={
+                                                                "comments":comments,     
+                                                                "prg_type": prg_type,
+                                                                "sem": sem,
+                                                                "month": month,
+                                                                "year": year,
+                                                                "created_by_id": created_by_id,
+                                                                "exam_type_id": exam_type_id,
+                                                                "question_paper_delivery_type_id": question_paper_delivery_type_id,
+                                                                "season_id": season_id,
+                                                                "status_id": status_id,
+                                                                "order_number": order_number,
+                                                                "notification_title": notification_title,
+                                                                "notification_url": notification_url,
+                                                                "notification_date": notification_date,
+                                                                "attendance_upload_end_date": attendance_upload_end_date, 
+                                                                "admission_year_list": admission_year_list,
+                                                                "exam_purpose_list": exam_purpose_list
+                                                                },data=None)             
+            if response.status_code == 200:
+                data = response.json()              
+                return JsonResponse({
+                        'success': True,
+                        'message': 'Success!'
+                    })
+            else:
+                return JsonResponse({
+                    'success': False,
+                    'message': 'Failed!'
+                })
+        # ExamConfiguration(request)
+ 
+    except Exception as e:
+        logger.error(e,exc_info=True)
+        return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST)
+    
+def ExamList(request):         
+    try: 
+        et_select=getExamDetails(request)      
+        context = {
+            "et_select" : et_select
+        } 
+        return render(request, 'exam_list_fyugp.html',context)
+    except Exception as e:
+        logger.error(e,exc_info=True)
+        return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+def ExamListSubmit(request):         
+    try:
+        if request.method == 'POST':  
+            context = getuserdetails(request)
+            created_by_id = context['userid']  
+
+            notfn_title = request.POST.get('notfn_title')  
+            if notfn_title is None:
+                return ExamList(request)
+
+            if request.POST.get('action')  == 'approve': 
+                status_fetch=State.objects.filter(label='ACTIVE').first()
+                status_id=status_fetch.id 
+                log_select = addLog(request, created_by_id, 'ExamListSubmit-approve',"comments-"+str(comments)+", created_by_id-"+str(created_by_id)+
+                                    ", status_id-"+str(status_id)+", notfn_title-"+str(notfn_title))  
+                response = requests.post( approveExam_url, headers=headers,json={
+                                                                        "comments":comments,     
+                                                                        "created_by_id": created_by_id,
+                                                                        "status_id": status_id,
+                                                                        "notfn_title": notfn_title
+                                                                        },data=None)             
+                if response.status_code == 200:
+                    data = response.json() 
+            elif request.POST.get('action')  == 'delete': 
+                status_fetch=State.objects.filter(label='ACTIVE').first()
+                status_id=status_fetch.id 
+                log_select = addLog(request, created_by_id, 'ExamListSubmit-delete',"comments-"+str(comments)+", created_by_id-"+str(created_by_id)+
+                                    ", status_id-"+str(status_id)+", notfn_title-"+str(notfn_title))  
+                response = requests.post( deleteExam_url, headers=headers,json={
+                                                                        "comments":comments,     
+                                                                        "created_by_id": created_by_id,
+                                                                        "status_id": status_id,
+                                                                        "notfn_title": notfn_title
+                                                                        },data=None)             
+                if response.status_code == 200:
+                    data = response.json() 
+            return ExamList(request)
+    
+    except Exception as e:
+        logger.error(e,exc_info=True)
+        return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST)
+    
+def ExamTimeTable(request):
+    try:
+        et_select = getExamDetails(request)                   
+        context = {
+               'et_select':et_select
+        }  
+        return render(request, 'exam_schedule_fyugp.html',context)
+    except Exception as e:
+        logger.error(e, exc_info=True)
+        return pagination_response(
+            False,
+            INTERNAL_SERVER_ERROR,
+            {},
+            BAD_GATEWAY_ERROR_CODE,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
+    
+def ExamTimeTableSubmit(request):
+    try:
+        if request.method == 'POST': 
+            context = getuserdetails(request)
+            created_by_id = context['userid']   
+            notfn_title = request.POST.get('notfn_title')  
+            if notfn_title is None:
+                return ExamTimeTable(request)
+
+            if request.POST.get('action')  == 'save': 
+                ca_mark_entry_last_date=request.POST.get('camarkdate')    
+                course_data = []
+                index = 0
+                while f'start_date_{index}' in request.POST:
+                    course = {
+                        'option_id': request.POST.get(f'option_id_{index}'),
+                        'start_date': request.POST.get(f'start_date_{index}'),
+                        'start_time': request.POST.get(f'start_time_{index}'),
+                        'end_time': request.POST.get(f'end_time_{index}')
+                    }
+                    course_data.append(course)
+                    index += 1
+
+                formatted_list = []
+                for item in course_data:
+                    formatted_list.append(f'{{{item["option_id"]}, "{item["start_date"]}", "{item["start_time"]}", "{item["end_time"]}"}}')
+                course_timetable_list = '{' + ', '.join(formatted_list) + '}'
+                log_select = addLog(request, created_by_id, 'ExamTimeTableSubmit-save',"comments-"+str(comments)+", created_by_id-"+str(created_by_id)+
+                    ", status_id-2"+", notfn_title-"+str(notfn_title)+", ca_mark_entry_last_date-"+str(ca_mark_entry_last_date)+", course_timetable_list-"+str(course_timetable_list))
+                tt_response = requests.post(addExamSchedule_url, headers=headers, json={"comments": comments,
+                                                                                        "status_id": "2",
+                                                                                        "created_by_id": created_by_id,
+                                                                                        "notfn_title": notfn_title,
+                                                                                        "ca_mark_entry_last_date": ca_mark_entry_last_date,
+                                                                                        "course_timetable_list":course_timetable_list
+                                                                                        })  
+                if tt_response.status_code == 200:
+                    tt_select = tt_response.json()  
+                else:
+                    tt_select = [] 
+                return ExamTimeTable(request)
+            elif request.POST.get('action')  == 'approve': 
+                log_select = addLog(request, created_by_id, 'ExamTimeTableSubmit-approve',"created_by_id-"+str(created_by_id)+
+                    ", status_id-1"+", notfn_title-"+str(notfn_title))               
+                tt_response = requests.post(approveExamSchedule_url, headers=headers, json={"status_id": "1",
+                                                                                        "created_by_id": created_by_id,
+                                                                                        "notfn_title": notfn_title
+                                                                                        })     
+                if tt_response.status_code == 200:
+                    tt_select = tt_response.json()  
+                else:
+                    tt_select = [] 
+                return ExamTimeTable(request)     
+            elif request.POST.get('action')  == 'delete': 
+                log_select = addLog(request, created_by_id, 'ExamTimeTableSubmit-delete',"created_by_id-"+str(created_by_id)+
+                    ", status_id-1"+", notfn_title-"+str(notfn_title))               
+                tt_response = requests.post(deleteExamSchedule_url, headers=headers, json={"status_id": "1",
+                                                                                        "created_by_id": created_by_id,
+                                                                                        "notfn_title": notfn_title
+                                                                                        })     
+                if tt_response.status_code == 200:
+                    tt_select = tt_response.json()  
+                else:
+                    tt_select = [] 
+                return ExamTimeTable(request)           
+            elif request.POST.get('action')  == 'print': 
+                et_select = getExamDetails(request)                 
+                for item in et_select: 
+                    if notfn_title == item.get('notfn_title',0) :
+                        mnyr = item.get('month',0) + ' ' + item.get('year',0)       
+
+                tt_response = requests.post(getExamScheduleDetailsWithCourse_url, headers=headers, json={"notfn_title": notfn_title}) 
+                if tt_response.status_code == 200:
+                    tt_select = tt_response.json()
+                else:
+                    tt_select = [] 
+                if tt_select != []:
+                    context = {
+                    'notfn_title':notfn_title,
+                    'tt_select': tt_select,
+                    'print':'1',
+                    'mnyr':mnyr
+                    } 
+                    return render(request, 'timetable_pdf.html',context)  
+                else:
+                    tt_response = requests.post(getTimeTableExam_url, headers=headers, json={"notfn_title": notfn_title})  
+                    if tt_response.status_code == 200:
+                        tt_select = tt_response.json()  
+                    else:
+                        tt_select = [] 
+                    context = {
+                        'notfn_title':notfn_title,
+                        'tt_select': tt_select,
+                        'print':'0',
+                        'mnyr':mnyr
+                    } 
+                    return render(request, 'timetable_pdf.html',context)
+
+            return ExamTimeTable(request)
+
+    except Exception as e:
+        logger.error(e, exc_info=True)
+        return pagination_response(
+            False,
+            INTERNAL_SERVER_ERROR,
+            {},
+            BAD_GATEWAY_ERROR_CODE,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
+     
+def HTGeneration(request):
+    try:
+        et_select = getExamDetails(request)  
+        cd_select = getColDisc(request) 
+        col_select = sorted(list({(i['col_id'], i['col_name'], i['col_cod']) for i in cd_select}), key=lambda x: x[1])
+        prg_select = sorted(list({(i['id'], i['title'], i['code']) for i in cd_select}), key=lambda x: x[1])
+                        
+        context = {
+               'et_select':et_select,
+               'cd_select':cd_select,
+               'col_select':col_select,
+               'prg_select':prg_select
+        }  
+        return render(request, 'hallticket_generate_fyugp.html',context)
+    except Exception as e:
+        logger.error(e, exc_info=True)
+        return pagination_response(
+            False,
+            INTERNAL_SERVER_ERROR,
+            {},
+            BAD_GATEWAY_ERROR_CODE,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
+    
+def HTGenerationSubmit(request):
+    try:     
+        context = getuserdetails(request)
+        created_by_id = context['userid']   
+        notfn_title = request.GET.get('notfn_title') 
+        prgm_id = request.GET.get('prgm_id')  
+        college_id = request.GET.get('college_id')   
+        action = request.GET.get('action')
+        chkstud = request.GET.get('chkstud')  # This is a comma-separated string
+        reason = request.GET.get('reason')  # Get the reason parameter 
+
+        if notfn_title is None or prgm_id is None or college_id is None:
+            return HTGeneration(request)
+
+        if action == 'generate': 
+            status_id = HALLTICKET_GENERATE_STATE
+            comments = "Hallticket Generated"
+        elif action == 'withheld': 
+            status_id = HALLTICKET_WITHHELD_STATE
+            comments = f"Hallticket Withhold: {reason}"  # Include the reason in the comments
+        else:
+            return JsonResponse({'Data': 'Invalid action'}, status=400)
+
+        selected_stud_ids = chkstud.split(',')  
+        formatted_list = []
+        for stud_id in selected_stud_ids: 
+            formatted_list.append(f'{{{stud_id}}}')
+            tt_response = requests.post(setHallticketStatus_url, headers=headers, json={
+                "comments": comments,
+                "created_by_id": created_by_id,
+                "status_id": status_id,
+                "notfn_title": notfn_title,
+                "prgm_id": prgm_id,
+                "college_id": college_id,
+                "stud_id": stud_id
+            })  
+
+        stud_list = '{' + ', '.join(formatted_list) + '}'     
+        log_select = addLog(request, created_by_id, 'HTGenerationSubmit', f"comments-{comments}, created_by_id-{created_by_id}, status_id-2, notfn_title-{notfn_title}, prgm_id-{prgm_id}, college_id-{college_id}, stud_list-{stud_list}")
+
+        return JsonResponse({'Data': log_select})
+    except Exception as e:
+        logger.error(e, exc_info=True)
+        return JsonResponse({'error': 'An error occurred'}, status=500)
+ 
+def HTView(request):
+    try:
+        et_select = getExamDetails(request)  
+        cd_select = getColDisc(request) 
+        col_select = sorted(list({(i['col_id'], i['col_name'], i['col_cod']) for i in cd_select}), key=lambda x: x[1])
+        prg_select = sorted(list({(i['id'], i['title'], i['code']) for i in cd_select}), key=lambda x: x[1])
+                        
+        context = {
+               'et_select':et_select,
+               'cd_select':cd_select,
+               'col_select':col_select,
+               'prg_select':prg_select
+        }  
+        return render(request, 'hallticket_view_fyugp.html',context)
+    except Exception as e:
+        logger.error(e, exc_info=True)
+        return pagination_response(
+            False,
+            INTERNAL_SERVER_ERROR,
+            {},
+            BAD_GATEWAY_ERROR_CODE,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
+    
+def HTViewSubmit(request):
+    try:  
+        if request.method == 'POST':    
+            context = getuserdetails(request)
+            created_by_id = context['userid']   
+            notfn_title = request.POST.get('notfn_title') 
+            prgm_id = request.POST.get('prgm_id')  
+            college_id = request.POST.get('college_id')  
+            status_id = 13
+            comments = "Hallticket Published"
+            regn_status = 12 # ht generated
+             
+            if notfn_title is None or prgm_id is None or college_id is None:
+                return HTView(request)
+            
+            log_select = addLog(request, created_by_id, 'HTGenerationSubmit', f"comments-{comments}, created_by_id-{created_by_id}, status_id-2, notfn_title-{notfn_title}, prgm_id-{prgm_id}, college_id-{college_id}")
+            # stud details
+            rc_response = requests.post(getExamRegisteredCands_url, headers=headers, json={"notfn_title": notfn_title,
+                                                                                "prgm_id": prgm_id,
+                                                                                "college_id":college_id,
+                                                                                "regn_status":regn_status
+                                                                                })   
+            if rc_response.status_code == 200:
+                rc_select = rc_response.json()  
+            else:
+                rc_select = []    
+                     
+            for item in rc_select: 
+                stud_id = item.get('stud_id',0)
+                regn_status_id = item.get('regn_status_id',0)
+                if regn_status_id == 12: # ht generated
+                    tt_response = requests.post(setHallticketStatus_url, headers=headers, json={
+                            "comments": comments,
+                            "created_by_id": created_by_id,
+                            "status_id": status_id,
+                            "notfn_title": notfn_title,
+                            "prgm_id": prgm_id,
+                            "college_id": college_id,
+                            "stud_id": stud_id
+                        })  
+                
+            tt_response = requests.post(addHallticket_url, headers=headers, json={
+                "comments": comments,
+                "created_by_id": created_by_id,
+                "status_id": status_id,
+                "notfn_title": notfn_title,
+                "prgm_id": prgm_id,
+                "college_id": college_id 
+            })  
+            if tt_response.status_code == 200:
+                tt_select = tt_response.json()  
+            else:
+                tt_select = []  
+            return HTView(request)                     
+    except Exception as e:
+        logger.error(e, exc_info=True)
+        return JsonResponse({'error': 'An error occurred'}, status=500)
+ 
  
