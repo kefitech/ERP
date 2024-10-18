@@ -1,0 +1,257 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block additional_styles %}
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link href="{%static 'assets/css/users/user-profile.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{%static 'assets/css/dashboard/dash_1.css'%}" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/dropify/dropify.min.css'%}">
+    <link href="{%static 'assets/css/users/account-setting.css'%}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{%static 'assets/css/forms/theme-checkbox-radio.css'%}">
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/dt-global_style.css'%}">    
+    <!--  END CUSTOM STYLE FILE  -->
+
+    <style>
+        .scrollable-container {
+            max-height: 300px; /* Adjust height as needed */
+            overflow-y: auto;  /* Adds vertical scrollbar if needed */
+            border: 1px solid #ddd; /* Optional: Adds a border around the container */
+            padding: 10px; /* Optional: Adds padding inside the container */
+        }
+        .scrollable-container-col {
+            max-height: 800px; /* Adjust height as needed */
+            overflow-y: auto;  /* Adds vertical scrollbar if needed */
+            border: 1px solid #ddd; /* Optional: Adds a border around the container */
+            padding: 10px; /* Optional: Adds padding inside the container */
+        }
+        
+    </style>
+{% endblock additional_styles %}
+
+{% block content %}
+    
+    <div class="row layout-top-spacing" id="cancel-row">
+        <div class="d-flex justify-content-between w-100">
+            <div id="date_time_picker" class=" layout-top-spacing">
+                <div class="seperator-header mx-3">
+                    <h4 class="">Exam List</h4>
+                </div>
+            </div>
+            <div>
+                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                    <ol class="breadcrumb bg-white mt-3">
+                        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                        <li class="breadcrumb-item active" aria-current="page"><span>Exam List</span>
+                        </li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+        <div class="container">
+            <div class="pl-4">
+                <form name="dform" id="filterform" method="POST" action="{% url 'ExamListSubmit' %}" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" id="action" name="action" value="a">
+                    <div class="col mb-4" style="margin: auto;">
+                        <div class="row">
+                            <div class="col">
+                            </div>
+                        </div>
+                        <div class="filterz">
+                            <div class="row form-sec">
+                                <div class="col-4 mb-4 mt-1">
+                                    <div class="select">
+                                        <select class="select-text" name="notfn_title" id="notfn_title" required>
+                                            <option value="" disabled selected></option>
+                                            {% for i in et_select %}
+                                                {% if i.status_id == 1 %}
+                                                    <option value='{{i.notfn_title}}'>{{i.notfn_title}}</option>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </select>   
+                                        <span class="select-highlight"></span>
+                                        <span class="select-bar"></span>
+                                        <label class="select-label">Exam</label>
+                                    </div>
+                                </div>                            
+                            </div>
+
+                            <div class="modal-body">                               
+                                <div class="table-responsive mb-1">
+                                    <table class="table" id="program_details" style="display:none;" width ="100%">
+                                        <tbody id="program_details_body">
+                                            {% comment %} <tr><td width="40%"></td><td width="30%"></td><td width="30%"></td></tr> {% endcomment %}
+                                        </tbody>
+                                      </table>
+                                </div>
+                            </div>
+
+                            <div class="col-12" style="text-align: right; padding: 0px;" id="div_submit">
+                                <button class="btn btn-danger mt-1 mb-1" type="submit" id="clrBtn" onclick="setAction('delete')">Delete</button>
+                                <button class="btn btn-primary mt-1 mb-1 submitbutton" type="submit" id=button1 onclick="setAction('approve')">Approve</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>   
+        </div>
+    </div>
+ 
+
+    <script src="{%static 'plugins/dropify/dropify.min.js'%}"></script>
+    <script src="{%static 'plugins/blockui/jquery.blockUI.min.js'%}"></script>
+    <script src="{%static 'assets/js/users/account-settings.js'%}"></script>
+    
+    <script>
+        window.onload = function() {
+            document.getElementById("div_submit").style.display = "none";     
+        }
+        function setAction(actionname) {     
+            document.getElementById('action').value = actionname;
+            document.getElementById('myForm').submit();
+        }
+    </script>
+    <script>
+        const etSelect = [
+          {% for i in et_select %}
+            {
+              status: "{{ i.status }}",
+              notfn_title: "{{ i.notfn_title }}",
+              semester_id: "{{ i.semester_id }}",
+              order_number: "{{ i.order_number }}",
+              notfn_date: "{{ i.notfn_date }}",
+              attendance_upload_end_date: "{{ i.attendance_upload_end_date }}",
+              month: "{{ i.month }}",
+              year: "{{ i.year }}",
+              season: "{{ i.season }}",
+              exam_type: "{{ i.exam_type }}",
+              question_paper_delivery_type: "{{ i.question_paper_delivery_type }}",
+              admission_year: "{{ i.admission_year }}",
+              regn_dates: "{{ i.regn_dates }}",
+              exam_name: "{{ i.exam_name }}",
+              exam_status: "{{ i.exam_status }}"
+            },
+          {% endfor %}
+        ];
+      
+        document.getElementById("notfn_title").addEventListener("change", function() {
+          const selectedValue = this.value;
+          const programDetails = etSelect.find(i => i.notfn_title === selectedValue);
+      
+          if (programDetails) {
+            const tableBody = document.getElementById("program_details_body");
+            if (programDetails.exam_status==1){
+                var status = 'Approved'
+            }else{
+                var status = 'Not Approved'
+            }
+            const examNames = programDetails.exam_name.split(',');
+            let examNamesHTML = '';
+            const columns = 3;
+
+            // Create table rows dynamically with 3 columns
+            for (let i = 0; i < examNames.length; i += columns) {
+                examNamesHTML += '<tr>';
+                for (let j = 0; j < columns; j++) {
+                    if (examNames[i + j]) {
+                        examNamesHTML += `<td width="${100 / columns}%">${examNames[i + j].trim()}</td>`;
+                    } else {
+                        examNamesHTML += `<td width="${100 / columns}%"></td>`;  
+                    }
+                }
+                examNamesHTML += '</tr>';
+            }
+
+            tableBody.innerHTML = `
+                <tr>
+                    <td width="35%">Status: </td>
+                    <td class="text-primary" width="65%">${status}</td>
+                </tr>
+                <tr>
+                    <td width="35%">Notification Title: </td>
+                    <td class="text-primary" width="65%">${programDetails.notfn_title}</td>
+                </tr>  
+
+                <tr>
+                    <td width="35%">University Order ID: </td>
+                    <td class="text-primary" width="65%">${programDetails.order_number}</td>
+                </tr>
+
+                <tr>
+                    <td width="35%">Notification Date: </td>
+                    <td class="text-primary" width="65%">${programDetails.notfn_date}</td>
+                </tr>
+
+                <tr>
+                    <td width="35%">Attendance Upload (Last Date): </td>
+                    <td class="text-primary" width="65%">${programDetails.attendance_upload_end_date}</td>
+                </tr>
+
+                <tr>
+                    <td width="35%">Semester: </td>
+                    <td class="text-primary" width="65%">${programDetails.semester_id}</td>
+                </tr>
+
+                <tr>
+                    <td width="35%">Month & Year: </td>
+                    <td class="text-primary" width="65%">${programDetails.month} ${programDetails.year}</td>
+                </tr>
+
+                <tr>
+                    <td width="35%">Season: </td>
+                    <td class="text-primary" width="65%">${programDetails.season}</td>
+                </tr>
+
+                <tr>
+                    <td width="35%">Exam Type: </td>
+                    <td class="text-primary" width="65%">${programDetails.exam_type}</td> 
+                </tr>
+                <tr>
+                    <td width="35%">Question Paper Delivery: </td>
+                    <td class="text-primary" width="65%">${programDetails.question_paper_delivery_type}</td>
+                </tr>
+
+                <tr>
+                    <td width="35%">Admission Years Considered For The Exam: </td>
+                    <td class="text-primary" width="65%">${programDetails.admission_year}</td>
+                </tr>
+
+                <tr>
+                    <td width="35%">Registration Dates: </td>
+                    <td class="text-primary" width="65%">${programDetails.regn_dates.split(',').join('<br>')}</td>
+                </tr>
+
+                {% comment %} <tr>
+                    <td width="35%">Programmes: </td>
+                    <td class="text-primary" width="65%">
+                        <div style="max-height: 250px; overflow-y: auto; border: 1px solid #ddd; padding: 5px;">
+                            <table width="100%">${examNamesHTML}</table>
+                        </div>
+                    </td>
+                </tr> {% endcomment %}
+                <tr>
+                    <td width="35%">Programmes: </td>
+                    <td class="text-primary" width="65%">
+                        <div style="max-height: 250px; overflow-y: auto; border: 1px solid #ddd; padding: 5px;">
+                            ${programDetails.exam_name.split(',').join('<br>')}
+                        </div>
+                    </td>
+                </tr>
+            `;
+            document.getElementById("program_details").style.display = "table";       
+            console.log("exam_status", programDetails.exam_status);     
+            if (programDetails.exam_status === "1") {   
+                document.getElementById("div_submit").style.display = "none";  // Hide 
+            } else {
+                document.getElementById("div_submit").style.display = "block"; // Show 
+            }
+                                   
+          }
+        });
+      </script>
+ 
+
+    
+
+{% endblock content %}
+
+
