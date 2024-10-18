@@ -10419,7 +10419,7 @@ class GenerateUGConsolidate(APIView):
                         # exam_registration__in=examreg,
                         student_semester_course__in=std_sem_crs,
                         student_semester_course__student_semester__student_details__student__user_id=candidate,
-                        ).exclude( Q(status_id__in=[25,26]) | Q(status__isnull=True)).distinct()
+                        ).exclude( Q(status_id__in=[25,26,69]) | Q(status__isnull=True)).distinct()
 
                        
                         examregcoursesmp =  ExamRegistrationCourseMapper.objects.filter(
@@ -27111,7 +27111,7 @@ class ConsolidatedPortal(APIView):
                             examregcousr = ExamRegistrationCourseMapper.objects.filter(
                             student_semester_course__in=std_sem_crs,
                             student_semester_course__student_semester__student_details__student__user_id=candidate,
-                            ).exclude( Q(status_id__in=[25,26] or EXAM_CANCEL) | Q(status__isnull=True)).distinct()
+                            ).exclude( Q(status_id__in=[25,26,69] or EXAM_CANCEL) | Q(status__isnull=True)).distinct()
 
 
                             examregcoursesmp =  ExamRegistrationCourseMapper.objects.filter(
