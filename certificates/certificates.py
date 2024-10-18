@@ -8196,6 +8196,7 @@ class UGMarkListGenerate(APIView):
                     sgpa = SGPA.objects.filter(
                         student_semester__student_details__student__user_id=candidate,
                         student_semester__colg_batch_prgm_sem__prgm_semester__semester_id=examsem,
+                        exam_reg_id=examregs[0].id
                     )
                     
 
@@ -20270,6 +20271,7 @@ class MarklistPortal(APIView):
                     sgpa = SGPA.objects.filter(
                         student_semester__student_details__student__user_id=candidate,
                         student_semester__colg_batch_prgm_sem__prgm_semester__semester_id=examsem,
+                        exam_reg_id=examregs[0].id
                     ).all()
                     sgpaserilizer = SGPASerializer(sgpa, many=True)
                     is_final_sem = "False"
