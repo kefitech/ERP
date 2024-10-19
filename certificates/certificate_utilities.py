@@ -191,20 +191,22 @@ def consolidated_grade_card_fetch(finalmarkdata,sgpa_mark,prgm_name):
     return consolidated_grade_card_dict
 
 
-def dfm_obj_filter(digitfalsenum):
+def dfm_obj_filter(digitfalsenum,program_class_id):
     
     """
     Returns DigitalFalseNumber objects with distinct student_semester_course with highest mark.
     """
-    
-    grdcard_status=GradeCard.objects.filter(
-        digital_false_no__in=digitfalsenum
-    ).exclude(status_id=49)
 
-    digitfalsenum=set()
-    for i in grdcard_status:
-        
-        digitfalsenum.add(i.digital_false_no.id)
+    if program_class_id !=6:
+    
+        grdcard_status=GradeCard.objects.filter(
+            digital_false_no__in=digitfalsenum
+        ).exclude(status_id=49)
+
+        digitfalsenum=set()
+        for i in grdcard_status:
+            
+            digitfalsenum.add(i.digital_false_no.id)
 
     dfm_raw_obj_lst = DigitalFalseNumber.objects.filter(id__in=digitfalsenum)
     
@@ -283,7 +285,7 @@ def dfm_obj_filter(digitfalsenum):
                     if mark_list == []:
                         flno_lst = [ x for x in FalseNumberMark.objects.filter(digital_false_no__in=dfm_tupl) ]
                         mark_list = [float(mark_decrypt(x.mark) ) for x in flno_lst ]
-                        print("mark_list",mark_list)
+                        
 
                     mark_list.extend(
                         [mark_decrypt(grc.mark) for grc in StudentGraceMark.objects.filter(digital_false_no__in=dfm_tupl)]
@@ -373,10 +375,9 @@ def dfm_obj_filter(digitfalsenum):
                 fin_dfm_data,
                 key= lambda x : (-x[1],min(i.id for i in x[0]))
             )
-            print("mark_list_sorted_new",mark_list_sorted_new)
-            
+             
             removable_dfmid_lst.extend(y.id for x in mark_list_sorted_new[1:] for y in x[0])
-            print("removable_dfmid_lst",removable_dfmid_lst)
+            
 
             # mark_list_sorted_new = sorted(
             #     fin_dfm_data,
