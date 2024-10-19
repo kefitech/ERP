@@ -21355,7 +21355,7 @@ class MarklistPortal(APIView):
                                 ).values_list("id", flat=True)
                             )
 
-                            digitfalsenum = dfm_obj_filter(digitfalsenum_raw)
+                            digitfalsenum = dfm_obj_filter(digitfalsenum_raw,prgm_class_id)
 
                         else:
 
