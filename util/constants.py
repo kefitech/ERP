@@ -1774,3 +1774,7 @@ TEACHER_PROFILE_UPDATE_DATE_DELETED = "Profile updation date deleted!"
 #====================================================== TEACHER CAMP ALLOCATION ===========================================================####
 
 TEACHER_CAMP_ALLOCATED = "Camp allocated successfully!"
+
+REQUESTED=76
+RECEIVEDATCOLLEGE = 77
+DISPATCHEDFROMUNIVERSITY=75
