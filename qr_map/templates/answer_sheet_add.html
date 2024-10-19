@@ -1,0 +1,443 @@
+{% extends 'base.html'%}
+{% load static %}
+{% block additional_styles %}
+
+
+<!-- BEGIN THEME GLOBAL STYLES -->
+<link href="{%static 'plugins/flatpickr/flatpickr.css'%}" rel="stylesheet" type="text/css">
+<link href="{%static 'plugins/noUiSlider/nouislider.min.css'%}" rel="stylesheet" type="text/css">
+<!-- END THEME GLOBAL STYLES -->
+<!--  BEGIN CUSTOM STYLE FILE  -->
+<link href="{%static 'assets/css/scrollspyNav.css'%}" rel="stylesheet" type="text/css" />
+<link rel="stylesheet" type="text/css" href="{%static 'plugins/jquery-step/jquery.steps.css'%}">
+<link rel="stylesheet" type="text/css" href="{%static 'assets/css/forms/theme-checkbox-radio.css'%}">
+<link href="{%static 'plugins/flatpickr/custom-flatpickr.css" rel="stylesheet" type="text/css'%}">
+<link href="{%static 'plugins/noUiSlider/custom-nouiSlider.css" rel="stylesheet" type="text/css'%}">
+<link href="{%static 'plugins/bootstrap-range-Slider/bootstrap-slider.css" rel="stylesheet" type="text/css'%}">
+
+<style>
+  #dbl {
+    display: none;
+  }
+
+  #dblz {
+    display: none;
+  }
+
+  /* Chrome, Safari, Edge, Opera */
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  /* Firefox */
+  input[type=number] {
+    -moz-appearance: textfield;
+  }
+</style>
+<!--  END CUSTOM STYLE FILE  -->
+<style>
+  input[type=date]:required:invalid::-webkit-datetime-edit {
+    color: transparent;
+  }
+
+  input[type=date]:focus::-webkit-datetime-edit {
+    color: black !important;
+  }
+
+  input[type=month]:required:invalid::-webkit-datetime-edit {
+    color: transparent;
+  }
+
+  input[type=month]:focus::-webkit-datetime-edit {
+    color: black !important;
+  }
+</style>
+<!-- BEGIN PAGE LEVEL STYLES -->
+<link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/datatables.css'%}">
+<link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/dt-global_style.css'%}">
+<!-- END PAGE LEVEL STYLES -->
+<!-- BEGIN THEME GLOBAL STYLES -->
+<link href="{%static 'plugins/animate/animate.css'%}" rel="stylesheet" type="text/css" />
+<script src="{%static 'plugins/sweetalerts/promise-polyfill.js'%}"></script>
+<link href="{%static 'plugins/sweetalerts/sweetalert2.min.css'%}" rel="stylesheet" type="text/css" />
+<link href="{%static 'plugins/sweetalerts/sweetalert.css'%}" rel="stylesheet" type="text/css" />
+<link href="{%static 'assets/css/components/custom-sweetalert.css'%}" rel="stylesheet" type="text/css" />
+<!-- END THEME GLOBAL STYLES -->
+
+
+{% endblock additional_styles %}
+
+{% block content %}
+
+<!--  BEGIN MAIN CONTAINER  -->
+
+<div class="row layout-top-spacing" id="cancel-row">
+  <div class="d-flex justify-content-between w-100" style="margin-bottom: 0%;">
+    <div id=" date_time_picker" class=" layout-top-spacing">
+      <div class="seperator-header mx-3">
+        <h4 class="">Add Answer Sheet Type</h4>
+      </div>
+    </div>
+    <div>
+      <nav class="breadcrumb-one" aria-label="breadcrumb">
+        <ol class="breadcrumb bg-white mt-3">
+          <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+          <li class="breadcrumb-item active" aria-current="page"><span>Add Answer Sheet Type</span>
+          </li>
+        </ol>
+      </nav>
+    </div>
+  </div>
+  <div class="container" style="margin-top: 0%; ">
+    <div class="pl-4">
+      <form name="dform">
+        <div class="col mb-4" style="margin: auto;">
+          <div class="filterz" style="width: 1100px; height: 500px;">
+            <div class="info" style="font-weight: bold; font-size: 1rem;">
+              Enter the answer sheet type & no. of sheets in one bundle
+            </div>
+            <br>
+            <div class="row">
+              <div class="col-4">
+                <label for="papertype">Paper Type:</label>
+                <input class="form-control" list="paperTypes" type="text" placeholder="eg:SLCM " required="required"
+                  id="papertype">
+                <datalist id="paperTypes">
+                  {% for i in papertype %}
+                  <option value="{{ i|escape }}">{{ i }}</option>
+                  {% endfor %}
+                </datalist>
+              </div>
+            </div>
+            <br>
+            <div class="row">
+              <div class="col-4">
+                <label for="name">Answer Sheet Type</label>
+                <input class="form-control" type="text" required="required" id="name">
+              </div>
+              <div class="col-4">
+                <label for="sheetno">No. of sheets in bundle</label>
+                <input class="form-control" type="tel" required="required" id="sheetno">
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-12">
+                <label for="description" class="form-label mt-3">Description</label>
+                <textarea id="description" class="form-control" rows="5" placeholder="Enter Description"></textarea>
+              </div>
+            </div>
+            <div class="col-12" style="text-align: right; padding: 0px;">
+              <button class="mt-1 btn btn-danger mb-1" type="reset" onclick="clrbtn()">Reset</button>
+              <button class="mt-1 btn btn-primary mb-1" type="button" onclick="check()" id="submitbutton"
+                disabled>Submit</button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="container" style="margin-top: -4%; margin-left: 4%;">
+    <div class="pl -4">
+      <div class="col mb-4" style="margin: auto;">
+        <div class="row layout-top-spacing">
+          <div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0">
+            <div class="widget-content br-6">
+              <div class="table-responsive mb-4 mt-3" style="overflow-x: visible;">
+                <table id="collegeTable" class="table style-3 mt-3">
+                  <thead>
+                    <tr>
+                      <th class="text-center" hidden>Id</th>
+                      <th class="text-center">Sl.No.</th>
+                      <th class="text-center">Paper Type</th>
+                      <th class="text-center">Sheet Name</th>
+                      <th class="text-center">No of sheets in bundle</th>
+                      <th class="text-center">State</th>
+                      <th class="text-center">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      {% for i in anssheetlis %}
+                      <td class="text-center" hidden>{{i.id}}</td>
+                      <td class="text-center">{{i.slno}}</td>
+                      <th class="text-center">{{i.papertype}}</th>
+                      <td class="text-center">{{i.name}}</td>
+                      <td class="text-center">{{i.count}}</td>
+                      <td class="text-center">{{i.status}}</td>
+                      <td class="text-center">
+                        <button class="statusbutton" data-id="{{i.id}}" data-status="{{i.status}}"
+                          style="background-color: #007bff; color: white; border: none; padding: 8px 16px; font-size: 14px; border-radius: 4px; cursor: pointer;">
+                          {% if i.status == 'PENDING' %}
+                          Activate
+                          {% else %}
+                          Deactivate
+                          {% endif %}
+                        </button>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+                <br>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!--  END CONTENT AREA  -->
+
+</div>
+<!-- END MAIN CONTAINER -->
+
+{% endblock content %}
+
+{% block head %}
+
+
+
+
+
+<script src="{%static 'plugins/highlight/highlight.pack.js'%}"></script>
+<script src="{%static 'assets/js/custom.js'%}"></script>
+<!-- END GLOBAL MANDATORY SCRIPTS -->
+
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+<script src="{%static 'assets/js/scrollspyNav.js'%}"></script>
+<script src="{%static 'plugins/noUiSlider/nouislider.min.js'%}"></script>
+
+<script src="{%static 'plugins/noUiSlider/custom-nouiSlider.js'%}"></script>
+<script src="{%static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js'%}"></script>
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+
+<script>
+  function check() {
+    var x = document.getElementById("dbl");
+    x.style.display = "flex";
+  }
+  function checkz() {
+    var z = document.getElementById("dblz");
+    z.style.display = "block";
+  }
+</script>
+
+<script>
+  var field = document.getElementById('city');
+  $('#done').on('click', function () {
+    field.required = false;
+  });
+  $('#done').on('blur', function () {
+    field.required = true;
+  });
+</script>
+
+<script>
+  $(function () {
+    $('[data-toggle="tooltip"]').tooltip()
+  })
+</script>
+
+
+<script src="{%static 'plugins/table/datatable/datatables.js'%}"></script>
+<script>
+  // var e;
+  c1 = $('#style-1').DataTable({
+    headerCallback: function (e, a, t, n, s) {
+      e.getElementsByTagName("th")[0].innerHTML = '<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+    },
+    columnDefs: [{
+      targets: 0, width: "30px", className: "", orderable: !1, render: function (e, a, t, n) {
+        return '<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+      }
+    }],
+    "oLanguage": {
+      "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org00/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org00/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+      "sInfo": "Showing page _PAGE_ of _PAGES_",
+      "sSearch": '<svg xmlns="http://www.w3.org00/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+      "sSearchPlaceholder": "Search...",
+      "sLengthMenu": "Results :  _MENU_",
+    },
+    "lengthMenu": [10, 20, 50, 100],
+    "pageLength": 10
+  });
+
+  multiCheck(c1);
+
+  c2 = $('#style-2').DataTable({
+    headerCallback: function (e, a, t, n, s) {
+      e.getElementsByTagName("th")[0].innerHTML = '<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+    },
+    columnDefs: [{
+      targets: 0, width: "30px", className: "", orderable: !1, render: function (e, a, t, n) {
+        return '<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+      }
+    }],
+    "oLanguage": {
+      "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org00/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org00/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+      "sInfo": "Showing page _PAGE_ of _PAGES_",
+      "sSearch": '<svg xmlns="http://www.w3.org00/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+      "sSearchPlaceholder": "Search...",
+      "sLengthMenu": "Results :  _MENU_",
+    },
+    "lengthMenu": [10, 20, 50, 100],
+    "pageLength": 10
+  });
+
+  multiCheck(c2);
+
+  c3 = $('#style-3').DataTable({
+    "oLanguage": {
+      "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org00/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org00/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+      "sInfo": "Showing page _PAGE_ of _PAGES_",
+      "sSearch": '<svg xmlns="http://www.w3.org00/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+      "sSearchPlaceholder": "Search...",
+      "sLengthMenu": "Results :  _MENU_",
+    },
+    "stripeClasses": [],
+    "lengthMenu": [10, 20, 30, 50],
+    "pageLength": 20
+  });
+
+  multiCheck(c3);
+
+
+
+</script>
+<!-- END PAGE LEVEL SCRIPTS -->
+<!-- BEGIN THEME GLOBAL STYLE -->
+<script src="{%static 'plugins/sweetalerts/sweetalert2.min.js'%}"></script>
+<script src="{%static 'plugins/sweetalerts/custom-sweetalert.js'%}"></script>
+<!-- END THEME GLOBAL STYLE -->
+
+<script>
+  $(document).ready(function () {
+    // Function to check if the form inputs are valid
+    function check() {
+      // Get the values of the inputs
+      const name = $('#name').val().trim();
+      const sheetno = $('#sheetno').val().trim();
+      const papertype = $('#papertype').val().trim();
+
+
+      // Enable or disable the submit button based on the input values
+      if (name && sheetno && papertype) {
+        $('#submitbutton').prop('disabled', false);
+      } else {
+        $('#submitbutton').prop('disabled', true);
+      }
+    }
+
+    // Check the inputs whenever they change
+    $('#name, #sheetno,#papertype').on('input', check);
+
+    // Clear the inputs and disable the submit button when the button is clicked
+    $('#submitbutton').on('click', function () {
+      $('#name').val('');
+      $('#sheetno').val('');
+      $('#papertype').val();
+      $('#description').val('');
+
+      $(this).prop('disabled', true); // Disable the submit button
+    });
+  });
+</script>
+<script>
+
+  //exam wise semester list
+
+  $('#submitbutton').click(function () {
+    var bndlname = $('#name').val();
+    var sheetno = $('#sheetno').val();
+    var des = $('#description').val();
+    var papertype = $('#papertype').val();
+
+
+    var token = '{{csrf_token}}';
+    var url = "{% url 'answer-sheet-add' %}?format=json";
+    $.ajax({
+      headers: { "X-CSRFToken": token },
+      url: url,
+      dataType: 'json',
+      type: 'POST',
+      data: {
+        "bndlname": bndlname,
+        "sheetno": sheetno,
+        "des": des,
+        "papertype": papertype
+      },
+      success: function (res) {
+        var msg = res.data.msg
+        var flag = res.data.flag
+        console.log(msg)
+        console.log(flag)
+        if (flag == 1) {
+          swal(
+            'Info',
+            msg,
+            'success'
+          ).then(() => {
+            location.reload();
+          });
+        }
+        else {
+          swal(
+            'Info',
+            msg,
+            'error'
+          )
+        }
+      },
+      error: function (xhr, errmsg, err) {
+        console.log(xhr.status + ": " + xhr.responseText);
+        console.log('error')
+      }
+    });
+  })
+</script>
+
+<script>
+  $(document).ready(function () {
+    $('.statusbutton').on('click', function () {
+      var button = $(this);
+      var id = button.data('id');
+      var status = button.data('status');
+      // Determine the new status based on the current status
+      var newstatus = (status === 'PENDING') ? 'activate' : 'deactivate';
+      console.log('hello', newstatus)
+
+      var token = '{{csrf_token}}';
+      var url = "{% url 'answer-sheet-activate' %}?format=json";
+      $.ajax({
+        headers: { "X-CSRFToken": token },
+        url: url,
+        dataType: 'json',
+        type: 'POST',
+        data: {
+          "id": id,
+          "action": newstatus,
+        },
+        success: function (res) {
+          swal(
+            'Info',
+            'Success',
+            'success'
+          ).then(() => {
+            location.reload();
+          });
+        },
+        error: function (xhr, errmsg, err) {
+          console.log(xhr.status + ": " + xhr.responseText);
+          console.log('error')
+        }
+      });
+    });
+  });
+
+</script>
+{% endblock head %}

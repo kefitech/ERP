@@ -1,0 +1,277 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block additional_styles %}
+
+
+<!--  BEGIN CUSTOM STYLE FILE  -->
+
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css' %}">
+<link href="{% static 'plugins/flatpickr/custom-flatpickr.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css' %}" rel="stylesheet" type="text/css">
+<!--  BEGIN CUSTOM STYLE FILE  -->
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/select2/select2.min.css' %}">
+<!--  END CUSTOM STYLE FILE  -->
+
+
+<style>
+  /* Scaling the size of the checkbox */
+  .big-checkbox {
+    transform: scale(1);
+    margin-right: 10px;
+    /* Scale the size of the checkbox */
+  }
+</style>
+<style>
+  /* Hide the up and down arrows */
+  input.internalmarks[type="number"]::-webkit-outer-spin-button,
+  input.internalmarks[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+</style>
+<style>
+  #dbl {
+    display: none;
+  }
+
+  #dblz {
+    display: none;
+  }
+
+  #add {
+    display: none;
+  }
+
+  .clipboard {
+    background-color: #f1f2f3;
+    padding: 20px;
+    border-radius: 6px;
+  }
+
+  .general-info .info .dropify-wrapper {
+    margin: auto;
+  }
+
+  .general-info .info .upload p {
+    text-align: center;
+  }
+
+  input[readonly]+label {
+
+    top: -15px;
+
+    font-size: 14px;
+
+    transform: translateY(0);
+
+    left: 15px;
+
+    opacity: 1;
+
+    color: #8f12a5;
+
+  }
+</style>
+<!--  END CUSTOM STYLE FILE  -->
+<style>
+  input[type=date]:required:invalid::-webkit-datetime-edit {
+    color: transparent;
+  }
+
+  input[type=date]:focus::-webkit-datetime-edit {
+    color: black !important;
+  }
+
+  input[type=month]:required:invalid::-webkit-datetime-edit {
+    color: transparent;
+  }
+
+  input[type=month]:focus::-webkit-datetime-edit {
+    color: black !important;
+  }
+</style>
+
+<!-- BEGIN PAGE LEVEL STYLES -->
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+<!-- END PAGE LEVEL STYLES -->
+
+<!--  BEGIN CUSTOM STYLE FILE  -->
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/dropify/dropify.min.css' %}">
+<link href="{% static 'assets/css/users/account-setting.css' %}" rel="stylesheet" type="text/css' %}" />
+<!--  END CUSTOM STYLE FILE  -->
+{% endblock additional_styles %}
+
+{% block content %}
+
+
+<!--  BEGIN CONTENT AREA  -->
+<div class="row layout-top-spacing" id="cancel-row">
+  <div class="d-flex justify-content-between w-100">
+    <div id="date_time_picker" class=" layout-top-spacing">
+      <div class="seperator-header mx-3">
+        <h4 class="">Answer Sheet Inventory View</h4>
+      </div>
+    </div>
+    <div>
+      <nav class="breadcrumb-one" aria-label="breadcrumb">
+        <ol class="breadcrumb bg-white mt-3">
+          <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+          <li class="breadcrumb-item active" aria-current="page"><span>Answer Sheet Inventory View</span>
+          </li>
+        </ol>
+      </nav>
+    </div>
+  </div>
+  <div class="container">
+    <div class="pl -4">
+      <div class="col mb-4" style="margin: auto;">
+        <div class="row layout-top-spacing">
+          <div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0">
+            <div class="widget-content br-6">
+              <div class="table-responsive mb-4 mt-3" style="overflow-x: visible;">
+                <table id="collegeTable" class="table style-3 mt-3">
+                  <thead>
+                    <tr>
+                      <th class="text-center" hidden>
+                        <input type="checkbox" id="select-all">
+                      </th>
+                      <th class="text-center">Sl.No.</th>
+                      <th class="text-center">College Name</th>
+                      <th class="text-center">Paper Type</th>
+                      <th class="text-center">Sheet Name</th>
+                      <th class="text-center">Inventory</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      {%for i in anssheetinv%}
+                      <td class="text-center" hidden>
+                        <input type="checkbox" class="select-row">
+                      </td>
+                      <td class="text-center">{{i.index}}</td>
+                      <td class="text-center">{{i.college}}</td>
+                      <td class="text-center">{{i.papertype}}</td>
+                      <td class="text-center">{{i.sheetname}}</td>
+                      <td class="text-center">{{i.inventory}}</td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+                <br>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!--  END CONTENT AREA  -->
+
+
+<!-- END MAIN CONTAINER -->
+{% endblock content %}
+
+{% block head %}
+
+
+
+
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+<script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+
+<script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+<script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+
+<script>
+  $(function () {
+    $('[data-toggle="tooltip"]').tooltip()
+  })
+</script>
+
+<script src="{% static 'plugins/table/datatable/datatables.js' %}"></script>
+<script>
+  // var e;
+  c1 = $('#collegeTable').DataTable({
+    headerCallback: function (e, a, t, n, s) {
+      e.getElementsByTagName("th")[0].innerHTML = '<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+    },
+    columnDefs: [{
+      targets: 0, width: "30px", className: "", orderable: !1, render: function (e, a, t, n) {
+        return '<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+      }
+    }],
+    "oLanguage": {
+      "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+      "sInfo": "Showing page _PAGE_ of _PAGES_",
+      "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+      "sSearchPlaceholder": "Search...",
+      "sLengthMenu": "Results :  _MENU_",
+    },
+    "lengthMenu": [10, 20, 50, 100],
+    "pageLength": 10
+  });
+
+  multiCheck(c1);
+
+  c2 = $('#style-2').DataTable({
+    headerCallback: function (e, a, t, n, s) {
+      e.getElementsByTagName("th")[0].innerHTML = '<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+    },
+    columnDefs: [{
+      targets: 0, width: "30px", className: "", orderable: !1, render: function (e, a, t, n) {
+        return '<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+      }
+    }],
+    "oLanguage": {
+      "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+      "sInfo": "Showing page _PAGE_ of _PAGES_",
+      "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+      "sSearchPlaceholder": "Search...",
+      "sLengthMenu": "Results :  _MENU_",
+    },
+    "lengthMenu": [10, 20, 50, 100],
+    "pageLength": 10
+  });
+
+  multiCheck(c2);
+
+  c3 = $('#style-3').DataTable({
+    "oLanguage": {
+      "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+      "sInfo": "Showing page _PAGE_ of _PAGES_",
+      "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+      "sSearchPlaceholder": "Search...",
+      "sLengthMenu": "Results :  _MENU_",
+    },
+    "stripeClasses": [],
+    "lengthMenu": [10, 20, 50, 100],
+    "pageLength": 10
+  });
+
+  multiCheck(c3);
+
+</script>
+<!-- END PAGE LEVEL SCRIPTS -->
+<!-- BEGIN THEME GLOBAL STYLE -->
+<script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+<script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+<!-- END THEME GLOBAL STYLE -->
+<!--  BEGIN CUSTOM SCRIPTS FILE  -->
+<script src="{% static 'plugins/select2/select2.min.js' %}"></script>
+<script src="{% static 'plugins/select2/custom-select2.js' %}"></script>
+<script>
+  $(".tagging").select2({
+    tags: true
+  });
+</script>
+<!--  END CUSTOM SCRIPTS FILE  -->
+
+
+{% endblock head %}
