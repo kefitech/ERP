@@ -23734,6 +23734,14 @@ class MarklistPortal(APIView):
                         if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
                             finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
 
+
+                        # crs cancel items to remove
+                        items_to_remove = [crs for crs in finalmarkdata if crs["course_code"] in examcrssmplist]
+
+                        # Remove the collected items from finalmarkdata
+                        for crs in items_to_remove:
+                            finalmarkdata.remove(crs)
+
                         for mrk in finalmarkdata:
                             is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
                             intern_ = mrk.get("intern", 0.0)
@@ -24103,12 +24111,7 @@ class MarklistPortal(APIView):
                         
                        
                        
-                        # crs cancel items to remove
-                        items_to_remove = [crs for crs in finalmarkdata if crs["course_code"] in examcrssmplist]
-
-                        # Remove the collected items from finalmarkdata
-                        for crs in items_to_remove:
-                            finalmarkdata.remove(crs)
+                        
                         
                         
                         
