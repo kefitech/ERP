@@ -2140,8 +2140,19 @@ class ConsolidatedMarkListGenerate(APIView):
                     finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
                 
 
-              
+
+                # course cancel items to remove
+                items_to_remove = [crs for crs in finalmarkdata if crs["course_code"] in examcrssmplist]
+
+                # Remove the collected items from finalmarkdata
+                for crs in items_to_remove:
+                    finalmarkdata.remove(crs)
+
+
+
+
                 is_pass=True
+                
                
                 for mrk in finalmarkdata:
                    
@@ -2303,12 +2314,7 @@ class ConsolidatedMarkListGenerate(APIView):
 
                
                
-                # course cancel items to remove
-                items_to_remove = [crs for crs in finalmarkdata if crs["course_code"] in examcrssmplist]
-
-                # Remove the collected items from finalmarkdata
-                for crs in items_to_remove:
-                    finalmarkdata.remove(crs)
+                
                 
 
 
