@@ -1211,11 +1211,97 @@
             </tbody>
             
         </table>
-        <!-- <table style="margin-top: 5px; font-size: 10px;">
-            <tr><td >ESA-End Semester Assessment,CA-Continuous Assessment,</td></tr>
-            <tr><td>For in a Semester:Minimum 50% marks in each subject.</td></tr>
-            <tr><td>For Complete Pass in all Semesters with not less than in each subject.</td></tr>
-        </table> -->
+
+
+        <br>
+        <br>
+        <h6  style="text-align: center; margin: 15px;">Requirements for a Pass</h6>
+        <p>
+           (a) A candidate shall be declared to have passed a semester examination in full in the first appearance if he/she 
+            secures not less than 40% marks for each subject of the University Semester Examination and not less than 
+            5.5 GPA for the semester.
+        </p>
+        <p>
+            The Semester Grade Point Average for the semester will be calculated by the formula:<br>
+            <strong>SGPA = Σ (Ci × GPi) / ΣCi</strong><br>
+            where ‘Ci’ is the credit assigned for a course and ‘GPi’ is the grade point for that course.
+        </p>
+    
+        <h6 style="text-align: center; margin: 5px;">Grade and Grade Points</h6>
+        <table class="border" style="text-align: center; font-size: 11px; margin-top: 15px;">
+            <thead>
+                <tr>
+                    <th class="border">Grades</th>
+                    <th class="border">Grade Point (GP)</th>
+                    <th class="border">% of Total Marks obtained in the course (CIE + ESE)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="border">S</td>
+                    <td class="border">10</td>
+                    <td class="border">90% and above</td>
+                </tr>
+                <tr>
+                    <td class="border">A+</td>
+                    <td class="border">9.0</td>
+                    <td class="border">85% and above but less than 90%</td>
+                </tr>
+                <tr>
+                    <td class="border">A</td>
+                    <td class="border">8.5</td>
+                    <td class="border">80% and above but less than 85%</td>
+                </tr>
+                <tr>
+                    <td class="border">B+</td>
+                    <td class="border">8.0</td>
+                    <td class="border">75% and above but less than 80%</td>
+                </tr>
+                <tr>
+                    <td class="border">B</td>
+                    <td class="border">7.5</td>
+                    <td class="border">70% and above but less than 75%</td>
+                </tr>
+                <tr>
+                    <td class="border">C+</td>
+                    <td class="border">7.0</td>
+                    <td class="border">65% and above but less than 70%</td>
+                </tr>
+                <tr>
+                    <td class="border">C</td>
+                    <td class="border">6.5</td>
+                    <td class="border">60% and above but less than 65%</td>
+                </tr>
+                <tr>
+                    <td class="border">D</td>
+                    <td class="border">6.0</td>
+                    <td class="border">55% and above but less than 60%</td>
+                </tr>
+                <tr>
+                    <td class="border">P (Pass)</td>
+                    <td class="border">5.5</td>
+                    <td class="border">50% and above but less than 55%</td>
+                </tr>
+                <tr>
+                    <td class="border">F (Fail)</td>
+                    <td class="border">0</td>
+                    <td class="border">Below 50% (CIE + ESE) or Below 40% for ESE</td>
+                </tr>
+            </tbody>
+        </table>
+    
+        <p style="margin: 5px;">
+            (b) A candidate shall be declared to have passed in an individual subject of an examination if he/she secures not 
+            less than 40% marks for the subject in the University examination and not less than 50% of the total marks 
+            for the subject i.e. University Examination Marks and Sessional Marks in that subject put together.
+        </p>
+        <p>
+            (c) A candidate who does not secure a full pass in a semester examination as per clause (a) above will have to 
+            pass in all the subjects of the semester examination as per clause (b) above before he is declared to have 
+            passed in that semester examination in full.
+        </p>
+    
+        
         
     
         <table style="margin-top: 10px;">
@@ -3388,6 +3474,7 @@
             $("#btech-cand-code-ug").html(candidate_code);
             $("#btech-cand-name-ug").html(candidate_name);
             $("#btech-prgm-name-ug").html(programme_name);
+            $("#btech-month-year-ug").html(data.lastExamYear);
 
             $('#btech-date-gen').html(apprvl_date);
 
@@ -3405,10 +3492,11 @@
                         </tr>`);
             results = results_total.filter((obj) => ('semesterId' in obj) && ($.inArray(obj.semesterId, semlist) !== -1))
             $.each(results, function (index, result) {
+                let creditValue = Array.isArray(result.credits) && result.credits.length > 0 ? result.credits[0].credits : result.credits;
                 tbody.append(`<tr>
                     <td class="border-l">${result.courseCode}</td>
                     <td class="border-l" style="text-align: left;">${result.courseName}</td>
-                    <td class="border-l">${result.credits}</td>
+                    <td class="border-l">${creditValue}</td>
                     <td class="border-l">${result.grade}</td>
                     <td class="border-l">${result.monthAndYear}</td>
                 
@@ -3422,6 +3510,16 @@
 
 
             });
+
+            tbody.append(
+                `<tr>
+                    <th class="" style="border-top: 1px solid gray; text-align: center;"> Result : ${data.resultStatus}  </th>
+                    <th class="" style="border-top: 1px solid gray; text-align: center; " colspan ="3"> CGPA : ${data.bTecCgpa}</th>
+                    <th class="" style="border-top: 1px solid gray; text-align: center"> ${data.btechgradeclass}</th>
+                    
+                </tr>
+                    `
+            )
 
 
             }

@@ -9949,6 +9949,64 @@ class UG_ProvisionalCandidates(APIView):
                             gnd_total = sum(sgpa_mark_list)
 
 
+                            sgpa_values = [float(item['sgpa']) for item in sgpaserilizer.data]
+                      
+
+                            ##-----------------------B.Tech--Class Calculation-----------------------##
+
+                            prg_class_id=programme.programme_class.id
+                            prgm_type_id =programme.programme_type
+
+                            credit_result = 0
+                            total_credit = 0
+                            final_creditlist = []
+                            mpes_cgpa = []
+                            sgpa_dict = {}
+                            semester_credits = {}
+
+                            if prg_class_id == 6:
+                                b_tech_grade = StudentSemesterCourse.objects.filter(student_semester__student_details__student__user__username=candidate_code)
+
+                                course_semester_dict = {x.prgm_sem_course.course.id: x.prgm_sem_course.programme_semester.semester.title for x in b_tech_grade}
+
+
+                                # print(course_semester_dict)
+
+                                course_temp_credit = CourseParamsValue.objects.filter(
+                                    course_id__in=course_semester_dict.keys(),
+                                    course_parms_programme_type__course_parms__title__in=["Credits"],
+                                    course_parms_programme_type__programme_type_id=prgm_type_id,
+                                ).values("course_id", "course__code").order_by("course__code").annotate(
+                                    mrk_flt=Cast("course_parmas_value", FloatField())
+                                )
+                                # for item in course_temp_credit:
+                                #     print(item['mrk_flt'], "------;-;-;-;-----;;;-;-;-;--;-;--;-")
+
+                                for entry in course_temp_credit:
+                                    course_id = entry['course_id']
+                                    credits = entry['mrk_flt']
+                                    semester = course_semester_dict.get(course_id, 'Unknown')
+                                    semester_credits[semester] = semester_credits.get(semester, 0) + credits
+                                
+                                
+
+                                for entry in sgpa_mark_obj_list:
+                                    semester = entry.get('semester')
+                                    sgpa = float(entry.get('sgpa'))
+                                    sgpa_dict[semester] = sgpa
+
+                                for semester, sgpa in sgpa_dict.items():
+                                    credit_value = semester_credits.get(semester)
+                                    if credit_value is not None:
+                                        credit_result +=(sgpa * credit_value)
+                                        total_credit +=credit_value
+                                
+                            
+
+                                credit_result = round(credit_result, 2)
+                                
+
+
                             ##----------------------Class or Grade Calclulation----------------------##
                             reg_obj = (
                                 UniversityRegulationSchemeProgrammeParams.objects.filter(
@@ -9969,6 +10027,12 @@ class UG_ProvisionalCandidates(APIView):
                                 else:
                                     # aggr_mark = 5000
                                     return format_response(False,"Aggregate Mark Not Available",{},status_code=status.HTTP_200_OK,)
+                            
+                            elif prg_class_id == 6:
+                                
+                                grade_class = b_tech_class(credit_result,total_credit)
+                        
+                                
                             else:
                                 grade_class = find_grade_two(stud_det)
                             
@@ -16934,6 +16998,7 @@ class GenerateUGConsolidate(APIView):
                         )
 
                         for mrk in finalmarkdata:
+                            is_pass=True
                             # (f"{is_pass=}")
                             # (f"{mrk.get('externalstatus')=}")
                             is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
@@ -17202,7 +17267,59 @@ class GenerateUGConsolidate(APIView):
                             bpedcgpa,bpedgrade=Bped_GradeCGPA(partwisedata)
 
                             
-                         
+                        credit_result = 0
+                        total_credit = 0
+                        final_creditlist = []
+                        mpes_cgpa = []
+                        sgpa_dict = {}
+                        semester_credits = {}
+
+                        if prg_class_id == 6:
+                            b_tech_grade = StudentSemesterCourse.objects.filter(student_semester__student_details__student__user__username=candidate_code)
+
+                            course_semester_dict = {x.prgm_sem_course.course.id: x.prgm_sem_course.programme_semester.semester.title for x in b_tech_grade}
+
+
+                                # print(course_semester_dict)
+
+                            course_temp_credit = CourseParamsValue.objects.filter(
+                                    course_id__in=course_semester_dict.keys(),
+                                    course_parms_programme_type__course_parms__title__in=["Credits"],
+                                    course_parms_programme_type__programme_type_id=prgm_type_id,
+                                ).values("course_id", "course__code").order_by("course__code").annotate(
+                                    mrk_flt=Cast("course_parmas_value", FloatField())
+                                )
+                               
+                            for entry in course_temp_credit:
+                                course_id = entry['course_id']
+                                cred = entry['mrk_flt']
+                                semester = course_semester_dict.get(course_id, 'Unknown')
+                                semester_credits[semester] = semester_credits.get(semester, 0) + cred
+                                
+                                
+
+                            for entry in sgpa_mark:
+                                semester = entry.get('semester')
+                                sgpa = float(entry.get('sgpa'))
+                                sgpa_dict[semester] = sgpa
+
+                            for semester, sgpa in sgpa_dict.items():
+                                credit_value = semester_credits.get(semester)
+                                if credit_value is not None:
+                                    credit_result +=(sgpa * credit_value)
+                                    total_credit +=credit_value
+                                
+                            
+
+                            credit_result = round(credit_result, 2)
+
+                            
+                            btechgrade_class = b_tech_class(credit_result,total_credit)
+                            b_tec_cgpa = credit_result / total_credit
+                            
+                            b_tec_cgpa = "{:.3f}".format(b_tec_cgpa)
+                            
+
 
 
                         data = {
@@ -17213,6 +17330,7 @@ class GenerateUGConsolidate(APIView):
                             "programme_class":prg_class,
                             "programme_group_id":prg_grp_id,
                             "programme_type_id":prgm_type_id,
+                            "programmeClassId":prg_class_id,
                             "semester": current_semester,
                             "is_final_sem": is_final_sem,
                             "intern_mark": internalmark_list,
@@ -17259,6 +17377,8 @@ class GenerateUGConsolidate(APIView):
                             "partwisedata":partwisedata if prg_class_id == 17 and prgm_type_id == 8 else "",
                             "bpedcgpa":bpedcgpa if prg_class_id == 17 and prgm_type_id == 8 else "",
                             "bpedgrade":bpedgrade if prg_class_id == 17 and prgm_type_id == 8 else "",
+                            "btechgradeclass":btechgrade_class  if prg_class_id == 6 else "",
+                            "b_tec_cgpa":b_tec_cgpa if prg_class_id == 6 else "",
                         }
                        
 
@@ -26509,6 +26629,7 @@ class ConsolidatedPortal(APIView):
                         for mrk in finalmarkdata:
                             # (f"{is_pass=}")
                             # (f"{mrk.get('externalstatus')=}")
+                            is_pass=True
                             is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
                             intern_ = mrk.get("intern", 0.0)
                             intern_max = mrk.get("intern_max", 0.0)
@@ -26871,7 +26992,60 @@ class ConsolidatedPortal(APIView):
                                             
                                             i["credits"]=course_temp_credits["credits"]
                             
-                           
+                        credit_result = 0
+                        total_credit = 0
+                        final_creditlist = []
+                        mpes_cgpa = []
+                        sgpa_dict = {}
+                        semester_credits = {}
+
+                        if prg_class_id == 6:
+                            b_tech_grade = StudentSemesterCourse.objects.filter(student_semester__student_details__student__user__username=candidate_code)
+
+                            course_semester_dict = {x.prgm_sem_course.course.id: x.prgm_sem_course.programme_semester.semester.title for x in b_tech_grade}
+
+
+                                # print(course_semester_dict)
+
+                            course_temp_credit = CourseParamsValue.objects.filter(
+                                    course_id__in=course_semester_dict.keys(),
+                                    course_parms_programme_type__course_parms__title__in=["Credits"],
+                                    course_parms_programme_type__programme_type_id=prgm_type_id,
+                                ).values("course_id", "course__code").order_by("course__code").annotate(
+                                    mrk_flt=Cast("course_parmas_value", FloatField())
+                                )
+                                # for item in course_temp_credit:
+                                #     print(item['mrk_flt'], "------;-;-;-;-----;;;-;-;-;--;-;--;-")
+
+                            for entry in course_temp_credit:
+                                course_id = entry['course_id']
+                                cred = entry['mrk_flt']
+                                semester = course_semester_dict.get(course_id, 'Unknown')
+                                semester_credits[semester] = semester_credits.get(semester, 0) + cred
+                                
+                                
+
+                            for entry in sgpa_mark:
+                                semester = entry.get('semester')
+                                sgpa = float(entry.get('sgpa'))
+                                sgpa_dict[semester] = sgpa
+
+                            for semester, sgpa in sgpa_dict.items():
+                                credit_value = semester_credits.get(semester)
+                                if credit_value is not None:
+                                    credit_result +=(sgpa * credit_value)
+                                    total_credit +=credit_value
+                                
+                            
+
+                            credit_result = round(credit_result, 2)
+
+                            
+                            btechgrade_class = b_tech_class(credit_result,total_credit)
+                            b_tec_cgpa = credit_result / total_credit
+                            b_tec_cgpa = "{:.3f}".format(b_tec_cgpa)
+
+                        
 
 
                         
@@ -26943,7 +27117,10 @@ class ConsolidatedPortal(APIView):
                             "finalgradecss":final_Grdae if prgm_type_id == 5 else "",
                             "corecreditpoints":corecreditpoints if prgm_type_id == 5 else "",
                             "electivecreditpoints":electivecreditpoints if prgm_type_id == 5 else "",
-                            "totalcredpoints":totalcredpoints if prgm_type_id == 5 else ""
+                            "totalcredpoints":totalcredpoints if prgm_type_id == 5 else "",
+                            "btechgradeclass":btechgrade_class  if prg_class_id == 6 else "",
+                            "b_tec_cgpa":b_tec_cgpa if prg_class_id == 6 else "",
+                           
                            
                            
                            

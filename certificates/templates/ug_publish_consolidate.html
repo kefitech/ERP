@@ -1689,7 +1689,7 @@ END CUSTOM STYLE FILE  -->
                                             <th class="space">${candidate.programmeClass +` - `+ candidate.programmeName}</th>
                                             <td class="space" style="text-align: right;">Month & Year</td>
                                             <td class="space" style="text-align: right;">:</td>
-                                            <td class="space" style="text-align: right;">${month_year}</td>
+                                            <td class="space" style="text-align: right;">${candidate.lastExamYear}</td>
                                         </tr>
                                         <tr>
                                             <th colspan="6" style="text-align: center; font-size: 14px; padding: 10px 0px 0px;">CONSOLIDATED
@@ -1731,7 +1731,18 @@ END CUSTOM STYLE FILE  -->
                                     
                                     semlist.pop()
 
+                               
                                 });
+                                candidate_cert +=`
+                                            <tr>
+                                                <th class="" style="border-top: 1px solid gray; text-align: center;"> Result : ${data.resultStatus}  </th>
+                                                <th class="" style="border-top: 1px solid gray; text-align: center; " colspan ="3"> CGPA : ${data.bTecCgpa}</th>
+                                                <th class="" style="border-top: 1px solid gray; text-align: center"> ${data.btechgradeclass}</th>
+                                                
+                                            </tr>
+                                    
+                                    `
+                                    
                                     
                                 $("#scroll").append(candidate_cert);
                                 }
