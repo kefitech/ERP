@@ -27146,7 +27146,7 @@ class ConsolidatedPortal(APIView):
                                 exam_registration_course__in=examregcousr
                             ).values_list("id", flat=True)
                             )
-                            digitfalsenum = dfm_obj_filter(digitfalsenum_raw),prgm_class_id
+                            digitfalsenum = dfm_obj_filter(digitfalsenum_raw,prgm_class_id)
 
                             examid=ExamRegistration.objects.filter(student_semester__id__in=set(student_semester_list)).distinct()
                             for examreg in examid :
