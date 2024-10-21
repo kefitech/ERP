@@ -651,6 +651,47 @@ END GLOBAL MANDATORY STYLES
                                         </tr>
                                     </table>
 
+                                    <table style="text-align: center; font-size: 16px;" id="b-tech_prov">
+                                        <tr>
+                                            <td class="pth" style="text-align: left;">Issued to
+                                                Sri./Smt.</td>
+                                            <th class="pth" style="text-align: left;" id="b-tech-candidate"></th>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="2" class="pth1" style="text-align: left; line-height: 2;"
+                                                id="b-tech-msg">
+                                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified
+                                                that the above candidate has passed the <b>LLB 
+                                                    Degree Examination</b> (Semester System) with
+                                                details as shown bellow.</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="pth" style="text-align: left;">Programme</td>
+                                            <th class="pth" style="text-align: left;" id="mdl-course-b-tech">
+                                                :&nbsp;Integrated Five Year B.A., LL.B Degree Course
+                                            </th>
+                                        </tr>
+                                        <tr>
+                                            <td class="pth" style="text-align: left;">Month & Year
+                                                of Exam</td>
+                                            <th class="pth" style="text-align: left;" id="b-tech-month-year">:&nbsp;April
+                                                2020</th>
+                                        </tr>
+                                        
+                                        <tr>
+                                            <td class="pth" style="text-align: left;">Candidate Code
+                                            </td>
+                                            <th class="pth" style="text-align: left;" id="b-tech-cand-code">
+                                                :&nbsp;47315550020</th>
+                                        </tr>
+                                        <tr>
+                                            <td class="pth" style="text-align: left;">Class</td>
+                                            <th class="pth" style="text-align: left;" id="b-tech-class">:&nbsp;Second
+                                                Class</th>
+                                        </tr>
+                                    </table>
+
+
                                    
                                     <!-- <table style="page-break-after: always; margin-top: 300px;"> -->
                                         <table style="page-break-after: always; margin-top: 200px;">
@@ -1365,6 +1406,7 @@ END GLOBAL MANDATORY STYLES
             var date_gen = curr_candidate.dateGen
             var prgm_name = curr_candidate.programmeName;
             var prgm_class = curr_candidate.programmeClass;
+            var prgm_class = curr_candidate.programmeClassid;
             var grade = curr_candidate.grade;
             var prgm_class_name = curr_candidate.prgmClass;
             var prgm_type_id = curr_candidate.programmeTypeId
@@ -1389,6 +1431,7 @@ END GLOBAL MANDATORY STYLES
             $('#ug_prov').hide()
             $("#ug_newgen_prov").hide()
             $('#llb_prov').hide()
+            $('#b-tech_prov').hide()
 
             if (prgm_class == 15){
                 $("#bed_prov").show()
@@ -1407,6 +1450,30 @@ END GLOBAL MANDATORY STYLES
                 
                 
             }
+            
+            else if (prgm_class == 6) {
+                console.log("heyeyey");
+                
+                $('#b-tech_prov').show()
+                msg = `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that the above candidate has passed the 
+                <b>B.Tech </b > Degree Examination   with details as shown below.
+                    `
+
+                $("#b-tech-candidate").html(`:&nbsp;${cand_name}`)
+                $("#b-tech-msg").html(msg)
+                $("#mdl-course-b-tech").html(`:&nbsp;${course_name}`)
+                $("#b-tech-month-year").html(`:&nbsp;${month_year}`)
+                // $("#ug-mdl-exam-code").html(`:&nbsp;${exam_code}`)
+                $("#b-tech-cand-code").html(`:&nbsp;${cand_code}`)
+                $("#b-tech-class").html(`:&nbsp;${grade}`)
+                $("#mdl-date-gen").html(`&nbsp;${curr_candidate.dateGen}`)
+
+                
+            }
+            
+            
+            
+            
             else if(prgm_type_id == 7){ // New Gen
                 $("#ug_newgen_prov").show()
 

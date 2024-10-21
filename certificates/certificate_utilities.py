@@ -1175,3 +1175,16 @@ def Bped_GradeCGPA(partwisedata):
 
 
 
+def b_tech_class(credit_result,total_credit):
+    if credit_result != 0:
+        b_tec_cgpa = credit_result / total_credit
+        b_tec_cgpa = round(b_tec_cgpa, 2)
+        if b_tec_cgpa >= 8.0 :
+            return "First Class with Distinction"
+        elif b_tec_cgpa < 8.0 and b_tec_cgpa >= 6.5:
+            return "First Class"
+        elif b_tec_cgpa < 6.5:
+            return "Second Class" 
+
+    else :
+        return "none"
