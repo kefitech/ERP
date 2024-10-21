@@ -12502,7 +12502,7 @@ class GenerateUGConsolidate(APIView):
                         ).values_list("id", flat=True)
                         )
                          ### Compare and remove low mark dfms ###
-                        digitfalsenum = dfm_obj_filter(digitfalsenum_raw)
+                        digitfalsenum = dfm_obj_filter(digitfalsenum_raw,prg_class_id)
 
                         examid=ExamRegistration.objects.filter(student_semester__id__in=set(student_semester_list)).distinct()
                         for examreg in examid :
@@ -24445,7 +24445,7 @@ class ConsolidatedPortal(APIView):
                         )
 
                         ### Compare and remove low mark dfms ###
-                        digitfalsenum = dfm_obj_filter(digitfalsenum_raw)
+                        digitfalsenum = dfm_obj_filter(digitfalsenum_raw,prgm_class_id)
 
                         examid=ExamRegistration.objects.filter(student_semester__id__in=set(student_semester_list)).distinct()
 
