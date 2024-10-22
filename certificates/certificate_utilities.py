@@ -813,7 +813,7 @@ def find_ug_ccpa(digitfalsenum):
         
     return ccpa
 
-def find_grade_two(stud_det):
+def find_grade_two(stud_det,prg_class_id):
     """
         Returns the final grade of given <StudentDetail object>.
     """
@@ -842,7 +842,7 @@ def find_grade_two(stud_det):
     )
     
     ### Compare and remove low mark dfms ###
-    digitfalsenum = dfm_obj_filter(digitfalsenum_raw)
+    digitfalsenum = dfm_obj_filter(digitfalsenum_raw,prg_class_id)
 
     ##-------------------------- Published DFM Fetch END--------------------------##
     

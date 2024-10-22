@@ -10034,7 +10034,7 @@ class UG_ProvisionalCandidates(APIView):
                         
                                 
                             else:
-                                grade_class = find_grade_two(stud_det)
+                                grade_class = find_grade_two(stud_det,prg_class_id)
                             
                             ##----------------------Class or Grade Calclulation END----------------------##
                                 
