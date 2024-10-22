@@ -343,9 +343,7 @@
       }
 
       // Check if allocated value is greater than the requested count
-      if (allocatedValue > requestedCount) {
-
-
+      if (parseInt(allocatedValue) > requestedCount) {
         swal({
           title: "Allocation Warning",
           text: "The allocated value is greater than the requested count.",
