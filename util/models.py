@@ -3557,6 +3557,7 @@ class SGPA(Base):
     total_mark = models.CharField(max_length=5000,null=True)
     exam_reg = models.ForeignKey(ExamRegistration, on_delete=models.CASCADE, null=True, blank=True)
     description = models.CharField(max_length=500)
+    total_credits = models.CharField(max_length=500, null=True, blank=True)
 
     class Meta:
         db_table = "pgd_res_std_sgpa"
