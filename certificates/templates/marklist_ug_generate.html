@@ -3868,6 +3868,9 @@
 
                     });
                 })();
+
+                
+
                 var tbody = $('#preview-table-bped');
                 tbody.empty();
                 results = results_total.filter((obj) => ('courseType' in obj) && ($.inArray(obj.courseType, plvf_course_types) == -1))
@@ -3925,24 +3928,55 @@
                             </tr>`
                         )
                     }
-                $.each(practicum, function (index, result) {
-                tbody.append(
-                    `<tr>
-                        <td class="border-l">${result.courseCode}</td>
-                        <td class="border-l" style="text-align: left;">${result.courseName}</td>
-                        <td class="border-l">${result.credits}</td>
-                        <td class="border-l">${result.intern}</td>
-                        <td class="border-l">${result.final}</td>
-                        <td class="border-l">${result.total}</td>
-                        <td class="border-l">${result.internMax}</td>
-                        <td class="border-l">${result.externalMax}</td>
-                        <td class="border-l">${result.internMax + result.externalMax}</td>
-                        <td class="border-l">${result.grade}</td>
-                        <td class="border-l">${result.gradePoint}</td>
-                        <td class="border-l">${result.creditPoint}</td>
-                    </tr>`
-                )
-                });
+                    let specialCourses = [];  // To store rows with specific courseCodes
+
+                    $.each(practicum, function (index, result) {
+                        // If the courseCode matches any of the special ones, push to specialCourses array
+                        if (result.courseCode === "BPEDI PC 3110" || 
+                            result.courseCode === "BPEDI PC 3210" || 
+                            result.courseCode === "BPEDI PC 3310") {
+                            
+                            specialCourses.push(result);
+                        } else {
+                            // Append all other rows first
+                            tbody.append(
+                                `<tr>
+                                    <td class="border-l">${result.courseCode}</td>
+                                    <td class="border-l" style="text-align: left;">${result.courseName}</td>
+                                    <td class="border-l">${result.credits}</td>
+                                    <td class="border-l">${result.intern}</td>
+                                    <td class="border-l">${result.final}</td>
+                                    <td class="border-l">${result.total}</td>
+                                    <td class="border-l">${result.internMax}</td>
+                                    <td class="border-l">${result.externalMax}</td>
+                                    <td class="border-l">${result.internMax + result.externalMax}</td>
+                                    <td class="border-l">${result.grade}</td>
+                                    <td class="border-l">${result.gradePoint}</td>
+                                    <td class="border-l">${result.creditPoint}</td>
+                                </tr>`
+                            );
+                        }
+                    });
+
+                    // Now append the special course rows at the end
+                    $.each(specialCourses, function (index, result) {
+                        tbody.append(
+                            `<tr>
+                                <td class="border-l">${result.courseCode}</td>
+                                <td class="border-l" style="text-align: left;">${result.courseName}</td>
+                                <td class="border-l">${result.credits}</td>
+                                <td class="border-l">${result.intern}</td>
+                                <td class="border-l">${result.final}</td>
+                                <td class="border-l">${result.total}</td>
+                                <td class="border-l">${result.internMax}</td>
+                                <td class="border-l">${result.externalMax}</td>
+                                <td class="border-l">${result.internMax + result.externalMax}</td>
+                                <td class="border-l">${result.grade}</td>
+                                <td class="border-l">${result.gradePoint}</td>
+                                <td class="border-l">${result.creditPoint}</td>
+                            </tr>`
+                        );
+                    });
 
                 if (Teaching.length > 0) { 
 
