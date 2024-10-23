@@ -17316,8 +17316,10 @@ class GenerateUGConsolidate(APIView):
                             
                             btechgrade_class = b_tech_class(credit_result,total_credit)
                             b_tec_cgpa = credit_result / total_credit
+                           
                             
-                            b_tec_cgpa = "{:.3f}".format(b_tec_cgpa)
+                            b_tec_cgpa = str(b_tec_cgpa)[:5] 
+                            
                             
 
 
@@ -27043,7 +27045,7 @@ class ConsolidatedPortal(APIView):
                             
                             btechgrade_class = b_tech_class(credit_result,total_credit)
                             b_tec_cgpa = credit_result / total_credit
-                            b_tec_cgpa = "{:.3f}".format(b_tec_cgpa)
+                            b_tec_cgpa = str(b_tec_cgpa)[:5] 
 
                         
 
