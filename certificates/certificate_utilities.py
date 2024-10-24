@@ -569,8 +569,10 @@ def find_grade_ug(prg_type,prg_grp,prg_class,gpoints):
             grades = 'C+'
         elif gpoints>=4.00 and gpoints<5.00:
             grades = 'C'
-        elif gpoints<4.00:
+        elif gpoints > 0.0 and gpoints < 4.00:
             grades = 'D'
+        elif gpoints == 0.0:
+            grades = '-'
             
     elif prg_type == 8 and prg_grp == 3 and prg_class == 6:
         if gpoints>=10.0:

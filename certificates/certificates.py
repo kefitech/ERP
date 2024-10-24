@@ -9084,6 +9084,10 @@ class UGMarkListGenerate(APIView):
                     if not examregcousr.exists():
 
                         if ca_examid:
+
+                            for i in sgpa_mark:
+                                if i['status'] == 48:
+                                    is_pass = True
                             
                               
                             finalmarkdata = [mrk for mrk in finalmarkdata if mrk.get('course_code') in course_code_ca]
@@ -21148,8 +21152,15 @@ class MarklistPortal(APIView):
 
                         if ca_examid:
                             
+                            for i in sgpa_mark:
+                                if i['status'] == 48:
+                                    is_pass = True
                               
                             finalmarkdata = [mrk for mrk in finalmarkdata if mrk.get('course_code') in course_code_ca]
+
+                            for mrk in finalmarkdata:
+                                if is_pass:
+                                    mrk['gradestatus'] = 'PASS'
 
                             crs_prms_value = (
                             CourseParamsValue.objects.filter(
@@ -21189,7 +21200,10 @@ class MarklistPortal(APIView):
                             intern_min = mrk.get("intern_min", 0.0)
                             if intern_ != "-" and intern_ != "AB":
                                 ca_awarded += intern_
-                        
+                            
+                            if intern_ == "AB":
+                                mrk['gradestatus']='ABSENT'
+
                             if intern_max != "-" :
                                 # intern_max)
                                 ca_max += intern_max
