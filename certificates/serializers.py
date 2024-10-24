@@ -948,12 +948,11 @@ class AllSemSGPASerializer(serializers.ModelSerializer):
     prgm_sem_id =  serializers.CharField(
         source="student_semester.colg_batch_prgm_sem.prgm_semester.id",
         default="NA")
-    
     examtype= serializers.SerializerMethodField()
 
     class Meta:
         model = SGPA
-        fields = ["semester","student_semester","sgpa","examtype", "grade", "status", "total","semester_id","prgm_sem_id","total_cp","core_credits_earned","elective_credits_earned"]
+        fields = ["semester","student_semester","sgpa","examtype", "grade", "status", "total","semester_id","prgm_sem_id","total_cp","core_credits_earned","elective_credits_earned","total_credits"]
         extra_kwargs = {
             "created_on": {"write_only": True},
             "updated_on": {"write_only": True},
