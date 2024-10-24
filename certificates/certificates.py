@@ -7026,6 +7026,29 @@ class UGMarkListGenerate(APIView):
 
 
                         for crs_data in finalmarkdata:
+
+                            
+
+                            crs_prms_value_exr = (
+                                CourseParamsValue.objects.filter(
+                                    course__code=crs_data['course_code'],
+                                    course_parms_programme_type__course_parms__title="External Marks",
+                                    course_parms_programme_type__programme_type_id=prgm_type_id,
+                                )
+                                .values("course__code")
+                                .order_by("course__code")
+                                .annotate(
+                                    mrk_flt=Cast("course_parmas_value", FloatField())
+                                )
+                                .annotate(max_mark=Sum("mrk_flt"))
+                                )
+
+                            crs_data['external_max'] = crs_prms_value_exr[0]['mrk_flt']
+                            
+                            for crs in grade_list:
+                                if crs['grade_couser'] == crs_data['course_code']:
+                                    crs_data['grade']=crs['grade']
+
                             stud_sem_crs = StudentSemesterCourse.objects.filter(
                                 student_semester = exam_reg.student_semester,
                                 prgm_sem_course__course__code = crs_data["course_code"]
@@ -24123,6 +24146,28 @@ class MarklistPortal(APIView):
                             #                 crs_data['credits'] = '-'
 
                             for crs_data in finalmarkdata:
+
+                                                            
+
+                                crs_prms_value_exr = (
+                                    CourseParamsValue.objects.filter(
+                                        course__code=crs_data['course_code'],
+                                        course_parms_programme_type__course_parms__title="External Marks",
+                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                    )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        mrk_flt=Cast("course_parmas_value", FloatField())
+                                    )
+                                    .annotate(max_mark=Sum("mrk_flt"))
+                                    )
+
+                                crs_data['external_max'] = crs_prms_value_exr[0]['mrk_flt']
+                                
+                                for crs in grade_list:
+                                    if crs['grade_couser'] == crs_data['course_code']:
+                                        crs_data['grade']=crs['grade']
                                 
                                 stud_sem_crs = StudentSemesterCourse.objects.filter(
                                     student_semester = exam_reg.student_semester,
