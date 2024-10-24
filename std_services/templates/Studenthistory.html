@@ -540,7 +540,6 @@
   $(document).ready(function () {
     $(".bd-example-modal-lgsb1").on('show.bs.modal', function (e) {
       // $(this).find('.modal-body').empty(); // Adjust the selector to target specific elements if needed
-      console.log('hey', $(this).find('.modal-body '));
 
       $(this).find('.modal-body .dynamic-content').empty();
 
@@ -562,7 +561,6 @@
           'candid': cand_code
         },
         success: function (res) {
-          // Get the semester value
           var studname = res.data.studname
           var semdetail = res.data.semdetails
           var markdetail = res.data.markdetails
@@ -571,8 +569,9 @@
           var secmark = res.data.secmark
           var mrkclass = res.data.mrkclass
           var per = res.data.perc
+          var crs = res.data.course
+          var cgpa = res.data.cgpa
           var sembody = $("#sem1");
-
           // semtbody = "#sem1"
           // var sembody = $(semtbody);
           sembody.empty();
@@ -750,21 +749,40 @@
               }
 
             }
-            dethtml += `<thead><tr>
+            if (crs == 'Other') {
+              dethtml += `<thead><tr>
                             <th style="border: 1px solid gray; text-align: left; font-size: 1em; padding: 10px;" class="pth" colspan="8">Regular ExamCode:${regec.join(', ')}
                             </th>`
 
-
+            }
+            else {
+              dethtml += `<thead><tr>
+                            <th style="border: 1px solid gray; text-align: left; font-size: 1em; padding: 10px; border-right: none;" class="pth" colspan="6">Regular ExamCode:${regec.join(', ')}
+                            </th>`
+            }
             if (totalmark.length > 1) {
               chk = 0
               for (m = 0; m < totalmark.length; m++) {
                 if (semdetail[i]['semester'] == totalmark[m]['semester']) {
-                  dethtml += `<th style="border: 1px solid gray; text-align:center" class="pth"> ${totalmark[m]['grade']}
+                  if (crs == 'Other') {
+                    dethtml += `<th style="border: 1px solid gray; text-align:center" class="pth" > ${totalmark[m]['grade']}
                                                       </th>
                          <th style="border: 1px solid gray; text-align:center" class="pth"> ${totalmark[m]['total']}
                                                       </th></thead>
                        `
-                  chk = 1
+                    chk = 1
+                  }
+                  else {
+                    dethtml += `<th style="border-top: 1px solid gray; border-right: 1px solid gray; border-bottom: 1px solid gray; border-left: none; text-align:center" class="pth" colspan="2">
+                                SGPA: ${totalmark[m]['sgpa']}
+                                  </th>
+                    <th style="border: 1px solid gray; text-align:center" class="pth"> ${totalmark[m]['grade']}
+                                                      </th>
+                         <th style="border: 1px solid gray; text-align:center" class="pth"> ${totalmark[m]['total']}
+                                                      </th></thead>
+                       `
+                    chk = 1
+                  }
                 }
               }
               if (chk == 0) {
@@ -801,7 +819,8 @@
             }
 
           }
-          sembody.append(`<tr style="height: 40px;"></tr> 
+          if (crs == 'Other') {
+            sembody.append(`<tr style="height: 40px;"></tr> 
           <th colspan="2" style="text-align: center; font-size: 1.2em ; padding: 3px 0px 3px;">Consolidated
             Details
           </th> 
@@ -833,8 +852,49 @@
                                     
           
           `)
-
-
+          }
+          else {
+            sembody.append(`<tr style="height: 40px;"></tr> 
+          <th colspan="2" style="text-align: center; font-size: 1.2em ; padding: 3px 0px 3px;">Consolidated
+            Details
+          </th> 
+          <tr style="height: 20px;"></tr> 
+          <tr>                                 
+                                    <th class="pth" style="text-align: left; ">
+                                        CGPA &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp 
+                                        &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp
+                                        :&nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp 
+                                        &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp ${cgpa}
+                                    </th>
+                                    </tr>
+          <tr>                                 
+                                    <th class="pth" style="text-align: left; ">
+                                        Secured/Total &nbsp &nbsp   &nbsp &nbsp  &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp 
+                                        &nbsp &nbsp &nbsp &nbsp &nbsp   &nbsp &nbsp &nbsp &nbsp&nbsp 
+                                        :&nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp 
+                                        &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp ${secmark}
+                                    </th>
+                                    </tr>
+                                    <tr>
+                                      <th class="pth" style="text-align: left; ">
+                                        Percentage &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp 
+                                        &nbsp &nbsp &nbsp &nbsp&nbsp&nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp   
+                                        : &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp 
+                                        &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp&nbsp ${per}
+                                    </th>
+                                </tr>
+                                    <tr>
+                                      <th class="pth" style="text-align: left; ">
+                                        Class/Grade &nbsp &nbsp &nbsp &nbsp&nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp 
+                                        &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp&nbsp   
+                                        :&nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp 
+                                        &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp&nbsp ${mrkclass}
+                                    </th>
+                                    </tr>
+                                    
+          
+          `)
+          }
 
 
         },
@@ -932,21 +992,16 @@
   }
   document.querySelector('#printButton').addEventListener('click', printModalContent);
 
-
-
-
 </script>
 
+<script>
 
-<!-- <script>
-  $(document).ready(function () {
-    $('.bd-example-modal-lgsb1').on('hidden.bs.modal', function () {
-      // $(this).find('.modal-body').empty();
-
-      location.reload();
-    });
+  $(".bd-example-modal-lgsb1").on('hidden.bs.modal', function (e) {
+    // Clear only the content within #sem1
+    $(this).find("#sem1").empty();
   });
-</script> -->
+
+</script>
 
 <script>
   // Get the modal body element
