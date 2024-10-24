@@ -117,7 +117,7 @@ def revaluation_application_filter(data_set,rev_type_list):
         dfm_tab = DigitalFalseNumber.objects.filter(exam_registration_course__in = ex_rg_crs )
         
         rev_appln = RevaluationApplication.objects.filter(
-            exam_registration__in=ex_rg,status_id=ACTIVE_STATE)
+            exam_registration__in=ex_rg)
 
         ## This section of code is required for fixing an issue at the time being ###
         revalupayed_lst = []
