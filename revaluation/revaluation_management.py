@@ -117,8 +117,7 @@ def revaluation_application_filter(data_set,rev_type_list):
         dfm_tab = DigitalFalseNumber.objects.filter(exam_registration_course__in = ex_rg_crs )
         
         rev_appln = RevaluationApplication.objects.filter(
-            exam_registration__in=ex_rg
-        )
+            exam_registration__in=ex_rg,status_id=ACTIVE_STATE)
 
         ## This section of code is required for fixing an issue at the time being ###
         revalupayed_lst = []
@@ -1125,6 +1124,7 @@ class RevaluationStatusReport(ListAPIView):
                                         })
 
             reval_report.sort(key=lambda x:str(x.get("cnd_code")))
+            print("reval_reportreval_reportreval_reportreval_report",reval_report)
 
             data = {
                 "revaluation_report": reval_report,
