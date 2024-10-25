@@ -7028,6 +7028,26 @@ class UGMarkListGenerate(APIView):
                         for crs_data in finalmarkdata:
 
                             
+                            type_credit = (
+                                        CourseParamsValue.objects.filter(
+                                            course__code=crs_data['course_code'],
+                                            course_parms_programme_type__course_parms__title=
+                                                "Credits",
+                                            
+                                            course_parms_programme_type__programme_type_id=prgm_type_id,
+                                        )
+                                        .values("course__code")
+                                        .order_by("course__code")
+                                        .annotate(
+                                            mrk_flt=Cast(
+                                                "course_parmas_value", FloatField()
+                                            )
+                                        )
+                                        
+                                    )
+                            
+                            if type_credit:
+                                crs_data['credits'] = type_credit[0]['mrk_flt']
 
                             crs_prms_value_exr = (
                                 CourseParamsValue.objects.filter(
@@ -24176,7 +24196,26 @@ class MarklistPortal(APIView):
 
                             for crs_data in finalmarkdata:
 
-                                                            
+                                type_credit = (
+                                            CourseParamsValue.objects.filter(
+                                                course__code=crs_data['course_code'],
+                                                course_parms_programme_type__course_parms__title=
+                                                    "Credits",
+                                                
+                                                course_parms_programme_type__programme_type_id=prgm_type_id,
+                                            )
+                                            .values("course__code")
+                                            .order_by("course__code")
+                                            .annotate(
+                                                mrk_flt=Cast(
+                                                    "course_parmas_value", FloatField()
+                                                )
+                                            )
+                                            
+                                        )
+                                
+                                if type_credit:
+                                    crs_data['credits'] = type_credit[0]['mrk_flt']                            
 
                                 crs_prms_value_exr = (
                                     CourseParamsValue.objects.filter(
