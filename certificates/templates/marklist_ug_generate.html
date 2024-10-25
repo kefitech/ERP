@@ -4037,18 +4037,22 @@
             if (data.resultStatus=="PASSED"){
                 sgpa = data.sgpaList.sgpaMark[0].sgpa
                 grade = data.sgpaList.sgpaMark[0].grade
+                totalcreditpoints = data.totalcreditpoints
             }
             else{
                 sgpa = "-"
                 grade = "-"
+                totalcreditpoints = "-"
             }
+
+
             tbody.append(
                         `<tr>
                             <th colspan="2" style="border: 1px solid gray; text-align:right">Total Credit</th>
                             <td style="border: 1px solid gray; text-align:center">${data.totalcredits}</td>
                             <th colspan="6" style="border: 1px solid gray;"</th>
                             <th colspan="2" style="border: 1px solid gray; text-align:right">Total Credit Points</th>
-                            <td style="border: 1px solid gray; text-align:center">${data.totalcreditpoints}</td>
+                            <td style="border: 1px solid gray; text-align:center">${totalcreditpoints}</td>
                         </tr>
                         <tr>
                             <th colspan="2" style="border: 1px solid gray; text-align:right">SGPA</th>
