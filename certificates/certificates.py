@@ -9101,7 +9101,18 @@ class UGMarkListGenerate(APIView):
                         == 0
                     )
 
+                    if not sgpa_mark:
+                        is_pass = False 
+                    
+                    else :
 
+                        for i in sgpa_mark:
+                            
+                            if i['status'] == 48:
+                                is_pass = True
+
+                          
+                                 
                     # code for CA Supplymentry -----------------------------------------------------
 
                     if not examregcousr.exists():
@@ -9114,6 +9125,11 @@ class UGMarkListGenerate(APIView):
                             
                               
                             finalmarkdata = [mrk for mrk in finalmarkdata if mrk.get('course_code') in course_code_ca]
+
+                            for mrk in finalmarkdata:
+
+                                if mrk['final'] == "-":
+                                    mrk['total'] = mrk['intern']
 
                             crs_prms_value = (
                             CourseParamsValue.objects.filter(
@@ -9147,7 +9163,7 @@ class UGMarkListGenerate(APIView):
                             
                             # (f"{is_pass=}")
                             # (f"{mrk.get('externalstatus')=}")
-                            is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
+                            # is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
                             intern_ = mrk.get("intern", 0.0)
                             intern_max = mrk.get("intern_max", 0.0)
                             intern_min = mrk.get("intern_min", 0.0)
@@ -21167,7 +21183,15 @@ class MarklistPortal(APIView):
                         if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
                             finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
 
+                    if not sgpa_mark:
+                        is_pass = False 
+                    
+                    else :
 
+                        for i in sgpa_mark:
+                            
+                            if i['status'] == 48:
+                                is_pass = True
 
                     # code for CA Supplymentry -----------------------------------------------------
 
@@ -21182,6 +21206,11 @@ class MarklistPortal(APIView):
                             finalmarkdata = [mrk for mrk in finalmarkdata if mrk.get('course_code') in course_code_ca]
 
                             for mrk in finalmarkdata:
+                                                           
+
+                                if mrk['final'] == "-":
+                                    mrk['total'] = mrk['intern']
+
                                 if is_pass:
                                     mrk['gradestatus'] = 'PASS'
 
@@ -21216,7 +21245,7 @@ class MarklistPortal(APIView):
                         for mrk in finalmarkdata:
                             # (f"{is_pass=}")
                             # (f"{mrk.get('externalstatus')=}")
-                            is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
+                            # is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
                             intern_ = mrk.get("intern", 0.0)
                             intern_max = mrk.get("intern_max", 0.0)
                             intern_min = mrk.get("intern_min", 0.0)
