@@ -4671,6 +4671,17 @@ class UGMarkListGenerate(APIView):
                     .all().exclude(status_id=5)
                     )
                
+                lastsemprg = ProgrammeSemester.objects.filter(
+                    programme_id=programme
+                ).last()
+
+                currentsem = ProgrammeSemester.objects.filter(id=prgm_sem).first()
+
+                currentsem=currentsem.semester.title
+               
+                
+                lastsemprg=lastsemprg.semester.title
+
                 complete_data = []
                 student_semesters = examregs.values_list("student_semester")
 
@@ -4728,7 +4739,19 @@ class UGMarkListGenerate(APIView):
                     generation_status = "PENDING"
                     if is_generated:
                         generation_status = "GENERATED"
+                        std_mrk_obj.is_consolidated = False
+                        std_mrk_obj.save()
                         if std_mrk_obj.status.label == ACTIVE:
+                            
+                            if program_class_id == 6 :
+
+                                if lastsemprg == currentsem :
+                                    std_mrk_obj.is_consolidated = False
+                                    std_mrk_obj.status.label = PENDING
+                                    std_mrk_obj.save()
+                                    generation_status = "PUBLISHED"
+
+                                generation_status = "PUBLISHED"
                             generation_status = "PUBLISHED"
 
                     candidate = (
@@ -26891,6 +26914,31 @@ class ConsolidatedPortal(APIView):
                         if prg_class_id in [B_TECH]:
 
                             for crs_data in finalmarkdata:
+
+                                type_credit = (
+                                        CourseParamsValue.objects.filter(
+                                            course__code=crs_data['course_code'],
+                                            course_parms_programme_type__course_parms__title=
+                                                "Credits",
+                                            
+                                            course_parms_programme_type__programme_type_id=prgm_type_id,
+                                        )
+                                        .values("course__code")
+                                        .order_by("course__code")
+                                        .annotate(
+                                            mrk_flt=Cast(
+                                                "course_parmas_value", FloatField()
+                                            )
+                                        )
+                                        
+                                    )
+                               
+                                if type_credit:
+                                    crs_data['credits'] = type_credit[0]['mrk_flt']
+
+                                else:
+                                    crs_data['credits'] = "-"
+
                                 stud_sem_crs = StudentSemesterCourse.objects.filter(
                                     student_semester__colg_batch_prgm_sem__prgm_semester__semester_id=crs_data['semester_id'],
                                     prgm_sem_course__course__code=crs_data["course_code"]
@@ -27130,6 +27178,36 @@ class ConsolidatedPortal(APIView):
                         semester_credits = {}
 
                         if prg_class_id == 6:
+
+                            for crs_data in finalmarkdata:
+
+                                type_credit = (
+                                            CourseParamsValue.objects.filter(
+                                                course__code=crs_data['course_code'],
+                                                course_parms_programme_type__course_parms__title=
+                                                    "Credits",
+                                                
+                                                course_parms_programme_type__programme_type_id=prgm_type_id,
+                                            )
+                                            .values("course__code")
+                                            .order_by("course__code")
+                                            .annotate(
+                                                mrk_flt=Cast(
+                                                    "course_parmas_value", FloatField()
+                                                )
+                                            )
+                                            
+                                        )
+                                
+                                if type_credit:
+                                        if type_credit[0]['mrk_flt'] == 0.0:
+                                            crs_data['credits'] = "-"
+                                        else :
+                                            crs_data['credits'] = type_credit[0]['mrk_flt']
+
+                                else:
+                                        crs_data['credits'] = "-"
+
                             b_tech_grade = StudentSemesterCourse.objects.filter(student_semester__student_details__student__user__username=candidate_code)
 
                             course_semester_dict = {x.prgm_sem_course.course.id: x.prgm_sem_course.programme_semester.semester.title for x in b_tech_grade}
