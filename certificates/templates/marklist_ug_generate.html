@@ -3086,6 +3086,7 @@
                     grade=' - '
                     total_wgp =' '
                     grandTotal=' '
+                    resultStatus='FAILED'
 
                 }
                 else if (sgpa.length!=0){
@@ -3095,6 +3096,7 @@
                         grade=data.sgpaList.sgpaMark[0].grade
                         total_wgp = total_wgp.toFixed(2)
                         grandTotal = data.grandTotal.toFixed(2)
+                        resultStatus='PASSED'
 
                     }
                     else{
@@ -3125,7 +3127,7 @@
             
             tbody.append(`
                             <tr>
-                                       <th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="4">Semester : ${data.resultStatus}</th>
+                                       <th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="4">Semester : ${resultStatus}</th>
                                          <th style="border-top: 1px solid gray; text-align:right" class="pth" colspan="5">GPA : ${sgpaa}</th>
                                         </tr>
                                          <tr>
