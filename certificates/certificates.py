@@ -7042,8 +7042,8 @@ class UGMarkListGenerate(APIView):
                                 )
                                 .annotate(max_mark=Sum("mrk_flt"))
                                 )
-
-                            crs_data['external_max'] = crs_prms_value_exr[0]['mrk_flt']
+                            if crs_prms_value_exr :
+                                crs_data['external_max'] = crs_prms_value_exr[0]['mrk_flt']
                             
                             for crs in grade_list:
                                 if crs['grade_couser'] == crs_data['course_code']:
@@ -7161,7 +7161,7 @@ class UGMarkListGenerate(APIView):
                         student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                         student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                         exam=exam_id,status_id=13
-                        # ,student_semester__student_details__candidate_code='13220141028'
+                        # ,student_semester__student_details__candidate_code='46022500038'
                     )
                     .all().exclude(status_id=5)
                 )
@@ -24191,8 +24191,9 @@ class MarklistPortal(APIView):
                                     )
                                     .annotate(max_mark=Sum("mrk_flt"))
                                     )
-
-                                crs_data['external_max'] = crs_prms_value_exr[0]['mrk_flt']
+                               
+                                if crs_prms_value_exr:
+                                    crs_data['external_max'] = crs_prms_value_exr[0]['mrk_flt']
                                 
                                 for crs in grade_list:
                                     if crs['grade_couser'] == crs_data['course_code']:
