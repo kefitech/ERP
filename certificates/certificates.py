@@ -5819,7 +5819,7 @@ class UGMarkListGenerate(APIView):
 
 
                     ##------------------------------------ SGPA Fetch ------------------------------------##
-                    if current_semester == final_sem:
+                    if current_semester == final_sem and program_class_id != 6:
                         cgpa_status = True
                         mark_dict_list = {"status": cgpa_status}
 
@@ -22766,7 +22766,7 @@ class MarklistPortal(APIView):
                         semwisemnthandyear=[]
 
                         ##------------------------------------ SGPA Fetch ------------------------------------##
-                        if current_semester == final_sem and prgm_type_id != 5:
+                        if current_semester == final_sem and prgm_type_id != 5 and prgm_class_id != 6:
 
                             is_failed = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details,status_id=49).exclude(prgm_sem_course__course__course_type__id=21).exists()
                             if not is_failed:
