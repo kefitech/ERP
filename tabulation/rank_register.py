@@ -84,7 +84,6 @@ class RankGenerateview(ListAPIView):
                 if subsectprg.programme.programme_type not in prgm_type:
                     prgm_type.append(subsectprg.programme.programme_type)
             prg_type_ser=ProgrammeTypeMasterSerializer(prgm_type,many=True)
-            print('prgtypecol',prg_type_ser)
             return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={"prg_type_ser":prg_type_ser.data},status_code=status.HTTP_200_OK,template_name='rank_generate.html')
         except Exception as e: 
                     
@@ -99,8 +98,7 @@ class RankGenerateview(ListAPIView):
             sem_id=request.data['semester_id']
             pgmtype=request.data['pgmtype'] 
             pgm=request.data['prgm_id']
-            print(type(pgmtype),'hey')
-            print(type(pgm))
+            
 
             rslt_pblish = ResultGenerationStatus.objects.filter(
                 exam_id=request.data['exam_id'],status_id=RESULT_GENERATED
@@ -122,14 +120,12 @@ class RankGenerateview(ListAPIView):
                 admission_year_list=[i.admission_year for i in schemesyallabus]
                 exam_adm_year = ExaminationAdmissionYear.objects.filter(exam=exam_id).all()
                 exam_adm_year_list=[i.admission_year for i in exam_adm_year]
-                print(exam_adm_year_list,"exam_adm_year_list")
                 colg_batch_prgm_sem=CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm__batch__academic_year__in=exam_adm_year_list,college_batch_prgm__college_programm__programme__id=prgm_id,prgm_semester__programme__id=prgm_id,prgm_semester__semester__id=sem_id).all()
                 colg_batch_prgm_list=[i.id for i in colg_batch_prgm_sem]
 
                 student_list=[]
                 student_details_list = []
                 stud_sem_exam_reg_list = []
-                print(colg_batch_prgm_list,"colg_batch_prgm_list")
 
             # for i in colg_batch_prgm_sem:
             
@@ -138,26 +134,28 @@ class RankGenerateview(ListAPIView):
                 stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem__in=colg_batch_prgm_list)
                 stud_sem_list=[y.id for y in stud_sem]
                 stud_details_list=[y.student_details for y in stud_sem]
-                print(stud_details_list,"stud_details_list")
-                for k in stud_details_list:
-                    print(k,"k")
-                    stud_semester_list=StudentSemester.objects.filter(student_details=k).all()
-                    stud_semester = [y.id for y in stud_semester_list]
-                    is_attempts = StudentSemesterCourse.objects.filter(student_semester__in=stud_semester,no_of_attempts__gt=1).all()
-                    print(len(is_attempts),"len(is_attempts)")
-                    if len(is_attempts)==0:
-                        student_details_list.append(k)
-                
-                print(student_details_list,"student_details_list")
+                suppexmregcrs = ExamRegistrationCourseMapper.objects.filter(
+                            student_semester_course__student_semester__student_details__in = stud_details_list ,exam_type_id=3
+                            ).select_related('student_semester_course__student_semester__student_details'
+                            ).distinct('student_semester_course__student_semester__student_details')
+                supply_stud_det =[i.student_semester_course.student_semester.student_details for i in suppexmregcrs]
+                grcmrkexmreg = ExamRegistrationCourseMapper.objects.filter(
+                            student_semester_course__student_semester__student_details__in = stud_details_list ,
+                            ).select_related('student_semester_course__student_semester__student_details'
+                            ).distinct('student_semester_course__student_semester__student_details')
+                grc_mrk = StudentGraceMark.objects.filter(
+                    digital_false_no__exam_registration_course__in=grcmrkexmreg,
+                    status_id = 1
+                ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
+                grc_mrk_stud_det = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in grc_mrk]
+                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det]
+
                 student_sem=StudentSemester.objects.filter(student_details__in=student_details_list)
                 student_sem_list=[y.id for y in student_sem]
-                print(student_sem_list,"student_sem_list")
 
                 exam_reg = ExamRegistration.objects.filter(exam_id=exam_id,student_semester_id__in=student_sem_list,status_id=13).all()
-                print(exam_reg,"exam_reg")
                 stud_sem_exam_reg_list=[j.student_semester for j in exam_reg]
                 
-                print(stud_sem_exam_reg_list,"stud_sem_exam_reg_list")
             
                 for x in stud_sem_exam_reg_list:
                     with_held = WithHeldStudents.objects.filter(exam_registration__student_semester=x,status_id=ACTIVE_STATE).exists()
@@ -346,14 +344,12 @@ class RankGeneratePrint(ListAPIView):
                     admission_year_list=[i.admission_year for i in schemesyallabus]
                     exam_adm_year = ExaminationAdmissionYear.objects.filter(exam=exam_id).all()
                     exam_adm_year_list=[i.admission_year for i in exam_adm_year]
-                    # print(exam_adm_year_list,"exam_adm_year_list")
                     colg_batch_prgm_sem=CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm__batch__academic_year__in=exam_adm_year_list,college_batch_prgm__college_programm__programme__id=prgm_id,prgm_semester__programme__id=prgm_id,prgm_semester__semester__id=sem_id).all()
                     colg_batch_prgm_list=[i.id for i in colg_batch_prgm_sem]
 
                     student_list=[]
                     student_details_list = []
                     stud_sem_exam_reg_list = []
-                    # print(colg_batch_prgm_list,"colg_batch_prgm_list")
 
                 # for i in colg_batch_prgm_sem:
                 
@@ -362,24 +358,26 @@ class RankGeneratePrint(ListAPIView):
                     stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem__in=colg_batch_prgm_list)
                     stud_sem_list=[y.id for y in stud_sem]
                     stud_details_list=[y.student_details for y in stud_sem]
-                    # print(stud_details_list,"stud_details_list")
-                    for k in stud_details_list:
-                        # print(k,"k")
-                        stud_semester_list=StudentSemester.objects.filter(student_details=k).all()
-                        stud_semester = [y.id for y in stud_semester_list]
-                        is_attempts = StudentSemesterCourse.objects.filter(student_semester__in=stud_semester,no_of_attempts__gt=1).all()
-                        # print(len(is_attempts),"len(is_attempts)")
-                        if len(is_attempts)==0:
-                            student_details_list.append(k)
-                    
-                    # print(student_details_list,"student_details_list")
+                    suppexmregcrs = ExamRegistrationCourseMapper.objects.filter(
+                                student_semester_course__student_semester__student_details__in = stud_details_list ,exam_type_id=3
+                                ).select_related('student_semester_course__student_semester__student_details'
+                                ).distinct('student_semester_course__student_semester__student_details')
+                    supply_stud_det =[i.student_semester_course.student_semester.student_details for i in suppexmregcrs]
+                    grcmrkexmreg = ExamRegistrationCourseMapper.objects.filter(
+                                student_semester_course__student_semester__student_details__in = stud_details_list ,
+                                ).select_related('student_semester_course__student_semester__student_details'
+                                ).distinct('student_semester_course__student_semester__student_details')
+                    grc_mrk = StudentGraceMark.objects.filter(
+                        digital_false_no__exam_registration_course__in=grcmrkexmreg,
+                        status_id = 1
+                    ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
+                    grc_mrk_stud_det = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in grc_mrk]
+                    student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det]
+            
                     student_sem=StudentSemester.objects.filter(student_details__in=student_details_list)
                     student_sem_list=[y.id for y in student_sem]
-                    # print(student_sem_list,"student_sem_list")
                     exam_reg = ExamRegistration.objects.filter(exam_id=exam_id,student_semester_id__in=student_sem_list,status_id=13).all()
-                    # print(exam_reg,"exam_reg")
                     stud_sem_exam_reg_list=[j.student_semester for j in exam_reg]               
-                    # print(stud_sem_exam_reg_list,"stud_sem_exam_reg_list")
                     
                     for x in stud_sem_exam_reg_list:
                         with_held = WithHeldStudents.objects.filter(exam_registration__student_semester=x,status_id=ACTIVE_STATE).exists()
@@ -466,14 +464,12 @@ class RankGenerateTop10(ListAPIView):
                 admission_year_list=[i.admission_year for i in schemesyallabus]
                 exam_adm_year = ExaminationAdmissionYear.objects.filter(exam=exam_id).all()
                 exam_adm_year_list=[i.admission_year for i in exam_adm_year]
-                print(exam_adm_year_list,"exam_adm_year_list")
                 colg_batch_prgm_sem=CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm__batch__academic_year__in=exam_adm_year_list,college_batch_prgm__college_programm__programme__id=prgm_id,prgm_semester__programme__id=prgm_id,prgm_semester__semester__id=sem_id).all()
                 colg_batch_prgm_list=[i.id for i in colg_batch_prgm_sem]
 
                 student_list=[]
                 student_details_list = []
                 stud_sem_exam_reg_list = []
-                print(colg_batch_prgm_list,"colg_batch_prgm_list")
 
             # for i in colg_batch_prgm_sem:
             
@@ -482,24 +478,26 @@ class RankGenerateTop10(ListAPIView):
                 stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem__in=colg_batch_prgm_list)
                 stud_sem_list=[y.id for y in stud_sem]
                 stud_details_list=[y.student_details for y in stud_sem]
-                print(stud_details_list,"stud_details_list")
-                for k in stud_details_list:
-                    print(k,"k")
-                    stud_semester_list=StudentSemester.objects.filter(student_details=k).all()
-                    stud_semester = [y.id for y in stud_semester_list]
-                    is_attempts = StudentSemesterCourse.objects.filter(student_semester__in=stud_semester,no_of_attempts__gt=1).all()
-                    print(len(is_attempts),"len(is_attempts)")
-                    if len(is_attempts)==0:
-                        student_details_list.append(k)
-                
-                print(student_details_list,"student_details_list")
+                suppexmregcrs = ExamRegistrationCourseMapper.objects.filter(
+                            student_semester_course__student_semester__student_details__in = stud_details_list ,exam_type_id=3
+                            ).select_related('student_semester_course__student_semester__student_details'
+                            ).distinct('student_semester_course__student_semester__student_details')
+                supply_stud_det =[i.student_semester_course.student_semester.student_details for i in suppexmregcrs]
+                grcmrkexmreg = ExamRegistrationCourseMapper.objects.filter(
+                            student_semester_course__student_semester__student_details__in = stud_details_list ,
+                            ).select_related('student_semester_course__student_semester__student_details'
+                            ).distinct('student_semester_course__student_semester__student_details')
+                grc_mrk = StudentGraceMark.objects.filter(
+                    digital_false_no__exam_registration_course__in=grcmrkexmreg,
+                    status_id = 1
+                ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
+                grc_mrk_stud_det = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in grc_mrk]
+                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det]
+        
                 student_sem=StudentSemester.objects.filter(student_details__in=student_details_list)
                 student_sem_list=[y.id for y in student_sem]
-                print(student_sem_list,"student_sem_list")
                 exam_reg = ExamRegistration.objects.filter(exam_id=exam_id,student_semester_id__in=student_sem_list,status_id=13).all()
-                print(exam_reg,"exam_reg")
                 stud_sem_exam_reg_list=[j.student_semester for j in exam_reg]               
-                print(stud_sem_exam_reg_list,"stud_sem_exam_reg_list")
                 
                 for x in stud_sem_exam_reg_list:
                     with_held = WithHeldStudents.objects.filter(exam_registration__student_semester=x,status_id=ACTIVE_STATE).exists()
@@ -573,14 +571,12 @@ class RankGenerateTop10Print(ListAPIView):
                 admission_year_list=[i.admission_year for i in schemesyallabus]
                 exam_adm_year = ExaminationAdmissionYear.objects.filter(exam=exam_id).all()
                 exam_adm_year_list=[i.admission_year for i in exam_adm_year]
-                print(exam_adm_year_list,"exam_adm_year_list")
                 colg_batch_prgm_sem=CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm__batch__academic_year__in=exam_adm_year_list,college_batch_prgm__college_programm__programme__id=prgm_id,prgm_semester__programme__id=prgm_id,prgm_semester__semester__id=sem_id).all()
                 colg_batch_prgm_list=[i.id for i in colg_batch_prgm_sem]
 
                 student_list=[]
                 student_details_list = []
                 stud_sem_exam_reg_list = []
-                print(colg_batch_prgm_list,"colg_batch_prgm_list")
 
             # for i in colg_batch_prgm_sem:
             
@@ -589,25 +585,28 @@ class RankGenerateTop10Print(ListAPIView):
                 stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem__in=colg_batch_prgm_list)
                 stud_sem_list=[y.id for y in stud_sem]
                 stud_details_list=[y.student_details for y in stud_sem]
-                print(stud_details_list,"stud_details_list")
-                for k in stud_details_list:
-                    print(k,"k")
-                    stud_semester_list=StudentSemester.objects.filter(student_details=k).all()
-                    stud_semester = [y.id for y in stud_semester_list]
-                    is_attempts = StudentSemesterCourse.objects.filter(student_semester__in=stud_semester,no_of_attempts__gt=1).all()
-                    print(len(is_attempts),"len(is_attempts)")
-                    if len(is_attempts)==0:
-                        student_details_list.append(k)
-                
-                print(student_details_list,"student_details_list")
+                suppexmregcrs = ExamRegistrationCourseMapper.objects.filter(
+                            student_semester_course__student_semester__student_details__in = stud_details_list ,exam_type_id=3
+                            ).select_related('student_semester_course__student_semester__student_details'
+                            ).distinct('student_semester_course__student_semester__student_details')
+                supply_stud_det =[i.student_semester_course.student_semester.student_details for i in suppexmregcrs]
+                grcmrkexmreg = ExamRegistrationCourseMapper.objects.filter(
+                            student_semester_course__student_semester__student_details__in = stud_details_list ,
+                            ).select_related('student_semester_course__student_semester__student_details'
+                            ).distinct('student_semester_course__student_semester__student_details')
+                grc_mrk = StudentGraceMark.objects.filter(
+                    digital_false_no__exam_registration_course__in=grcmrkexmreg,
+                    status_id = 1
+                ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
+                grc_mrk_stud_det = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in grc_mrk]
+                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det]
+           
+
                 student_sem=StudentSemester.objects.filter(student_details__in=student_details_list)
                 student_sem_list=[y.id for y in student_sem]
-                print(student_sem_list,"student_sem_list")
                 exam_reg = ExamRegistration.objects.filter(exam_id=exam_id,student_semester_id__in=student_sem_list,status_id=13).all()
-                print(exam_reg,"exam_reg")
                 stud_sem_exam_reg_list=[j.student_semester for j in exam_reg]               
-                print(stud_sem_exam_reg_list,"stud_sem_exam_reg_list")
-                for x in stud_sem:
+                for x in stud_sem_exam_reg_list:
                     with_held = WithHeldStudents.objects.filter(exam_registration__student_semester=x,status_id=ACTIVE_STATE).exists()
                     if with_held is False:
                         serializer_data =StudentRankSerializer(x).data
