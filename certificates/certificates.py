@@ -9324,6 +9324,24 @@ class UGMarkListGenerate(APIView):
                         for course in filtered_courses:
                                 
                                 
+
+                                crs_prms_value = (
+                                    CourseParamsValue.objects.filter(
+                                        course__code=course['course_code'],
+                                        course_parms_programme_type__course_parms__title="Internal Marks",
+                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                    )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        mrk_flt=Cast("course_parmas_value", FloatField())
+                                    )
+                                    .annotate(max_mark=Sum("mrk_flt"))
+                                )
+                                
+                                if crs_prms_value:
+                                    course["intern_max"] = crs_prms_value[0]["max_mark"]
+                                
                                 prg_type=prgm_type
                                 prg_grp=prgm_group_id
                                 prg_class=program_class_id
@@ -21412,7 +21430,22 @@ class MarklistPortal(APIView):
                     
                     for course in filtered_courses:
 
-    
+                            crs_prms_value = (
+                                    CourseParamsValue.objects.filter(
+                                        course__code=course['course_code'],
+                                        course_parms_programme_type__course_parms__title="Internal Marks",
+                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                    )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        mrk_flt=Cast("course_parmas_value", FloatField())
+                                    )
+                                    .annotate(max_mark=Sum("mrk_flt"))
+                                )
+                                
+                            if crs_prms_value:
+                                course["intern_max"] = crs_prms_value[0]["max_mark"]
 
                             
                             prg_type=prgm_type_id
