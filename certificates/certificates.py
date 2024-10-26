@@ -17462,6 +17462,7 @@ class GenerateUGConsolidate(APIView):
 
                                 else:
                                     crs_data['credits'] = "-"
+                                    
 
 
 
