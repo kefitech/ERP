@@ -17454,7 +17454,11 @@ class GenerateUGConsolidate(APIView):
                                         )
                                 
                                 if type_credit:
-                                    crs_data['credits'] = type_credit[0]['mrk_flt']
+                                    if type_credit[0]['mrk_flt'] == 0.0:
+                                        crs_data['credits'] = "-"
+
+                                    else :
+                                        crs_data['credits'] = type_credit[0]['mrk_flt']
 
                                 else:
                                     crs_data['credits'] = "-"
