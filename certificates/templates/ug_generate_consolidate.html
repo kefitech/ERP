@@ -3483,33 +3483,74 @@
 
             var sgpa_data=data.sgpaList;
             var semlist = []; 
+            const plvf_course_types = [13, 8, 7];
 
-            $.each(sgpa_data, function (index, sgpa) {
-            semlist.push(sgpa.semesterId);
-            tbody.append(`<tr >
-                        <th class="border pth" colspan="12" style="text-align: center;">
-                            Semester ${sgpa.semesterId} - ${sgpa.sgpa}  </th>
-                        </tr>`);
-            results = results_total.filter((obj) => ('semesterId' in obj) && ($.inArray(obj.semesterId, semlist) !== -1))
-            $.each(results, function (index, result) {
-                let creditValue = Array.isArray(result.credits) && result.credits.length > 0 ? result.credits[0].credits : result.credits;
-                tbody.append(`<tr>
+// Separate `results` and `results_plvf` based on `courseType`
+let results = results_total.filter((obj) => 
+    'courseType' in obj && $.inArray(obj.courseType, plvf_course_types) === -1
+);
+let results_plvf = results_total.filter((obj) => 
+    !('courseType' in obj) || $.inArray(obj.courseType, plvf_course_types) !== -1
+);
+
+// Sort `results_plvf` to place entries with no `courseType` at the end
+results_plvf.sort((a, b) => {
+    if (!('courseType' in a)) return 1;
+    if (!('courseType' in b)) return -1;
+    return plvf_course_types.indexOf(a.courseType) - plvf_course_types.indexOf(b.courseType);
+});
+
+// Iterate over each semester in `sgpa_data`
+$.each(sgpa_data, function (index, sgpa) {
+    semlist.push(sgpa.semesterId);
+
+    // Display the semester header
+    tbody.append(`
+        <tr>
+            <th class="border pth" colspan="12" style="text-align: center;">
+                Semester ${sgpa.semesterId} - ${sgpa.sgpa}
+            </th>
+        </tr>
+    `);
+
+    // Display `results` for the current semester first
+    $.each(results, function (index, result) {
+        if (result.semesterId === sgpa.semesterId) {  // Match semester ID
+            let creditValue = Array.isArray(result.credits) && result.credits.length > 0 
+                ? result.credits[0].credits 
+                : result.credits;
+            tbody.append(`
+                <tr>
                     <td class="border-l">${result.courseCode}</td>
                     <td class="border-l" style="text-align: left;">${result.courseName}</td>
                     <td class="border-l">${creditValue}</td>
                     <td class="border-l">${result.grade}</td>
                     <td class="border-l">${result.monthAndYear}</td>
-                
-                    </tr>`);
-            });
+                </tr>
+            `);
+        }
+    });
 
+    // Then display `results_plvf` for the same semester
+    $.each(results_plvf, function (index, result) {
+        if (result.semesterId === sgpa.semesterId) {  // Match semester ID
+            let creditValue = Array.isArray(result.credits) && result.credits.length > 0 
+                ? result.credits[0].credits 
+                : result.credits;
+            tbody.append(`
+                <tr>
+                    <td class="border-l">${result.courseCode}</td>
+                    <td class="border-l" style="text-align: left;">${result.courseName}</td>
+                    <td class="border-l">${creditValue}</td>
+                    <td class="border-l">${result.grade}</td>
+                    <td class="border-l">${result.monthAndYear}</td>
+                </tr>
+            `);
+        }
+    });
 
-            semlist.pop()
-
-
-
-
-            });
+    semlist.pop();
+});
 
             tbody.append(
                 `<tr>
