@@ -644,7 +644,7 @@ class CertificateApplicationList(ListAPIView):
                                 # aggr_mark = 5000
                                 return format_response(False,"Aggregate Mark Not Available",{},status_code=status.HTTP_200_OK,)
                         else:
-                            grade_class = find_grade_two(stud_det)
+                            grade_class = find_grade_two(stud_det,pgm_cls_id)
                         
                         
                         cert_appln = StudentCertificateApplication.objects.filter(
