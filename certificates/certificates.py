@@ -27260,6 +27260,13 @@ class ConsolidatedPortal(APIView):
 
                             for crs_data in finalmarkdata:
 
+                                coursetype=CourseMaster.objects.filter(
+                                    code=crs_data['course_code']
+                                )
+                               
+                                
+                                crs_data['course_type'] = coursetype[0].course_type.id
+
                                 type_credit = (
                                             CourseParamsValue.objects.filter(
                                                 course__code=crs_data['course_code'],
