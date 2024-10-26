@@ -7070,7 +7070,14 @@ class UGMarkListGenerate(APIView):
                                     )
                             
                             if type_credit:
-                                crs_data['credits'] = type_credit[0]['mrk_flt']
+                                if type_credit[0]['mrk_flt'] == 0:
+                                    crs_data['credits'] = "-"
+                                else :
+                                    crs_data['credits'] = type_credit[0]['mrk_flt']
+
+
+                            else :
+                                crs_data['credits'] = "-"
 
                             crs_prms_value_exr = (
                                 CourseParamsValue.objects.filter(
@@ -16448,7 +16455,7 @@ class GenerateUGConsolidate(APIView):
                                     external_data,
                                 )
                             )
-                            print(ungraded_courses)
+                          
                            
                             for i in grade_list:
                                 for j in external_data:
@@ -17205,8 +17212,10 @@ class GenerateUGConsolidate(APIView):
 
                             for crs_data in finalmarkdata:
                                 stud_sem_crs = StudentSemesterCourse.objects.filter(
+                                    student_semester__student_details__candidate_code=candidate_code,
                                     student_semester__colg_batch_prgm_sem__prgm_semester__semester_id=crs_data['semester_id'],
-                                    prgm_sem_course__course__code=crs_data["course_code"]
+                                    prgm_sem_course__course__code=crs_data["course_code"],
+
                                 )
 
                                 crs_wise_dfm_id = [
@@ -24238,7 +24247,14 @@ class MarklistPortal(APIView):
                                         )
                                 
                                 if type_credit:
-                                    crs_data['credits'] = type_credit[0]['mrk_flt']                            
+                                    if type_credit[0]['mrk_flt'] == 0:
+                                        crs_data['credits'] = "-"
+                                    else :
+                                        crs_data['credits'] = type_credit[0]['mrk_flt']
+
+
+                                else :
+                                    crs_data['credits'] = "-"                            
 
                                 crs_prms_value_exr = (
                                     CourseParamsValue.objects.filter(
@@ -25205,7 +25221,7 @@ class ConsolidatedPortal(APIView):
                                     digital_false_no=plvf.digital_false_no,
                                     status_id=ACTIVE_STATE,
                                 )
-                                print("wth_hld",wth_hld)
+                                
                                 # f"plvf{wth_hld=}")
                                 if wth_hld:
                                     plvf_pass = False
@@ -26940,6 +26956,7 @@ class ConsolidatedPortal(APIView):
                                     crs_data['credits'] = "-"
 
                                 stud_sem_crs = StudentSemesterCourse.objects.filter(
+                                    student_semester__student_details__candidate_code=candidate_code,
                                     student_semester__colg_batch_prgm_sem__prgm_semester__semester_id=crs_data['semester_id'],
                                     prgm_sem_course__course__code=crs_data["course_code"]
                                 )

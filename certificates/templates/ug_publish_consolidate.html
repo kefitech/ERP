@@ -1709,30 +1709,62 @@ END CUSTOM STYLE FILE  -->
                                     var sgpa_data=data.sgpaList;
                                     
                                     var semlist = []; 
-
-                                    $.each(sgpa_data, function (index, sgpa) {
-                                    semlist.push(sgpa.semesterId);
-                                    candidate_cert +=`<tr >
-                                                <th class="border pth" colspan="12" style="text-align: center;">
-                                                    Semester ${sgpa.semesterId} - ${sgpa.sgpa}  </th>
-                                                </tr>`
-                                    results = results_total.filter((obj) => ('semesterId' in obj) && ($.inArray(obj.semesterId, semlist) !== -1))
-                                    $.each(results, function (index, result) {
-                                        candidate_cert +=`<tr>
-                                            <td class="border-l">${result.courseCode}</td>
-                                            <td class="border-l" style="text-align: left;">${result.courseName}</td>
-                                            <td class="border-l">${result.credits}</td>
-                                            <td class="border-l">${result.grade}</td>
-                                            <td class="border-l">${result.monthAndYear}</td>
-                                        
-                                            </tr>`
-                                    });
-
+                                    const plvf_course_types = [13, 8, 7];
                                     
-                                    semlist.pop()
+                                    $.each(sgpa_data, function (index, sgpa) {
+    semlist.push(sgpa.semesterId);
+    
+    // Display semester header
+    candidate_cert += `
+        <tr>
+            <th class="border pth" colspan="12" style="text-align: center;">
+                Semester ${sgpa.semesterId} - ${sgpa.sgpa}
+            </th>
+        </tr>`;
 
-                               
-                                });
+    // Filter `results` for the current semester
+    let results = results_total.filter((obj) => 
+        ('semesterId' in obj) && obj.semesterId === sgpa.semesterId && 
+        ('courseType' in obj) && $.inArray(obj.courseType, plvf_course_types) === -1
+    );
+
+    // Append `results` entries for the current semester
+    $.each(results, function (index, result) {
+        candidate_cert += `
+            <tr>
+                <td class="border-l">${result.courseCode}</td>
+                <td class="border-l" style="text-align: left;">${result.courseName}</td>
+                <td class="border-l">${result.credits}</td>
+                <td class="border-l">${result.grade}</td>
+                <td class="border-l">${result.monthAndYear}</td>
+            </tr>`;
+    });
+
+    // Filter `results_plvf` for the current semester and sort if needed
+    let results_plvf = results_total.filter((obj) => 
+        ('semesterId' in obj) && obj.semesterId === sgpa.semesterId && 
+        (!('courseType' in obj) || $.inArray(obj.courseType, plvf_course_types) !== -1)
+    );
+    results_plvf.sort((a, b) => {
+        if (!('courseType' in a)) return 1;
+        if (!('courseType' in b)) return -1;
+        return plvf_course_types.indexOf(a.courseType) - plvf_course_types.indexOf(b.courseType);
+    });
+
+    // Append `results_plvf` entries for the current semester
+    $.each(results_plvf, function (index, result) {
+        candidate_cert += `
+            <tr>
+                <td class="border-l">${result.courseCode}</td>
+                <td class="border-l" style="text-align: left;">${result.courseName}</td>
+                <td class="border-l">${result.credits}</td>
+                <td class="border-l">${result.grade}</td>
+                <td class="border-l">${result.monthAndYear}</td>
+            </tr>`;
+    });
+
+    semlist.pop();
+});
                                 candidate_cert +=`
                                             <tr>
                                                 <th class="" style="border-top: 1px solid gray; text-align: center;"> Result : ${data.resultStatus}  </th>
