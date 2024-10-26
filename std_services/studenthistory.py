@@ -47,8 +47,8 @@ class studenthistory(APIView):
             #------------------------->Academic Details Section <------------------------
                         
             #Taking semester details examcode etc for comparing i.e for the outer loop to loop through semesters
-            sgpa=SGPA.objects.filter( #47421551031
-                student_semester__student_details__candidate_code=candid,  #41520404027
+            sgpa=SGPA.objects.filter( 
+                student_semester__student_details__candidate_code=candid,  
             ).order_by('student_semester','exam_reg')
             sem_exam_details=AllSemSGPASerializer(sgpa,many=True).data
 
@@ -76,7 +76,7 @@ class studenthistory(APIView):
 
             #To take data of highest mark and grade of semesters for pass condition.
             sgpadup=SGPA.objects.filter(
-                student_semester__student_details__candidate_code=candid,  #41520404016
+                student_semester__student_details__candidate_code=candid,  
                 status_id=48
             ).order_by('student_semester')
             pass_sem_mrk=AllSemSGPASerializer(sgpadup,many=True).data
@@ -195,3 +195,19 @@ class studenthistory(APIView):
             )
   
 
+# ce3
+# id=58038
+# password= pbkdf2_sha256$216000$nHBplOMSznnT$+GJXz5DFzt8Q/UyXQv23/D/4AyqJ56riduEKvEDCHbw=
+
+# examinationstore
+# id=58043
+
+# Controller of exams
+# id=58044
+
+# group id=54
+
+# groupuserid
+# 105152
+# 105151
+# 105150
