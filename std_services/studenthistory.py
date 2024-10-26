@@ -195,19 +195,3 @@ class studenthistory(APIView):
             )
   
 
-# ce3
-# id=58038
-# password= pbkdf2_sha256$216000$nHBplOMSznnT$+GJXz5DFzt8Q/UyXQv23/D/4AyqJ56riduEKvEDCHbw=
-
-# examinationstore
-# id=58043
-
-# Controller of exams
-# id=58044
-
-# group id=54
-
-# groupuserid
-# 105152
-# 105151
-# 105150
