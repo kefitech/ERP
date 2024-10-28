@@ -2751,7 +2751,7 @@ padding-bottom: 17px;
                                 var clg_based = 0
                                 var community_based = 0
                                 var school_based = 0
-
+                                var semtotal =0
 
                                 var candidate_cert = `
                                    <table>
@@ -2939,6 +2939,7 @@ padding-bottom: 17px;
                         grade = result.grade
 
                     }
+                    semtotal+=total
                     candidate_cert += 
                         `<tr>
                             <td class="border-l">${result.courseCode}</td>
@@ -2986,7 +2987,7 @@ padding-bottom: 17px;
                     <th class="border-l" style="text-align: left;border-top: 1px solid gray;">Total</th>
                     <td class="border-l" style="border-top: 1px solid gray;"></td>
                     <td class="border-l" style="border-top: 1px solid gray;"></td>
-                    <td class="border-l" style="border-top: 1px solid gray;"></td>
+                    <td class="border-l" style="border-top: 1px solid gray;">${semtotal}</td>
                     <td class="border-l" style="border-top: 1px solid gray;"></td>
                     <td class="border-l" style="border-top: 1px solid gray;"></td>
                     <td class="border-l" style="border-top: 1px solid gray;">${total_credits}</td>
