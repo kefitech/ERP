@@ -2966,6 +2966,7 @@
                 var clg_based = 0
                 var community_based = 0
                 var school_based = 0
+                var semtotal =0
               
                 $.each(results, function (index, result) {
                     
@@ -3064,6 +3065,7 @@
                         grade = result.grade
 
                     }
+                    semtotal+=total
                     tbody.append(
                         `<tr>
                             <td class="border-l">${result.courseCode}</td>
@@ -3116,7 +3118,7 @@
                     <th class="border-l" style="text-align: left;border-top: 1px solid gray;">Total</th>
                     <td class="border-l" style="border-top: 1px solid gray;"></td>
                     <td class="border-l" style="border-top: 1px solid gray;"></td>
-                    <td class="border-l" style="border-top: 1px solid gray;"></td>
+                    <td class="border-l" style="border-top: 1px solid gray;">${semtotal}</td>
                     <td class="border-l" style="border-top: 1px solid gray;"></td>
                     <td class="border-l" style="border-top: 1px solid gray;"></td>
                     <td class="border-l" style="border-top: 1px solid gray;">${total_credits}</td>
