@@ -1,5 +1,7 @@
 import ast
 import json
+import math
+
 from rest_framework import status
 from rest_framework.response import Response
 from django.http import Http404, HttpResponse, JsonResponse 
@@ -309,7 +311,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13
-                    # ,student_semester__student_details__candidate_code='91922619005'
+                    ,student_semester__student_details__candidate_code='55021106015'
                    
                 )
                 .all().exclude(status_id=5)
@@ -7980,7 +7982,19 @@ class UGMarkListGenerate(APIView):
                             }
                             
                             exnl_value = external_mark_dict["external_mark"]
-                            finalmark_list = float(exnl_value)
+
+                            if program_class_id == 17 : # ONLY IN BPED ROUND ESA
+                                exnl_value = float(exnl_value)
+                                if exnl_value % 1 != 0:
+                                    
+                                    exnl_value = exnl_value + 0.5
+                                    
+                                    finalmark_list = float(exnl_value)
+                                    
+                                else :
+                                    finalmark_list = float(exnl_value)
+                            else :
+                                finalmark_list = float(exnl_value)
                         
                         else:
                             external_mark_dict = {"external_mark": "NA"}
@@ -20260,7 +20274,19 @@ class MarklistPortal(APIView):
                             }
                             exnl_value = external_mark_dict["external_mark"]
 
-                            finalmark_list = float(exnl_value)
+                            if program_class_id == 17 : # ONLY IN BPED ROUND ESA
+                                exnl_value = float(exnl_value)
+                                if exnl_value % 1 != 0:
+                                    
+                                    exnl_value = exnl_value + 0.5
+                                    
+                                    finalmark_list = float(exnl_value)
+                                    
+                                else :
+                                    finalmark_list = float(exnl_value)
+                            else :
+                                finalmark_list = float(exnl_value)
+                        
                         else:
                             external_mark_dict = {"external_mark": "NA"}
 
