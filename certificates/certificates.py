@@ -9381,12 +9381,17 @@ class UGMarkListGenerate(APIView):
                     attnd_grade="-"
                     if program_class_id == 15 :
                         colg_batch_prgm_stud = exam_reg.student_semester.colg_batch_prgm_sem.college_batch_prgm
-                        attendance_upload = AttendanceUpload.objects.filter(colg_batch_prgm__college_programm__college_department__college__id=clg_id,prgm_semester__id=prgm_sem,colg_batch_prgm=colg_batch_prgm_stud).first()
-                        attendance_clg_wrk_days = AttendanceCollegeWorkingDays.objects.filter(attendance=attendance_upload).first()
+                        attendance_upload = AttendanceUpload.objects.filter(colg_batch_prgm__college_programm__college_department__college__id=clg_id,prgm_semester__id=prgm_sem,
+                                                                            colg_batch_prgm=colg_batch_prgm_stud).all()
+                        attnd_idlist=[]
+                        for attndid in attendance_upload:
+                            attnd_idlist.append(attndid.id)
+                        attendance_clg_wrk_days = AttendanceCollegeWorkingDays.objects.filter(attendance_id__in=attnd_idlist).first()
                         
 
                         total_no_of_working_days=attendance_clg_wrk_days.total_no_of_working_days
                         student_attandances=AttendanceStudents.objects.filter(attendance_colg_working_day=attendance_clg_wrk_days.id,student__user__id=candidate)
+                        
                         for student_attandance in student_attandances :
                             no_of_days_prsnt=student_attandance.no_of_days_present
                             percentage_std = student_attandance.percentage
@@ -21541,8 +21546,12 @@ class MarklistPortal(APIView):
 
                         colg_batch_prgm_stud = exam_reg.student_semester.colg_batch_prgm_sem.college_batch_prgm
                         attendance_upload = AttendanceUpload.objects.filter(colg_batch_prgm__college_programm__college_department__college__id=clg_id,
-                                                prgm_semester__id=prgm_sem.id,colg_batch_prgm=colg_batch_prgm_stud).first()
-                        attendance_clg_wrk_days = AttendanceCollegeWorkingDays.objects.filter(attendance=attendance_upload).first()
+                                                prgm_semester__id=prgm_sem.id,colg_batch_prgm=colg_batch_prgm_stud).all()
+                        attnd_idlist=[]
+                        for attndid in attendance_upload:
+                            attnd_idlist.append(attndid.id)
+                        attendance_clg_wrk_days = AttendanceCollegeWorkingDays.objects.filter(attendance_id__in=attnd_idlist).first()
+                        
 
 
                         
