@@ -403,13 +403,17 @@ class ConsolidatedMarkListGenerate(APIView):
                 candidate_code = (
                     exam_reg.student_semester.student_details.student.user.username
                 )
+                crs_status_list=False
 
                 examregcousr = ExamRegistrationCourseMapper.objects.filter(
                     exam_registration__in=examreg,
                     student_semester_course__student_semester__student_details__student__user_id=candidate,
                     student_semester_course__prgm_sem_course__status_id__in=ACTIVE_AND_CLOSED
                 )
-                # print("examregcousr",examregcousr)
+                for i in examregcousr:
+                    if i.status.id == 25:
+                        crs_status_list = True
+                
                 # for i in examregcousr:
                 #     print(i.student_semester_course.prgm_sem_course.status.id,";"
                 #           ,i.student_semester_course.prgm_sem_course.course.code,";",
@@ -2232,8 +2236,12 @@ class ConsolidatedMarkListGenerate(APIView):
                         mrk["course_min"] = "-"
 
                     if mrk.get("final") == 0.0 and prgm_class_id != MPES:
-                        mrk["final"] = "AB"
-                        mrk["total"] = "AB"
+                        if crs_status_list:
+                            mrk["final"] = "AB"
+                            mrk["total"] = "AB"
+                        else :
+                            mrk["final"] = 0
+                            mrk["total"] = mrk["final"] + mrk.get("intern")
 
                     if mrk.get("total") == "-" or  mrk.get("total") == "AB":
                         total_awarded += 0.0
@@ -21713,6 +21721,10 @@ class MarklistPortal(APIView):
                             digitfalsenum = dfm_obj_filter(digitfalsenum_raw,prgm_class_id)
 
                         else:
+                            crs_status_list=False
+
+                           
+                           
 
                             examregcousr = ExamRegistrationCourseMapper.objects.filter(
                                 exam_registration__in=examreg,
@@ -21723,6 +21735,11 @@ class MarklistPortal(APIView):
                             #     print(i.student_semester_course.prgm_sem_course.status_id,"|",i.student_semester_course.prgm_sem_course.id)
 
                             #######  exam registration course with smp #######
+
+                            for i in examregcousr:
+                                if i.status.id == 25:
+                                    crs_status_list = True
+
 
                             examregcoursesmp =  ExamRegistrationCourseMapper.objects.filter(
                                 exam_registration__in=examreg,
@@ -24201,6 +24218,7 @@ class MarklistPortal(APIView):
                                 mrk["course_min"] = "-"
 
                             if mrk.get("final") == 0.0:
+                                
                                 if mrk.get('course_type') in [9,19,13,23]:
                                     mrk["final"] = "-"
 
@@ -24208,8 +24226,12 @@ class MarklistPortal(APIView):
                                     mrk["final"] = 0.0
 
                                 else:
-                                    mrk["final"] = "AB"
-                                    mrk["total"] = "AB"
+                                    if crs_status_list :
+                                        mrk["final"] = "AB"
+                                        mrk["total"] = "AB"
+                                    else :
+                                        mrk["final"] = 0
+                                        mrk["total"] = 0
 
                             if mrk.get("total") == "-" or mrk.get("total") == "AB":
                                 total_awarded += 0.0
