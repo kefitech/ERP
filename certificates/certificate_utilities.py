@@ -1190,3 +1190,28 @@ def b_tech_class(credit_result,total_credit):
 
     else :
         return "none"
+    
+
+def Bped_internship_calculation(ca,credit):
+
+    grade_point = ca / 5 
+
+    credit_point = grade_point * credit
+
+    if  grade_point >= 9.00:
+        grades = 'A+'
+    elif grade_point >= 8.00 and grade_point < 9.00:
+        grades = 'A'
+    elif grade_point >= 7.00 and grade_point < 8.00:
+        grades = 'B'
+    elif grade_point >= 6.00 and grade_point < 7.00:
+        grades = 'C'
+    elif grade_point >= 5.00 and grade_point < 6.00:
+        grades = 'D'
+    elif grade_point >= 4.00 and grade_point < 5.00:
+        grades = 'E'
+    elif grade_point < 4.00 :
+        grades = 'F'
+
+
+    return grade_point,credit_point,grades
