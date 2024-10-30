@@ -17926,10 +17926,14 @@ class MarklistPortal(APIView):
                 ##------Student Certificate (Marklist)------##
                 if request_type == ERP_API_TYPE_STUDENT_CERTIFICATE:
                     
+                    mark_list_type = MarkListTypeMaster.objects.filter(
+                        name="CONSOLIDATED"
+                    ).first()
                     
 
                     std_mrk_obj = StudentMarkList.objects.filter(
-                        exam_registration_id=exam_reg.id
+                        exam_registration_id=exam_reg.id,
+                        mark_list_type=mark_list_type,
                     ).first()
 
                     if std_mrk_obj:
