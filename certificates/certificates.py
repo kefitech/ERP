@@ -9413,6 +9413,21 @@ class UGMarkListGenerate(APIView):
 
                     # FOR BPED COURSE  
                     if program_class_id == BPED:
+                        for crs_data in finalmarkdata:
+                           
+                            if "IN" in crs_data["course_code"]:
+                                
+                                ca=crs_data["intern"]
+                                credit=crs_data["credits"]
+
+                                gpoint,cpoint,grade = Bped_internship_calculation(ca,credit)
+                                
+                                crs_data['grade_point'] = gpoint
+                                crs_data['credit_point'] = cpoint
+                                crs_data['grade'] = grade
+                                
+                    if program_class_id == BPED:
+                        
                         totalcredits = 0
                         totalcreditpoints = 0
                         for i in finalmarkdata:
@@ -21574,6 +21589,24 @@ class MarklistPortal(APIView):
                             percentage_std = student_attandance.percentage
                             attnd_grade=student_attandance.stud_att_grade
 
+                    
+                    if program_class_id == BPED:
+                        for crs_data in finalmarkdata:
+                           
+                            if "IN" in crs_data["course_code"]:
+                                
+                                ca=crs_data["intern"]
+                                credit=crs_data["credits"]
+
+                                gpoint,cpoint,grade = Bped_internship_calculation(ca,credit)
+                                
+                                crs_data['grade_point'] = gpoint
+                                crs_data['credit_point'] = cpoint
+                                crs_data['grade'] = grade
+                    
+                    
+                    
+                    
                     if program_class_id == BPED:
                         totalcredits = 0
                         totalcreditpoints = 0
