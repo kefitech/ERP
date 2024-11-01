@@ -4806,7 +4806,7 @@ class UGMarkListGenerate(APIView):
                             student_semester_course__student_semester__colg_batch_prgm_sem__prgm_semester__semester_id = semester_id,
                             student_semester_course__student_semester__student_details__student__user_id=candidate,
                             exam_registration__exam_id__in=result_published_exams
-                        )
+                        ).exclude(status_id__in=EXAM_CANCEL)
 
                         digitfalsenum_raw = set(
                             DigitalFalseNumber.objects.filter(
@@ -21747,7 +21747,7 @@ class MarklistPortal(APIView):
                                 student_semester_course__student_semester__colg_batch_prgm_sem__prgm_semester__semester_id = semester_id,
                                 student_semester_course__student_semester__student_details__student__user_id=candidate,
                                 exam_registration__exam_id__in=result_published_exams
-                            ).all()
+                            ).exclude(status_id__in=EXAM_CANCEL).all()
 
                             digitfalsenum_raw = set(
                                 DigitalFalseNumber.objects.filter(
