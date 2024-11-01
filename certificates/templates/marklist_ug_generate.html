@@ -1443,6 +1443,19 @@
                                             <td style="border: 1px solid gray; text-align:center" class="pth">35</td>
                                             <td style="border: 1px solid gray; text-align:center" class="pth">50</td>
                                         </tr>
+                                        <tr hidden id="partC">
+                                            <td style="border: 1px solid gray; text-align:center" class="pth">Part C</td>
+                                            <td style="border: 1px solid gray; text-align:center" class="pth">15</td>
+                                            <td style="border: 1px solid gray; text-align:center" class="pth">35</td>
+                                            <td style="border: 1px solid gray; text-align:center" class="pth">50</td>
+                                        </tr>
+                                        <tr hidden id="partE">
+                                            <td style="border: 1px solid gray; text-align:center" class="pth">Part E</td>
+                                            <td style="border: 1px solid gray; text-align:center" class="pth">25</td>
+                                            <td style="border: 1px solid gray; text-align:center" class="pth">-</td>
+                                            <td style="border: 1px solid gray; text-align:center" class="pth">25</td>
+                                        </tr>
+                                        
                                     </table>
                                     <table class="border" style="text-align: center; font-size: 13px; margin-top: 10px; width: 65%;" >
                                         <tr>
@@ -3985,11 +3998,13 @@
 
                 if (Teaching.length > 0) { 
 
+
                 tbody.append(
                         `<tr>
                             <th colspan="12" style="border: 1px solid gray; text-align:center">Part C: Teaching Practice</th>
                         </tr>`
                     )
+                    document.getElementById("partC").hidden = false;
                 }
                 $.each(Teaching, function (index, result) {
                 tbody.append(
@@ -4017,6 +4032,7 @@
                             <th colspan="12" style="border: 1px solid gray; text-align:center">Part E: Internship</th>
                         </tr>`
                     )
+                    document.getElementById("partE").hidden = false;
                 }
                 $.each(Internship, function (index, result) {
                 tbody.append(
