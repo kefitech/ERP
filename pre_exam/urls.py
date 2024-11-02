@@ -18,6 +18,7 @@ from .import semester_reg_report
 from .import project_lab_mark
 from .import question_paper
 from .import ca_datextension
+from .import examregpayment
 
 urlpatterns = [
     
@@ -387,10 +388,18 @@ urlpatterns = [
   path('Semester-Registration-Program-ClassFetch',semreg.SemesterRegistrationProgramClassFetch.as_view(), name='SemesterRegistrationProgramClassFetch'),
   path('Semester-Registration-ProgramFetch',semreg.SemesterRegistrationProgramFetch.as_view(), name='SemesterRegistrationProgramFetch'),
   path('Semester-Registration-ProgramBatch-Fetch',semreg.SemesterRegistrationProgramBatchFetch.as_view(), name='SemesterRegistrationProgramBatchFetch'),
+  path('Exam-Registration-Payment-Solution',examregpayment.ExamRegistrationPaymentSolution.as_view(), name='ExamRegistrationPaymentSolution'),
+  path('Exam-Reg-PaymentExam-DetailsFetch',examregpayment.ExamRegPaymentExamDetailsFetch.as_view(), name='ExamRegPaymentExamDetailsFetch'),
+  path('Exam-Registartion-Payment-Solution-SemFetch',examregpayment.ExamRegistartionPaymentSolutionSemFetch.as_view(), name='ExamRegistartionPaymentSolutionSemFetch'),
+  path('Exam-Reg-Payment-Fail',examregpayment.ExamRegPaymentFail.as_view(), name='ExamRegPaymentFail'),
+
+
+
+
+
 
 
 ]
-
 
 
 
