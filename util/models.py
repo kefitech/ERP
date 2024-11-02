@@ -3159,6 +3159,18 @@ class FalseNumberMark(Base):
         db_table = "pgd_dfm_mrk"
 
 
+class OldFalseNumberMarkCopy(Base):
+    digital_false_no = models.ForeignKey(DigitalFalseNumber,on_delete=models.CASCADE) 
+    pass_min_diff = models.CharField(max_length=500,null=True,blank=True)
+    qp_code = models.CharField(max_length=50) 
+    mark = models.CharField(max_length=500)
+    result_status = models.BooleanField()
+    student_semester_course = models.CharField(max_length=500,null=True,blank=True)
+    is_locked=models.BooleanField(default=False)
+
+    class Meta:
+        db_table = "pgd_dfm_mrk_old_copy"
+
 class NextLevelEvaluationEligibleFalseNumber(Base):
     digital_false_no = models.ForeignKey(DigitalFalseNumber,on_delete=models.CASCADE)
     evaluation_type = models.ForeignKey(EvaluationType,on_delete=models.CASCADE)
