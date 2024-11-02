@@ -3047,10 +3047,10 @@ class tbl_payment_details(KuBase):
     remarks = models.CharField(max_length=500,null=True)
     slug = models.SlugField(max_length=100,null=True,blank=True)
 
-    def save(self, *args, **kwargs):
-            if not self.slug:
-                self.slug = slugify(self.name)
-            return super().save(*args, **kwargs)
+    # def save(self, *args, **kwargs):
+    #         if not self.slug:
+    #             self.slug = slugify(self.receipt_no)
+    #         return super().save(*args, **kwargs)
 
     class Meta:
         db_table = "pgd_payment_history"
