@@ -1111,9 +1111,11 @@ class MarkGradeSerializers(serializers.ModelSerializer):
             return camrksup
         except Exception as e:
             logger.error(e,exc_info=True) 
-
+#zzzz
     def get_esamark(self,obj):
         try:
+            # print(obj.student_semester_course.prgm_sem_course.course.name)
+            # print(obj.id)
             esamark=mark_decrypt(obj.esa_mrk)
             return esamark
         except Exception as e:
@@ -1318,27 +1320,25 @@ class ConsolidatedMarkSerializer(serializers.ModelSerializer):
             marks=[]
             marks.append(mark_decrypt(obj.revaluation_mark))
             marks.append(mark_decrypt(obj.scrunity_mark))
+            stu_sem_crs = StudentSemesterCourse.objects.filter(id=obj.student_semester_course_id).first()
             exmregcrs=ExamRegistrationCourseMapper.objects.filter(
                                                     # exam_registration=obj.exam_registration,
                                                     student_semester_course=obj.student_semester_course,
-                                                    exam_type_id=3) #supplementary
-            if exmregcrs:
-                for i in exmregcrs:
-                
-                    grdcrd=GradeCardExtention.objects.filter(digital_false_no__exam_registration_course=i,
-                                                            student_semester_course__status_id=48,
-                                                            status_id=48)
-                    # crs_pass_chk=StudentSemesterCourse.objects.filter(id=obj.student_semester_course_id,
-                    #                                         status_id=48)
-                    if grdcrd : #and crs_pass_chk
-                        for j in grdcrd:
-                            esamarksup=mark_decrypt(j.esa_mrk)
-                            if all(esamarksup>m for m in marks):
-                                return esamarksup
-                            else:
-                                return '-'
-                    else:
-                        return '-'
+                                                    exam_type_id=3)
+            if exmregcrs:  
+                grdcrd=GradeCardExtention.objects.filter(digital_false_no__exam_registration_course__in=exmregcrs,
+                                                        status_id=48).all()                                                    
+                crs_pass_chk=StudentSemesterCourse.objects.filter(id=obj.student_semester_course_id,
+                                                        status_id=48)
+                if grdcrd and crs_pass_chk:
+                    for j in grdcrd:
+                        esamarksup=mark_decrypt(j.esa_mrk)
+                        if all(esamarksup>m for m in marks):
+                            return esamarksup
+                        else:
+                            return '-'
+                else:
+                    return '-'
             else:
                 return '-'
             
