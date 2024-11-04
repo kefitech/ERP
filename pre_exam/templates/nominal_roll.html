@@ -141,6 +141,7 @@
           
               
             </table>
+            {% if data.programmeclass|slice:5 != 'FYUGP' %}
             <table class="borderz" style="margin-bottom: 50px; margin-top: 5px; width: max-content; float: left;">
                 <tr class="borderz" style="text-align: left; font-size: 13px;">
                     <th class="space1" colspan="3">Course</th>
@@ -151,19 +152,68 @@
                     <td class="space1 borderb">{{code}}</td>
                     <td class="space1 borderb">&nbsp;-&nbsp;</td>
                     <td class="space1 borderb">{{title}}({{name}})</td>
-                </tr>
-               
-                {% endfor %}
-                
-               
+                </tr>               
+                {% endfor %}     
             </table>
+            {% else %}
+            <table class="borderz" style="margin-bottom: 50px; margin-top: 5px; width: max-content; float: left;">
+                <thead>
+                    <tr class="borderz" style="text-align: left; font-size: 13px;">
+                        <th class="space1" colspan="3">Courses</th>
+                    </tr>
+                </thead>
+                <tbody id="crs_table">
+                </tbody> 
+            </table>
+            {% endif %}
         </section>
        
         <!-- END -->
         <script src="{% static 'assets/js/libs/jquery-3.1.1.min.js' %}"></script>
 
         <script>
-    
+            window.onload = function() {
+                var programmeclass = '{{data.programmeclass}}';
+                if (programmeclass == 'FYUGP'){
+                    var programmecode = '{{data.programmecode}}';
+                    var clcode = '{{data.clcode}}';
+                    var semestercode = '{{data.semestercode}}';
+                    var exammonth = '{{data.exammonth}}';
+                    var examyear = '{{data.examyear}}';
+                    console.log("hi",programmecode,clcode,semestercode,exammonth,examyear);
+                    var url = "{% url 'getCourseDesc' %}?programmecode=" + encodeURIComponent(programmecode)+
+                    "&clcode=" + encodeURIComponent(clcode)+
+                    "&semestercode=" + encodeURIComponent(semestercode)+
+                    "&exammonth=" + encodeURIComponent(exammonth)+
+                    "&examyear=" + encodeURIComponent(examyear);         
+                    fetch(url)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (Array.isArray(data.Data)) {
+                            const tbody = document.getElementById('crs_table');
+                            tbody.innerHTML = "";
+                            data.Data.forEach(crs => {
+                                const row = `
+                                <tr>
+                                    <td class="space1 borderb">${crs.course_num}</td>
+                                    <td class="space1 borderb">&nbsp;-&nbsp;</td>
+                                    <td class="space1 borderb">${crs.title}</td>
+                                </tr>
+                                `;
+                                tbody.innerHTML += row;
+                            });                   
+                        } else {
+                            alert("no data");
+                            console.error("Data received from server is not an array:", data.Data);
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Error fetching sections:", error);
+                    });         
+                }                
+            };
+        </script>
+        <script>    
             $(document).ready(function ()
              {
                 window.print()        

@@ -55,6 +55,8 @@ getStudentSemRegCors_url = URL + "/getStudentSemRegCors"
 getHallticketInstructions_url = URL + "/getHallticketInstructions"
 addHallticket_url = URL + "/addHallticket"
 chkHallticketPublished_url = URL + "/chkHallticketPublished"
+
+getCourseDesc_url = URL + "/getCourseDesc"
 ######################################################################################################
 
 def getuserdetails(request):   
@@ -282,6 +284,25 @@ def chkHallticketPublished(request):
             return JsonResponse({'Data': []})  # Return an empty array if no data
     else:
         return JsonResponse({'Data': []}, status=500)
+
+def getCourseDesc(request):
+    programmecode = request.GET.get('programmecode') 
+    clcode = request.GET.get('clcode')  
+    semestercode = request.GET.get('semestercode')   
+    exammonth = request.GET.get('exammonth')  
+    examyear = request.GET.get('examyear')  
+    response = requests.post(getCourseDesc_url, headers=headers, json={"programme_id":programmecode,
+                                                                           "college_id":clcode,
+                                                                           "semester_id":semestercode,
+                                                                           "exammonth":exammonth,
+                                                                           "examyear":examyear                                                                           
+                                                                           })       
+    if response.status_code == 200:
+        select = response.json()
+    else:
+        select = []
+    print(select)
+    return JsonResponse({'Data': select})
 
 ######################################################################################################    
 
