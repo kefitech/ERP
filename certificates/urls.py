@@ -202,6 +202,16 @@ urlpatterns = [
          certificates.FetchStudents.as_view(),
          name="fetch-students"
     ),
+    path(
+        "btech-ug-detailed",
+        certificates.BtechDetailedMarklist.as_view(),
+        name="btech-ug-detailed",
+    ),
+    path(
+        "btech-print-detailed",
+        certificates.BtechDetailedPrint.as_view(),
+        name="btech-print-detailed",
+    ),
         
 
 
