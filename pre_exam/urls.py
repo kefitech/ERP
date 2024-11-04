@@ -20,6 +20,8 @@ from .import question_paper
 from .import ca_datextension
 from .import examregpayment
 
+from fyugp import views
+
 urlpatterns = [
     
      #--------------exam_calendar_start--------------------------------------------#
@@ -385,18 +387,16 @@ urlpatterns = [
     path('teacher_profile_update_date_extend',semreg.TeacherProfileUpdateDateExtend.as_view(),name='teacher_profile_update_date_extend'),
     path('teacher_profile_update_date_delete',semreg.TeacherProfileUpdateDateDelete.as_view(),name='teacher_profile_update_date_delete'),
   #============================Semester Registration ===============================================================#
-  path('Semester-Registration-Program-ClassFetch',semreg.SemesterRegistrationProgramClassFetch.as_view(), name='SemesterRegistrationProgramClassFetch'),
-  path('Semester-Registration-ProgramFetch',semreg.SemesterRegistrationProgramFetch.as_view(), name='SemesterRegistrationProgramFetch'),
-  path('Semester-Registration-ProgramBatch-Fetch',semreg.SemesterRegistrationProgramBatchFetch.as_view(), name='SemesterRegistrationProgramBatchFetch'),
-  path('Exam-Registration-Payment-Solution',examregpayment.ExamRegistrationPaymentSolution.as_view(), name='ExamRegistrationPaymentSolution'),
-  path('Exam-Reg-PaymentExam-DetailsFetch',examregpayment.ExamRegPaymentExamDetailsFetch.as_view(), name='ExamRegPaymentExamDetailsFetch'),
-  path('Exam-Registartion-Payment-Solution-SemFetch',examregpayment.ExamRegistartionPaymentSolutionSemFetch.as_view(), name='ExamRegistartionPaymentSolutionSemFetch'),
-  path('Exam-Reg-Payment-Fail',examregpayment.ExamRegPaymentFail.as_view(), name='ExamRegPaymentFail'),
+    path('Semester-Registration-Program-ClassFetch',semreg.SemesterRegistrationProgramClassFetch.as_view(), name='SemesterRegistrationProgramClassFetch'),
+    path('Semester-Registration-ProgramFetch',semreg.SemesterRegistrationProgramFetch.as_view(), name='SemesterRegistrationProgramFetch'),
+    path('Semester-Registration-ProgramBatch-Fetch',semreg.SemesterRegistrationProgramBatchFetch.as_view(), name='SemesterRegistrationProgramBatchFetch'),
+    path('Exam-Registration-Payment-Solution',examregpayment.ExamRegistrationPaymentSolution.as_view(), name='ExamRegistrationPaymentSolution'),
+    path('Exam-Reg-PaymentExam-DetailsFetch',examregpayment.ExamRegPaymentExamDetailsFetch.as_view(), name='ExamRegPaymentExamDetailsFetch'),
+    path('Exam-Registartion-Payment-Solution-SemFetch',examregpayment.ExamRegistartionPaymentSolutionSemFetch.as_view(), name='ExamRegistartionPaymentSolutionSemFetch'),
+    path('Exam-Reg-Payment-Fail',examregpayment.ExamRegPaymentFail.as_view(), name='ExamRegPaymentFail'),
 
-
-
-
-
+    #============================ FYUGP Nominal roll Course details ===============================================================#
+    path("getCourseDesc/",views.getCourseDesc,name="getCourseDesc"), 
 
 
 ]
