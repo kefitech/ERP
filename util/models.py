@@ -4146,6 +4146,19 @@ class StudentCertificateApprovalDetails(Base):
     class Meta:
         db_table = "pgd_std_cert_appr_details"
 
+
+class DegreeCertificateCopy(Base):
+
+    name = models.CharField(max_length=500)
+    code = models.CharField(max_length=50,unique=True)
+    description = models.CharField(max_length=500)
+
+    class Meta:
+        db_table = "pgd_std_degree_cert_copy_mstr"
+
+
+
+
 class StudentCertificateApplication(Base):
     stud_base= models.ForeignKey(StudentBase, on_delete=models.CASCADE)
     certificate_type = models.ForeignKey(StudentCertificateTypeMaster, on_delete=models.CASCADE)
