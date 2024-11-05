@@ -12,7 +12,7 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 from rest_framework import status  # basically sent back status
 from rest_framework.generics import ListAPIView
-
+from django.db import transaction  
 from rest_framework.views import APIView  # normal view can written API data
 from util.constants import *
 from simple_history.utils import (
@@ -20,22 +20,8 @@ from simple_history.utils import (
 )
 
 from util.constants import (
-    ACTIVE,
-    UGCONSOLIDATED_ORIGINAL,
     ACTIVE_STATE,
-    BAD_GATEWAY,
-    BAD_GATEWAY_ERROR_CODE,
-    DELETE,
     FETCH_SUCCESS_MSG,
-    MRK_GENERATE_MSG,
-    MRK_PUBLISH_MSG,
-    PENDING,
-    PROGRAMME_CATEGORY_FETCH_SUCCESS_MSG,
-    SCHEME_FETCH_MSG,
-    SEMESTER_FETCH_SUCCESS_MSG,
-    CONSOLIDATED_ORIGINAL,
-    FAIL_STATE,
-    ABSENT_STATE,
     NOTIONAL_REG,
     EXAM_TYPE_SUPPLEMENTARY,
     FAIL,
@@ -409,7 +395,7 @@ class NotionalExamCoursesFetch(ListAPIView):
 #API for Notional registration.
 #Taking internal marks and studentcourseid for notional registration,encrypting the marks & registering encrypted marks and studentcourseid
 class NotionalExamRegistration(ListAPIView):
-    
+    @transaction.atomic
     def post(self,request):
         try:
             candid=request.data.get('candid')
