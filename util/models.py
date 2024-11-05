@@ -3067,10 +3067,10 @@ class kucash_receipt_master(KuBase):
     dateofinsertion = models.DateTimeField(null=True)
     slug = models.SlugField(max_length=100,null=True,blank=True)
 
-    def save(self, *args, **kwargs):
-            if not self.slug:
-                self.slug = slugify(self.name)
-            return super().save(*args, **kwargs)
+    # def save(self, *args, **kwargs):
+    #         if not self.slug:
+    #             self.slug = slugify(self. )
+    #         return super().save(*args, **kwargs)
 
     class Meta:
         db_table = "pgd_kucash_payment_history"
@@ -4165,6 +4165,7 @@ class StudentCertificateApplication(Base):
     application_number = models.CharField(max_length=100,null=True,blank=True)
     application_date = models.DateField()
     folio_number = models.CharField(max_length=255,null=True,blank=True)
+    degree_cert_type=models.ForeignKey(DegreeCertificateCopy, on_delete=models.CASCADE,null=True)
 
     class Meta:
         db_table = "pgd_std_cert_appln"
