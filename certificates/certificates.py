@@ -2703,6 +2703,13 @@ class ConsolidatedMarkList(APIView):
             exam_reg_ids = set(map(int, exam_reg_ids))
             prgm = request.data.get("prgm")
             sign = request.data.get("sign").encode()
+            
+            prgmtypeid_obj=Programme.objects.filter(
+                id=prgm
+            )
+            prgmtypeid=prgmtypeid_obj[0].programme_type
+            
+
 
             user = request.user
             created_on = timezone.now()
@@ -2768,16 +2775,24 @@ class ConsolidatedMarkList(APIView):
                     status_code=status.HTTP_200_OK,
                     template_name="marklist_gen.html",
                 )
-
-            exiting_mark_list = list(
-                StudentMarkList.objects.filter(
-                    exam_registration_id__in=exam_reg_ids
-                ).values_list("exam_registration_id", flat=True)
-            )
-            # #f"{exam_reg_ids=}")
+            
+            if prgmtypeid.id == 5 : #css case
+                
+                exiting_mark_list = list(
+                    StudentMarkList.objects.filter(
+                        exam_registration_id__in=exam_reg_ids,
+                        is_consolidated=False
+                    ).values_list("exam_registration_id", flat=True)
+                    )
+            else :
+                exiting_mark_list = list(
+                    StudentMarkList.objects.filter(
+                        exam_registration_id__in=exam_reg_ids
+                    ).values_list("exam_registration_id", flat=True)
+                )
+            
             exam_reg_ids = set(exam_reg_ids) - set(exiting_mark_list)
-            # #f"{exiting_mark_list=}")
-            # #f"{exam_reg_ids=}")
+           
 
             if exam_reg_ids == set():
                 return format_response(
