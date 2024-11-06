@@ -55,7 +55,6 @@ class Demandcost(ListAPIView):
             )
            
         except Exception as e:
-            print(e)
             logger.error(e, exc_info=True)
             return format_response(
                 False,
@@ -107,7 +106,6 @@ class Demandcost(ListAPIView):
 
                     paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
                     if paymentregobj:
-
                         remitted_date=paymentregobj.created_on
                         remitt_date = remitted_date.replace(tzinfo=None).date()  # Convert to datetime.date
 
@@ -226,19 +224,17 @@ class Demandcost(ListAPIView):
 
                             exam_id=ExamRegistration.objects.filter(id=examregid).first().exam_id
 
-                            examreg_id=ExamRegistration.objects.filter(exam_id=exam_id).all()
-
+                            examreg_id=ExamRegistration.objects.filter(exam_id=exam_id).all()                     
                             demandobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id__in=examreg_id,status_id=SUCCESS_STATE).all()
-                            
+                            exm_id=[i.id for i in examreg_id]
+                            payment_date = Dcbhistory.objects.filter(examreg_id__in=exm_id,candidate_code=candidatecode).first()
+                            if payment_date:
+                                remitted_date=payment_date.created_on
+                                remitt_date = remitted_date.replace(tzinfo=None).date()
                             for i in demandobj:
-
                                 demands=i.amount_to_paid
                                 if demands!=0:
-                                    demand=demands
-
-                            
-
-                           
+                                    demand=demands                                                     
 
                         else:
 
@@ -383,8 +379,12 @@ class Demandcost(ListAPIView):
                             created_on=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first().created_on
                             exam_id=ExamRegistration.objects.filter(id=examregid).first().exam_id
                             examreg_id=ExamRegistration.objects.filter(exam_id=exam_id).all()
-#zzzzz
                             demandobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id__in=examreg_id,status_id=SUCCESS_STATE).all()
+                            exm_id=[i.id for i in examreg_id]
+                            payment_date = Dcbhistory.objects.filter(examreg_id__in=exm_id,candidate_code=candicode).first()
+                            if payment_date:
+                                remitted_date=payment_date.created_on
+                                remitt_date = remitted_date.replace(tzinfo=None).date()
                             for i in demandobj:
                                 demands=i.amount_to_paid
                                 if demands!=0:
@@ -545,8 +545,12 @@ class Demandcost(ListAPIView):
 
                                                 exam_id=ExamRegistration.objects.filter(id=examregid).first().exam_id
                                                 examreg_id=ExamRegistration.objects.filter(exam_id=exam_id).all()
-#zzzzz
                                                 demandobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id__in=examreg_id,status_id=SUCCESS_STATE).all()
+                                                exm_id=[i.id for i in examreg_id]
+                                                payment_date = Dcbhistory.objects.filter(examreg_id__in=exm_id,candidate_code=candicode).first()
+                                                if payment_date:
+                                                    remitted_date=payment_date.created_on
+                                                    remitt_date = remitted_date.replace(tzinfo=None).date()
                                                 for i in demandobj:
                                                     demands=i.amount_to_paid
                                                     if demands!=0:
@@ -828,14 +832,17 @@ class DemandcostPrint(ListAPIView):
                             exam_id=ExamRegistration.objects.filter(id=examregid).first().exam_id
 
                             examreg_id=ExamRegistration.objects.filter(exam_id=exam_id).all()
-
+                           
                             demandobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id__in=examreg_id,status_id=SUCCESS_STATE).all()
+                            exm_id=[i.id for i in examreg_id]
+                            payment_date = Dcbhistory.objects.filter(examreg_id__in=exm_id,candidate_code=candidatecode).first()
+                            if payment_date:
+                                remitted_date=payment_date.created_on
+                                remitt_date = remitted_date.replace(tzinfo=None).date()
                             for i in demandobj:
-
                                 demands=i.amount_to_paid
                                 if demands!=0:
                                     demand=demands
-# zzzzz                 
                         else:
                             demand=total_fee+fine+marklistfee+campfee+applicationfee  
                         paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
@@ -1015,12 +1022,16 @@ class Demandcostsecprint(ListAPIView):
                             examreg_id=ExamRegistration.objects.filter(exam_id=exam_id).all()
 
                             demandobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id__in=examreg_id,status_id=SUCCESS_STATE).all()
+                            exm_id=[i.id for i in examreg_id]
+                            payment_date = Dcbhistory.objects.filter(examreg_id__in=exm_id,candidate_code=candicode).first()
+                            if payment_date:
+                                remitted_date=payment_date.created_on
+                                remitt_date = remitted_date.replace(tzinfo=None).date()
                             for i in demandobj:
                                 demands=i.amount_to_paid
                                 if demands!=0:
                                     demand=demands
 
-                        #    zzzzz
 
                         else:
 
@@ -1181,13 +1192,17 @@ class Demandcostsecprint(ListAPIView):
                                                 examreg_id=ExamRegistration.objects.filter(exam_id=exam_id).all()
 
                                                 demandobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id__in=examreg_id,status_id=SUCCESS_STATE).all()
+                                                exm_id=[i.id for i in examreg_id]
+                                                payment_date = Dcbhistory.objects.filter(examreg_id__in=exm_id,candidate_code=candicode).first()
+                                                if payment_date:
+                                                    remitted_date=payment_date.created_on
+                                                    remitt_date = remitted_date.replace(tzinfo=None).date()
                                                 for i in demandobj:
 
                                                     demands=i.amount_to_paid
                                                     if demands!=0:
                                                         demand=demands
                                                 
-                                 #zzzzz       
 
                                             else:
                                                 demand=total_fee+fine+marklistfee+campfee+applicationfee     
