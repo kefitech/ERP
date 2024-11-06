@@ -540,12 +540,10 @@
                     $("#balance").text("");
                     if (res.success == true) {
                         var nameValue = res.data.feeDetails[0].name;
-                        console.log("Name value:", nameValue);
                         if (nameValue === 1) {
                             var tbody = $("#tab");
                             tbody.empty(); // Clear existing rows
                             var data = res.data;
-                            console.log("//////", data)
 
                             var nameElement = $("#name");  // Replace "name" with the actual ID of your name element
 
@@ -604,12 +602,9 @@
                             var tbody = $("#tab2");
                             tbody.empty(); // Clear existing rows
                             var data = res.data;
-                            console.log("data", data)
 
                             var total = $("#tpaid");  // Replace "name" with the actual ID of your name element
-                            console.log("Total Paid Element:", total);
                             var totalamt = data.totalAmount
-                            console.log("Total amnt:", totalamt);
                             var tbalance = $("#balance");  // Replace "name" with the actual ID of your name element
 
                             // Clear existing content in the name element
@@ -676,7 +671,6 @@
     $("#submit").click(function () {
         var opnumber = $("#opNumber").val();
         var exmcode = $("#exm").val();
-        console.log("nnnnnnn", opnumber)
         // Ask for confirmation before proceeding
         if (window.confirm("Are you sure you want to submit the op details")) {
             var token = '{{ csrf_token }}';
@@ -702,7 +696,6 @@
                 .then(function (data) {
 
                     if (data.success == true) {
-                        console.log("")
                         swal({
                             title: 'Done!',
                             text: "Successfully updated the op details",
@@ -802,7 +795,6 @@
             },
             // dataType: 'json',
             success: function (res) {
-                console.log("Response:", res);
 
                 // Check if 'res' is already an object
                 if (typeof res === 'object') {
@@ -841,7 +833,6 @@
             },
             // dataType: 'json',
             success: function (res) {
-                console.log("Response:", res);
 
                 // Check if 'res' is already an object
                 if (typeof res === 'object') {
@@ -864,26 +855,5 @@
         location.reload();
     })
 </script>
-<!-- <script>
-    // Global variable to store the selected filter
-    let selectedFilter = "";
 
-    function filterOne() {
-        selectedFilter = "Filter 1";
-        $("#examcode").val('');
-        $("#collegecode").val('');
-
-    }
-
-    function filterTwo() {
-        selectedFilter = "Filter 2";
-        $("#candcode").val('');
-    }
-
-    function filterThree() {
-        selectedFilter = "Filter 3";
-        $("#candcode").val('');
-        $("#collegecode").val('');
-    }
-</script> -->
 {% endblock %}
