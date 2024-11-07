@@ -19,6 +19,9 @@ from .import project_lab_mark
 from .import question_paper
 from .import ca_datextension
 from .import examregpayment
+from .import exam_registration_cancellation
+
+
 
 from fyugp import views
 
@@ -394,6 +397,10 @@ urlpatterns = [
     path('Exam-Reg-PaymentExam-DetailsFetch',examregpayment.ExamRegPaymentExamDetailsFetch.as_view(), name='ExamRegPaymentExamDetailsFetch'),
     path('Exam-Registartion-Payment-Solution-SemFetch',examregpayment.ExamRegistartionPaymentSolutionSemFetch.as_view(), name='ExamRegistartionPaymentSolutionSemFetch'),
     path('Exam-Reg-Payment-Fail',examregpayment.ExamRegPaymentFail.as_view(), name='ExamRegPaymentFail'),
+    path('Exam-Registration-Cancellation-Solution',exam_registration_cancellation.ExamRegistrationCancellationSolution.as_view(), name='ExamRegistrationCancellationSolution'),
+    path('Exam-Registartion-Cancellation-Solution-SemFetch',exam_registration_cancellation.ExamRegistartionCancellationSolutionSemFetch.as_view(), name='ExamRegistartionCancellationSolutionSemFetch'),
+    path('Exam-Reg-Cancellation-Exam-Details-Fetch',exam_registration_cancellation.ExamRegCancellationExamDetailsFetch.as_view(), name='ExamRegCancellationExamDetailsFetch'),
+    path('Exam-Regcncll',exam_registration_cancellation.ExamRegcncll.as_view(), name='ExamRegcncll'),
 
     #============================ FYUGP Nominal roll Course details ===============================================================#
     path("getCourseDesc/",views.getCourseDesc,name="getCourseDesc"), 
