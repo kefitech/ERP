@@ -2241,7 +2241,10 @@ class ConsolidatedMarkListGenerate(APIView):
                             mrk["total"] = "AB"
                         else :
                             mrk["final"] = 0
-                            mrk["total"] = mrk["final"] + mrk.get("intern")
+                            if  mrk.get("intern") == '-':
+                                mrk["total"] = mrk["final"]
+                            else:
+                                mrk["total"] = mrk["final"] + mrk.get("intern")
 
                     if mrk.get("total") == "-" or  mrk.get("total") == "AB":
                         total_awarded += 0.0
