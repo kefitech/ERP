@@ -205,7 +205,7 @@
                 <div class="col mb-4" style="margin: auto;">
                     <div class="filterz">
                         <div class="row form-sec">
-                            <div class="col-3 mb-4 mt-1">
+                            <div class="col-4 mb-4 mt-1">
                                 <div class="select">                                                
                                     <select class="select-text" id="notfn_title" name="notfn_title" onclick="pop_Programme()" required>
                                         <option value="" disabled selected></option>
@@ -340,87 +340,7 @@
         document.getElementById('college_id').innerHTML = '';
         const tbody = document.getElementById('stud_table');
         tbody.innerHTML = "";
-    }
-
-    function fn_selectall() {
-        var checkboxes = document.querySelectorAll('input[name="chkstud"]');
-        var selectAllCheckbox = document.getElementById('selectall');
-        checkboxes.forEach(function(checkbox) {
-          checkbox.checked = selectAllCheckbox.checked;
-        });    
-        fn_enable();
-    }
-
-    function fn_enable() {  
-        document.getElementById("dbl").style.display = "block"; // show
-        document.getElementById("generate_button").disabled = false; // Enable  
-        document.getElementById("withheld_button").disabled = false; // Enable  
-        var checkboxes = document.querySelectorAll('input[name="chkstud"]:checked');  
-        checkboxes.forEach(function(checkbox) {          
-            var regnStatus = checkbox.getAttribute('data-regn-status');  
-            if (regnStatus == 'HALLTICKET WITHHELD') {
-                document.getElementById("generate_button").disabled = false;  // Enable
-                document.getElementById("withheld_button").disabled = true;   // Disable
-            } else if (regnStatus == 'HALLTICKET GENERATED') {
-                document.getElementById("generate_button").disabled = true;   // Disable
-                document.getElementById("withheld_button").disabled = true;   // Disable  
-            }
-        });
-    }
-
-    function setAction(actionname) {     
-        document.getElementById('action').value = actionname;    
-        var notfnSelect = document.getElementById("notfn_title").value;
-        var prgSelect = document.getElementById("prgm_id").value;
-        var collegeSelect = document.getElementById("college_id").value;
-        var actionSelect = document.getElementById("action").value;
-        var checkboxes = document.querySelectorAll('input[name="chkstud"]:checked');
-        var selectedStuds = [];    
-        checkboxes.forEach(function(checkbox) {
-            selectedStuds.push(checkbox.value);
-        });    
-        if (selectedStuds.length === 0) {
-            alert("No students selected.");
-            return;
-        }    
-        var chkstudSelect = selectedStuds.join(',');
-        if (actionSelect === 'withheld') {
-            var confirmMessage = "Are you sure you want to withhold the hall ticket? Please provide a reason:";
-            var reason = prompt(confirmMessage);
-            if (reason !== null && reason.trim() !== "") {
-                var url = "{% url 'HTGenerationSubmit' %}?notfn_title=" + encodeURIComponent(notfnSelect) +
-                          "&prgm_id=" + encodeURIComponent(prgSelect) +
-                          "&college_id=" + encodeURIComponent(collegeSelect) +
-                          "&action=" + encodeURIComponent(actionSelect) +
-                          "&chkstud=" + encodeURIComponent(chkstudSelect) +
-                          "&reason=" + encodeURIComponent(reason);     
-                fetch(url)
-                  .then(response => response.json())
-                  .then(data => {
-                    pop_StudList();
-                  })
-                  .catch(error => {
-                    console.error("Error fetching sections:", error);
-                  });
-            } else {
-                alert("Reason is required to proceed.");
-            }
-        } else {
-            var url = "{% url 'HTGenerationSubmit' %}?notfn_title=" + encodeURIComponent(notfnSelect) +
-                      "&prgm_id=" + encodeURIComponent(prgSelect) +
-                      "&college_id=" + encodeURIComponent(collegeSelect) +
-                      "&action=" + encodeURIComponent(actionSelect) +
-                      "&chkstud=" + encodeURIComponent(chkstudSelect);    
-            fetch(url)
-              .then(response => response.json())
-              .then(data => {
-                pop_StudList();
-              })
-              .catch(error => {
-                console.error("Error fetching sections:", error);
-              });
-        }
-    }  
+    } 
 </script>
 <script>
     const cd_select = {{ cd_select|safe }};        
@@ -441,7 +361,7 @@
     }
 
     function pop_College(){ 
-        document.getElementById("dbl").style.display = "block"; // show 
+         
         const selectedProgramId = document.getElementById('prgm_id').value;
         const collegeSelect = document.getElementById('college_id');
         collegeSelect.innerHTML = '<option value="" disabled selected></option>';
@@ -461,7 +381,6 @@
         var prgSelect = document.getElementById("prgm_id").value;
         var collegeSelect = document.getElementById("college_id").value;
     
- 
 
         // Fetch Exam Schedule
         let examSchedule = [];
@@ -507,10 +426,13 @@
             if (Array.isArray(candidatesData.Data)) {
                 const tbody = document.getElementById('section_id');
                 tbody.innerHTML = ""; // Clear the table body
+                
     
                 candidatesData.Data.forEach(async (stud, index) => {
+                    
                     //ht generated
                     if (stud.regn_status_id === 12) { 
+                        document.getElementById("dbl").style.display = "block"; // show
                         const qrcode_id = `qrcode_${index}`;
                         
                         let pro_pic = '';
@@ -582,7 +504,7 @@
                                     <th class="border pth">Course Code</th>
                                     <th class="border pth">Course</th>
                                     <th class="border pth">Date</th>
-                                    <th class="border pth">Time</th>
+                                    <th class="border pth">Start Time</th>
                                 </tr>
                             </table>
                             <table>
@@ -623,11 +545,12 @@
                                 let exam_time = '';
                                 for (let i = 0; i < examSchedule.length; i++) {
                                     let es = examSchedule[i];
-                                    if (es.option_id === course.option_id) {
+                                    if (es.option_id === course.option_id || es.dm_option_id === course.option_id) {
                                         start_date = formatDate(es.start_date);
                                         const formattedStartTime = formatTime(es.start_time);
                                         const formattedEndTime = formatTime(es.end_time);
-                                        exam_time = `${formattedStartTime}-${formattedEndTime}`;
+                                        exam_time = formattedStartTime;
+                                        //exam_time = `${formattedStartTime}-${formattedEndTime}`;
                                         break;
                                     }
                                 }

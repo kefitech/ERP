@@ -597,7 +597,8 @@ def ExamTimeTableSubmit(request):
                         'option_id': request.POST.get(f'option_id_{index}'),
                         'start_date': request.POST.get(f'start_date_{index}'),
                         'start_time': request.POST.get(f'start_time_{index}'),
-                        'end_time': request.POST.get(f'end_time_{index}')
+                        'end_time': '12:00:00'
+                        # 'end_time': request.POST.get(f'end_time_{index}')
                     }
                     course_data.append(course)
                     index += 1
@@ -650,17 +651,23 @@ def ExamTimeTableSubmit(request):
                     if notfn_title == item.get('notfn_title',0) :
                         mnyr = item.get('month',0) + ' ' + item.get('year',0)       
 
-                tt_response = requests.post(getExamScheduleDetailsWithCourse_url, headers=headers, json={"notfn_title": notfn_title}) 
+                tt_response = requests.post(getExamScheduleDetails_url, headers=headers, json={"notfn_title": notfn_title}) 
                 if tt_response.status_code == 200:
                     tt_select = tt_response.json()
                 else:
                     tt_select = [] 
                 if tt_select != []:
+                    ttc_response = requests.post(getExamScheduleDetailsWithCourse_url, headers=headers, json={"notfn_title": notfn_title}) 
+                    if ttc_response.status_code == 200:
+                        ttc_select = ttc_response.json()
+                    else:
+                        ttc_select = [] 
                     context = {
                     'notfn_title':notfn_title,
                     'tt_select': tt_select,
                     'print':'1',
-                    'mnyr':mnyr
+                    'mnyr':mnyr,
+                    'ttc_select': ttc_select,
                     } 
                     return render(request, 'timetable_pdf.html',context)  
                 else:
