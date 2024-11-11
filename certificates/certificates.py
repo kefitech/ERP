@@ -10120,7 +10120,7 @@ class UG_ProvisionalCandidates(APIView):
                             sgpa = SGPA.objects.filter(
                                 student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
                                 student_semester__student_details=stud_det,
-                            ).all().order_by("exam_reg__exam__id")
+                            ).all().order_by("exam_reg__exam__id").exclude(status_id=5)
 
 
                             sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
