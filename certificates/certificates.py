@@ -16272,7 +16272,7 @@ class GenerateUGConsolidate(APIView):
                             sgpa = SGPA.objects.filter(
                                 student_semester__student_details__student__user_id=candidate,
                                 student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
-                            ).all()
+                            ).exclude(status_id=5).all()
 
                             # (f"{sgpa=}")
                             sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
