@@ -242,7 +242,7 @@
                                 <div class="col mb-4" style="margin: auto;">
                                     <div class="filterz">
                                         <div class="row form-sec">
-                                            <div class="col-3 mb-4 mt-1">
+                                            <div class="col-7 mb-4 mt-1">
                                                 <div class="select">
                                                 
                                                     <select class="select-text" id="notfn_title" name="notfn_title" onclick="pop_DateEntry()" required>
@@ -275,7 +275,7 @@
                                                         <th style="width: 40%;">Course / Project</th>
                                                         <th style="width: 30%;">Date</th>
                                                         <th style="width: 15%;">Start Time</th>
-                                                        <th style="width: 15%;">End Time</th>
+                                                        {% comment %} <th style="width: 15%;">End Time</th> {% endcomment %}
                                                     </tr>
                                                 </thead>
                                                 <tbody id="courses">    
@@ -412,7 +412,7 @@
                                         <td>${course.description}</td>
                                         <td>${startDate}</td>
                                         <td>${course.start_time}</td>
-                                        <td>${course.end_time}</td>
+                                        
                                     </tr>
                                 `;
                                 tbody.innerHTML += row;
@@ -462,7 +462,7 @@
                                                     <small class="weekclassE" id="weekE${index}"></small>
                                                 </td>
                                                 <td><input name="start_time_${index}" style="border: none" type="time"></td>
-                                                <td><input name="end_time_${index}" style="border: none" type="time"></td>
+                                                 
                                                 <td><input name="option_id_${index}" type="hidden" value="${course.id}"></td>
                                             </tr>
                                         `;
