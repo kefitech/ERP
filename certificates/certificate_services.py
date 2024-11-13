@@ -621,6 +621,8 @@ class CertificateApplicationList(ListAPIView):
                         sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
 
                         sgpa_mark_list, _ = sgpa_mark_filter_two(list(sgpaserilizer.data))
+                        sgpa_mark_obj_list = sgpa_mark_filter(list(sgpaserilizer.data))
+
                         gnd_total = sum(sgpa_mark_list)
                         
                         reg_obj = (
@@ -634,15 +636,162 @@ class CertificateApplicationList(ListAPIView):
                                               
                         pgm_grp = prgmsem.programme.programme_group.id
                         pgm_cls_id = prgmsem.programme.programme_class.id
+                        prgm_type_id = prgmsem.programme.programme_type
 
+
+
+                        if (prgm_type_id.id == CSS) :
+                
+                            sem_wise_courses =list(
+                                StudentSemesterCourse.objects.filter(
+                                    student_semester__student_details__student__user_id=candidate,
+                                    prgm_sem_course__programme_semester__programme_id=prgm_id,
+                                ).values(
+                                    course=F(
+                                        "prgm_sem_course__course"
+                                    ),
+                                    semester=F(
+                                        "student_semester__colg_batch_prgm_sem__prgm_semester__semester__title"
+                                    ),
+                                )
+                            )
+                            sem_dic = {}
+                            #----------SemWise allocation-----------------#
+
+
+                            for sem_wise_course in sem_wise_courses:
+                                semester = sem_wise_course.get("semester")
+                                semester_id = sem_wise_course.get("semester_id")
+                                course = sem_wise_course.get("course")
+
+                                semester_courses = sem_dic.get(semester, [])
+
+                                semester_courses.append(course)
+                                sem_dic[semester] = semester_courses
+
+                            
+                           
+
+                            for key, val in sem_dic.items():
+                                # val is the list of course IDs, and we want to ensure all elements in val are accessed
+                                
+                                
+                                # Ensure you process the whole list in val
+                                crs_temp = (
+                                    CourseParamsValue.objects.filter(
+                                        course_id__in=val,  # This will use the entire list of course IDs
+                                        course_parms_programme_type__course_parms__title__in=[
+                                            "Internal Marks",
+                                            "External Marks",
+                                        ],
+                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                    )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        mrk_flt=Cast("course_parmas_value", FloatField())
+                                    )
+                                    .aggregate(max_mark=Sum("mrk_flt"))
+                                )
+
+                                course_temp_esa = (
+                                    CourseParamsValue.objects.filter(
+                                        course_id__in=val,  # Again, filtering using all course IDs in val
+                                        course_parms_programme_type__course_parms__title__in=[
+                                            "Course Pass Minimum",
+                                        ],
+                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                    )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        mrk_flt=Cast("course_parmas_value", FloatField())
+                                    )
+                                    .aggregate(min_mark=Sum("mrk_flt"))
+                                )
+
+                                course_temp_credits = (
+                                    CourseParamsValue.objects.filter(
+                                        course_id__in=val,  # Ensure you use the full list of course IDs
+                                        course_parms_programme_type__course_parms__title__in=[
+                                            "Credits",
+                                        ],
+                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                    )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        mrk_flt=Cast("course_parmas_value", FloatField())
+                                    )
+                                    .aggregate(credits=Sum("mrk_flt"))
+                                )
+
+                                tmp_dict = {}
+                                tmp_lst = list(
+                                    filter(
+                                        lambda x: x.get("semester") == key,sgpa_mark_obj_list
+                                    )
+                                )
+                                if tmp_lst:
+                                    tmp_dict = tmp_lst[0]
+                                    tmp_dict["max_mark"] = crs_temp["max_mark"]
+                                    tmp_dict["credits"] = course_temp_credits["credits"]
+                                    tmp_dict["min_mark"] = course_temp_esa["min_mark"]
+                                    
+                                    mark_dict_list = {
+                                       
+                                        "sgpa_mark": sgpa_mark_obj_list,
+                                    }
+                                
+
+
+                            
+                            totalcredpoints=0
+                            electivecreditpoints=0
+                            corecreditpoints=0
+                            for sgpa in mark_dict_list["sgpa_mark"]:
+                                   
+                                corecreditpoints += float(sgpa["core_credits_earned"])
+                                electivecreditpoints += float(sgpa["elective_credits_earned"])
+                                        
+                                totalcredpoints += float(sgpa['total_cp'])
+                    
+                                    
+                                    # Trim to 2 decimal places without rounding
+                            totalcredpoints_str = "{:.2f}".format(totalcredpoints)
+
+                                    # If you need it back as a float
+                            totalcredpoints = float(totalcredpoints_str)
+
+                                    
+                            credit=0
+                            credit_points=0
+                            for crd in mark_dict_list["sgpa_mark"]:
+                                
+                                credit+=float(crd["credits"])
+                                        # credit_points+=float(crd["credit_points"])
+                                    
+                            cgpa = totalcredpoints / credit
+                                
+                                                            
+                            cgpa = "{:.2f}".format(cgpa)                     
+
+
+
+                        prgm_type=prgm_type_id.id
                         ### Check if Class or Grade ###
-                        if (pgm_grp == PG_PGM and pgm_cls_id != MPES) or pgm_cls_id in [BCOM_LLB, BA_LLB, BBA_LLB, LLB]:
+                        if (pgm_grp == PG_PGM and pgm_cls_id != MPES and prgm_type != 5) or pgm_cls_id in [BCOM_LLB, BA_LLB, BBA_LLB, LLB]:
                             if reg_obj:
                                 aggr_mark = reg_obj.parameter_value
                                 grade_class = find_class_two(aggr_mark, gnd_total,pgm_cls_id)
                             else:
                                 # aggr_mark = 5000
                                 return format_response(False,"Aggregate Mark Not Available",{},status_code=status.HTTP_200_OK,)
+                        
+                        elif prgm_type == 5:
+                            grade_class = CSS_Grade(cgpa)
+                            
+                        
                         else:
                             grade_class = find_grade_two(stud_det,pgm_cls_id)
                         
@@ -739,6 +888,8 @@ class CertificateApplicationPrint(ListAPIView):
 
                 ##---------------------- Class/Grade ----------------------##
                 sgpa_mark_list, _ = sgpa_mark_filter_two(list(sgpaserilizer.data))
+                sgpa_mark_obj_list = sgpa_mark_filter(list(sgpaserilizer.data))
+
                 gnd_total = sum(sgpa_mark_list)
 
                 reg_obj = (
@@ -749,15 +900,165 @@ class CertificateApplicationPrint(ListAPIView):
                     ).first()
                 )
 
+
+                prgm_type_id = prgm.programme_type
+
+
+
+                if (prgm_type_id.id == CSS) :
+        
+                    sem_wise_courses =list(
+                        StudentSemesterCourse.objects.filter(
+                            student_semester__student_details__student__user_id=candidate,
+                            prgm_sem_course__programme_semester__programme_id=prgm_id,
+                        ).values(
+                            course=F(
+                                "prgm_sem_course__course"
+                            ),
+                            semester=F(
+                                "student_semester__colg_batch_prgm_sem__prgm_semester__semester__title"
+                            ),
+                        )
+                    )
+                    sem_dic = {}
+                    #----------SemWise allocation-----------------#
+
+
+                    for sem_wise_course in sem_wise_courses:
+                        semester = sem_wise_course.get("semester")
+                        semester_id = sem_wise_course.get("semester_id")
+                        course = sem_wise_course.get("course")
+
+                        semester_courses = sem_dic.get(semester, [])
+
+                        semester_courses.append(course)
+                        sem_dic[semester] = semester_courses
+
+                    
+                    
+
+                    for key, val in sem_dic.items():
+                        # val is the list of course IDs, and we want to ensure all elements in val are accessed
+                        
+                        
+                        # Ensure you process the whole list in val
+                        crs_temp = (
+                            CourseParamsValue.objects.filter(
+                                course_id__in=val,  # This will use the entire list of course IDs
+                                course_parms_programme_type__course_parms__title__in=[
+                                    "Internal Marks",
+                                    "External Marks",
+                                ],
+                                course_parms_programme_type__programme_type_id=prgm_type_id,
+                            )
+                            .values("course__code")
+                            .order_by("course__code")
+                            .annotate(
+                                mrk_flt=Cast("course_parmas_value", FloatField())
+                            )
+                            .aggregate(max_mark=Sum("mrk_flt"))
+                        )
+
+                        course_temp_esa = (
+                            CourseParamsValue.objects.filter(
+                                course_id__in=val,  # Again, filtering using all course IDs in val
+                                course_parms_programme_type__course_parms__title__in=[
+                                    "Course Pass Minimum",
+                                ],
+                                course_parms_programme_type__programme_type_id=prgm_type_id,
+                            )
+                            .values("course__code")
+                            .order_by("course__code")
+                            .annotate(
+                                mrk_flt=Cast("course_parmas_value", FloatField())
+                            )
+                            .aggregate(min_mark=Sum("mrk_flt"))
+                        )
+
+                        course_temp_credits = (
+                            CourseParamsValue.objects.filter(
+                                course_id__in=val,  # Ensure you use the full list of course IDs
+                                course_parms_programme_type__course_parms__title__in=[
+                                    "Credits",
+                                ],
+                                course_parms_programme_type__programme_type_id=prgm_type_id,
+                            )
+                            .values("course__code")
+                            .order_by("course__code")
+                            .annotate(
+                                mrk_flt=Cast("course_parmas_value", FloatField())
+                            )
+                            .aggregate(credits=Sum("mrk_flt"))
+                        )
+
+                        tmp_dict = {}
+                        tmp_lst = list(
+                            filter(
+                                lambda x: x.get("semester") == key,sgpa_mark_obj_list
+                            )
+                        )
+                        if tmp_lst:
+                            tmp_dict = tmp_lst[0]
+                            tmp_dict["max_mark"] = crs_temp["max_mark"]
+                            tmp_dict["credits"] = course_temp_credits["credits"]
+                            tmp_dict["min_mark"] = course_temp_esa["min_mark"]
+                            
+                            mark_dict_list = {
+                                
+                                "sgpa_mark": sgpa_mark_obj_list,
+                            }
+                        
+
+
+                    
+                    totalcredpoints=0
+                    electivecreditpoints=0
+                    corecreditpoints=0
+                    for sgpa in mark_dict_list["sgpa_mark"]:
+                            
+                        corecreditpoints += float(sgpa["core_credits_earned"])
+                        electivecreditpoints += float(sgpa["elective_credits_earned"])
+                                
+                        totalcredpoints += float(sgpa['total_cp'])
+            
+                            
+                            # Trim to 2 decimal places without rounding
+                    totalcredpoints_str = "{:.2f}".format(totalcredpoints)
+
+                            # If you need it back as a float
+                    totalcredpoints = float(totalcredpoints_str)
+
+                            
+                    credit=0
+                    credit_points=0
+                    for crd in mark_dict_list["sgpa_mark"]:
+                        
+                        credit+=float(crd["credits"])
+                                # credit_points+=float(crd["credit_points"])
+                            
+                    cgpa = totalcredpoints / credit
+                        
+                                                    
+                    cgpa = "{:.2f}".format(cgpa)                     
+
+
+
+                prgm_type=prgm_type_id.id
+
+
                 ### Check if Class or Grade ###
-                if (pgm_grp == PG_PGM and pgm_cls_id != MPES) or pgm_cls_id in [BCOM_LLB, BA_LLB, BBA_LLB, LLB]:
+                if (pgm_grp == PG_PGM and pgm_cls_id != MPES and prgm_type != 5) or pgm_cls_id in [BCOM_LLB, BA_LLB, BBA_LLB, LLB]:
                     if reg_obj:
                         aggr_mark = reg_obj.parameter_value
                         grade_class = find_class_two(aggr_mark, gnd_total,pgm_cls_id)
                     else:
                         # aggr_mark = 5000
                         return format_response(False,"Aggregate Mark Not Available",{},status_code=status.HTTP_200_OK,)
-                    
+                
+                elif prgm_type == 5:
+                    grade_class = CSS_Grade(cgpa)    
+                
+                
                 else:
                     grade_class = find_grade_two(stud_det,pgm_cls_id)
                 
