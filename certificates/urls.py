@@ -212,6 +212,11 @@ urlpatterns = [
         certificates.BtechDetailedPrint.as_view(),
         name="btech-print-detailed",
     ),
+    path(
+        "degree-certificate-types",
+        certificates.FetchCertificateCount.as_view(),
+        name="degree-certificate-types",
+    ),
         
 
 

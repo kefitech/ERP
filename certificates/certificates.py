@@ -133,7 +133,8 @@ from util.models import (
     SyllabusMaster,SchemeMaster,
     RevaluationCourse,StudentDetail,
     AdmissionYearMaster,
-    ProgrammeSemester
+    ProgrammeSemester,
+    DegreeCertificateCopy
 )
 from util.serializers import (
     CollegeProgrammeSerializer,
@@ -2695,6 +2696,35 @@ class FetchAdmissionYear(ListAPIView):
                 BAD_GATEWAY_ERROR_CODE,
                 status_code=status.HTTP_400_BAD_REQUEST,
             )
+
+
+
+class FetchCertificateCount(ListAPIView):
+    def post(self, request):
+        try:
+            user = request.user
+            degreecert_obj=DegreeCertificateCopy.objects.all()
+            
+            degreecertificate = [{"id":x.id,"certificate":x.name} for x in degreecert_obj]
+
+            return format_response(
+                True,
+                FETCH_SUCCESS_MSG,
+                data={"degreecertificate": degreecertificate},
+                status_code=status.HTTP_200_OK,
+                template_name="marklist_gen.html",
+            )
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(
+                False,
+                BAD_GATEWAY,
+                {},
+                BAD_GATEWAY_ERROR_CODE,
+                status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+
 
 
 class ConsolidatedMarkList(APIView):
@@ -20645,10 +20675,10 @@ class MarklistPortal(APIView):
             for exam_reg in examregs:
                 examreg = {exam_reg}
                 ##--- Check if Result withheld ---##
-                if WithHeldStudents.objects.filter(exam_registration_id=exam_reg.id, status_id=ACTIVE_STATE).exists():
-                    return format_response(False,
-                                "Result With Held",{},status_code=status.HTTP_200_OK,
-                            ) 
+                # if WithHeldStudents.objects.filter(exam_registration_id=exam_reg.id, status_id=ACTIVE_STATE).exists():
+                #     return format_response(False,
+                #                 "Result With Held",{},status_code=status.HTTP_200_OK,
+                #             ) 
 
                 ##--------------------$ Check API request Type $--------------------##
                 ##------Student Certificate (Marklist)------##
@@ -27310,7 +27340,7 @@ class MarklistPortal(APIView):
                         
                         
                         
-                        
+                        is_with_hld =  False
                         data = {
                             "candidate_name": fullname,
                             "candidate_code": candidate_code,
