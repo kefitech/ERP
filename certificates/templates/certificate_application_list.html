@@ -278,7 +278,7 @@ END GLOBAL MANDATORY STYLES
                                 <label class="select-label">Semester</label>
                             </div>
                         </div>
-                        <div class="col-8 mb-4 mt-1">
+                        <div class="col-4 mb-4 mt-1">
                             <div class="select">
                                 <select class="select-text" required id="admissionyear">
                                     <option value="" disabled selected></option>
@@ -289,6 +289,19 @@ END GLOBAL MANDATORY STYLES
                                 <span class="select-highlight"></span>
                                 <span class="select-bar"></span>
                                 <label class="select-label">Admission Year</label>
+                            </div>
+                        </div>
+                        <div class="col-4 mb-4 mt-1">
+                            <div class="select">
+                                <select class="select-text" required id="duplicatecerttypes">
+                                    <option value="" disabled selected></option>
+                                    <!-- <option value="1">Option 1</option>
+                                    <option value="2">Option 2</option>
+                                    <option value="3">Option 3</option> -->
+                                </select>
+                                <span class="select-highlight"></span>
+                                <span class="select-bar"></span>
+                                <label class="select-label">Replication Level</label>
                             </div>
                         </div>
                     </div>
@@ -887,6 +900,52 @@ END GLOBAL MANDATORY STYLES
         });
 
         $("#admissionyear").change(function () {
+
+            
+            var token = '{{csrf_token}}';
+            var url = "{% url 'degree-certificate-types' %}?format=json";
+            var res = $.ajax
+                ({
+                    headers: { "X-CSRFToken": token },
+                    type: "post",
+                    url: url,
+                    dataType: "json",
+                    data: {
+                        
+
+                    },
+                    success: (res) => {
+                        
+                        
+
+                        if (res.success == true) {
+                            var data = res.data;
+                            var degreecertificate = data.degreecertificate;
+
+
+                            $("#duplicatecerttypes").empty();
+                            $("#duplicatecerttypes").append('<option value="" disabled selected></option>');
+
+                            $.each(degreecertificate, function (index, admn) {
+
+
+                                $("#duplicatecerttypes").append(`<option value="${admn.id}">${admn.certificate}</option>`);
+
+                            })
+
+
+                        }
+                    },error: (res) => {console.log("ERROR: ",res)}
+
+
+                });
+
+            });
+
+
+
+
+        $("#duplicatecerttypes").change(function () {
             $("#submit").prop('disabled', false)
         });
 
@@ -897,6 +956,7 @@ END GLOBAL MANDATORY STYLES
             $("#schemes").empty()
             $("#semesters").empty()
             $("#admissionyear").empty()
+            $("#duplicatecerttypes").empty()
             $("#clgs").empty()
             $("#iconsAccordion").hide();
             // $("#style-2").dataTable().fnClearTable();
@@ -912,6 +972,7 @@ END GLOBAL MANDATORY STYLES
 
             var prgm = $("#prgms").val();
             var admissionyear = $("#admissionyear").val();
+            var certtype = $("#duplicatecerttypes").val();
             var clg = $("#clgs").val();
             var scheme = $("#schemes").val();
             var re_print = $("#re-print").prop("checked");
@@ -953,6 +1014,7 @@ END GLOBAL MANDATORY STYLES
                         "clg": clg,
                         "scheme": scheme,
                         "re-print":re_print,
+                        'certtype':certtype
 
                     },
                     success: (res) => {
@@ -1057,7 +1119,8 @@ END GLOBAL MANDATORY STYLES
             var clg = $("#clgs").val();
             var comment = $("#comments").val();
             var re_print = $("#re-print").prop("checked");
-
+            var certtype = $("#duplicatecerttypes").val();
+            
             
             stud_det_list = $(".select-customers-chk:checked").map(function () {
                 console.log($(this).data('studdet'))
@@ -1082,7 +1145,8 @@ END GLOBAL MANDATORY STYLES
                 "scheme":scheme,
                 "clg":clg,
                 "stud_det_list":stud_det_list,
-                "comment":comment
+                "comment":comment,
+                'certtype':certtype
                 // "group_id":group_id,
             }
 
@@ -1125,6 +1189,7 @@ END GLOBAL MANDATORY STYLES
             var comment = $("#comments").val();
             
             var re_print = $("#re-print").prop("checked");
+            var certtype = $("#duplicatecerttypes").val();
             
             stud_det_list = $(".select-customers-chk:checked").map(function () {
                 return $(this).data('studdet');;
@@ -1146,7 +1211,8 @@ END GLOBAL MANDATORY STYLES
                 "scheme":scheme,
                 "clg":clg,
                 "stud_det_list":stud_det_list,
-                "comment":comment
+                "comment":comment,
+                'certtype':certtype
                 // "group_id":group_id,
             }
 

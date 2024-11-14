@@ -902,7 +902,7 @@ class CertificateApplicationList(ListAPIView):
                                 cert_appln = StudentCertificateApplication.objects.filter(
                                     stud_base = exam_reg.student_semester.student_details.student,
                                     status__id__in = sts_list,
-                                    degree_cert_type__id__in=['1','2']
+                                    degree_cert_type__id='2'
                                     
                                     ).first()
                             
@@ -948,7 +948,7 @@ class CertificateApplicationList(ListAPIView):
                                     cert_appln = StudentCertificateApplication.objects.filter(
                                         stud_base = exam_reg.student_semester.student_details.student,
                                         status__id__in = sts_list,
-                                        degree_cert_type__id__in=['1','2','4']
+                                        degree_cert_type__id='3'
                                         
                                         ).first()
                                 
@@ -1224,7 +1224,8 @@ class CertificateApplicationPrint(ListAPIView):
                 
                 cert_appln = StudentCertificateApplication.objects.filter(
                     stud_base = stud_det.student,
-                    status__id = GENERATED
+                    status__id = GENERATED,
+                    degree_cert_type__id = cert_type
                     )
 
                 std_cert_cre = StudentCertificateApplication(
