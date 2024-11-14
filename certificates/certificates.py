@@ -20674,11 +20674,11 @@ class MarklistPortal(APIView):
             f_mark = Fernet(private_key.encode())
             for exam_reg in examregs:
                 examreg = {exam_reg}
-                ##--- Check if Result withheld ---##
-                # if WithHeldStudents.objects.filter(exam_registration_id=exam_reg.id, status_id=ACTIVE_STATE).exists():
-                #     return format_response(False,
-                #                 "Result With Held",{},status_code=status.HTTP_200_OK,
-                #             ) 
+                #--- Check if Result withheld ---##
+                if WithHeldStudents.objects.filter(exam_registration_id=exam_reg.id, status_id=ACTIVE_STATE).exists():
+                    return format_response(False,
+                                "Result With Held",{},status_code=status.HTTP_200_OK,
+                            ) 
 
                 ##--------------------$ Check API request Type $--------------------##
                 ##------Student Certificate (Marklist)------##
@@ -27340,7 +27340,7 @@ class MarklistPortal(APIView):
                         
                         
                         
-                        is_with_hld =  False
+                        
                         data = {
                             "candidate_name": fullname,
                             "candidate_code": candidate_code,
