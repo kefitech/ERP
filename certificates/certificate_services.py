@@ -555,6 +555,7 @@ class CertificateApplicationList(ListAPIView):
             schm_id = request.data.get("scheme")
             admissionyear = request.data.get("admissionyear")
             re_print = request.data.get("re-print")
+            certificate_type = request.data.get("certtype")
 
             examregs = (
                 ExamRegistration.objects.select_related("student_semester")
@@ -567,14 +568,14 @@ class CertificateApplicationList(ListAPIView):
                 .all().order_by("student_semester__student_details__candidate_code")
             )
 
-            sts_list = [GENERATED,COMPLETED_STATE]
-            if re_print == "true":
-                ### Filters out unprinted students ###
-                examregs = list(filter(
-                    lambda x: StudentCertificateApplication.objects.filter(stud_base=x.student_semester.student_details.student).exists(),
-                    examregs
-                ))
-                sts_list.remove(COMPLETED_STATE)
+            # sts_list = [GENERATED,COMPLETED_STATE]
+            # if re_print == "true":
+            #     ### Filters out unprinted students ###
+            #     examregs = list(filter(
+            #         lambda x: StudentCertificateApplication.objects.filter(stud_base=x.student_semester.student_details.student).exists(),
+            #         examregs
+            #     ))
+            #     sts_list.remove(COMPLETED_STATE)
 
             cert_appln_lst = []
 
@@ -796,24 +797,181 @@ class CertificateApplicationList(ListAPIView):
                             grade_class = find_grade_two(stud_det,pgm_cls_id)
                         
                         
-                        cert_appln = StudentCertificateApplication.objects.filter(
-                            stud_base = exam_reg.student_semester.student_details.student,
-                            status__id__in = sts_list
-                            ).first()
-                        
-                        data_set = {
-                                "stud_det_id":exam_reg.student_semester.student_details.id,
-                                "candidate_code":candidate_code,
-                                "candidate_name":fullname,
-                                "class":grade_class,
-                                "status":cert_appln.status.label if cert_appln else "PENDING"
-                                }
+                          
+                        if certificate_type == '1' :
 
-                        if re_print == "true":
-                            if cert_appln:
+                            sts_list = [GENERATED,COMPLETED_STATE]
+                            if re_print == "true":
+                                ### Filters out unprinted students ###
+                                examregs = list(filter(
+                                    lambda x: StudentCertificateApplication.objects.filter(stud_base=x.student_semester.student_details.student,degree_cert_type__id=certificate_type).exists(),
+                                    examregs
+                                ))
+                                sts_list.remove(COMPLETED_STATE)
+
+                            
+                            cert_appln = StudentCertificateApplication.objects.filter(
+                                stud_base = exam_reg.student_semester.student_details.student,
+                                status__id__in = sts_list,
+                                degree_cert_type__id='1'
+                                
+                                ).first()
+                            
+                            data_set = {
+                                    "stud_det_id":exam_reg.student_semester.student_details.id,
+                                    "candidate_code":candidate_code,
+                                    "candidate_name":fullname,
+                                    "class":grade_class,
+                                    "status":cert_appln.status.label if cert_appln else "PENDING"
+                                    }
+
+                            if re_print == "true":
+                                if cert_appln:
+                                    cert_appln_lst.append(data_set)
+                            else:
                                 cert_appln_lst.append(data_set)
-                        else:
-                            cert_appln_lst.append(data_set)
+                        
+                        elif certificate_type == '2':
+
+                            sts_list = [GENERATED,COMPLETED_STATE]
+                            if re_print == "true":
+                                ### Filters out unprinted students ###
+                                examregs = list(filter(
+                                    lambda x: StudentCertificateApplication.objects.filter(stud_base=x.student_semester.student_details.student,degree_cert_type__id=certificate_type).exists(),
+                                    examregs
+                                ))
+                                sts_list.remove(COMPLETED_STATE)
+
+                                cert_appln = StudentCertificateApplication.objects.filter(
+                                    stud_base = exam_reg.student_semester.student_details.student,
+                                    status__id__in = sts_list,
+                                    degree_cert_type__id='2'
+                                    
+                                    ).first()
+                            
+                            else:
+                                cert_appln = StudentCertificateApplication.objects.filter(
+                                    stud_base = exam_reg.student_semester.student_details.student,
+                                    status__id__in = sts_list,
+                                    degree_cert_type__id='1'
+                                    
+                                    ).first()
+                                
+                            
+                            cert_appln2 = StudentCertificateApplication.objects.filter(
+                                stud_base = exam_reg.student_semester.student_details.student,
+                                status__id__in = sts_list,
+                                degree_cert_type__id='2'
+                                
+                                ).first()
+                           
+                            data_set = {
+                                    "stud_det_id":exam_reg.student_semester.student_details.id,
+                                    "candidate_code":candidate_code,
+                                    "candidate_name":fullname,
+                                    "class":grade_class,
+                                    "status":cert_appln2.status.label if cert_appln2 else "PENDING"
+                                    }
+
+                            if re_print == "true":
+                                if cert_appln:
+                                    cert_appln_lst.append(data_set)
+                            elif cert_appln:
+                                cert_appln_lst.append(data_set)
+                               
+ 
+                        elif certificate_type == '3':
+                            
+                            sts_list = [GENERATED,COMPLETED_STATE]
+                            if re_print == "true":
+                                ### Filters out unprinted students ###
+                                examregs = list(filter(
+                                    lambda x: StudentCertificateApplication.objects.filter(stud_base=x.student_semester.student_details.student,degree_cert_type__id=certificate_type).exists(),
+                                    examregs
+                                ))
+                                sts_list.remove(COMPLETED_STATE)
+                            
+                                cert_appln = StudentCertificateApplication.objects.filter(
+                                    stud_base = exam_reg.student_semester.student_details.student,
+                                    status__id__in = sts_list,
+                                    degree_cert_type__id='3'
+                                    
+                                    ).first()
+                            
+                            else:
+                                cert_appln = StudentCertificateApplication.objects.filter(
+                                    stud_base = exam_reg.student_semester.student_details.student,
+                                    status__id__in = sts_list,
+                                    degree_cert_type__id__in=['1','2']
+                                    
+                                    ).first()
+                            
+                            cert_appln2 = StudentCertificateApplication.objects.filter(
+                                stud_base = exam_reg.student_semester.student_details.student,
+                                status__id__in = sts_list,
+                                degree_cert_type__id='3'
+                                
+                                ).first()
+                           
+                            data_set = {
+                                    "stud_det_id":exam_reg.student_semester.student_details.id,
+                                    "candidate_code":candidate_code,
+                                    "candidate_name":fullname,
+                                    "class":grade_class,
+                                    "status":cert_appln2.status.label if cert_appln2 else "PENDING"
+                                    }
+
+                            if cert_appln:
+                                    cert_appln_lst.append(data_set)
+
+
+                        elif certificate_type == '4':
+
+                                sts_list = [GENERATED,COMPLETED_STATE]
+                                if re_print == "true":
+                                    ### Filters out unprinted students ###
+                                    examregs = list(filter(
+                                        lambda x: StudentCertificateApplication.objects.filter(stud_base=x.student_semester.student_details.student,degree_cert_type__id=certificate_type).exists(),
+                                        examregs
+                                    ))
+                                    sts_list.remove(COMPLETED_STATE)
+
+                                    cert_appln = StudentCertificateApplication.objects.filter(
+                                        stud_base = exam_reg.student_semester.student_details.student,
+                                        status__id__in = sts_list,
+                                        degree_cert_type__id='4'
+                                        
+                                        ).first()
+                                
+                                else:
+                                
+                                    cert_appln = StudentCertificateApplication.objects.filter(
+                                        stud_base = exam_reg.student_semester.student_details.student,
+                                        status__id__in = sts_list,
+                                        degree_cert_type__id__in=['1','2','4']
+                                        
+                                        ).first()
+                                
+                                cert_appln2 = StudentCertificateApplication.objects.filter(
+                                    stud_base = exam_reg.student_semester.student_details.student,
+                                    status__id__in = sts_list,
+                                    degree_cert_type__id='4'
+                                    
+                                    ).first()
+                            
+                                data_set = {
+                                        "stud_det_id":exam_reg.student_semester.student_details.id,
+                                        "candidate_code":candidate_code,
+                                        "candidate_name":fullname,
+                                        "class":grade_class,
+                                        "status":cert_appln2.status.label if cert_appln2 else "PENDING"
+                                        }
+
+                                if cert_appln:
+                                        cert_appln_lst.append(data_set)
+
+
+
  
                             
             data = {"certificate_application" : cert_appln_lst}
@@ -843,6 +1001,7 @@ class CertificateApplicationPrint(ListAPIView):
             prgm_id= request.data.get("programme_id")
             schm_id=request.data.get("scheme")
             std_det_list = request.data.get("stud_det_list").split(',')
+            cert_type = request.data.get("certtype")
 
             stud_list = StudentDetail.objects.filter(id__in=std_det_list)
             prgmsem = (
@@ -1074,9 +1233,15 @@ class CertificateApplicationPrint(ListAPIView):
                     status_id  = INACTIVE_STATE if cert_appln.exists() else GENERATED,
                     stud_base = stud_det.student,
                     certificate_type = StudentCertificateTypeMaster.objects.get(code="102"),
+                    degree_cert_type = DegreeCertificateCopy.objects.get(id=cert_type),
                     application_date = cert_appln.first().application_date if cert_appln else date.today(), 
                     comments = request.data.get("comment") if cert_appln else None,
                 )
+
+                degree_cert= DegreeCertificateCopy.objects.filter(id=cert_type).first()
+                
+
+                degree_cert_name=degree_cert.name
 
                 
 
@@ -1106,6 +1271,7 @@ class CertificateApplicationPrint(ListAPIView):
 
             data = {
                 "certificate_application": cert_appln_lst,
+                "degreecertname":degree_cert_name,
                 # "examination":f"{exam.title} ({exam.code})" if exam else "",
                 # "programme":f"{programme.programme_class.title} {programme.title} ({programme.code})" if programme else "",
                 "date":date.today(),
