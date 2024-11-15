@@ -76,6 +76,7 @@
     <body>
         <!-- BEGIN -->
         <section class="main">
+            <br><br>
             <table>
                 <tr>
                     <th style="text-align: center;"><img src="{% static 'assets/img/uok_logo.png' %}" width="75px;" height="75px;"></th>
@@ -87,34 +88,32 @@
                     <td style="width: auto; padding: 0px 0px 5px 0px;">Re-accredited&nbsp;by&nbsp;NAAC&nbsp;with&nbsp;A++ GRADE</td>
                 </tr>
             </table>
-            <br><br>
+            <br> 
             
             {% if tt_select %}  
                 <table style="width:700px; border-collapse: collapse; table-layout: fixed;" >       
                     <tr>
-                        <td align="centre">
-                            <h1>Time table for {{semester}} Semester FYUGP Examinations {{mnyr}}</h1>
+                        <td align="center"><h2>Time table for {{semester}} Semester FYUGP Examinations<br>{{mnyr}}</h2>
                         </td>
-                    </tr> 
+                    </tr>   
                 </table>
-                <br><br>
+                <br> 
                 {% if print == '1' %} <!-- after -->
                     <table style="width:700px; border-collapse: collapse; table-layout: fixed;" border="1">
                         <tr>
-                            <td align="center" width="50%" >Type</td>
-                            <td align="center" width="20%" >Date</td>
-                            <td align="center" width="15%" >Start Time</td>
+                            <td align="center" width="50%" ><b>Type</b></td>
+                            <td align="center" width="20%" ><b>Date</b></td>
+                            <td align="center" width="15%" ><b>Start Time</b></td>
                             {% comment %} <td align="center" width="15%" >End Time</td> {% endcomment %}
                         </tr>
                         {% for i in tt_select %}   
-                            <tr>
-                                <td align="left" >{{ i.description }}</td>
-                                <td align="left" >{{ i.start_date|slice:":16" }}</td>
-                                <td align="center" >{{ i.start_time }}</td>
-                                {% comment %} <td align="left" >{{ i.start_date|date:"d M Y, l" }} </td>
-                                <td align="center" >{{ i.start_time|date:"g.i a" }} </td> {% endcomment %}
+                        <tr>
+                                <td align="left" ><b>{{ i.description }}</b></td>
+                                <td align="left" ><b>{{ i.start_date|slice:":16" }}</b></td>
+                                <td align="center" ><b>{{ i.start_time }}</b></td>    
+
                                 {% comment %} <td align="center" >{{ i.end_time }}</td> {% endcomment %}
-                            </tr>
+                            </tr></b>
                         {% endfor %} 
                     </table>
                     <table style="width:700px; border-collapse: collapse; table-layout: fixed;" >
@@ -129,7 +128,7 @@
                                 
                                     {% ifchanged  i.description %}    
                                         <tr>
-                                            <td align="centre" > <b>{{ i.description }}    (  {{ i.start_date|slice:":16" }}  ) </b></td>
+                                            <td align="center" > <b>{{ i.description }}    (  {{ i.start_date|slice:":16" }}  ) </b></td>
                                         </tr>
                                     {% endifchanged %} 
                                     <tr>
