@@ -87,14 +87,15 @@
                     <td style="width: auto; padding: 0px 0px 5px 0px;">Re-accredited&nbsp;by&nbsp;NAAC&nbsp;with&nbsp;A++ GRADE</td>
                 </tr>
             </table>
-            <br>
+            <br><br>
             
             {% if tt_select %}  
-            <table style="width:700px; border-collapse: collapse; table-layout: fixed;" >
-                <tr><td align="center"  ><h1>Exam Time Table</h1></td></tr>
-                <tr><td><br></td></tr>
-                <tr><td align="left">Exam: {{notfn_title}} </td></tr> 
-                <tr><td align="left">Month & Year:   {{mnyr}} </td></tr> 
+                <table style="width:700px; border-collapse: collapse; table-layout: fixed;" >       
+                    <tr>
+                        <td align="centre">
+                            <h1>Time table for {{semester}} Semester FYUGP Examinations {{mnyr}}</h1>
+                        </td>
+                    </tr> 
                 </table>
                 <br><br>
                 {% if print == '1' %} <!-- after -->
@@ -110,6 +111,8 @@
                                 <td align="left" >{{ i.description }}</td>
                                 <td align="left" >{{ i.start_date|slice:":16" }}</td>
                                 <td align="center" >{{ i.start_time }}</td>
+                                {% comment %} <td align="left" >{{ i.start_date|date:"d M Y, l" }} </td>
+                                <td align="center" >{{ i.start_time|date:"g.i a" }} </td> {% endcomment %}
                                 {% comment %} <td align="center" >{{ i.end_time }}</td> {% endcomment %}
                             </tr>
                         {% endfor %} 
@@ -126,7 +129,7 @@
                                 
                                     {% ifchanged  i.description %}    
                                         <tr>
-                                            <td align="left" > <b>{{ i.description }}    (  {{ i.start_date|slice:":16" }}  ) </b></td>
+                                            <td align="centre" > <b>{{ i.description }}    (  {{ i.start_date|slice:":16" }}  ) </b></td>
                                         </tr>
                                     {% endifchanged %} 
                                     <tr>

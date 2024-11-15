@@ -646,10 +646,22 @@ def ExamTimeTableSubmit(request):
                     tt_select = [] 
                 return ExamTimeTable(request)           
             elif request.POST.get('action')  == 'print': 
+                SEMESTER_NAMES = {
+                        1: "First",
+                        2: "Second",
+                        3: "Third",
+                        4: "Fourth",
+                        5: "Fifth",
+                        6: "Sixth",
+                        7: "Seventh",
+                        8: "Eighth",
+                    }
                 et_select = getExamDetails(request)                 
                 for item in et_select: 
                     if notfn_title == item.get('notfn_title',0) :
-                        mnyr = item.get('month',0) + ' ' + item.get('year',0)       
+                        mnyr = item.get('month',0) + ' ' + item.get('year',0)    
+                        semester_id =  item.get('semester_id',0)  
+                        semester = SEMESTER_NAMES.get(semester_id, "Unknown") 
 
                 tt_response = requests.post(getExamScheduleDetails_url, headers=headers, json={"notfn_title": notfn_title}) 
                 if tt_response.status_code == 200:
@@ -668,6 +680,7 @@ def ExamTimeTableSubmit(request):
                     'print':'1',
                     'mnyr':mnyr,
                     'ttc_select': ttc_select,
+                    'semester':semester
                     } 
                     return render(request, 'timetable_pdf.html',context)  
                 else:
