@@ -511,7 +511,7 @@
           "&regn_status=1";
         var selectAllCheckbox = document.getElementById('selectall');          
         selectAllCheckbox.checked = false; 
-        //alert(selectAllCheckbox.checked);
+      
         fetch(url)
           .then(response => response.json())
           .then(data => {
@@ -540,7 +540,7 @@
                         <input type="checkbox" name="chkstud" value="${stud.stud_id}" class="select-customers-info" data-regn-status="${stud.regn_status}" onclick="fn_enable()">
                     </td>
                     <td>${index + 1}</td>
-                    <td>${stud.name}</td>
+                    <td>${stud.studname}</td>
                     <td>${stud.candcod}</td>                    
                     <td><div style="display: inline-flex;" ><div class="t-dot bg-${bdg1} mt-1"></div>&nbsp;${stud.centre_status}</div></td>
                     <td><div style="display: inline-flex;" ><div class="t-dot bg-${bdg2} mt-1"></div>&nbsp;${stud.regn_status}</div></td>
