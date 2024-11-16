@@ -664,10 +664,22 @@ def ExamTimeTableSubmit(request):
                         semester = SEMESTER_NAMES.get(semester_id, "Unknown") 
 
                 tt_response = requests.post(getExamScheduleDetails_url, headers=headers, json={"notfn_title": notfn_title}) 
+                
                 if tt_response.status_code == 200:
                     tt_select = tt_response.json()
                 else:
                     tt_select = [] 
+                for item in tt_select: 
+                    # Convert start_date to 'DD/MM/YYYY, Day'
+                    start_date_str = item.get('start_date',0)
+                    start_date_obj = datetime.datetime.strptime(start_date_str, '%a, %d %b %Y %H:%M:%S GMT')
+                    item['start_date'] = start_date_obj.strftime('%A, %d/%m/%Y')
+
+                    # Convert start_time to 'h:mm AM/PM'
+                    start_time_str = item.get('start_time')
+                    start_time_obj = datetime.datetime.strptime(start_time_str, '%H:%M:%S')
+                    item['start_time'] = start_time_obj.strftime('%I:%M %p')
+
                 if tt_select != []:
                     ttc_response = requests.post(getExamScheduleDetailsWithCourse_url, headers=headers, json={"notfn_title": notfn_title}) 
                     if ttc_response.status_code == 200:
