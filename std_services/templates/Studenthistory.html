@@ -110,6 +110,40 @@
     scrollbar-width: none;
     /* Firefox */
   }
+  .profile-table {
+    width: 40%;
+    border-collapse: collapse;
+    border: 1px solid #ddd;
+    float: left;
+    margin-top: 15px;
+    margin-bottom: 15px;
+}
+
+.profile-table td {
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+}
+
+.key {
+    font-weight: bold;
+    text-align: left;
+    width: 40%;
+    background-color: #f9f9f9; /* Optional: add a light background to key cells */
+}
+
+.value {
+    text-align: left;
+    width: 60%;
+}
+
+#sign-img {
+    display: block;
+    margin: 0 auto;
+    border-radius: 8px; /* Optional: adds rounded corners */
+    border: 1px solid #ddd; /* Optional: adds a border for a more defined look */
+}
+
+
 </style>
 <!--  BEGIN CUSTOM STYLE FILE  -->
 <link rel="stylesheet" type="text/css" href="{% static 'plugins/dropify/dropify.min.css' %}">
@@ -205,20 +239,73 @@
                       </td>
                     </tr>
                   </table>
+                  <table class="no-border" style="margin-bottom: 0px;">
+
+                    <tr>
+                      <th colspan="2" style="text-align: center; font-size: 20px; padding: 3px 0px 3px; margin-bottom: 15px;">Profile
+                        Details
+                      </th>
+                    </tr>
+                  </table>
+                  <table  style="text-align: center;font-size: 16px;">
+                    <tbody id="profile">
+                      
+                    </tbody>
+                  </table>
 
                   <table class="no-border" style="margin-bottom: 0px;">
 
                     <tr>
-                      <th colspan="2" style="text-align: center; font-size: 20px; padding: 3px 0px 3px;">Academic
+                      <th colspan="2" style="text-align: center; font-size: 20px; padding: 3px 0px 3px; margin-top: 15px;">Academic
                         Details
                       </th>
                     </tr>
                   </table>
                 </section>
 
-                <table class="no-border" style="text-align: center;font-size: 16px;">
+                <table class="no-border" style="text-align: center;font-size: 16px; page-break-after: always;">
                   <tbody id="sem1">
 
+                  </tbody>
+                </table>
+                
+                
+                <table class="no-border" style="margin-bottom: 0px; margin-top: 25px;  " id="dcbsec">
+
+                  <tr>
+                    <th colspan="2" style="text-align: center; font-size: 20px; padding: 3px 0px 3px; margin-bottom: 15px;">DCB 
+                      Statement
+                    </th>
+                  </tr>
+                </table>
+                <table class="no-border" style="text-align: center;font-size: 16px; width: 800px; margin-top: 15px;" id="dcbid">
+                  
+                  <tr>
+                    <th class="border pth" rowspan="2">Sl. No</th>
+                    <th class="border pth" rowspan="2">Exam Code</th>
+                    <th class="border pth" rowspan="2">Demand</th>
+                    <th class="border pth" rowspan="2">Paid</th>
+                    <th class="border pth" rowspan="2">Balance</th>
+                  </tr>
+                  
+                  <tbody id="dcbbody">
+                    
+                  </tbody>
+                </table>
+
+
+                <table class="no-border" style="margin-bottom: 0px; margin-top: 25px;  " id="degrecert">
+
+                  <tr>
+                    <th colspan="2" style="text-align: center; font-size: 20px; padding: 3px 0px 3px; margin-bottom: 15px;"> 
+                      Degree Certificate Details
+                    </th>
+                  </tr>
+                </table>
+                <table class="no-border" style="text-align: center;font-size: 16px; width: 800px; margin-top: 15px;" id="degrecertificate">
+          
+                  <tbody id="degreebody">
+                    
                   </tbody>
                 </table>
 
@@ -232,7 +319,7 @@
               </div>
               <div class="modal-footer">
                 <button class="btn btn-primary" id="cancelbutton" data-dismiss="modal">Cancel</button>
-                <!-- <button class="btn btn-primary" id="printButton">Print</button> -->
+                <button class="btn btn-primary" id="printButton">Print</button>
 
               </div>
             </div>
@@ -529,7 +616,8 @@
       // curr_candidate = candidates.filter((obj) => obj.user == user)[0]
       // var cand_code = curr_candidate.candidateCode;
       var cand_code = $('#candid').val();
-
+      
+      
       $.ajax({
         headers: { "X-CSRFToken": token },
         url: url,
@@ -539,6 +627,8 @@
           'candid': cand_code
         },
         success: function (res) {
+        console.log(res.data);
+        
           var studname = res.data.studname
           var semdetail = res.data.semdetails
           var markdetail = res.data.markdetails
@@ -549,12 +639,95 @@
           var per = res.data.perc
           var crs = res.data.course
           var cgpa = res.data.cgpa
+          var prodata =  res.data
+          var feedetails =  res.data.feeDetails
+          var profleBody = $("#profile");
           var sembody = $("#sem1");
+          var dcbbody = $("#dcbbody");
+          var degcert = $("#degreebody");
           // semtbody = "#sem1"
           // var sembody = $(semtbody);
+          profleBody.empty();
           sembody.empty();
+          dcbbody.empty();
+          degcert.empty();
           var s;
           $('#mdl-sem').empty();
+
+          // ------------------------ Profile Section --------------------------------
+          profleBody.append(`
+          <div class="profile-container" id='pro-container'>
+             &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp&nbsp  &nbsp &nbsp
+              &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp&nbsp  &nbsp &nbsp
+              &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp&nbsp  &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp&nbsp 
+            <table class="profile-table">
+                <tr style="height: 40px;"></tr>
+                <tr><td class="key">Candidate Name:</td><td class="value">${studname}</td></tr>
+                <tr><td class="key">Candidate Code:</td><td class="value">${prodata.CandidateCode}</td></tr>
+                <tr><td class="key">Date Of Birth:</td><td class="value">${prodata.DateOfBirth}</td></tr>
+                <tr><td class="key">Gender:</td><td class="value">${prodata.gender}</td></tr>
+                <tr><td class="key">Religion:</td><td class="value">${prodata.Relegion}</td></tr>
+                <tr><td class="key">Caste:</td><td class="value">${prodata.Caste}</td></tr>
+                <tr><td class="key">Candidate Address:</td><td class="value">${prodata.StudentAddress}</td></tr>
+                <tr><td class="key">Email ID:</td><td class="value">${prodata.emailId}</td></tr>
+                <tr><td class="key">Mobile No:</td><td class="value">${prodata.mobile}</td></tr>
+                <tr><td class="key">Fee Concession:</td><td class="value">${prodata.FeeConcession}</td></tr>
+                <tr><td class="key">Current Institution:</td><td class="value">${prodata.CurrentInstituton}</td></tr>
+                <tr><td class="key">No of Transfers:</td><td class="value">${prodata.TransferCount}</td></tr>
+                <tr><td class="key">No of Readmission:</td><td class="value">${prodata.ReadmissionCount}</td></tr>
+                <tr><td class="key">College Transferred from:</td><td class="value">${prodata.OldColg} to ${prodata.NewColg}</td></tr>
+                <tr><td class="key">Whether Readmitted:</td><td class="value">${prodata.whetherReadmitted}</td></tr>
+                <tr><td class="key">Readmitted Batch:</td><td class="value">${prodata.ReadmittedBatch}</td></tr>
+                <tr><td class="key">Scheme Changed:</td><td class="value">${prodata.SchemeChanged}</td></tr>
+                <tr><td class="key">Readmitted Scheme from:</td><td class="value">${prodata.oldScheme} to ${prodata.NewScheme}</td></tr>
+            </table>
+            <div style="margin-left: 10px;">
+                <img src="${prodata.studentImage}" width="200px" height="250px" alt="Candidate Image" id="sign-img">
+            </div>
+              &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp&nbsp  &nbsp &nbsp
+              &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp&nbsp  &nbsp &nbsp
+              &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp&nbsp  &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp&nbsp
+          </div>
+         
+        `);
+
+
+        $.each(feedetails, function (index, fee) {
+         
+          
+          dcbbody.append(
+                      `
+                      
+                      
+                      <tr>
+                        <td class="border pth">${index + 1}</td>
+                          <td class="border pth">${fee.examcode}</td>
+                          <td class="border pth">${fee.demand}</td>
+                          <td class="border pth">${fee.amnt}</td>
+                          <td class="border pth">${fee.balance}</td>
+                        
+                      </tr>`
+                  );
+
+          });
+
+          degcert.append(`
+          <table class="profile-table">
+                <tr style="height: 40px;"></tr>
+                <tr><td class="key">Application No :</td><td class="value">${res.data.applicationNo}</td></tr>
+                <tr><td class="key">Application Date :</td><td class="value">${res.data.applicationDate}</td></tr>
+                <tr><td class="key">Chellan No :</td><td class="value">-</td></tr>
+                <tr><td class="key">Folio Number :</td><td class="value">${res.data.folioNumber}</td></tr>
+                <tr><td class="key">Date of Issue :</td><td class="value">${res.data.dateOfIssue}</td></tr>
+                <tr><td class="key">Duplicate Degree Certificate :</td><td class="value">${res.data.duplicateAppln}</td></tr>
+                <tr><td class="key">Duplicate Folion Number :</td><td class="value">${res.data.duplicatefolio}</td></tr>
+                <tr><td class="key">Duplicate Date of Issue :</td><td class="value">${res.data.duplicateDateissue}</td></tr>
+          </table>
+          `)
+
+
+
+
           var sem = 0;
           var tableHTML = '';
           var dethtml = ' ';
@@ -563,15 +736,7 @@
           var regec;
           var impec;
           var chk;
-          sembody.append(` <tr style="height: 40px;"></tr> 
-                                <tr>                                 
-                                    <th class="pth" style="text-align: left; ">
-                                        Student Name : ${studname}
-                                    </th>
-                                  <br>
-                                </tr>
-                            `);
-
+          
           for (i = 0; i < semdetail.length; i++) {
             var checksem = semdetail[i]['semester']
             if (sem != checksem) {
@@ -764,11 +929,25 @@
                 }
               }
               if (chk == 0) {
-                dethtml += `<th style="border: 1px solid gray; text-align:center" class="pth"> -
-                                                      </th>
-                         <th style="border: 1px solid gray; text-align:center" class="pth"> -
-                                                      </th></thead>
-                       `
+                if (crs == 'Other') {
+                 dethtml += `<th style="border: 1px solid gray; text-align:center" class="pth"> -
+                                                     </th>
+                        <th style="border: 1px solid gray; text-align:center" class="pth"> -
+                                                     </th></thead>
+                      `
+               }
+               else {
+                 dethtml += `
+                 <th style="text-align:center; border-top: 1px solid gray;" class="pth"> 
+                                                     </th>
+               <th style="text-align:center; border-top: 1px solid gray;" class="pth"> 
+                                                     </th>
+                                                     <th style="border: 1px solid gray; text-align:center" class="pth"> -
+                                                     </th>
+                        <th style="border: 1px solid gray; text-align:center" class="pth"> -
+                                                     </th></thead>
+                      `
+               }
 
               }
             }
@@ -873,6 +1052,8 @@
           
           `)
           }
+           
+          
 
 
         },
@@ -957,7 +1138,123 @@
       display: none; /* Hide the print button when printing */
     }
   
-     
+  
+  
+    .modal {
+      display: block !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+  }
+  .profile-table, .profile-table th, .profile-table td {
+      border: 1px solid black;
+      text-align: center;
+      font-size: 13px;
+      padding: 5px;
+  }
+  .no-border th, .no-border td {
+      border: none;
+  }
+  @page {
+      size: A4 landscape;
+      margin: 0;
+  }
+  #printbutton, #cancelbutton {
+      display: none;
+  }
+      
+
+
+.profile-container,.profile-table {
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    page-break-inside: avoid;
+    margin-bottom: 20px;
+    border: 0 !important;           /* Set border to 0 */
+    border-top: none !important;     /* Ensure no top border */
+    border-right: none !important;   /* Ensure no right border */
+    border-bottom: none !important;  /* Ensure no bottom border */
+    border-left: none !important;    /* Ensure no left border */
+    outline: none !important;        /* Remove outline */
+    box-shadow: none !important;     /* Remove shadow */
+}
+
+
+
+    /* Table styling with no outside border */
+    .profile-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-right: 20px;
+        border: none; /* No outside border */
+    }
+
+    /* Internal cell borders */
+    .profile-table td, .profile-table th {
+        border: 1px solid black; /* Only applies borders within the table cells */
+        text-align: center;
+        font-size: 13px;
+        padding: 5px;
+    }
+
+    /* Additional settings to avoid border on "no-border" elements */
+    .no-border, .no-border th, .no-border td {
+        border: none;
+    }
+
+    #sign-img {
+      
+        width: 200px;
+        height: 250px;
+    }
+    
+#pro-container {
+    display: flex;
+    justify-content: center; /* Center align child elements horizontally */
+    align-items: center;
+    margin: 0 auto; /* Center the container itself */
+    width: fit-content; /* Adjust width based on content */
+    border: none; /* Remove any border */
+    outline: none; /* Remove any outline */
+    box-shadow: none; /* Remove any shadow */
+}
+
+
+@media print {
+    #dcbid, #dcbid th, #dcbid td {
+      border: 1px solid black !important;
+      border-collapse: collapse !important; /* Ensure borders are continuous */
+    }
+
+    #dcbid th, #dcbid td {
+      padding: 5px !important;
+      margin: 0 !important;
+    }
+
+  }
+    
+
+@media print {
+    /* Style the table and its cells */
+    #degrecertificate, #degrecertificate th, #degrecertificate td {
+        border: 1px solid black !important;
+        border-collapse: collapse !important; /* Ensure borders are continuous */
+    }
+
+    #degrecertificate th, #degrecertificate td {
+        padding: 5px !important;
+        margin: 0 !important;
+    }
+
+    /* Remove the border from the outer container */
+    #degrecertificate {
+        border: none !important;
+    }
+}
+  }
+    
+
     </style>
     `;
     printWindow.document.head.innerHTML += styles;
