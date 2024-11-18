@@ -4351,7 +4351,7 @@ class PercentageCertificate(APIView):
                                             # aggr_mark = 5000
                                             return format_response(False,"Aggregate Mark Not Available",{},status_code=status.HTTP_200_OK,)
                                     else:
-                                        ccpa_grade = find_grade_two(stud_det)
+                                        ccpa_grade = find_grade_two(stud_det,pgm_cls_id)
 
 
                         
@@ -4385,9 +4385,9 @@ class PercentageCertificate(APIView):
                             "ccpa_s":ccpa_s if prg_class_id==9 else None,
                             "class":ccpa_grade
 
-                    }
+                        }
 
-                    complete_data.append(data)
+                        complete_data.append(data)
                 complete_data = list(unique_everseen(complete_data))
                 
             

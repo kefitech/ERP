@@ -790,8 +790,25 @@
                                 qr_data = $(qr.image).attr('src');
 
                                 // -----------------PG----------- 
+                                if ((candidate.prgmClassId == 14) || (candidate.prgmClassId == 16)){
+                                    var programme_name = candidate.programmeName+' ('+candidate.scheme+')';
+                                }
+                                else if (candidate.prgmClass == 'MCA'){
+                                    var programme_name = candidate.prgmClass
+                                }
+                                else{
+                                    var programme_name = candidate.prgmClass + ' ' + candidate.programmeName;
+                                }
+                                var stdclass = candidate.class
 
                                 if (candidate.prgmgroup == 4 ){
+
+                                    if (candidate.prgmClass === 'MPES' || candidate.prgmType == 5 )  {
+                                        
+                                        $("#pg-class").text(stdclass + " Grade");
+                                    } else {
+                                        $("#pg-class").text(stdclass);
+                }
 
                                 var sec = `
                                 <section class="main">
@@ -849,7 +866,7 @@
                                         <tr>
                                             <td colspan="2" class="pth1" style="text-align: left; line-height: 2;" id="bed-mdl-msg">
                                                 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that the above candidate has
-                                                passed the <b id="pg-prgm-title">${candidate.prgmClass}  ${candidate.programmeName}</b> programme with <b id="pg-class">${candidate.class}</b>  and details shown below :</td>
+                                                passed the <b id="pg-prgm-title">${programme_name}</b> programme with <b id="pg-class">${stdclass}</b>  and details shown below :</td>
                                         </tr>
     
                                     </table>
