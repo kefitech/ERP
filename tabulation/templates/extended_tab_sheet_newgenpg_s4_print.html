@@ -150,7 +150,13 @@
                     <!-- <th class="border pth" rowspan="2">Candidate</th> -->
                     <th class="border pth" rowspan="2">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Candidate&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
                     {% for k in j.0.coursedetails %}
-                    <th class="border pth" colspan="8">{{k.coursecode}}</th>
+                        {% if k.prgmid == 37 and k.courseid == 2327 %}
+                        <th class="border pth" colspan="9">{{k.coursecode}}</th>
+                        {% elif k.prgmid == 96 and k.courseid == 21294 %}
+                        <th class="border pth" colspan="9">{{k.coursecode}}</th>
+                        {% else %}
+                        <th class="border pth" colspan="8">{{k.coursecode}}</th>
+                        {% endif %}
                     {% endfor %}
                     <th class="border pth" rowspan="2">Grp.Tot</th>
                     <th class="border pth" rowspan="2">Gnd.Tot</th>
@@ -170,6 +176,12 @@
                     {% for k in j.0.coursedetails %}
                     <th class="border pth">CE</th>
                     <th class="border pth">ESE</th>
+                    {% if k.prgmid == 37 and k.courseid == 2327 %}
+                    <th class="border pth">Intership</th>
+                    {% endif %}   
+                    {% if k.prgmid == 96 and k.courseid == 21294 %}
+                    <th class="border pth">Practical</th>
+                    {% endif %} 
                     <th class="border pth">Scru.</th>
                     <th class="border pth">Imp</th>
                     <th class="border pth">Mod</th>
@@ -207,6 +219,12 @@
                         <td class="border-l">{{m.esa_mark}}</td>
                         {% endif %}
 
+                        {% endif %}
+                        {% if m.prgmid == 37 and m.courseid == 2327 %}
+                        <td class="border-l">{{m.addl_plvf_marks}}</td>
+                        {% endif %}
+                        {% if m.prgmid == 96 and m.courseid == 21294 %}
+                        <td class="border-l">{{m.plvf_marks}}</td>
                         {% endif %}
                         
                         {% if m.scrunity_mark %}
@@ -364,7 +382,13 @@
                     <!-- <th class="border pth" rowspan="2">Candidate</th> -->
                     <th class="border pth" rowspan="2">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Candidate&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
                     {% for k in j.0.coursedetails %}
-                    <th class="border pth" colspan="8">{{k.coursecode}}</th>
+                        {% if k.prgmid == 37 and k.courseid == 2327 %}
+                        <th class="border pth" colspan="9">{{k.coursecode}}</th>
+                        {% elif k.prgmid == 96 and k.courseid == 21294 %}
+                        <th class="border pth" colspan="9">{{k.coursecode}}</th>
+                        {% else %}
+                        <th class="border pth" colspan="8">{{k.coursecode}}</th>
+                        {% endif %}
                     {% endfor %}
                 </tr>
 
@@ -372,6 +396,12 @@
                     {% for k in j.0.coursedetails %}
                     <th class="border pth">CE</th>
                     <th class="border pth">ESE</th>
+                    {% if k.prgmid == 37 and k.courseid == 2327 %}
+                    <th class="border pth">Intership</th>
+                    {% endif %}   
+                    {% if k.prgmid == 96 and k.courseid == 21294 %}
+                    <th class="border pth">Practical</th>
+                    {% endif %} 
                     <th class="border pth">Scru.</th>
                     <th class="border pth">Imp</th>
                     <th class="border pth">Mod</th>
@@ -409,7 +439,12 @@
                         {% endif %}
 
                         {% endif %}
-
+                        {% if m.prgmid == 37 and m.courseid == 2327 %}
+                        <td class="border-l">{{m.addl_plvf_marks}}</td>
+                        {% endif %}
+                        {% if m.prgmid == 96 and m.courseid == 21294 %}
+                        <td class="border-l">{{m.plvf_marks}}</td>
+                        {% endif %}
                         {% if m.scrunity_mark %}
                         <td class="border-l">{{m.scrunity_mark}}</span></td>
                         {% else %}
