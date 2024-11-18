@@ -1,8 +1,14 @@
 from rest_framework import status
 import math
+import json
+import re
+from rest_framework.response import Response
+import requests
 from collections import defaultdict
+from django.conf import settings
 from django.shortcuts import render
 from rest_framework.views import APIView  
+from util.constants import *
 from certificates.serializers import (
     AllSemSGPASerializer,
     MarkGradeSerializers,
@@ -26,11 +32,58 @@ from util.models import (
     StudentSemesterCourse,
     GradeCardExtention,
     UniversityRegulationSchemeProgrammeParams,
-    ProgrammeSemester
+    ProgrammeSemester,
+    UserProfiles,
+    UserAddress,
+    StudentBase,
+    ReadmissionStudDetail,
+    StudentTransferRequest,
+    AffiliatedCollege,
+    AdmissionYearMaster,
+    User,
+    ExamRegistration,
+    ExamRegistrationPaymentType,
+    ExamRegistrationCourseMapper,
+    ProgrammeCourseSemester,
+    CourseMaster,
+    FeeParameters,
+    FeeDefinition,
+    Examination,
+    ExaminationDate,
+    Dcbhistory,
+    StudentCertificateApplication
+
+
+
 )
 
 from tabulation.rank_register import find_class
 from certificates.certificate_utilities import b_tech_class
+
+
+def get_student_image(studdetails):
+        
+        
+        c_code=studdetails.candidate_code
+        # admissionyear=studdetails.admission_year.admission_year
+        prgm_code= c_code[0:3]
+        admisyr = int(c_code[3:5])
+        adyr = AdmissionYearMaster.objects.values('admission_year')
+        
+        admissionYear = [x['admission_year'] for x in adyr if x['admission_year']%100 == admisyr]
+        
+        if admissionYear:
+            admissionyear = admissionYear[0]
+        
+        col_code = c_code[5:8]
+        try:
+            image_url=settings.BASE_FILE_PATH+'media/photo/'+str(admissionyear)+'/'+str(prgm_code)+'/'+str(col_code)+'/'+str(c_code)+'.jpg'
+            print(image_url)
+
+            return image_url  
+        except:
+            return ""
+
 
 class studenthistory(APIView):
     def get(self, request):                  
@@ -43,7 +96,299 @@ class studenthistory(APIView):
             candid=request.data.get('candid')
             studet=StudentDetail.objects.filter(candidate_code=candid,status_id=ACTIVE_STATE).first()
             studname=f'{studet.student.user.first_name} {studet.student.user.last_name}'
-                      
+
+            #------------------------->Profile Details Section <------------------------
+
+            studprofile = UserProfiles.objects.filter(user__username=candid)
+            DateOB =studprofile[0].date_of_birth
+            gender=studprofile[0].gender.name
+            emailId=studprofile[0].user.email
+            mobileNo=studprofile[0].mobile_number
+
+            col_code = candid[5:8]
+            
+
+            userAddressdetails= UserAddress.objects.filter(
+                user_profile__id=studprofile[0].id
+            ).first()
+           
+            candPermenent = userAddressdetails.address_line_1
+            # candComunication = userAddressdetails[0].address_line_2
+            
+            StudentbaseObj=StudentBase.objects.filter(
+                user__username=candid
+            ).first()
+            feeConcessionDetails=StudentbaseObj.fee_concession_status
+
+            image=get_student_image(studet)
+
+            #------------------------->Institution Details Section <------------------------
+
+        
+            ReadnissionObj=ReadmissionStudDetail.objects.filter(stud_detail_id=studet)
+            ReadnissionCount=ReadnissionObj.count()
+
+            studTransferObj=StudentTransferRequest.objects.filter(stud_base=StudentbaseObj)
+            studtransferCount=studTransferObj.count()
+            if studtransferCount > 0:
+                oldcollegeid=studTransferObj[0].par_candidate_code
+                old_colg=oldcollegeid[5:8]
+                oldInstitutionobj=AffiliatedCollege.objects.filter(code=old_colg).first()
+                oldInstitution=oldInstitutionobj.name
+
+            currentInstitutionobj=AffiliatedCollege.objects.filter(code=col_code).first()
+            currentInstitution=currentInstitutionobj.name
+           
+            if ReadnissionCount > 0 :
+                ReadnissionBtach = ReadnissionObj[0].colg_batch_program_sem_id.college_batch_prgm.batch.title
+                oldScheme = ReadnissionObj[0].old_scheme.name
+                NewScheme = ReadnissionObj[0].re_admitted_scheme.name
+
+            
+            
+            # -------------------DCB Details--------------------------------
+            
+            
+            
+            fee_details = []
+            nameobj=User.objects.filter(username=str(candid)).first()
+                
+
+            firstname=nameobj.first_name
+            lastname=nameobj.last_name
+            fullname = f"{firstname} {lastname}"
+            created=User.objects.filter(username=str(candid)).first()
+            examregobj=ExamRegistration.objects.filter(created_by_id=created.id).all()
+            
+        
+
+            for examreg in examregobj:
+                demand=0
+                tfee=[]
+                pfee=[]
+                profee=[]
+                tcount = 0
+                pcount = 0
+                procount = 0
+                total_fee=0
+
+                examregid=examreg.id
+
+                fee_consession=StudentBase.objects.filter(user_id=created.id).first().fee_concession_status
+                
+
+                paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
+                if paymentregobj:
+                    remitted_date=paymentregobj.created_on
+                    remitt_date = remitted_date.replace(tzinfo=None).date()  # Convert to datetime.date
+
+                examregcorsobj=ExamRegistrationCourseMapper.objects.filter(exam_registration_id=examregid).all()
+                for examregcors in examregcorsobj:
+                    studsemobj=examregcors.student_semester_course_id
+                    examtype=examregcors.exam_type_id
+                    if examtype==1:
+                        purpose="Regular"
+                    if examtype==2:
+                        purpose="improvement"
+                    if examtype==3:
+                        purpose="supplementary"
+                    if examtype==4:
+                        purpose="Notional Registration"
+
+                    studsemcorsemobj=StudentSemesterCourse.objects.filter(id=studsemobj).all()
+                    
+                    for studsemcors in studsemcorsemobj:
+                        
+
+                        prgmsemcorsid=studsemcors.prgm_sem_course_id
+                
+                        prgcorsobj=ProgrammeCourseSemester.objects.filter(id=prgmsemcorsid).first()
+            
+                        prgsemid=prgcorsobj.programme_semester_id
+                        prgsemobj=ProgrammeSemester.objects.filter(id=prgsemid).first()
+                        semid=prgsemobj.semester_id
+                    
+                
+                        corsid=prgcorsobj.course_id
+                        corstypeid=CourseMaster.objects.filter(id=corsid).first().course_type_id
+                        
+                                    
+                        if corstypeid in(1,2,3,4,5,6,11,12,14,15,16,17,18,19,10,22):
+                            tcount=tcount+1
+                        
+                            fee_parameter = FeeParameters.objects.get(name='Theory per paper')
+                            fee_amount = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
+                            tfee.append(fee_amount)
+                        elif corstypeid in(8,9):
+                            pcount=pcount+1
+                            fee_parameter = FeeParameters.objects.get(name='Practical per paper')
+                            fee_amount = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
+                            pfee.append(fee_amount)
+
+                        elif corstypeid==7:
+                            procount=procount+1
+                            fee_parameter = FeeParameters.objects.get(name='Project/Thesis/Dissertation')
+                            fee_amount = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
+                            profee.append(fee_amount)
+
+                    
+
+                    total_fee=sum(tfee)+sum(pfee)+sum(profee)
+                    
+
+                fee_parameter = FeeParameters.objects.get(name='Mark list')
+
+                marklistfee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
+                fee_parameter = FeeParameters.objects.get(name='CV camp')
+                campfee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
+                fee_parameter = FeeParameters.objects.get(name='Application')
+
+                applicationfee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
+
+                examid=ExamRegistration.objects.filter(id=examregid).first().exam_id
+                examcode=Examination.objects.filter(id=examid).first().code
+                created_onobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
+                if created_onobj:
+                    created_onobj=created_onobj.created_on
+                    created_on = created_onobj.replace(tzinfo=None).date()  # Convert to datetime.date
+    
+                normalstartdate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=1).first().start_date
+                normalenddate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=1).first().end_date
+
+                finestartdate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=2).first().start_date
+                fineenddate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=2).first().end_date
+                superfinestartdate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=3).first().start_date
+                superfinenddate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=3).first().end_date
+                penaltystartdate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=4).first().start_date
+                penaltyenddate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=4).first().end_date
+                if created_on>=normalstartdate and created_on<=normalenddate:
+                    fine=0
+                elif created_on>=finestartdate and created_on<=fineenddate:
+                    fee_parameter = FeeParameters.objects.get(name='With fine')
+                    fine= FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
+                elif created_on>=superfinestartdate and created_on<=superfinenddate:
+                    fee_parameter = FeeParameters.objects.get(name='With superfine')
+                    fine= FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
+                elif created_on>=penaltystartdate and created_on<=penaltyenddate:
+                    fee_parameter = FeeParameters.objects.get(name='With penalty')
+                    fine= FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
+                else:
+                    fee_parameter = FeeParameters.objects.get(name='With penalty')
+                    fine= FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
+                
+                
+                if fee_consession==False:
+                    paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
+                    if paymentregobj:
+                        collection_amnt=paymentregobj.amount_to_paid
+
+                        demand=float(collection_amnt)
+                    else:
+                        collection_amnt=0
+                        demand=total_fee+fine+marklistfee+campfee+applicationfee
+
+                else:
+                    
+
+                    examtype=ExamRegistrationCourseMapper.objects.filter(exam_registration_id=examregid).first().exam_type_id
+
+                    if examtype==1:
+                        created_on=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first().created_on
+
+                        exam_id=ExamRegistration.objects.filter(id=examregid).first().exam_id
+
+                        examreg_id=ExamRegistration.objects.filter(exam_id=exam_id).all()                     
+                        demandobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id__in=examreg_id,status_id=SUCCESS_STATE).all()
+                        exm_id=[i.id for i in examreg_id]
+                        payment_date = Dcbhistory.objects.filter(examreg_id__in=exm_id,candidate_code=candid).first()
+                        if payment_date:
+                            remitted_date=payment_date.created_on
+                            remitt_date = remitted_date.replace(tzinfo=None).date()
+                        for i in demandobj:
+                            demands=i.amount_to_paid
+                            if demands!=0:
+                                demand=demands                                                     
+
+                    else:
+
+                        demand=total_fee+fine+marklistfee+campfee+applicationfee 
+                    paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
+                    if paymentregobj:
+                        amount1=paymentregobj.amount_to_paid
+                        if float(amount1)!=0:
+                            collection_amnt=paymentregobj.amount_to_paid
+                            demand=collection_amnt
+                        else:
+                            dcbhistoryobj=Dcbhistory.objects.filter(examreg_id=examregid,status_id=ACTIVE_STATE).first()
+                            if dcbhistoryobj:
+                                collection_amnt=dcbhistoryobj.amount
+                            else:
+                                collection_amnt=0
+
+                balance=float(demand)-float(collection_amnt)     
+                b_list = {"fullname":fullname,"amnt":float(collection_amnt),"demand":demand,"semester":semid,"examcode":examcode,"purpose":purpose,"remittdate":remitt_date,"balance":balance,"name":1}
+                
+
+                fee_details.append(b_list)
+         
+
+
+            # ----------------- Degree Certificate Details ----------------------
+
+            cert_appln = StudentCertificateApplication.objects.filter(
+                stud_base__user = nameobj,
+                status__id= COMPLETED_STATE,
+                degree_cert_type_id = '1'
+                )
+
+            applicationNo = '-' 
+            applicationDate = '-'
+            folio_number = '-'
+            date_of_issue = '-'
+            duplicate_folio = '-'
+            duplicate_date_issue = '-'
+
+            if cert_appln:
+
+                applicationNo = cert_appln[0].application_number
+                applicationDate =  cert_appln[0].application_date
+
+                folioNumberfield = cert_appln[0].folio_number
+
+                # Use regex to ignore extra spaces and capture the date at the end
+                match = re.search(r"(\S+)\s+(\d{2}/\d{2}/\d{2})$", folioNumberfield)
+                if match:
+                    folio_number = match.group(1)  # '0824083'
+                    date_of_issue = match.group(2)  # '14/11/24'
+                    print(date_of_issue)
+                
+
+            # check for the case of duplicate degree 
+
+            duplicate_cert_appln = StudentCertificateApplication.objects.filter(
+                stud_base__user = nameobj,
+                status__id= COMPLETED_STATE,
+                degree_cert_type__id__in = ['2','3','4']
+                )
+            
+            if duplicate_cert_appln : 
+
+                
+                duplicatefoliofield = duplicate_cert_appln[0].folio_number
+
+
+                match = re.search(r"(\S+)\s+(\d{2}/\d{2}/\d{2})$", duplicatefoliofield)
+                if match:
+                    duplicate_folio = match.group(1)  # '0824083'
+                    duplicate_date_issue = match.group(2)  # '14/11/24'
+                   
+                
+
+
+
+
+
+
             #------------------------->Academic Details Section <------------------------
                         
             #Taking semester details examcode etc for comparing i.e for the outer loop to loop through semesters
@@ -176,11 +521,60 @@ class studenthistory(APIView):
                 percent = ' '
                 finalcgpa = ' '
 
+
+            data= {
+
+                    'studname':studname,
+                    'DateOfBirth' : DateOB,
+                    'CandidateCode' : candid,
+                    'gender' : gender,
+                    'emailId' : emailId,
+                    'mobile' : mobileNo,
+                    'Relegion' : "-",
+                    "Caste" : "-",
+                    'studentImage' : image,
+                    'StudentAddress' : candPermenent,
+                    'FeeConcession' : feeConcessionDetails,
+                    'MigrationDetails' : '-',
+                    'CurrentInstituton' : currentInstitution,
+                    'TransferCount' : studtransferCount,
+                    'ReadmissionCount' : ReadnissionCount,
+                    'OldColg': oldInstitution if studtransferCount > 0 else '-',
+                    'NewColg' : currentInstitution if studtransferCount > 0 else '-',
+                    'whetherReadmitted' : 'Yes' if  ReadnissionCount > 0 else 'No',
+                    'ReadmittedBatch' : ReadnissionBtach if  ReadnissionCount > 0 else '-',
+                    'SchemeChanged' : 'Yes' if  ReadnissionCount > 0 else 'No',
+                    'oldScheme': oldScheme if  ReadnissionCount > 0 else '-',
+                    'NewScheme' : NewScheme if  ReadnissionCount > 0 else '-',
+
+                    'course':course,
+                    'semdetails':sem_exam_details,
+                    'markdetails':markdetails, 
+                    'conmarkdet':con_mark_det,
+                    'totalmark':sgpamark,
+                    'secmark':sec_mark,
+                    'cgpa':finalcgpa,
+                    'mrkclass':cls,
+                    'perc':percent ,
+
+                    
+                    'feeDetails': fee_details,
+                    'applicationNo': applicationNo if applicationNo is not None and cert_appln is not None else '-',
+                    'applicationDate': applicationDate if cert_appln is not None else None,
+                    'folioNumber': folio_number if cert_appln is not None else None,
+                    'dateOfIssue': date_of_issue if cert_appln is not None else None,
+                    'duplicateAppln': 'YES' if duplicate_cert_appln else 'NO',
+                    'duplicatefolio': duplicate_folio if duplicate_cert_appln else '-',
+                    'duplicateDateissue': duplicate_date_issue if duplicate_cert_appln else '-',
+                
+
+                    
+                }
+            
             return format_response(
                 True,
                 FETCH_SUCCESS_MSG,
-                data={'studname':studname, 'course':course, 'semdetails':sem_exam_details, 'markdetails':markdetails, 
-                      'conmarkdet':con_mark_det, 'totalmark':sgpamark, 'secmark':sec_mark, 'cgpa':finalcgpa, 'mrkclass':cls, 'perc':percent}, 
+                data = data,
                 status_code=status.HTTP_200_OK,
                 template_name="Studenthistory.html",
             )
