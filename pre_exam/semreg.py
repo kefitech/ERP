@@ -450,6 +450,8 @@ class SemesterRegistrationProgramFetch(ListAPIView):
             # prog_id=[prog_id.id for prog_id in prog_dem_obj]
             # prog_sem=[prog_sem.semester.code for prog_sem in prog_dem_obj]
             prog_name=[prog_sem.name for prog_sem in prog_obj]
+            prog_id=[prog_sem.id for prog_sem in prog_obj]
+            
             # progm_batch_obj=CollegeBatchProgramme.objects.filter(college_programm__programme=prog_obj)
             # prog_batch=[i.batch.title   for i in progm_batch_obj]
             # prog_batch=list(unique_everseen(prog_batch))
@@ -458,6 +460,7 @@ class SemesterRegistrationProgramFetch(ListAPIView):
             # prog_scheme=list(unique_everseen(prog_scheme_list))
             data={
                 # "pgm_batch":prog_batch,
+                'prog_id':prog_id,
                 "prog_name":prog_name
                 # "prog_scheme":prog_scheme
             }
@@ -475,12 +478,15 @@ class SemesterRegistrationProgramBatchFetch(ListAPIView):
     def post(self,request):
         try:
             pgm_obj=request.data.get('programme')
-            prog_obj=Programme.objects.filter(name=pgm_obj).first()
+            prog_obj=Programme.objects.filter(id=pgm_obj).first()
             prog_dem_obj = ProgrammeSemester.objects.filter(programme=prog_obj).order_by('semester').all()
             prog_id=[prog_id.id for prog_id in prog_dem_obj]
             prog_sem=[prog_sem.semester.code for prog_sem in prog_dem_obj]
             progm_batch_obj=CollegeBatchProgramme.objects.filter(college_programm__programme=prog_obj)
+            
+            
             prog_batch=[i.batch.title   for i in progm_batch_obj]
+            
             prog_batch=list(unique_everseen(prog_batch))
             prog_course_sem=ProgrammeCourseSemester.objects.filter(programme_semester_id__in=prog_id)
             prog_scheme_list = [prog_scheme.scheme.name for prog_scheme in prog_course_sem if prog_scheme.scheme is not None]
