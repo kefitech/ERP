@@ -1884,10 +1884,15 @@
             if ((data.prgmClassId == 14) || (data.prgmClassId == 16)){
                 var programme_name = data.programmeName+' ('+data.scheme+')';
             }
+            else if (data.prgmClass == 'MCA'){
+                var programme_name = data.prgmClass
+            }
             else{
                 var programme_name = data.prgmClass + ' ' + data.programmeName;
             }
-            console.log()
+
+
+            
             
             var semester = data.semester;
             var month_year = data.finalmonthyear
@@ -1914,7 +1919,7 @@
                     
                     $("#pg-class").text(stdclass + " Grade");
                 } else {
-                    $("#pg-class").text(stdclass + " Class");
+                    $("#pg-class").text(stdclass);
                 }
 
                 console.log(data)
