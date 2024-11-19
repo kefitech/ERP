@@ -5,6 +5,7 @@ import traceback
 from datetime import datetime
 from re import template
 from datetime import timedelta
+from django.db import transaction
 
 
 import cryptography
@@ -39,6 +40,53 @@ from util.pagination import *
 from util.serializers import *
 
 from .serializers import *
+
+#Mark encryption function
+def mark_encryption(mark):
+    with open ("pvt_key_me.pem", "r") as privatefile:
+        private_key = privatefile.read()
+        f = Fernet(private_key.encode())
+    encrypted_mark = f.encrypt(mark.encode())
+    return encrypted_mark
+
+def mark_decrypt(data):
+    try:
+        with open("pvt_key_me.pem", "rb") as key_file:
+            key = key_file.read()
+        f = Fernet(key)
+        decrypted_mark = f.decrypt(data).decode()
+        return float(decrypted_mark)
+    except Exception as e:
+        return 0.0
+
+    
+# Encrypt function
+def txt_encrypt(message):
+    message = str(message)
+
+    with open("public_key_notional.pem", "rb") as key_file:
+        public_key = serialization.load_pem_public_key(
+            key_file.read(), backend=default_backend()
+        )
+    msg_in_bytes = str.encode(message)  # string to byte conversion
+
+    try:
+        encrypted = public_key.encrypt(
+            msg_in_bytes,
+            padding.OAEP(
+                mgf=padding.MGF1(algorithm=hashes.SHA256()),
+                algorithm=hashes.SHA256(),
+                label=None,
+            ),
+        )
+        txt_in_str = base64.b64encode(encrypted).decode(
+            "utf-8"
+        )  # byte to string & encode string using Base64
+        return txt_in_str
+
+    except Exception as e:
+        logger.error(e, exc_info=True)
+    
 class CaSupplementaryscheme(ListAPIView):
 
     def get(self, request):
@@ -51,7 +99,7 @@ class CaSupplementaryscheme(ListAPIView):
                    
                 },
                 status_code=status.HTTP_200_OK,
-                template_name="casupplementary.html",
+                template_name="casuppcorrected.html",
             )
            
         except Exception as e:
@@ -65,12 +113,7 @@ class CaSupplementaryscheme(ListAPIView):
                 status_code=status.HTTP_400_BAD_REQUEST,
             )
     def post(self, request):
-        try:
-            
-            
-            
-            
-        
+        try:        
             candidatecode = request.data.get("candcode")
             
             prg_code = candidatecode[0:3]
@@ -89,13 +132,12 @@ class CaSupplementaryscheme(ListAPIView):
             for adm in schemesyallabus:
                 admser = AdmissionYearSerializer(adm.admission_year)
                 admissionyearlist.append(admser.data)
-            print("////////",admissionyearlist)
             return format_response(
                 True,
                 FETCH_SUCCESS_MSG,
                 data={"adm_list": admissionyearlist},
                 status_code=status.HTTP_201_CREATED,
-                template_name="casupplementary.html",
+                template_name="casuppcorrected.html",
             )
            
             
@@ -109,6 +151,42 @@ class CaSupplementaryscheme(ListAPIView):
                 BAD_GATEWAY_ERROR_CODE,
                 status_code=status.HTTP_400_BAD_REQUEST,
             )
+        
+class CaSupplementaryList(ListAPIView):
+
+
+    def post(self, request):
+        try:
+            
+        
+            candidatecode = request.data.get("candidatecode")
+            semester = request.data.get("semester")
+            course = request.data.get("course")
+            stud_det = StudentDetail.objects.filter(
+                candidate_code = candidatecode
+            ).first()
+            candname = stud_det.student.user.first_name + ' ' + stud_det.student.user.last_name
+
+            return format_response(
+                True,
+                FETCH_SUCCESS_MSG,
+                data={"candname" : candname},
+                status_code=status.HTTP_201_CREATED,
+                template_name="casuppcorrected.html",
+            )
+           
+            
+          
+        except Exception as e:
+            logger.error(e, exc_info=True)
+            return format_response(
+                False,
+                BAD_GATEWAY,
+                {},
+                BAD_GATEWAY_ERROR_CODE,
+                status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
 class Casupplesem(APIView):
     def post(self, request):
         try:
@@ -146,6 +224,8 @@ class CasuppleCourseList(APIView):
             candidatecode = request.POST.get("candcode")
             college_code=candidatecode[5:8]
             collegeid=AffiliatedCollege.objects.filter(code=str(college_code)).first().id
+            studet=StudentDetail.objects.filter(candidate_code=candidatecode).last()
+            studentname=studet.student.user.first_name + ' ' + studet.student.user.last_name
 
             prg_code = candidatecode[0:3]
             prg=Programme.objects.filter(code=str(prg_code)).first().id
@@ -163,7 +243,6 @@ class CasuppleCourseList(APIView):
                 cors_dta.append(x.course.name)
                 # if cors_dta.count(x.course.name) == 1: #commented b'coz dont know the purpose of this line of code .
                 srzlr_data.append(TeacherProgramCourseListSerializers(x).data)
-
             # serializer_data = TeacherProgramCourseListSerializers(course,many=True)
             
             batchobj = Batch.objects.filter(
@@ -181,9 +260,27 @@ class CasuppleCourseList(APIView):
             CollegeProgrammeobj = CollegeProgramme.objects.filter(
                 programme_id=prg, college_department__in=colldeptid
             ).first()
+
+
             CollegeBatchProgrammeobj = CollegeBatchProgramme.objects.filter(
                 college_programm=CollegeProgrammeobj, batch=batchobj
             ).first()
+
+            #taking examcode from studentsemester. 
+            check_can_sem=StudentSemester.objects.filter(
+                student_details__candidate_code=candidatecode,
+            ).first()
+            pgm_code=check_can_sem.colg_batch_prgm_sem.prgm_semester.programme.code 
+            exam_prgm_sem=ExamProgrammeSemesterMapping.objects.filter(
+                programme_semester__programme__code = pgm_code,
+                programme_semester__semester__title = sem,
+            )
+
+            examcode=[]
+
+            for i in exam_prgm_sem:
+                examcode.append(i.exam.code)
+
             return format_response(
                 True,
                 EXAM_FETCH_SUCCESS_MSG,
@@ -191,6 +288,8 @@ class CasuppleCourseList(APIView):
                     "course": srzlr_data,
                     "colg_batch_prgm": CollegeBatchProgrammeobj.id,
                     "prgmsem_id": ProgrammeSemesterobj.id,
+                    "studname": studentname,
+                    "examcode": examcode
                 },
                 status_code=status.HTTP_200_OK,
                 template_name="casupplementary.html",
@@ -211,7 +310,6 @@ class CasupplenternalMarkView(APIView):
             jsondata = request.POST.get
             candidatecode = request.POST.get("candcode")
             course_id=request.POST.get("courseid")
-            print("///////",course_id)
             prg_code = candidatecode[0:3]
             college_code=candidatecode[5:8]
             prg=Programme.objects.filter(code=str(prg_code)).first().id
@@ -328,8 +426,6 @@ class CasupplenternalMarkView(APIView):
                     internal_mark_dict= {'internal_mark': decrypted_message.decode(),"course_name":coursename,"student_sem_course_int_mark":internalmark.id,'candicode':candicode,'cadiname':fullname,'studsemid':studsem_id}
                     intmarkdetails.append(internal_mark_dict)
 
-           
-
             return format_response(
                 True,
                 "",
@@ -358,17 +454,17 @@ class CasuppleInternalMarkEditView(APIView):
         try:
             jsondata = request.POST.get
             stud_sem_id = jsondata("student_semester_id")
-            print("////////",stud_sem_id)
             course_id=jsondata("courseid")
             student_semesters = StudentSemester.objects.filter(
                 id=stud_sem_id
             ).first()
+            stud_sem_id=request.data.get("student_semester_id")
+            print('////////',stud_sem_id)
             user=User.objects.filter(id=student_semesters.student_details.student.user_id).first()
             candicode=user.username
             UserProfilesobj=UserProfiles.objects.filter(user=user).first()
             fullname=UserProfilesobj.full_name
             programme_semester=student_semesters.colg_batch_prgm_sem.prgm_semester
-            print("222222222",programme_semester)
             progm_cours_sem=ProgrammeCourseSemester.objects.filter(programme_semester=programme_semester,course_id=course_id).first()
             studcours=StudentSemesterCourse.objects.filter(student_semester_id=stud_sem_id,prgm_sem_course=progm_cours_sem.id).first()
             intmarkdetails=[]
@@ -425,7 +521,7 @@ class CasuppleInternalMarkEdit(APIView):
         try:
             marklist = request.data["marklist"]
             puposeid=request.data["purposeid"]
-            print("/////////",puposeid)
+
             for i in marklist:
                 markid = i.get("student_sem_course_int_mark")
                 newinternalmark = i.get("internal_mark")
@@ -473,3 +569,317 @@ class CasuppleInternalMarkEdit(APIView):
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 template_name="casupplementary.html",
             )
+
+class CasupplyExamCodeFetch(ListAPIView):
+
+    def post(self,request):
+        try:
+            candid = request.data.get("candid")
+            sem=request.data.get("sem")
+            studet=StudentDetail.objects.filter(candidate_code=candid).last()
+            studentname=studet.student.user.first_name + ' ' + studet.student.user.last_name 
+            coursename = request.data.get("coursename")
+            
+            #To fetch coursename and coursecode from CourseMaster
+            courseid = CourseMaster.objects.filter(id = coursename).first()
+            course = {'coursename' :courseid.name , 
+                    'coursecode' :courseid.code }
+             
+
+            #taking examcode from studentsemester. 
+            check_can_sem=StudentSemester.objects.filter(
+                student_details__candidate_code=candid,
+            ).first()
+            pgm_code=check_can_sem.colg_batch_prgm_sem.prgm_semester.programme.code 
+            exam_prgm_sem=ExamProgrammeSemesterMapping.objects.filter(
+                programme_semester__programme__code = pgm_code,
+                programme_semester__semester__title = sem,
+            )
+
+            examcode=[]
+
+            for i in exam_prgm_sem:
+                examcode.append(i.exam.code)
+            return format_response(
+            True,
+            FETCH_SUCCESS_MSG,
+
+            data={'examcode':examcode,
+                  'studname':studentname,
+                  'course' :course},
+            status_code=status.HTTP_200_OK,
+            template_name="casupplementary.html"
+        )
+                     
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(
+                False,
+                BAD_GATEWAY,
+                {},
+                BAD_GATEWAY_ERROR_CODE,
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                template_name="casupplementary.html",
+            )
+        
+
+class CasupplyExamRegCheck(ListAPIView):
+
+    def post(self,request):
+        try:
+            candid = request.data.get("candid")
+            examcode=request.data.get("examcode")
+            coursename = request.data.get("coursename")
+            #taking examcode from studentsemester. 
+           
+            check_exam_reg=ExamRegistration.objects.filter(
+                   exam__code = examcode,
+                    student_semester__student_details__candidate_code=candid
+                   
+                ).exists()
+            
+            examregstatus=False
+            course_name = ''
+            semester = ''
+            if check_exam_reg:
+                examregstatus=True
+
+            return format_response( 
+            True,
+            FETCH_SUCCESS_MSG,
+
+            data={"examregstatus":examregstatus,
+                    "coursename": course_name,
+                    "semester": semester
+                    },
+            status_code=status.HTTP_200_OK,
+            template_name="casupplementary.html"
+            )
+                     
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(
+                False,
+                BAD_GATEWAY,
+                {},
+                BAD_GATEWAY_ERROR_CODE,
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                template_name="casupplementary.html",
+            )   
+          
+# API for Allocating CA_ESA_ Mark ....
+    
+class CasupplyMarkAllocation(ListAPIView):
+
+    def post(self,request):
+        try:
+            candid = request.data.get("candidatecode")
+            examcode=request.data.get("examcode")
+            courseid = request.data.get("course")
+            camark = request.data.get("ca_mark")
+            esamark = request.data.get("esa_mark")
+            semester = request.data.get("semester")
+            pgmcode = candid[:3]
+
+            #taking examcode from studentsemester. 
+           
+            # Check if the exam registration exists
+            exam_reg=ExamRegistration.objects.filter(
+                   exam__code = examcode,
+                    student_semester__student_details__candidate_code=candid
+                   
+                ).first()
+            
+            # Fetch the StudentSemesterCourse object (assumed based on course name)
+            student_semester_course = StudentSemesterCourse.objects.filter(
+                prgm_sem_course__course_id=courseid,
+                prgm_sem_course__programme_semester__programme__code=pgmcode,
+                prgm_sem_course__programme_semester__semester__title=semester,
+                student_semester__student_details__candidate_code=candid
+            ).first()
+            internal_mark_type = ExamRegistrationTypeMaster.objects.filter(code=103).first()
+            exam = Examination.objects.filter(code=examcode).first()
+            new_internal_mark = mark_encryption(camark)
+            esamark = mark_encryption(esamark)
+            decrypted_mark = mark_decrypt(new_internal_mark)
+            
+            stud_sem_int_mrk = StudentSemesterCourseInternalMark.objects.filter(student_semester_course=student_semester_course).first()
+            stud_sem_int_mrk.old_internal = stud_sem_int_mrk.internal_mark
+            stud_sem_int_mrk.internal_mark = new_internal_mark
+            stud_sem_int_mrk.internal_mark_type = internal_mark_type
+            stud_sem_int_mrk.updated_on = timezone.now()
+            stud_sem_int_mrk.exam = exam
+            stud_sem_int_mrk.save()
+            digital_false_no =  DigitalFalseNumber.objects.filter(exam_registration_course__exam_registration=exam_reg,
+                                   exam_registration_course__student_semester_course=student_semester_course).first()
+            false_number_mark = FalseNumberMark.objects.filter(
+                digital_false_no__exam_registration_course__exam_registration__exam__code=examcode,
+                digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__candidate_code=candid,
+                digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course_id=courseid
+            ).first()
+
+            if false_number_mark:
+                
+                # is_mark_copy_exist = FalseNumberMark.objects.filter(
+                #     digital_false_no = false_number_mark.digital_false_no).exists()
+            
+                pass
+            else :
+               false_number_mark = FalseNumberMark.objects.create(
+                    digital_false_no = digital_false_no,
+                    mark = esamark,
+                    result_status = False,
+                    is_locked = False,
+                    comments='CA Supplementary mark edit',
+                    created_on=timezone.now(),
+                    created_by=request.user )
+            mark_copy = OldFalseNumberMarkCopy.objects.create(
+                    digital_false_no = false_number_mark.digital_false_no,
+                    pass_min_diff = false_number_mark.pass_min_diff,
+                    qp_code = false_number_mark.qp_code,
+                    mark = false_number_mark.mark,
+                    result_status = false_number_mark.result_status,
+                    student_semester_course = student_semester_course.id,
+                    is_locked = false_number_mark.is_locked,
+                    comments='CA Supplementary mark edit',
+                    created_on=timezone.now(),
+                    created_by=request.user)
+            mark_copy.save()
+
+            false_number_mark.mark = esamark
+            false_number_mark.save()   
+            msg=1
+            decrypted_mark = mark_decrypt(false_number_mark.mark)
+
+
+
+            
+            return format_response(
+                True,
+                FETCH_SUCCESS_MSG,
+                data={'msg':msg},
+                status_code=status.HTTP_200_OK,
+                template_name="casupplementary.html"
+            )
+
+        except Exception as e:
+            logger.error(e, exc_info=True)
+            return format_response(
+                False,
+                "An error occurred while saving the mark.",
+                {},
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                template_name="casupplementary.html"
+            )
+              
+
+class CasupplyExamRegistration(ListAPIView):
+    @transaction.atomic    
+    def post(self,request):
+        try: 
+
+            examcode=request.data.get("examcode")
+            candid=request.data.get("candid")
+            sem=request.data.get("sem")
+            crsidmark=request.data.get("crsidmark")    
+            student=User.objects.filter(username=candid).first() 
+            #registering semester in exam registration
+            exam_code=Examination.objects.get(code=examcode)
+            #registering semester in exam registration
+            can_sem=StudentSemester.objects.get(
+                student_details__candidate_code=candid,
+                colg_batch_prgm_sem__prgm_semester__semester__title=sem
+
+            )
+
+            exm_reg_exist=ExamRegistration.objects.filter(exam=exam_code,student_semester=can_sem)
+            if exm_reg_exist.exists():
+                msg=2
+            else:            
+                exm_reg=ExamRegistration.objects.create(
+                    exam=exam_code,
+                    student_semester=can_sem,
+                    created_on=timezone.now(), 
+                    created_by=student,
+                    updated_on=timezone.now(),
+                    status_id=CASUPPREGISTRATION 
+                )
+
+            
+                #registering exam courses of candidate as notional and digital false number
+                reg_sem_id=ExamRegistration.objects.get(id=exm_reg.id)
+                exm_typ=ExamRegistrationTypeMaster.objects.get(id=3) #Supplementary Registration
+
+                #Taking data needed for digital false number encryption registration
+                reg_date_string = datetime.now().strftime("%Y%m%d%H%M%S")
+                
+
+                student_semesters = StudentSemester.objects.filter(student_details__candidate_code=candid).last()
+                student_programme = student_semesters.colg_batch_prgm_sem.college_batch_prgm.college_programm.programme
+
+                student_colg_batch_prgm_sem=student_semesters.colg_batch_prgm_sem
+                student_semester = StudentSemester.objects.filter(
+                    student_details__candidate_code=candid,
+                    colg_batch_prgm_sem=student_colg_batch_prgm_sem
+                    ).last()
+
+
+                exam_center = ExaminationCenter.objects.get(
+                    College=student_semester.colg_batch_prgm_sem.college_batch_prgm.college_programm.college_department.college
+                    )
+
+                examcenter=exam_center.College.name
+
+                #Registering Exam Centre 
+                exam_registration_centre = ExamRegistrationCentreMapper(
+                    exam_registration=reg_sem_id, 
+                    exam_center=exam_center, 
+                    priority=1,
+                    status_id=11,        #centreallocated 
+                    created_by=student,
+                    created_on=timezone.now()
+                    )
+                exam_registration_centre.save()
+
+                #Registering exam courses and digital false number
+                for i in crsidmark:
+                    stu_sem_crs=StudentSemesterCourse.objects.get(
+                        student_semester__student_details__candidate_code=candid,
+                        prgm_sem_course__programme_semester__semester__title=sem,
+                        prgm_sem_course_id=i['courseid']
+                    )
+                    # stu_sem_crs=StudentSemesterCourse.objects.get(prgm_sem_course_id=i['courseid'])
+                    
+                    course_code = stu_sem_crs.prgm_sem_course.course.code
+                    exm_crs_reg=ExamRegistrationCourseMapper.objects.create(
+                    exam_registration=reg_sem_id,
+                    exam_type=exm_typ,
+                    student_semester_course=stu_sem_crs,
+                    status_id=CASUPPREGISTRATION,
+                    created_on=timezone.now(),
+                    created_by=student,
+                    )
+
+                    dfn_data = { "ccode":candid, "ecode":examcode, "cencode":exam_center.code, 
+                            "crscode":course_code, "pgmcode":student_programme.code, "datetime":reg_date_string }
+                    false_num = txt_encrypt(json.dumps(dfn_data))
+                    digital_false_num = DigitalFalseNumber(
+                        exam_registration_course=exm_crs_reg, 
+                        false_number=false_num, 
+                        description="NA", 
+                        comments='CA Supplementary Registration',
+                        created_on=timezone.now(),
+                        created_by=student)
+                    digital_false_num.save()
+                                
+                msg=1
+        except Exception as e:
+            logger.error(e,exc_info=True)
+        return format_response(
+            True,
+            FETCH_SUCCESS_MSG,
+            data={'msg':msg},
+            status_code=status.HTTP_200_OK,
+            template_name='casuppcorrected.html',
+        )
+
