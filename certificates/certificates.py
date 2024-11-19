@@ -27022,6 +27022,7 @@ class MarklistPortal(APIView):
 
                                 else:
                                     if crs_status_list :
+                                        mrk["gradestatus"] = "FAIL"
                                         mrk["final"] = "AB"
                                         mrk["total"] = "AB"
                                     else :
