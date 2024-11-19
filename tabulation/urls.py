@@ -152,11 +152,17 @@ urlpatterns=[
 
 #CA SUPPLEMENTARY
     path('ca-supplement-scheme',casupplementary.CaSupplementaryscheme.as_view(),name='ca-supplement-scheme'),
+    path('ca-supplement-list',casupplementary.CaSupplementaryList.as_view(),name='ca-supplement-list'),
     path('ca-supplement-sem',casupplementary.Casupplesem.as_view(),name='ca-supplement-sem'),
     path('ca-supplement-course',casupplementary.CasuppleCourseList.as_view(),name='ca-supplement-course'),
+    path('ca-supplement-exam-reg',casupplementary.CasupplyExamRegistration.as_view(),name='ca-supplement-exam-reg'),
     path('ca-supplement-markview',casupplementary.CasupplenternalMarkView.as_view(),name='ca-supplement-markview'),
     path('ca-supplement-markeditview',casupplementary.CasuppleInternalMarkEditView.as_view(),name='ca-supplement-markeditview'),
     path('ca-supplement-markedit',casupplementary.CasuppleInternalMarkEdit.as_view(),name='ca-supplement-markedit'),
+    path('ca-supplement-examcodefetch',casupplementary.CasupplyExamCodeFetch.as_view(),name='ca-supplement-examcodefetch'),
+    path('ca-supplement-examreg-check',casupplementary.CasupplyExamRegCheck.as_view(),name='ca-supplement-examreg-check'),
+    path('ca-supplement-mark-save',casupplementary.CasupplyMarkAllocation.as_view(),name='ca-supplement-mark-save'),
+
 #CA EDIT
     path('ca-edit-scheme',camarkedit.Caeditscheme.as_view(),name='ca-edit-scheme'),
     path('ca-edit-sem',camarkedit.Caeditsem.as_view(),name='ca-edit-sem'),
