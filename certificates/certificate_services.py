@@ -973,7 +973,7 @@ class CertificateApplicationList(ListAPIView):
 
 
  
-                            
+            cert_appln_lst = unique_everseen(cert_appln_lst)                
             data = {"certificate_application" : cert_appln_lst}
 
             return format_response(
