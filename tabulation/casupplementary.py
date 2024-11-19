@@ -720,20 +720,7 @@ class CasupplyMarkAllocation(ListAPIView):
 
             if false_number_mark:
                 
-                # is_mark_copy_exist = FalseNumberMark.objects.filter(
-                #     digital_false_no = false_number_mark.digital_false_no).exists()
-            
-                pass
-            else :
-               false_number_mark = FalseNumberMark.objects.create(
-                    digital_false_no = digital_false_no,
-                    mark = esamark,
-                    result_status = False,
-                    is_locked = False,
-                    comments='CA Supplementary mark edit',
-                    created_on=timezone.now(),
-                    created_by=request.user )
-            mark_copy = OldFalseNumberMarkCopy.objects.create(
+                mark_copy = OldFalseNumberMarkCopy.objects.create(
                     digital_false_no = false_number_mark.digital_false_no,
                     pass_min_diff = false_number_mark.pass_min_diff,
                     qp_code = false_number_mark.qp_code,
@@ -744,13 +731,27 @@ class CasupplyMarkAllocation(ListAPIView):
                     comments='CA Supplementary mark edit',
                     created_on=timezone.now(),
                     created_by=request.user)
-            mark_copy.save()
+                mark_copy.save()
 
-            false_number_mark.mark = esamark
-            false_number_mark.save()   
+                false_number_mark.mark = esamark
+                false_number_mark.save() 
+                # is_mark_copy_exist = FalseNumberMark.objects.filter(
+                #     digital_false_no = false_number_mark.digital_false_no).exists()
+            
+                
+            else :
+               false_number_mark = FalseNumberMark.objects.create(
+                    digital_false_no = digital_false_no,
+                    mark = esamark,
+                    result_status = False,
+                    is_locked = False,
+                    comments='CA Supplementary mark edit',
+                    created_on=timezone.now(),
+                    created_by=request.user )
+            
+
+              
             msg=1
-            decrypted_mark = mark_decrypt(false_number_mark.mark)
-
 
 
             
