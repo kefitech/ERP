@@ -379,7 +379,16 @@ class SemesterrRegistrationList(ListAPIView):
             # prog_class_obj=ProgrammeClassMaster.objects.get(id=srch_prog_id).title
             # srch.append(prog_class_obj)
            
+            prg_id = srch.pop(2)  # Remove and store the value at index 2
+            
 
+            progrm_obj = Programme.objects.filter(id=prg_id).first()
+            if progrm_obj:
+                progm_name = progrm_obj.name
+                srch.append(progm_name)  # Append the program name back to the list
+                
+            else:
+                print('No programme found with id:', prg_id)
             start_date = request.data.get('startdate_search')
             end_date= request.data.get('enddate_search')
             if scheme:            
@@ -401,12 +410,12 @@ class SemesterrRegistrationList(ListAPIView):
             if start_date:
                    
                 queryset=queryset.filter(
-                         Q(start_date__date=start_date                     )
+                         Q(start_date__date=start_date)
                     ).distinct()
             if end_date:
                    
                 queryset=queryset.filter(
-                         Q(end_date__date=end_date                     )
+                         Q(end_date__date=end_date)
                     ).distinct()
 
             if semester:            
