@@ -7537,8 +7537,8 @@ class UGMarkListGenerate(APIView):
                                 
                                 examcrs = ExamRegistrationCourseMapper.objects.filter(
                                  student_semester_course=studsemcrs
-                                ).exclude(status_id__in=[69,26])
-
+                                ).exclude(status_id__in=[69,26,25])
+                                
                                 if not examcrs:
                                     
                                     if intern.exam:
@@ -7600,8 +7600,9 @@ class UGMarkListGenerate(APIView):
                                             current_examcode=int(current_examcode)
                                             exam_code=int(exam_code)
 
-                                        
-                                            if current_examcode > exam_code:
+                                           
+                                            if current_examcode >= exam_code:
+                                                
 
                                                 lenth = len(intern.internal_mark) - 1
                                                 myStr = intern.internal_mark[2:lenth]
@@ -9277,10 +9278,24 @@ class UGMarkListGenerate(APIView):
                            
                        
                     else : 
+                        
                     
                         for mrk in finalmarkdata:
-
                             
+
+                            for inter in internalmark_list:
+
+                                if inter['course_code'] == mrk['course_code']:
+                                    mrk['intern']  = inter['intern']
+
+                            for grd in grade_list:
+
+                                if grd["grade_couser"] == mrk["course_code"]:
+
+                                    mrk["total"] = grd["total"]
+                                    mrk['credit_point'] = grd['credit_point']
+                                    mrk['grade_point'] = grd['grade_point']
+                                   
                             # (f"{is_pass=}")
                             # (f"{mrk.get('externalstatus')=}")
                             # is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
@@ -20880,7 +20895,7 @@ class MarklistPortal(APIView):
                                 
                                 examcrs = ExamRegistrationCourseMapper.objects.filter(
                                  student_semester_course=studsemcrs
-                                ).exclude(status_id__in=[69,26])
+                                ).exclude(status_id__in=[69,26,25])
 
                                 for extype in examcrs:
                                     
@@ -20897,7 +20912,7 @@ class MarklistPortal(APIView):
                                         current_examcode=int(current_examcode)
                                         exam_code=int(exam_code)
 
-                                        if current_examcode > exam_code:
+                                        if current_examcode >= exam_code:
 
                                             lenth = len(intern.internal_mark) - 1
                                             myStr = intern.internal_mark[2:lenth]
@@ -22270,6 +22285,20 @@ class MarklistPortal(APIView):
                     if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
                         finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
                     for mrk in finalmarkdata:
+
+                        for inter in internalmark_list:
+
+                            if inter['course_code'] == mrk['course_code']:
+                                mrk['intern']  = inter['intern']
+
+                        for grd in grade_list:
+
+                            if grd["grade_couser"] == mrk["course_code"]:
+
+                                mrk["total"] = grd["total"]
+                                mrk['credit_point'] = grd['credit_point']
+                                mrk['grade_point'] = grd['grade_point']
+                                   
                         is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
                         intern_ = mrk.get("intern", 0.0)
                         intern_max = mrk.get("intern_max", 0.0)
