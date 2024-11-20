@@ -478,22 +478,17 @@
                                     <td style="text-transform: uppercase;">${stud.studname}</td>
                                 </tr>
                                 <tr style="text-align: left; font-size: 15px;">
+                                    <td>Examination</td>
+                                    <td>:</td>
+                                    <td style="text-transform: ">${stud.notfn_title}</td>
+                                </tr>
+                                <tr style="text-align: left; font-size: 15px;">
                                     <td>Programme</td>
                                     <td>:</td>
                                     <td>${stud.prgstud_title}</td>
-                                </tr>
+                                </tr>                           
                                 <tr style="text-align: left; font-size: 15px;">
-                                    <td>Month and Year</td>
-                                    <td>:</td>
-                                    <td>${stud.exammonth} ${stud.examyear}</td>
-                                </tr>
-                                <tr style="text-align: left; font-size: 15px;">
-                                    <td>Semester</td>
-                                    <td>:</td>
-                                    <td>${stud.semester_id}</td>
-                                </tr>
-                                <tr style="text-align: left; font-size: 15px;">
-                                    <td>Exam Centre</td>
+                                    <td>Examination Centre</td>
                                     <td>:</td>
                                     <td>${stud.col_title} (${stud.col_code})</td>
                                 </tr>
@@ -502,7 +497,7 @@
                                 <tr>
                                     <th class="border pth">Sl.No</th>
                                     <th class="border pth">Course Code</th>
-                                    <th class="border pth">Course</th>
+                                    <th class="border pth">Course Name</th>
                                     <th class="border pth">Date</th>
                                     <th class="border pth">Start Time</th>
                                 </tr>
@@ -525,10 +520,8 @@
                             <table class="inst" style="page-break-after: always;" id="instr_table_${index}">
                                 <tr>
                                     <th class="inst-t">Important Instructions to Candidate</th>
-                                </tr>
-                                
-                            </table>
-                            <br>
+                                </tr>                                
+                            </table>                    
                             `;
                         tbody.innerHTML += cand;
     
@@ -558,7 +551,7 @@
                                     <tr class="append_class">
                                         <td class="border-l">${ind + 1}</td>
                                         <td class="border-l" style="white-space: nowrap;">${course.course_code}</td>
-                                        <td class="border-l" style="text-align: left;">${course.course}</td>
+                                        <td class="border-l" style="text-align: left; text-transform: uppercase;">${course.course}</td>
                                         <td class="border-l">${start_date}</td>
                                         <td class="border-l">${exam_time}</td>
                                     </tr>`;
