@@ -214,7 +214,7 @@ def getExamScheduleDetails(request):
     else:
         e_select = []   
     for item in e_select: 
-        # Convert start_date to 'DD/MM/YYYY, '
+        # Convert start_date to 'DD/MM/YYYY'
         start_date_str = item.get('start_date', 0)
         start_date_obj = datetime.datetime.strptime(start_date_str, '%a, %d %b %Y %H:%M:%S GMT')
         item['start_date'] = start_date_obj.strftime('%d/%m/%Y')
