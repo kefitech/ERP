@@ -539,11 +539,8 @@
                                 for (let i = 0; i < examSchedule.length; i++) {
                                     let es = examSchedule[i];
                                     if (es.option_id === course.option_id || es.dm_option_id === course.option_id) {
-                                        start_date = formatDate(es.start_date);
-                                        const formattedStartTime = formatTime(es.start_time);
-                                        const formattedEndTime = formatTime(es.end_time);
-                                        exam_time = formattedStartTime;
-                                        //exam_time = `${formattedStartTime}-${formattedEndTime}`;
+                                        start_date = es.start_date;
+                                        exam_time = es.start_time;
                                         break;
                                     }
                                 }

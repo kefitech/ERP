@@ -213,6 +213,16 @@ def getExamScheduleDetails(request):
         e_select = e_response.json() 
     else:
         e_select = []   
+    for item in e_select: 
+        # Convert start_date to 'DD/MM/YYYY, '
+        start_date_str = item.get('start_date', 0)
+        start_date_obj = datetime.datetime.strptime(start_date_str, '%a, %d %b %Y %H:%M:%S GMT')
+        item['start_date'] = start_date_obj.strftime('%d/%m/%Y')
+
+        # Convert start_time to 'h:mm AM/PM'
+        start_time_str = item.get('start_time')
+        start_time_obj = datetime.datetime.strptime(start_time_str, '%H:%M:%S')
+        item['start_time'] = start_time_obj.strftime('%I:%M %p')
     return JsonResponse({'Data': e_select})
 
 def getColDisc(request):
