@@ -188,9 +188,8 @@ class SemesterList(ListAPIView):
                 prgm_detail=Programme.objects.filter(programme_class_id=15)
                 programmeobj_dd=ProgrammeSemester.objects.filter(programme__id__in=prgm_detail)
                 sem = list({obj.semester: obj for obj in programmeobj_dd}.values())
-            else :
-                
-                sem=ProgrammeSemester.objects.filter(programme=programme_id)
+            else :              
+                sem=ProgrammeSemester.objects.filter(programme=programme_id).order_by('semester')
             sem_list=[i.semester for i in sem]
             sem_ser=SemesterMasterSerializer(sem_list,many=True)
             return format_response(True,"success",data={'semesters':sem_ser.data},status_code=status.HTTP_200_OK, template_name='exam-registration_view/semester.html')    

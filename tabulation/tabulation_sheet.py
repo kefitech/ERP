@@ -2897,11 +2897,17 @@ class ExamList(ListAPIView):
             prg_id = jsondata("prg_id")
             sem_id = jsondata("sem_id")
             scheme_id = jsondata("scheme_id")
-            examprgsem = ExamProgrammeSemesterMapping.objects.filter(
-                programme_semester__programme_id=prg_id,
-                programme_semester__semester_id=sem_id,
-                scheme_id=scheme_id,
-            )
+            if scheme_id:
+                examprgsem = ExamProgrammeSemesterMapping.objects.filter(
+                    programme_semester__programme_id=prg_id,
+                    programme_semester__semester_id=sem_id,
+                    scheme_id=scheme_id,
+                )
+            else:
+                examprgsem = ExamProgrammeSemesterMapping.objects.filter(
+                    programme_semester__programme_id=prg_id,
+                    programme_semester__semester_id=sem_id,
+                )
             examprgsemser = ExamProgrammeSemMappingSerializer(
                 examprgsem, many=True
             )
