@@ -131,8 +131,7 @@ class MarkRegeneration(APIView):
             if result_generation:
               
               return format_response(False, RESULT_ALREADY_GEN_SUCCESS_MSG, {},  status_code=status.HTTP_200_OK)
-            digital_false_numbers=DigitalFalseNumber.objects.filter(exam_registration_course__exam_registration__exam_id=exam_id,exam_registration_course__student_semester_course__prgm_sem_course__course_id=course_id).values(fno=F('id')).all()
-            
+            digital_false_numbers=DigitalFalseNumber.objects.filter(exam_registration_course__exam_registration__exam_id=exam_id,exam_registration_course__student_semester_course__prgm_sem_course__course_id=course_id).exclude(status_id=5).values(fno=F('id')).all()
             # print(digital_false_numbers)
             # return ""
             # digital_false_numbers=ExaminerFalseNumberMark.objects.values(fno=F('examiner_false_number__digital_false_no_id')).all()
@@ -183,6 +182,7 @@ class MarkRegeneration(APIView):
                     mark=str(sum(map(lambda x:float(x),marl_list))/2)
                     # print("final mark",mark)
                     prg_cors_sem=BundleCandidateMapper.objects.filter(status_id=ACTIVE_STATE, digital_false_no=digital_false_number.get('fno')).last().bundle
+                    
                     course=prg_cors_sem.programme_course_semester.course
                     prg_type=prg_cors_sem.programme_course_semester.programme_semester.programme.programme_type
                     maxMark=CourseParamsValue.objects.filter(course_parms_programme_type__programme_type=prg_type, status_id=ACTIVE_STATE,course=course, course_parms_programme_type__course_parms__code=ESA_PASS_MINIMUM_CODE).last().course_parmas_value
