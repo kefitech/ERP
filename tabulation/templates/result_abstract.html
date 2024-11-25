@@ -622,13 +622,13 @@
             $.each(res.data.prgTypeSer, function (j, value) {
                 var examtitle = value.examTitle + " (" + value.examCode + ")"
 
-                $("#exam").append('<option value="' + value.id + '">' + examtitle + '</option>');
+                $("#exam").append('<option value="' + value.examId + '">' + examtitle + '</option>');
             });
 
         }
     })
 
-    $("#programme").change(function () {
+    $("#exam").change(function () {
         $('#style-3').dataTable().fnClearTable();
         $("#submitbutton").prop("disabled", false)
 
@@ -690,6 +690,8 @@
         $("#programmeclass").empty()
         $("#programmegroup").empty()
         $("#programme").empty()
+        $("#semester").empty()
+        $("#exam").empty()
         $('#style-3').dataTable().fnClearTable();
     }
 
@@ -699,6 +701,8 @@
         var Progm_type = $("#prgtype option:selected").val()
         var Prgm_grp = $("#programmegroup option:selected").val()
         var prg_class = $("#programmeclass option:selected").val()
+        var sem = $("#semester option:selected").val()
+        var exm = $("#exam option:selected").val()
         Progm_type_list = []
         Prgm_grp_list = []
         prg_class_list = []

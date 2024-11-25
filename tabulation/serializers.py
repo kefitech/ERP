@@ -1291,6 +1291,7 @@ class StuedSectionSerializer(serializers.ModelSerializer):
         return add
 
 class ExamProgrammeSemMappingSerializer(serializers.ModelSerializer):
+    exam_id =serializers.CharField(source='exam.id')
     exam_title=serializers.CharField(source='exam.title')
     exam_code=serializers.CharField(source='exam.code')
     examination_id=serializers.CharField(source='exam.id')
@@ -1299,7 +1300,7 @@ class ExamProgrammeSemMappingSerializer(serializers.ModelSerializer):
     
         model =ExamProgrammeSemesterMapping
 
-        fields = ["id","exam_title","exam_code","examination_id"]
+        fields = ["id","exam_id", "exam_title","exam_code","examination_id"]
 
         extra_kwargs ={
             'created_on': {'write_only': True},
