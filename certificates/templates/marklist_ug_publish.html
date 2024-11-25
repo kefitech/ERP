@@ -2939,7 +2939,9 @@ padding-bottom: 17px;
                         grade = result.grade
 
                     }
-                    semtotal+=total
+                    if (total !="-"){
+                        semtotal+=total
+                    }
                     candidate_cert += 
                         `<tr>
                             <td class="border-l">${result.courseCode}</td>
