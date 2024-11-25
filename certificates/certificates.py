@@ -7455,14 +7455,13 @@ class UGMarkListGenerate(APIView):
                                 )
                                 
                             )
-                    
+                    course_code_ca=[]
                     for intern in internalmark:
-                        course_code_ca=[]
+                        
                         ca_examid=''
                         if intern.exam:
                             course_code_ca.append(intern.student_semester_course.prgm_sem_course.course.code)
                             ca_examid=intern.exam.id
-
                         
                        
                         core_credit = (
@@ -7566,8 +7565,10 @@ class UGMarkListGenerate(APIView):
                                                 (str(myStr).encode())
                                             )
                                         else :
+                                            if intern.old_internal == None:
+                                                decrypted_message="-"
 
-                                            if intern.old_internal == "AB":
+                                            elif intern.old_internal == "AB":
 
                                                 decrypted_message="AB"
                                             
@@ -7627,7 +7628,7 @@ class UGMarkListGenerate(APIView):
                                     (str(myStr).encode())
                                 )
 
-                            if decrypted_message == "AB":
+                            if decrypted_message == "AB" or decrypted_message == "-":
 
                                 internal_mark_dict = {
                                 "internal_mark": decrypted_message
@@ -7642,7 +7643,7 @@ class UGMarkListGenerate(APIView):
                             intrr_value = internal_mark_dict["internal_mark"]
                            
                             if intrr_value:
-                                if intrr_value == "AB":
+                                if intrr_value == "AB" or intrr_value == "-":
                                     
                                     inter = intrr_value
                                 else:
@@ -8456,7 +8457,7 @@ class UGMarkListGenerate(APIView):
                                         if crs:
                                             intern_max = crs[0].get("mrk_flt")
                                         # f"{intern_max=}")
-                                        if inte["intern"] == "AB":
+                                        if inte["intern"] == "AB" or inte["intern"] == "-":
                                             x=inte["intern"]
                                         else:
                                             x = float(inte["intern"])
@@ -22547,9 +22548,10 @@ class MarklistPortal(APIView):
                         .annotate(max_mark=Sum("mrk_flt"))
                     )
                     
+                    course_code_ca=[]
                     for intern in internalmark:
 
-                        course_code_ca=[]
+                        
                         ca_examid=''
                         if intern.exam:
                             course_code_ca.append(intern.student_semester_course.prgm_sem_course.course.code)
@@ -22641,8 +22643,10 @@ class MarklistPortal(APIView):
                                             )
                                         else :
 
-                                            if intern.old_internal == "AB":
+                                            if intern.old_internal == None:
+                                                decrypted_message="-"
 
+                                            elif intern.old_internal == "AB":
                                                 decrypted_message="AB"
                                             
                                             else:
@@ -22703,7 +22707,7 @@ class MarklistPortal(APIView):
 
 
                             
-                            if decrypted_message == "AB":
+                            if decrypted_message == "AB" or decrypted_message == "-":
 
                                 internal_mark_dict = {
                                 "internal_mark": decrypted_message
@@ -22717,7 +22721,7 @@ class MarklistPortal(APIView):
 
                             intrr_value = internal_mark_dict["internal_mark"]
                             if intrr_value:
-                                if intrr_value == "AB":
+                                if intrr_value == "AB"  or intrr_value == "-":
                                     
                                     inter = intrr_value
                                 else:
@@ -23475,7 +23479,7 @@ class MarklistPortal(APIView):
                                         if crs:
                                             intern_max = crs[0].get("mrk_flt")
                                     # f"{intern_max=}")
-                                        if inte["intern"] == "AB":
+                                        if inte["intern"] == "AB"  or inte["intern"] == "-":
                                             x=inte["intern"]
                                         else:
                                             x = float(inte["intern"])

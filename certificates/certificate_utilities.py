@@ -625,7 +625,7 @@ def find_class(agr_total, gnd_total,prg_class_id):
 def find_gpa_bed(prg_type, prg_grp, prg_class, ca, totalec):
    
    
-    if ca == 'AB':
+    if ca == 'AB' or ca == '-':
         
         return 0.0
 
