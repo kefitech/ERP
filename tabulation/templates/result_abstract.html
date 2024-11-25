@@ -477,6 +477,8 @@
         $("#programmeclass").empty()
         $("#programmegroup").empty()
         $("#programme").empty()
+        $("#semester").empty()
+        $("#exam").empty()
 
         var prgtype = $("#prgtype option:selected").val()
         var token = '{{csrf_token}}'
@@ -507,6 +509,8 @@
         $('#style-3').dataTable().fnClearTable();
         $("#programmeclass").empty()
         $("#programme").empty()
+        $("#semester").empty()
+        $("#exam").empty()
         var prggrp = $("#programmegroup option:selected").val()
         var prgtype = $("#prgtype option:selected").val()
 
@@ -536,6 +540,8 @@
     $("#programmeclass").change(function () {
         $('#style-3').dataTable().fnClearTable();
         $("#programme").empty()
+        $("#semester").empty()
+        $("#exam").empty()
         var prggrp = $("#programmegroup option:selected").val()
         var prgtype = $("#prgtype option:selected").val()
         var prgclassid = $("#programmeclass option:selected").val()
@@ -569,6 +575,8 @@
     })
     $("#programme").change(function () {
         $('#style-3').dataTable().fnClearTable();
+        $("#semester").empty()
+        $("#exam").empty()
         var prgid = $("#programme option:selected").val()
         var token = '{{csrf_token}}'
         var res = jQuery.ajax
@@ -599,6 +607,7 @@
 
     $("#semester").change(function () {
         $('#style-3').dataTable().fnClearTable();
+        $("#exam").empty()
         var prgid = $("#programme option:selected").val()
         var sem = $("#semester option:selected").val()
         var token = '{{csrf_token}}'
@@ -715,7 +724,10 @@
         prg_class_list.push(prg_class)
         semester.push(sem)
         exam.push(exm)
-        var data_col_list = { "programme_type": Progm_type_list, "programme_group": Prgm_grp_list, "programme_class": prg_class_list, "programme": prg_list }
+        var data_col_list = {
+            "programme_type": Progm_type_list, "programme_group": Prgm_grp_list, "programme_class": prg_class_list,
+            "programme": prg_list, "semester": semester, "exam": exam
+        }
         var token = '{{csrf_token}}'
         var urls = "{% url 'result-abstract-print' %}"
         $.ajax({
