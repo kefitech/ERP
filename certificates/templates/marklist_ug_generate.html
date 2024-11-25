@@ -3078,7 +3078,10 @@
                         grade = result.grade
 
                     }
-                    semtotal+=total
+                    if (total !="-"){
+                        semtotal+=total
+                    }
+                    
                     tbody.append(
                         `<tr>
                             <td class="border-l">${result.courseCode}</td>
