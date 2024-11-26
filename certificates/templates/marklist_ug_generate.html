@@ -3081,6 +3081,12 @@
                     if (total !="-"){
                         semtotal+=total
                     }
+                    if (gradepoint == 0 && grade == "-"){
+                        credits="-"
+                    }
+                    else{
+                        credits =result.credits
+                    }
                     
                     tbody.append(
                         `<tr>
@@ -3091,7 +3097,7 @@
                             <td class="border-l">${total}</td>
                             <td class="border-l">${gradepoint}</td>
                             <td class="border-l">${grade}</td>
-                            <td class="border-l">${result.credits}</td>
+                            <td class="border-l">${credits}</td>
                             <td class="border-l">${creditpoint}</td>
                         </tr>`
                     )
@@ -3099,22 +3105,36 @@
                     
                 });
                 console.log(sgpa.length)
+                let roundedTotal = Math.round(semtotal * 10) / 10;
                 if (sgpa.length==0){
                     sgpaa=' - '
                     grade=' - '
-                    total_wgp =' '
+                   
                     grandTotal=' '
                     resultStatus='FAILED'
+                    roundedTotal="-"
+                    total_credits='-'
+                    total_wgp='-'
 
                 }
                 else if (sgpa.length!=0){
-                    if (data.sgpaList.sgpaMark[0].status==48){
+                    if (data.sgpaList.sgpaMark[0].status==48 && data.examTypeCheck === "Regular"){
                         
                         sgpaa=data.sgpaList.sgpaMark[0].sgpa
                         grade=data.sgpaList.sgpaMark[0].grade
                         total_wgp = total_wgp.toFixed(2)
                         grandTotal = data.grandTotal.toFixed(2)
                         resultStatus='PASSED'
+
+                    }
+                    else if (data.sgpaList.sgpaMark[0].status==48 && data.examTypeCheck != "Regular"){
+                        sgpaa=data.sgpaList.sgpaMark[0].sgpa
+                        grade=data.sgpaList.sgpaMark[0].grade
+                        total_wgp = "-"
+                        grandTotal = data.grandTotal.toFixed(2)
+                        resultStatus='PASSED'
+                        roundedTotal = "-"
+                        total_credits ="-"
 
                     }
                     else{
@@ -3128,9 +3148,9 @@
                 }
 
                 
-                let roundedTotal = Math.round(semtotal * 10) / 10;
+                
             
-            if (data.examTypeCheck === "Regular" && sgpa.length!==0) {
+            // if (data.examTypeCheck === "Regular" && sgpa.length!==0) {
                 tbody.append(
                    `<tr>
                              <td class="border-l" style="border-top: 1px solid gray;"></td>
@@ -3144,7 +3164,7 @@
                     <td class="border-l" style="border-top: 1px solid gray;">${total_wgp}</td>
                         </tr>`)
 
-            }
+            // }
             
              
                         
