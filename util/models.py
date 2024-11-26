@@ -4752,3 +4752,21 @@ class AnswerSheetUsed(Base):
 
     class Meta:
         db_table = "pgd_ans_sheet_used"
+
+class ProvisionalRankGenerateStatus(Base):
+    exam = models.ForeignKey(Examination,on_delete=models.CASCADE,blank=False,null=False)
+
+    class Meta:
+        db_table = "pgd_prov_rank_gen_status"
+
+class ProvisionalRankList(Base):
+    prov_rank_gen = models.ForeignKey(ProvisionalRankGenerateStatus,on_delete=models.CASCADE,blank=False,null=False)
+    candidate_code = models.CharField(max_length=20,null=False,blank=False)
+    rank = models.CharField(max_length=5,null=False,blank=False)
+    final_class = models.CharField(max_length=5,null=False,blank=False)
+    earned_total = models.CharField(max_length=10,null=False,blank=False)
+    agg_total = models.CharField(max_length=10,null=False,blank=False)
+    photo_url = models.CharField(max_length=5000,null=False,blank=False)
+
+    class Meta:
+        db_table = "pgd_prov_rank_list"
