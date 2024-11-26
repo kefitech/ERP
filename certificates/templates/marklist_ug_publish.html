@@ -2983,8 +2983,10 @@ padding-bottom: 17px;
                     grandTotal=' '
                 }
                 let roundedTotal = Math.round(semtotal * 10) / 10;
-                candidate_cert +=
-                    `<tr>
+
+                if (data.examTypeCheck === "Regular" && sgpa.length!==0) {
+                tbody.append(
+                   `<tr>
                              <td class="border-l" style="border-top: 1px solid gray;"></td>
                     <th class="border-l" style="text-align: left;border-top: 1px solid gray;">Total</th>
                     <td class="border-l" style="border-top: 1px solid gray;"></td>
@@ -2994,7 +2996,9 @@ padding-bottom: 17px;
                     <td class="border-l" style="border-top: 1px solid gray;"></td>
                     <td class="border-l" style="border-top: 1px solid gray;">${total_credits}</td>
                     <td class="border-l" style="border-top: 1px solid gray;">${total_wgp}</td>
-                        </tr>`
+                        </tr>`)
+
+            }
 
 
                                 if (intern_awarded == 0.0) {
