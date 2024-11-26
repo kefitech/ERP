@@ -7293,6 +7293,7 @@ class UGMarkListGenerate(APIView):
 
                 f_mark = Fernet(private_key.encode())
 
+                exam_type_check=[]
                 for exam_reg in examregs:
                     examreg = {exam_reg}
                     std_mrk_obj = StudentMarkList.objects.filter(
@@ -7358,8 +7359,10 @@ class UGMarkListGenerate(APIView):
                         exam_registration__in=examreg,
                         student_semester_course__student_semester__student_details__student__user_id=candidate,
                     ).exclude(status_id__in=[69,26])
-
-
+                    
+                    if examregcousr:  
+                        exam_type_check = examregcousr[0].exam_type.name 
+                    
                     examregcoursesmp =  ExamRegistrationCourseMapper.objects.filter(
                         exam_registration__in=examreg,
                         student_semester_course__student_semester__student_details__student__user_id=candidate
@@ -8354,6 +8357,7 @@ class UGMarkListGenerate(APIView):
                         student_semester__colg_batch_prgm_sem__prgm_semester__semester_id=examsem,
                         exam_reg_id=exam_reg.id
                     )
+                    
                     
 
 
@@ -9560,7 +9564,8 @@ class UGMarkListGenerate(APIView):
                         "attnd_grade":attnd_grade if program_class_id == 15
                         else "",
                         "totalcreditpoints":"{:.2f}".format(totalcreditpoints) if program_class_id == BPED else "",
-                        "totalcredits":totalcredits if program_class_id == BPED else "" 
+                        "totalcredits":totalcredits if program_class_id == BPED else "",
+                        "exam_type_check" : exam_type_check
                         # "apprvl_date": signed_date,
                     }
                     
@@ -22468,11 +22473,15 @@ class MarklistPortal(APIView):
                 ##----------------------------- Professional UG B.Ed and BPED-----------------------------##
                 elif (prgm_type_id == 8 and programme.programme_group_id == 3 and program_class_id==15) or (program_class_id == BPED) :
 
+                    exam_type_check=[]
                     
                     examregcousr = ExamRegistrationCourseMapper.objects.filter(
                         exam_registration__in=examreg,
                         student_semester_course__student_semester__student_details__student__user_id=candidate,
                         ).exclude(status_id__in=[69,26])
+                    
+                    if examregcousr:  
+                        exam_type_check = examregcousr[0].exam_type.name 
                     
                     
 
@@ -24461,7 +24470,8 @@ class MarklistPortal(APIView):
                         "attnd_grade":attnd_grade if program_class_id == 15
                         else "",
                         "totalcreditpoints":"{:.2f}".format(totalcreditpoints) if program_class_id == BPED else "",
-                        "totalcredits":totalcredits if program_class_id == BPED else "" 
+                        "totalcredits":totalcredits if program_class_id == BPED else "",
+                        "exam_type_check" : exam_type_check
                         # "apprvl_date": signed_date,
                     }
 

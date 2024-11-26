@@ -3130,7 +3130,8 @@
                 
                 let roundedTotal = Math.round(semtotal * 10) / 10;
             
-             tbody.append(
+            if (data.examTypeCheck === "Regular" && sgpa.length!==0) {
+                tbody.append(
                    `<tr>
                              <td class="border-l" style="border-top: 1px solid gray;"></td>
                     <th class="border-l" style="text-align: left;border-top: 1px solid gray;">Total</th>
@@ -3142,6 +3143,10 @@
                     <td class="border-l" style="border-top: 1px solid gray;">${total_credits}</td>
                     <td class="border-l" style="border-top: 1px solid gray;">${total_wgp}</td>
                         </tr>`)
+
+            }
+            
+             
                         
            
             
