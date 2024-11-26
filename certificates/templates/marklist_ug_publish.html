@@ -2942,6 +2942,14 @@ padding-bottom: 17px;
                     if (total !="-"){
                         semtotal+=total
                     }
+                    let roundedTotal = Math.round(semtotal * 10) / 10;
+
+                    if (gradepoint == 0 && grade == "-"){
+                        credits="-"
+                    }
+                    else{
+                        credits =result.credits
+                    }
                     candidate_cert += 
                         `<tr>
                             <td class="border-l">${result.courseCode}</td>
@@ -2951,7 +2959,7 @@ padding-bottom: 17px;
                             <td class="border-l">${total}</td>
                             <td class="border-l">${gradepoint}</td>
                             <td class="border-l">${grade}</td>
-                            <td class="border-l">${result.credits}</td>
+                            <td class="border-l">${credits}</td>
                             <td class="border-l">${creditpoint}</td>
                         </tr>`
                     
@@ -2960,17 +2968,26 @@ padding-bottom: 17px;
 
                 if (data.sgpaList.sgpaMark.length > 0) {
 
-                        if (data.sgpaList.sgpaMark[0].status==49){
+                    if (data.sgpaList.sgpaMark[0].status==49){
                         sgpaa=' - '
                         grade=' - '
                         total_wgp =' '
                         grandTotal=' '
                     }
-                    else if (data.sgpaList.sgpaMark[0].status==48){
+                    else if (data.sgpaList.sgpaMark[0].status==48 && data.examTypeCheck === "Regular"){
                         sgpaa=data.sgpaList.sgpaMark[0].sgpa
                         grade=data.sgpaList.sgpaMark[0].grade
                         total_wgp = total_wgp.toFixed(2)
                         grandTotal = data.grandTotal.toFixed(2)
+
+                    }
+                    else if (data.sgpaList.sgpaMark[0].status==48 && data.examTypeCheck != "Regular"){
+                        sgpaa=data.sgpaList.sgpaMark[0].sgpa
+                        grade=data.sgpaList.sgpaMark[0].grade
+                        total_wgp = "-"
+                        grandTotal = data.grandTotal.toFixed(2)
+                        roundedTotal = "-"
+                        total_credits ="-"
 
                     }
                     else
@@ -2979,13 +2996,15 @@ padding-bottom: 17px;
                 else{
                     sgpaa=' - '
                     grade=' - '
-                    total_wgp =' '
+                    total_wgp ='-'
                     grandTotal=' '
+                    roundedTotal="-"
+                    total_credits ="-"
                 }
-                let roundedTotal = Math.round(semtotal * 10) / 10;
+                
 
-                if (data.examTypeCheck === "Regular" && sgpa.length!==0) {
-                tbody.append(
+                // if (data.examTypeCheck === "Regular" && sgpa.length!==0) {
+                    candidate_cert += 
                    `<tr>
                              <td class="border-l" style="border-top: 1px solid gray;"></td>
                     <th class="border-l" style="text-align: left;border-top: 1px solid gray;">Total</th>
@@ -2996,9 +3015,9 @@ padding-bottom: 17px;
                     <td class="border-l" style="border-top: 1px solid gray;"></td>
                     <td class="border-l" style="border-top: 1px solid gray;">${total_credits}</td>
                     <td class="border-l" style="border-top: 1px solid gray;">${total_wgp}</td>
-                        </tr>`)
+                        </tr>`
 
-            }
+            // }
 
 
                                 if (intern_awarded == 0.0) {
