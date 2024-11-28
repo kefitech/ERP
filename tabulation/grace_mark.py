@@ -168,7 +168,6 @@ class GraceMarkSemAndExamList(ListAPIView):
 
     def post(self,request):
         try:
-            
             candidateCode = request.data.get("candidate_code")
             # user_auth = request.data.get("username")
             user_auth = request.user
@@ -262,7 +261,7 @@ class StudentMarkViewListing(APIView):
                 
                 StudentDetails["photo_url"] = image_url   
             else:
-                with open("pegado_portal/static/assets/img/default-avatar-profile.jpg", "rb") as imagefile:
+                with open("pegado/static/assets/img/default-avatar-profile.jpg", "rb") as imagefile:
                     img = base64.b64encode(imagefile.read()).decode()
                     StudentDetails["photo_url"] = img
             #-----------------------------------------------------To add Profile Pic - End ---------------------------------------------------------
