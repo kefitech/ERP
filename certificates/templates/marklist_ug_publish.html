@@ -2643,7 +2643,12 @@ padding-bottom: 17px;
                                                  
                                             });
 
-                                            let sgpaDisplay = data.resultStatus === "PASSED" ? `${sgpa[0].sgpa}` : '&nbsp';
+                                            let sgpaDisplay = "";
+                                            if (data.resultStatus === "PASSED" && sgpa.length > 0 && sgpa[0]?.sgpa) {
+                                                sgpaDisplay = `${sgpa[0].sgpa}`;
+                                            } else {
+                                                sgpaDisplay = '&nbsp'; // Default or placeholder value
+                                            }
 
                                             // $.each(sgpa, function (ind, sg) {
                                             //     //console.log(sg,'sg')
@@ -2942,7 +2947,7 @@ padding-bottom: 17px;
                     if (total !="-"){
                         semtotal+=total
                     }
-                    let roundedTotal = Math.round(semtotal * 10) / 10;
+                    
 
                     if (gradepoint == 0 && grade == "-"){
                         credits="-"
@@ -2965,6 +2970,7 @@ padding-bottom: 17px;
                     
                     
                 });
+                let roundedTotal = Math.round(semtotal * 10) / 10;
 
                 if (data.sgpaList.sgpaMark.length > 0) {
 

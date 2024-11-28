@@ -3104,7 +3104,7 @@
                    
                     
                 });
-                console.log(sgpa.length)
+                
                 let roundedTotal = Math.round(semtotal * 10) / 10;
                 if (sgpa.length==0){
                     sgpaa=' - '
@@ -3456,8 +3456,14 @@
                 // }
 
                 // <th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="3">Sem Total : ${sgpa[0].total}</th>
-
-                let sgpaDisplay = data.resultStatus === "PASSED" ? `${sgpa[0].sgpa}` : '&nbsp';
+             
+                
+                let sgpaDisplay = "";
+                if (data.resultStatus === "PASSED" && sgpa.length > 0 && sgpa[0]?.sgpa) {
+                    sgpaDisplay = `${sgpa[0].sgpa}`;
+                } else {
+                    sgpaDisplay = '&nbsp'; // Default or placeholder value
+                }
 
                 tbody.append(
                     `<th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="2">Semester : ${data.resultStatus}</th>
