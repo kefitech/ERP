@@ -7787,6 +7787,31 @@ class UGMarkListGenerate(APIView):
                                 plvffinalmark_list = float(
                                     plvffinalmark_list
                                 ) + float(stud_grc_value)
+                            
+                            
+                            studmodemarkplvf = StudentModerationMark.objects.filter(
+                                digital_false_no=digi_false
+                            ).all()
+                        
+                            if not studmodemarkplvf:
+                                studmodemarkplvf = "NA"
+
+                            else:
+                                stud_value = 0
+                                
+                                studmoder_mark_dict = {
+                                    "studexternal_mark": sum(mark_decrypt(mod.mark) for mod in studmodemarkplvf)
+                                }
+
+                                stud_value = studmoder_mark_dict["studexternal_mark"]
+                                
+                                plvffinalmark_list = float(plvffinalmark_list) + float(
+                                    stud_value
+                                )
+
+
+
+
                             # ------------------------------PLVF Mark Decryptions--------------------------#
                             cours_name = (
                                 plvf.student_semester_course.prgm_sem_course.course.title
@@ -8191,7 +8216,6 @@ class UGMarkListGenerate(APIView):
                         externalmark_list.append(finalmark_dict)
                         # externalmark_list.append(finalmark_dict)
                     # -------- Grade card fetching -----------------------------------
-
                     # (f"{externalmark_list=}")
                     not_attended_externals = (
                         DigitalFalseNumber.objects.select_related(
@@ -21075,6 +21099,31 @@ class MarklistPortal(APIView):
                                 plvffinalmark_list = float(
                                     plvffinalmark_list
                                 ) + float(stud_grc_value)
+                            
+
+
+                            studmodemarkplvf = StudentModerationMark.objects.filter(
+                                digital_false_no=digi_false
+                            ).all()
+                        
+                            if not studmodemarkplvf:
+                                studmodemarkplvf = "NA"
+
+                            else:
+                                stud_value = 0
+                                
+                                studmoder_mark_dict = {
+                                    "studexternal_mark": sum(mark_decrypt(mod.mark) for mod in studmodemarkplvf)
+                                }
+
+                                stud_value = studmoder_mark_dict["studexternal_mark"]
+                                
+                                plvffinalmark_list = float(plvffinalmark_list) + float(
+                                    stud_value
+                                )
+
+
+
                             # ------------------------------PLVF Mark Decryptions--------------------------#
                             cours_name = (
                                 plvf.student_semester_course.prgm_sem_course.course.title
