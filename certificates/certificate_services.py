@@ -640,7 +640,26 @@ class CertificateApplicationList(ListAPIView):
                         prgm_type_id = prgmsem.programme.programme_type
 
 
+                        if (pgm_cls_id == MPES) :
+                        
 
+                            # Extracting sgpa and total_cp from the sgpa_mark_obj_list
+                            sgpa_cp_list = [(float(entry['sgpa']), float(entry['total_cp'])) for entry in sgpa_mark_obj_list]
+
+                            # Calculating the sum of SGPA * total credit points
+                            total_weighted_sgpa = sum(sgpa * cp for sgpa, cp in sgpa_cp_list)
+
+                            # Calculating the total credit points
+                            total_credit_points = sum(cp for _, cp in sgpa_cp_list)
+
+                            # Calculate CGPA by dividing total weighted SGPA by total credit points
+                            if total_credit_points > 0:
+                                mpes_cgpa = total_weighted_sgpa / total_credit_points
+                                mpes_cgpa = float(str(mpes_cgpa)[:str(mpes_cgpa).find('.') + 4])
+                            else:
+                                mpes_cgpa = None
+                        
+                        
                         if (prgm_type_id.id == CSS) :
                 
                             sem_wise_courses =list(
@@ -791,6 +810,9 @@ class CertificateApplicationList(ListAPIView):
                         
                         elif prgm_type == 5:
                             grade_class = CSS_Grade(cgpa)
+
+                        elif pgm_cls_id == MPES:
+                            grade_class = finalMpesGrade(mpes_cgpa)
                             
                         
                         else:
@@ -1062,6 +1084,27 @@ class CertificateApplicationPrint(ListAPIView):
 
                 prgm_type_id = prgm.programme_type
 
+                if (pgm_cls_id == MPES) :
+                        
+
+                    # Extracting sgpa and total_cp from the sgpa_mark_obj_list
+                    sgpa_cp_list = [(float(entry['sgpa']), float(entry['total_cp'])) for entry in sgpa_mark_obj_list]
+
+                    # Calculating the sum of SGPA * total credit points
+                    total_weighted_sgpa = sum(sgpa * cp for sgpa, cp in sgpa_cp_list)
+
+                    # Calculating the total credit points
+                    total_credit_points = sum(cp for _, cp in sgpa_cp_list)
+
+                    # Calculate CGPA by dividing total weighted SGPA by total credit points
+                    if total_credit_points > 0:
+                        mpes_cgpa = total_weighted_sgpa / total_credit_points
+                        mpes_cgpa = float(str(mpes_cgpa)[:str(mpes_cgpa).find('.') + 4])
+                    else:
+                        mpes_cgpa = None
+                        
+                        
+
 
 
                 if (prgm_type_id.id == CSS) :
@@ -1217,7 +1260,9 @@ class CertificateApplicationPrint(ListAPIView):
                 elif prgm_type == 5:
                     grade_class = CSS_Grade(cgpa)    
                 
-                
+                elif pgm_cls_id == MPES:
+                    grade_class = finalMpesGrade(mpes_cgpa)
+                                  
                 else:
                     grade_class = find_grade_two(stud_det,pgm_cls_id)
                 
