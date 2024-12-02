@@ -154,13 +154,13 @@
                     {% for k in j.0.coursedetails %}
                     {% if k.prgmid == 95 %}
                         {% if k.courseid == 1438 or k.courseid == 21085 or k.courseid == 61523 %}
-                            <th class="border pth" colspan="17">{{ k.coursecode }}</th>
-                        {% else %}
                             <th class="border pth" colspan="12">{{ k.coursecode }}</th>
-                        {% endif %}
                         {% else %}
-                            <th class="border pth" colspan="12">{{ k.coursecode }}</th>
+                            <th class="border pth" colspan="11">{{ k.coursecode }}</th>
                         {% endif %}
+                    {% else %}
+                        <th class="border pth" colspan="11">{{ k.coursecode }}</th>
+                    {% endif %}
                     {% endfor %}
                     
                     <th class="border pth" rowspan="3">Cr.</th>   
@@ -422,12 +422,12 @@
                     {% for k in j.0.coursedetails %}
                     {% if k.prgmid == 95 %}
                         {% if k.courseid == 1438 or k.courseid == 21085 or k.courseid == 61523 %}
-                            <th class="border pth" colspan="17">{{ k.coursecode }}</th>
-                        {% else %}
                             <th class="border pth" colspan="12">{{ k.coursecode }}</th>
+                        {% else %}
+                            <th class="border pth" colspan="11">{{ k.coursecode }}</th>
                         {% endif %}
                     {% else %}
-                        <th class="border pth" colspan="12">{{ k.coursecode }}</th>
+                        <th class="border pth" colspan="11">{{ k.coursecode }}</th>
                     {% endif %} 
                     {% endfor %}
 
