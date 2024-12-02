@@ -173,7 +173,10 @@
                                                     <tr>
                                                         <td><p class="d-inline"><strong>&nbsp;09&nbsp;</strong>-&nbsp;Viva Pass Minimum</p></td>
                                                         <td><p class="d-inline"><strong>&nbsp;10&nbsp;</strong>-&nbsp;Max Viva Mark</p></td>
-                
+                                                        
+                                                    </tr>
+                                                    <tr>
+                                                        <td><p class="d-inline"><strong>&nbsp;11&nbsp;</strong>-&nbsp;Project Max Mark</p></td>
                                                     </tr>
 
                                                 </table>
@@ -203,6 +206,7 @@
                                                                 <th class="text-center">08</th>
                                                                 <th class="text-center">09</th>
                                                                 <th class="text-center">10</th>
+                                                                <th class="text-center">11</th>
                                                                 <th></th>
                                                             </tr>
                                                         </thead>
@@ -632,6 +636,7 @@
                     param8="NA"
                     param9="NA"
                     param10="NA"
+                    param11="NA"
                 }
                 else{
 // -------------------------------------------------------------------------------------------------
@@ -803,7 +808,28 @@
 
                         } 
                     }
+                
+// -------------------------------------------------------------------------------------------------
+
+                for (j=0;j<paramlength;j++)
+                    {
+                        if (res.data.pgmCrs[i].course[0].courseParam[j].code=="120")
+                    
+                        {
+                            param11=res.data.pgmCrs[i].course[0].courseParam[j].courseParamValue
+                            break;
+                        }
+                        else
+                        {
+                            param11="NA"
+
+                        } 
+                    }
+                
+                
+                
                 }
+                
 // -------------------------------------------------------------------------------------------------
                 
 
@@ -823,6 +849,7 @@
                     '<td class="text-center">'+param8+'</td>'+
                     '<td class="text-center">'+param9+'</td>'+
                     '<td class="text-center">'+param10+'</td>'+
+                    '<td class="text-center">'+param11+'</td>'+
                     '<td class="text-center"><label class="switch s-outline s-outline-primary mt-2 mr-2"> <input type="radio" name="selectswitch" onclick="updatebtnfn()" id='+res.data.pgmCrs[i].course[0].id+'> <span class="slider round"></span> </label></td>'+
                     '</tr>'
                         
@@ -874,6 +901,7 @@ function Update(){
     creditsval=($('#creditsval').val())
     viva_min=($('#viva-min').val())
     viva_max=($('#viva-max').val())
+    project_max=($('#project-max').val())
 
     x=crspamval.data.courseParam[0].courseParam
     swal({
@@ -896,7 +924,8 @@ function Update(){
                     "esa mark comparison percentage":seclvlcompval,
                     "credits":creditsval,
                     "viva pass minimum":viva_min,
-                    "max viva mark":viva_max
+                    "max viva mark":viva_max,
+                    "project max":project_max
                 }
                 var token="{{csrf_token}}";
                 blockUI();
@@ -1023,6 +1052,10 @@ function courseparam(){
                     '<tr id="viva-max-mark">'+
                     '<td class="text-center">10</td>'+
                     '<td>Max Viva Mark</td>'+
+                    '</tr>'+
+                    '<tr id="project-max-mark">'+
+                    '<td class="text-center">11</td>'+
+                    '<td>Project Max Mark</td>'+
                     '</tr>'
                 );
 
@@ -1180,6 +1213,23 @@ function courseparam(){
 
                     } 
                 }
+
+//------------------------------------------------------------------------------------------        
+
+                for (j=0;j<parameterlen;j++)
+                {  
+                    if (res.data.courseParam[i].courseParam[j].code=="120")
+                   
+                    {
+                        param11=res.data.courseParam[i].courseParam[j].courseParamValue
+                        break;
+                    }
+                    else
+                    {
+                        param11="NA"
+
+                    } 
+                }
 //------------------------------------------------------------------------------------------                  
                 $("#maxesa").append('<td><input style="background-color: white;" type="tel" class="form-control" id="maxesaval" onblur="myfn1()" value='+param1+'></td>')
                 $("#maxca").append('<td><input style="background-color: white;" type="tel" class="form-control" id="maxcaval" onblur="myfn2()"  value='+param2+'></td>')
@@ -1191,7 +1241,7 @@ function courseparam(){
                 $("#credits").append('<td><input style="background-color: white;" type="tel" class="form-control" id="creditsval" onblur="myfn8()" value='+param8+'></td>')
                 $("#viva-pass-min").append('<td><input style="background-color: white;" type="tel" class="form-control" id="viva-min" onblur="myfn9()" value='+param9+'></td>')
                 $("#viva-max-mark").append('<td><input style="background-color: white;" type="tel" class="form-control" id="viva-max" onblur="myfn10()" value='+param10+'></td>')
-                
+                $("#project-max-mark").append('<td><input style="background-color: white;" type="tel" class="form-control" id="project-max" onblur="myfn10()" value='+param11+'></td>')
                 // if (course_type == 'Internal Only')
                 // {   
                 //     $("#maxesaval").prop('disabled', true);

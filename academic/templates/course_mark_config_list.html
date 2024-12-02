@@ -173,6 +173,11 @@
                                         <td><p class="d-inline"><strong>&nbsp;10&nbsp;</strong>-&nbsp;Max Viva Mark</p></td>
 
                                     </tr>
+                                    <tr>
+                                        <td><p class="d-inline"><strong>&nbsp;11&nbsp;</strong>-&nbsp;Project Max Mark</p></td>
+                                        
+
+                                    </tr>
                                 </table>
                             </blockquote>
                         </div>
@@ -203,6 +208,7 @@
                                                 <th class="text-center">08</th>
                                                 <th class="text-center">09</th>
                                                 <th class="text-center">10</th>
+                                                <th class="text-center">11</th>
                                                 <!-- <th>Status</th> -->
                                             </tr>
                                         </thead>
@@ -551,6 +557,7 @@
                     param8="NA"
                     param9="NA"
                     param10="NA"
+                    param11="NA"
                 }
                 else{
                 // for (j=0;j<res.data.pgmCrs[i].course[0].courseParam.length;j++)
@@ -747,6 +754,23 @@
 
                         } 
                     }
+
+// -------------------------------------------------------------------------------------------------
+                
+                    for (j=0;j<paramlength;j++)
+                    {
+                        if (res.data.pgmCrs[i].course[0].courseParam[j].code=="120")
+                    
+                        {
+                            param11=res.data.pgmCrs[i].course[0].courseParam[j].courseParamValue
+                            break;
+                        }
+                        else
+                        {
+                            param11="NA"
+
+                        } 
+                    }
             }
 // -------------------------------------------------------------------------------------------------
 
@@ -769,6 +793,7 @@
                     '<td class="text-center">'+param8+'</td>'+
                     '<td class="text-center">'+param9+'</td>'+
                     '<td class="text-center">'+param10+'</td>'+
+                    '<td class="text-center">'+param11+'</td>'+
                     // '<td>'+pstatusbtn+'</td>'+
                     '</tr>'
 
