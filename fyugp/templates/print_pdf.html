@@ -1,0 +1,647 @@
+{% load static %}
+{% load custom_filters %}
+<!-- {% load static listfilter %} -->
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <style>
+            table {
+                margin: auto;
+                width: 100%;
+                border-collapse: collapse;
+            }
+            .border {
+                border: 1px solid black;
+                text-align: center;
+            }
+            .border-l {
+                /* border-left: 1px solid black; */
+                border: 1px solid black;
+                padding: 15px 10px 10px;
+                text-align: center;
+            }
+            
+            .border-qr {
+                border: 1px solid black;
+                padding: 12px 5px 7px;
+                text-align: center;
+            }
+            .pth {
+                padding: 8px;
+            }
+            .pth-extra{
+                padding: 8px 80px 8px;
+            }
+            .pth-small{
+                padding: 8px 2px 8px;
+            }
+            .inst {
+                border: none;
+                font-size: 15px;
+                text-align: left;
+                margin-top: 20px;
+                margin-bottom: 40px;
+            }
+            .inst-t {
+                padding: 7px 0px;
+            }
+            .inst-th {
+                padding: 5px 0px;
+            }
+            .space {
+                padding: 3px 0px;
+            }
+            /* Hide scrollbar for Chrome, Safari and Opera */
+            body::-webkit-scrollbar {
+            display: none;
+            width: 0;
+            height: 0;
+            background: transparent;
+            }
+
+            /* Hide scrollbar for IE, Edge and Firefox */
+            html, body {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+            }
+
+            @media print {
+                @page {
+                    size: A4 landscape; /* auto is default landscape; */
+                    margin: 0.4in !important;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <!-- BEGIN -->
+        <section class="main">
+            <table>
+                <tr>
+                    <th style="text-align: center;"><img src="{% static 'assets/img/uok_logo.png' %}" width="75px;" height="75px;"></th>                     
+                </tr>
+                <tr>
+                    <th style="text-align: center; font-size: 19px; padding: 5px 0px;">UNIVERSITY OF KERALA</th>
+                </tr>
+                <tr style="text-align: center; font-size: 11px;">
+                    <td style="width: auto; padding: 0px 0px 5px 0px;">Re-accredited&nbsp;by&nbsp;NAAC&nbsp;with&nbsp;A++ GRADE</td>
+                </tr>
+                <tr>
+                    <th align="right">{{now}}</th>
+                </tr>
+            </table>
+            <!-- University/ college Basket -->
+            {% if cur_select %}  
+                <table style="padding: 6px; font-size: 12px; font-weight: bold;">
+                    <tr><td width="20%"></td><td width="80%"></td></tr>
+                    {% if colname %}
+                        <tr><td align="center" colspan="2"><h1>College Basket</h1></td></tr>
+                    {% else %}
+                        <tr><td align="center" colspan="2"><h1>University Basket</h1></td></tr>
+                    {% endif %}
+                    
+                    <tr><td align="center" colspan="2"><hr></td></tr>
+
+                    {% if colname %}
+                        <tr><td align="left">College</td><td>: {{colname}}</td></tr>
+                    {% endif %}
+                    {% if yrofadmnTitle %}
+                        <tr><td align="left">Year of admission</td><td>: {{yrofadmnTitle}}</td></tr>
+                    {% endif %}
+                    {% if semTitle %}
+                        <tr><td align="left">Semester</td><td>: {{semTitle}}</td></tr>  
+                    {% endif %}
+                    {% if discTitle %}
+                        <tr><td align="left">Discipline</td><td>: {{discTitle}}</td></tr>
+                    {% endif %}        
+                </table>
+                <br>
+                <table  style="padding: 8px; border-radius: 1px; "  border="1"> 
+                    <tr>                        
+                        {% if withdesc == 1 %}
+                            {% if colname %}
+                                <td width="10%" align="center"><b>Category</b></td>
+                                <td width="20%" align="center"><b>Course Code</b></td>
+                                <td width="20%" align="center"><b>Course Name</b></td> 
+                                <td width="20%" align="center"><b>Entered by</b></td>
+                                <td width="10%" align="center"><b>Entered on</b></td> 
+                                <td width="20%" align="center"><b>Description</b></td>  
+                            {% else %}
+                                <td width="10%" align="center"><b>Category</b></td>
+                                <td width="20%" align="center"><b>Course Code</b></td>
+                                <td width="30%" align="center"><b>Course Name</b></td>  
+                                <td width="40%" align="center"><b>Description</b></td> 
+                            {% endif %}                             
+                        {% else %}
+                            {% if colname %}
+                                <td width="10%" align="center"><b>Category</b></td>
+                                <td width="20%" align="center"><b>Course Code</b></td>
+                                <td width="30%" align="center"><b>Course Name</b></td> 
+                                <td width="20%" align="center"><b>Entered by</b></td>
+                                <td width="20%" align="center"><b>Entered on</b></td>  
+                            {% else %}
+                                <td width="10%" align="center"><b>Category</b></td>
+                                <td width="20%" align="center"><b>Course Code</b></td>
+                                <td width="70%" align="center"><b>Course Name</b></td>  
+                            {% endif %}
+                        {% endif %}
+                    </tr> 
+                    {% for i in cur_select %}
+                        {% if discTitle %}
+                        {% else %}
+                            {% ifchanged i.discipline %}
+                                <tr><td colspan=
+                                    {% if colname and withdesc == 1%}"6"
+                                    {% elif colname and withdesc == 0%}"5"
+                                    {% elif not colname and withdesc == 1 %}"4"
+                                    {% else %}"3"
+                                    {% endif %} 
+                                    align="center"><b>Discipline: {{ i.discipline }}</b></td></tr>
+                            {% endifchanged %}
+                        {% endif %}
+                        {% if semTitle %}
+                        {% else %}
+                            {% ifchanged i.sem  %}
+                                <tr><td colspan=
+                                    {% if colname and withdesc == 1%}"6"
+                                    {% elif colname and withdesc == 0%}"5"
+                                    {% elif not colname and withdesc == 1 %}"4"
+                                    {% else %}"3"
+                                    {% endif %} 
+                                    ><b>Semester: {{ i.sem }}</b></td></tr>
+                            {% endifchanged %}
+                        {% endif %}
+                        <tr>  
+                            {% if colname %}     
+                                <td>{{ i.category }}</td>
+                                <td>{{ i.course_code }}</td>
+                                <td>{{ i.course_title }}</td> 
+                                <td>{{ i.full_name }}</td>
+                                <td>{{ i.created_on }}</td> 
+                            {% else %}                               
+                                <td>{{ i.category }}</td>
+                                <td>{{ i.course_code }}</td>
+                                <td>{{ i.course_title }}</td>  
+                            {% endif %} 
+                            {% if withdesc == 1 %}
+                                <td>{{ i.course_desc }}</td> 
+                            {% endif %}
+                        </tr>
+                    {% endfor %} 
+
+                </table>
+            <!-- discipline assignment -->
+            {% elif stfdisc_select %}   
+                <table style="padding: 6px; font-size: 12px; font-weight: bold;">
+                    <tr><td width="20%"></td><td width="80%"></td></tr>
+                    <tr><td align="center" colspan="2"><h1>Discipline Assignment</h1></td></tr>
+                    <tr><td align="center" colspan="2"><hr></td></tr>
+                    <tr><td align="left">College</td><td>: {{colname}}</td></tr>
+                </table>
+                <br>
+                <table  style="padding: 8px; border-radius: 1px; " border="1"> 
+                    <tr>
+                        <b>
+                        <td width="10%" align="center">Sl.No.</td>
+                        <td width="20%" align="center">Staff</td>
+                        <td width="50%" align="center">Discipline</td>
+                        </b>
+                    </tr> 
+                    {% for i in stfdisc_select %} 
+                    <tr>                                                             
+                        <td >{{forloop.counter}}</td>
+                        <td >{{i.stfname}}</td>
+                        <td >{{i.discname}}</td>                   
+                    </tr>
+                    {% endfor %}   
+                </table>  
+            <!-- course registration -->
+            {% elif stud_select %}   
+                <table style="padding: 6px; font-size: 12px; font-weight: bold;">
+                    <tr><td width="20%"></td><td width="80%"></td></tr>
+                    <tr><td align="center" colspan="2"><h1>Course Registration</h1></td></tr>
+                    <tr><td align="center" colspan="2"><hr></td></tr>
+                    <tr><td align="left">College</td><td>: {{colname}}</td></tr>
+                    <tr><td align="left">Year of admission</td><td>: {{yrofadmnTitle}}</td></tr>
+                    <tr><td align="left">Semester</td><td>: {{semTitle}}</td></tr>
+                    <tr><td align="left">Discipline</td><td>: {{discTitle}}</td></tr>
+                    <tr><td align="left">Course</td><td>: {{courseTitle}}</td></tr>
+                </table>
+                <br>
+                <table  style="padding: 8px; border-radius: 1px; " border="1"> 
+                    <tr>
+                        <b>
+                        <td width="5%" align="center">Sl.No.</td>                           
+                        <td width="35%" align="center">Name</td>
+                        <td width="15%" align="center">Candidate Code</td>
+                        <td width="25%" align="center">Course</td> 
+                        <td width="20%" align="center">Status</td>
+                        </b>
+                    </tr> 
+                    {% for i in stud_select %} 
+                        <tr>                                                             
+                            <td >{{forloop.counter}}</td>                            
+                            <td >{{i.name}}</td>  
+                            <td >{{i.candcod}}</td>  
+                            <td >{{i.disc_title}}</td>
+                            <td >{{i.sub_status}}</td>                   
+                        </tr>
+                    {% endfor %}   
+                </table>  
+            <!-- exam registration -->
+            {% elif examstud_select %}   
+                <table style="padding: 6px; font-size: 12px; font-weight: bold;">
+                    <tr><td width="20%"></td><td width="80%"></td></tr>
+                    <tr><td align="center" colspan="2"><h1>Exam Registration List</h1></td></tr>
+                    <tr><td align="center" colspan="2"><hr></td></tr>
+                    <tr><td align="left">College</td><td>: {{colname}}</td></tr>                 
+                    <tr><td align="left">Examination</td><td>: {{notfnTitle}}</td></tr>
+                </table>
+                <br>
+                {% if withcand == 1 %}
+                    <table style="padding: 8px; border-radius: 1px;" border="1">
+                        <tr>
+                            <td width="10%" align="center"><b>Candidate Code</b></td>
+                            <td width="20%" align="center"><b>Name</b></td>
+                            <td width="20%" align="center"><b>Programme</b></td>
+                            <td width="20%" align="center"><b>Status</b></td>
+                        </tr>
+                        {% for i in examstud_select %}
+                            {% ifchanged i.option_desc %}
+                                <tr><td colspan="5" align="center"><br><b>{{ i.option_desc }}</b></td></tr>
+                            {% endifchanged %}
+                                {% ifchanged i.course_code %}
+                                <tr>
+                                    <td><b>{{ i.course_code }}</b></td>
+                                    <td><b>{{ i.course_title }}</b></td>
+                                </tr>
+                                {% endifchanged %}
+                                <tr>                
+                                    <td>{{ i.candcod }}</td>
+                                    <td>{{ i.studname }}</td>
+                                    <td>{{ i.prgstud_title }}</td>
+                                    <td>{{ i.regn_status }}</td> 
+                                </tr>
+                        {% endfor %}
+                    </table>                
+                {%else%}
+                    <table  style="padding: 8px; border-radius: 1px; " border="1"> 
+                        <tr>
+                            <b>                                        
+                            <td width="10%" align="center">Course Code</td>
+                            <td width="40%" align="center">Course Title</td> 
+                            </b>
+                        </tr> 
+                        {% for i in examstud_select %}                         
+                            <tr>     
+                                {% ifchanged i.option_desc %}
+                                    <tr><td colspan="2" align="center"><br><b>{{ i.option_desc }}</b></td></tr>
+                                {% endifchanged %}                              
+                                {% ifchanged i.course_code %}                                                       
+                                    <td >{{i.course_code}}</td>  
+                                    <td >{{i.course_title}}</td>                                    
+                                {% endifchanged %}
+                            </tr>  
+                        {% endfor %}   
+                    </table> 
+                {% endif %}  
+            <!-- QP distribution -->
+            {% elif prg_select %} 
+                <table style="padding: 6px; font-size: 12px; font-weight: bold;">
+                    <tr><td width="20%"></td><td width="80%"></td></tr>
+                    <tr><td align="center" colspan="2"><h1>QP Distribution Report</h1></td></tr>
+                    <tr><td align="center" colspan="2"><hr></td></tr>
+                    <tr><td align="left">College</td><td>: {{colname}}</td></tr>                 
+                    <tr><td align="left">Examination</td><td>: {{notfnTitle}}</td></tr>
+                    <tr><td align="left">Exam date</td><td>: {{examTitle}}</td></tr>
+                </table>
+                <br>
+                <table  style="padding: 8px; border-radius: 1px; " border="1" align="center"> 
+                    <tr>
+                        <b>                       
+                        <td width="20%" align="center">Course Code</td>
+                        <td width="40%" align="center">Course Title</td> 
+                        <td width="10%" align="center">Registration Count</td>                        
+                        </b>
+                    </tr> 
+                    {% for i in prg_select %}   
+                        {% ifchanged i.prg_title %}
+                            <tr>
+                                <td colspan="3" >
+                                    <br><strong>{{i.prg_title}}</strong>
+                                </td>
+                            </tr>                                                     
+                        {% endifchanged %}
+                        <tr>                                                                
+                            <td >{{i.course_code}}</td>  
+                            <td >{{i.course_title}}</td>
+                            <td >{{i.cnt}}</td>  
+                        </tr>
+                    {% endfor %}   
+                    <tr>
+                        <td colspan="2"><br><strong>Total</strong></td>
+                        <td><strong>{{ total_cnt }}</strong></td>
+                    </tr>
+                </table> 
+            <!-- CA mark list -->
+            {% elif ca_select %}   
+                <table style="padding: 6px; font-size: 12px; font-weight: bold;">
+                    <tr><td width="20%"></td><td width="80%"></td></tr>
+                    <tr><td align="center" colspan="2"><h1>Semester Mark Register</h1></td></tr>
+                    <tr><td align="center" colspan="2"><hr></td></tr>
+                    <tr><td align="left">College</td><td>: {{colname}}</td></tr>                 
+                    <tr><td align="left">Examination</td><td>: {{notfnTitle}}</td></tr>
+                    <tr><td align="left">Discipline</td><td>: {{discTitle}}</td></tr>
+                    <tr><td align="left">Course</td><td>: {{courseTitle}}</td></tr> 
+                    <tr><td align="left">Entered By</td><td>:
+                        {% if distinct_entry_users %}
+                            {% for user in distinct_entry_users %}
+                                {% if user == '' %}
+                                    -
+                                {% else %}
+                                    {{ user }}
+                                {% endif %}
+                            {% endfor %}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td></tr>
+                    <tr><td align="left">Approved By</td><td>: 
+                        {% if distinct_apr_users %}
+                            {% for user in distinct_apr_users %}
+                                {% if user == '' %}
+                                    -
+                                {% else %}
+                                    {{ user }}
+                                {% endif %}
+                            {% endfor %}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td></tr>  
+                </table>
+                <br> 
+                <table style="padding: 8px; border-radius: 1px;" border="1">
+                    <tr>
+                        <tr>
+                            <th class="text-center" rowspan="3" style="width:5%;">Sl.No.</th>
+                            <th class="text-center" rowspan="3" style="width:10%;">CandCode</th>
+                            <th class="text-center" rowspan="3" style="width:25%;">Name</th>
+                            <th class="text-center" colspan="6" style="width:20%;">CA</th>                                            
+                            <th class="text-center" colspan="2" style="width:10%;">ESA</th> 
+                            <th class="text-center" rowspan="3" style="width:10%;">Exam Regn. Status</th>
+                            <th class="text-center" rowspan="3" style="width:5%;">Mark Entry Status</th>
+                            <th class="text-center" rowspan="3" style="width:30%;">Mark Entered on</th>
+                        </tr>                                                 
+                        <tr>
+                            <th class="text-center" colspan="3" >Theory</th>
+                            <th class="text-center" colspan="3" >Practical</th>
+                            <th class="text-center" rowspan="2" >Theory</th>
+                            <th class="text-center" rowspan="2" >Practical</th>
+                        </tr>
+                        <tr>
+                            <th class="text-center">FA</th>
+                            <th class="text-center">SA</th>
+                            <th class="text-center">Total</th>
+                            <th class="text-center">FA</th>
+                            <th class="text-center">SA</th>
+                            <th class="text-center">Total</th>
+                        </tr>
+                    </tr>
+                    {% for i in ca_select %}
+                        <tr>  
+                            <td align="center">{{forloop.counter}}</td>
+                            <td align="left">{{ i.candcod }}</td>
+                            <td align="left">{{ i.name }}</td>
+                            <td align="right">
+                                {% if i.ca_theory_fa %}
+                                    {% if i.ca_theory_fa|is_numeric %}
+                                        {% if i.ca_theory_fa < 10 %}
+                                            0{{ i.ca_theory_fa|floatformat:2 }}
+                                        {% else %}
+                                            {{ i.ca_theory_fa|floatformat:2 }} 
+                                        {% endif %}
+                                    {% else %}
+                                        {{ i.ca_theory_fa}} 
+                                    {% endif %}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td align="right">
+                                {% if i.ca_theory_sa %}
+                                    {% if i.ca_theory_sa|is_numeric %}
+                                        {% if i.ca_theory_sa < 10 %}
+                                            0{{ i.ca_theory_sa|floatformat:2 }}
+                                        {% else %}
+                                            {{ i.ca_theory_sa|floatformat:2 }} 
+                                        {% endif %}
+                                    {% else %}
+                                        {{ i.ca_theory_sa}} 
+                                    {% endif %}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td align="right">
+                                {% if i.ca_theory_sum %}
+                                    {% if i.ca_theory_sum|is_numeric %}
+                                        {% if i.ca_theory_sum < 10 %}
+                                            0{{ i.ca_theory_sum|floatformat:2 }}
+                                        {% else %}
+                                            {{ i.ca_theory_sum|floatformat:2 }} 
+                                        {% endif %}
+                                    {% else %}
+                                        {{ i.ca_theory_sum}} 
+                                    {% endif %}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td align="right">
+                                {% if i.ca_practical_fa %}
+                                    {% if i.ca_practical_fa|is_numeric %}
+                                        {% if i.ca_practical_fa < 10 %}
+                                            0{{ i.ca_practical_fa|floatformat:2 }}
+                                        {% else %}
+                                            {{ i.ca_practical_fa|floatformat:2 }} 
+                                        {% endif %}
+                                    {% else %}
+                                        {{ i.ca_practical_fa}} 
+                                    {% endif %}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td align="right">
+                                {% if i.ca_practical_sa %}
+                                    {% if i.ca_practical_sa|is_numeric %}
+                                        {% if i.ca_practical_sa < 10 %}
+                                            0{{ i.ca_practical_sa|floatformat:2 }}
+                                        {% else %}
+                                            {{ i.ca_practical_sa|floatformat:2 }} 
+                                        {% endif %}
+                                    {% else %}
+                                        {{ i.ca_practical_sa}} 
+                                    {% endif %}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td align="right">
+                                {% if i.ca_practical_sum %}
+                                    {% if i.ca_practical_sum|is_numeric %}
+                                        {% if i.ca_practical_sum < 10 %}
+                                            0{{ i.ca_practical_sum|floatformat:2 }}
+                                        {% else %}
+                                            {{ i.ca_practical_sum|floatformat:2 }} 
+                                        {% endif %}
+                                    {% else %}
+                                        {{ i.ca_practical_sum}} 
+                                    {% endif %}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td align="right">
+                                {% if i.esa_theory %}
+                                    {% if i.esa_theory|is_numeric %}
+                                        {% if i.esa_theory < 10 %}
+                                            0{{ i.esa_theory|floatformat:2 }}
+                                        {% else %}
+                                            {{ i.esa_theory|floatformat:2 }} 
+                                        {% endif %}
+                                    {% else %}
+                                        {{ i.esa_theory}} 
+                                    {% endif %}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td align="right">
+                                {% if i.esa_practical %}
+                                    {% if i.esa_practical|is_numeric %}
+                                        {% if i.esa_practical < 10 %}
+                                            0{{ i.esa_practical|floatformat:2 }}
+                                        {% else %}
+                                            {{ i.esa_practical|floatformat:2 }} 
+                                        {% endif %}
+                                    {% else %}
+                                        {{ i.esa_practical}} 
+                                    {% endif %}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td align="left">
+                                {% if i.regn_status %} 
+                                    {% if i.regn_status == 'HALLTICKET PUBLISHED' %} 
+                                        A C Published
+                                    {%else%} 
+                                        {{ i.regn_status }} 
+                                    {% endif %}
+                                {%else %} 
+                                     - 
+                                {% endif %}
+                            </td>
+
+                            <td align="left">
+                                {% if i.entry_status_id != 0 %} 
+                                    {% if i.apr_status_id != 0 %} 
+                                        {% if i.apr_status == 'LECTURE APPROVED' %} 
+                                            Tutor
+                                        {% elif i.apr_status == 'HOD APPROVED' %} 
+                                            HOD 
+                                        {%else%} 
+                                            {{ i.apr_status }} 
+                                        {% endif %}                                         
+                                    {%else %} 
+                                        Not Approved 
+                                    {% endif %}
+                                {%else %} 
+                                    Not Entered 
+                                {% endif %}
+                            </td> 
+                            <td align="left">{% if i.entered_on %} {{ i.entered_on }} {%else %} - {% endif %}</td>
+                        </tr>
+                    {% endfor %}
+                </table>
+            <!-- College Mark Entry Status -->
+            {% elif cst_select %} 
+                <table style="padding: 6px; font-size: 12px; font-weight: bold;">
+                    <tr><td width="20%"></td><td width="80%"></td></tr>
+                    <tr><td align="center" colspan="2"><h1>College Mark Entry Status</h1></td></tr>
+                    <tr><td align="center" colspan="2"><hr></td></tr>
+                    <tr><td align="left">College</td><td>: {{colname}}</td></tr>                 
+                    <tr><td align="left">Examination</td><td>: {{notfnTitle}}</td></tr>
+                    <tr><td align="left">Discipline</td><td>: {{discTitle}}</td></tr>
+                </table>
+                <br>
+                <table  style="padding: 8px; border-radius: 1px; " border="1" align="center"> 
+                    <tr>
+                        <b>                       
+                        <td width="20%" align="center">Course Code</td>
+                        <td width="40%" align="center">Course Title</td> 
+                        <td width="10%" align="center">Forwarded</td>  
+                        <td width="10%" align="center">Approved</td>                        
+                        </b>
+                    </tr> 
+                    {% for i in cst_select %}    
+                        <tr>                                                                
+                            <td >{{i.course_code}}</td>  
+                            <td >{{i.course_title}}</td>      
+                            <td >{% if i.apr_status_id == 8 or i.apr_status_id == 9 %} Y {% else %} N {% endif%}</td>  
+                            <td >{% if i.apr_status_id == 9 %} Y {% else %} N {% endif%}</td>                      
+                        </tr>
+                    {% endfor %}    
+                </table> 
+            <!-- University Mark Entry Status -->
+            {% elif ust_select %} 
+                <table style="padding: 6px; font-size: 12px; font-weight: bold;">
+                    <tr><td width="20%"></td><td width="80%"></td></tr>
+                    <tr><td align="center" colspan="2"><h1>University Mark Entry Status</h1></td></tr>
+                    <tr><td align="center" colspan="2"><hr></td></tr>            
+                    <tr><td align="left">Examination</td><td>: {{notfnTitle}}</td></tr>
+                    <tr><td align="left">Discipline</td><td>: {{discTitle}}</td></tr>
+                </table>
+                <br>
+                <table  style="padding: 8px; border-radius: 1px; " border="1" align="center"> 
+                    <tr>
+                        <b>                       
+                        <td width="20%" align="center">Course Code</td>
+                        <td width="40%" align="center">Course Title</td> 
+                        <td width="10%" align="center">Not Forwarded Colleges</td>  
+                        <td width="10%" align="center">Not Approved Colleges</td>                        
+                        </b>
+                    </tr> 
+                    {% for i in ust_select %}    
+                        <tr>                                                                
+                            <td >{{i.course_code}}</td>  
+                            <td >{{i.course_title}}</td>    
+                            <td >{% if i.apr_status_id == 0 %}{{i.college_code}}{%else%}-{% endif%} </td> 
+                            <td >{% if i.apr_status_id == 8 %}{{i.college_code}}{%else%}-{% endif%}</td> 
+                        </tr>
+                    {% endfor %}    
+                </table> 
+            {% endif %}   
+        </section>
+        <!-- END -->
+    </body>
+</html>
+
+<script src="{% static 'assets/js/libs/jquery-3.1.1.min.js' %}"></script>
+<script src="{% static 'assets/js/qr.js' %}"></script>
+<script type="text/javascript" src="{% static 'assets/js/jquery.qrcode.min.js' %}"></script>
+
+<script>
+    $(document).ready(function () {
+        window.print();
+    }); 
+</script>
+ 
+
+ 
+ 
+
+

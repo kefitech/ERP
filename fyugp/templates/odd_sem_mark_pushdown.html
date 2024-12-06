@@ -1,0 +1,393 @@
+{% extends 'base.html'%}
+{% load static %}
+{% block additional_styles %}
+    <!-- BEGIN GLOBAL MANDATORY STYLES -->
+    <link href="https://fonts.googleapis.com/css?family=Quicksand:400,500,600,700&display=swap" rel="stylesheet">
+    <!-- END GLOBAL MANDATORY STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{%static 'plugins/flatpickr/flatpickr.css'%}" rel="stylesheet" type="text/css">
+    <link href="{%static 'plugins/noUiSlider/nouislider.min.css'%}" rel="stylesheet" type="text/css">
+    <!-- END THEME GLOBAL STYLES -->
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link href="{%static 'assets/css/scrollspyNav.css'%}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/jquery-step/jquery.steps.css'%}">
+    <link rel="stylesheet" type="text/css" href="{%static 'assets/css/forms/theme-checkbox-radio.css'%}">
+    <link href="{%static 'plugins/flatpickr/custom-flatpickr.css'%}" rel="stylesheet" type="text/css">
+    <link href="{%static 'plugins/noUiSlider/custom-nouiSlider.css'%}" rel="stylesheet" type="text/css">
+    <link href="{%static 'plugins/bootstrap-range-Slider/bootstrap-slider.css'%}" rel="stylesheet" type="text/css">
+
+    <style>
+      
+        #dbl {
+            display: none;
+        }
+
+        /* Chrome, Safari, Edge, Opera */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+        }
+
+        /* Firefox */
+        input[type=number] {
+        -moz-appearance: textfield;
+        }
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+    </style>
+    <style>
+        #reason {
+            width: 500px;
+            height: 500px;
+            font-size: 20px; /* Adjust font size as needed */
+            text-align: left; /* Align text to the center */
+        }
+    
+        #reason::placeholder {
+            color: #999;
+            font-style: italic;
+            font-size: 20px; /* Ensure placeholder has the same font size */
+            text-align: center; /* Align the placeholder text to the center */
+        }
+    </style>
+   
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/datatables.css'%}">
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/dt-global_style.css'%}">
+    <!-- END PAGE LEVEL STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <script src="{%static 'plugins/sweetalerts/promise-polyfill.js'%}"></script>
+    <link href="{%static 'plugins/sweetalerts/sweetalert2.min.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{%static 'plugins/sweetalerts/sweetalert.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{%static 'assets/css/components/custom-sweetalert.css'%}" rel="stylesheet" type="text/css" />
+    <!-- END THEME GLOBAL STYLES -->
+{% endblock additional_styles %}
+
+{% block content %}
+    <!--  BEGIN CONTENT AREA  -->
+    <div class="row layout-top-spacing" id="cancel-row">
+        <div class="d-flex justify-content-between w-100">
+            <div id="date_time_picker" class=" layout-top-spacing">
+                <div class="seperator-header mx-3">
+                    <h4 class="">Odd Semester Mark Pushdown</h4>
+                </div>
+            </div>
+            <div>
+                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                    <ol class="breadcrumb bg-white mt-3">
+                        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                        <li class="breadcrumb-item active" aria-current="page"><span>Odd Semester Mark Pushdown</span>
+                        </li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+        <div class="container">
+            <div class="pl-4">
+                <form method="POST" action="{% url 'OddSemMarkPushDownSubmit' %}"   id="myForm" >
+                    {% csrf_token %}
+                    <div class="col mb-4" style="margin: auto;">
+                        <div class="filterz">                                
+                            <div class="row form-sec">
+                                <div class="col-6 mb-4 mt-1">
+                                    <div class="select">                                                
+                                        <select class="select-text" id="notfn_title" name="notfn_title" onchange="pop_College()"   required>
+                                            <option value="" disabled selected></option>
+                                            {% for i  in et_select %}
+                                            <option value="{{ i.notfn_title }}"  data-admnyr="{{ i.regularbatch }}" data-sem="{{ i.semester_id }}">{{i.notfn_title}}</option>
+                                            {% endfor %} 
+                                        </select>
+                                        
+                                        <span class="select-highlight"></span>
+                                        <span class="select-bar"></span>
+                                        <label class="select-label">Examination</label>
+                                        <input type="hidden" value="" id="admnyr" name="admnyr">
+                                        <input type="hidden" value="" id="sem" name="sem">
+                                    </div>
+                                </div>    
+                                <div class="col-6 mb-4 mt-1">
+                                    <div class="select">
+                                        <select class="select-text college_id" id="college_id" name="college_id" onchange="pop_Programme()" required>
+                                            <option value="" disabled selected></option>                                                                                                    
+                                        </select>
+                                        <span class="select-highlight"></span>
+                                        <span class="select-bar"></span>
+                                        <label class="select-label">College</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row form-sec">
+                                <div class="col-6 mb-4 mt-1">
+                                    <div class="select">
+                                        <select class="select-text prgm_id" id="prgm_id" name="prgm_id" onchange="pop_course()" required>
+                                            <option value="" disabled selected></option>                                            
+                                        </select>
+                                        <span class="select-highlight"></span>
+                                        <span class="select-bar"></span>
+                                        <label class="select-label">Programme</label>
+                                    </div>
+                                </div>        
+                                <div class="col-6 mb-4 mt-1">
+                                    <div class="select">
+                                        <select class="select-text" required id="course" name="course" onchange="pop_stud()" >
+                                        </select>
+                                        <span class="select-highlight"></span>
+                                        <span class="select-bar"></span>
+                                        <label class="select-label">Course</label>
+                                    </div>
+                                </div>                             
+                            </div> 
+                            
+                            <div class="row layout-top-spacing" id="msg" style="text-align: center;">
+                                <label style="font-size: 20px; color: #1b55e2;" id="lbl_msg"> </label>
+                            </div>
+                            
+                        </div>                                    
+                    </div>   
+                    <div class="col-12" style="text-align: center;" id="pushdown_div">
+                        <textarea id="reason" name="reason" required style="width:800px; height:100px;" placeholder="Reason" disabled></textarea><br>
+                        <button class="btn btn-primary mt-3 mb-2" type="submit" id="pushdown_button" disabled>PushDown</button>                         
+                    </div> 
+                
+                </form>
+            </div>
+        </div>
+
+       
+    </div>        
+    <!--  END CONTENT AREA  -->
+{% endblock content %}
+
+{% block head %}
+    <script src="{%static 'plugins/perfect-scrollbar/perfect-scrollbar.min.js'%}"></script>
+    <script src="{%static 'assets/js/app.js'%}"></script>
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+    <script src="{%static 'plugins/highlight/highlight.pack.js'%}"></script>
+    <script src="{%static 'assets/js/custom.js'%}"></script>
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{%static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{%static 'plugins/noUiSlider/nouislider.min.js'%}"></script>
+    <script src="{%static 'plugins/noUiSlider/custom-nouiSlider.js'%}"></script>
+    <script src="{%static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js'%}"></script>
+
+    <script src="{% static 'assets/js/libs/jquery-3.1.1.min.js' %}"></script>
+    <script src="{% static 'assets/js/qr.js' %}"></script>
+    <script type="text/javascript" src="{% static 'assets/js/jquery.qrcode.min.js' %}"></script>
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+    <script>
+        const cd_select = {{ cd_select|safe }};        
+        const programSelect = document.getElementById('prgm_id');
+        const collegeSelect = document.getElementById('college_id');
+    
+        function pop_College() {
+            const collegeSelect = document.getElementById('college_id');   
+            collegeSelect.innerHTML = "";        
+            const col_select = Array.from(new Set(cd_select.map(item => item.col_id)))
+                .map(col_id => cd_select.find(item => item.col_id === col_id));
+            col_select.sort((a, b) => a.col_cod.localeCompare(b.col_cod));
+            for (let i = 0; i < col_select.length; i++) {
+                const college = col_select[i];                 
+                const option = document.createElement('option');
+                option.value = college.col_id;
+                option.textContent = `${college.col_cod} - ${college.col_name}`;
+                option.selected = true;
+                collegeSelect.appendChild(option);
+            }
+            pop_Programme(); 
+        }
+
+        function pop_Programme() {             
+            const selectedColId = document.getElementById('college_id').value;
+            const ProgrammeSelect = document.getElementById('prgm_id');
+            ProgrammeSelect.innerHTML = '<option value="" disabled selected></option>';
+            const filteredProgrammes = cd_select.filter(item => item.col_id == selectedColId);
+            const uniqueProgrammes = Array.from(new Set(filteredProgrammes.map(item => item.id)));
+            uniqueProgrammes.sort((a, b) => {
+                const ProgrammeA = cd_select.find(item => item.id == a);
+                const ProgrammeB = cd_select.find(item => item.id == b);
+                return ProgrammeA.code.localeCompare(ProgrammeB.code);  
+            });
+            uniqueProgrammes.forEach(pgmId => {
+                const Programme = cd_select.find(item => item.id == pgmId);
+                const option = document.createElement('option'); 
+                option.value = Programme.id;
+                option.textContent = `${Programme.code} - ${Programme.title}`;
+                ProgrammeSelect.appendChild(option);
+            });
+        }
+        
+    </script>
+    <script>
+
+        document.getElementById("notfn_title").addEventListener("change", function() {
+            var selectedOption = this.options[this.selectedIndex];
+            var admnyr = selectedOption.getAttribute("data-admnyr");
+            var sem = selectedOption.getAttribute("data-sem");
+            document.getElementById("admnyr").value = admnyr;
+            document.getElementById("sem").value = sem;
+        });
+ 
+ 
+        async function pop_course() {
+            var discipline = document.getElementById("prgm_id").value;
+            var yrofadmn = document.getElementById("admnyr").value;
+            var sem = document.getElementById("sem").value;
+            var coursecategory = 0;
+            var batch_type = 'cur';
+            var desig = '{{desig}}';
+            var college_id = document.getElementById("college_id").value;
+            console.log(discipline,yrofadmn,sem,coursecategory,batch_type,desig,college_id);
+            
+            if (sem == 0 || yrofadmn == 0 || discipline == 0) {
+                alert("no data");
+                return;
+            }
+        
+            var popSelect = document.getElementById("course");
+            popSelect.innerHTML = "";  
+            
+            var url = "{% url 'getColYrAdSemDisCourse' %}?discipline=" + encodeURIComponent(discipline) +
+                "&yrofadmn=" + encodeURIComponent(yrofadmn) +
+                "&sem=" + encodeURIComponent(sem) +
+                "&coursecategory=" + encodeURIComponent(coursecategory) +
+                "&batch_type=" + encodeURIComponent(batch_type)+
+                "&college_id=" + encodeURIComponent(college_id);
+        
+            try {                
+                const response = await fetch(url);
+                const data = await response.json();
+
+                var option = document.createElement("option");
+                option.value = 0;
+                option.text = "";
+                popSelect.appendChild(option);
+        
+                if (Array.isArray(data.Data)) {                    
+                    for (const pop of data.Data) {                            
+                        var option = document.createElement("option");
+                        option.value = pop.course_id;
+                        option.text = pop.course_code + ' - ' + pop.course_title;
+                        popSelect.appendChild(option);                         
+                    }
+                } else {
+                    alert("no data");
+                    console.error("Data received from server is not an array:", data.Data);
+                }
+            } catch (error) {
+                console.error("Error fetching sections:", error);
+            }
+            document.getElementById("submit_button").disabled = false;
+        }
+  
+        async function pop_stud( ) {
+            var discipline = document.getElementById("prgm_id").value;
+            var yrofadmn = document.getElementById("admnyr").value;
+            var sem = document.getElementById("sem").value;
+            var course = document.getElementById("course").value;
+            var chk_print = 0;
+            var college_id = document.getElementById("college_id").value;
+            const lblMsg = document.getElementById("lbl_msg");
+            var pushdown_button = document.getElementById("pushdown_button");
+            var reason = document.getElementById("reason");
+
+            
+
+            if (!discipline || !yrofadmn || !sem || !course) {
+                console.error("Missing required parameters");
+                return;
+            }
+        
+            try {
+                let CourseRegd = 0;
+                let chk_print = 0;
+                const currentDate = new Date();
+                let entryLastDate = new Date();  
+        
+                const url = `{% url 'getCourseRegdCandidates' %}` +
+                    `?programme_id=${encodeURIComponent(discipline)}&` +
+                    `batch_id=${encodeURIComponent(yrofadmn)}&` +
+                    `semester_id=${encodeURIComponent(sem)}&` +
+                    `course_id=${encodeURIComponent(course)}&` +
+                    `college_id=${encodeURIComponent(college_id)}&` +
+                    `chk_print=${encodeURIComponent(chk_print)}`;
+        
+                const response = await fetch(url);
+                const data = await response.json();
+                if (Array.isArray(data.Data)) {
+                    CourseRegd = data.Data.length;
+                    data.Data.forEach((stud) => {
+                        entryLastDate = stud.ca_mark_entry_last_date ? new Date(stud.ca_mark_entry_last_date) : entryLastDate;
+                    });
+                }
+        
+                const url2 = `{% url 'getCAentrdCandidates' %}` +
+                `?programme_id=${encodeURIComponent(discipline)}&` +
+                `batch_id=${encodeURIComponent(yrofadmn)}&` +
+                `semester_id=${encodeURIComponent(sem)}&` +
+                `course_id=${encodeURIComponent(course)}&` +
+                `college_id=${encodeURIComponent(college_id)}`;
+
+                const response2 = await fetch(url2);
+                if (!response2.ok) {
+                    throw new Error("Failed to fetch CA entered data");
+                }
+        
+                const data2 = await response2.json();               
+                const desig = '{{ desig }}'; 
+                let caEntrd = 0;
+        
+                if (Array.isArray(data2.Data) && data2.Data.length !== 0) {
+                    let rows = '';
+                    caEntrd = data2.Data.length;
+        
+                    data2.Data.forEach((stud, index) => {
+                        lblMsg.innerHTML = "";  
+                        if (stud.entry_status_id != 0){ // if mark entered            
+                            if (stud.apr_status_id === 0) { // if not forwarded
+                                lblMsg.innerHTML = "Lecturer Entered";                               
+                            } else if (stud.apr_status_id === 8) {
+                                lblMsg.innerHTML = "Lecturer Approved";         
+                            } else if (stud.apr_status_id === 9) {
+                                lblMsg.innerHTML = "HOD Approved";  
+                                pushdown_button.disabled = false; // Enable     
+                                reason.disabled = false; // Enable     
+                            }                    
+                            if (entryLastDate && currentDate > entryLastDate) {
+                                lblMsg.innerHTML += " (Date Over)";  
+                            }                                     
+                        }
+                    });        
+                   
+                } else {
+                    lblMsg.innerHTML = "No data available"; 
+                }
+            } catch (error) {
+                console.error("Error fetching data: ", error);
+                alert("There was an error fetching the data. Please try again later.");
+            }
+        }
+         
+    </script>
+ 
+
+{% endblock head %}

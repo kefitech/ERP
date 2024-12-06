@@ -24,9 +24,7 @@ urlpatterns = [
 
     path("HTView/",views.HTView,name="HTView"),  
     path("HTViewSubmit/",views.HTViewSubmit,name="HTViewSubmit"), 
-
-    # -------------------------------------------------------------------------------------
-
+ 
     path("getCourseDistributionExam/",views.getCourseDistributionExam,name="getCourseDistributionExam"), 
     path("getExamScheduleDetails/",views.getExamScheduleDetails,name="getExamScheduleDetails"), 
     path("getExamRegisteredCands/",views.getExamRegisteredCands,name="getExamRegisteredCands"), 
@@ -34,9 +32,15 @@ urlpatterns = [
     path("getHallticketInstructions/",views.getHallticketInstructions,name="getHallticketInstructions"), 
     path("chkHallticketPublished/",views.chkHallticketPublished,name="chkHallticketPublished"), 
 
-
-    
-    
+    path("IPPrint/",views.IPPrint,name="IPPrint"),       
+    path("IPPrintSubmit/",views.IPPrintSubmit,name="IPPrintSubmit"), 
+    path("getBasket/",views.getBasket,name="getBasket"),
+    path("getExamScheduledCourses/",views.getExamScheduledCourses,name="getExamScheduledCourses"), 
+    path("OddSemMarkPushDown/",views.OddSemMarkPushDown,name="OddSemMarkPushDown"),       
+    path("OddSemMarkPushDownSubmit/",views.OddSemMarkPushDownSubmit,name="OddSemMarkPushDownSubmit"), 
+    path("getColYrAdSemDisCourse/",views.getColYrAdSemDisCourse,name="getColYrAdSemDisCourse"),  
+    path("getCourseRegdCandidates/",views.getCourseRegdCandidates,name="getCourseRegdCandidates"),  
+    path("getCAentrdCandidates/",views.getCAentrdCandidates,name="getCAentrdCandidates"),      
  
     
 ]

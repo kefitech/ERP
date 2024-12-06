@@ -30,7 +30,6 @@ getAllCollege_url = URL+"/getAllCollege"
 addDateExtension_url = URL+"/addDateExtension"
 delDateExtension_url = URL+"/delDateExtension"
 getInstitutionPlanDetails_url = URL + "/getInstitutionPlanDetails"
-
 getProgrammeType_url = URL + "/getProgrammeType"
 getExaminationType_url = URL + "/getExaminationType"
 getQpDeliveryType_url = URL + "/getQpDeliveryType"
@@ -46,8 +45,7 @@ addExamSchedule_url = URL + "/addExamSchedule"
 getExamScheduleDetails_url = URL + "/getExamScheduleDetails"
 getExamScheduleDetailsWithCourse_url = URL + "/getExamScheduleDetailsWithCourse"
 approveExamSchedule_url = URL + "/approveExamSchedule"
-deleteExamSchedule_url = URL + "/deleteExamSchedule"
- 
+deleteExamSchedule_url = URL + "/deleteExamSchedule" 
 getColDisc_url = URL + "/getColDisc"
 getExamRegisteredCands_url = URL + "/getExamRegisteredCands"
 setHallticketStatus_url = URL + "/setHallticketStatus"
@@ -55,18 +53,33 @@ getStudentSemRegCors_url = URL + "/getStudentSemRegCors"
 getHallticketInstructions_url = URL + "/getHallticketInstructions"
 addHallticket_url = URL + "/addHallticket"
 chkHallticketPublished_url = URL + "/chkHallticketPublished"
-
 getCourseDesc_url = URL + "/getCourseDesc"
+getBasketPrint_url = URL+"/getBasketPrint"
+getcrscat_url = URL+"/getCourseCategory"
+getColYrAdSemstfdisc_url = URL+"/getColYrAdSemStfDiscDet"
+getCourseRegdCandidates_url = URL+"/getCourseRegdCandidates"
+getExamScheduledCourses_url = URL + "/getExamScheduledCourses"
+getCAentrdCandidates_url = URL + "/getCAentrdCandidates"
+getExamRegisteredCandswithCourse_url = URL + "/getExamRegisteredCandswithCourse"
+getstfdisccomb_url = URL+"/getColStfDiscDetCombined"
+getProgramme_url = URL + "/getProgramme"
+getColYrAdSemDisCourse_url = URL+"/getColYrAdSemDisCourse"
+approveCAmark_url = URL + "/approveCAmark"
+getCAentrdStatus_url = URL + "/getCAentrdStatus"
+
 ######################################################################################################
 
 def getuserdetails(request):   
     user = request.user    
-    userid = UserProfiles.objects.get(user = user).id   
+    userid = UserProfiles.objects.get(user = user).id
+    desig = "staff"  
 
     context={
         'userid':userid,
+        'desig':desig,
     }
     return context
+
 
 def addLog(request,created_by_id, event_name, description):
     ip_address = socket.gethostbyname(socket.gethostname())
@@ -310,8 +323,7 @@ def getCourseDesc(request):
     if response.status_code == 200:
         select = response.json()
     else:
-        select = []
-    print(select)
+        select = [] 
     return JsonResponse({'Data': select})
 
 ######################################################################################################    
@@ -882,4 +894,558 @@ def HTViewSubmit(request):
         logger.error(e, exc_info=True)
         return JsonResponse({'error': 'An error occurred'}, status=500)
  
+def IPPrint(request):
+    try:    
+        context = getuserdetails(request)
+        desig = context['desig']
+        college_id = 0
+        chk_print = 1    
+        college_select = getAllCollege(request,0)  
+        yrofadmn_select = getColYrofadmn(request,0,chk_print) 
+        batch_id = yrofadmn_select[0]['id']
+        sem_select = getColYrAdSemesterWithvalue (request,0,0,chk_print)      
+        disc_select = getColYrAdSemDisciplineAllotted4StaffWithValue(request, 0, 0, 0, 0, chk_print)        
+        crscat_select = getcourseCategoryWithvalue (request, chk_print, desig)  
+        cur_select = getBasketWithValue(request,0,0,0,college_id,batch_id) 
+        et_select = getExamDetails(request)  
+        year = timezone.now().year
+        date_list=[]
+        for y in range(year, year+2):
+            date_list.append(y)      
+        context = {
+            'yrofadmn_select': yrofadmn_select,
+            'sem_select': sem_select,
+            'disc_select': disc_select,
+            'crscat_select':crscat_select,
+            'college_select':college_select,
+            'college_id':college_id,
+            'cur_select':cur_select,
+            'datelist':date_list,
+            'et_select':et_select
+        }
+        return render(request, 'print.html',context)
+    except Exception as e:
+        logger.error(e, exc_info=True)
+        return pagination_response(
+            False,
+            INTERNAL_SERVER_ERROR,
+            {},
+            BAD_GATEWAY_ERROR_CODE,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
+
+def IPPrintSubmit(request):
+    try:
+        if request.method == 'POST': 
+            college_select = getAllCollege(request,0)  
+            college_id = int(request.POST.get('college', 0))  
+            college_info = next((college for college in college_select if college['college_id'] == college_id), None)
+            if college_info:
+                colcod = college_info['college_code']
+                colname = college_info['college_name']  + ' (' + colcod + ')'  
+             
+            selected_option = request.POST.get('radio_field') 
+            if selected_option == 'da': # discipline assignment        
+                stfdisc_select = getStaffDisciplineDetails(request, college_id)
+                context = {             
+                    'stfdisc_select': stfdisc_select,
+                    'colname': colname,
+                    'now':datetime.datetime.now()
+                } 
+            elif selected_option == 'cr': # course registration        
+                yrofadmnTitle = request.POST.get('yrofadmnTitle', 0)
+                semTitle = request.POST.get('semTitle', 0)
+                discTitle = request.POST.get('discTitle', 0) 
+                courseTitle = request.POST.get('courseTitle', 0) 
+
+
+                programme_id = request.POST.get('discipline', 0)
+                course_id = request.POST.get('course', 0)
+                semester_id = request.POST.get('sem', 0)
+                batch_id = request.POST.get('yrofadmn', 0)
+                chk_print = 0
+
+                stud_select = getCourseRegdCandidatesWithValue(request,college_id,batch_id,semester_id,programme_id,course_id,chk_print) 
+                
+                context = {             
+                    'stud_select': stud_select,
+                    'colname': colname,
+                    'now':datetime.datetime.now(),
+                    'yrofadmnTitle':yrofadmnTitle,
+                    'semTitle':semTitle,
+                    'discTitle':discTitle,
+                    'courseTitle':courseTitle,
+                }  
+            elif selected_option == 'er': # exam registration       
+                notfnTitle = request.POST.get('notfnTitle', 0) 
+
+                semester_id = request.POST.get('sem_hidden', 0)
+                month = request.POST.get('month_hidden', 0)
+                year = request.POST.get('year_hidden', 0)
+                course_type_id = 0 
+
+                wc_selected = request.POST.get('wc')
+                if wc_selected == 'wc':
+                    withcand = 1
+                else:
+                    withcand = 0
  
+                response = requests.post( getExamRegisteredCandswithCourse_url, headers=headers,json={    
+                                                "college_id": college_id,                                            
+                                                "semester_id":semester_id,
+                                                "month": month,
+                                                "year": year,
+                                                "category_id": course_type_id
+                                                },data=None) 
+                
+                if response.status_code == 200:
+                    examstud_select = response.json()  
+                else:
+                    messages.error(request, 'INVALID DATA')
+                    return render(request, '404.html') 
+  
+                context = {             
+                    'examstud_select': examstud_select,
+                    'colname': colname,
+                    'now':datetime.datetime.now(),
+                    'notfnTitle':notfnTitle,
+                    'withcand':withcand
+                     
+                }             
+            elif selected_option == 'qp': # QP distribution       
+
+                semester = request.POST.get('sem_hidden') 
+                month = request.POST.get('month_hidden')  
+                year = request.POST.get('year_hidden')   
+                examdate = request.POST.get('examdate') 
+                disc_selected = request.POST.getlist('disc_selected[]') 
+
+                notfnTitle = request.POST.get('notfnTitle', 0) 
+                date_obj = datetime.datetime.strptime(examdate, "%Y-%m-%d")
+                examTitle = date_obj.strftime("%d-%m-%Y")
+                
+                select = getExamScheduledCoursesWithValue(request,college_id,semester,month,year,examdate)
+
+                prg_select = [program for program in select if str(program['prg_id']) in disc_selected] 
+                total_cnt = sum(item['cnt'] for item in prg_select)              
+
+                context = {             
+                    'prg_select': prg_select,
+                    'colname': colname,
+                    'now':datetime.datetime.now(),
+                    'notfnTitle':notfnTitle, 
+                    'examTitle':examTitle,
+                    'total_cnt':total_cnt
+                }
+            elif selected_option == 'ca': # CA mark list         
+
+                notfnTitle = request.POST.get('notfnTitle', 0) 
+                discTitle = request.POST.get('discTitle', 0) 
+                courseTitle = request.POST.get('courseTitle', 0) 
+
+                programme_id = request.POST.get('discipline')   
+                batch_id = request.POST.get('admnyr_hidden')  
+                semester_id = request.POST.get('sem_hidden')  
+                course_id = request.POST.get('course')      
+
+                ca_select = getCAentrdCandidatesWithValue(request,college_id,programme_id,batch_id,semester_id,course_id)
+                distinct_apr_users = set(entry['apr_user'] for entry in ca_select if entry['apr_user'] != '-') 
+                distinct_entry_users = set(entry['entry_user'] for entry in ca_select if entry['entry_user'] != '-')
+ 
+                context = {             
+                    'ca_select': ca_select,
+                    'colname': colname.upper(),
+                    'now':datetime.datetime.now(),
+                    'notfnTitle':notfnTitle.upper(), 
+                    'discTitle':discTitle.upper(),
+                    'courseTitle':courseTitle.upper(),
+                    'distinct_apr_users':distinct_apr_users ,
+                    'distinct_entry_users':distinct_entry_users 
+                }
+            elif selected_option == 'cst': # College Mark Entry Status     
+
+                notfnTitle = request.POST.get('notfnTitle', 0) 
+                discTitle = request.POST.get('discTitle', 0)               
+
+                programme_id = request.POST.get('discipline')   
+                batch_id = request.POST.get('admnyr_hidden')  
+                semester_id = request.POST.get('sem_hidden')  
+                course_id = 0    
+
+                ca_select = getCAentrdCandidatesWithValue(request,college_id,programme_id,batch_id,semester_id,course_id) 
+                unique_result_set = set(
+                    (item['apr_user'], item['course_code'], item['course_title'], item['entry_user'], item['apr_status_id'])
+                    for item in ca_select
+                )
+                cst_select = [
+                    {'apr_user': apr_user, 'course_code': course_code, 'course_title': course_title, 'entry_user': entry_user, 'apr_status_id': apr_status_id}
+                    for apr_user, course_code, course_title, entry_user, apr_status_id in unique_result_set
+                ]
+                cst_select.sort(key=lambda x: x['course_code'])
+                
+ 
+                context = {             
+                    'cst_select': cst_select,
+                    'colname': colname.upper(),
+                    'now':datetime.datetime.now(),
+                    'notfnTitle':notfnTitle.upper(), 
+                    'discTitle':discTitle.upper() 
+                }
+            elif selected_option == 'ust': # University Mark Entry Status       
+
+                notfnTitle = request.POST.get('notfnTitle', 0) 
+                discTitle = request.POST.get('discTitle', 0)                  
+
+                programme_id = request.POST.get('discipline')   
+                batch_id = request.POST.get('admnyr_hidden')  
+                semester_id = request.POST.get('sem_hidden')  
+                college_id = 0
+                course_id = 0    
+
+                chk_response = requests.post(getCAentrdStatus_url, headers=headers, json={"programme_id": programme_id,
+                                                                            "batch_id": batch_id,
+                                                                            "semester_id":semester_id,
+                                                                            "course_id":course_id,
+                                                                            "college_id":college_id
+                                                                            })  
+ 
+                if chk_response.status_code == 200:
+                    ust_select = chk_response.json()  
+ 
+                context = {             
+                    'ust_select': ust_select,
+                    'now':datetime.datetime.now(),
+                    'notfnTitle':notfnTitle.upper(), 
+                    'discTitle':discTitle.upper(), 
+                }
+            else: 
+                if selected_option == 'ub': # university basket  
+                    college_id = 1
+                    colname = ""
+                
+                programme_id = request.POST.get('discipline', 0)
+                course_type_id = request.POST.get('coursecategory', 0)
+                semester_id = request.POST.get('sem', 0)
+                batch_id = request.POST.get('yrofadmn', 0)
+                yrofadmnTitle = request.POST.get('yrofadmnTitle', 0)
+                semTitle = request.POST.get('semTitle', 0)
+                discTitle = request.POST.get('discTitle', 0) 
+                catTitle = request.POST.get('catTitle', 0)   
+  
+                cur_select = getBasketWithValue(request,programme_id,course_type_id,semester_id,college_id,batch_id)
+
+                wd_selected = request.POST.get('wd')
+                if wd_selected == 'wd':
+                    withdesc = 1
+                else:
+                    withdesc = 0
+                context = {
+                    'cur_select':cur_select,
+                    'colname':colname,
+                    'yrofadmnTitle':yrofadmnTitle,
+                    'semTitle':semTitle,
+                    'discTitle':discTitle,
+                    'now':datetime.datetime.now(),
+                    'withdesc':withdesc
+                }
+            return render(request, 'print_pdf.html',context)
+
+    except Exception as e:
+        logger.error(e, exc_info=True)
+        return pagination_response(
+            False,
+            INTERNAL_SERVER_ERROR,
+            {},
+            BAD_GATEWAY_ERROR_CODE,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
+
+def getColYrAdSemDisciplineAllotted4StaffWithValue(request, college_id, yrofadmn, sem, allotted_user_id, chk_print):                    
+    disc_response = requests.post(getColYrAdSemstfdisc_url, headers=headers, json={"college_id":college_id, 
+                                                                        "yrofadmn_id":yrofadmn, 
+                                                                        "sem_id":sem,
+                                                                        "allotted_user_id":allotted_user_id, 
+                                                                        "chk_print":chk_print})    
+    if disc_response.status_code == 200:
+        disc_select = disc_response.json() 
+    else:
+        disc_select = []     
+    return disc_select
+
+def getcourseCategoryWithvalue(request, chk_print, desig):
+    crscat_response = requests.post(getcrscat_url, headers=headers, json={"chk_print":chk_print, "desig":desig}) 
+    if crscat_response.status_code == 200:
+        crscat_select = crscat_response.json() 
+    else:
+        crscat_select = []   
+    return crscat_select
+
+def getBasketWithValue(request,programme_id,course_type_id,semester_id,college_id,batch_id):
+    disc_response = requests.post(getBasketPrint_url, headers=headers, json={
+        "pgm_id": programme_id,
+        "course_type_id": course_type_id, 
+        "sem_id": semester_id,
+        "college_id": college_id,
+        "batch_id": batch_id
+    })                    
+    if disc_response.status_code == 200:
+        cur_select = disc_response.json()  
+    else:
+        cur_select = [] 
+    return cur_select
+
+def getStaffDisciplineDetails(request,college_id):
+    stfdisc_response = requests.post(getstfdisccomb_url, headers=headers, json={"college_id": college_id}) 
+    if stfdisc_response.status_code == 200:
+        stfdisc_select = stfdisc_response.json() 
+    else:
+        stfdisc_select = []
+    return stfdisc_select
+
+def getCAentrdCandidatesWithValue(request,college_id,programme_id,batch_id,semester_id,course_id):
+ 
+    chk_response = requests.post(getCAentrdCandidates_url, headers=headers, json={"programme_id": programme_id,
+                                                                            "batch_id": batch_id,
+                                                                            "semester_id":semester_id,
+                                                                            "course_id":course_id,
+                                                                            "college_id":college_id
+                                                                            })  
+ 
+    if chk_response.status_code == 200:
+        chk_data = chk_response.json() 
+   
+        # decryption
+        if chk_data is not None:    
+            with open("pvt_key_me.pem", "r") as privatefile:
+                private_key = privatefile.read()
+            f = Fernet(private_key.encode())         
+            for item in chk_data:
+                ca_theory_fa = item['ca_theory_fa']   
+                if ca_theory_fa: 
+                    decrypted_message = f.decrypt(ca_theory_fa.encode())  
+                    if decrypted_message.isdigit():             
+                        item['ca_theory_fa'] = float(decrypted_message.decode())
+                    else:             
+                        item['ca_theory_fa'] = decrypted_message.decode()
+
+                ca_theory_sa = item['ca_theory_sa']
+                if ca_theory_sa:
+                    decrypted_message = f.decrypt(ca_theory_sa.encode())   
+                    if decrypted_message.isdigit():             
+                        item['ca_theory_sa'] = float(decrypted_message.decode())
+                    else:             
+                        item['ca_theory_sa'] = decrypted_message.decode()
+
+                ca_theory_sum = item['ca_theory_sum']
+                if ca_theory_sum:
+                    decrypted_message = f.decrypt(ca_theory_sum.encode())              
+                    if decrypted_message.isdigit():             
+                        item['ca_theory_sum'] = float(decrypted_message.decode())
+                    else:             
+                        item['ca_theory_sum'] = decrypted_message.decode()
+
+                ca_practical_fa = item['ca_practical_fa']
+                if ca_practical_fa:
+                    decrypted_message = f.decrypt(ca_practical_fa.encode())              
+                    if decrypted_message.isdigit():             
+                        item['ca_practical_fa'] = float(decrypted_message.decode())
+                    else:             
+                        item['ca_practical_fa'] = decrypted_message.decode()
+
+                ca_practical_sa = item['ca_practical_sa']
+                if ca_practical_sa:
+                    decrypted_message = f.decrypt(ca_practical_sa.encode())              
+                    if decrypted_message.isdigit():             
+                        item['ca_practical_sa'] = float(decrypted_message.decode())
+                    else:             
+                        item['ca_practical_sa'] = decrypted_message.decode()  
+
+                ca_practical_sum = item['ca_practical_sum']
+                if ca_practical_sum:
+                    decrypted_message = f.decrypt(ca_practical_sum.encode())              
+                    if decrypted_message.isdigit():             
+                        item['ca_practical_sum'] = float(decrypted_message.decode())
+                    else:             
+                        item['ca_practical_sum'] = decrypted_message.decode() 
+
+                esa_theory = item['esa_theory']
+                if esa_theory:
+                    decrypted_message = f.decrypt(esa_theory.encode())              
+                    if decrypted_message.isdigit():             
+                        item['esa_theory'] = float(decrypted_message.decode())
+                    else:             
+                        item['esa_theory'] = decrypted_message.decode() 
+
+                esa_practical = item['esa_practical']
+                if esa_practical:
+                    decrypted_message = f.decrypt(esa_practical.encode())              
+                    if decrypted_message.isdigit():             
+                        item['esa_practical'] = float(decrypted_message.decode())
+                    else:             
+                        item['esa_practical'] = decrypted_message.decode()    
+    else:
+        chk_data = []
+     
+    return chk_data
+
+def getExamScheduledCoursesWithValue(request,college_id,semester,month,year,examdate):  
+    if semester=='' or month=='' or year=='': 
+        select = []
+    else:
+        response = requests.post(getExamScheduledCourses_url, headers=headers, json={"college_id":college_id,
+                                                                            "semester":semester,
+                                                                            "month":month,
+                                                                            "year":year,
+                                                                            "examdate":examdate                                                                           
+                                                                            })       
+        if response.status_code == 200:
+            select = response.json()
+        else:
+            select = [] 
+    return select
+
+def getCourseRegdCandidatesWithValue(request,college_id,batch_id,semester_id,programme_id,course_id,chk_print):
+    stud_response = requests.post(getCourseRegdCandidates_url, headers=headers, json={"college_id":college_id, 
+                                                                                        "yrofadmn_id":batch_id, 
+                                                                                        "sem_id":semester_id,
+                                                                                        "pgm_id":programme_id,
+                                                                                        "course_id":course_id,
+                                                                                        "chk_print":chk_print})    
+                
+    if stud_response.status_code == 200:
+        stud_select = stud_response.json() 
+    else:
+        stud_select = []  
+    return stud_select
+
+def getBasket(request):
+    programme_id = request.GET.get('programme_id')  
+    course_type_id = request.GET.get('course_type_id')  
+    semester_id = request.GET.get('semester_id')  
+    college_id = request.GET.get('college_id')  
+    batch_id = request.GET.get('batch_id')  
+    cur_select = getBasketWithValue(request,programme_id,course_type_id,semester_id,college_id,batch_id) 
+    return JsonResponse({'Data': cur_select})  
+
+def getExamScheduledCourses(request):
+    college_id = int(request.POST.get('college', 0))  
+    semester = request.GET.get('semester') 
+    month = request.GET.get('month')  
+    year = request.GET.get('year')   
+    examdate = request.GET.get('examdate')  
+ 
+    select = getExamScheduledCoursesWithValue(request,college_id,semester,month,year,examdate)
+ 
+    return JsonResponse({'Data': select})
+
+def OddSemMarkPushDown(request):
+    try:
+        et_select = getExamDetails(request)  
+        cd_select = getColDisc(request)   
+        col_select = sorted(list({(i['col_id'], i['col_name'], i['col_cod']) for i in cd_select}),key=lambda x: x[2])
+        prg_select = sorted(list({(i['id'], i['title'], i['code']) for i in cd_select}), key=lambda x: x[2])           
+        context = {
+               'et_select':et_select,
+               'cd_select':cd_select,
+               'col_select':col_select,
+               'prg_select':prg_select,               
+        }   
+        return render(request, 'odd_sem_mark_pushdown.html',context)
+    except Exception as e:
+        logger.error(e, exc_info=True)
+        return pagination_response(
+            False,
+            INTERNAL_SERVER_ERROR,
+            {},
+            BAD_GATEWAY_ERROR_CODE,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,)
+    
+def OddSemMarkPushDownSubmit(request):
+    try:
+        if request.method == 'POST':  
+            context = getuserdetails(request)
+            created_by_id = context['userid']
+            college_id = int(request.POST.get('college_id', 0))  
+            batch_id = request.POST.get('admnyr')
+            semester_id = request.POST.get('sem')
+            programme_id = request.POST.get('prgm_id')
+            course_id = request.POST.get('course') 
+            reason = request.POST.get('reason') 
+            status_id = LECTURE_APPROVED
+            comments = "Lecture Approved" + " (" + reason + ")"
+
+            log_select = addLog(request, created_by_id, 'OddSemMarkListSubmit', "comments-"+comments+", programme_id-"+str(programme_id)+
+                                            ", college_id-"+str(college_id)+", batch_id-"+str(batch_id)+", course_id-"+str(course_id)+
+                                            ", semester_id-"+str(semester_id)+", created_by_id-"+str(created_by_id)+
+                                            ", status_id-"+str(status_id))
+                        
+            response = requests.post( approveCAmark_url, headers=headers,json={
+                                            "comments":comments,
+                                            "created_by_id":created_by_id,
+                                            "status_id":status_id,
+                                            "programme_id":programme_id,     
+                                            "college_id": college_id,
+                                            "batch_id": batch_id,
+                                            "course_id": course_id,
+                                            "semester_id":semester_id
+                                            },data=None) 
+            if response.status_code == 200:
+                data = response.json()  
+            else:
+                messages.error(request, 'INVALID DATA')
+                return render(request, '404.html') 
+        return OddSemMarkPushDown(request)
+    except Exception as e:
+        logger.error(e, exc_info=True)
+        return pagination_response(
+            False,
+            INTERNAL_SERVER_ERROR,
+            {},
+            BAD_GATEWAY_ERROR_CODE,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
+
+def getProgramme(request, user_id):
+    response = requests.post(getProgramme_url, headers=headers, json={"user_id":user_id}) 
+    if response.status_code == 200:
+        select = response.json() 
+    else:
+        select = []   
+    return select
+
+def getColYrAdSemDisCourse(request):    
+    college_id = request.GET.get('college_id')
+    discipline = request.GET.get('discipline')  
+    coursecategory = request.GET.get('coursecategory')  
+    sem = request.GET.get('sem')      
+    batch_id = request.GET.get('yrofadmn')    
+    batch_type = request.GET.get('batch_type') 
+    disc_response = requests.post(getColYrAdSemDisCourse_url, headers=headers, json={"pgm_id":discipline, 
+                                                                        "course_type_id":coursecategory, 
+                                                                        "sem_id":sem,
+                                                                        "college_id":college_id,
+                                                                        "batch_id":batch_id,
+                                                                        "batch_type":batch_type
+                                                                        })       
+    if disc_response.status_code == 200:
+        disc_select = disc_response.json()
+    return JsonResponse({'Data': disc_select})
+
+def getCourseRegdCandidates(request):
+    college_id = request.GET.get('college_id')
+    batch_id = request.GET.get('batch_id')
+    semester_id = request.GET.get('semester_id')
+    programme_id = request.GET.get('programme_id')
+    course_id = request.GET.get('course_id')
+    chk_print = request.GET.get('chk_print')
+    stud_select = getCourseRegdCandidatesWithValue(request,college_id,batch_id,semester_id,programme_id,course_id,chk_print)
+    return JsonResponse({'Data': stud_select})
+
+def getCAentrdCandidates(request):
+    college_id = request.GET.get('college_id')
+    programme_id = request.GET.get('programme_id')   
+    batch_id = request.GET.get('batch_id')  
+    semester_id = request.GET.get('semester_id')  
+    course_id = request.GET.get('course_id')   
+    chk_data = getCAentrdCandidatesWithValue(request,college_id,programme_id,batch_id,semester_id,course_id)
+    return JsonResponse({'Data': chk_data}, status=200)

@@ -1,0 +1,601 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block additional_styles %}
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link href="{%static 'assets/css/users/user-profile.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{%static 'assets/css/dashboard/dash_1.css'%}" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/dropify/dropify.min.css'%}">
+    <link href="{%static 'assets/css/users/account-setting.css'%}" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{%static 'assets/css/forms/theme-checkbox-radio.css'%}">
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/dt-global_style.css'%}">
+    <!--  END CUSTOM STYLE FILE  -->
+{% endblock additional_styles %} 
+
+{% block content %}
+<div class="layout-px-spacing" style="padding: 0px !important;">
+    <div class="row layout-top-spacing" id="cancel-row">
+        <div class="d-flex justify-content-between w-100">
+            <div id="date_time_picker" class=" layout-top-spacing">
+                <div class="seperator-header mx-3">  
+                    <h4 class="">Print</h4>
+                </div>
+            </div>
+            <div>
+                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                    <ol class="breadcrumb bg-white mt-3">
+                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                        <li class="breadcrumb-item active" aria-current="page"><span>Print</span>
+                        </li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+        <div class="container">
+            <div class="pl-4">
+                <div class="col mb-4" style="margin: auto;">
+                    <form method="POST" action="{% url 'IPPrintSubmit' %}"   id="myForm"   >
+                        <input type="hidden" id="yrofadmnTitle" name="yrofadmnTitle" value="">
+                        <input type="hidden" id="semTitle" name="semTitle" value="">
+                        <input type="hidden" id="discTitle" name="discTitle" value="">
+                        <input type="hidden" id="catTitle" name="catTitle" value="">
+                        <input type="hidden" id="courseTitle" name="courseTitle" value="">
+                        <input type="hidden" id="notfnTitle" name="notfnTitle" value="">
+                         
+                    
+                        {% csrf_token %} 
+                        <div class="filterz" id="filterz">
+                            <table  style="width:100%;" >
+                                <tr>
+                                    <td style="width:33%;">
+                                        <input type="radio" id="da" name="radio_field" value="da" onclick=populateBox('on')>
+                                        <label for="da">Discipline Assignment</label>
+                                    </td>
+                                    <td style="width:33%;">                             
+                                        <input type="radio" id="cb" name="radio_field" value="cb" onclick=populateBox('on')>
+                                        <label for="cb">College Basket</label>
+                                    </td>
+                                    <td style="width:33%;">
+                                        <input type="radio" id="ub" name="radio_field" value="ub" onclick=populateBox('on')>
+                                        <label for="ub">University Basket</label> 
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>                             
+                                        <input type="radio" id="cr" name="radio_field" value="cr" onclick=populateBox('on')>
+                                        <label for="ub">Course Registration List</label>    
+                                    </td>
+                                    <td>
+                                        <input type="radio" id="er" name="radio_field" value="er" onclick=populateBox('on')>
+                                        <label for="ub">Exam Registration List</label> 
+                                    </td>
+                                    <td>
+                                        <input type="radio" id="qp" name="radio_field" value="qp" onclick=populateBox('on')>
+                                        <label for="ub">QP Distribution</label>  
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <input type="radio" id="ca" name="radio_field" value="ca" onclick=populateBox('on')>
+                                        <label for="ub">Semester Mark Register</label>   
+                                    </td>
+                                    <td>
+                                        <input type="radio" id="cst" name="radio_field" value="cst" onclick=populateBox('on')>
+                                        <label for="ub">College Mark Entry Status</label> 
+                                    </td>
+                                    <td>
+                                        <input type="radio" id="ust" name="radio_field" value="ust" onclick=populateBox('on')>
+                                        <label for="ub">University Mark Entry Status</label>  
+                                    </td>
+                                </tr>
+                            </table>  
+
+                            <div class="filterz" id="selection">
+                                <div class="col-12 mb-4 mt-1">
+                                    <div class="select" id="college_div">
+                                        <select class="select-text"   id="college" name="college">                                            
+                                            {% comment %} <option value="" disabled selected></option> {% endcomment %}
+                                            {% for i in college_select %} 
+                                                {% if college_id|stringformat:"s" == '0' %}
+                                                    <option value="{{ i.college_id }}">{{ i.college_name }} ({{ i.college_code }})</option>
+                                                {% else %}
+                                                    {% if college_id|stringformat:"s" != '0' and college_id|stringformat:"s" == i.college_id|stringformat:"s" %}
+                                                        <option value="{{ i.college_id }}">{{ i.college_name }} ({{ i.college_code }})</option>
+                                                    {% endif %}     
+                                                {% endif %}                                               
+                                            {% endfor %}
+                                        </select>
+                                        <span class="select-highlight"></span>
+                                        <span class="select-bar"></span>
+                                        <label class="select-label">College</label>
+                                    </div>
+                                </div>
+                                <div class="col-12 mb-4 mt-1">
+                                    <div class="select" id ="yrofadmn_div">
+                                        <select class="select-text"   id="yrofadmn" name="yrofadmn">                                            
+                                            {% comment %} <option value="" disabled selected></option> {% endcomment %}
+                                            {% for i  in yrofadmn_select %}
+                                                <option value="{{ i.id }}">{{i.title}}</option>
+                                            {% endfor %}  
+                                        </select>
+                                        <span class="select-highlight"></span>
+                                        <span class="select-bar"></span>
+                                        <label class="select-label">Yrofadmn</label>
+                                    </div>
+                                </div>
+                                <div class="col-12 mb-4 mt-1">
+                                    <div class="select" id ="sem_div">
+                                        <select class="select-text"   id="sem" name="sem">
+                                            <option value="" disabled selected></option>
+                                            {% for i  in sem_select %}
+                                                <option value="{{ i.id }}">{{i.name}}</option>
+                                            {% endfor %} 
+                                        </select>
+                                        <span class="select-highlight"></span>
+                                        <span class="select-bar"></span>
+                                        <label class="select-label">Sem</label>                                        
+                                    </div>
+                                </div>
+                                <div class="col-12 mb-4 mt-1">
+                                    <div class="select"  id ="notfn_div">                                                
+                                        <select class="select-text" id="notfn_title" name="notfn_title"   >
+                                            <option value="" disabled selected></option>
+                                            {% for i in et_select %}
+                                                <option value="{{ i.notfn_title }}" data-admnyr="{{ i.regularbatch }}" data-month="{{ i.month }}" data-year="{{ i.year }}" data-sem="{{ i.semester_id }}">
+                                                    {{ i.notfn_title }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>                                                    
+                                        <span class="select-highlight"></span>
+                                        <span class="select-bar"></span>
+                                        <label class="select-label">Examination</label>    
+                                        <input type="hidden" value="" id="sem_hidden" name="sem_hidden">
+                                        <input type="hidden" value="" id="month_hidden" name="month_hidden">
+                                        <input type="hidden" value="" id="year_hidden" name="year_hidden">
+                                        <input type="hidden" value="" id="admnyr_hidden" name="admnyr_hidden">
+                                    </div>
+                                </div>      
+                                <div class="col-12 mb-4 mt-1">
+                                    <div class="select" id ="discipline_div">
+                                        <select class="select-text"    id="discipline" name="discipline" onchange="getcoursescript()">
+                                            <option value="" disabled selected></option>
+                                            {% for i  in disc_select %}
+                                                <option value="{{ i.id }}">{{i.title}} ({{i.code}})</option>
+                                            {% endfor %} 
+                                        </select>
+                                        <span class="select-highlight"></span>
+                                        <span class="select-bar"></span>
+                                        <label class="select-label">Discipline</label>                                        
+                                    </div>
+                                </div>
+                                <div class="col-12 mb-4 mt-1">
+                                    <div class="select" id="coursecategory_div">
+                                        <select class="select-text"   id="coursecategory" name="coursecategory">
+                                            <option value="" disabled selected></option>
+                                            {% for i  in crscat_select %}
+                                                <option value="{{ i.id }}">{{i.title}} ({{i.description}})</option>
+                                            {% endfor %} 
+                                        </select>
+                                        <span class="select-highlight"></span>
+                                        <span class="select-bar"></span>
+                                        <label class="select-label" >Course Category</label>                                         
+                                    </div>
+                                </div>  
+                                <div class="col-12 mb-4 mt-1">
+                                    <div class="select" id="course_div">
+                                        <select class="select-text"   id="course" name="course">
+                                            <option value="" disabled selected></option>
+                                        </select>
+                                        <span class="select-highlight"></span>
+                                        <span class="select-bar"></span>
+                                        <label class="select-label" >Course</label>                                         
+                                    </div>
+                                </div>  
+
+                                <div class="col-12 mb-4 mt-1"  id="examdate_div">
+                                    <div class="row form-sec">
+                                        <div class="col-12 mb-4 mt-1" style="background-color: #FFFFFF;">
+                                            <input onchange="populatecourse()" class="input-text" 
+                                            onfocus="(this.type='date')" onblur="(this.value == '' ? this.type='text' : this.type='date')" 
+                                            id="examdate" name="examdate" placeholder=" "  >
+                                            <label>Exam Date</label>
+                                            <div class="cover"></div>
+                                        </div>
+                                    </div>                    
+                                </div>  
+ 
+ 
+                                <div class="col-4 mb-4 mt-1">
+                                    <div id="wd_div">
+                                        <input type="radio" id="wd" name="wd" value="wd" >
+                                        <label for="ub" id="wdlabel">With Description</label>                                          
+                                    </div>
+                                </div> 
+                                <div class="col-4 mb-4 mt-1">
+                                    <div id="wc_div">
+                                        <input type="radio" id="wc" name="wc" value="wc" >
+                                        <label for="ub" id="wclabel">With Candidate Details</label>                                          
+                                    </div>
+                                </div> 
+                                <div class="col-4 mb-4 mt-1">
+                                    <div id="prg_div">
+                                        <label for="ub" id="clabel" >Programmes</label> 
+                                        <div id="courseContainer" style="border: 1px solid #ccc; padding: 10px; width: 900px; height: 300px; overflow-y: auto;">
+                                            <div id="checkboxList"></div>
+                                        </div>
+                                    </div>
+                                </div>                                
+                            </div>
+                            <div class="col-12" style="text-align: right; padding: 0px;">
+                                <button class="mt-1 btn btn-danger mb-1" type="button" id="reset1">Reset</button>
+                                <button class="mt-1 btn btn-primary mb-1" type="submit" value="Submit" id="button1" >Print</button>  
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="{%static 'plugins/dropify/dropify.min.js'%}"></script>
+<script src="{%static 'plugins/blockui/jquery.blockUI.min.js'%}"></script>
+<script src="{%static 'assets/js/users/account-settings.js'%}"></script>    
+<script>
+
+    window.onload = function() {     
+        var radioBtn = document.getElementById("da");
+        radioBtn.checked = true;
+        populateBox('on');  
+    }; 
+
+    window.onsubmit = function () {
+        var valueSelect = document.getElementById("yrofadmn");
+        var selectedvalueIndex = valueSelect.selectedIndex;              
+        var selectedOption = valueSelect.options[selectedvalueIndex];
+        var valueTitle = selectedOption.text;
+        document.getElementById('yrofadmnTitle').value = valueTitle;
+
+        var valueSelect = document.getElementById("sem");
+        var selectedvalueIndex = valueSelect.selectedIndex;  
+        if (selectedvalueIndex === 0 && document.getElementById("cr").checked == true) {
+            alert("Please select a sem");
+            event.preventDefault();
+        }    
+        var selectedOption = valueSelect.options[selectedvalueIndex];
+        var valueTitle = selectedOption.text;
+        document.getElementById('semTitle').value = valueTitle;
+
+        var valueSelect = document.getElementById("discipline");
+        var selectedvalueIndex = valueSelect.selectedIndex;    
+        if (selectedvalueIndex === 0 && document.getElementById("cr").checked == true) {
+            alert("Please select a discipline");
+            event.preventDefault();
+        }  
+        var selectedOption = valueSelect.options[selectedvalueIndex];
+        var valueTitle = selectedOption.text;
+        document.getElementById('discTitle').value = valueTitle;   
+
+        var valueSelect = document.getElementById("coursecategory");
+        var selectedvalueIndex = valueSelect.selectedIndex;      
+        var selectedOption = valueSelect.options[selectedvalueIndex];
+        var valueTitle = selectedOption.text;
+        document.getElementById('catTitle').value = valueTitle;    
+
+        var valueSelect = document.getElementById("course");
+        var selectedvalueIndex = valueSelect.selectedIndex;  
+        if (selectedvalueIndex === 0 && document.getElementById("cr").checked == true) {
+            alert("Please select a course");
+            event.preventDefault();
+        }     
+        var selectedOption = valueSelect.options[selectedvalueIndex];
+        var valueTitle = selectedOption.text;
+        document.getElementById('courseTitle').value = valueTitle;    
+        
+        var valueSelect = document.getElementById("notfn_title");
+        var selectedvalueIndex = valueSelect.selectedIndex;  
+        if (selectedvalueIndex === 0 && document.getElementById("er").checked == true) {
+            alert("Please select an exam");
+            event.preventDefault();
+        }     
+        var selectedOption = valueSelect.options[selectedvalueIndex];
+        var valueTitle = selectedOption.text;
+        document.getElementById('notfnTitle').value = valueTitle;       
+
+       
+        
+   
+    };
+
+    document.getElementById("notfn_title").addEventListener("change", function() {
+        // Get selected option
+        var selectedOption = this.options[this.selectedIndex];
+        
+        // Get corresponding values for admnyr and sem from data attributes        
+        var sem = selectedOption.getAttribute("data-sem");
+        var month = selectedOption.getAttribute("data-month");
+        var year = selectedOption.getAttribute("data-year");
+        var admnyr = selectedOption.getAttribute("data-admnyr");
+    
+        // Set the values in the hidden input fields        
+        document.getElementById("sem_hidden").value = sem;
+        document.getElementById("month_hidden").value = month;
+        document.getElementById("year_hidden").value = year;
+        document.getElementById("admnyr_hidden").value = admnyr;
+        
+    });
+
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        document.getElementById("reset1").addEventListener("click", function() {
+            document.getElementById("sem").selectedIndex = 0;
+            document.getElementById("discipline").selectedIndex = 0;
+            document.getElementById("coursecategory").selectedIndex = 0;   
+            document.getElementById("course").selectedIndex = 0;  
+            document.getElementById("notfn_title").selectedIndex = 0;     
+            document.getElementById("examdate").value = "";
+            document.getElementById("checkboxList").innerHTML = "";
+            var radioBtn = document.getElementById("wd");
+            radioBtn.checked = false;   
+            var radioBtn = document.getElementById("wc");
+            radioBtn.checked = false;             
+        });
+        document.getElementById("sem").addEventListener("click", function() {
+            document.getElementById("examdate").value = "";
+            document.getElementById("checkboxList").innerHTML = "";           
+        });
+        document.getElementById("notfn_title").addEventListener("click", function() {
+            document.getElementById("examdate").value = "";
+            document.getElementById("checkboxList").innerHTML = "";           
+        });
+ 
+    });
+</script>
+<script>
+    function populateBox(status){
+        var selectionBox = document.getElementById("selection");
+        if (status === 'on'){                                        
+            selectionBox.style.display = "block";  // Show the selection box
+        } else {
+            selectionBox.style.display = "none";   // Hide the selection box
+        }       
+        document.getElementById('sem').selectedIndex = 0;  
+        document.getElementById('discipline').selectedIndex = 0;  
+        document.getElementById('coursecategory').selectedIndex = 0;  
+        document.getElementById('course').selectedIndex = 0;  
+        document.getElementById('notfn_title').selectedIndex = 0;          
+        document.getElementById("checkboxList").innerHTML = "";
+ 
+
+        if(document.getElementById("da").checked == true){
+            document.getElementById('college_div').style.display = "block";// Show
+            document.getElementById('yrofadmn_div').style.display = "none";// Hide
+            document.getElementById('sem_div').style.display = "none";// Hide
+            document.getElementById('discipline_div').style.display = "none";// Hide
+            document.getElementById('coursecategory_div').style.display = "none";// Hide
+            document.getElementById('course_div').style.display = "none";// Hide
+            document.getElementById('wd_div').style.display = "none";// Hide
+            document.getElementById('notfn_div').style.display = "none";// Hide
+            document.getElementById('wc_div').style.display = "none";// Hide
+            document.getElementById('examdate_div').style.display = "none";// Hide
+            document.getElementById('prg_div').style.display = "none";// Hide            
+        }else if(document.getElementById("cb").checked == true){
+            document.getElementById('college_div').style.display = "block";// Show
+            document.getElementById('yrofadmn_div').style.display = "block";// Show
+            document.getElementById('sem_div').style.display = "block";// Show
+            document.getElementById('discipline_div').style.display = "block";// Show
+            document.getElementById('coursecategory_div').style.display = "block";// Show
+            document.getElementById('course_div').style.display = "none";// Hide
+            document.getElementById('wd_div').style.display = "block";// Show
+            document.getElementById('notfn_div').style.display = "none";// Hide
+            document.getElementById('wc_div').style.display = "none";// Hide
+            document.getElementById('examdate_div').style.display = "none";// Hide
+            document.getElementById('prg_div').style.display = "none";// Hide      
+        }else if(document.getElementById("ub").checked == true){
+            document.getElementById('college_div').style.display = "none";// Hide
+            document.getElementById('yrofadmn_div').style.display = "block";// Show
+            document.getElementById('sem_div').style.display = "block";// Show
+            document.getElementById('discipline_div').style.display = "block";// Show
+            document.getElementById('coursecategory_div').style.display = "block";// Show
+            document.getElementById('course_div').style.display = "none";// Hide
+            document.getElementById('wd_div').style.display = "block";// Show
+            document.getElementById('notfn_div').style.display = "none";// Hide
+            document.getElementById('wc_div').style.display = "none";// Hide
+            document.getElementById('examdate_div').style.display = "none";// Hide
+            document.getElementById('prg_div').style.display = "none";// Hide      
+        }else if(document.getElementById("cr").checked == true){
+            document.getElementById('college_div').style.display = "block";// Show
+            document.getElementById('yrofadmn_div').style.display = "block";// Show
+            document.getElementById('sem_div').style.display = "block";// Show
+            document.getElementById('discipline_div').style.display = "block";// Show
+            document.getElementById('coursecategory_div').style.display = "none";// Hide
+            document.getElementById('course_div').style.display = "block";// Show
+            document.getElementById('wd_div').style.display = "none";// Hide
+            document.getElementById('notfn_div').style.display = "none";// Hide
+            document.getElementById('wc_div').style.display = "none";// Hide
+            document.getElementById('examdate_div').style.display = "none";// Hide
+            document.getElementById('prg_div').style.display = "none";// Hide      
+        }else if(document.getElementById("er").checked == true){
+            document.getElementById('college_div').style.display = "block";// Show
+            document.getElementById('yrofadmn_div').style.display = "none";// Hide
+            document.getElementById('sem_div').style.display = "none";// Hide
+            document.getElementById('discipline_div').style.display = "none";// Hide
+            document.getElementById('coursecategory_div').style.display = "none";// Hide
+            document.getElementById('course_div').style.display = "none";// Hide
+            document.getElementById('wd_div').style.display = "none";// Hide
+            document.getElementById('notfn_div').style.display = "block";// Show           
+            document.getElementById('wc_div').style.display = "block";// Show
+            document.getElementById('examdate_div').style.display = "none";// Hide
+            document.getElementById('prg_div').style.display = "none";// Hide      
+        }else if(document.getElementById("qp").checked == true){
+            document.getElementById('college_div').style.display = "block";// Show
+            document.getElementById('yrofadmn_div').style.display = "none";// Hide
+            document.getElementById('sem_div').style.display = "none";// Hide
+            document.getElementById('discipline_div').style.display = "none";// Hide
+            document.getElementById('coursecategory_div').style.display = "none";// Hide
+            document.getElementById('course_div').style.display = "none";// Hide
+            document.getElementById('wd_div').style.display = "none";// Hide
+            document.getElementById('notfn_div').style.display = "block";// Show
+            document.getElementById('wc_div').style.display = "none";// Hide
+            document.getElementById('examdate_div').style.display = "block";// Show
+            document.getElementById('prg_div').style.display = "block";// Show
+        }else if(document.getElementById("ca").checked == true){
+            document.getElementById('college_div').style.display = "block";// Show
+            document.getElementById('yrofadmn_div').style.display = "none";// Hide
+            document.getElementById('sem_div').style.display = "none";// Hide
+            document.getElementById('discipline_div').style.display = "block";// Show
+            document.getElementById('coursecategory_div').style.display = "none";// Hide
+            document.getElementById('course_div').style.display = "block";// Show
+            document.getElementById('wd_div').style.display = "none";// Hide
+            document.getElementById('notfn_div').style.display = "block";// Show
+            document.getElementById('wc_div').style.display = "none";// Hide
+            document.getElementById('examdate_div').style.display = "none";// Hide
+            document.getElementById('prg_div').style.display = "none";// Hide
+        }else if(document.getElementById("cst").checked == true){
+            document.getElementById('college_div').style.display = "block";// Show
+            document.getElementById('yrofadmn_div').style.display = "none";// Hide
+            document.getElementById('sem_div').style.display = "none";// Hide
+            document.getElementById('discipline_div').style.display = "block";// Show
+            document.getElementById('coursecategory_div').style.display = "none";// Hide
+            document.getElementById('course_div').style.display =  "none";// Hide
+            document.getElementById('wd_div').style.display = "none";// Hide
+            document.getElementById('notfn_div').style.display = "block";// Show
+            document.getElementById('wc_div').style.display = "none";// Hide
+            document.getElementById('examdate_div').style.display = "none";// Hide
+            document.getElementById('prg_div').style.display = "none";// Hide
+        }else if(document.getElementById("ust").checked == true){
+            document.getElementById('college_div').style.display =  "none";// Hide
+            document.getElementById('yrofadmn_div').style.display = "none";// Hide
+            document.getElementById('sem_div').style.display = "none";// Hide
+            document.getElementById('discipline_div').style.display = "block";// Show
+            document.getElementById('coursecategory_div').style.display = "none";// Hide
+            document.getElementById('course_div').style.display =  "none";// Hide
+            document.getElementById('wd_div').style.display = "none";// Hide
+            document.getElementById('notfn_div').style.display = "block";// Show
+            document.getElementById('wc_div').style.display = "none";// Hide
+            document.getElementById('examdate_div').style.display = "none";// Hide
+            document.getElementById('prg_div').style.display = "none";// Hide
+        }                                                     
+    }
+ 
+    function getcoursescript() {
+        var collegeSelect = document.getElementById("college");
+        var selectedcollege = collegeSelect.value;
+        var yrofadmnSelect = document.getElementById("yrofadmn");
+        var selectedyrofadmn = yrofadmnSelect.value;
+        var semSelect = document.getElementById("sem");
+        var selectedsem = semSelect.value;
+        var discSelect = document.getElementById("discipline");
+        var selecteddisc = discSelect.value;
+        var courseSelect = document.getElementById("course");
+        courseSelect.innerHTML = '';
+        course_type_id = 0; 
+        
+        if (!selectedsem){
+            var semSelect = document.getElementById("sem_hidden");
+            var selectedsem = semSelect.value;
+        }
+        //console.log(selecteddisc,course_type_id,selectedsem,selectedcollege,selectedyrofadmn);
+
+        var url = "{% url 'getBasket' %}?programme_id=" + encodeURIComponent(selecteddisc)+
+        "&course_type_id=" + encodeURIComponent(course_type_id)+
+        "&semester_id=" + encodeURIComponent(selectedsem)+
+        "&college_id=" + encodeURIComponent(selectedcollege)+
+        "&batch_id=" + encodeURIComponent(selectedyrofadmn);        
+        fetch(url)
+        .then(response => response.json())
+        .then(data => {
+            var option = document.createElement("option");
+            option.value = 0;
+            option.text = "";
+            courseSelect.appendChild(option);
+            console.log("Response received from server:", data);
+            if (Array.isArray(data.Data)) {
+                data.Data.forEach(sem => {
+                    var option = document.createElement("option");
+                    option.value = sem.course_id  ;
+                    option.text = sem.course_code + " - " +sem.course_title;
+                    option.setAttribute("data-another-value", sem.fyugp_type_id);
+                    courseSelect.appendChild(option);
+                });                                 
+            } else {
+                alert("no data");
+                console.error("Data received from server is not an array:", data.Data);
+            }
+        })
+        .catch(error => {
+            console.error("Error fetching sections:", error);
+        });     
+    }  
+
+    function populatecourse(){
+        var selectedsem = document.getElementById("sem_hidden").value;
+        var selectedmonth = document.getElementById("month_hidden").value;
+        var selectedyear = document.getElementById("year_hidden").value;
+        var selectedexamdate = document.getElementById("examdate").value;
+    
+        var url = "{% url 'getExamScheduledCourses' %}?semester=" + encodeURIComponent(selectedsem) +
+            "&month=" + encodeURIComponent(selectedmonth) +
+            "&year=" + encodeURIComponent(selectedyear) +
+            "&examdate=" + encodeURIComponent(selectedexamdate);
+    
+        fetch(url)
+        .then(response => response.json())
+        .then(data => {
+            var checkboxList = document.getElementById("checkboxList");
+            checkboxList.innerHTML = "";  // Clear existing checkboxes
+            const uniquePrograms = new Set();
+    
+            // Add "Select All" checkbox
+            var selectAllLabel = document.createElement("label");
+            var selectAllCheckbox = document.createElement("input");
+            selectAllCheckbox.type = "checkbox";
+            selectAllCheckbox.id = "selectAll";
+    
+            // Set "Select All" label in bold
+            var strongText = document.createElement("strong");
+            strongText.textContent = "Select All";
+            selectAllLabel.appendChild(selectAllCheckbox);
+            selectAllLabel.appendChild(strongText);
+            checkboxList.appendChild(selectAllLabel);
+            checkboxList.appendChild(document.createElement("br"));
+    
+            // Add event listener to the "Select All" checkbox
+            selectAllCheckbox.addEventListener("change", function() {
+                const allCheckboxes = checkboxList.querySelectorAll("input[type='checkbox']:not(#selectAll)");
+                allCheckboxes.forEach(checkbox => checkbox.checked = selectAllCheckbox.checked);
+            });
+    
+            // Add individual program checkboxes
+            if (Array.isArray(data.Data)) { 
+                data.Data.forEach(course => {
+                    if (!uniquePrograms.has(course.prg_code)) {
+                        uniquePrograms.add(course.prg_code);
+    
+                        var label = document.createElement("label");
+                        var checkbox = document.createElement("input");
+                        checkbox.type = "checkbox";
+                        checkbox.value = course.prg_id;
+                        checkbox.name = "disc_selected[]";  // Add name attribute for form submission
+                        
+                        label.textContent = course.prg_title + " (" + course.prg_code + ")";
+                        label.prepend(checkbox);
+                        checkboxList.appendChild(label);
+                        checkboxList.appendChild(document.createElement("br"));
+                    } 
+                });
+            } else {
+                console.error("Data received from server is not an array:", data);
+            }
+        })
+        .catch(error => {
+            console.error("Error fetching courses:", error);
+        });
+    }
+ 
+  
+</script>
+
+{% endblock content %}
+
+ 
