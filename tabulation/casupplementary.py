@@ -459,7 +459,6 @@ class CasuppleInternalMarkEditView(APIView):
                 id=stud_sem_id
             ).first()
             stud_sem_id=request.data.get("student_semester_id")
-            print('////////',stud_sem_id)
             user=User.objects.filter(id=student_semesters.student_details.student.user_id).first()
             candicode=user.username
             UserProfilesobj=UserProfiles.objects.filter(user=user).first()
@@ -680,6 +679,7 @@ class CasupplyMarkAllocation(ListAPIView):
             esamark = request.data.get("esa_mark")
             semester = request.data.get("semester")
             pgmcode = candid[:3]
+           
 
             #taking examcode from studentsemester. 
            
@@ -689,7 +689,8 @@ class CasupplyMarkAllocation(ListAPIView):
                     student_semester__student_details__candidate_code=candid
                    
                 ).first()
-            
+                    
+          
             # Fetch the StudentSemesterCourse object (assumed based on course name)
             student_semester_course = StudentSemesterCourse.objects.filter(
                 prgm_sem_course__course_id=courseid,
@@ -697,7 +698,56 @@ class CasupplyMarkAllocation(ListAPIView):
                 prgm_sem_course__programme_semester__semester__title=semester,
                 student_semester__student_details__candidate_code=candid
             ).first()
+
+            exam_center = ExaminationCenter.objects.get(
+                    College=student_semester_course.student_semester.colg_batch_prgm_sem.college_batch_prgm.college_programm.college_department.college
+                    )
+
+
+            coursecode = CourseMaster.objects.filter(
+                id=courseid,
+            ).first()
+
             internal_mark_type = ExamRegistrationTypeMaster.objects.filter(code=103).first()
+            exam_reg_course_mapper = ExamRegistrationCourseMapper.objects.filter(exam_registration = exam_reg,
+                exam_type = internal_mark_type,
+                student_semester_course = student_semester_course).first()
+            
+            if exam_reg_course_mapper:
+                exam_reg_course_mapper.status_id = PRESENT_STATE
+                exam_reg_course_mapper.updated_on=timezone.now()
+            else :  
+                exam_reg_course_mapper = ExamRegistrationCourseMapper.objects.create(
+                exam_registration = exam_reg,
+                exam_type = internal_mark_type,
+                student_semester_course = student_semester_course,
+                comments="CA Supplementary Registration",
+                status_id = PRESENT_STATE,
+                created_on=timezone.now(),
+                created_by=request.user)  
+            
+            student_programme = student_semester_course.student_semester.colg_batch_prgm_sem.college_batch_prgm.college_programm.programme
+            
+            reg_date_string = datetime.now().strftime("%Y%m%d%H%M%S")
+            dfn_data = { "ccode":candid, "ecode":examcode, "cencode":exam_center.code, 
+                            "crscode":coursecode.code, "pgmcode":student_programme.code, "datetime":reg_date_string }
+
+            false_num = txt_encrypt(json.dumps(dfn_data))
+            digital_false_num = DigitalFalseNumber.objects.filter(
+                exam_registration_course=exam_reg_course_mapper, 
+                ).first()
+            
+            if not digital_false_num:
+                digital_false_num = DigitalFalseNumber(
+                    exam_registration_course=exam_reg_course_mapper, 
+                    false_number=false_num, 
+                    description="NA", 
+                    comments='CA Supplementary',
+                    created_on=timezone.now(),
+                    created_by=request.user)
+                digital_false_num.save()
+            
+            
             exam = Examination.objects.filter(code=examcode).first()
             new_internal_mark = mark_encryption(camark)
             esamark = mark_encryption(esamark)
@@ -710,16 +760,15 @@ class CasupplyMarkAllocation(ListAPIView):
             stud_sem_int_mrk.updated_on = timezone.now()
             stud_sem_int_mrk.exam = exam
             stud_sem_int_mrk.save()
-            digital_false_no =  DigitalFalseNumber.objects.filter(exam_registration_course__exam_registration=exam_reg,
-                                   exam_registration_course__student_semester_course=student_semester_course).first()
+            
             false_number_mark = FalseNumberMark.objects.filter(
-                digital_false_no__exam_registration_course__exam_registration__exam__code=examcode,
-                digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__candidate_code=candid,
-                digital_false_no__exam_registration_course__student_semester_course__prgm_sem_course__course_id=courseid
+                digital_false_no = digital_false_num,
             ).first()
 
             if false_number_mark:
                 
+                
+
                 mark_copy = OldFalseNumberMarkCopy.objects.create(
                     digital_false_no = false_number_mark.digital_false_no,
                     pass_min_diff = false_number_mark.pass_min_diff,
@@ -741,7 +790,7 @@ class CasupplyMarkAllocation(ListAPIView):
                 
             else :
                false_number_mark = FalseNumberMark.objects.create(
-                    digital_false_no = digital_false_no,
+                    digital_false_no = digital_false_num,
                     mark = esamark,
                     result_status = False,
                     is_locked = False,
@@ -803,7 +852,7 @@ class CasupplyExamRegistration(ListAPIView):
                     created_on=timezone.now(), 
                     created_by=student,
                     updated_on=timezone.now(),
-                    status_id=CASUPPREGISTRATION 
+                    status_id=HALLTICKET_PUBLISH_STATE 
                 )
 
             
@@ -856,7 +905,7 @@ class CasupplyExamRegistration(ListAPIView):
                     exam_registration=reg_sem_id,
                     exam_type=exm_typ,
                     student_semester_course=stu_sem_crs,
-                    status_id=CASUPPREGISTRATION,
+                    status_id=PRESENT_STATE,
                     created_on=timezone.now(),
                     created_by=student,
                     )
