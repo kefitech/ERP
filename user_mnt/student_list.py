@@ -56,12 +56,15 @@ class StudentReport(APIView):
             yoa_id=jsondata['yoa_id']
             studsem=StudentSemester.objects.filter(colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=pgm_id,
             student_details__admission_year_id=yoa_id,
-            colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college_id=college_id,status_id=ACTIVE_STATE)
+            colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college_id=college_id,status_id__in=[ACTIVE_STATE,PENDING_STATE])
             
+            for i in studsem:
+                print("\njjjj",i.id)
             # studdet=StudentDetail.objects.filter(id__in=studsem)
             #studdet=StudentSemester.objects.filter(id__in=studsem)
          
             studlist=StudentListSerializer(studsem,many=True).data
+            print("\n mmmmm",studlist)
             stud_list=(list(unique_everseen(studlist)))
             stud_list.sort(key=lambda x: x.get("code"))
 
@@ -424,3 +427,53 @@ class StudentDeactivate(APIView):
         except Exception as e:
             logger.error(e,exc_info=True)
             return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST,template_name='student_list.html')
+        
+class CollegeTeacherProgrammeCourses(APIView):
+    def post(self,request):
+        try:
+            details = json.loads(request.body)
+            email = details.get('email')
+            
+            user = User.objects.filter(email = email).first()
+
+            teacher = TeacherBase.objects.filter(user = user).last()
+            colg_tcr = CollegeTeacher.objects.filter(teacher = teacher).first()
+            colg_tcr_prgm = CollegeTeacherProgramme.objects.filter(college_teacher = colg_tcr).all()
+            tcr_courses = CollegeProgrammeCourseTeacher.objects.filter(teacher_prgm__in = colg_tcr_prgm).all().order_by('academic_year','teacher_prgm__college_programm__programme__code')
+
+            courses = [crs.colg_batch_cors.prgm_cors_sem.course for crs in tcr_courses]
+            crs_details = []
+            
+            for i in courses:
+                crs_details.append({"course_id":i.id,"course_code":i.code, "course_name":i.title})
+
+            course_details = list(unique_everseen(crs_details))
+
+            return JsonResponse(course_details, safe=False)
+        
+        except Exception as e:
+            logger.error(e)
+            return "NA"
+
+class CoursesSyllabusUnit(APIView):
+    def post(self,request):
+        try:
+            details = json.loads(request.body)
+            course_id = details.get('course_id')
+
+            prg_course = ProgrammeCourseSemester.objects.filter(course_id = course_id).first()
+            syllabus = SyllabusDetails.objects.filter(programme_course_semester = prg_course).order_by("id").first()
+
+            syllabus_units = SyllabusUnit.objects.filter(syllabus_details = syllabus).all().order_by("unit")
+
+            units = []
+            for i in syllabus_units:
+                units.append({"unit_id":i.id, "unit_name":i.unit_name, "unit":i.unit})
+
+            unit_details = list(unique_everseen(units))
+
+            return JsonResponse(unit_details, safe=False)
+        
+        except Exception as e:
+            logger.error(e)
+            return "NA"
