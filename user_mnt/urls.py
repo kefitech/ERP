@@ -135,6 +135,11 @@ urlpatterns = [
 
     path('resetpassw',user_list.ResetPassword.as_view(),name="reset-password"),
 
+    #======================================== Question Bank Teacher Request =====================================#
+
+    path('teacher-programme-courses-details', student_list.CollegeTeacherProgrammeCourses.as_view(), name='teacher-programme-courses-details'), 
+    path('teacher-courses-syllabus-details', student_list.CoursesSyllabusUnit.as_view(), name='teacher-courses-syllabus-details'),
+
    
 
     
