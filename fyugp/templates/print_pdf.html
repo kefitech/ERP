@@ -569,33 +569,97 @@
                 </table>
             <!-- College Mark Entry Status -->
             {% elif cst_select %} 
-                <table style="padding: 6px; font-size: 12px; font-weight: bold;">
-                    <tr><td width="20%"></td><td width="80%"></td></tr>
-                    <tr><td align="center" colspan="2"><h1>College Mark Entry Status</h1></td></tr>
-                    <tr><td align="center" colspan="2"><hr></td></tr>
-                    <tr><td align="left">College</td><td>: {{colname}}</td></tr>                 
-                    <tr><td align="left">Examination</td><td>: {{notfnTitle}}</td></tr>
-                    <tr><td align="left">Discipline</td><td>: {{discTitle}}</td></tr>
-                </table>
-                <br>
-                <table  style="padding: 8px; border-radius: 1px; " border="1" align="center"> 
-                    <tr>
-                        <b>                       
-                        <td width="20%" align="center">Course Code</td>
-                        <td width="40%" align="center">Course Title</td> 
-                        <td width="10%" align="center">Forwarded</td>  
-                        <td width="10%" align="center">Approved</td>                        
-                        </b>
-                    </tr> 
-                    {% for i in cst_select %}    
-                        <tr>                                                                
-                            <td >{{i.course_code}}</td>  
-                            <td >{{i.course_title}}</td>      
-                            <td >{% if i.apr_status_id == 8 or i.apr_status_id == 9 %} Y {% else %} N {% endif%}</td>  
-                            <td >{% if i.apr_status_id == 9 %} Y {% else %} N {% endif%}</td>                      
-                        </tr>
-                    {% endfor %}    
-                </table> 
+                {% if discTitle %}
+                    <table style="padding: 6px; font-size: 12px; font-weight: bold;">
+                        <tr><td width="20%"></td><td width="80%"></td></tr>
+                        <tr><td align="center" colspan="2"><h1>College Mark Entry Status</h1></td></tr>
+                        <tr><td align="center" colspan="2"><hr></td></tr>
+                        <tr><td align="left">College</td><td>: {{colname}}</td></tr>                 
+                        <tr><td align="left">Examination</td><td>: {{notfnTitle}}</td></tr>
+                        <tr><td align="left">Discipline</td><td>: {{discTitle}}</td></tr>
+                    </table>
+                    <br>
+                    <table  style="padding: 8px; border-radius: 1px; " border="1" align="center"> 
+                        <tr>
+                            <b>                       
+                            <td width="20%" align="center">Course Code</td>
+                            <td width="40%" align="center">Course Title</td> 
+                            <td width="10%" align="center">Forwarded</td>  
+                            <td width="10%" align="center">Approved</td>                        
+                            </b>
+                        </tr> 
+                        {% for i in cst_select %}    
+                            <tr>                                                                
+                                <td >{{i.course_code}}</td>  
+                                <td >{{i.course_title}}</td>      
+                                <td >{% if i.apr_status_id == 8 or i.apr_status_id == 9 %} Y {% else %} N {% endif%}</td>  
+                                <td >{% if i.apr_status_id == 9 %} Y {% else %} N {% endif%}</td>                      
+                            </tr>
+                        {% endfor %}    
+                    </table>
+                {%else%}
+                    <table style="padding: 6px; font-size: 12px; font-weight: bold;">
+                        <tr><td width="20%"></td><td width="80%"></td></tr>
+                        <tr><td align="center" colspan="2"><h1>College Mark Entry Status</h1></td></tr>
+                        <tr><td align="center" colspan="2"><hr></td></tr>
+                        <tr><td align="left">College</td><td>: {{colname}}</td></tr>                 
+                        <tr><td align="left">Examination</td><td>: {{notfnTitle}}</td></tr>
+                    </table>
+                    <br>                     
+                    <table  style="padding: 8px; border-radius: 1px; " border="1" align="center"> 
+                        <tr><td width="20%" align="center" colspan="2"><b>Not forwarded by Tutor</b></td>
+                        <tr>
+                            <b>                       
+                            <td width="20%" align="center">Course Code</td>
+                            <td width="40%" align="center">Course Title</td>                 
+                            </b>
+                        </tr> 
+                        {% for i in cst_select %}  
+                            {% if i.apr_status_id != 8 and i.apr_status_id != 9 %}    
+                                <tr>                                                                
+                                    <td >{{i.course_code}}</td>  
+                                    <td >{{i.course_title}} ({{i.prg_title}})</td>   
+                                </tr>
+                            {% endif%}
+                        {% endfor %}    
+                    </table>
+                    <br>
+                    <table  style="padding: 8px; border-radius: 1px; " border="1" align="center"> 
+                        <tr><td width="20%" align="center" colspan="2"><b>Not approved by HOD</b></td>
+                        <tr>
+                            <b>                       
+                            <td width="20%" align="center">Course Code</td>
+                            <td width="40%" align="center">Course Title</td>                 
+                            </b>
+                        </tr> 
+                        {% for i in cst_select %}  
+                            {% if i.apr_status_id == 8 %}    
+                                <tr>                                                                
+                                    <td >{{i.course_code}}</td>  
+                                    <td >{{i.course_title}} ({{i.prg_title}})</td>   
+                                </tr>
+                            {% endif%}
+                        {% endfor %}    
+                    </table>
+                    <br>
+                    <table  style="padding: 8px; border-radius: 1px; " border="1" align="center"> 
+                        <tr><td width="20%" align="center" colspan="2"><b>Completed</b></td>
+                        <tr>
+                            <b>                       
+                            <td width="20%" align="center">Course Code</td>
+                            <td width="40%" align="center">Course Title</td>                 
+                            </b>
+                        </tr> 
+                        {% for i in cst_select %}  
+                            {% if i.apr_status_id == 9 %}    
+                                <tr>                                                                
+                                    <td >{{i.course_code}}</td>  
+                                    <td >{{i.course_title}} ({{i.prg_title}})</td>   
+                                </tr>
+                            {% endif%}
+                        {% endfor %}    
+                    </table>
+                {% endif%}
             <!-- University Mark Entry Status -->
             {% elif ust_select %} 
                 <table style="padding: 6px; font-size: 12px; font-weight: bold;">
@@ -616,11 +680,13 @@
                         </b>
                     </tr> 
                     {% for i in ust_select %}    
-                        <tr>                                                                
-                            <td >{{i.course_code}}</td>  
-                            <td >{{i.course_title}}</td>    
-                            <td >{% if i.apr_status_id == 0 %}{{i.college_code}}{%else%}-{% endif%} </td> 
-                            <td >{% if i.apr_status_id == 8 %}{{i.college_code}}{%else%}-{% endif%}</td> 
+                        <tr>   
+                            {% if i.apr_status_id == 0 or i.apr_status_id == 8 %}                                                             
+                                <td >{{i.course_code}}</td>  
+                                <td >{{i.course_title}}</td>    
+                                <td >{% if i.apr_status_id == 0 %}{{i.college_code}}{%else%}-{% endif%} </td> 
+                                <td >{% if i.apr_status_id == 8 %}{{i.college_code}}{%else%}-{% endif%}</td> 
+                            {% endif%}
                         </tr>
                     {% endfor %}    
                 </table> 
