@@ -24415,44 +24415,45 @@ class MarklistPortal(APIView):
                     # Convert the filtered_courses to a list if needed
                     filtered_courses = list(filtered_courses)
                     
-                    for course in filtered_courses:
+                    if program_class_id == 15 :
+                        for course in filtered_courses:
 
-                            crs = (
-                                    CourseParamsValue.objects.filter(
-                                                course__code=course['course_code'],
-                                                course_parms_programme_type__course_parms__title=
-                                                    "Internal Marks",
-                                                course_parms_programme_type__programme_type_id=prgm_type_id,
-                                            )
-                                            .values("course__code")
-                                            .order_by("course__code")
-                                            .annotate(
-                                                mrk_flt=Cast(
-                                                    "course_parmas_value",
-                                                    FloatField(),
+                                crs = (
+                                        CourseParamsValue.objects.filter(
+                                                    course__code=course['course_code'],
+                                                    course_parms_programme_type__course_parms__title=
+                                                        "Internal Marks",
+                                                    course_parms_programme_type__programme_type_id=prgm_type_id,
                                                 )
-                                            
-                                            
-                                        )
-                                        )
-                                    
-                            if crs:
-                                course["intern_max"] = crs[0].get("mrk_flt")
+                                                .values("course__code")
+                                                .order_by("course__code")
+                                                .annotate(
+                                                    mrk_flt=Cast(
+                                                        "course_parmas_value",
+                                                        FloatField(),
+                                                    )
+                                                
+                                                
+                                            )
+                                            )
+                                        
+                                if crs:
+                                    course["intern_max"] = crs[0].get("mrk_flt")
 
+                                
+                                prg_type=prgm_type_id
+                                prg_grp=prgm_group_id
+                                prg_class=program_class_id
+                                ca=course["intern"]
                             
-                            prg_type=prgm_type_id
-                            prg_grp=prgm_group_id
-                            prg_class=program_class_id
-                            ca=course["intern"]
-                           
-                            totalec=course["intern_max"]
-                           
-                            gpoint=find_gpa_bed(prg_type, prg_grp, prg_class, ca, totalec)
-                           
-                            course["grade_point"]=gpoint
-                            course["credit_point"] = round(gpoint * course['credits'], 2)
-                            ug_grade=find_grade_ug(prg_type,prg_grp,prg_class,gpoint)
-                            course["grade"]=ug_grade
+                                totalec=course["intern_max"]
+                            
+                                gpoint=find_gpa_bed(prg_type, prg_grp, prg_class, ca, totalec)
+                            
+                                course["grade_point"]=gpoint
+                                course["credit_point"] = round(gpoint * course['credits'], 2)
+                                ug_grade=find_grade_ug(prg_type,prg_grp,prg_class,gpoint)
+                                course["grade"]=ug_grade
                     attnd_grade = ""
                     if program_class_id == 15 :
                         std_collegeid=StudentSemester.objects.filter(student_details__candidate_code=candidate_code).first()
