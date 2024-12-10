@@ -796,7 +796,52 @@ class CertificateApplicationList(ListAPIView):
                                                             
                             cgpa = "{:.2f}".format(cgpa)                     
 
+                        sgpa_dict = {}
+                        semester_credits = {}
+                        credit_result = 0
+                        total_credit = 0
 
+                        if pgm_cls_id == 6:
+                            
+                            b_tech_grade = StudentSemesterCourse.objects.filter(student_semester__student_details__student__user__username=candidate_code)
+
+                            course_semester_dict = {x.prgm_sem_course.course.id: x.prgm_sem_course.programme_semester.semester.title for x in b_tech_grade}
+
+
+                            # print(course_semester_dict)
+
+                            course_temp_credit = CourseParamsValue.objects.filter(
+                                course_id__in=course_semester_dict.keys(),
+                                course_parms_programme_type__course_parms__title__in=["Credits"],
+                                course_parms_programme_type__programme_type_id=prgm_type_id,
+                            ).values("course_id", "course__code").order_by("course__code").annotate(
+                                mrk_flt=Cast("course_parmas_value", FloatField())
+                            )
+                            # for item in course_temp_credit:
+                            #     print(item['mrk_flt'], "------;-;-;-;-----;;;-;-;-;--;-;--;-")
+
+                            for entry in course_temp_credit:
+                                course_id = entry['course_id']
+                                credits = entry['mrk_flt']
+                                semester = course_semester_dict.get(course_id, 'Unknown')
+                                semester_credits[semester] = semester_credits.get(semester, 0) + credits
+                            
+                            
+
+                            for entry in sgpa_mark_obj_list:
+                                semester = entry.get('semester')
+                                sgpa = float(entry.get('sgpa'))
+                                sgpa_dict[semester] = sgpa
+
+                            for semester, sgpa in sgpa_dict.items():
+                                credit_value = semester_credits.get(semester)
+                                if credit_value is not None:
+                                    credit_result +=(sgpa * credit_value)
+                                    total_credit +=credit_value
+                            
+                        
+
+                            credit_result = round(credit_result, 2)
 
                         prgm_type=prgm_type_id.id
                         ### Check if Class or Grade ###
@@ -813,6 +858,11 @@ class CertificateApplicationList(ListAPIView):
 
                         elif pgm_cls_id == MPES:
                             grade_class = finalMpesGrade(mpes_cgpa)
+                        
+                        elif pgm_cls_id == 6:
+                                
+                            grade_class = b_tech_class(credit_result,total_credit)
+                            print('grade_class',grade_class)
                             
                         
                         else:
@@ -1243,6 +1293,52 @@ class CertificateApplicationPrint(ListAPIView):
                                                     
                     cgpa = "{:.2f}".format(cgpa)                     
 
+                sgpa_dict = {}
+                semester_credits = {}
+                credit_result = 0
+                total_credit = 0
+
+                if pgm_cls_id == 6:
+                    
+                    b_tech_grade = StudentSemesterCourse.objects.filter(student_semester__student_details__student__user__username=candidate_code)
+
+                    course_semester_dict = {x.prgm_sem_course.course.id: x.prgm_sem_course.programme_semester.semester.title for x in b_tech_grade}
+
+
+                    # print(course_semester_dict)
+
+                    course_temp_credit = CourseParamsValue.objects.filter(
+                        course_id__in=course_semester_dict.keys(),
+                        course_parms_programme_type__course_parms__title__in=["Credits"],
+                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                    ).values("course_id", "course__code").order_by("course__code").annotate(
+                        mrk_flt=Cast("course_parmas_value", FloatField())
+                    )
+                    # for item in course_temp_credit:
+                    #     print(item['mrk_flt'], "------;-;-;-;-----;;;-;-;-;--;-;--;-")
+
+                    for entry in course_temp_credit:
+                        course_id = entry['course_id']
+                        credits = entry['mrk_flt']
+                        semester = course_semester_dict.get(course_id, 'Unknown')
+                        semester_credits[semester] = semester_credits.get(semester, 0) + credits
+                    
+                    
+
+                    for entry in sgpa_mark_obj_list:
+                        semester = entry.get('semester')
+                        sgpa = float(entry.get('sgpa'))
+                        sgpa_dict[semester] = sgpa
+
+                    for semester, sgpa in sgpa_dict.items():
+                        credit_value = semester_credits.get(semester)
+                        if credit_value is not None:
+                            credit_result +=(sgpa * credit_value)
+                            total_credit +=credit_value
+                    
+                
+
+                    credit_result = round(credit_result, 2)
 
 
                 prgm_type=prgm_type_id.id
@@ -1263,6 +1359,11 @@ class CertificateApplicationPrint(ListAPIView):
                 elif pgm_cls_id == MPES:
                     grade_class = finalMpesGrade(mpes_cgpa)
                                   
+                elif pgm_cls_id == 6:
+                                
+                    grade_class = b_tech_class(credit_result,total_credit)
+                    
+                
                 else:
                     grade_class = find_grade_two(stud_det,pgm_cls_id)
                 
