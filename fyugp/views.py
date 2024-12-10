@@ -1074,12 +1074,12 @@ def IPPrintSubmit(request):
 
                 ca_select = getCAentrdCandidatesWithValue(request,college_id,programme_id,batch_id,semester_id,course_id) 
                 unique_result_set = set(
-                    (item['apr_user'], item['course_code'], item['course_title'], item['entry_user'], item['apr_status_id'])
+                    (item['apr_user'], item['course_code'], item['course_title'], item['entry_user'], item['apr_status_id'], item['prg_title'])
                     for item in ca_select
                 )
                 cst_select = [
-                    {'apr_user': apr_user, 'course_code': course_code, 'course_title': course_title, 'entry_user': entry_user, 'apr_status_id': apr_status_id}
-                    for apr_user, course_code, course_title, entry_user, apr_status_id in unique_result_set
+                    {'apr_user': apr_user, 'course_code': course_code, 'course_title': course_title, 'entry_user': entry_user, 'apr_status_id': apr_status_id, 'prg_title': prg_title}
+                    for apr_user, course_code, course_title, entry_user, apr_status_id, prg_title in unique_result_set
                 ]
                 cst_select.sort(key=lambda x: x['course_code'])
                 
@@ -1448,4 +1448,5 @@ def getCAentrdCandidates(request):
     semester_id = request.GET.get('semester_id')  
     course_id = request.GET.get('course_id')   
     chk_data = getCAentrdCandidatesWithValue(request,college_id,programme_id,batch_id,semester_id,course_id)
+ 
     return JsonResponse({'Data': chk_data}, status=200)
