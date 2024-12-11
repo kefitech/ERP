@@ -93,7 +93,7 @@ class ExaminationCreateSerializer(serializers.ModelSerializer):
         code = self.context['code']
         user = request.user.id
         status_fetch=State.objects.filter(label='PENDING').first()
-
+        admission_improvement=jsondata.get('admissionimprovement')
         notif_title = jsondata.get('notif_title')
         order_number = jsondata.get('order_number')
         notif_date = jsondata.get('notif_date')
@@ -116,10 +116,21 @@ class ExaminationCreateSerializer(serializers.ModelSerializer):
                 add_yr_list.append(x)
         # list(map(lambda x:add_yr_list.append(AdmissionYearMaster.objects.get(id=x)),admission_year_list))
         # adm_yr = [ExaminationAdmissionYear(exam=exam_data,admission_year=x,created_by_id=user,comments="Exam AdmissionYear created",status=status_fetch)for x in add_yr_list]
-        adm_yr = [ExaminationAdmissionYear(exam=exam_data,admission_year_id=x,created_by_id=user,comments="Exam AdmissionYear created",status=status_fetch)for x in add_yr_list]
+
+        # adm_yr = [ExaminationAdmissionYear(exam=exam_data,admission_year_id=x,created_by_id=user,comments="Exam AdmissionYear created",status=status_fetch)for x in add_yr_list]
+        if admission_improvement is not None:
+            adm_yr=[]
+            improvmnt_admission_year=AdmissionYearMaster.objects.get(id=admission_improvement)
+            for x in add_yr_list:
+                if x==str(improvmnt_admission_year.id):
+                    exam_admission_year = ExaminationAdmissionYear(exam=exam_data,admission_year_id=x,created_by_id=user,comments="Exam AdmissionYear created improv",improvement=True,status=status_fetch)
+                    adm_yr.append(exam_admission_year)
+                else:
+                    exam_admission_year = ExaminationAdmissionYear(exam=exam_data,admission_year_id=x,created_by_id=user,comments="Exam AdmissionYear created try",improvement=False,status=status_fetch)
+                    adm_yr.append(exam_admission_year)
+        else:
+            adm_yr = [ExaminationAdmissionYear(exam=exam_data,admission_year_id=x,created_by_id=user,comments="Exam AdmissionYear created",improvement=False,status=status_fetch)for x in add_yr_list]
         objs = bulk_create_with_history(adm_yr, ExaminationAdmissionYear, batch_size=500)
-        
-            
         purp_list=[]
         puspose_start_date = []
         purpose_end_list = []

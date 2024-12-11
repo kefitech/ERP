@@ -239,6 +239,17 @@
     .switch-left-right .switch-input:checked~.switch-label {
         background: inherit;
     }
+    #check_box_scroll {
+    display: flex;
+    align-items: center;
+}
+
+#asmission_year_improvement {
+    margin-left: 15px;
+    align-self: center;
+}
+
+
 </style>
 <!--  END SWITCH STYLE FILE  -->
 <!-- BEGIN THEME GLOBAL STYLES -->
@@ -353,6 +364,51 @@
                                
                             </div>
                         </div>
+                        <div id="warningMessage" class="row" style="display: none; background-color: gray; padding: 10px; margin-top: 10px; text-align: center;">
+                            <div class="col-12">
+                                <h4 style="color: red;">Please select one of the options above to proceed.</h4>
+                            </div>
+                        </div>
+                        <div class="row" id="check_box_scroll">
+                            <div class="row col-12 mt-3 mb-1" style="display: flex; align-items: center;">
+                                <div class="col-md-5">
+                                    <label>Improvements available for this exam: </label>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="n-chk mt-1">
+                                        <label class="new-control new-checkbox checkbox-primary">
+                                            <input type="radio" name="improvement" class="new-control-input" value="yes" id="improvementyes">
+                                            <span class="new-control-indicator"></span>
+                                            <span style="color: #555555; font-weight: 500;">YES</span>
+                                        </label>
+                                        <label class="new-control new-checkbox checkbox-primary">
+                                            <input type="radio" name="improvement" class="new-control-input" value="no" id="improvementno">
+                                            <span class="new-control-indicator"></span>
+                                            <span style="color: #555555; font-weight: 500;">NO</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <!-- Improvement Years Section -->
+                                <div class="col-md-5" id="asmission_year_improvement" style="display: none;">
+                                    <span class="n-chk">
+                                        <label>Admission Years Considered For The Improvement:</label>
+                                        <code id="" style="float: right;"></code>
+                                    </span>
+                                    <!-- <select class="form-control  admission_improvement"  required id="admission_improvement" name="admission_improvement">
+                                        <option value="" disabled selected></option>
+
+                                    </select> -->
+                                    <div class="select">
+                                        <select class="select-text admission_improvement" required id="admission_improvement" name=" admission_improvement">
+
+                                        </select>
+                                        <span class="select-highlight"></span>
+                                        <span class="select-bar"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
                         <div class="row form-sec">
                             <div class="col-8 mt-2 mb-3 ">
                                 <input class="input-text" type="tel" id="notif_title" required="required">
@@ -364,7 +420,6 @@
                                 <label>University Order ID</label>
                                 <div class="cover"></div>
                             </div>
-                            
                         </div>
                         <div class="row">
                             <div class="col-8">
@@ -379,7 +434,9 @@
                                         <label>Attendance Upload(Last Date)</label>
                                         <div class="cover"></div>
                                     </div>
+                                    
                                 </div>
+                                
                             </div>
                             <div class="col-4 mb-2 mt-2">
                                 <code id="file_validate" style="float: right;"></code>
@@ -730,6 +787,7 @@
 
 
 <script>
+    
     function getCookie(name) {
         let cookieValue = null;
         if (document.cookie && document.cookie !== '') {
@@ -855,7 +913,11 @@
             formData.append('order_number', $('#order_number').val())
             formData.append('attendance_upload_end_date', $('#attendance_upload_end_date').val())
             formData.append('notif_date', $('#notif_date').val())
-            
+            // Conditionally append admissionimprovement if "YES" is selected
+            if (document.getElementById('improvementyes').checked) {
+                formData.append('admissionimprovement', $('#admission_improvement').val());
+            }
+            blockUI();
             $.ajax({
                 type: 'POST',
                 url: "{% url 'exam-creation' %}"+'?format=json',
@@ -865,6 +927,7 @@
                 contentType: false,
                 enctype: 'multipart/form-data',
                 success: function (res){
+                    unblockUI();
                     if (res.success == true) {
                                     swal({
                                         title: 'Done!',
@@ -978,12 +1041,17 @@
             },
             success: function (res) {
                 $('#admission_year').empty();
+                $('#admission_improvement').empty();
                 $.each(res.data.schemeList, function (i, value) {
                     const uniqueAdmissionyear = [...new Map(value.syllabusList.map(item =>[item.admissionYearId, item])).values()];
+                    $('#admission_improvement').append('<option value="" disabled selected></option>')
                     $.each(uniqueAdmissionyear, function (j, value1) {
                         $('#admission_year').append('<option value="' + value1.admissionYearId + '" data-scheme="' + value.id + '">' + value1.admissionYear + '</option>');
+                        $('#admission_improvement').append('<option value="' + value1.admissionYearId + '">' + value1.admissionYear + '</option>');
+
                     });
                 });
+                
             }
         });
         $("#admission_year").empty();
@@ -1716,5 +1784,68 @@ $("#programme_group").change(function () {
 })
 
 </script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const yesRadio = document.getElementById("improvementyes");
+    const noRadio = document.getElementById("improvementno");
+    const improvementDiv = document.getElementById("asmission_year_improvement");
+
+    // Show the improvement div on YES and hide it on NO
+    yesRadio.addEventListener("change", () => {
+        if (yesRadio.checked) {
+            improvementDiv.style.display = "block";
+        }
+    });
+
+    noRadio.addEventListener("change", () => {
+        if (noRadio.checked) {
+            improvementDiv.style.display = "none";
+        }
+    });
+});
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const radioYes = document.getElementById('improvementyes');
+        const radioNo = document.getElementById('improvementno');
+        const inputs = document.querySelectorAll('#notif_title, #order_number, #notif_date, #attendance_upload_end_date');
+        const warningMessage = document.getElementById('warningMessage');
+
+        // Function to enable or disable inputs
+        function toggleInputs(enable) {
+            inputs.forEach(input => {
+                input.disabled = !enable;
+            });
+        }
+
+        // Event listeners for radio buttons
+        radioYes.addEventListener('change', function () {
+            toggleInputs(true);
+            warningMessage.style.display = 'none';
+        });
+
+        radioNo.addEventListener('change', function () {
+            toggleInputs(true);
+            warningMessage.style.display = 'none';
+        });
+        inputs.forEach(input => {
+            input.addEventListener('click',function () {
+                if (!radioYes.checked && !radioNo.checked) {
+                    toggleInputs(false);
+                    warningMessage.style.display = 'block';
+                }
+            })
+        });
+
+        // Validate on form submission or other interactions
+        // document.addEventListener('click', function () {
+        //     if (!radioYes.checked && !radioNo.checked) {
+        //         toggleInputs(false);
+        //         warningMessage.style.display = 'block';
+        //     }
+        // });
+    });
+</script>
+
 
 {% endblock head %}

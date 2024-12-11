@@ -1703,6 +1703,8 @@ class Examination(Base): #Examination (999)
 class ExaminationAdmissionYear(Base): #Examination Admission Year(999)
     exam = models.ForeignKey(Examination,on_delete=models.CASCADE,related_name="admission_yr")
     admission_year = models.ForeignKey(AdmissionYearMaster,on_delete=models.CASCADE)
+    improvement=models.BooleanField(null=True,blank=True)
+
     # objects = CustomManager()
     class Meta:
         db_table = "pgd_exam_admi_yr"
@@ -2099,6 +2101,7 @@ class SubCampMaster(Base):
     display_name=models.CharField(max_length=100)
     district = models.ForeignKey(District,on_delete=models.CASCADE)
     land_mark = models.CharField(max_length=400,null=True,blank=True)
+    # camp_closure=models.CharField(max_length=100,null=True,blank=True)
 
     class Meta:
         db_table = "pgd_camp_sub_mstr"
