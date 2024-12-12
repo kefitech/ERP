@@ -26451,7 +26451,7 @@ class MarklistPortal(APIView):
                                             )
                                         course_codes.add(j["coure"])
 
-                                    if j["course_type"] in [9,19,13,23]:
+                                    if j["course_type"] in [9,13,23]:
                                         if j["coure"] not in course_codes:
                                             crs = (
                                                 CourseParamsValue.objects.filter(
