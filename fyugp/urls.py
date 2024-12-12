@@ -7,42 +7,35 @@ from . import views
 urlpatterns = [ 
    
     path("DateExtnClgBasket/",views.DateExtnClgBasket,name="DateExtnClgBasket"),  
-    path("DateExtnClgBasketSubmit/",views.DateExtnClgBasketSubmit,name="DateExtnClgBasketSubmit"),  
-    
-
+    path("DateExtnClgBasketSubmit/",views.DateExtnClgBasketSubmit,name="DateExtnClgBasketSubmit"),    
     path('ExamConfiguration/',views.ExamConfiguration,name='ExamConfiguration'),
     path('ExamConfigurationSubmit/',views.ExamConfigurationSubmit,name='ExamConfigurationSubmit'),
-
     path('ExamList/',views.ExamList,name='ExamList'),
     path('ExamListSubmit/',views.ExamListSubmit,name='ExamListSubmit'),
-
     path("ExamTimeTable/",views.ExamTimeTable,name="ExamTimeTable"),  
     path("ExamTimeTableSubmit/",views.ExamTimeTableSubmit,name="ExamTimeTableSubmit"), 
-
     path("HTGeneration/",views.HTGeneration,name="HTGeneration"),  
     path("HTGenerationSubmit/",views.HTGenerationSubmit,name="HTGenerationSubmit"), 
-
     path("HTView/",views.HTView,name="HTView"),  
     path("HTViewSubmit/",views.HTViewSubmit,name="HTViewSubmit"), 
- 
+    path("IPPrint/",views.IPPrint,name="IPPrint"),       
+    path("IPPrintSubmit/",views.IPPrintSubmit,name="IPPrintSubmit"), 
+    path("OddSemMarkPushDown/",views.OddSemMarkPushDown,name="OddSemMarkPushDown"),       
+    path("OddSemMarkPushDownSubmit/",views.OddSemMarkPushDownSubmit,name="OddSemMarkPushDownSubmit"), 
+    path("OddSemTS/",views.OddSemTS,name="OddSemTS"),       
+    path("OddSemTSSubmit/",views.OddSemTSSubmit,name="OddSemTSSubmit"), 
+    #------------------------------------------------------------------------------------------------------ 
     path("getCourseDistributionExam/",views.getCourseDistributionExam,name="getCourseDistributionExam"), 
     path("getExamScheduleDetails/",views.getExamScheduleDetails,name="getExamScheduleDetails"), 
     path("getExamRegisteredCands/",views.getExamRegisteredCands,name="getExamRegisteredCands"), 
     path("getStudentSemRegCors/",views.getStudentSemRegCors,name="getStudentSemRegCors"), 
     path("getHallticketInstructions/",views.getHallticketInstructions,name="getHallticketInstructions"), 
     path("chkHallticketPublished/",views.chkHallticketPublished,name="chkHallticketPublished"), 
-
-    path("IPPrint/",views.IPPrint,name="IPPrint"),       
-    path("IPPrintSubmit/",views.IPPrintSubmit,name="IPPrintSubmit"), 
     path("getBasket/",views.getBasket,name="getBasket"),
     path("getExamScheduledCourses/",views.getExamScheduledCourses,name="getExamScheduledCourses"), 
-    path("OddSemMarkPushDown/",views.OddSemMarkPushDown,name="OddSemMarkPushDown"),       
-    path("OddSemMarkPushDownSubmit/",views.OddSemMarkPushDownSubmit,name="OddSemMarkPushDownSubmit"), 
     path("getColYrAdSemDisCourse/",views.getColYrAdSemDisCourse,name="getColYrAdSemDisCourse"),  
     path("getCourseRegdCandidates/",views.getCourseRegdCandidates,name="getCourseRegdCandidates"),  
-    path("getCAentrdCandidates/",views.getCAentrdCandidates,name="getCAentrdCandidates"),      
- 
-    
+    path("getCAentrdCandidates/",views.getCAentrdCandidates,name="getCAentrdCandidates"),       
 ]
 if settings.DEBUG:
     urlpatterns += static(
