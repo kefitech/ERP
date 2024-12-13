@@ -4764,12 +4764,11 @@ class ProvisionalRankGenerateStatus(Base):
 
 class ProvisionalRankList(Base):
     prov_rank_gen = models.ForeignKey(ProvisionalRankGenerateStatus,on_delete=models.CASCADE,blank=False,null=False)
-    candidate_code = models.CharField(max_length=20,null=False,blank=False)
+    candidate_code = models.CharField(max_length=200,null=False,blank=False)
     rank = models.CharField(max_length=5,null=False,blank=False)
-    final_class = models.CharField(max_length=5,null=False,blank=False)
-    earned_total = models.CharField(max_length=10,null=False,blank=False)
-    agg_total = models.CharField(max_length=10,null=False,blank=False)
-    photo_url = models.CharField(max_length=5000,null=False,blank=False)
+    final_class = models.CharField(max_length=200,null=False,blank=False)
+    earned_total = models.CharField(max_length=200,null=False,blank=False)
+    agg_total = models.CharField(max_length=200,null=False,blank=False)
 
     class Meta:
         db_table = "pgd_prov_rank_list"
