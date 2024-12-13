@@ -2302,7 +2302,7 @@ END CUSTOM STYLE FILE  -->
 
 
                                 var semester_col_span = (isMCA? '2':'8')
-                                if ((final_sem && (course_status == "PASSED"))) {
+                                if (final_sem && (course_status == "PASSED") && data.resultStatus == "PASSED") {
                                     i=0
                                     $.each(sgpa, function (ind, sg) {
                                         sg.minMark=sg.maxMark*(0.5)
