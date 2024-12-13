@@ -133,6 +133,10 @@ urlpatterns=[
     path('course-cancellation',cancellation.Cancellation.as_view(),name='course-cancellation'),
     path('paper-cancellation',cancellation.PaperCancellation.as_view(),name='paper-cancellation'),
     path('stud-namefetch',cancellation.StudNameFetch.as_view(),name='stud-namefetch'),
+    path('provisional-rank-list',rank_register.ProvisionalRankView.as_view(),name='prov_rank_lis'),
+    path('provisional-rank-list-top10',rank_register.ProvisionalRankViewTop10.as_view(),name='prov_rank_lis_top10'),
+    path('provisional-rank-list-print',rank_register.ProvisionalRankListPrint.as_view(),name='prov_rank_lis_print'),
+
 
 # REGENERATION
 
