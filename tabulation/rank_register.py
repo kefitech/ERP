@@ -125,7 +125,7 @@ class RankGenerateview(ListAPIView):
                 unique_marks = sorted(list({d['mark_details'] for d in new_student_data}),reverse=True)
                 rank_postion=1
                 student_list=[]
-                for unique_mark in unique_marks[:23]:
+                for unique_mark in unique_marks[:3]:
                     for item in new_student_data:
                         #if unique_mark==round_to_nearest_integer(item['mark_details']):
                         if unique_mark==item['mark_details']:
@@ -465,7 +465,7 @@ class RankGenerateTop10(ListAPIView):
                 unique_marks = sorted(list({d['mark_details'] for d in new_student_data}),reverse=True)
                 rank_postion=1
                 student_list=[]
-                for unique_mark in unique_marks[:50]:
+                for unique_mark in unique_marks[:10]:
                     for item in new_student_data:
                         #if unique_mark==round_to_nearest_integer(item['mark_details']):
                         if unique_mark==item['mark_details']:
@@ -571,7 +571,7 @@ class RankGenerateTop10Print(ListAPIView):
                 unique_marks = sorted(list({d['mark_details'] for d in new_student_data}),reverse=True)
                 rank_postion=1
                 student_list=[]
-                for unique_mark in unique_marks[:50]:
+                for unique_mark in unique_marks[:10]:
                     for item in new_student_data:
                         #if unique_mark==round_to_nearest_integer(item['mark_details']):
                         if unique_mark==item['mark_details']:
