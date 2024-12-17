@@ -1,0 +1,209 @@
+{% load static %}
+{% load custom_filters %}
+<!-- {% load static listfilter %} -->
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <style>
+            table {
+                margin: auto;
+                width: 100%;
+                border-collapse: collapse;
+            }
+            .border {
+                border: 1px solid black;
+                text-align: center;
+            }
+            .border-l {
+                /* border-left: 1px solid black; */
+                border: 1px solid black;
+                padding: 15px 10px 10px;
+                text-align: center;
+            }
+            
+            .border-qr {
+                border: 1px solid black;
+                padding: 12px 5px 7px;
+                text-align: center;
+            }
+            .pth {
+                padding: 8px;
+            }
+            .pth-extra{
+                padding: 8px 80px 8px;
+            }
+            .pth-small{
+                padding: 8px 2px 8px;
+            }
+            .inst {
+                border: none;
+                font-size: 15px;
+                text-align: left;
+                margin-top: 20px;
+                margin-bottom: 40px;
+            }
+            .inst-t {
+                padding: 7px 0px;
+            }
+            .inst-th {
+                padding: 5px 0px;
+            }
+            .space {
+                padding: 3px 0px;
+            }
+            /* Hide scrollbar for Chrome, Safari and Opera */
+            body::-webkit-scrollbar {
+            display: none;
+            width: 0;
+            height: 0;
+            background: transparent;
+            }
+
+            /* Hide scrollbar for IE, Edge and Firefox */
+            html, body {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+            }
+
+            @media print {
+                @page {
+                    size: A4 landscape; /* auto is default landscape; */
+                    margin: 0.4in !important;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <!-- BEGIN -->
+        <section class="main">
+            <table>
+                <tr>
+                    <th style="text-align: center;"><img src="{% static 'assets/img/uok_logo.png' %}" width="75px;" height="75px;"></th>                     
+                </tr>
+                <tr>
+                    <th style="text-align: center; font-size: 19px; padding: 5px 0px;">UNIVERSITY OF KERALA</th>
+                </tr>
+                <tr style="text-align: center; font-size: 11px;">
+                    <td style="width: auto; padding: 0px 0px 5px 0px;">Re-accredited&nbsp;by&nbsp;NAAC&nbsp;with&nbsp;A++ GRADE</td>
+                </tr>
+                <tr>
+                    <th align="right">{{now}}</th>
+                </tr>
+            </table>
+             
+            {% if data %}   
+                <table style="padding: 6px; font-size: 12px; font-weight: bold;">
+                    <tr><td width="20%"></td><td width="80%"></td></tr>
+                    <tr><td align="center" colspan="2"><h1>Tabulation Sheet</h1></td></tr>
+                    <tr><td align="center" colspan="2"><hr></td></tr>                         
+                    <tr><td align="left">Examination</td><td>: {{notfnTitle}}</td></tr>
+                    <tr><td align="left">College</td><td>: {{colTitle}}</td></tr>            
+                    <tr><td align="left">Programme</td><td>: {{prgTitle}}</td></tr>            
+                </table>
+                <br>
+                 
+                    <table  style="padding: 8px; border-radius: 1px; " border="1"> 
+                        <tr>
+                            <b>       
+                                <td align="center">Candidate Code</td>
+                                <td align="center">Name</td>  
+                                <td align="center">Course Code</td>
+                                <td align="center">course Name</td>                               
+                                <td align="center" colspan="4">CCA</td>
+                                <td align="center" colspan="2">ESE</td>
+                                <td align="center">GP</td>
+                                <td align="center">Credit</td> 
+                                <td align="center">CP</td>
+                                <td align="center">SGPA</td> 
+                                <td align="center">History</td>
+                                <td align="center">Remarks</td>
+                            </b>
+                        </tr> 
+                        <tr>
+                            <b>       
+                                <td align="center">Candidate Code</td>
+                                <td align="center">Name</td>  
+                                <td align="center">Course Code</td>
+                                <td align="center">course Name</td>                               
+                                <td align="center">CCA-Theory-FA</td>
+                                <td align="center">CCA-Theory-SA</td> 
+                                <td align="center">CCA-Practical-FA</td>
+                                <td align="center">CCA-Practical-SA</td> 
+                                <td align="center">ESE-Theory</td>
+                                <td align="center">ESE-Practical</td> 
+                                <td align="center">GP</td>
+                                <td align="center">Credit</td> 
+                                <td align="center">CP</td>
+                                <td align="center">SGPA</td> 
+                                <td align="center">History</td>
+                                <td align="center">Remarks</td>
+                            </b>
+                        </tr> 
+                        <tr>
+                            <b>       
+                                <td align="center">Candidate Code</td>
+                                <td align="center">Name</td>  
+                                <td align="center">Course Code</td>
+                                <td align="center">course Name</td>                               
+                                <td align="center">CCA-Theory-FA</td>
+                                <td align="center">CCA-Theory-SA</td> 
+                                <td align="center">CCA-Practical-FA</td>
+                                <td align="center">CCA-Practical-SA</td> 
+                                <td align="center">ESE-Theory</td>
+                                <td align="center">ESE-Practical</td> 
+                                <td align="center">GP</td>
+                                <td align="center">Credit</td> 
+                                <td align="center">CP</td>
+                                <td align="center">SGPA</td> 
+                                <td align="center">History</td>
+                                <td align="center">Remarks</td>
+                            </b>
+                        </tr> 
+                        {% for i in data %} 
+                            <tr>
+                                {% ifchanged  i.candidate_code  %}
+                                    <td align="left" rowspan="6">{{ i.candidate_code }}</td>
+                                    <td align="left" rowspan="6">{{ i.name }}</td>
+                                {% endifchanged %} 
+                                <td align="left">{{ i.course_code }}</td>                                 
+                                <td align="left">{{ i.course_title }}</td>  
+                                <td align="right">{% if i.ca_theory_fa%}{{ i.ca_theory_fa }}{%else%}-{%endif%}</td>                                 
+                                <td align="right">{% if i.ca_theory_sa%}{{ i.ca_theory_sa }}{%else%}-{%endif%}</td>
+                                <td align="right">{% if i.ca_practical_fa%}{{ i.ca_practical_fa }}{%else%}-{%endif%}</td> 
+                                <td align="right">{% if i.ca_practical_sa%}{{ i.ca_practical_sa }}{%else%}-{%endif%}</td>
+                                <td align="right">{% if i.esa_theory%}{{ i.esa_theory }}{%else%}-{%endif%}</td> 
+                                <td align="right">{% if i.esa_practical%}{{ i.esa_practical }}{%else%}-{%endif%}</td>
+                                <td align="center">{% if i.grade_point%}{{ i.grade_point }}{%else%}-{%endif%}</td> 
+                                <td align="center">{% if i.credit%}{{ i.credit }}{%else%}-{%endif%}</td>
+                                <td align="center">{% if i.credit_point%}{{ i.credit_point }}{%else%}-{%endif%}</td> 
+                                {% ifchanged  i.candidate_code  %}
+                                    <td align="center" rowspan="6">{% if i.sgpa == 0 %}-{%else%}{{ i.sgpa }}{% endif%}</td>
+                                    <td align="center" rowspan="6">{{ i.history }}</td>
+                                    <td align="center" rowspan="6"></td>
+                                {% endifchanged %}                                  
+                            </tr>     
+                        {% endfor %}   
+                    </table> 
+         
+            {% endif %}   
+        </section>
+        <!-- END -->
+    </body>
+</html>
+
+<script src="{% static 'assets/js/libs/jquery-3.1.1.min.js' %}"></script>
+<script src="{% static 'assets/js/qr.js' %}"></script>
+<script type="text/javascript" src="{% static 'assets/js/jquery.qrcode.min.js' %}"></script>
+
+<script>
+    $(document).ready(function () {
+        window.print();
+    }); 
+</script>
+ 
+
+ 
+ 
+
+

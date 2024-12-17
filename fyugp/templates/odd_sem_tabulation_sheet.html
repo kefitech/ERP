@@ -1,0 +1,360 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block additional_styles %}
+<!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM STYLES -->
+   
+    
+<!-- END PAGE LEVEL PLUGINS/CUSTOM STYLES -->
+<link rel="stylesheet" href="path/to/font-awesome/css/font-awesome.min.css" type="image/x-icon">
+<!-- BEGIN THEME GLOBAL STYLES -->
+<link href="{% static 'plugins/flatpickr/flatpickr.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/noUiSlider/nouislider.min.css' %}" rel="stylesheet" type="text/css">
+<!-- END THEME GLOBAL STYLES -->
+<!--  BEGIN CUSTOM STYLE FILE  -->
+<link href="{% static 'assets/css/scrollspyNav.css' %}" rel="stylesheet" type="text/css" />
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css' %}">
+<link href="{% static 'plugins/flatpickr/custom-flatpickr.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css' %}" rel="stylesheet" type="text/css">
+
+
+<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.6.3/css/all.css"
+    integrity="sha384-UHRtZLI+pbxtHCWp1t77Bi1L4ZtiqrqD80Kn4Z8NTSRyMA2Fd33n5dQ8lWUE00s/" crossorigin="anonymous">
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-table@1.18.2/dist/bootstrap-table.min.css">
+
+<style>
+    .focus {
+        top: -15px !important;
+        font-size: 14px !important;
+        transform: translateY(0) !important;
+        left: 15px !important;
+        opacity: 1 !important;
+        color: #8f12a5 !important;
+    }
+
+    #formValidate .wizard>.content {
+        min-height: 25em;
+    }
+
+    #example-vertical.wizard>.content {
+        min-height: 24.5em;
+    }
+
+    /* Hide scrollbar for Chrome, Safari and Opera */
+    .example::-webkit-scrollbar {
+        display: none;
+    }
+
+    .frame {
+        width: 1000px;
+        height: 1500px;
+        border: 1px solid #f1f2f3;
+        border-radius: 5px;
+    }
+
+    /* Hide scrollbar for IE, Edge and Firefox */
+    .example {
+        -ms-overflow-style: none;
+        /* IE and Edge */
+        scrollbar-width: none;
+        /* Firefox */
+    }
+
+    /* Hide scrollbar for Chrome, Safari and Opera */
+    #scroll::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+        background: transparent;
+    }
+
+    #scroll {
+        -ms-overflow-style: none;
+        /* IE and Edge */
+        scrollbar-width: none;
+        /* Firefox */
+    }
+</style>
+<style>
+    .pagination {
+        display: inline-block;
+    }
+
+    .pagination a {
+        color: black;
+        float: left;
+        padding: 8px 16px;
+        text-decoration: none;
+    }
+
+    .pagination a.active {
+        background-color: #4CAF50;
+        color: white;
+        border-radius: 5px;
+    }
+
+    .pagination a:hover:not(.active) {
+        background-color: #ddd;
+        border-radius: 5px;
+    }
+</style>
+<!--  END CUSTOM STYLE FILE  -->
+
+<!-- BEGIN ADMIT CARD -->
+<style>
+    .main {
+        padding: 40px 0px;
+    }
+
+    table {
+        margin: auto;
+        width: 790px;
+        border-collapse: collapse;
+    }
+
+    .border {
+        border: 1px solid black;
+        text-align: center;
+    }
+
+    .border-l {
+        border-left: 1px solid black;
+        padding: 10px;
+        text-align: center;
+    }
+
+    .pth {
+        padding: 8px;
+    }
+
+    .inst {
+        border: none;
+        font-size: 15px;
+        text-align: left;
+        margin-top: 20px;
+    }
+
+    .inst-t {
+        padding: 7px 0px;
+    }
+
+    .inst-th {
+        padding: 5px 0px;
+    }
+</style>
+<!-- END ADMIT CARD -->
+
+<!--  END CUSTOM STYLE FILE  -->
+<style>
+    input[type=date]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=date]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+
+    input[type=month]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=month]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+</style>
+<!-- BEGIN PAGE LEVEL STYLES -->
+{% endblock additional_styles %}
+
+{% block content %}
+
+<!--  BEGIN MAIN CONTAINER  -->
+
+
+
+<!--  BEGIN CONTENT AREA  -->
+
+<div class="row layout-top-spacing" id="cancel-row">
+    <div class="d-flex justify-content-between w-100">
+        <div id="date_time_picker" class=" layout-top-spacing">
+            <div class="seperator-header mx-3">
+                <h4 class="">Odd Sem Tabulation Sheet</h4>
+            </div>
+        </div>
+        <div>
+            <nav class="breadcrumb-one" aria-label="breadcrumb">
+                <ol class="breadcrumb bg-white mt-3">
+                    <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page"><span>Odd Sem Tabulation Sheet</span>
+                    </li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="pl-4">
+            <form id="myForm"  method="POST" action="{% url 'OddSemTSSubmit' %}"  novalidate > 
+                {% csrf_token %}
+                <input type="hidden" id="action" name="action" value="a">
+                <input type="hidden" id="notfnTitle" name="notfnTitle" value="">
+                <input type="hidden" id="prgTitle" name="prgTitle" value="">
+                <input type="hidden" id="colTitle" name="colTitle" value="">
+                <div class="col mb-4" style="margin: auto;">
+                    <div class="filterz">
+                        <div class="row form-sec">
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">                                                
+                                    <select class="select-text" id="notfn_title" name="notfn_title" onclick="pop_Programme()" required>
+                                        <option value="" disabled selected></option>
+                                        {% for i  in et_select %}
+                                            {% if i.status_id == 1 %}
+                                                <option value="{{ i.notfn_title }}">{{i.notfn_title}}</option>
+                                            {% endif %}
+                                        {% endfor %} 
+                                    </select>
+                                    
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Examination</label>
+                                </div>
+                            </div>    
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text prgm_id" id="prgm_id" name="prgm_id"  onclick="pop_College()" required>
+                                        <option value="" disabled selected></option>                                            
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Programme</label>
+                                </div>
+                            </div>                                        
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text college_id" id="college_id" name="college_id" required>
+                                        <option value="" disabled selected></option>                                                                                                    
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">College</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12" style="text-align: right; padding: 0px;">
+                            <button class="mt-1 btn btn-danger mb-1"   type="reset"  id="clrBtn" onclick="setReset()" >Reset</button> 
+                            <button class="mt-1 btn btn-primary mb-1 " type="submit" id="print_button"  >Submit</button>
+                        </div>    
+                    </div>                   
+                </div>
+
+               
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<!--  END CONTENT AREA  -->
+
+
+<!-- END MAIN CONTAINER -->
+
+
+<!--  END CONTENT AREA  -->
+
+{% endblock content %}
+
+{% block head %}
+
+
+<script src="{%static 'assets/js/custom.js'%}"></script>
+<!-- END GLOBAL MANDATORY SCRIPTS -->
+<!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
+ 
+
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+<script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+<script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+<script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+<script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+<!-- BEGIN THEME GLOBAL STYLE -->
+<script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+<script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+<!-- END THEME GLOBAL STYLE -->
+<!-- FOR QR CODE START -->
+<script type="text/javascript" src="{% static 'assets/js/jquery.qrcode.min.js' %}"></script>
+<!-- FOR QR CODE END -->
+ 
+{% comment %} ############################################################################################# {% endcomment %}
+<script>
+
+    function setReset() {     
+        document.getElementById("notfn_title").selectedIndex = 0;
+        document.getElementById('prgm_id').innerHTML = '';
+        document.getElementById('college_id').innerHTML = '';
+        const tbody = document.getElementById('stud_table');
+        tbody.innerHTML = "";
+    } 
+
+    window.onsubmit = function () {
+        
+        var valueSelect = document.getElementById("notfn_title");
+        var selectedvalueIndex = valueSelect.selectedIndex;              
+        var selectedOption = valueSelect.options[selectedvalueIndex];
+        var valueTitle = selectedOption.text;
+        document.getElementById('notfnTitle').value = valueTitle;
+
+        var valueSelect = document.getElementById("prgm_id");
+        var selectedvalueIndex = valueSelect.selectedIndex;              
+        var selectedOption = valueSelect.options[selectedvalueIndex];
+        var valueTitle = selectedOption.text;
+        document.getElementById('prgTitle').value = valueTitle;
+
+        var valueSelect = document.getElementById("college_id");
+        var selectedvalueIndex = valueSelect.selectedIndex;              
+        var selectedOption = valueSelect.options[selectedvalueIndex];
+        var valueTitle = selectedOption.text;
+        document.getElementById('colTitle').value = valueTitle;
+    }
+</script>
+<script>
+    const cd_select = {{ cd_select|safe }};        
+    const programSelect = document.getElementById('prgm_id');
+    const collegeSelect = document.getElementById('college_id');
+
+    function pop_Programme() {
+        const programSelect = document.getElementById('prgm_id');
+        programSelect.innerHTML = '<option value="" disabled selected></option>'; 
+        const prg_select = Array.from(new Set(cd_select.map(item => item.id)))
+            .map(id => cd_select.find(item => item.id === id));
+        prg_select.forEach(program => {
+            const option = document.createElement('option');
+            option.value = program.id;
+            option.textContent = `${program.title} (${program.code})`;
+            programSelect.appendChild(option);
+        });
+    }
+
+    function pop_College(){ 
+         
+        const selectedProgramId = document.getElementById('prgm_id').value;
+        const collegeSelect = document.getElementById('college_id');
+        collegeSelect.innerHTML = '<option value="" disabled selected></option>';
+        const filteredColleges = cd_select.filter(item => item.id == selectedProgramId);
+        const uniqueColleges = Array.from(new Set(filteredColleges.map(item => item.col_id)));
+        uniqueColleges.forEach(colId => {
+            const college = cd_select.find(item => item.col_id == colId);
+            const option = document.createElement('option');
+            option.value = college.col_id;
+            option.textContent = `${college.col_name} (${college.col_cod})`;
+            collegeSelect.appendChild(option);
+        });
+    }
+      
+</script>
+
+{% endblock head %}
