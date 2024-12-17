@@ -66,6 +66,7 @@ getProgramme_url = URL + "/getProgramme"
 getColYrAdSemDisCourse_url = URL+"/getColYrAdSemDisCourse"
 approveCAmark_url = URL + "/approveCAmark"
 getCAentrdStatus_url = URL + "/getCAentrdStatus"
+generateTS_url = URL + "/generateTS"
 
 ######################################################################################################
 
@@ -1295,12 +1296,12 @@ def IPPrintSubmit(request):
 
                 ca_select = getCAentrdCandidatesWithValue(request,college_id,programme_id,batch_id,semester_id,course_id) 
                 unique_result_set = set(
-                    (item['apr_user'], item['course_code'], item['course_title'], item['entry_user'], item['apr_status_id'], item['prg_title'])
+                    (item['apr_user'], item['course_code'], item['course_title'],  item['apr_status_id'], item['prg_title'])
                     for item in ca_select
                 )
                 cst_select = [
-                    {'apr_user': apr_user, 'course_code': course_code, 'course_title': course_title, 'entry_user': entry_user, 'apr_status_id': apr_status_id, 'prg_title': prg_title}
-                    for apr_user, course_code, course_title, entry_user, apr_status_id, prg_title in unique_result_set
+                    {'apr_user': apr_user, 'course_code': course_code, 'course_title': course_title,  'apr_status_id': apr_status_id, 'prg_title': prg_title}
+                    for apr_user, course_code, course_title,  apr_status_id, prg_title in unique_result_set
                 ]
                 cst_select.sort(key=lambda x: x['course_code'])
                 
@@ -1474,37 +1475,38 @@ def OddSemTSSubmit(request):
     try:
         if request.method == 'POST':  
             context = getuserdetails(request)
-            created_by_id = context['userid']
-            college_id = int(request.POST.get('college_id', 0))  
-            batch_id = request.POST.get('admnyr')
-            semester_id = request.POST.get('sem')
-            programme_id = request.POST.get('prgm_id')
-            course_id = request.POST.get('course') 
-            reason = request.POST.get('reason') 
-            status_id = LECTURE_APPROVED
-            comments = "Lecture Approved" + " (" + reason + ")"
+            created_by_id = context['userid'] 
+            notfn_title = request.POST.get('notfn_title')
+            college_id = request.POST.get('college_id')
+            programme_id = request.POST.get('prgm_id') 
+ 
+            notfnTitle = request.POST.get('notfnTitle', 0)
+            prgTitle = request.POST.get('prgTitle', 0)
+            colTitle = request.POST.get('colTitle', 0)           
 
             # log_select = addLog(request, created_by_id, 'OddSemMarkListSubmit', "comments-"+comments+", programme_id-"+str(programme_id)+
             #                                 ", college_id-"+str(college_id)+", batch_id-"+str(batch_id)+", course_id-"+str(course_id)+
             #                                 ", semester_id-"+str(semester_id)+", created_by_id-"+str(created_by_id)+
             #                                 ", status_id-"+str(status_id))
                         
-            # response = requests.post( approveCAmark_url, headers=headers,json={
-            #                                 "comments":comments,
-            #                                 "created_by_id":created_by_id,
-            #                                 "status_id":status_id,
-            #                                 "programme_id":programme_id,     
-            #                                 "college_id": college_id,
-            #                                 "batch_id": batch_id,
-            #                                 "course_id": course_id,
-            #                                 "semester_id":semester_id
-            #                                 },data=None) 
-            # if response.status_code == 200:
-            #     data = response.json()  
-            # else:
-            #     messages.error(request, 'INVALID DATA')
-            #     return render(request, '404.html') 
-        return OddSemTS(request)
+            response = requests.post( generateTS_url, headers=headers,json={
+                                            "programme_id":programme_id,     
+                                            "college_id": college_id,
+                                            "notfn_title": notfn_title,
+                                            "candidate_code":'0'
+                                            },data=None) 
+
+                                            
+            if response.status_code == 200:
+                data = response.json()  
+            context = {
+                'notfnTitle':notfnTitle,
+                'prgTitle':prgTitle,
+                'colTitle':colTitle,
+                'data':data ,
+                'now':datetime.datetime.now() 
+            }
+            return render(request, 'odd_sem_ts_pdf.html',context)
     except Exception as e:
         logger.error(e, exc_info=True)
         return pagination_response(
