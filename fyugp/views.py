@@ -1482,7 +1482,7 @@ def OddSemTSSubmit(request):
  
             notfnTitle = request.POST.get('notfnTitle', 0)
             prgTitle = request.POST.get('prgTitle', 0)
-            colTitle = request.POST.get('colTitle', 0)           
+            colTitle = request.POST.get('colTitle', 0)                 
 
             # log_select = addLog(request, created_by_id, 'OddSemMarkListSubmit', "comments-"+comments+", programme_id-"+str(programme_id)+
             #                                 ", college_id-"+str(college_id)+", batch_id-"+str(batch_id)+", course_id-"+str(course_id)+
@@ -1493,7 +1493,10 @@ def OddSemTSSubmit(request):
                                             "programme_id":programme_id,     
                                             "college_id": college_id,
                                             "notfn_title": notfn_title,
-                                            "candidate_code":'0'
+                                            "candidate_code":'0',
+                                            "comments": comments,
+                                            "status_id": 1,
+                                            "created_by_id": created_by_id
                                             },data=None) 
 
                                             
