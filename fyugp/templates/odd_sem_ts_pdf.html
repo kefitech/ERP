@@ -68,9 +68,9 @@
 
             @media print {
                 @page {
-                    size: A4 landscape; /* auto is default landscape; */
-                    margin: 0.4in !important;
-                }
+                    size: legal landscape; /* Set legal paper size in landscape orientation */
+                    margin: 0.4in !important; /* Set margin to 0.4 inches */
+                }     
             }
         </style>
     </head>
@@ -103,88 +103,89 @@
                 </table>
                 <br>
                  
-                    <table  style="padding: 8px; border-radius: 1px; " border="1"> 
+                <table   border="1"> 
+                    <tr>
+                        <b>       
+                            <td align="center" rowspan="3">Candidate Code</td>
+                            <td align="center" rowspan="3">Candidate Name</td>  
+                            <td align="center" rowspan="3">Course Code</td>
+                            <td align="center" rowspan="3">Course Name</td>                               
+                            <td align="center" colspan="6">CCA</td>
+                            <td align="center" colspan="2">ESE</td>
+                            <td align="center" rowspan="3">GP</td>
+                            <td align="center" rowspan="3">Credit</td> 
+                            <td align="center" rowspan="3">CP</td>
+                            <td align="center" rowspan="3">SGPA</td> 
+                            <td align="center" rowspan="3">History</td>
+                            <td align="center" rowspan="3">Remarks</td>
+                        </b>
+                    </tr> 
+                    <tr>
+                        <b>       
+                        
+                            <td align="center" colspan="3">Theory</td>
+                            <td align="center" colspan="3">Practical</td>
+                            <td align="center" rowspan="2">Theory</td>
+                            <td align="center" rowspan="2">Practical</td>
+                        </b>
+                    </tr> 
+                    <tr>
+                        <b>                             
+                            <td align="center">FA</td>
+                            <td align="center">SA</td> 
+                            <td align="center">Total</td> 
+                            <td align="center">FA</td>
+                            <td align="center">SA</td> 
+                            <td align="center">Total</td> 
+                        </b>
+                    </tr> 
+                    {% for i in data %} 
                         <tr>
-                            <b>       
-                                <td align="center">Candidate Code</td>
-                                <td align="center">Name</td>  
-                                <td align="center">Course Code</td>
-                                <td align="center">course Name</td>                               
-                                <td align="center" colspan="4">CCA</td>
-                                <td align="center" colspan="2">ESE</td>
-                                <td align="center">GP</td>
-                                <td align="center">Credit</td> 
-                                <td align="center">CP</td>
-                                <td align="center">SGPA</td> 
-                                <td align="center">History</td>
-                                <td align="center">Remarks</td>
-                            </b>
-                        </tr> 
-                        <tr>
-                            <b>       
-                                <td align="center">Candidate Code</td>
-                                <td align="center">Name</td>  
-                                <td align="center">Course Code</td>
-                                <td align="center">course Name</td>                               
-                                <td align="center">CCA-Theory-FA</td>
-                                <td align="center">CCA-Theory-SA</td> 
-                                <td align="center">CCA-Practical-FA</td>
-                                <td align="center">CCA-Practical-SA</td> 
-                                <td align="center">ESE-Theory</td>
-                                <td align="center">ESE-Practical</td> 
-                                <td align="center">GP</td>
-                                <td align="center">Credit</td> 
-                                <td align="center">CP</td>
-                                <td align="center">SGPA</td> 
-                                <td align="center">History</td>
-                                <td align="center">Remarks</td>
-                            </b>
-                        </tr> 
-                        <tr>
-                            <b>       
-                                <td align="center">Candidate Code</td>
-                                <td align="center">Name</td>  
-                                <td align="center">Course Code</td>
-                                <td align="center">course Name</td>                               
-                                <td align="center">CCA-Theory-FA</td>
-                                <td align="center">CCA-Theory-SA</td> 
-                                <td align="center">CCA-Practical-FA</td>
-                                <td align="center">CCA-Practical-SA</td> 
-                                <td align="center">ESE-Theory</td>
-                                <td align="center">ESE-Practical</td> 
-                                <td align="center">GP</td>
-                                <td align="center">Credit</td> 
-                                <td align="center">CP</td>
-                                <td align="center">SGPA</td> 
-                                <td align="center">History</td>
-                                <td align="center">Remarks</td>
-                            </b>
-                        </tr> 
-                        {% for i in data %} 
-                            <tr>
-                                {% ifchanged  i.candidate_code  %}
-                                    <td align="left" rowspan="6">{{ i.candidate_code }}</td>
-                                    <td align="left" rowspan="6">{{ i.name }}</td>
-                                {% endifchanged %} 
-                                <td align="left">{{ i.course_code }}</td>                                 
-                                <td align="left">{{ i.course_title }}</td>  
-                                <td align="right">{% if i.ca_theory_fa%}{{ i.ca_theory_fa }}{%else%}-{%endif%}</td>                                 
-                                <td align="right">{% if i.ca_theory_sa%}{{ i.ca_theory_sa }}{%else%}-{%endif%}</td>
-                                <td align="right">{% if i.ca_practical_fa%}{{ i.ca_practical_fa }}{%else%}-{%endif%}</td> 
-                                <td align="right">{% if i.ca_practical_sa%}{{ i.ca_practical_sa }}{%else%}-{%endif%}</td>
-                                <td align="right">{% if i.esa_theory%}{{ i.esa_theory }}{%else%}-{%endif%}</td> 
-                                <td align="right">{% if i.esa_practical%}{{ i.esa_practical }}{%else%}-{%endif%}</td>
-                                <td align="center">{% if i.grade_point%}{{ i.grade_point }}{%else%}-{%endif%}</td> 
-                                <td align="center">{% if i.credit%}{{ i.credit }}{%else%}-{%endif%}</td>
-                                <td align="center">{% if i.credit_point%}{{ i.credit_point }}{%else%}-{%endif%}</td> 
-                                {% ifchanged  i.candidate_code  %}
-                                    <td align="center" rowspan="6">{% if i.sgpa == 0 %}-{%else%}{{ i.sgpa }}{% endif%}</td>
-                                    <td align="center" rowspan="6">{{ i.history }}</td>
-                                    <td align="center" rowspan="6"></td>
-                                {% endifchanged %}                                  
-                            </tr>     
-                        {% endfor %}   
-                    </table> 
+                            {% ifchanged  i.candidate_code  %}
+                                <td align="left" rowspan="6">{{ i.candidate_code }}</td>
+                                <td align="left" rowspan="6">{{ i.name }}</td>
+                            {% endifchanged %} 
+                            <td align="left">{{ i.course_code }}</td>                                 
+                            <td align="left">{{ i.course_title }} (cca min - {{ i.min_ca }}, ese min - {{ i.min_ese }})</td>                                
+                            <td align="right">{% if i.ca_theory_fa%}{{ i.ca_theory_fa }}{%else%}-{%endif%}</td>                                 
+                            <td align="right">{% if i.ca_theory_sa%}{{ i.ca_theory_sa }}{%else%}-{%endif%}</td>
+                            <td align="right">
+                                {% if i.ca_theory %}
+                                    {% if i.ca_theory_fa == "NA        " and i.ca_theory_sa == "NA        " %}
+                                        NA
+                                    {% else %}
+                                        {{ i.ca_theory }}
+                                    {% endif %}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>                                
+                            <td align="right">{% if i.ca_practical_fa%}{{ i.ca_practical_fa }}{%else%}-{%endif%}</td> 
+                            <td align="right">{% if i.ca_practical_sa%}{{ i.ca_practical_sa }}{%else%}-{%endif%}</td>
+                            <td align="right">
+                                {% if i.ca_practical %}
+                                    {% if i.ca_practical_fa == "NA        " and i.ca_practical_sa == "NA        " %}
+                                        NA
+                                    {% else %}
+                                        {{ i.ca_practical }}
+                                    {% endif %}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td align="right">{% if i.esa_theory%}{{ i.esa_theory }}{%else%}-{%endif%}</td> 
+                            <td align="right">{% if i.esa_practical%}{{ i.esa_practical }}{%else%}-{%endif%}</td>
+                            <td align="center">{% if i.grade_point%}{{ i.grade_point }}{%else%}-{%endif%}</td> 
+                            <td align="center">{% if i.credit%}{{ i.credit }}{%else%}-{%endif%}</td>
+                            <td align="center">{% if i.credit_point%}{{ i.credit_point }}{%else%}-{%endif%}</td> 
+                            {% ifchanged  i.candidate_code  %}
+                                <td align="center" rowspan="6">{% if i.sgpa == 0 %}-{%else%}{{ i.sgpa }}{% endif%}</td>
+                                <td align="center" rowspan="6">{{ i.history }}</td>
+                                <td align="center" rowspan="6"></td>
+                            {% endifchanged %}                                  
+                        </tr>     
+                    {% endfor %}   
+                </table> 
          
             {% endif %}   
         </section>

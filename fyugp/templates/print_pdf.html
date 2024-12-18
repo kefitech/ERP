@@ -415,7 +415,7 @@
                             <td align="left">{{ i.candcod }}</td>
                             <td align="left">{{ i.name }}</td>
                             <td align="right">
-                                {% if i.ca_theory_fa %}
+                                {% if i.ca_theory_fa is not none %}
                                     {% if i.ca_theory_fa|is_numeric %}
                                         {% if i.ca_theory_fa < 10 %}
                                             0{{ i.ca_theory_fa|floatformat:2 }}
@@ -430,7 +430,7 @@
                                 {% endif %}
                             </td>
                             <td align="right">
-                                {% if i.ca_theory_sa %}
+                                {% if i.ca_theory_sa is not none %}
                                     {% if i.ca_theory_sa|is_numeric %}
                                         {% if i.ca_theory_sa < 10 %}
                                             0{{ i.ca_theory_sa|floatformat:2 }}
@@ -445,7 +445,7 @@
                                 {% endif %}
                             </td>
                             <td align="right">
-                                {% if i.ca_theory_sum %}
+                                {% if i.ca_theory_sum is not none %}
                                     {% if i.ca_theory_sum|is_numeric %}
                                         {% if i.ca_theory_sum < 10 %}
                                             0{{ i.ca_theory_sum|floatformat:2 }}
@@ -460,7 +460,7 @@
                                 {% endif %}
                             </td>
                             <td align="right">
-                                {% if i.ca_practical_fa %}
+                                {% if i.ca_practical_fa is not none %}
                                     {% if i.ca_practical_fa|is_numeric %}
                                         {% if i.ca_practical_fa < 10 %}
                                             0{{ i.ca_practical_fa|floatformat:2 }}
@@ -475,7 +475,7 @@
                                 {% endif %}
                             </td>
                             <td align="right">
-                                {% if i.ca_practical_sa %}
+                                {% if i.ca_practical_sa is not none %}
                                     {% if i.ca_practical_sa|is_numeric %}
                                         {% if i.ca_practical_sa < 10 %}
                                             0{{ i.ca_practical_sa|floatformat:2 }}
@@ -490,7 +490,7 @@
                                 {% endif %}
                             </td>
                             <td align="right">
-                                {% if i.ca_practical_sum %}
+                                {% if i.ca_practical_sum is not none %}
                                     {% if i.ca_practical_sum|is_numeric %}
                                         {% if i.ca_practical_sum < 10 %}
                                             0{{ i.ca_practical_sum|floatformat:2 }}
@@ -505,7 +505,7 @@
                                 {% endif %}
                             </td>
                             <td align="right">
-                                {% if i.esa_theory %}
+                                {% if i.esa_theory is not none %}
                                     {% if i.esa_theory|is_numeric %}
                                         {% if i.esa_theory < 10 %}
                                             0{{ i.esa_theory|floatformat:2 }}
@@ -520,7 +520,7 @@
                                 {% endif %}
                             </td>
                             <td align="right">
-                                {% if i.esa_practical %}
+                                {% if i.esa_practical is not none %}
                                     {% if i.esa_practical|is_numeric %}
                                         {% if i.esa_practical < 10 %}
                                             0{{ i.esa_practical|floatformat:2 }}
