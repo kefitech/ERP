@@ -943,6 +943,7 @@ class StudentDetail(Base):
     qr_code_url =models.CharField(max_length=5000,blank=True,null=True)
     date_of_join = models.DateField()
     date_of_relieve = models.DateField(null=True,blank=True)
+    abc_portal_id=models.CharField(max_length=20,blank=True,null=True)
     class Meta:
         db_table = "pgd_stud_details"
 
