@@ -87,7 +87,8 @@ def addLog(request,created_by_id, event_name, description):
                                                             "created_by_id":created_by_id, 
                                                             "event_name":event_name, 
                                                             "description":description, 
-                                                            "ip_address":ip_address
+                                                            "ip_address":ip_address,
+                                                            "app_type":"ERP"
                                                         }) 
     if log_response.status_code == 200:
         log_select = log_response.json() 
@@ -1479,6 +1480,11 @@ def OddSemTSSubmit(request):
             notfn_title = request.POST.get('notfn_title')
             college_id = request.POST.get('college_id')
             programme_id = request.POST.get('prgm_id') 
+            recalculate = 0
+
+            recalculate_checked = request.POST.get('recalculate')
+            if recalculate_checked:
+                recalculate = 1
  
             notfnTitle = request.POST.get('notfnTitle', 0)
             prgTitle = request.POST.get('prgTitle', 0)
@@ -1496,7 +1502,8 @@ def OddSemTSSubmit(request):
                                             "candidate_code":'0',
                                             "comments": comments,
                                             "status_id": 1,
-                                            "created_by_id": created_by_id
+                                            "created_by_id": created_by_id,
+                                            "recalculate":recalculate
                                             },data=None) 
 
                                             
