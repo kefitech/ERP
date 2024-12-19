@@ -67,6 +67,7 @@ getColYrAdSemDisCourse_url = URL+"/getColYrAdSemDisCourse"
 approveCAmark_url = URL + "/approveCAmark"
 getCAentrdStatus_url = URL + "/getCAentrdStatus"
 generateTS_url = URL + "/generateTS"
+Statistics_url = URL + "/getResultStatistics"
 
 ######################################################################################################
 
@@ -1564,3 +1565,125 @@ def OddSemTSSubmit(request):
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
 
+####################################################################################
+def result_statistics(request):
+    try:
+        et_select = getExamDetails(request)  
+        cd_select = getColDisc(request) 
+        col_select = sorted(list({(i['col_id'], i['col_name'], i['col_cod']) for i in cd_select}), key=lambda x: x[1])
+        prg_select = sorted(list({(i['id'], i['title'], i['code']) for i in cd_select}), key=lambda x: x[1])
+                        
+        context = {
+               'et_select':et_select,
+               'cd_select':cd_select,
+               'col_select':col_select,
+               'prg_select':prg_select
+        }  
+
+        return render(request, 'result_statistics.html',context)
+    except Exception as e:
+        logger.error(e, exc_info=True)
+        return pagination_response(
+            False,
+            INTERNAL_SERVER_ERROR,
+            {},
+            BAD_GATEWAY_ERROR_CODE,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
+    
+def ResultStatisticsPrint(request):
+    try:
+        if request.method == 'POST': 
+            context = getuserdetails(request)
+            created_by_id = context['userid']   
+            notfn_title = request.POST.get('notfn_title')  
+            prgm_id = request.POST.get('prgm_id')  
+            college_id = request.POST.get('college_id')
+            if notfn_title is None:
+                return result_statistics(request)
+
+            # Add API call to get exam statistics
+            api_payload = {
+                "notification_title": notfn_title,
+                "prgstud_id": prgm_id,
+                "col_id": college_id,
+            }
+            headers = {"Content-Type": "application/json"}
+
+            try:
+                response = requests.post(Statistics_url, json=api_payload, headers=headers)
+                if response.status_code == 200:
+                    api_data = response.json()
+                    statistics = api_data
+                else:
+                    logger.error(f"API call failed with status code {response.status_code}")
+                    statistics = []
+            except Exception as e:
+                logger.error(f"API call error: {e}")
+                statistics = []
+
+            # Proceed with original code after API call
+            if notfn_title is None:
+                return result_statistics(request)
+
+            elif request.POST.get('action') == 'print': 
+                et_select = getExamDetails(request)                 
+                for item in et_select: 
+                    if notfn_title == item.get('notfn_title', 0):
+                        mnyr = item.get('month', 0) + ' ' + item.get('year', 0)       
+
+                tt_response = requests.post(getExamScheduleDetails_url, headers=headers, json={"notfn_title": notfn_title}) 
+                if tt_response.status_code == 200:
+                    tt_select = tt_response.json()
+                else:
+                    tt_select = [] 
+                
+                # Add condition for empty tt_select (no data)
+                if not tt_select:
+                    logger.error("No timetable data found for the given notification title.")
+                    context = {
+                        'notfn_title': notfn_title,
+                        'tt_select': tt_select,
+                        'print': '0',
+                        'mnyr': mnyr,
+                        'statistics': statistics,  # Add statistics to context
+                    }
+                    return render(request, 'result_statistics_pdf.html', context)
+
+                if tt_select != []:
+                    ttc_response = requests.post(getExamScheduleDetailsWithCourse_url, headers=headers, json={"notfn_title": notfn_title}) 
+                    if ttc_response.status_code == 200:
+                        ttc_select = ttc_response.json()
+                    else:
+                        ttc_select = [] 
+                    context = {
+                        'notfn_title': notfn_title,
+                        'tt_select': tt_select,
+                        'print': '1',
+                        'mnyr': mnyr,
+                        'ttc_select': ttc_select,
+                        'statistics': statistics,  # Add statistics to context
+                    } 
+                    return render(request, 'result_statistics_pdf.html', context)  
+                else:
+                    context = {
+                        'notfn_title': notfn_title,
+                        'tt_select': tt_select,
+                        'print': '0',
+                        'mnyr': mnyr,
+                        'statistics': statistics,  # Add statistics to context
+                    }
+                    return render(request, 'result_statistics_pdf.html', context)
+
+            return result_statistics(request)
+
+ 
+    except Exception as e:
+        logger.error(e, exc_info=True)
+        return pagination_response(
+            False,
+            INTERNAL_SERVER_ERROR,
+            {},
+            BAD_GATEWAY_ERROR_CODE,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )

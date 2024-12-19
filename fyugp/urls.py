@@ -35,7 +35,10 @@ urlpatterns = [
     path("getExamScheduledCourses/",views.getExamScheduledCourses,name="getExamScheduledCourses"), 
     path("getColYrAdSemDisCourse/",views.getColYrAdSemDisCourse,name="getColYrAdSemDisCourse"),  
     path("getCourseRegdCandidates/",views.getCourseRegdCandidates,name="getCourseRegdCandidates"),  
-    path("getCAentrdCandidates/",views.getCAentrdCandidates,name="getCAentrdCandidates"),       
+    path("getCAentrdCandidates/",views.getCAentrdCandidates,name="getCAentrdCandidates"),  
+    #-------------------------------------------------------------------------------------
+    path("resultStatistics/",views.result_statistics,name="resultStatistics"), 
+    path("ResultStatisticsPrint/",views.ResultStatisticsPrint,name="ResultStatisticsPrint"),      
 ]
 if settings.DEBUG:
     urlpatterns += static(
