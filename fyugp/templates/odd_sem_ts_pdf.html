@@ -152,44 +152,140 @@
                             <td align="left" {% if i.grade == "F " or i.grade == "Ab" %}style="color:red;"{% endif %}>{{ i.course_code }}</td>                                 
                             <td align="left" {% if i.grade == "F " or i.grade == "Ab" %}style="color:red;"{% endif %}>{{ i.course_title }} (cca min - {{ i.min_ca }}, ese min - {{ i.min_ese }})</td>                                
                             <td align="right" {% if i.grade == "F " or i.grade == "Ab" %}style="color:red;"{% endif %}>
-                        
+                                {% if i.ca_theory_fa is not none %}
+                                    {% if i.ca_theory_fa|is_numeric %}
+                                        {% with i.ca_theory_fa|to_float as numeric_value %}
+                                            {% if numeric_value < 10 %}
+                                                0{{ numeric_value|floatformat:2 }}
+                                            {% else %}
+                                                {{ numeric_value|floatformat:2 }}
+                                            {% endif %}
+                                        {% endwith %}
+                                    {% else %}
                                         {{ i.ca_theory_fa }}
-                         
+                                    {% endif %}
+                                {% else %}
+                                    -
+                                {% endif %}
                             </td>     
                             <td align="right" {% if i.grade == "F " or i.grade == "Ab" %}style="color:red;"{% endif %}>
-                   
+                                {% if i.ca_theory_sa is not none %}
+                                    {% if i.ca_theory_sa|is_numeric %}
+                                        {% with i.ca_theory_sa|to_float as numeric_value %}
+                                            {% if numeric_value < 10 %}
+                                                0{{ numeric_value|floatformat:2 }}
+                                            {% else %}
+                                                {{ numeric_value|floatformat:2 }}
+                                            {% endif %}
+                                        {% endwith %}
+                                    {% else %}
                                         {{ i.ca_theory_sa }}
-                           
+                                    {% endif %}
+                                {% else %}
+                                    -
+                                {% endif %}
                             </td>  
                             <td align="right" {% if i.grade == "F " or i.grade == "Ab" %}style="color:red;"{% endif %}>
-                          
+                                {% if i.ca_theory_sum is not none %}
+                                    {% if i.ca_theory_sum|is_numeric %}
+                                        {% with i.ca_theory_sum|to_float as numeric_value %}
+                                            {% if numeric_value < 10 %}
+                                                0{{ numeric_value|floatformat:2 }}
+                                            {% else %}
+                                                {{ numeric_value|floatformat:2 }}
+                                            {% endif %}
+                                        {% endwith %}
+                                    {% else %}
                                         {{ i.ca_theory_sum }}
-                             
+                                    {% endif %}
+                                {% else %}
+                                    -
+                                {% endif %}
                             </td> 
                             <td align="right" {% if i.grade == "F " or i.grade == "Ab" %}style="color:red;"{% endif %}>
-                       
+                                {% if i.ca_practical_fa is not none %}
+                                    {% if i.ca_practical_fa|is_numeric %}
+                                        {% with i.ca_practical_fa|to_float as numeric_value %}
+                                            {% if numeric_value < 10 %}
+                                                0{{ numeric_value|floatformat:2 }}
+                                            {% else %}
+                                                {{ numeric_value|floatformat:2 }}
+                                            {% endif %}
+                                        {% endwith %}
+                                    {% else %}
                                         {{ i.ca_practical_fa }}
-                             
+                                    {% endif %}
+                                {% else %}
+                                    -
+                                {% endif %}
                             </td>  
                             <td align="right" {% if i.grade == "F " or i.grade == "Ab" %}style="color:red;"{% endif %}>
-                              
+                                {% if i.ca_practical_sa is not none %}
+                                    {% if i.ca_practical_sa|is_numeric %}
+                                        {% with i.ca_practical_sa|to_float as numeric_value %}
+                                            {% if numeric_value < 10 %}
+                                                0{{ numeric_value|floatformat:2 }}
+                                            {% else %}
+                                                {{ numeric_value|floatformat:2 }}
+                                            {% endif %}
+                                        {% endwith %}
+                                    {% else %}
                                         {{ i.ca_practical_sa }}
-                             
+                                    {% endif %}
+                                {% else %}
+                                    -
+                                {% endif %}
                             </td>   
                             <td align="right" {% if i.grade == "F " or i.grade == "Ab" %}style="color:red;"{% endif %}>
-                              
+                                {% if i.ca_practical_sum is not none %}
+                                    {% if i.ca_practical_sum|is_numeric %}
+                                        {% with i.ca_practical_sum|to_float as numeric_value %}
+                                            {% if numeric_value < 10 %}
+                                                0{{ numeric_value|floatformat:2 }}
+                                            {% else %}
+                                                {{ numeric_value|floatformat:2 }}
+                                            {% endif %}
+                                        {% endwith %}
+                                    {% else %}
                                         {{ i.ca_practical_sum }}
-                               
+                                    {% endif %}
+                                {% else %}
+                                    -
+                                {% endif %}
                             </td> 
                             <td align="right" {% if i.grade == "F " or i.grade == "Ab" %}style="color:red;"{% endif %}>
-                       
+                                {% if i.esa_theory is not none %}
+                                    {% if i.esa_theory|is_numeric %}
+                                        {% with i.esa_theory|to_float as numeric_value %}
+                                            {% if numeric_value < 10 %}
+                                                0{{ numeric_value|floatformat:2 }}
+                                            {% else %}
+                                                {{ numeric_value|floatformat:2 }}
+                                            {% endif %}
+                                        {% endwith %}
+                                    {% else %}
                                         {{ i.esa_theory }}
-                                
+                                    {% endif %}
+                                {% else %}
+                                    -
+                                {% endif %}
                             </td>  
                             <td align="right" {% if i.grade == "F " or i.grade == "Ab" %}style="color:red;"{% endif %}>
-                 
+                                {% if i.esa_practical is not none %}
+                                    {% if i.esa_practical|is_numeric %}
+                                        {% with i.esa_practical|to_float as numeric_value %}
+                                            {% if numeric_value < 10 %}
+                                                0{{ numeric_value|floatformat:2 }}
+                                            {% else %}
+                                                {{ numeric_value|floatformat:2 }}
+                                            {% endif %}
+                                        {% endwith %}
+                                    {% else %}
                                         {{ i.esa_practical }}
-                            
+                                    {% endif %}
+                                {% else %}
+                                    -
+                                {% endif %}
                             </td>    
                             <td align="centre" {% if i.grade == "F " or i.grade == "Ab" %}style="color:red;"{% endif %}>{% if i.grade is not none%}{{ i.grade }}{%else%}-{%endif%}</td> 
                             <td align="center" {% if i.grade == "F " or i.grade == "Ab" %}style="color:red;"{% endif %}>{% if i.grade_point %}{{ i.grade_point }}{%else%}-{%endif%}</td> 
