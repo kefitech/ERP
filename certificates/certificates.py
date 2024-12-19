@@ -26679,7 +26679,8 @@ class MarklistPortal(APIView):
                             .annotate(credits=Sum("mrk_flt"))
                         )
                         
-
+                        new_data = [entry for entry in new_data if entry.get('intern_max') != '=']
+                        
                        
                         #============== Combining internal data to finalmarkdata ==============#
                         for i in internalmark_list:
