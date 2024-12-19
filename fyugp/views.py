@@ -122,23 +122,6 @@ def getAllCollege(request,college_id):
         college_select = []
     return college_select
 
-def DateExtnClgBasketSave(request, comments, semester_id, batch_id, programme_id, college_id, active_from, active_to, created_by_id, group_id):
-    log_select = addLog(request, created_by_id, 'DateExtnClgBasketSave',"comments-"+comments+", semester_id-"+str(semester_id)+", batch_id-"+str(batch_id)+", programme_id-"+str(programme_id)+", college_id-"+str(college_id)+", active_from-"+str(active_from)+", active_to-"+str(active_to)+", group_id-"+str(group_id)+", status_id-"+"1")  
-    response = requests.post( addDateExtension_url, headers=headers,json={
-                                                        "comments":comments,     
-                                                        "semester_id": semester_id,
-                                                        "batch_id": batch_id,
-                                                        "programme_id": programme_id,
-                                                        "college_id": college_id,
-                                                        "active_from": active_from,
-                                                        "active_to": active_to,
-                                                        "created_by_id": created_by_id,
-                                                        "group_id": group_id,
-                                                        "status_id": "1"
-                                                        },data=None) 
-    if response.status_code == 200:
-        data = response.json()  
-
 def getInstitutionPlanDetails(request):
     ip_response = requests.post(getInstitutionPlanDetails_url, headers=headers) 
     if ip_response.status_code == 200:
@@ -551,7 +534,26 @@ def getCAentrdCandidates(request):
  
     return JsonResponse({'Data': chk_data}, status=200)
 
-######################################################################################################    
+######################################################################################################   
+ 
+def DateExtnClgBasketSave(request, comments, semester_id, batch_id, programme_id, college_id, active_from, active_to, created_by_id, group_id):
+    log_select = addLog(request, created_by_id, 'DateExtnClgBasketSave',"comments-"+comments+", semester_id-"+str(semester_id)+", batch_id-"+str(batch_id)+", programme_id-"+str(programme_id)+", college_id-"+str(college_id)+", active_from-"+str(active_from)+", active_to-"+str(active_to)+", group_id-"+str(group_id)+", status_id-"+"1")  
+    response = requests.post( addDateExtension_url, headers=headers,json={
+                                                        "comments":comments,     
+                                                        "semester_id": semester_id,
+                                                        "batch_id": batch_id,
+                                                        "programme_id": programme_id,
+                                                        "college_id": college_id,
+                                                        "active_from": active_from,
+                                                        "active_to": active_to,
+                                                        "created_by_id": created_by_id,
+                                                        "group_id": group_id,
+                                                        "status_id": "1"
+                                                        },data=None) 
+    if response.status_code == 200:
+        data = response.json()  
+
+######################################################################################################  
 
 def DateExtnClgBasket(request):
     try:  
@@ -605,7 +607,7 @@ def DateExtnClgBasketSubmit(request):
 
                 college_selected = request.POST.getlist('college')  
                 if selectall == 1:
-                    college_id = 0
+                    college_id = 0 
                     DateExtnClgBasketSave(request, comments, sem, yrofadmn, programme_id, college_id, date_from, date_to, created_by_id, group)
                 else:            
                     for i in college_selected:
@@ -618,7 +620,7 @@ def DateExtnClgBasketSubmit(request):
                 active_from = request.POST.get('activefrom_hidden')
                 active_to = request.POST.get('activeto_hidden')
                 college_id = request.POST.get('college_hidden')
-                log_select = addLog(request, created_by_id, 'DateExtnClgBasketDelete',"comments-"+comments+", batch_id-"+str(batch_id)+", programme_id-"+str(programme_id)+", college_id-"+str(college_id)+", active_from-"+str(active_from)+", active_to-"+str(active_to)+", group_id-"+str(group_id))  
+                log_select = addLog(request, created_by_id, 'DateExtnClgBasketSubmit-Delete',"comments-"+comments+", batch_id-"+str(batch_id)+", programme_id-"+str(programme_id)+", college_id-"+str(college_id)+", active_from-"+str(active_from)+", active_to-"+str(active_to)+", group_id-"+str(group_id))  
                 response = requests.post( delDateExtension_url, headers=headers,json={
                                                         "comments":comments,     
                                                         "batch_id": batch_id,
@@ -907,7 +909,7 @@ def ExamTimeTableSubmit(request):
                         mnyr = item.get('month',0) + ' ' + item.get('year',0)    
                         semester_id =  item.get('semester_id',0)  
                         semester = SEMESTER_NAMES.get(semester_id, "Unknown") 
-
+                
                 tt_response = requests.post(getExamScheduleDetails_url, headers=headers, json={"notfn_title": notfn_title}) 
                 
                 if tt_response.status_code == 200:
@@ -926,6 +928,7 @@ def ExamTimeTableSubmit(request):
                     item['start_time'] = start_time_obj.strftime('%I:%M %p')
 
                 if tt_select != []:
+                    log_select = addLog(request, created_by_id, 'ExamTimeTableSubmit-print',"notfn_title-"+str(notfn_title)) 
                     ttc_response = requests.post(getExamScheduleDetailsWithCourse_url, headers=headers, json={"notfn_title": notfn_title}) 
                     if ttc_response.status_code == 200:
                         ttc_select = ttc_response.json()
@@ -941,6 +944,7 @@ def ExamTimeTableSubmit(request):
                     } 
                     return render(request, 'timetable_pdf.html',context)  
                 else:
+                    log_select = addLog(request, created_by_id, 'ExamTimeTableSubmit-generate',"notfn_title-"+str(notfn_title)) 
                     tt_response = requests.post(getTimeTableExam_url, headers=headers, json={"notfn_title": notfn_title})  
                     if tt_response.status_code == 200:
                         tt_select = tt_response.json()  
@@ -1074,7 +1078,7 @@ def HTViewSubmit(request):
             if notfn_title is None or prgm_id is None or college_id is None:
                 return HTView(request)
             
-            log_select = addLog(request, created_by_id, 'HTGenerationSubmit', f"comments-{comments}, created_by_id-{created_by_id}, status_id-2, notfn_title-{notfn_title}, prgm_id-{prgm_id}, college_id-{college_id}")
+            log_select = addLog(request, created_by_id, 'HTViewSubmit', f"comments-{comments}, created_by_id-{created_by_id}, status_id-2, notfn_title-{notfn_title}, prgm_id-{prgm_id}, college_id-{college_id}")
             # stud details
             rc_response = requests.post(getExamRegisteredCands_url, headers=headers, json={"notfn_title": notfn_title,
                                                                                 "prgm_id": prgm_id,
@@ -1160,6 +1164,8 @@ def IPPrint(request):
 def IPPrintSubmit(request):
     try:
         if request.method == 'POST': 
+            context = getuserdetails(request)
+            created_by_id = context['userid']
             college_select = getAllCollege(request,0)  
             college_id = int(request.POST.get('college', 0))  
             college_info = next((college for college in college_select if college['college_id'] == college_id), None)
@@ -1168,14 +1174,17 @@ def IPPrintSubmit(request):
                 colname = college_info['college_name']  + ' (' + colcod + ')'  
              
             selected_option = request.POST.get('radio_field') 
-            if selected_option == 'da': # discipline assignment        
+            if selected_option == 'da': # discipline assignment 
+                log_select = addLog(request, created_by_id, 'Reports-discipline assignment', "comments-"+comments+ 
+                                            ", college_id-"+str(college_id) )       
                 stfdisc_select = getStaffDisciplineDetails(request, college_id)
                 context = {             
                     'stfdisc_select': stfdisc_select,
                     'colname': colname,
                     'now':datetime.datetime.now()
                 } 
-            elif selected_option == 'cr': # course registration        
+            elif selected_option == 'cr': # course registration  
+                   
                 yrofadmnTitle = request.POST.get('yrofadmnTitle', 0)
                 semTitle = request.POST.get('semTitle', 0)
                 discTitle = request.POST.get('discTitle', 0) 
@@ -1187,6 +1196,10 @@ def IPPrintSubmit(request):
                 semester_id = request.POST.get('sem', 0)
                 batch_id = request.POST.get('yrofadmn', 0)
                 chk_print = 0
+
+                log_select = addLog(request, created_by_id, 'Reports-course registration', "comments-"+comments+ 
+                                            ", college_id-"+str(college_id)+", batch_id-"+str(batch_id)+", semester_id-"+str(semester_id)+
+                                             ", programme_id-"+str(programme_id)+", course_id-"+str(course_id)+", chk_print-"+str(chk_print) )   
 
                 stud_select = getCourseRegdCandidatesWithValue(request,college_id,batch_id,semester_id,programme_id,course_id,chk_print) 
                 
@@ -1212,6 +1225,10 @@ def IPPrintSubmit(request):
                     withcand = 1
                 else:
                     withcand = 0
+
+                log_select = addLog(request, created_by_id, 'Reports-exam registration', "comments-"+comments+ 
+                                            ", college_id-"+str(college_id)+", semester_id-"+str(semester_id)+", month-"+str(month)+
+                                             ", year-"+str(year)+", course_type_id-"+str(course_type_id)  )   
  
                 response = requests.post( getExamRegisteredCandswithCourse_url, headers=headers,json={    
                                                 "college_id": college_id,                                            
@@ -1246,6 +1263,10 @@ def IPPrintSubmit(request):
                 notfnTitle = request.POST.get('notfnTitle', 0) 
                 date_obj = datetime.datetime.strptime(examdate, "%Y-%m-%d")
                 examTitle = date_obj.strftime("%d-%m-%Y")
+
+                log_select = addLog(request, created_by_id, 'Reports-QP distribution', "comments-"+comments+ 
+                                            ", college_id-"+str(college_id)+", semester-"+str(semester)+", month-"+str(month)+
+                                             ", year-"+str(year)+", examdate-"+str(examdate)  )  
                 
                 select = getExamScheduledCoursesWithValue(request,college_id,semester,month,year,examdate)
 
@@ -1269,7 +1290,11 @@ def IPPrintSubmit(request):
                 programme_id = request.POST.get('discipline')   
                 batch_id = request.POST.get('admnyr_hidden')  
                 semester_id = request.POST.get('sem_hidden')  
-                course_id = request.POST.get('course')      
+                course_id = request.POST.get('course')   
+
+                log_select = addLog(request, created_by_id, 'Reports-CA mark list', "comments-"+comments+ 
+                                            ", college_id-"+str(college_id)+", programme_id-"+str(programme_id)+", batch_id-"+str(batch_id)+
+                                             ", semester_id-"+str(semester_id)+", course_id-"+str(course_id)  )    
 
                 ca_select = getCAentrdCandidatesWithValue(request,college_id,programme_id,batch_id,semester_id,course_id)
                 distinct_apr_users = set(entry['apr_user'] for entry in ca_select if entry['apr_user'] != '-') 
@@ -1294,6 +1319,10 @@ def IPPrintSubmit(request):
                 batch_id = request.POST.get('admnyr_hidden',0)  
                 semester_id = request.POST.get('sem_hidden',0)  
                 course_id = 0    
+
+                log_select = addLog(request, created_by_id, 'Reports-College Mark Entry Status', "comments-"+comments+ 
+                                            ", college_id-"+str(college_id)+", programme_id-"+str(programme_id)+", batch_id-"+str(batch_id)+
+                                             ", semester_id-"+str(semester_id)+", course_id-"+str(course_id)  ) 
 
                 ca_select = getCAentrdCandidatesWithValue(request,college_id,programme_id,batch_id,semester_id,course_id) 
                 unique_result_set = set(
@@ -1323,7 +1352,11 @@ def IPPrintSubmit(request):
                 batch_id = request.POST.get('admnyr_hidden')  
                 semester_id = request.POST.get('sem_hidden')  
                 college_id = 0
-                course_id = 0    
+                course_id = 0   
+
+                log_select = addLog(request, created_by_id, 'Reports-University Mark Entry Status ', "comments-"+comments+ 
+                                            ", college_id-"+str(college_id)+", programme_id-"+str(programme_id)+", batch_id-"+str(batch_id)+
+                                             ", semester_id-"+str(semester_id)+", course_id-"+str(course_id)  )  
 
                 chk_response = requests.post(getCAentrdStatus_url, headers=headers, json={"programme_id": programme_id,
                                                                             "batch_id": batch_id,
@@ -1353,7 +1386,11 @@ def IPPrintSubmit(request):
                 yrofadmnTitle = request.POST.get('yrofadmnTitle', 0)
                 semTitle = request.POST.get('semTitle', 0)
                 discTitle = request.POST.get('discTitle', 0) 
-                catTitle = request.POST.get('catTitle', 0)   
+                catTitle = request.POST.get('catTitle', 0) 
+
+                log_select = addLog(request, created_by_id, 'Reports-Basket ', "comments-"+comments+ 
+                                            ", college_id-"+str(college_id)+", programme_id-"+str(programme_id)+", batch_id-"+str(batch_id)+
+                                             ", semester_id-"+str(semester_id)+", course_type_id-"+str(course_type_id)  )    
   
                 cur_select = getBasketWithValue(request,programme_id,course_type_id,semester_id,college_id,batch_id)
 
@@ -1419,7 +1456,7 @@ def OddSemMarkPushDownSubmit(request):
             status_id = LECTURE_APPROVED
             comments = "Lecture Approved" + " (" + reason + ")"
 
-            log_select = addLog(request, created_by_id, 'OddSemMarkListSubmit', "comments-"+comments+", programme_id-"+str(programme_id)+
+            log_select = addLog(request, created_by_id, 'OddSemMarkPushDownSubmit', "comments-"+comments+", programme_id-"+str(programme_id)+
                                             ", college_id-"+str(college_id)+", batch_id-"+str(batch_id)+", course_id-"+str(course_id)+
                                             ", semester_id-"+str(semester_id)+", created_by_id-"+str(created_by_id)+
                                             ", status_id-"+str(status_id))
@@ -1490,10 +1527,10 @@ def OddSemTSSubmit(request):
             prgTitle = request.POST.get('prgTitle', 0)
             colTitle = request.POST.get('colTitle', 0)                 
 
-            # log_select = addLog(request, created_by_id, 'OddSemMarkListSubmit', "comments-"+comments+", programme_id-"+str(programme_id)+
-            #                                 ", college_id-"+str(college_id)+", batch_id-"+str(batch_id)+", course_id-"+str(course_id)+
-            #                                 ", semester_id-"+str(semester_id)+", created_by_id-"+str(created_by_id)+
-            #                                 ", status_id-"+str(status_id))
+            log_select = addLog(request, created_by_id, 'OddSemTSSubmit', "comments-"+comments+", programme_id-"+str(programme_id)+
+                                            ", college_id-"+str(college_id)+", notfn_title-"+str(notfn_title)+", candidate_code-0"+
+                                            ", recalculate-"+str(recalculate)+", created_by_id-"+str(created_by_id)+
+                                            ", status_id-1")
                         
             response = requests.post( generateTS_url, headers=headers,json={
                                             "programme_id":programme_id,     

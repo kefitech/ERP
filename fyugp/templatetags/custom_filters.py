@@ -9,3 +9,10 @@ def is_numeric(value):
         return True
     except (ValueError, TypeError):
         return False
+
+@register.filter
+def to_float(value):
+    try:
+        return float(value)
+    except (ValueError, TypeError):
+        return None
