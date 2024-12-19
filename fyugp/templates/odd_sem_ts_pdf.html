@@ -149,9 +149,9 @@
                                 <td align="left" rowspan="6">{{ i.candidate_code }}</td>
                                 <td align="left" rowspan="6">{{ i.name }}</td>
                             {% endifchanged %} 
-                            <td align="left" {% if i.grade == "F " %}style="color:red;"{% endif %}>{{ i.course_code }}</td>                                 
-                            <td align="left" {% if i.grade == "F " %}style="color:red;"{% endif %}>{{ i.course_title }} (cca min - {{ i.min_ca }}, ese min - {{ i.min_ese }})</td>                                
-                            <td align="right" {% if i.grade == "F " %}style="color:red;"{% endif %}>
+                            <td align="left" {% if i.grade == "F " or i.grade == "Ab" %}style="color:red;"{% endif %}>{{ i.course_code }}</td>                                 
+                            <td align="left" {% if i.grade == "F " or i.grade == "Ab" %}style="color:red;"{% endif %}>{{ i.course_title }} (cca min - {{ i.min_ca }}, ese min - {{ i.min_ese }})</td>                                
+                            <td align="right" {% if i.grade == "F " or i.grade == "Ab" %}style="color:red;"{% endif %}>
                                 {% if i.ca_theory_fa is not none %}
                                     {% if i.ca_theory_fa|is_numeric %}
                                         {% with i.ca_theory_fa|to_float as numeric_value %}
@@ -168,7 +168,7 @@
                                     -
                                 {% endif %}
                             </td>     
-                            <td align="right" {% if i.grade == "F " %}style="color:red;"{% endif %}>
+                            <td align="right" {% if i.grade == "F " or i.grade == "Ab" %}style="color:red;"{% endif %}>
                                 {% if i.ca_theory_sa is not none %}
                                     {% if i.ca_theory_sa|is_numeric %}
                                         {% with i.ca_theory_sa|to_float as numeric_value %}
@@ -185,7 +185,7 @@
                                     -
                                 {% endif %}
                             </td>  
-                            <td align="right" {% if i.grade == "F " %}style="color:red;"{% endif %}>
+                            <td align="right" {% if i.grade == "F " or i.grade == "Ab" %}style="color:red;"{% endif %}>
                                 {% if i.ca_theory_sum is not none %}
                                     {% if i.ca_theory_sum|is_numeric %}
                                         {% with i.ca_theory_sum|to_float as numeric_value %}
@@ -202,7 +202,7 @@
                                     -
                                 {% endif %}
                             </td> 
-                            <td align="right" {% if i.grade == "F " %}style="color:red;"{% endif %}>
+                            <td align="right" {% if i.grade == "F " or i.grade == "Ab" %}style="color:red;"{% endif %}>
                                 {% if i.ca_practical_fa is not none %}
                                     {% if i.ca_practical_fa|is_numeric %}
                                         {% with i.ca_practical_fa|to_float as numeric_value %}
@@ -219,7 +219,7 @@
                                     -
                                 {% endif %}
                             </td>  
-                            <td align="right" {% if i.grade == "F " %}style="color:red;"{% endif %}>
+                            <td align="right" {% if i.grade == "F " or i.grade == "Ab" %}style="color:red;"{% endif %}>
                                 {% if i.ca_practical_sa is not none %}
                                     {% if i.ca_practical_sa|is_numeric %}
                                         {% with i.ca_practical_sa|to_float as numeric_value %}
@@ -236,7 +236,7 @@
                                     -
                                 {% endif %}
                             </td>   
-                            <td align="right" {% if i.grade == "F " %}style="color:red;"{% endif %}>
+                            <td align="right" {% if i.grade == "F " or i.grade == "Ab" %}style="color:red;"{% endif %}>
                                 {% if i.ca_practical_sum is not none %}
                                     {% if i.ca_practical_sum|is_numeric %}
                                         {% with i.ca_practical_sum|to_float as numeric_value %}
@@ -253,7 +253,7 @@
                                     -
                                 {% endif %}
                             </td> 
-                            <td align="right" {% if i.grade == "F " %}style="color:red;"{% endif %}>
+                            <td align="right" {% if i.grade == "F " or i.grade == "Ab" %}style="color:red;"{% endif %}>
                                 {% if i.esa_theory is not none %}
                                     {% if i.esa_theory|is_numeric %}
                                         {% with i.esa_theory|to_float as numeric_value %}
@@ -270,7 +270,7 @@
                                     -
                                 {% endif %}
                             </td>  
-                            <td align="right" {% if i.grade == "F " %}style="color:red;"{% endif %}>
+                            <td align="right" {% if i.grade == "F " or i.grade == "Ab" %}style="color:red;"{% endif %}>
                                 {% if i.esa_practical is not none %}
                                     {% if i.esa_practical|is_numeric %}
                                         {% with i.esa_practical|to_float as numeric_value %}
@@ -287,10 +287,10 @@
                                     -
                                 {% endif %}
                             </td>    
-                            <td align="left" {% if i.grade == "F " %}style="color:red;"{% endif %}>{% if i.grade is not none%}{{ i.grade }}{%else%}-{%endif%}</td> 
-                            <td align="center" {% if i.grade == "F " %}style="color:red;"{% endif %}>{% if i.grade_point %}{{ i.grade_point }}{%else%}-{%endif%}</td> 
-                            <td align="center" {% if i.grade == "F " %}style="color:red;"{% endif %}>{% if i.credit %}{{ i.credit }}{%else%}-{%endif%}</td>
-                            <td align="center" {% if i.grade == "F " %}style="color:red;"{% endif %}>{% if i.credit_point %}{{ i.credit_point }}{%else%}-{%endif%}</td> 
+                            <td align="center" {% if i.grade == "F " or i.grade == "Ab" %}style="color:red;"{% endif %}>{% if i.grade is not none%}{{ i.grade }}{%else%}-{%endif%}</td> 
+                            <td align="center" {% if i.grade == "F " or i.grade == "Ab" %}style="color:red;"{% endif %}>{% if i.grade_point %}{{ i.grade_point }}{%else%}-{%endif%}</td> 
+                            <td align="center" {% if i.grade == "F " or i.grade == "Ab" %}style="color:red;"{% endif %}>{% if i.credit %}{{ i.credit }}{%else%}-{%endif%}</td>
+                            <td align="center" {% if i.grade == "F " or i.grade == "Ab" %}style="color:red;"{% endif %}>{% if i.credit_point %}{{ i.credit_point }}{%else%}-{%endif%}</td> 
                             {% ifchanged  i.candidate_code  %}
                                 <td align="center" rowspan="6" {% if i.sgpa == 0 %}style="color:red;"{% endif %}>{% if i.sgpa == 0 %}-{%else%}{{ i.sgpa }}{% endif%}</td>
                                 <td align="center" rowspan="6" {% if i.sgpa == 0 %}style="color:red;"{% endif %}>{{ i.history }}</td>
