@@ -23,6 +23,8 @@ from django.db.models import F,Q
 from functools import reduce
 from rest_framework.authtoken.models import Token
 from django.conf import settings
+from iteration_utilities import unique_everseen
+from num2words import num2words
 
 import threading
 from cryptography.fernet import Fernet
@@ -9374,4 +9376,402 @@ class TeacherIndexSerializer(serializers.ModelSerializer):
         except Exception as e:
             logger.error(e, exc_info=True)
             return "NA"
+
+class StudentExamRegistrationSerializer(serializers.ModelSerializer):
+    candidate_code = serializers.SerializerMethodField()
+    semester = serializers.SerializerMethodField()
+    candidate_name = serializers.SerializerMethodField()
+    exam = serializers.SerializerMethodField()
+    exam_courses = serializers.SerializerMethodField()
+    pass_status = serializers.SerializerMethodField()
+    programme = serializers.SerializerMethodField()
+    stud_college = serializers.SerializerMethodField()
+    university = serializers.SerializerMethodField()
+    gender = serializers.SerializerMethodField()
+    DOB = serializers.SerializerMethodField()
+    programme_code = serializers.SerializerMethodField()
+    programme_class = serializers.SerializerMethodField()
+    admission_year = serializers.SerializerMethodField()
+    exam_total = serializers.SerializerMethodField()
+    abc_id = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ExamRegistration
+        fields = ["candidate_code", "semester", "candidate_name", "exam", "exam_courses", "pass_status","programme","stud_college","university","gender","DOB","programme_code","programme_class", "admission_year", "exam_total","abc_id"]
+
+    def get_candidate_code(self, obj):
+        try:
+            stud_sem = StudentSemester.objects.filter(id = obj.student_semester.id).first()
+            candidate_code = stud_sem.student_details.candidate_code
+
+            return candidate_code
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+        
+    def get_semester(self,obj):
+        try:
+            stud_sem = StudentSemester.objects.filter(id = obj.student_semester.id).first()
+            semester = stud_sem.colg_batch_prgm_sem.prgm_semester.semester.title
+
+            return semester
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+        
+    def get_candidate_name(self,obj):
+        exam_reg = ExamRegistration.objects.filter(id = obj.id).first()
+        user_id = exam_reg.created_by.id
+
+        user = User.objects.filter(id = user_id).first()
+
+        return user.get_full_name()
+    
+    def get_exam(self,obj):
+        try:
+            exam_reg = ExamRegistration.objects.filter(id = obj.id).first()
+            inv = ""
+            exam = [{"exam_year":exam_reg.exam.year, "exam_month":exam_reg.exam.month, "semester":exam_reg.student_semester.colg_batch_prgm_sem.prgm_semester.semester.title, "division":inv}]
+            
+
+            return exam
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+        
+    def get_exam_courses(self,obj):
+        try:
+            program_type = self.context["programme_type_id"]
+            type_id = ProgrammeTypeMaster.objects.filter(id = program_type).first()
+            exam_reg = ExamRegistration.objects.filter(id = obj.id).first()
+            exam_reg_crs = ExamRegistrationCourseMapper.objects.filter(exam_registration = exam_reg).all().order_by("student_semester_course__prgm_sem_course__course_num")
+            student_crs = [crs.student_semester_course for crs in exam_reg_crs]
+            stud_sem = student_crs[0].student_semester
+            student_sem_crs = StudentSemesterCourse.objects.filter(student_semester = stud_sem).all().order_by("prgm_sem_course__course_num")
+            stud_crs = [crs.id for crs in student_sem_crs]
+
+            def mark_decryption(encryp_mark):
+                """
+                Returns decrypted mark
+                """
+
+                with open ("pvt_key_me.pem", "r") as privatefile:
+                    private_key = privatefile.read()
+
+                f = Fernet(private_key.encode())
+                lenth=len(encryp_mark) - 1
+                mymark=encryp_mark[2:lenth]
+                decrypted_message = f.decrypt((str(mymark).encode()))
+                decry_mark = decrypted_message.decode()
+
+                return decry_mark
+
+            course_id = [crs.prgm_sem_course.course.id for crs in student_sem_crs]
+            esa_max = CourseParametersProgrammeType.objects.filter(course_parms__id = EXTERNAL_MAX, programme_type = type_id).first()
+            ca_max = CourseParametersProgrammeType.objects.filter(course_parms__id = INTERNAL_MAX,programme_type = type_id).first()
+            credits = CourseParametersProgrammeType.objects.filter(course_parms__id = CREDITS,programme_type = type_id).first()
+
+            cors_params = []
+            
+            for i in course_id:
+                cors = CourseMaster.objects.filter(id = i).first()
+                cors_name = cors.name
+                cors_code = cors.code
+                cors_type = cors.course_type
+                
+                cors_ca_max = CourseParamsValue.objects.filter(course_parms_programme_type = ca_max, course= cors).first()
+                cors_credits = CourseParamsValue.objects.filter(course_parms_programme_type = credits, course= cors).first()
+                practical_cors_type = CourseTypeMaster.objects.filter(id__in = PRACTICAL_CRS_TYPES).all()
+                stud_sem_cors = StudentSemesterCourse.objects.filter(prgm_sem_course__course_id = i, id__in = stud_crs).first()
+                exam_crs = ExamRegistrationCourseMapper.objects.filter(exam_registration = exam_reg, student_semester_course = stud_sem_cors).first()
+                crs_dfm = DigitalFalseNumber.objects.filter(exam_registration_course = exam_crs).first()
+                dfm_mrk = None
+                prc_mrk = None
+                pr_maximum = None
+                esa_maximum = None
+                cors_esa_max = None
+                pr_esa_max = None
+                pr_marks = None
+                esa_marks = None
+                if cors_type in practical_cors_type:
+                    pr_esa_max = CourseParamsValue.objects.filter(course_parms_programme_type = esa_max, course= cors).first()
+                    pr_maximum = pr_esa_max.course_parmas_value
+                    prc_mrk = FalseNumberMark.objects.filter(digital_false_no = crs_dfm).first()
+                    print("\njjjksk")
+                    if not prc_mrk:
+                        print("\nplvf")
+                        prc_mrk = PLVFMarkEntry.objects.filter(digital_false_no = crs_dfm).first()
+                else:
+                    cors_esa_max = CourseParamsValue.objects.filter(course_parms_programme_type = esa_max, course= cors).first()
+                    esa_maximum = cors_esa_max.course_parmas_value
+                    dfm_mrk = FalseNumberMark.objects.filter(digital_false_no = crs_dfm).first()
+                int_mrk = StudentSemesterCourseInternalMark.objects.filter(student_semester_course = stud_sem_cors).first()
+
+                
+
+            
+                if dfm_mrk:
+                    ex_mrks = dfm_mrk.mark
+                    esa_marks = mark_decryption(ex_mrks)
+                c_mrks = int_mrk.internal_mark
+                if prc_mrk:
+                    pr_mrks = prc_mrk.mark
+                    pr_marks = mark_decryption(pr_mrks)
+
+                
+                ca_marks = mark_decryption(c_mrks)
+                
+                grade = GradeCard.objects.filter(digital_false_no = crs_dfm).first()
+                tot_marks=mark_decryption(grade.description)
+                tot_mrks = float(tot_marks)
+                integer_part = int(tot_mrks)
+                fractional_part = str(tot_marks).split('.')[1]
+                frct_part = int(fractional_part) 
+                sub_grade = grade.grade
+                grade_points = grade.grade_point
+                credit_points = grade.credit_point
+
+                if not credit_points:
+                    credit_points = grade_points * int(cors_credits.course_parmas_value)
+
+                # Convert each part to words
+                integer_words = num2words(integer_part).capitalize()
+                fractional_words = " ".join([num2words(int(digit)) for digit in fractional_part])
+
+                # Combine integer and fractional parts
+                if frct_part > 0:
+                    tot_marks_in_words = f"{integer_words} point {fractional_words}"
+                else:
+                    tot_marks_in_words = integer_words
+
+                inv = ""
+                
+                cors_params.append({"course_name":cors_name, "course_code":cors_code, "esa_max":esa_maximum, "pr_esa_max": pr_maximum, "ca_max":cors_ca_max.course_parmas_value, "credits":cors_credits.course_parmas_value, "esa_marks":esa_marks, "pr_marks":pr_marks,"ca_marks":ca_marks, "tot_mrks":tot_marks, "tot_mrks_words":tot_marks_in_words, "remarks":inv, "credibility":inv, "sub_grade":sub_grade, "grade_points":grade_points, "credit_points":credit_points})
+            
+
+            courses = unique_everseen(cors_params)
+            print("\ncorss",cors_params)
+
+            return courses
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+        
+    def get_pass_status(self, obj):
+        try:
+            exam_reg = ExamRegistration.objects.filter(id = obj.id).first()
+            stud_sem_status = exam_reg.student_semester.status.id
+            status = "FAIL"
+
+            if stud_sem_status == PASSED:
+                status = "PASS"
+            elif stud_sem_status == FAIL:
+                status = "FAIL"
+            else:
+                status = "UNKNOWN"
+            
+            return status
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+        
+    def get_programme(self, obj):
+        try:
+            exam_reg = ExamRegistration.objects.filter(id = obj.id).first()
+            program = exam_reg.student_semester.colg_batch_prgm_sem.college_batch_prgm.college_programm.programme
+
+            inv = ""
+
+            programme = [{"programme":program.title, "stream_l":inv, "session":inv}]
+            
+            return programme
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+        
+    def get_stud_college(self, obj):
+        try:
+            exam_reg = ExamRegistration.objects.filter(id = obj.id).first()
+            colg = exam_reg.student_semester.colg_batch_prgm_sem.college_batch_prgm.college_programm.college_department.college
+
+            college = colg.name+" ("+colg.code+")"
+
+            return college
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+        
+    def get_university(self, obj):
+        try:
+            univ = UniversityMaster.objects.filter(status_id = ACTIVE_STATE).first()
+            org = ""
+            university = [{"university":univ.name, "org_name":org}]
+            
+
+            return university
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+        
+    def get_gender(self, obj):
+        try:
+            exam_reg = ExamRegistration.objects.filter(id = obj.id).first()
+            user_id = exam_reg.created_by_id
+
+            user_prof = UserProfiles.objects.filter(user_id=user_id).first()
+            gend = user_prof.gender.id
+
+            if gend == 1:
+                gender = "M"
+            elif gend == 2:
+                gender = "F"
+            else:
+                gender = "T"
+
+            inv = ""
+            gen = [{"gender":gender, "f_name":inv, "m_name":inv, "photo":inv, "aadhaar_name":inv}]
+
+            return gen
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+        
+    def get_DOB(self,obj):
+        try:
+            exam_reg = ExamRegistration.objects.filter(id = obj.id).first()
+            user_id = exam_reg.created_by_id
+
+            user_prof = UserProfiles.objects.filter(user_id=user_id).first()
+            dob = user_prof.date_of_birth
+
+            date_of_birth = dt.strftime(dob, '%d-%m-%Y')
+
+            return date_of_birth
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+        
+    def get_programme_code(self,obj):
+        try:
+            exam_reg = ExamRegistration.objects.filter(id = obj.id).first()
+            program = exam_reg.student_semester.colg_batch_prgm_sem.college_batch_prgm.college_programm.programme
+
+            programme = program.code
+            
+            return programme
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+
+    def get_programme_class(self,obj):
+        try:
+            exam_reg = ExamRegistration.objects.filter(id = obj.id).first()
+            program = exam_reg.student_semester.colg_batch_prgm_sem.college_batch_prgm.college_programm.programme
+
+            inv= ""
+
+            programme = [{"prg_class":program.programme_class.title, "batch":inv, "crs_name_l":inv}]
+            
+            return programme
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+
+    def get_admission_year(self, obj):
+        try:
+            exam_reg = ExamRegistration.objects.filter(id = obj.id).first()
+            user = User.objects.filter(id = exam_reg.created_by_id).first()
+
+            candidate_code = StudentDetail.objects.filter(candidate_code = user.username).first()
+            admission_year = candidate_code.admission_year.admission_year
+
+            return admission_year
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+        
+    def get_exam_total(self, obj):
+        try:
+            program_type = self.context["programme_type_id"]
+            type_id = ProgrammeTypeMaster.objects.filter(id = program_type).first()
+            exam_reg = ExamRegistration.objects.filter(id = obj.id).first()
+            exam_reg_crs = ExamRegistrationCourseMapper.objects.filter(exam_registration = exam_reg).all().order_by("student_semester_course__prgm_sem_course__course_num")
+            course_id = [crs.student_semester_course.prgm_sem_course.course.id for crs in exam_reg_crs]
+            credits = CourseParametersProgrammeType.objects.filter(course_parms__id = CREDITS,programme_type = type_id).first()
+            esa_max = CourseParametersProgrammeType.objects.filter(course_parms__id = EXTERNAL_MAX, programme_type = type_id).first()
+            ca_max = CourseParametersProgrammeType.objects.filter(course_parms__id = INTERNAL_MAX,programme_type = type_id).first()
+            student_crs = [crs.student_semester_course.id for crs in exam_reg_crs]
+            exam = Examination.objects.filter(id = exam_reg.exam_id).first()
+            exam_name = exam.title
+            exam_code = exam.code
+
+            sgpa = SGPA.objects.filter(exam_reg = exam_reg).first()
+            tot_grade = sgpa.grade
+            final_cgpa = sgpa.sgpa
+
+            total_credits = 0
+            tot_marks = 0
+            tot_credit_points = 0
+            tot_grade_points = 0
+
+            exam_total = []
+            for i in course_id:
+                cors = CourseMaster.objects.filter(id = i).first()
+                cors_esa_max = CourseParamsValue.objects.filter(course_parms_programme_type = esa_max, course= cors).first()
+                cors_ca_max = CourseParamsValue.objects.filter(course_parms_programme_type = ca_max, course= cors).first()
+                cors_credits = CourseParamsValue.objects.filter(course_parms_programme_type = credits,course= cors).first()
+                stud_sem_cors = StudentSemesterCourse.objects.filter(prgm_sem_course__course_id = i, id__in = student_crs).first()
+                exam_crs = ExamRegistrationCourseMapper.objects.filter(exam_registration = exam_reg, student_semester_course = stud_sem_cors).first()
+
+                sub_total = int(cors_esa_max.course_parmas_value) + int(cors_ca_max.course_parmas_value)
+
+                course_credit_value = int(cors_credits.course_parmas_value)
+                total_credits += course_credit_value
+                tot_marks += sub_total
+                crs_dfm = DigitalFalseNumber.objects.filter(exam_registration_course = exam_crs).first()
+                grade = GradeCard.objects.filter(digital_false_no = crs_dfm).first()
+
+                grade_points = grade.grade_point
+                credit_points = grade.credit_point
+
+                if not credit_points:
+                    credit_points = grade_points * int(cors_credits.course_parmas_value)
+
+                tot_credit_points += float(credit_points)
+                tot_grade_points += float(grade_points)
+
+                mrk_rec_status = "O"
+                inv = ""
+
+
+            exam_total.append({"tot_marks":tot_marks, "total_credits":total_credits,"tot_grade":tot_grade, "percent":inv, "doi":inv, "exam_type":inv,"tot_mks":inv, "term_type":inv, "tot_grade":inv, "tot_credit_points":tot_credit_points,"tot_grade_points":tot_grade_points, "cgpa":final_cgpa, "mrk_rec_status":mrk_rec_status, "exam_name":exam_name, "exam_code":exam_code})
+            
+            return exam_total
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+        
+    def get_abc_id(self,obj):
+        try:
+            exam_reg = ExamRegistration.objects.filter(id = obj.id).first()
+            stud_det = exam_reg.student_semester.student_details
+
+            abc_id = stud_det.abc_portal_id
+
+            return abc_id
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+
+            
+
+        
+
+
+
         

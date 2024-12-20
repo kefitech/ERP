@@ -1596,6 +1596,10 @@ CSS = 5
 HONOURS = 12
 PROFESSIONAL = 8
 FYUGP = 13
+#================================ Credit Programetypes ==============================#
+
+CREDIT_TYPE = [5,8,7,10]
+PRACTICAL_CRS_TYPES = [8,9,24,25]
 
 ##=============================== Programmme Class IDs ===============================##
 

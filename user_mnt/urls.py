@@ -140,7 +140,14 @@ urlpatterns = [
     path('teacher-programme-courses-details', student_list.CollegeTeacherProgrammeCourses.as_view(), name='teacher-programme-courses-details'), 
     path('teacher-courses-syllabus-details', student_list.CoursesSyllabusUnit.as_view(), name='teacher-courses-syllabus-details'),
 
-   
+    #=========================================== Student Exam Pass Report =========================================#
 
+    path('student-exam-report', student_list.ExamReportProgrammeTypeFetch.as_view(), name='exam-report-programme-type'),
+    path('exam-report-programme-group', student_list.ExamReportProgrammeGroupFetch.as_view(), name='exam-report-programme-group'),
+    path('exam-report-programme-class', student_list.ExamReportProgrammeClassFetch.as_view(), name='exam-report-programme-class'),
+    path('exam-report-programme', student_list.ExamReportProgrammeFetch.as_view(), name='exam-report-programme'),
+    path('exam-report-semester', student_list.ExamReportSemesterFetch.as_view(), name='exam-report-semester'),
+    path('exam-report-examination', student_list.ExamReportExaminationFetch.as_view(), name='exam-report-examination'),
+    path('exam-report-final-fetch', student_list.ExamReportFinalFetch.as_view(), name='exam-report-final-fetch'),
     
 ]
