@@ -120,8 +120,7 @@
             <table>
                 <thead>
                     <tr>
-                        <th>Programme</th>
-                        <th>Registered</th>
+                        <th>Programme</th>                        
                         <th>Appeared</th>
                         <th>Withheld</th>
                         <th>Passed</th>
@@ -131,8 +130,7 @@
                 <tbody>
                     {% for item in statistics %}
                     <tr>
-                        <td class="left-align">{{ item.prgstud_title }}</td>  
-                        <td>{{ item.registered_count }}</td>
+                        <td class="left-align">{{ item.prgstud_title }}</td>                          
                         <td>{{ item.appeared_count }}</td>
                         <td>{{ item.withheld_count }}</td>
                         <td>{{ item.passed_count }}</td>
