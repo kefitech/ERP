@@ -1551,7 +1551,8 @@ def OddSemTSSubmit(request):
                 'notfnTitle':notfnTitle,
                 'prgTitle':prgTitle,
                 'colTitle':colTitle,
-                'data':data ,
+                # 'data':data ,
+                'data': json.dumps(data),  # Convert data to JSON string
                 'now':datetime.datetime.now() 
             }
             return render(request, 'odd_sem_ts_pdf.html',context)
