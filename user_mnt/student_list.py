@@ -477,3 +477,142 @@ class CoursesSyllabusUnit(APIView):
         except Exception as e:
             logger.error(e)
             return "NA"
+        
+class ExamReportProgrammeTypeFetch(APIView):
+    def get(self,request):
+        try:
+            staffbase=StaffBase.objects.filter(user=request.user).first()           
+            staffsection=StaffSection.objects.filter(staff=staffbase)
+         
+            subsection=[]
+            for  subsect in staffsection:
+                subsection.append(subsect.sub_section)
+                
+            subsectionprg=SubsectionProgramme.objects.filter(sub_section_id__in=subsection, programme__programme_type_id__in = CREDIT_TYPE).order_by('-programme__programme_type__title')
+
+            prog_type = [{"type_id":prg.programme.programme_type.id , "type_title":prg.programme.programme_type.title} for prg in subsectionprg]
+            programme_types = list(unique_everseen(prog_type))
+
+            return format_response(True,"success",data = {'programme_types':programme_types},status_code=status.HTTP_201_CREATED,template_name='student_exam_report.html')
+
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST,template_name='student_exam_report.html')
+        
+class ExamReportProgrammeGroupFetch(APIView):
+    def post(self,request):
+        try:
+            type_id = request.data['prog_type']
+
+            prog = Programme.objects.filter(programme_type_id = type_id).all()
+            prog_groups = [{"group_id": prg.programme_group.id, "group_title":prg.programme_group.title} for prg in prog]
+
+            programme_groups = list(unique_everseen(prog_groups))
+
+            return format_response(True,"success",data = {'programme_groups':programme_groups},status_code=status.HTTP_201_CREATED)
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST)
+        
+class ExamReportProgrammeClassFetch(APIView):
+    def post(self,request):
+        try:
+            type_id = request.data['prog_type']
+            group_id = request.data['prog_group']
+
+            prog = Programme.objects.filter(programme_type_id = type_id, programme_group_id = group_id).all()
+            prog_classes = [{"class_id":prg.programme_class.id, "class_title":prg.programme_class.title} for prg in prog]
+
+            programme_classes = list(unique_everseen(prog_classes)) 
+
+            return format_response(True,"success",data = {'programme_classes':programme_classes},status_code=status.HTTP_201_CREATED)
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST)
+        
+class ExamReportProgrammeFetch(APIView):
+    def post(self,request):
+        try:
+            type_id = request.data['prog_type']
+            group_id = request.data['prog_group']
+            class_id = request.data['prog_class']
+
+            prog = Programme.objects.filter(programme_type_id = type_id, programme_group_id = group_id, programme_class_id = class_id).all().order_by("code")
+            progs = [{"prg_id":prg.id, "prg_title":prg.title, "prg_code":prg.code} for prg in prog]
+
+            programmes = list(unique_everseen(progs))
+
+            return format_response(True,"success",data = {'programmes':programmes},status_code=status.HTTP_201_CREATED)
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST)
+        
+class ExamReportSemesterFetch(APIView):
+    def post(self,request):
+        try:
+            programme_id = request.data['prog']
+
+            programme = Programme.objects.filter(id = programme_id).first()
+            prg_sem = ProgrammeSemester.objects.filter(programme = programme).all()
+
+            sems = [{"sem_id":sem.semester.id, "sem_title":sem.semester.title} for sem in prg_sem]
+
+            semester = list(unique_everseen(sems))
+
+            return format_response(True,"success",data = {'semester':semester},status_code=status.HTTP_201_CREATED)
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST)
+        
+class ExamReportExaminationFetch(APIView):
+    def post(self,request):
+        try:
+            programme_id = request.data['prog']
+            semester = request.data['sem']
+
+            programme = Programme.objects.filter(id = programme_id).first()
+            prg_sem = ProgrammeSemester.objects.filter(programme = programme, semester_id = semester).first()
+
+            exam_res = ResultPublish.objects.filter(status_id = RESULT_PUBLISHED).values_list("exam").distinct()
+
+            exm_sem = ExamProgrammeSemesterMapping.objects.filter(programme_semester = prg_sem, exam__in = exam_res).all().order_by("-exam__code")
+            exam = [{"exam_id":exm.exam.id, "exam_title":exm.exam.title, "exam_code":exm.exam.code} for exm in exm_sem]
+
+            exams = list(unique_everseen(exam))
+
+            return format_response(True,"success",data = {'exams':exams},status_code=status.HTTP_201_CREATED)
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST)
+        
+class ExamReportFinalFetch(APIView):
+    def post(self,request):
+        try:
+            exm_id = request.data['exam_id']
+            type_id = request.data['prog_type']
+
+            exam = Examination.objects.filter(id = exm_id).first()
+            stud_sems = ExamRegistration.objects.filter(exam = exam).values_list("student_semester").distinct()
+
+            pass_stud_sems = StudentSemester.objects.filter(id__in = stud_sems, status_id = PASSED).all()
+
+            exam_regs = ExamRegistrationCourseMapper.objects.filter(exam_registration__exam = exam, exam_type = 1).values_list("exam_registration").distinct()
+
+            exm_regs = SGPA.objects.filter(exam_reg__in = exam_regs, status_id = PASSED).values_list("exam_reg").distinct()
+            stud_exams = ExamRegistration.objects.filter(id__in = exm_regs).all().order_by("student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__code", "student_semester__student_details__candidate_code")
+
+            stud_exam_details = StudentExamRegistrationSerializer(stud_exams,many = True, context={'programme_type_id':type_id}).data
+
+            return format_response(True,"success",data = {'student_exam_details':stud_exam_details},status_code=status.HTTP_201_CREATED)
+
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST)
+        
+
+

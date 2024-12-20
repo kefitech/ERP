@@ -1,0 +1,647 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block additional_styles %}
+<!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM STYLES -->
+<link href="{%static 'plugins/apex/apexcharts.css' %}" rel="stylesheet" type="text/css">
+<link rel="stylesheet" type="text/css" href="{%static 'assets/css/widgets/modules-widgets.css' %}">
+<!-- END PAGE LEVEL PLUGINS/CUSTOM STYLES -->
+<link rel="stylesheet" href="path/to/font-awesome/css/font-awesome.min.css" type="image/x-icon">
+<!-- BEGIN THEME GLOBAL STYLES -->
+<link href="{% static 'plugins/flatpickr/flatpickr.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/noUiSlider/nouislider.min.css' %}" rel="stylesheet" type="text/css">
+<!-- END THEME GLOBAL STYLES -->
+<!--  BEGIN CUSTOM STYLE FILE  -->
+<link href="{% static 'assets/css/scrollspyNav.css' %}" rel="stylesheet" type="text/css" />
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css' %}">
+<link href="{% static 'plugins/flatpickr/custom-flatpickr.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css' %}" rel="stylesheet" type="text/css">
+
+
+<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.6.3/css/all.css"
+    integrity="sha384-UHRtZLI+pbxtHCWp1t77Bi1L4ZtiqrqD80Kn4Z8NTSRyMA2Fd33n5dQ8lWUE00s/" crossorigin="anonymous">
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-table@1.18.2/dist/bootstrap-table.min.css">
+
+<style>
+    #formValidate .wizard>.content {
+        min-height: 25em;
+    }
+
+    #example-vertical.wizard>.content {
+        min-height: 24.5em;
+    }
+
+    #dbl {
+        display: none;
+    }
+
+    #dbls {
+        display: none;
+    }
+
+    .clipboard {
+        background-color: #f1f2f3;
+        padding: 20px;
+        border-radius: 6px;
+    }
+
+    .history {
+        color: crimson;
+        font-weight: 800;
+        font-size: 14px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        text-align: center;
+    }
+</style>
+<!--  END CUSTOM STYLE FILE  -->
+<!--  END CUSTOM STYLE FILE  -->
+<style>
+    input[type=date]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=date]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+
+    input[type=month]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=month]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+
+    input[type=time]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=time]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+</style>
+<!-- BEGIN PAGE LEVEL STYLES -->
+<!-- BEGIN PAGE LEVEL STYLES -->
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+<!-- END PAGE LEVEL STYLES -->
+<!-- BEGIN THEME GLOBAL STYLES -->
+<link href="{% static 'plugins/animate/animate.css' %}" rel="stylesheet" type="text/css" />
+<script src="{% static 'plugins/sweetalerts/promise-polyfill.js' %}"></script>
+<link href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}" rel="stylesheet" type="text/css" />
+<link href="{% static 'plugins/sweetalerts/sweetalert.css' %}" rel="stylesheet" type="text/css" />
+<link href="{% static 'assets/css/components/custom-sweetalert.css' %}" rel="stylesheet" type="text/css" />
+
+{% endblock additional_styles %}
+
+{% block content %}
+
+<div class="row layout-top-spacing" id="cancel-row">
+    <div class="d-flex justify-content-between w-100">
+        <div id="date_time_picker" class=" layout-top-spacing">
+            <div class="seperator-header mx-3">
+                <h4 class="">
+                    Student Examination Report
+                </h4>
+            </div>
+        </div>
+        <div>
+            <nav class="breadcrumb-one" aria-label="breadcrumb">
+                <ol class="breadcrumb bg-white mt-3">
+                    <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page"><span>Student Examination Report</span></li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    <div class="container">
+        <div class="pl-4">
+            <form name="dform" id="filterform" method="POST">
+                {% csrf_token %}
+                <div class="col mb-4" style="margin: auto;">
+                    <div class="filterz">
+                        <div class="row form-sec">
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" id="programme_type" name="search" required>
+                                        <option value="" disabled selected></option>
+                                        {% for typ in data.programme_types %}
+                                            <option value="{{typ.type_id}}">{{typ.type_title}}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Programme&nbsp;Type</label>
+                                </div>
+                            </div>
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" id="programme_group" name="search" required>
+                                        <option value="" disabled selected></option>
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Programme&nbsp;Group</label>
+                                </div>
+                            </div>
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" id="programme_class" name="search" required>
+                                        <option value="" disabled selected></option>
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Programme&nbsp;Class</label>
+                                </div>
+                            </div>
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" id="programme" name="search" required>
+                                        <option value="" disabled selected></option>
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Programme</label>
+                                </div>
+                            </div>
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" id="semester" name="search" required>
+                                        <option value="" disabled selected></option>
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Semester</label>
+                                </div>
+                            </div>
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" id="exam" name="search" required>
+                                        <option value="" disabled selected></option>
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Examination</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12" style="text-align: right; padding: 0px;">
+                            <button class="btn btn-danger mt-1 mb-1" type="reset" id="clrBtn">Reset</button>
+                            <button class="btn btn-primary mt-1 mb-1 submitbutton" id="submitbutton" type="button">Submit</button>
+                        </div>
+                    </div>
+
+                    <div class="row layout-top-spacing listdiv">
+                        <div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0 layout-spacing">
+                            <div class="widget-content br-6">
+                                <div class="table-responsive mt-3 mb-4">
+                                    <table id="style-3" class="table style-3 mt-3">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center" style="min-width: 20px">Sl.No.</th>
+                                                <th style="min-width: 160px;">Candidate&nbsp;Code</th>
+                                                <th style="min-width: 160px;">Candidate&nbsp;Name</th>
+                                                <th style="min-width: 160px;">College</th>
+                                                <th class="text-center">Semester</th>
+                                                <th class="text-center">Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="stud_details">
+
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="dbl" class="col-12" style="text-align: center; padding: 0px;">
+                        <button class="btn btn-primary mt-3 mb-2" id="export_csv" type="button">Export&nbsp;to&nbsp;CSV</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock content %}
+
+{% block head %}
+
+<script src="{%static 'assets/js/custom.js'%}"></script>
+<!-- END GLOBAL MANDATORY SCRIPTS -->
+<!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
+
+<script src="{%static 'plugins/apex/apexcharts.min.js'%}"></script>
+<script src="{%static 'assets/js/widgets/modules-widgets.js'%}"></script>
+<script>
+
+    // Check browser support
+    if (typeof (Storage) !== "undefined") {
+        // Store   
+        sessionStorage.setItem("Token", "{{data.token}}");
+        document.getElementById("result").innerHTML = sessionStorage.getItem("Token");
+    } else {
+        document.getElementById("result").innerHTML = "Sorry, your browser does not support Web Storage...";
+    }
+</script>
+
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+<script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+<script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+
+<script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+<script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script> -->
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+<script src="{% static 'plugins/jquery-step/jquery.steps.min.js' %}"></script>
+<script src="{% static 'plugins/jquery-step/custom-jquery.steps.js' %}"></script>
+<script src="{% static 'assets/js/date.time.picker.js' %}"></script>
+<script src="{% static 'assets/js/jquery.dateFormat.js' %}"></script>
+
+<script>
+    $(function () {
+        $('[data-toggle="tooltip"]').tooltip()
+    })
+</script>
+
+<script src="{% static 'plugins/table/datatable/datatables.js' %}"></script>
+<script>
+    c3 = $('#style-3').DataTable({
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+            "sLengthMenu": "Results :  _MENU_",
+        },
+        "stripeClasses": [],
+        "lengthMenu": [5, 10, 20, 50],
+        "pageLength": 5
+    });
+
+    multiCheck(c3);
+</script>
+
+<script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+<script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+
+<script>
+    $(document).ready(function(){
+        $(".listdiv").hide();
+        let stud_details;
+        $("#programme_type").change(function(){
+            $("#programme_group").empty();
+            prog_type = $("#programme_type option:selected").val();
+            token = '{{csrf_token}}';
+            $.ajax({
+                type: "POST",
+                headers: {"X-CSRFToken":token},
+                url:"{% url 'exam-report-programme-group'%}",
+                dataType: "json",
+                data:{
+                    'prog_type':prog_type
+                },
+                success:(res)=>{
+                    if(res.success == true){
+                        var group_len = res.data.programmeGroups.length
+
+                        $("#programme_group").append('<option value=""></option>')
+                        for(var i=0; i<group_len; i++){
+                            $("#programme_group").append('<option value="'+res.data.programmeGroups[i].groupId+'">'+res.data.programmeGroups[i].groupTitle+'</option>')
+                        }
+                    }
+                }
+            })
+        })
+        $("#programme_group").change(function(){
+            $("#programme_class").empty();
+            prog_type = $("#programme_type option:selected").val();
+            prog_group = $("#programme_group option:selected").val();
+            token = '{{csrf_token}}';
+            $.ajax({
+                type:"POST",
+                headers: {"X-CSRFToken":token},
+                url:"{% url 'exam-report-programme-class'%}",
+                dataType:"json",
+                data:{
+                    'prog_type':prog_type,
+                    'prog_group':prog_group
+                },
+                success:(res)=>{
+                    if(res.success == true){
+                        var class_len = res.data.programmeClasses.length
+
+                        $("#programme_class").append('<option value=""></option>')
+                        for(var i=0;i<class_len; i++){
+                            $("#programme_class").append('<option value="'+res.data.programmeClasses[i].classId+'">'+res.data.programmeClasses[i].classTitle+'</option>')
+                        }
+                    }
+                }
+            })
+        })
+        $("#programme_class").change(function(){
+            $("#programme").empty();
+            prog_type = $("#programme_type option:selected").val();
+            prog_group = $("#programme_group option:selected").val();
+            prog_class = $("#programme_class option:selected").val();
+            token = '{{csrf_token}}';
+            $.ajax({
+                type:"POST",
+                headers:{"X-CSRFToken":token},
+                url:"{% url 'exam-report-programme'%}",
+                dataType:"json",
+                data:{
+                    'prog_type':prog_type,
+                    'prog_group':prog_group,
+                    'prog_class':prog_class
+                },
+                success:(res)=>{
+                    if(res.success == true){
+                        var prog_len = res.data.programmes.length
+
+                        $("#programme").append('<option value=""></option>')
+                        for(var i=0;i<prog_len;i++){
+                            $("#programme").append('<option value="'+res.data.programmes[i].prgId+'">'+res.data.programmes[i].prgCode+" - "+res.data.programmes[i].prgTitle+'</option>')
+                        }
+                    }
+                }
+            })
+        })
+        $("#programme").change(function(){
+            $("#semester").empty();
+            prog = $("#programme option:selected").val();
+            token = '{{csrf_token}}';
+            $.ajax({
+                type:"POST",
+                headers:{"X-CSRFToken":token},
+                url:"{% url 'exam-report-semester'%}",
+                dataType:"json",
+                data:{
+                    'prog':prog
+                },
+                success:(res)=>{
+                    if(res.success == true){
+                        var sem_len = res.data.semester.length
+
+                        $("#semester").append('<option value=""></option>')
+                        for(var i=0;i<sem_len;i++){
+                            $("#semester").append('<option value="'+res.data.semester[i].semId+'">'+res.data.semester[i].semTitle+'</option>')
+                        }
+                    }
+                }
+            })
+        })
+        $("#semester").change(function(){
+            $("#exam").empty();
+            prog = $("#programme option:selected").val();
+            sem = $("#semester option:selected").val();
+            token = '{{csrf_token}}';
+            $.ajax({
+                type:"POST",
+                headers:{"X-CSRFToken":token},
+                url:"{% url 'exam-report-examination'%}",
+                dataType:"json",
+                data:{
+                    'prog':prog,
+                    'sem':sem
+                },
+                success:(res)=>{
+                    if(res.success == true){
+                        var exm_len = res.data.exams.length
+
+                        $("#exam").append('<option value=""></option>')
+                        for(var i=0;i<exm_len;i++){
+                            $("#exam").append('<option value="'+res.data.exams[i].examId+'">'+res.data.exams[i].examCode+" - "+res.data.exams[i].examTitle+'</option>')
+                        }
+                    }
+                }
+            })
+        })
+        $("#submitbutton").click(function(){
+            $(".listdiv").show();
+            c3.destroy();
+            var x = document.getElementById("dbl");
+            x.style.display = "block";
+            prog_type = $("#programme_type option:selected").val();
+            exam_id = $("#exam option:selected").val();
+            token = '{{csrf_token}}';
+            $.ajax({
+                type:"POST",
+                headers:{"X-CSRFToken":token},
+                url:"{% url 'exam-report-final-fetch'%}",
+                dataType:"json",
+                data:{
+                    'exam_id':exam_id,
+                    'prog_type':prog_type
+                },
+                success:(res)=>{
+                    if(res.success == true){
+                        $("#stud_details").empty();
+
+                        stud_details = res.data.studentExamDetails;
+                        console.log("dettt",stud_details)
+
+                        stud_details.forEach(function(student,i){
+                            var status = student.passStatus
+                            console.log("sttts",status)
+                            var stat;
+
+                            if(status == "PASS"){
+                                stat = '<div style="display: inline-flex;"><div class="t-dot bg-success mt-1"></div>&nbsp;PASSED</div>';
+                            }else if(status == "FAIL"){
+                                stat = '<div style="display: inline-flex;"><div class="t-dot bg-danger mt-1"></div>&nbsp;FAIL</div>';
+                            }else{
+                                stat = '<div style="display: inline-flex;"><div class="t-dot bg-warning mt-1"></div>&nbsp;UNKNOWN</div>';
+                            }
+
+                            var row = '<tr>'+
+                                        '<td class="text-center">'+(i+1)+'</td>'+
+                                        '<td>'+student.candidateCode+'</td>'+
+                                        '<td>'+student.candidateName+'</td>'+
+                                        '<td>'+student.studCollege+'</td>'+
+                                        '<td class="text-center">'+student.semester+'</td>'+
+                                        '<td class="text-center">'+stat+'</td>'+
+                                        '</tr>'
+                            $("#stud_details").append(row);
+                        })
+
+                        c3 = $('#style-3').DataTable({
+                            "oLanguage": {
+                                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                                "sSearchPlaceholder": "Search...",
+                                "sLengthMenu": "Results :  _MENU_",
+                            },
+                            "stripeClasses": [],
+                            "lengthMenu": [5, 10, 20, 50],
+                            "pageLength": 5
+                        });
+                    
+                        multiCheck(c3);
+                    }
+                }
+            })
+        })
+        $("#export_csv").click(function(){
+            if (!Array.isArray(stud_details) || stud_details.length === 0) {
+                console.error("stud_details is empty or not an array.");
+                alert("No data available to export!");
+                return;
+            }
+
+            let csvContent = "data:text/csv;charset=utf-8,";
+            const maxCourses = Math.max(...stud_details.map(candidate => candidate.examCourses.length));
+            
+            const staticHeaderMapping = {
+                university : "ORG_NAME",
+                orgName : "ORG_NAME_L",
+                programmeCode : "ACADEMIC_COURSE_ID",
+                programmeClass : "COURSE_NAME",
+                batch : "BATCH",
+                crsNameL : "COURSE_NAME_L",
+                programme : "STREAM",
+                streamL : "STREAM_L",
+                session : "SESSION",
+                candidateCode_REGN : "REGN_NO",
+                candidateCode_RROLL : "RROLL",
+                candidateName : "CNAME",
+                gender : "GENDER",
+                fname : "FNAME",
+                mname : "MNAME",
+                photo : "PHOTO",
+                aadhaar : "AADHAAR_NAME",
+                DOB : "DOB",
+                examYear : "YEAR",
+                examMonth : "MONTH",
+                admissionYear : "ADMISSION_YEAR",
+                semester : "SEM",
+                division : "DIVISION",
+                abcId : "ABC_ACCOUNT_ID",
+                examtype : "EXAM_TYPE",
+                totMarks : "TOT",
+                totlmrks : "TOT_MRKS",
+                totGrade : "GRAND_TOT_GRADE",
+                percent : "PERCENT",
+                doi : "DOI",
+                totalCredits : "TOT_CREDIT",
+                totCreditPoints : "TOT_CREDIT_POINTS",
+                totGradePoints : "TOT_GRADE_POINTS",
+                cgpa : "CGPA",
+                termtype : "TERM_TYPE",
+                totlgrade : "TOT_GRADE",
+                recstatus : "MRKS_REC_STATUS"
+            };
+
+            const dynamicHeaders = [];
+            for (let i = 1; i <= maxCourses; i++) {
+                dynamicHeaders.push(`SUB${i}_NM`,`SUB${i}`,`SUB${i}_TH_MAX`, `SUB${i}_PR_MAX`, `SUB${i}_CE_MAX`, `SUB${i}_TH_MRKS`, `SUB${i}_PR_MRKS`, `SUB${i}_CE_MRKS`, `SUB${i}_TOT`,`SUB${i}_GRADE`,`SUB${i}_GRADE_POINTS`, `SUB${i}_CREDIT`, `SUB${i}_CREDIT_POINTS`, `SUB${i}_TOT_WRDS`,`SUB${i}_REMARKS`, `SUB${i}_CREDIT_ELIGIBILITY`);
+            }
+            
+            const staticHeaders = Object.keys(staticHeaderMapping);
+            const headers = [...staticHeaders.map(h => staticHeaderMapping[h]), "GRAND_TOT_MAX", "GRAND_TOT_MRKS","GRAND_TOT_CREDIT_POINTS", ...dynamicHeaders];
+            csvContent += headers.join(",") + "\n";
+
+            function escapeCsvField(value) {
+                if (value === null || value === undefined) return "";
+                value = value.toString();
+                if (value.includes('"') || value.includes(',') || value.includes('\n')) {
+                    value = `"${value.replace(/"/g, '""')}"`;
+                }
+                return value;
+            }
+
+            if (stud_details.length > 0) {
+                const examTotal = stud_details[0].examTotal[0] || {};
+                fileName = `${examTotal.examName +"("+examTotal.examCode+")" || "students_details"}.csv`;
+            }
+
+            stud_details.forEach(candidate => {
+                const examDetails = candidate.exam[0] || {};
+                candidate.examYear = examDetails.examYear || "N/A";
+                candidate.examMonth = examDetails.examMonth || "N/A";
+                candidate.semester = examDetails.semester || "N/A";
+                candidate.division = examDetails.division || "";
+
+                const examTotal = candidate.examTotal[0] || {};
+                candidate.examtype = examTotal.examType || "";
+                candidate.totMarks = examTotal.totMarks || "";
+                candidate.totlmrks = examTotal.totMks || "";
+                candidate.termtype = examTotal.termType || "";
+                candidate.totlgrade = examTotal.totGrade || "";
+                candidate.totalCredits = examTotal.totalCredits || "";
+                candidate.totGrade = examTotal.totGrade || "";
+                candidate.percent = examTotal.percent || "";
+                candidate.doi = examTotal.doi || "";
+                candidate.totCreditPoints = examTotal.totCreditPoints || "";
+                candidate.totGradePoints = examTotal.totGradePoints || "";
+                candidate.cgpa = examTotal.cgpa || "";
+                candidate.recstatus = examTotal.mrkRecStatus || "";
+
+                const university = candidate.university[0] || {};
+                candidate.university = university.university || "";
+                candidate.orgName = university.orgName || "";
+
+                const proclass = candidate.programmeClass[0] || {};
+                candidate.programmeClass = proclass.prgClass || "";
+                candidate.batch = proclass.batch || "";
+                candidate.crsNameL = proclass.crsNameL || "";
+
+                const prog = candidate.programme[0] || {};
+                candidate.programme = prog.programme || "";
+                candidate.streamL = prog.streamL || "";
+                candidate.session = prog.session || "";
+
+                const gen = candidate.gender[0] || {};
+                candidate.gender = gen.gender || "";
+                candidate.fname = gen.fName || "";
+                candidate.mname = gen.mName || "";
+                candidate.photo = gen.photo || "";
+                candidate.aadhaar = gen.aadhaarName || "";
+
+                const staticValues = staticHeaders.map(header => {
+                    if (header === "candidateCode_REGN" || header === "candidateCode_RROLL") {
+                        return candidate.candidateCode || ""; // Use candidateCode for both columns
+                    }
+                    return candidate[header] || ""; // Default mapping
+                });
+                const dynamicValues = [];
+
+                candidate.examCourses.forEach((course, i) => {
+                    if (i < maxCourses) {
+                        dynamicValues.push(
+                            escapeCsvField(course.courseName), escapeCsvField(course.courseCode),
+                            escapeCsvField(course.esaMax), escapeCsvField(course.prEsaMax),
+                            escapeCsvField(course.caMax), escapeCsvField(course.esaMarks),
+                            escapeCsvField(course.prMarks), escapeCsvField(course.caMarks),
+                            escapeCsvField(course.totMrks), escapeCsvField(course.subGrade),
+                            escapeCsvField(course.gradePoints), escapeCsvField(course.credits),
+                            escapeCsvField(course.creditPoints), escapeCsvField(course.totMrksWords),
+                            escapeCsvField(course.remarks), escapeCsvField(course.credibility)
+                        );
+                    }
+                });
+                for (let i = candidate.examCourses.length; i < maxCourses; i++) {
+                    dynamicValues.push("", "", "", "", "", "", "", "", "", "", "", "", "", "","","");
+                }
+        
+                const row = [...staticValues,"","","",...dynamicValues];
+                csvContent += row.join(",") + "\n";
+            });
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", fileName);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+        })
+    })
+</script>
+
+
+{% endblock head %}
