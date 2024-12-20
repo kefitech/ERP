@@ -38,7 +38,11 @@ urlpatterns = [
     path("getCAentrdCandidates/",views.getCAentrdCandidates,name="getCAentrdCandidates"),  
     #-------------------------------------------------------------------------------------
     path("resultStatistics/",views.result_statistics,name="resultStatistics"), 
-    path("ResultStatisticsPrint/",views.ResultStatisticsPrint,name="ResultStatisticsPrint"),      
+    path("ResultStatisticsPrint/",views.ResultStatisticsPrint,name="ResultStatisticsPrint"),
+    
+    path('result_date_view/',views.result_date_view, name='result_date_view'),
+    path('save-result-date/', views.save_result_date, name='save_result_date'),
+          
 ]
 if settings.DEBUG:
     urlpatterns += static(

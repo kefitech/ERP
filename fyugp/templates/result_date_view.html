@@ -1,0 +1,326 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block additional_styles %}
+<!-- Existing styles here (no changes needed for styles) -->
+ <!-- END PAGE LEVEL PLUGINS/CUSTOM STYLES -->
+<link rel="stylesheet" href="path/to/font-awesome/css/font-awesome.min.css" type="image/x-icon">
+<!-- BEGIN THEME GLOBAL STYLES -->
+<link href="{% static 'plugins/flatpickr/flatpickr.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/noUiSlider/nouislider.min.css' %}" rel="stylesheet" type="text/css">
+<!-- END THEME GLOBAL STYLES -->
+ <!--  BEGIN CUSTOM STYLE FILE  -->
+ <link href="{% static 'assets/css/scrollspyNav.css' %}" rel="stylesheet" type="text/css" />
+ <link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css' %}">
+ <link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css' %}">
+ <link href="{% static 'plugins/flatpickr/custom-flatpickr.css' %}" rel="stylesheet" type="text/css">
+ <link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css' %}" rel="stylesheet" type="text/css">
+ <link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css' %}" rel="stylesheet" type="text/css">
+
+
+ <!-- BEGIN PAGE LEVEL STYLES -->
+ <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+ <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+ <!-- END PAGE LEVEL STYLES -->
+ <!-- BEGIN THEME GLOBAL STYLES -->
+ <!-- <link href="{% static 'plugins/animate/animate.css' %}" rel="stylesheet" type="text/css" /> -->
+ <script src="{% static 'plugins/sweetalerts/promise-polyfill.js' %}"></script>
+ <link href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}" rel="stylesheet" type="text/css" />
+ <link href="{% static 'plugins/sweetalerts/sweetalert.css' %}" rel="stylesheet" type="text/css" />
+ <link href="{% static 'assets/css/components/custom-sweetalert.css' %}" rel="stylesheet" type="text/css" />
+ <!-- END THEME GLOBAL STYLES -->
+ <!-- <link href="{% static 'assets/css/components/tabs-accordian/custom-tabs.css' %}" rel="stylesheet" type="text/css" /> -->
+{% endblock additional_styles %}
+
+{% block content %}
+<!-- BEGIN MAIN CONTAINER -->
+<div class="main-container" id="container">
+    <!-- BEGIN CONTENT AREA -->
+    <div class="container">
+        <div class="row layout-top-spacing" id="cancel-row">
+            <div class="d-flex justify-content-between w-100">
+                <div id="date_time_picker" class="layout-top-spacing">
+                    <div class="seperator-header mx-3">
+                        <h4 class="">Result Date</h4>
+                    </div>
+                </div>
+                <div>
+                    <nav class="breadcrumb-one" aria-label="breadcrumb">
+                        <ol class="breadcrumb bg-white mt-3">
+                            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                            <li class="breadcrumb-item active" aria-current="page"><span>Result Date</span></li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+            <div class="container">
+                <div class="pl-4">
+                    <form id="myForm" method="POST" novalidate>
+                        {% csrf_token %}
+                        <input type="hidden" id="action" name="action" value="a">
+
+                        <!-- Form to input exam title -->
+                        <div class="col mb-4" style="margin: auto;">
+                            <div class="filz">
+                                <div class="row form-sec">
+                                    <div class="col-7 mb-4 mt-1">
+                                        <div class="select">
+                                          
+                                            <form id="examForm" method="POST" novalidate>
+                                                {% csrf_token %}
+                                               
+                                                <select class="select-text" id="notfn_title" name="notfn_title" required>
+                                                    <option value="" disabled selected></option>
+                                                    {% for i  in et_select %}
+                                                        {% if i.status_id == 1 %}
+                                                            <option value="{{ i.notfn_title }}">{{i.notfn_title}}</option>
+                                                        {% endif %}
+                                                    {% endfor %} 
+                                                </select>
+                                           
+                                            </form>
+
+
+                                            <span class="select-highlight"></span>
+                                            <span class="select-bar"></span>
+                                            <label class="select-label">Exam Title </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- <div class="col-12" style="text-align: right; padding: 0px;">
+                                    <button class="mt-1 btn btn-primary mb-1" type="button" id="print_button" onclick="setAction('print')">Submit</button>
+                                </div> -->
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Display error messages -->
+        {% if error %}
+        <div style="color: red;">
+            <p>{{ error }}</p>
+        </div>
+        {% endif %}
+
+        <div class="row layout-top-spacing" id="dbl">
+                                        <div class="col table-responsive" style="display: none;" id="exam_title_click">
+                                            <table class="table mb-4 ">
+                                                <thead>
+                                                    <tr>
+                                                        <!-- <th style="width: 5%;" class="text-center">Sl.No.</th> -->
+                                                        <!-- <th style="width: 15%;">Exam Code</th> -->
+                                                        <th style="width: 25%;"><input type="checkbox" class="all-checkbox" id = "main_checkbox" /></th>
+                                                        <th style="width: 25%;">Exam Title</th>
+                                                        <!-- <th style="width: 40%;">Notification Title</th> -->
+                                                        <th style="width: 15%;">Result Publish Date</th>
+                                                        {% comment %} <th style="width: 15%;">End Time</th> {% endcomment %}
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="result_data">  
+                                                    
+                                                     
+                                                </tbody>
+                                            </table>
+                                            <code id="course_valid"></code>
+                                        </div>
+                                        <div class="col-12" id="ca_datediv">
+                                            <blockquote class="blockquote">
+
+                                                <div class="row form-sec">
+                                                    <div class="col-md-6 col-lg-6 col-sm-12 mb-2 mt-4 pt-2">
+                                                        
+                                                        <p class="d-inline" >Result Publish Date</p>
+
+                                                    </div>
+                                                    <div class="col-md-6 col-lg-6 col-sm-12 mb-2 mt-4 ">
+                                                        <input class="input-text reshedule_start_date" id="new_exam_date" name="new_exam_date" autocomplete="off" type="text"
+                                                            placeholder=" " onfocus="(this.type='date')"
+                                                            onblur="(this.value == '' ? this.type='text' : this.type='date')"
+                                                            name="reshedule_start_date" aria-describedby="emailHelp" required="required">
+                                                        {% comment %} <label>Last Date</label> {% endcomment %}
+                                                        <div class="cover"></div>
+                                                    </div>
+                                                </div>
+                                            </blockquote>
+                                        </div>      
+                                        <div class="col-12 d-flex justify-content-center" id="div_save" style="padding: 0;">
+                                            <!-- <button class="btn btn-primary mt-3 mb-3 button1" id="save_button" type="submit" onclick="setAction('save')">Save</button> -->
+                                            <button class="btn btn-danger mt-3 mb-3" type="submit" id="clrBtn" onclick="setAction()">Reset</button>
+                                            <button class="btn btn-primary mt-3 mb-3 button1" id="approve_button" type="submit" >Submit</button>
+                                            <!-- <button class="btn btn-primary mt-3 mb-3 button1" id="approve_button" type="submit" onclick="setAction('approve')">Submit</button> -->
+
+                                        </div>
+                                         
+                                    </div>
+    </div>
+    <!-- END CONTENT AREA -->
+</div>
+<!-- END MAIN CONTAINER -->
+{% endblock content %}
+
+{% block head %}
+<script src="{% static 'plugins/highlight/highlight.pack.js' %}"></script>
+<script src="{% static 'assets/js/custom.js' %}"></script>
+<!-- Other scripts and styles as before -->
+ <script>
+$('#notfn_title').on('click', function() {
+    // Your code here
+
+    var exam_title1 = document.getElementById('exam_title_click');
+    if (exam_title1) { // Ensure the element exists
+        exam_title1.style.display = 'block'; // Show the element
+    }
+});
+ </script>
+ 
+ <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+ <script>
+    $(document).ready(function () {
+    $('#notfn_title').on('change', function () {
+        const examTitle = $(this).val(); // Get the selected value
+        if (!examTitle) {
+            alert("Please select an exam title.");
+            return;
+        }
+
+        // AJAX request to fetch data
+        $.ajax({
+            url: "{% url 'result_date_view' %}",
+            type: "POST",
+            headers: {
+                "X-CSRFToken": "{{ csrf_token }}"
+            },
+            data: { exam_title: examTitle },
+            success: function (response) {
+                if (response.data && response.data.length > 0) {
+                    $('#result_section').show();
+                    const resultData = response.data;
+                    let rows = '';
+
+                    resultData.forEach((item) => {
+                        rows += `
+                            <tr id="examdata">
+                                <td>
+                                    <input type="checkbox" class="row-checkbox" value="${item.exam_code}" />
+                                </td>
+                                <td class = "exam_title_value">${item.exam_title}</td>
+                                <td class = "result_date_value">${item.result_publish_date ? item.result_publish_date : '----/--/--'}</td>
+                            </tr>
+                        `;
+                    });
+
+                    $('#result_data').html(rows);
+                } else if (response.error) {
+                    alert(response.error);
+                    $('#result_section').hide();
+                }
+            },
+            error: function (err) {
+                console.error("Error fetching results:", err);
+                alert("An error occurred while fetching results. Please try again.");
+            }
+        });
+    });
+});
+</script>
+<script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        // Select/Deselect all checkboxes when the main checkbox is toggled
+        $('#main_checkbox').on('change', function () {
+            const isChecked = $(this).is(':checked'); // Check if the main checkbox is checked
+            $('.row-checkbox').prop('checked', isChecked); // Set all row checkboxes to the same state
+        });
+
+        // Update the main checkbox state based on individual checkbox changes
+        $(document).on('change', '.row-checkbox', function () {
+            const allChecked = $('.row-checkbox').length === $('.row-checkbox:checked').length;
+            $('#main_checkbox').prop('checked', allChecked);
+        });
+    });
+
+    $(document).ready(function () {
+    $('#approve_button').on('click', function () {
+        // const examTitle = $(this).val(); // Get the selected value
+        // if (!examTitle) {
+        //     alert("Please select an exam title.");
+        //     return;
+        // }
+       // Check if any checkbox is selected
+        if ($('.row-checkbox:checked').length === 0) {
+            // If no checkbox is checked, show an error message
+            alert("No checkbox is selected. Please select at least one.");
+        }
+
+        const result_data=[]
+        var new_date = $("#new_exam_date").val()
+        // if ($('#main_checkbox').is(':checked') === true){
+            $('.row-checkbox:checked').each(function () {
+                const row = $(this).closest('tr'); // Get the closest table row for the checked checkbox
+
+            
+
+
+                const data = {
+                    // Extract the required data from the row
+                    // Assuming you have data attributes or inputs within the row
+
+                    exam_code: row.find('.row-checkbox').val(), // Fetches the value of the checkbox
+                    result_date:new_date, // Example: Fetching text from a cell with class 'row-name'
+                };
+
+                result_data.push(data)
+                
+
+
+            });
+        // }
+        var token = '{{csrf_token}}';
+
+        // AJAX request to fetch data
+        $.ajax({
+        url: "{% url 'save_result_date' %}",
+        type: "POST",
+        headers: {
+            'Content-Type': 'application/json',
+            "X-CSRFToken": token
+        },
+        data: JSON.stringify({
+            "result_data": result_data // Send the actual result data as JSON
+        }),
+        success: function (response) {
+
+            if(response.status=='success') {
+                            swal('Done',
+            'Result Date Submitted Successfully',
+            'success').then(() => {
+                                    window.location.reload(true);
+                                    //location.href=location.href
+                            });
+                        }
+        },
+        error: function (err) {
+            console.error("Error:", err);
+            alert("Date not selected.");
+        }
+});
+    });
+});
+
+</script>
+<script>
+    // Function to reset form or elements when called
+    function setAction() {
+        // Reset form inputs or other elements as needed
+        location.reload();
+    }
+
+    
+</script>
+
+{% endblock head %}
+<!-- JSON.stringify(result_data)  -->

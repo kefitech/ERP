@@ -69,6 +69,12 @@ getCAentrdStatus_url = URL + "/getCAentrdStatus"
 generateTS_url = URL + "/generateTS"
 Statistics_url = URL + "/getResultStatistics"
 
+getExamResultDate_url = URL + "/getExamResultDate"
+# getExamResultDate_url = "http://10.20.1.2:5002/getExamResultDate"
+
+saveResultDates_url = URL + "/saveResultDates"
+# saveResultDates_url = "http://10.20.1.23:5001/saveResultDates"
+
 ######################################################################################################
 
 def getuserdetails(request):   
@@ -534,6 +540,40 @@ def getCAentrdCandidates(request):
     chk_data = getCAentrdCandidatesWithValue(request,college_id,programme_id,batch_id,semester_id,course_id)
  
     return JsonResponse({'Data': chk_data}, status=200)
+
+
+
+def getExamResultDate(payload):
+    """
+    Function to call the Flask API and fetch exam result data.
+    """
+    try:
+        erd_response = requests.post(getExamResultDate_url, json=payload, headers=headers)
+        if erd_response.status_code == 200:
+            return erd_response.json()
+        else:
+            return None
+    except requests.exceptions.RequestException as e:
+        print(f"API request error: {str(e)}")
+        return None
+
+
+def saveExamResultDate(payload):
+    """
+    Function to call the Flask API and save exam result data.
+    """
+    try:
+        erd1_response = requests.post(saveResultDates_url, json=payload, headers=headers)
+        if erd1_response.status_code == 200:
+            return {"status": "success", "data": erd1_response.json()}
+        else:
+            return {"status": "error", "message": erd1_response.text, "status_code": erd1_response.status_code}
+    except requests.exceptions.RequestException as e:
+        print(f"API request error: {str(e)}")
+        return {"status": "error", "message": str(e)}
+    
+
+
 
 ######################################################################################################   
  
@@ -1688,3 +1728,104 @@ def ResultStatisticsPrint(request):
             BAD_GATEWAY_ERROR_CODE,
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
+    
+
+
+def result_date_view(request):
+    """
+    Unified view to load dropdown options and fetch exam result data.
+    """
+    try:
+        # Fetch dropdown data
+        et_select = getExamDetails(request)
+
+        if request.method == 'POST':
+            exam_title = request.POST.get('exam_title')
+
+            if not exam_title:
+                return JsonResponse({
+                    "error": "Exam title is required.",
+                    "data": []
+                })
+
+            # Call the API using the getExamResultDate function
+            try:
+                payload = {"exam_title": exam_title}
+                erd_response = getExamResultDate(payload)  # Assuming this returns a list of results
+                # print(erd_response)
+
+                if erd_response:
+                    return JsonResponse({
+                        "data": erd_response  # Return the list as JSON
+                    })
+                else:
+                    return JsonResponse({
+                        "error": "No data found for the selected exam.",
+                        "data": []
+                    })
+            except Exception as e:
+                return JsonResponse({
+                    "error": f"An error occurred: {str(e)}",
+                    "data": []
+                })
+
+        # Default GET request: render the template with dropdown data
+        return render(request, 'result_date_view.html', {"et_select": et_select})
+
+    except Exception as e:
+        logger.error(e, exc_info=True)
+        return JsonResponse({
+            "error": f"An error occurred: {str(e)}",
+            "data": []
+        })
+
+
+
+
+def save_result_date(request):
+       
+    try:
+        print('hello')
+        payload = json.loads(request.body.decode('utf-8'))  # Decode the byte string and load as JSON
+
+        # Access the 'result_data' from the parsed JSON
+        result_data = payload.get('result_data', [])
+        print('result_data',result_data)
+        # Parse JSON payload from the request
+    
+
+        # Construct the payload for the Flask API
+        results_data = []
+        for item in result_data:
+            # Each `item` will be a string representation of a dictionary (e.g., from JavaScript `JSON.stringify`)
+            # item_dict = eval(item)  # Convert string to a dictionary. Prefer safer alternatives like `json.loads` if applicable.
+            exam_id = item.get('exam_code')
+            print(exam_id)
+            date = item.get('result_date')
+            print("\n hgkjhg", date )
+            print("\n hgkjhg", item )
+
+            if not exam_id or not date:
+                return JsonResponse({"status": "error", "message": "Missing exam_id or date"}, status=400)
+
+            results_data.append({"exam_id": exam_id, "date": date})
+            print("ppppp",results_data)
+
+        # Additional required fields for the Flask API
+        created_by_id = request.user.id  # Assuming the user is authenticated
+        updated_by_id = request.user.id
+
+        payload = {
+            "results_data": results_data,
+            "created_by_id": created_by_id,
+            "updated_by_id": updated_by_id
+        }
+        print(payload)
+
+        # Call the Flask API
+        api_response = saveExamResultDate(payload)
+        print(api_response)
+        return JsonResponse(api_response)
+    except Exception as e:
+        return JsonResponse({"status": "error", "message": str(e)}, status=500)
+        
