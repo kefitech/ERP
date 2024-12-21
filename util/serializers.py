@@ -1846,7 +1846,7 @@ class CampScheduleApprovalSerializers(serializers.ModelSerializer):
 class CampSchDataSerializers(serializers.ModelSerializer):
     class Meta:
         model = CampSchedule
-        fields = ["id","camp_display_name"]
+        fields = ["id","camp_display_name","start_date","end_date"]
         extra_kwargs = {
         'created_on': {'write_only': True},
         'updated_on': {'write_only': True},

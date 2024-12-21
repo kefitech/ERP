@@ -1,0 +1,443 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block additional_styles %}
+
+    <style>
+        #dbl {
+            display: none;
+        }
+        #dblz {
+            display: none;
+        }
+
+        /* Chrome, Safari, Edge, Opera */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+        }
+
+        /* Firefox */
+        input[type=number] {
+        -moz-appearance: textfield;
+        }
+
+        .swal2-popup .swal2-select {
+            min-width: 100% !important;
+        }
+        .nav-tabs .nav-link.active {
+            color: #e95f2b !important;
+        }
+    </style>
+    <!--  END CUSTOM STYLE FILE  -->
+    <style>
+        input[type=date]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=date]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+
+        input[type=month]:required:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        input[type=month]:focus::-webkit-datetime-edit {
+            color: black !important;
+        }
+        .camp_closure_bttn,.camp_schedule_bttn{
+            background-color: #fff;
+            color: rgb(108, 117, 125);
+            padding: 8px 12px 8px 12px;
+            margin-bottom: 20px;
+            font-size: 20px;
+            font-weight: 700;
+            font-family: Arial, Helvetica, sans-serif;
+            border: none;
+            border-radius: 5px;
+            border: 1px solid rgb(108, 117, 125);
+            transition: background-color 0.15s, color 0.15s;
+    
+        }
+        .camp_closure_bttn:hover, 
+        .camp_schedule_bttn:hover {
+            background-color: black;
+            color: #fff;
+        }
+
+    </style>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.0/css/select2.min.css" rel="stylesheet" type="text/css" />
+    <link href="{% static 'plugins/animate/animate.css' %}" rel="stylesheet" type="text/css" />
+    <script src="{% static 'plugins/sweetalerts/promise-polyfill.js' %}"></script>
+    <link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css' %}">
+
+    <link href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'plugins/sweetalerts/sweetalert.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'assets/css/components/custom-sweetalert.css' %}" rel="stylesheet" type="text/css" />
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/datatables.css'%}">
+    <link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/dt-global_style.css'%}">
+    <!-- END THEME GLOBAL STYLES -->
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link href="{%static 'assets/css/components/tabs-accordian/custom-accordions.css'%}" rel="stylesheet" type="text/css" />
+    <!--  END CUSTOM STYLE FILE  -->
+    <!--  BEGIN CUSTOM STYLE FILE  -->
+    <link href="{%static 'assets/css/elements/tooltip.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{%static 'assets/css/components/custom-modal.css'%}" rel="stylesheet" type="text/css" />
+    <link href="{%static 'assets/css/components/tabs-accordian/custom-tabs.css'%}" rel="stylesheet" type="text/css" />
+    <!--  END CUSTOM STYLE FILE  -->
+
+{% endblock additional_styles %}
+{% block content %}
+
+    <div class="row layout-top-spacing" id="cancel-row">
+        <div class="d-flex justify-content-between w-100">
+            <div id="date_time_picker" class=" layout-top-spacing">
+                <div class="seperator-header mx-3">
+                    <h4 class="">Camp Closure</h4>
+                </div>
+            </div>
+            <div>
+                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                    <ol class="breadcrumb bg-white mt-3">
+                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                        <li class="breadcrumb-item active" aria-current="page"><span>Camp Closure</span>
+                        </li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+        <div class="container">
+            <div class="pl-4">
+                <div class="col mb-4" style="margin: auto;">
+                    <div class="filterz" >
+                        <div class="row form-sec">
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                   <select class="select-text" id="camp" required>
+                                        <option value="" disabled selected></option>
+                                        {% for i in data.campdatas %}
+                                        <option value="{{i.id}}">{{i.camp_name}}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Camp</label>
+                                </div>
+                            </div>
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" id="sub_camp" required>
+                                           
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Sub Camp</label>
+                                </div>
+                            </div>
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" required id="camp_schedule">
+                                            
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Camp Schedule</label>
+                                </div>
+                                <input type="hidden" name="camp_start_date" id="campsatrtdate">
+                                <input type="hidden" name="camp_end_date" id="campenddate">
+
+                            </div>
+                        </div>
+                        <div class="col-12" style="text-align: right; padding: 0px;">
+                            <button class="mt-1 btn btn-danger mb-1" type="button" onclick="">Reset</button>
+                            <button class="mt-1 btn btn-primary mb-1" type="button" id="sumbit_camp_closure">Submit</button>
+                        </div>
+                    </div>
+                     
+                    <div id="camp_contanier"style="display: none;background-color: white; box-shadow: 2px 2px 20px rgba(0, 0, 0, 0.20);border-radius: 10px;margin-top: 25px;">
+                        <div id="searchLive" class="col-lg-12 layout-spacing">
+                            <div class="row">
+                                <div class="col-lg-12">
+                                    <div class="searchable-container">
+                                        <div class="searchable-items" style="overflow-x: unset !important; padding: 13px 20px !important;">
+                                            <div class="row" id="bundlesdiv">
+                                                <div class="col-md-12 col-lg-12 pl-2 pr-2">
+                                                    <div class="items m-o-dropdown-list" style="min-width: unset !important; cursor: default;">
+                                                        <div class="media" style="width: 100%;">
+                                                            <div class="media-body">
+                                                                <div class="media-heading" style="margin-bottom: 0px !important;">
+                                                                    <button id="campclosure"class="camp_closure_bttn">Camp Closure</button>
+                                                                    <button id="campreopned" class="camp_schedule_bttn">Camp Reopen</button>
+                                                                </div>
+                                                                <table id="bundle-table">
+                                                                    <!-- <tr><th>Camp Name</th><td>:jhioiojojoi</td></tr>
+                                                                    <tr><th>Camp Start Date</th><td>: jhjkjjhj</td></tr>
+                                                                    <tr><th>Camp End Date</th><td>: hhhjhbn</td></tr> -->
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div> <!-- End of row #bundlesdiv -->
+                                        </div>
+                                    </div> <!-- End of searchable-items -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                 
+                    
+                    
+                </div>
+
+                
+           
+            </div>
+        </div>
+    </div>
+                
+{% endblock content %}
+{% block head %}
+
+<!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+<script src="{%static 'plugins/highlight/highlight.pack.js'%}"></script>
+<script src="{%static 'assets/js/custom.js'%}"></script>
+<!-- END GLOBAL MANDATORY SCRIPTS -->
+
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+<script src="{%static 'assets/js/scrollspyNav.js'%}"></script>
+<script src="{%static 'plugins/noUiSlider/nouislider.min.js'%}"></script>
+
+<script src="{%static 'plugins/noUiSlider/custom-nouiSlider.js'%}"></script>
+<script src="{%static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js'%}"></script>
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+<script src="{%static 'assets/js/scrollspyNav.js'%}"></script>
+<script src="{%static 'plugins/jquery-step/jquery.steps.min.js'%}"></script>
+<script src="{%static 'plugins/jquery-step/custom-jquery.steps.js'%}"></script>
+<script src="{%static 'assets/js/date.time.picker.js'%}"></script>
+<script src="{%static 'assets/js/jquery.dateFormat.js'%}"></script>
+
+<!-- END PAGE LEVEL SCRIPTS -->
+<!-- BEGIN THEME GLOBAL STYLE -->
+<script src="{% static 'plugins/sweetalerts/sweetalert2.min.js'%}"></script>
+<script src="{% static 'plugins/sweetalerts/custom-sweetalert.js'%}"></script>
+<script src="{%static 'plugins/table/datatable/datatables.js'%}"></script>
+<!-- END THEME GLOBAL STYLE -->
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+<!-- <script>
+    function checkz() {
+        var z = document.getElementById("dblz");
+        z.style.display = "block";
+    }
+</script> -->
+
+<script>
+   
+
+
+    // c1 = $('#style-1').DataTable({
+    //     'columnDefs': [{
+    //          'targets': 0,
+    //          'searchable': false,
+    //          'orderable': false,
+    //          'className': 'dt-body-center',
+    //          'render': function (data, type, full, meta){
+    //              return '<input type="checkbox" name="id[]" value="' + $('<div/>').text(data).html() + '">';
+    //          }
+    //     }],
+    //     'order': [[1, 'asc']],
+    //     "oLanguage": {
+    //         "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org00/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org00/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+    //         "sInfo": "Showing page _PAGE_ of _PAGES_",
+    //         "sSearch": '<svg xmlns="http://www.w3.org00/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+    //         "sSearchPlaceholder": "Search...",
+    //        "sLengthMenu": "Results :  _MENU_",
+    //     },
+    //     "lengthMenu": [10, 20, 50, 100],
+    //     "pageLength": 50
+    // });
+    // multiCheck(c1);  
+
+
+
+ 
+</script>
+
+<!-- <script>
+    $(function () {
+        $('[data-toggle="tooltip"]').tooltip()
+    })
+</script> -->
+
+<script>
+    $("#camp").change(function () { 
+        var usrcamp_id = $("#camp").val();
+        var urls = "{% url 'CampClosureSubCampList' %}"
+        var res = jQuery.ajax
+            ({
+                type: "GET",
+                url: urls,
+                dataType: "json",
+                data: {
+                    'campdata': usrcamp_id,
+                },
+                success: renderlist
+            });
+        function renderlist(res) {
+            $("#sub_camp").empty()
+            var usrqulfi_len = res.data.subcampdatas.length
+            $("#sub_camp").append('<option value="" disabled selected></option>')
+            for (var i = 0; i < usrqulfi_len; ++i) {
+                $("#sub_camp").append('<option  value="' + res.data.subcampdatas[i].id + '">' + res.data.subcampdatas[i].name +'('+res.data.subcampdatas[i].displayName+')'+ '</option>')
+            }
+        }
+    });
+</script>
+
+<!-- subcamp wise course list -->
+<script>
+    $("#sub_camp").change(function () {
+        var subcamp_id = $("#sub_camp").val();
+        // var urls = "{% url 'sub-camp-course-list' %}"
+        var urls = "{% url 'CampClosureSubCampCourseList' %}"
+        var res = jQuery.ajax
+            ({
+                type: "GET",
+                url: urls,
+                dataType: "json",
+                data: {
+                    'subcampdata': subcamp_id,
+                },
+                success: renderlist
+            });
+        function renderlist(res) {
+            $("#camp_schedule").empty()
+            var usrqulfi_len = res.data.couse.length;
+            $("#camp_schedule").append('<option value="" disabled selected></option>')
+            for (var i = 0; i < usrqulfi_len; ++i) {
+                $("#camp_schedule").append('<option value="' + res.data.couse[i].id + '">' + res.data.couse[i].campDisplayName + '</option>')
+                $('#campsatrtdate').val(res.data.couse[i].startDate);
+                $('#campenddate').val(res.data.couse[i].endDate);
+
+            }   
+        }
+    });
+    $("#sumbit_camp_closure").on('click', function (e) {
+    e.preventDefault(); // Prevent default form submission if inside a form
+
+    // Fetch values from input fields
+    const selectedCampDisplayName = $('#camp_schedule option:selected').text(); // Get the display name
+    // const camp_name = $('#camp_schedule').val();
+    const camp_start_date = $('#campsatrtdate').val();
+    const camp_end_date = $('#campenddate').val();
+
+    // Log the fetched values
+    // console.log("Camp Name:", camp_name);
+    console.log("Camp Start Date:", camp_start_date);
+    console.log("Camp End Date:", camp_end_date);
+
+    // Populate the table with the fetched values
+    $('#bundle-table').html(`
+        <tr><th>Camp Name</th><td>: ${selectedCampDisplayName}</td></tr>
+        <tr><th>Camp Start Date</th><td>: ${camp_start_date}</td></tr>
+        <tr><th>Camp End Date</th><td>: ${camp_end_date}</td></tr>
+    `);
+
+    // Show the container
+    $('#camp_contanier').css('display', 'block');
+});
+// jQuery AJAX request on button click
+$("#campclosure").on('click', function (e) {
+    e.preventDefault(); // Prevent default behavior if inside a form
+    var camp_schedule_id = $('#camp_schedule').val();
+    console.log("camp_schedule_idcamp_schedule_idcamp_schedule_id",camp_schedule_id)
+    var token = '{{csrf_token}}';
+    var urlsb = "{% url 'CampClosureFunction' %}?format=json";
+  
+
+    // AJAX request
+    $.ajax({
+            headers: { "X-CSRFToken": token },
+            type: "POST",
+            url: urlsb,
+            data: {
+               'camp_schedule_id':camp_schedule_id
+            },
+            success: function (res) {
+
+                var alertType = res.success ? 'success' : 'warning';
+                var alertTitle = res.success ? 'Done!' : 'Warning!';
+
+                swal({
+                    title: alertTitle,
+                    text: res.message,
+                    type:alertType,
+                    padding: '2em',
+                }).then(() => {
+                    location.reload();
+                });
+                   
+            },
+            error: function (res) {
+                swal({
+                    title: "Oops!",
+                    type: 'error',
+                    text: "Error", 
+                    padding: '2em'
+                });
+            }
+        });
+});
+$("#campreopned").on('click', function (e) {
+    e.preventDefault(); // Prevent default behavior if inside a form
+    var camp_schedule_id = $('#camp_schedule').val();
+    var token = '{{csrf_token}}';
+    var urlsb = "{% url 'CamReopenFunction' %}?format=json";
+  
+
+    // AJAX request
+    $.ajax({
+            headers: { "X-CSRFToken": token },
+            type: "POST",
+            url: urlsb,
+            data: {
+               'camp_schedule_id':camp_schedule_id
+            },
+            success: function (res) {
+                var alertType = res.success ? 'success' : 'warning';
+                var alertTitle = res.success ? 'Done!' : 'Warning!';
+                swal({
+                    title: alertTitle,
+                    text: res.message,
+                    type:alertType,
+                    padding: '2em',
+                }).then(() => {
+                    location.reload();
+                });
+                   
+            },
+            error: function (res) {
+                swal({
+                    title: "Oops!",
+                    type: 'error',
+                    text: "Error", 
+                    padding: '2em'
+                });
+            }
+        });
+});
+
+
+</script>
+
+
+
+
+
+
+
+{% endblock head %}
