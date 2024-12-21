@@ -1,7 +1,7 @@
 import ast
 import json
 import math
-
+from decimal import Decimal, ROUND_HALF_UP
 from rest_framework import status
 from rest_framework.response import Response
 from django.http import Http404, HttpResponse, JsonResponse 
@@ -14182,11 +14182,13 @@ class GenerateUGConsolidate(APIView):
                                     
                                 cgpa = totalcredpoints / credit
                                 
-                                                            
-                                cgpa = (cgpa * 100 + 0.5) // 1 / 100
+                                cgpa = Decimal(str(cgpa))
+                                cgpa = cgpa.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+
+                                # Format the CGPA to two decimal places
                                 cgpa = "{:.2f}".format(cgpa)
 
-                               
+                                
 
                                                                  
                                 
@@ -29075,7 +29077,10 @@ class ConsolidatedPortal(APIView):
                                     cgpa = totalcredpoints / credit
                                     
                                                                 
-                                    cgpa = (cgpa * 100 + 0.5) // 1 / 100
+                                    cgpa = Decimal(str(cgpa))
+                                    cgpa = cgpa.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+
+                                    # Format the CGPA to two decimal places
                                     cgpa = "{:.2f}".format(cgpa)
                            
                                     
