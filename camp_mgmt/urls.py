@@ -9,7 +9,7 @@ from .import assigndeputy
 from .import assignexaminer
 from .import examiners_pool
 from .import camp_wise_tchr_count
-from .import campschd_extension,bundledetails
+from .import campschd_extension,bundledetails,camp_closure
 urlpatterns = [
     
     path('camp-master-mgmt',camp.CampMasterManagement.as_view(),name='camp-master'),
@@ -209,8 +209,22 @@ urlpatterns = [
 ############################url for bundledetails##########################################   
     path('bundle-details', bundledetails.BundleDetails.as_view(), name="Bundle-Details"),
     path('decrypted-bundle-details', bundledetails.DecryptedBundleDetails.as_view(), name="decrypted-bundle-details"),
-
+############################url for camp-closure##########################################   
+    path('camp-closure-managementNew', camp_closure.CampClosureManagementNew.as_view(), name="CampClosureManagementNew"),
+    path('camp-closure-subcamplist', camp_closure.CampClosureSubCampList.as_view(), name="CampClosureSubCampList"),
+    path('camp-closure-subcamp-courselist', camp_closure.CampClosureSubCampCourseList.as_view(), name="CampClosureSubCampCourseList"),
+    path('camp-closure-function', camp_closure.CampClosureFunction.as_view(),name="CampClosureFunction"),
+    path('cam-reopen-function', camp_closure.CamReopenFunction.as_view(),name="CamReopenFunction"),
 
 
 ]
+
+
+
+
+
+
+
+
+
 

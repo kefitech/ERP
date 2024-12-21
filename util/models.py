@@ -2102,7 +2102,7 @@ class SubCampMaster(Base):
     display_name=models.CharField(max_length=100)
     district = models.ForeignKey(District,on_delete=models.CASCADE)
     land_mark = models.CharField(max_length=400,null=True,blank=True)
-    # camp_closure=models.CharField(max_length=100,null=True,blank=True)
+    camp_closure=models.CharField(max_length=100,null=True,blank=True)
 
     class Meta:
         db_table = "pgd_camp_sub_mstr"
