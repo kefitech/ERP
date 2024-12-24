@@ -442,11 +442,9 @@
                         $("#stud_details").empty();
 
                         stud_details = res.data.studentExamDetails;
-                        console.log("dettt",stud_details)
 
                         stud_details.forEach(function(student,i){
                             var status = student.passStatus
-                            console.log("sttts",status)
                             var stat;
 
                             if(status == "PASS"){
@@ -565,6 +563,7 @@
                 candidate.examMonth = examDetails.examMonth || "N/A";
                 candidate.semester = examDetails.semester || "N/A";
                 candidate.division = examDetails.division || "";
+                candidate.session = examDetails.session || "";
 
                 const examTotal = candidate.examTotal[0] || {};
                 candidate.examtype = examTotal.examType || "";
@@ -593,7 +592,6 @@
                 const prog = candidate.programme[0] || {};
                 candidate.programme = prog.programme || "";
                 candidate.streamL = prog.streamL || "";
-                candidate.session = prog.session || "";
 
                 const gen = candidate.gender[0] || {};
                 candidate.gender = gen.gender || "";

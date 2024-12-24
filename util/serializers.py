@@ -9432,8 +9432,34 @@ class StudentExamRegistrationSerializer(serializers.ModelSerializer):
     def get_exam(self,obj):
         try:
             exam_reg = ExamRegistration.objects.filter(id = obj.id).first()
+            semester = exam_reg.student_semester.colg_batch_prgm_sem.prgm_semester.semester.pk
             inv = ""
-            exam = [{"exam_year":exam_reg.exam.year, "exam_month":exam_reg.exam.month, "semester":exam_reg.student_semester.colg_batch_prgm_sem.prgm_semester.semester.title, "division":inv}]
+            def int_to_roman(num):
+                # Define a mapping of integers to Roman numerals
+                val = [
+                    1000, 900, 500, 400, 
+                    100, 90, 50, 40, 
+                    10, 9, 5, 4, 
+                    1
+                ]
+                syms = [
+                    "M", "CM", "D", "CD",
+                    "C", "XC", "L", "XL",
+                    "X", "IX", "V", "IV",
+                    "I"
+                ]
+                roman_numeral = ''
+                i = 0
+                while num > 0:
+                    for _ in range(num // val[i]):
+                        roman_numeral += syms[i]
+                        num -= val[i]
+                    i += 1
+                return roman_numeral
+            
+            sem = int_to_roman(semester)
+            
+            exam = [{"exam_year":exam_reg.exam.year, "session":exam_reg.exam.year, "exam_month":exam_reg.exam.month, "semester":sem, "division":inv}]
             
 
             return exam
@@ -9496,13 +9522,12 @@ class StudentExamRegistrationSerializer(serializers.ModelSerializer):
                 pr_esa_max = None
                 pr_marks = None
                 esa_marks = None
+                c_mrks = None
                 if cors_type in practical_cors_type:
                     pr_esa_max = CourseParamsValue.objects.filter(course_parms_programme_type = esa_max, course= cors).first()
                     pr_maximum = pr_esa_max.course_parmas_value
                     prc_mrk = FalseNumberMark.objects.filter(digital_false_no = crs_dfm).first()
-                    print("\njjjksk")
                     if not prc_mrk:
-                        print("\nplvf")
                         prc_mrk = PLVFMarkEntry.objects.filter(digital_false_no = crs_dfm).first()
                 else:
                     cors_esa_max = CourseParamsValue.objects.filter(course_parms_programme_type = esa_max, course= cors).first()
@@ -9516,7 +9541,8 @@ class StudentExamRegistrationSerializer(serializers.ModelSerializer):
                 if dfm_mrk:
                     ex_mrks = dfm_mrk.mark
                     esa_marks = mark_decryption(ex_mrks)
-                c_mrks = int_mrk.internal_mark
+                if int_mrk:
+                    c_mrks = int_mrk.internal_mark
                 if prc_mrk:
                     pr_mrks = prc_mrk.mark
                     pr_marks = mark_decryption(pr_mrks)
@@ -9553,7 +9579,6 @@ class StudentExamRegistrationSerializer(serializers.ModelSerializer):
             
 
             courses = unique_everseen(cors_params)
-            print("\ncorss",cors_params)
 
             return courses
         
@@ -9587,7 +9612,7 @@ class StudentExamRegistrationSerializer(serializers.ModelSerializer):
 
             inv = ""
 
-            programme = [{"programme":program.title, "stream_l":inv, "session":inv}]
+            programme = [{"programme":program.title, "stream_l":inv}]
             
             return programme
         except Exception as e:
