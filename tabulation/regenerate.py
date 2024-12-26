@@ -239,7 +239,7 @@ class semesterregenerate(ListAPIView):
     
             pgrm=Programme.objects.get(id=int(prg))
 
-            semester=ProgrammeSemester.objects.filter(programme_id=pgrm.id)
+            semester=ProgrammeSemester.objects.filter(programme_id=pgrm.id).order_by('semester')
             semesterlist=[]
         
             for i in semester:
@@ -333,7 +333,6 @@ class candidateregenerate(ListAPIView):
     def post(self,request):
 
         try:
-
             prgtype=request.data["prg"]
             exam_id = request.data['exam']
             prgme=Programme.objects.get(id=int(prgtype))
@@ -394,7 +393,7 @@ class Regenerateview(ListAPIView):
             college_code = studesem.colg_batch_prgm_sem.college_batch_prgm.college_programm.college_department.college.code
             college = (college_name+" "+"("+college_code+")")
             examreg=ExamRegistration.objects.get(student_semester_id=studesem.id,exam__id=examid,status_id = 13)
-            examregcourse=ExamRegistrationCourseMapper.objects.filter(exam_registration_id=examreg.id)
+            examregcourse=ExamRegistrationCourseMapper.objects.filter(exam_registration_id=examreg.id).exclude(status_id__in=[69,26])
             exmregcrs = examregcourse.first()
             programme_class = exmregcrs.student_semester_course.prgm_sem_course.programme_semester.programme.programme_class.id
             
@@ -418,7 +417,6 @@ class Regenerateview(ListAPIView):
             reval_flag = False
             reval_obj = RevaluationApplication.objects.filter(exam_registration__student_semester__id = studesem.id).first()
             reval_course_obj = RevaluationCourse.objects.filter(revaluation_application__exam_registration__student_semester__id = studesem.id,status__id__in = sts_list).first()
-
             if reval_obj:
                 reval_flag = True
                 if reval_course_obj:
@@ -508,7 +506,6 @@ class Regenerateview(ListAPIView):
                     conn.commit()
                     result = cur.fetchone()
                     conn.close()
-                    print("\n AFTER MODERATION : ",result[0])
                     #-------------To call procedure for apply moderation - end-------------------#
                 
                     if result is None:
@@ -527,35 +524,41 @@ class Regenerateview(ListAPIView):
          
             for exm in examregcourse:
                 digi=DigitalFalseNumber.objects.get(exam_registration_course_id=exm.id)
+                reval_course = RevaluationCourse.objects.filter(revaluation_application__exam_registration__student_semester__id = studesem.id,
+                                                                status__id__in = sts_list,
+                                                                digital_false_no__exam_registration_course = exm)
+                reval_scrtny_mrk = max(mark_decrypt(i.new_mark) for i in reval_course) if reval_course else 0                
                 course = exm.student_semester_course.prgm_sem_course.course.id
                 ca_mark = StudentSemesterCourseInternalMark.objects.filter(student_semester_course__student_semester__id = studesem.id,student_semester_course__prgm_sem_course__course__id = course).first()
                 internal_mark = mark_decrypt(ca_mark.internal_mark) if ca_mark else '-'
                 esa_mark = FalseNumberMark.objects.filter(digital_false_no = digi).first()
                 
-               
+                esa_mark1 = FalseNumberMark.objects.filter(digital_false_no = digi)  #375222,356475
                 practical =  PLVFMarkEntry.objects.filter(digital_false_no = digi,student_semester_course__student_semester__id = studesem.id).first()
                 practical_mark = mark_decrypt(practical.mark) if practical else '-'
                 total = GradeCard.objects.filter(digital_false_no = digi).first()
-                #display practical mark in practical coloum if MPES otherwise show it in ESA COLOUMN
+                #display practical mark in practical column if MPES otherwise show it in ESA COLUMN
                 #(inner if else - checking if student in absent,then show absent)
                 if programme_class == 18:
                     if esa_mark:
                         esamark = mark_decrypt(esa_mark.mark)
                         totalmark = mark_decrypt(total.description) if total else '-'
+                        esamark = reval_scrtny_mrk if reval_scrtny_mrk>esamark else esamark
                     else:
                         if exm.status.id == ABSENT_STATE:
                            esamark  = 'AB'
                            totalmark = 'AB'
                         else:
-                            esamark = '-'
+                            esamark = '-' 
                             totalmark = mark_decrypt(total.description) if total else '-'
                     # esamark = mark_decrypt(esa_mark.mark) if esa_mark else '-'
-                
                 else:
                     #checking in Falsenomark
                     if esa_mark:
                         esamark = mark_decrypt(esa_mark.mark)
                         totalmark = mark_decrypt(total.description) if total else '-'
+                        esamark = reval_scrtny_mrk if reval_scrtny_mrk>esamark else esamark
+
                     #checking in PLVF
                     elif practical:
                         esamark = mark_decrypt(practical.mark)
@@ -566,7 +569,6 @@ class Regenerateview(ListAPIView):
                     else:
                         esamark = '-'
                         totalmark = mark_decrypt(total.description) if total else '-'
-                    
                     
 
                 grace_mark = StudentGraceMark.objects.filter(digital_false_no = digi).first()
@@ -660,7 +662,6 @@ class ResultRegeneration(ListAPIView):
             #-------------To call procedure for generate result - start-------------------#
 
                 result_generation_status_id=ResultGenerationStatus.objects.filter(exam=examid).first().id
-                print("----------------RESULT :::",result_generation_status_id)
                 eval_type=4
                 result_generation_status_id_list = []
                 result_generation_status_id_list.append(result_generation_status_id)
@@ -695,7 +696,6 @@ class ResultRegeneration(ListAPIView):
                 result = cur.fetchone()
                 conn.close()
 
-                print("AFTER RESULT GENERATION : ",result[0])
 
                 return format_response(True,COURSE_REGENERATE_SUCCESS_MSG,data={},status_code=status.HTTP_200_OK,template_name='regenerate.html')
 
