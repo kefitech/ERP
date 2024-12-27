@@ -81,7 +81,8 @@ class ExamList(ListAPIView):
     def post(self,request):
         try:
             prg_id=request.data['prg_id']
-            exam_prg_sem=ExamProgrammeSemesterMapping.objects.filter(programme_semester__programme_id=prg_id).values_list('exam_id',flat=True)
+            examid=request.data['exam']
+            exam_prg_sem=ExamProgrammeSemesterMapping.objects.filter(programme_semester__programme_id=prg_id,exam__id = examid).values_list('exam_id',flat=True)
             examinationobj=Examination.objects.filter(id__in=exam_prg_sem)
             examinationser=ExaminationResultGenerationSerializer(examinationobj,many=True)
             return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={"examinationser":examinationser.data},status_code=status.HTTP_200_OK,template_name='result_generation.html')
