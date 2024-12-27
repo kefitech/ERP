@@ -9478,6 +9478,8 @@ class StudentExamRegistrationSerializer(serializers.ModelSerializer):
             stud_sem = student_crs[0].student_semester
             student_sem_crs = StudentSemesterCourse.objects.filter(student_semester = stud_sem).all().order_by("prgm_sem_course__course_num")
             stud_crs = [crs.id for crs in student_sem_crs]
+            prog_cls = exam_reg.student_semester.colg_batch_prgm_sem.prgm_semester.programme.programme_class
+            
 
             def mark_decryption(encryp_mark):
                 """
@@ -9501,7 +9503,14 @@ class StudentExamRegistrationSerializer(serializers.ModelSerializer):
             credits = CourseParametersProgrammeType.objects.filter(course_parms__id = CREDITS,programme_type = type_id).first()
 
             cors_params = []
-            
+            # if prog_cls == B_TECH:
+            #     for i in course_id:
+            #         cors = CourseMaster.objects.filter(id = i).first()
+            #         cors_name = cors.name
+            #         cors_code = cors.code
+            #         cors_type = cors.course_type 
+
+            # else:
             for i in course_id:
                 cors = CourseMaster.objects.filter(id = i).first()
                 cors_name = cors.name
@@ -9698,9 +9707,29 @@ class StudentExamRegistrationSerializer(serializers.ModelSerializer):
             exam_reg = ExamRegistration.objects.filter(id = obj.id).first()
             program = exam_reg.student_semester.colg_batch_prgm_sem.college_batch_prgm.college_programm.programme
 
+            prog_cls = program.programme_class.code
+            title = None
+            if prog_cls == "106":
+                title = "Master of Social Work"
+            elif prog_cls == "107":
+                title = "Master of Arts"
+            elif prog_cls == "108":
+                title = "Master of Commerce"
+            elif prog_cls == "109":
+                title = "Master of Science"
+            elif prog_cls == "201":
+                title = "Bachelor of Technology"
+            elif prog_cls == "202":
+                title = "Bachelor of Arts"
+            elif prog_cls == "203":
+                title = "Bachelor of Commerce"
+            elif prog_cls == "204":
+                title = "Bachelor of Science"
+            else:
+                title = None
             inv= ""
 
-            programme = [{"prg_class":program.programme_class.title, "batch":inv, "crs_name_l":inv}]
+            programme = [{"prg_class":title, "batch":inv, "crs_name_l":inv}]
             
             return programme
         except Exception as e:
