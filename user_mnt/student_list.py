@@ -604,7 +604,8 @@ class ExamReportFinalFetch(APIView):
             exam_regs = ExamRegistrationCourseMapper.objects.filter(exam_registration__exam = exam, exam_type = 1).values_list("exam_registration").distinct()
 
             exm_regs = SGPA.objects.filter(exam_reg__in = exam_regs, status_id = PASSED).values_list("exam_reg").distinct()
-            stud_exams = ExamRegistration.objects.filter(id__in = exm_regs).all().order_by("student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__code", "student_semester__student_details__candidate_code")
+            
+            stud_exams = ExamRegistration.objects.filter(id__in = exm_regs).all().order_by("student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__code", "student_semester__student_details__candidate_code").exclude(student_semester__student_details__abc_portal_id = None)
 
             stud_exam_details = StudentExamRegistrationSerializer(stud_exams,many = True, context={'programme_type_id':type_id}).data
 
