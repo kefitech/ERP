@@ -328,7 +328,7 @@ class SubCampLists(APIView): #camp wise subcamp list
         try:
             jsondata = request.GET.get
             usercamp = jsondata('campdata')
-            subcamdata=SubCampMaster.objects.filter(Q(camp=usercamp),Q(status=State.objects.get(label=ACTIVE))).all()#subcamps
+            subcamdata=SubCampMaster.objects.filter(Q(camp=usercamp),Q(status=State.objects.get(label=ACTIVE))).exclude(camp_closure='closed').all()#subcamps
             subcampmasterserializer=CampSubCampSerializers(subcamdata,many=True)
 
             return format_response(True,SUBCAMP_FETCH_SUCCESS_MSG,data={"subcampdatas":subcampmasterserializer.data},status_code=status.HTTP_201_CREATED,template_name='none')
@@ -342,7 +342,7 @@ class SubCampCourseList(APIView):
             jsondata = request.GET.get
             subcamp = jsondata('subcampdata')
             print("///////",subcamp)
-            subcamdata=CampSchedule.objects.filter(sub_camp_id=subcamp,status=State.objects.get(label=ACTIVE)).all()
+            subcamdata=CampSchedule.objects.filter(sub_camp_id=subcamp,status=State.objects.get(label=ACTIVE)).exclude(sub_camp__camp_closure='closed').all()
             campcouseserializer = CampSchDataSerializers(subcamdata,many=True)
             print("///////",campcouseserializer)
             return format_response(True,SUBCAMP_FETCH_SUCCESS_MSG,data={"campschedule":campcouseserializer.data},status_code=status.HTTP_201_CREATED,template_name='none')
