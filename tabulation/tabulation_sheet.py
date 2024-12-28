@@ -1559,13 +1559,17 @@ class ExtendedTabulationSheetPrint(ListAPIView):
                         student_list.append(stdlist)
                 # print(student_list)
                 currentdate = datetime.now().strftime("%d/%m/%Y")
+                template_html = "extended_tab_sheet_print.html"
+                if input_json["semester"] == ["4"]:
+                    template_html = "extended_tab_sheet_MCA_final.html"
                 return format_response(
                     True,
                     "success",
                     {"startdate": currentdate, "student_list": student_list},
                     status_code=status.HTTP_200_OK,
-                    template_name="extended_tab_sheet_print.html",
+                    template_name=template_html,
                 )
+                
             # elif input_json["programme_type"] == ["7"] and input_json["programme_group"] == ["4"]:
 
             #     params = config_uat2()
@@ -4083,14 +4087,17 @@ class TabulationSheetPrint(ListAPIView):
                             stdlist.append(dict_copy)
                         student_list.append(stdlist)
                 currentdate = datetime.now().strftime("%d/%m/%Y")
-                print(student_list,"student_list")
+                template_html = "white_sheet_print.html"
+                if input_json["semester"] == ["4"]:
+                    template_html = "white_sheet_MCA_final.html"
                 return format_response(
                     True,
                     "success",
                     {"startdate": currentdate, "student_list": student_list},
                     status_code=status.HTTP_200_OK,
-                    template_name="white_sheet_print.html",
+                    template_name=template_html,
                 )
+                
 #--------------------------------B-ed----------------------------------------#
             # iff
             elif input_json["programme_class"] == ["15"]:
