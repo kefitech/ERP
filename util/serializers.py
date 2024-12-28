@@ -9478,7 +9478,7 @@ class StudentExamRegistrationSerializer(serializers.ModelSerializer):
             stud_sem = student_crs[0].student_semester
             student_sem_crs = StudentSemesterCourse.objects.filter(student_semester = stud_sem).all().order_by("prgm_sem_course__course_num")
             stud_crs = [crs.id for crs in student_sem_crs]
-            prog_cls = exam_reg.student_semester.colg_batch_prgm_sem.prgm_semester.programme.programme_class
+            prog_cls = exam_reg.student_semester.colg_batch_prgm_sem.prgm_semester.programme.programme_class.id
             
 
             def mark_decryption(encryp_mark):
@@ -9503,88 +9503,186 @@ class StudentExamRegistrationSerializer(serializers.ModelSerializer):
             credits = CourseParametersProgrammeType.objects.filter(course_parms__id = CREDITS,programme_type = type_id).first()
 
             cors_params = []
-            # if prog_cls == B_TECH:
-            #     for i in course_id:
-            #         cors = CourseMaster.objects.filter(id = i).first()
-            #         cors_name = cors.name
-            #         cors_code = cors.code
-            #         cors_type = cors.course_type 
+            if prog_cls == B_TECH:
+                for i in course_id:
+                    cors = CourseMaster.objects.filter(id = i).first()
+                    cors_name = cors.name
+                    cors_code = cors.code
+                    cors_type = cors.course_type 
 
-            # else:
-            for i in course_id:
-                cors = CourseMaster.objects.filter(id = i).first()
-                cors_name = cors.name
-                cors_code = cors.code
-                cors_type = cors.course_type
-                
-                cors_ca_max = CourseParamsValue.objects.filter(course_parms_programme_type = ca_max, course= cors).first()
-                cors_credits = CourseParamsValue.objects.filter(course_parms_programme_type = credits, course= cors).first()
-                practical_cors_type = CourseTypeMaster.objects.filter(id__in = PRACTICAL_CRS_TYPES).all()
-                stud_sem_cors = StudentSemesterCourse.objects.filter(prgm_sem_course__course_id = i, id__in = stud_crs).first()
-                exam_crs = ExamRegistrationCourseMapper.objects.filter(exam_registration = exam_reg, student_semester_course = stud_sem_cors).first()
-                crs_dfm = DigitalFalseNumber.objects.filter(exam_registration_course = exam_crs).first()
-                dfm_mrk = None
-                prc_mrk = None
-                pr_maximum = None
-                esa_maximum = None
-                cors_esa_max = None
-                pr_esa_max = None
-                pr_marks = None
-                esa_marks = None
-                c_mrks = None
-                if cors_type in practical_cors_type:
-                    pr_esa_max = CourseParamsValue.objects.filter(course_parms_programme_type = esa_max, course= cors).first()
-                    pr_maximum = pr_esa_max.course_parmas_value
-                    prc_mrk = FalseNumberMark.objects.filter(digital_false_no = crs_dfm).first()
-                    if not prc_mrk:
-                        prc_mrk = PLVFMarkEntry.objects.filter(digital_false_no = crs_dfm).first()
-                else:
-                    cors_esa_max = CourseParamsValue.objects.filter(course_parms_programme_type = esa_max, course= cors).first()
-                    esa_maximum = cors_esa_max.course_parmas_value
-                    dfm_mrk = FalseNumberMark.objects.filter(digital_false_no = crs_dfm).first()
-                int_mrk = StudentSemesterCourseInternalMark.objects.filter(student_semester_course = stud_sem_cors).first()
+                    cors_ca_max = CourseParamsValue.objects.filter(course_parms_programme_type = ca_max, course= cors).first()
+                    cors_credits = CourseParamsValue.objects.filter(course_parms_programme_type = credits, course= cors).first()
+                    practical_cors_type = CourseTypeMaster.objects.filter(id__in = PRACTICAL_CRS_TYPES).all()
+                    stud_sem_cors = StudentSemesterCourse.objects.filter(prgm_sem_course__course_id = i, id__in = stud_crs).first()
+                    exam_crs = ExamRegistrationCourseMapper.objects.filter(exam_registration = exam_reg, student_semester_course = stud_sem_cors).first()
+                    crs_dfm = DigitalFalseNumber.objects.filter(exam_registration_course = exam_crs).first()
+                    
+                    dfm_mrk = None
+                    prc_mrk = None
+                    pr_maximum = None
+                    esa_maximum = None
+                    cors_esa_max = None
+                    pr_esa_max = None
+                    pr_marks = None
+                    esa_marks = None
+                    c_mrks = None
+                    c_max = None
+                    creds = None
+                    if cors_credits:
+                        creds = cors_credits.course_parmas_value
+                    if cors_type in practical_cors_type:
+                        pr_esa_max = CourseParamsValue.objects.filter(course_parms_programme_type = esa_max, course= cors).first()
+                        if pr_esa_max:
+                            pr_maximum = pr_esa_max.course_parmas_value
+                        else:
+                            pr_esa_max = CourseParamsValue.objects.filter(course_parms_programme_type = ca_max, course= cors).first()
+                            if crs_dfm:
+                                dfm_mrk = FalseNumberMark.objects.filter(digital_false_no = crs_dfm).first()
+                                pr_maximum = pr_esa_max.course_parmas_value
+                                if not dfm_mrk:
+                                    prc_mrk = PLVFMarkEntry.objects.filter(digital_false_no = crs_dfm).first()
+                                    pr_maximum = pr_esa_max.course_parmas_value
+                                    if not prc_mrk:
+                                        pr_maximum = None
+                                        c_max = pr_esa_max.course_parmas_value
+                                
+                            
+                        prc_mrk = FalseNumberMark.objects.filter(digital_false_no = crs_dfm).first()
+                        if not prc_mrk:
+                            prc_mrk = PLVFMarkEntry.objects.filter(digital_false_no = crs_dfm).first()
+                    else:
+                        cors_esa_max = CourseParamsValue.objects.filter(course_parms_programme_type = esa_max, course= cors).first()
+                        if cors_esa_max:
+                            esa_maximum = cors_esa_max.course_parmas_value
+                            c_max = cors_ca_max.course_parmas_value
+                        else:
+                            cors_esa_max = CourseParamsValue.objects.filter(course_parms_programme_type = ca_max, course= cors).first()
+                            if crs_dfm:
+                                esa_maximum = cors_esa_max.course_parmas_value
+                            else:
+                                c_max = cors_esa_max.course_parmas_value
+                        dfm_mrk = FalseNumberMark.objects.filter(digital_false_no = crs_dfm).first()
+                        
+                    int_mrk = StudentSemesterCourseInternalMark.objects.filter(student_semester_course = stud_sem_cors).first()
 
-                
+                    if dfm_mrk:
+                        ex_mrks = dfm_mrk.mark
+                        esa_marks = mark_decryption(ex_mrks)
+                    if int_mrk:
+                        c_mrks = int_mrk.internal_mark
+                    if prc_mrk:
+                        pr_mrks = prc_mrk.mark
+                        pr_marks = mark_decryption(pr_mrks)
 
-            
-                if dfm_mrk:
-                    ex_mrks = dfm_mrk.mark
-                    esa_marks = mark_decryption(ex_mrks)
-                if int_mrk:
-                    c_mrks = int_mrk.internal_mark
-                if prc_mrk:
-                    pr_mrks = prc_mrk.mark
-                    pr_marks = mark_decryption(pr_mrks)
+                    ca_marks = mark_decryption(c_mrks)
 
-                
-                ca_marks = mark_decryption(c_mrks)
-                
-                grade = GradeCard.objects.filter(digital_false_no = crs_dfm).first()
-                tot_marks=mark_decryption(grade.description)
-                tot_mrks = float(tot_marks)
-                integer_part = int(tot_mrks)
-                fractional_part = str(tot_marks).split('.')[1]
-                frct_part = int(fractional_part) 
-                sub_grade = grade.grade
-                grade_points = grade.grade_point
-                credit_points = grade.credit_point
+                    grade = GradeCard.objects.filter(digital_false_no = crs_dfm).first()
+                    if grade:
+                        tot_marks=mark_decryption(grade.description)
+                        sub_grade = grade.grade
+                        grade_points = grade.grade_point
+                        credit_points = grade.credit_point
+                        if not credit_points:
+                            if creds:
+                                credit_points = grade_points * int(creds)
+                    else:
+                        tot_marks = ca_marks
+                        sub_grade = None
+                        grade_points = None
+                        credit_points = None
 
-                if not credit_points:
-                    credit_points = grade_points * int(cors_credits.course_parmas_value)
+                    tot_mrks = float(tot_marks)
+                    integer_part = int(tot_mrks)
+                    fractional_part = str(tot_marks).split('.')[1] if '.' in str(tot_marks) else '0'
+                    frct_part = int(fractional_part) 
 
-                # Convert each part to words
-                integer_words = num2words(integer_part).capitalize()
-                fractional_words = " ".join([num2words(int(digit)) for digit in fractional_part])
+                    integer_words = num2words(integer_part).capitalize()
+                    fractional_words = " ".join([num2words(int(digit)) for digit in fractional_part])
 
-                # Combine integer and fractional parts
-                if frct_part > 0:
-                    tot_marks_in_words = f"{integer_words} point {fractional_words}"
-                else:
-                    tot_marks_in_words = integer_words
+                    if frct_part > 0:
+                        tot_marks_in_words = f"{integer_words} point {fractional_words}"
+                    else:
+                        tot_marks_in_words = integer_words
 
-                inv = ""
-                
-                cors_params.append({"course_name":cors_name, "course_code":cors_code, "esa_max":esa_maximum, "pr_esa_max": pr_maximum, "ca_max":cors_ca_max.course_parmas_value, "credits":cors_credits.course_parmas_value, "esa_marks":esa_marks, "pr_marks":pr_marks,"ca_marks":ca_marks, "tot_mrks":tot_marks, "tot_mrks_words":tot_marks_in_words, "remarks":inv, "credibility":inv, "sub_grade":sub_grade, "grade_points":grade_points, "credit_points":credit_points})
+                    inv = ""
+
+                    cors_params.append({"course_name":cors_name, "course_code":cors_code, "esa_max":inv, "pr_esa_max": inv, "ca_max":inv, "credits":creds, "esa_marks":inv, "pr_marks":inv,"ca_marks":inv, "tot_mrks":inv, "tot_mrks_words":inv, "remarks":inv, "credibility":inv, "sub_grade":sub_grade, "grade_points":grade_points, "credit_points":credit_points})
+
+            else:
+                for i in course_id:
+                    cors = CourseMaster.objects.filter(id = i).first()
+                    cors_name = cors.name
+                    cors_code = cors.code
+                    cors_type = cors.course_type
+                    
+                    cors_ca_max = CourseParamsValue.objects.filter(course_parms_programme_type = ca_max, course= cors).first()
+                    cors_credits = CourseParamsValue.objects.filter(course_parms_programme_type = credits, course= cors).first()
+                    practical_cors_type = CourseTypeMaster.objects.filter(id__in = PRACTICAL_CRS_TYPES).all()
+                    stud_sem_cors = StudentSemesterCourse.objects.filter(prgm_sem_course__course_id = i, id__in = stud_crs).first()
+                    exam_crs = ExamRegistrationCourseMapper.objects.filter(exam_registration = exam_reg, student_semester_course = stud_sem_cors).first()
+                    crs_dfm = DigitalFalseNumber.objects.filter(exam_registration_course = exam_crs).first()
+                    dfm_mrk = None
+                    prc_mrk = None
+                    pr_maximum = None
+                    esa_maximum = None
+                    cors_esa_max = None
+                    pr_esa_max = None
+                    pr_marks = None
+                    esa_marks = None
+                    c_mrks = None
+                    creds = None
+                    if cors_credits:
+                        creds = cors_credits.course_parmas_value
+                    if cors_type in practical_cors_type:
+                        pr_esa_max = CourseParamsValue.objects.filter(course_parms_programme_type = esa_max, course= cors).first()
+                        pr_maximum = pr_esa_max.course_parmas_value
+                        prc_mrk = FalseNumberMark.objects.filter(digital_false_no = crs_dfm).first()
+                        if not prc_mrk:
+                            prc_mrk = PLVFMarkEntry.objects.filter(digital_false_no = crs_dfm).first()
+                    else:
+                        cors_esa_max = CourseParamsValue.objects.filter(course_parms_programme_type = esa_max, course= cors).first()
+                        esa_maximum = cors_esa_max.course_parmas_value
+                        dfm_mrk = FalseNumberMark.objects.filter(digital_false_no = crs_dfm).first()
+                    int_mrk = StudentSemesterCourseInternalMark.objects.filter(student_semester_course = stud_sem_cors).first()
+
+                    if dfm_mrk:
+                        ex_mrks = dfm_mrk.mark
+                        esa_marks = mark_decryption(ex_mrks)
+                    if int_mrk:
+                        c_mrks = int_mrk.internal_mark
+                    if prc_mrk:
+                        pr_mrks = prc_mrk.mark
+                        pr_marks = mark_decryption(pr_mrks)
+
+                    
+                    ca_marks = mark_decryption(c_mrks)
+                    
+                    grade = GradeCard.objects.filter(digital_false_no = crs_dfm).first()
+                    tot_marks=mark_decryption(grade.description)
+                    tot_mrks = float(tot_marks)
+                    integer_part = int(tot_mrks)
+                    fractional_part = str(tot_marks).split('.')[1]
+                    frct_part = int(fractional_part) 
+                    sub_grade = grade.grade
+                    grade_points = grade.grade_point
+                    credit_points = grade.credit_point
+
+                    if not credit_points:
+                        credit_points = grade_points * int(cors_credits.course_parmas_value)
+
+                    # Convert each part to words
+                    integer_words = num2words(integer_part).capitalize()
+                    fractional_words = " ".join([num2words(int(digit)) for digit in fractional_part])
+
+                    # Combine integer and fractional parts
+                    if frct_part > 0:
+                        tot_marks_in_words = f"{integer_words} point {fractional_words}"
+                    else:
+                        tot_marks_in_words = integer_words
+
+                    inv = ""
+                    
+                    cors_params.append({"course_name":cors_name, "course_code":cors_code, "esa_max":esa_maximum, "pr_esa_max": pr_maximum, "ca_max":cors_ca_max.course_parmas_value, "credits":creds, "esa_marks":esa_marks, "pr_marks":pr_marks,"ca_marks":ca_marks, "tot_mrks":tot_marks, "tot_mrks_words":tot_marks_in_words, "remarks":inv, "credibility":inv, "sub_grade":sub_grade, "grade_points":grade_points, "credit_points":credit_points})
             
 
             courses = unique_everseen(cors_params)
@@ -9725,6 +9823,22 @@ class StudentExamRegistrationSerializer(serializers.ModelSerializer):
                 title = "Bachelor of Commerce"
             elif prog_cls == "204":
                 title = "Bachelor of Science"
+            elif prog_cls == "205":
+                title = "Master of Business Administration"
+            elif prog_cls == "306":
+                title = "Master of Computer Applications"
+            elif prog_cls == "310":
+                title = "Master of Technology"
+            elif prog_cls == "313":
+                title = "Master of Communication and Journalism"
+            elif prog_cls == "315":
+                title = "Master of Library Science"
+            elif prog_cls == "312":
+                title = "Master of Library and Information Science"
+            elif prog_cls == "305":
+                title = "Bachelor of Education"
+            elif prog_cls == "309":
+                title = "Master of Education"
             else:
                 title = None
             inv= ""
@@ -9764,6 +9878,8 @@ class StudentExamRegistrationSerializer(serializers.ModelSerializer):
             exam_name = exam.title
             exam_code = exam.code
 
+            prog_cls = exam_reg.student_semester.colg_batch_prgm_sem.prgm_semester.programme.programme_class.id
+
             sgpa = SGPA.objects.filter(exam_reg = exam_reg).first()
             tot_grade = sgpa.grade
             final_cgpa = sgpa.sgpa
@@ -9774,36 +9890,82 @@ class StudentExamRegistrationSerializer(serializers.ModelSerializer):
             tot_grade_points = 0
 
             exam_total = []
-            for i in course_id:
-                cors = CourseMaster.objects.filter(id = i).first()
-                cors_esa_max = CourseParamsValue.objects.filter(course_parms_programme_type = esa_max, course= cors).first()
-                cors_ca_max = CourseParamsValue.objects.filter(course_parms_programme_type = ca_max, course= cors).first()
-                cors_credits = CourseParamsValue.objects.filter(course_parms_programme_type = credits,course= cors).first()
-                stud_sem_cors = StudentSemesterCourse.objects.filter(prgm_sem_course__course_id = i, id__in = student_crs).first()
-                exam_crs = ExamRegistrationCourseMapper.objects.filter(exam_registration = exam_reg, student_semester_course = stud_sem_cors).first()
 
-                sub_total = int(cors_esa_max.course_parmas_value) + int(cors_ca_max.course_parmas_value)
+            if prog_cls == B_TECH:
+                for i in course_id:
+                    cors = CourseMaster.objects.filter(id = i).first()
+                    cors_esa_max = CourseParamsValue.objects.filter(course_parms_programme_type = esa_max, course= cors).first()
+                    cors_ca_max = CourseParamsValue.objects.filter(course_parms_programme_type = ca_max, course= cors).first()
+                    cors_credits = CourseParamsValue.objects.filter(course_parms_programme_type = credits,course= cors).first()
+                    stud_sem_cors = StudentSemesterCourse.objects.filter(prgm_sem_course__course_id = i, id__in = student_crs).first()
+                    exam_crs = ExamRegistrationCourseMapper.objects.filter(exam_registration = exam_reg, student_semester_course = stud_sem_cors).first()
+                    es_max = None
+                    c_max = None
+                    creds = None
+                    if cors_esa_max:
+                        es_max = cors_esa_max.course_parmas_value
+                        if cors_ca_max:
+                            c_max = cors_ca_max.course_parmas_value
+                    else:
+                        cors_esa_max = CourseParamsValue.objects.filter(course_parms_programme_type = ca_max, course= cors).first()
+                        es_max = cors_esa_max.course_parmas_value
+                        c_max = 0
 
-                course_credit_value = int(cors_credits.course_parmas_value)
-                total_credits += course_credit_value
-                tot_marks += sub_total
-                crs_dfm = DigitalFalseNumber.objects.filter(exam_registration_course = exam_crs).first()
-                grade = GradeCard.objects.filter(digital_false_no = crs_dfm).first()
+                    if cors_credits:
+                        creds = cors_credits.course_parmas_value
+                    else:
+                        creds = 0
 
-                grade_points = grade.grade_point
-                credit_points = grade.credit_point
+                    sub_total = int(es_max) + int(c_max)
 
-                if not credit_points:
-                    credit_points = grade_points * int(cors_credits.course_parmas_value)
+                    course_credit_value = int(creds)
+                    total_credits += course_credit_value
+                    tot_marks = None
+                    crs_dfm = DigitalFalseNumber.objects.filter(exam_registration_course = exam_crs).first()
+                    grade = GradeCard.objects.filter(digital_false_no = crs_dfm).first()
 
-                tot_credit_points += float(credit_points)
-                tot_grade_points += float(grade_points)
+                    grade_points = grade.grade_point
+                    credit_points = grade.credit_point
 
-                mrk_rec_status = "O"
-                inv = ""
+                    if not credit_points:
+                        credit_points = grade_points * int(creds)
+
+                    tot_credit_points += float(credit_points)
+                    tot_grade_points += float(grade_points)
+
+                    mrk_rec_status = "O"
+                    inv = ""
+            else:
+                for i in course_id:
+                    cors = CourseMaster.objects.filter(id = i).first()
+                    cors_esa_max = CourseParamsValue.objects.filter(course_parms_programme_type = esa_max, course= cors).first()
+                    cors_ca_max = CourseParamsValue.objects.filter(course_parms_programme_type = ca_max, course= cors).first()
+                    cors_credits = CourseParamsValue.objects.filter(course_parms_programme_type = credits,course= cors).first()
+                    stud_sem_cors = StudentSemesterCourse.objects.filter(prgm_sem_course__course_id = i, id__in = student_crs).first()
+                    exam_crs = ExamRegistrationCourseMapper.objects.filter(exam_registration = exam_reg, student_semester_course = stud_sem_cors).first()
+
+                    sub_total = int(cors_esa_max.course_parmas_value) + int(cors_ca_max.course_parmas_value)
+
+                    course_credit_value = int(cors_credits.course_parmas_value)
+                    total_credits += course_credit_value
+                    tot_marks += sub_total
+                    crs_dfm = DigitalFalseNumber.objects.filter(exam_registration_course = exam_crs).first()
+                    grade = GradeCard.objects.filter(digital_false_no = crs_dfm).first()
+
+                    grade_points = grade.grade_point
+                    credit_points = grade.credit_point
+
+                    if not credit_points:
+                        credit_points = grade_points * int(cors_credits.course_parmas_value)
+
+                    tot_credit_points += float(credit_points)
+                    tot_grade_points += float(grade_points)
+
+                    mrk_rec_status = "O"
+                    inv = ""
 
 
-            exam_total.append({"tot_marks":tot_marks, "total_credits":total_credits,"tot_grade":tot_grade, "percent":inv, "doi":inv, "exam_type":inv,"tot_mks":inv, "term_type":inv, "tot_grade":inv, "tot_credit_points":tot_credit_points,"tot_grade_points":tot_grade_points, "cgpa":final_cgpa, "mrk_rec_status":mrk_rec_status, "exam_name":exam_name, "exam_code":exam_code})
+            exam_total.append({"tot_marks":tot_marks, "total_credits":total_credits,"tot_grade":tot_grade, "percent":inv, "doi":inv, "exam_type":inv,"tot_mks":inv, "term_type":inv, "totl_grade":inv, "tot_credit_points":tot_credit_points,"tot_grade_points":tot_grade_points, "cgpa":final_cgpa, "mrk_rec_status":mrk_rec_status, "exam_name":exam_name, "exam_code":exam_code})
             
             return exam_total
         except Exception as e:
