@@ -248,7 +248,7 @@ class CampWiseSubCampList(APIView): #camp wise subcamp list
         try:
             jsondata = request.GET.get
             usercamp = jsondata('campdata')
-            subcamdata=SubCampMaster.objects.filter(Q(camp=usercamp),Q(status=State.objects.get(label=ACTIVE))).all()#subcamps
+            subcamdata=SubCampMaster.objects.filter(Q(camp=usercamp),Q(status=State.objects.get(label=ACTIVE))).exclude(camp_closure='closed').all()#subcamps
             subcampmasterserializer=CampSubCampSerializers(subcamdata,many=True)
             return format_response(True,STUDENT_LIST_FETCH_MSG,data={"subcampdatas":subcampmasterserializer.data},status_code=status.HTTP_201_CREATED,template_name='none')
         except  Exception as e:
@@ -262,7 +262,7 @@ class SubCampCourseList(APIView): #subcamp wise schedule list
         try:
             jsondata = request.GET.get
             subcamp = jsondata('subcampdata')
-            subcamdata=CampSchedule.objects.filter(Q(sub_camp=subcamp),Q(status=State.objects.get(label=ACTIVE))).all()#subcamps
+            subcamdata=CampSchedule.objects.filter(Q(sub_camp=subcamp),Q(status=State.objects.get(label=ACTIVE))).exclude(sub_camp__camp_closure='closed').all()#subcamps
             campcouseserializer = CampSchDataSerializers(subcamdata,many=True)
             # campcouse = CampScheduleCourse.objects.filter(camp_schedule__in=subcamdata)
             
@@ -744,7 +744,7 @@ class AETeacherListByCollegeProgramme(APIView):
                 camp_group=additional_examinerObj,
                 camp_course=campcouse2.id,
                 status_id__in=statusObj
-            ).distinct('camp_user_id').values_list('camp_user_id')
+            ).exclude(camp_user__groups__id=1).distinct('camp_user_id').values_list('camp_user_id')
             colg_tchr_progrm = CollegeTeacherProgramme.objects.filter(
                 ~Q(college_teacher__teacher__user_id__in = chiefList),
                 college_teacher_id__in = dis_colg,
@@ -783,6 +783,7 @@ class ScheduleCourseListNew(APIView): #schedule wise course list
                 camp_schedule__in=subcamdata
             ).distinct().order_by('exam_schedule__programme_semester_course__programme_semester__programme__code')
             campcouseserializer = CampScheduleCourseSerializers(campcouse, many=True).data
+            
             statusObj=[ACTIVE_STATE, PENDING_STATE]
             for x in campcouseserializer:
                 campcouse2 = CampScheduleCourse.objects.filter(
@@ -825,7 +826,6 @@ class ScheduleCourseListNew(APIView): #schedule wise course list
                 x['cheif_examiners_count'] = chiefExaminers
                 if chiefExaminerLast:
                     x['add_examiners_count'] = addList
-
             return format_response(
                 True,
                 CAMP_EXAMINER_FETCH_SUCCESS_MSG,
@@ -1172,7 +1172,7 @@ class AdditionalExaminerAllocationByID(APIView):
                     camp_group=additional_examinerObj,
                     camp_course=campcouse2.id,
                     status_id__in=statusObj
-                ).distinct('camp_user_id').values_list('camp_user_id')
+                ).exclude(camp_user__groups__id=1).distinct('camp_user_id').values_list('camp_user_id')
                 dis_colg = CollegeTeacher.objects.filter(
                     ~Q(teacher__user_id__in = chiefList),
                     teacher_id = tchr.id

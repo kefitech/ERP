@@ -72,6 +72,7 @@ class CampConfigurationManagement(ListAPIView):
     
     def get(self,request):
         try:
+            print("OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO")
             staffbase=StaffBase.objects.filter(user=request.user).first()
             staffsection=StaffSection.objects.filter(staff=staffbase)
             subsection=[]
@@ -126,7 +127,7 @@ class CampConfigurationManagement(ListAPIView):
             chairmanlist = UserListSerializers(userObj,many=True)
         
 
-            campscheduleObj=CampSchedule.objects.filter(status=State.objects.get(label=ACTIVE))
+            campscheduleObj=CampSchedule.objects.filter(status=State.objects.get(label=ACTIVE)).exclude(sub_camp__camp_closure='closed')
             campserializer = CampScheduleCampSerializers(campscheduleObj,many=True)
             mainlist=[]
     
