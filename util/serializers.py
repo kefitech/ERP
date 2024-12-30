@@ -9650,12 +9650,10 @@ class StudentExamRegistrationSerializer(serializers.ModelSerializer):
                         esa_marks = mark_decryption(ex_mrks)
                     if int_mrk:
                         c_mrks = int_mrk.internal_mark
+                        ca_marks = mark_decryption(c_mrks)
                     if prc_mrk:
                         pr_mrks = prc_mrk.mark
                         pr_marks = mark_decryption(pr_mrks)
-
-                    
-                    ca_marks = mark_decryption(c_mrks)
                     
                     grade = GradeCard.objects.filter(digital_false_no = crs_dfm).first()
                     tot_marks=mark_decryption(grade.description)
