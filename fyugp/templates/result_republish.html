@@ -1,0 +1,364 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block additional_styles %}
+
+ <!-- END PAGE LEVEL PLUGINS/CUSTOM STYLES -->
+<link rel="stylesheet" href="path/to/font-awesome/css/font-awesome.min.css" type="image/x-icon">
+<!-- BEGIN THEME GLOBAL STYLES -->
+<link href="{% static 'plugins/flatpickr/flatpickr.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/noUiSlider/nouislider.min.css' %}" rel="stylesheet" type="text/css">
+<!-- END THEME GLOBAL STYLES -->
+ <!--  BEGIN CUSTOM STYLE FILE  -->
+ <link href="{% static 'assets/css/scrollspyNav.css' %}" rel="stylesheet" type="text/css" />
+ <link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css' %}">
+ <link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css' %}">
+ <link href="{% static 'plugins/flatpickr/custom-flatpickr.css' %}" rel="stylesheet" type="text/css">
+ <link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css' %}" rel="stylesheet" type="text/css">
+ <link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css' %}" rel="stylesheet" type="text/css">
+
+
+ <!-- BEGIN PAGE LEVEL STYLES -->
+ <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+ <link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+ <!-- END PAGE LEVEL STYLES -->
+ <!-- BEGIN THEME GLOBAL STYLES -->
+ <!-- <link href="{% static 'plugins/animate/animate.css' %}" rel="stylesheet" type="text/css" /> -->
+ <script src="{% static 'plugins/sweetalerts/promise-polyfill.js' %}"></script>
+ <link href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}" rel="stylesheet" type="text/css" />
+ <link href="{% static 'plugins/sweetalerts/sweetalert.css' %}" rel="stylesheet" type="text/css" />
+ <link href="{% static 'assets/css/components/custom-sweetalert.css' %}" rel="stylesheet" type="text/css" />
+ <!-- END THEME GLOBAL STYLES -->
+ <!-- <link href="{% static 'assets/css/components/tabs-accordian/custom-tabs.css' %}" rel="stylesheet" type="text/css" /> -->
+ <style>
+ 
+    .space {
+        padding: 5px 0px;
+    }
+</style>
+<!--  END CUSTOM STYLE FILE  -->
+<style>
+    input[type=date]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=date]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+
+    input[type=month]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=month]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+    .input-text2 {
+       background-color: #fff !important;
+       border-bottom: 2px solid rgb(241, 6, 6) !important;
+   }
+   .input-text2:focus {
+       border-bottom: 2px solid #8c12a2 !important;
+   }
+
+</style>
+ <style>
+     .switch {
+         position: relative;
+         display: block;
+         vertical-align: top;
+         width: 100px;
+         height: 30px;
+         padding: 3px;
+         margin: 0;
+         background: linear-gradient(to bottom, #eeeeee, #FFFFFF 25px);
+         background-image: -webkit-linear-gradient(top, #eeeeee, #FFFFFF 25px);
+         border-radius: 18px;
+         box-shadow: inset 0 -1px white, inset 0 1px 1px rgba(0, 0, 0, 0.05);
+         cursor: pointer;
+         box-sizing: content-box;
+     }
+     .switch-input {
+         position: absolute;
+         top: 0;
+         left: 0;
+         opacity: 0;
+         box-sizing: content-box;
+     }
+     .switch-label {
+         position: relative;
+         display: block;
+         height: inherit;
+         font-size: 10px;
+         text-transform: uppercase;
+         background: #eceeef;
+         border-radius: inherit;
+         box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12), inset 0 0 2px rgba(0, 0, 0, 0.15);
+         box-sizing: content-box;
+     }
+     .switch-label:before,
+     .switch-label:after {
+         position: absolute;
+         top: 50%;
+         margin-top: -.5em;
+         line-height: 1;
+         -webkit-transition: inherit;
+         -moz-transition: inherit;
+         -o-transition: inherit;
+         transition: inherit;
+         box-sizing: content-box;
+     }
+     .switch-label:before {
+         content: attr(data-off);
+         right: 11px;
+         color: #FFFFFF;
+         text-shadow: 0 1px rgba(255, 255, 255, 0.5);
+     }
+     .switch-label:after {
+         content: attr(data-on);
+         left: 11px;
+         color: #FFFFFF;
+         text-shadow: 0 1px rgba(0, 0, 0, 0.2);
+         opacity: 0;
+     }
+     .switch-input:checked~.switch-label {
+         background: #E1B42B;
+         box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15), inset 0 0 3px rgba(0, 0, 0, 0.2);
+     }
+     .switch-input:checked~.switch-label:before {
+         opacity: 0;
+     }
+     .switch-input:checked~.switch-label:after {
+         opacity: 1;
+     }
+     .switch-handle {
+         position: absolute;
+         top: 4px;
+         left: 4px;
+         width: 28px;
+         height: 28px;
+         background: linear-gradient(to bottom, #FFFFFF 40%, #f0f0f0);
+         background-image: -webkit-linear-gradient(top, #FFFFFF 40%, #f0f0f0);
+         border-radius: 100%;
+         box-shadow: 1px 1px 5px rgba(0, 0, 0, 0.2);
+     }
+     .switch-handle:before {
+         content: "";
+         position: absolute;
+         top: 50%;
+         left: 50%;
+         margin: -6px 0 0 -6px;
+         width: 12px;
+         height: 12px;
+         background: linear-gradient(to bottom, #eeeeee, #FFFFFF);
+         background-image: -webkit-linear-gradient(top, #eeeeee, #FFFFFF);
+         border-radius: 6px;
+         box-shadow: inset 0 1px rgba(0, 0, 0, 0.02);
+     }
+     .switch-input:checked~.switch-handle {
+         left: 74px;
+         box-shadow: -1px 1px 5px rgba(0, 0, 0, 0.2);
+     }
+     /* Switch Left Right
+     ==========================*/
+     .switch-left-right .switch-label {
+         overflow: hidden;
+     }
+     .switch-left-right .switch-label:before,
+     .switch-left-right .switch-label:after {
+         width: 20px;
+         height: 20px;
+         top: 4px;
+         left: 0;
+         right: 0;
+         bottom: 0;
+         padding: 11px 0 0 0;
+         text-indent: -37px;
+         border-radius: 20px;
+         box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.2), inset 0 0 3px rgba(0, 0, 0, 0.1);
+     }
+     .switch-left-right .switch-label:before {
+         background: #87CEEB;
+         text-align: left;
+         padding-left: 80px;
+     }
+     .switch-left-right .switch-label:after {
+         text-align: left;
+         text-indent: 9px;
+         background: #FF7F50;
+         left: -100px;
+         opacity: 1;
+         width: 100%;
+     }
+     .switch-left-right .switch-input:checked~.switch-label:before {
+         opacity: 1;
+         left: 100px;
+     }
+     .switch-left-right .switch-input:checked~.switch-label:after {
+         left: 0;
+     }
+     .switch-left-right .switch-input:checked~.switch-label {
+         background: inherit;
+     }
+ </style>
+{% endblock additional_styles %}
+
+{% block content %}
+
+    <!--  BEGIN MAIN CONTAINER  -->
+    <div class="main-container" id="container">
+    <!--  BEGIN CONTENT AREA  -->
+
+        <div class="container">
+        
+            <div class="row layout-top-spacing" id="cancel-row">
+                <div class="d-flex justify-content-between w-100">
+                    <div id="date_time_picker" class=" layout-top-spacing">
+                        <div class="seperator-header mx-3">
+                            <h4 class="">Result Republish</h4>
+                        </div>
+                    </div>
+                    <div>
+                        <nav class="breadcrumb-one" aria-label="breadcrumb">
+                            <ol class="breadcrumb bg-white mt-3">
+                                <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                                <li class="breadcrumb-item active" aria-current="page"><span>Result Republish</span>
+                                </li>
+                            </ol>
+                        </nav>
+                    </div>
+                </div>
+                <div class="container">
+                    <div class="pl-4">
+                        <form id="myForm"  method="POST" action="{% url 'ResultRepublishSubmit' %}"  novalidate >  
+                            {% csrf_token %}
+                            <input type="hidden" id="action" name="action" value="a">
+                            <div class="col mb-4" style="margin: auto;">
+                                <div class="filterz">
+                                    <div class="row form-sec">
+                                        <div class="col-7 mb-4 mt-1">
+                                            <div class="select">
+                                            
+                                                <select class="select-text" id="notfn_title" name="notfn_title"  required>
+                                                    <option value="" disabled selected></option>
+                                                    {% for i  in et_select %}
+                                                        {% if i.status_id == 1 %}
+                                                            <option value="{{ i.notfn_title }}">{{i.notfn_title}}</option>
+                                                        {% endif %}
+                                                    {% endfor %} 
+                                                </select>
+                                                
+                                                <span class="select-highlight"></span>
+                                                <span class="select-bar"></span>
+                                                <label class="select-label">Examination</label>
+                                            </div>
+                                        </div>                                            
+                                    </div>  
+                                    <div class="col-12" style="text-align: right; padding: 0px;">
+                                        <button class="mt-1 btn btn-danger mb-1"   type="reset"  id="clrBtn" onclick="setReset()" >Reset</button> 
+                                        <button class="mt-1 btn btn-primary mb-1 " type="button" id="submit_button" onclick="pop_StudList()" >Submit</button>
+                                    </div>                                      
+                                </div>
+                            </div>
+
+                            <div id="" class="row">                                
+                                <div class="table-responsive mt-2 mb-4">
+                                    <table id="style-2" class="table style-2">
+                                        <thead>
+                                          <tr>
+                                            <th class="checkbox-main">
+                                                <input type="checkbox" class="select-customers-info" id="selectall" onclick="fn_selectall()">  
+                                            </th>                                                          
+                                            <th>Sl.No.</th>
+                                            <th>Name</th>
+                                            <th>Candidate Code</th>
+                                            <th>SGPA</th>
+                                          </tr>
+                                        </thead>
+                                        <tbody id="stud_table" class="stud_table">
+                                        </tbody>
+                                      </table>
+                                </div>
+                            </div>
+
+                            <div class="col-12" style="text-align: center; padding: 0px;"> 
+                                <button class="mt-1 btn btn-primary mb-1 " type="submit" id="republish_button">Republish</button>
+                            </div> 
+
+
+                        </form>
+                    </div>
+                </div>
+            </div>            
+        </div>  
+        <!--  END CONTENT AREA  -->
+    </div>
+    <!-- END MAIN CONTAINER -->
+
+{% endblock content %}
+
+{% block head %}
+
+<!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+<script src="{% static 'plugins/highlight/highlight.pack.js' %}"></script>
+<script src="{% static 'assets/js/custom.js' %}"></script>
+<!-- END GLOBAL MANDATORY SCRIPTS -->
+
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+<script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+<script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+<script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+<script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+<script> 
+    function setReset() {     
+ 
+        document.getElementById("notfn_title").selectedIndex = 0;
+    }
+    function fn_selectall() {
+        var checkboxes = document.querySelectorAll('input[name="chkstud"]');
+        var selectAllCheckbox = document.getElementById('selectall');
+        checkboxes.forEach(function(checkbox) {
+          checkbox.checked = selectAllCheckbox.checked;
+        });    
+    }
+    function pop_StudList() {
+        var notfnSelect = document.getElementById("notfn_title").value;
+        var url = "{% url 'getResultWithheldCands' %}?notfn_title=" + encodeURIComponent(notfnSelect);
+        var selectAllCheckbox = document.getElementById('selectall');          
+        selectAllCheckbox.checked = false; 
+      
+        fetch(url)
+          .then(response => response.json())
+          .then(data => {
+            if (Array.isArray(data.Data)) {
+              const tbody = document.getElementById('stud_table');
+              tbody.innerHTML = "";    
+              data.Data.forEach((stud, index) => {                
+                const row = `
+                  <tr>
+                    <td>
+                        <input type="checkbox" name="chkstud" value="${stud.exam_reg_id}" class="select-customers-info">${stud.exam_reg_id}
+                    </td>
+                    <td>${index + 1}</td>
+                    <td>${stud.studname}</td>
+                    <td>${stud.candcod} </td>                    
+                    <td>${stud.sgpa}</td>   
+                  </tr>
+                `;
+                tbody.innerHTML += row;
+              
+              });
+            } else {
+              alert("No data");
+              console.error("Data received from server is not an array:", data.Data);
+            }
+          })
+          .catch(error => {
+            console.error("Error fetching sections:", error);
+          });
+      }
+</script> 
+
+{% endblock head %}

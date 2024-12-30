@@ -24,6 +24,8 @@ urlpatterns = [
     path("OddSemMarkPushDownSubmit/",views.OddSemMarkPushDownSubmit,name="OddSemMarkPushDownSubmit"), 
     path("OddSemTS/",views.OddSemTS,name="OddSemTS"),       
     path("OddSemTSSubmit/",views.OddSemTSSubmit,name="OddSemTSSubmit"), 
+    path("ResultRepublish/",views.ResultRepublish,name="ResultRepublish"),       
+    path("ResultRepublishSubmit/",views.ResultRepublishSubmit,name="ResultRepublishSubmit"), 
     #------------------------------------------------------------------------------------------------------ 
     path("getCourseDistributionExam/",views.getCourseDistributionExam,name="getCourseDistributionExam"), 
     path("getExamScheduleDetails/",views.getExamScheduleDetails,name="getExamScheduleDetails"), 
@@ -36,10 +38,11 @@ urlpatterns = [
     path("getColYrAdSemDisCourse/",views.getColYrAdSemDisCourse,name="getColYrAdSemDisCourse"),  
     path("getCourseRegdCandidates/",views.getCourseRegdCandidates,name="getCourseRegdCandidates"),  
     path("getCAentrdCandidates/",views.getCAentrdCandidates,name="getCAentrdCandidates"),  
+    path("getResultWithheldCands/",views.getResultWithheldCands,name="getResultWithheldCands"), 
+    
     #-------------------------------------------------------------------------------------
     path("resultStatistics/",views.result_statistics,name="resultStatistics"), 
-    path("ResultStatisticsPrint/",views.ResultStatisticsPrint,name="ResultStatisticsPrint"),
-    
+    path("ResultStatisticsPrint/",views.ResultStatisticsPrint,name="ResultStatisticsPrint"),    
     path('result_date_view/',views.result_date_view, name='result_date_view'),
     path('save-result-date/', views.save_result_date, name='save_result_date'),
           

@@ -68,13 +68,10 @@ approveCAmark_url = URL + "/approveCAmark"
 getCAentrdStatus_url = URL + "/getCAentrdStatus"
 generateTS_url = URL + "/generateTS"
 Statistics_url = URL + "/getResultStatistics"
-
 getExamResultDate_url = URL + "/getExamResultDate"
-# getExamResultDate_url = "http://10.20.1.2:5002/getExamResultDate"
-
 saveResultDates_url = URL + "/saveResultDates"
-# saveResultDates_url = "http://10.20.1.23:5001/saveResultDates"
-
+getResultWithheldCands_url = URL + "/getResultWithheldCands"
+editResultStatus_url = URL + "/editResultStatus"
 ######################################################################################################
 
 def getuserdetails(request):   
@@ -541,7 +538,13 @@ def getCAentrdCandidates(request):
  
     return JsonResponse({'Data': chk_data}, status=200)
 
-
+def getResultWithheldCands(request):
+    notfn_title = request.GET.get('notfn_title')
+    response = requests.post(getResultWithheldCands_url, headers=headers, json={"notfn_title":notfn_title})       
+    if response.status_code == 200:
+        select = response.json()
+    return JsonResponse({'Data': select})
+  
 
 def getExamResultDate(payload):
     """
@@ -554,7 +557,7 @@ def getExamResultDate(payload):
         else:
             return None
     except requests.exceptions.RequestException as e:
-        print(f"API request error: {str(e)}")
+         
         return None
 
 
@@ -569,7 +572,7 @@ def saveExamResultDate(payload):
         else:
             return {"status": "error", "message": erd1_response.text, "status_code": erd1_response.status_code}
     except requests.exceptions.RequestException as e:
-        print(f"API request error: {str(e)}")
+        
         return {"status": "error", "message": str(e)}
     
 
@@ -1606,6 +1609,59 @@ def OddSemTSSubmit(request):
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
 
+def ResultRepublish(request):
+    try:
+        et_select = getExamDetails(request)                   
+        context = {
+               'et_select':et_select
+        }  
+        return render(request, 'result_republish.html',context)
+    except Exception as e:
+        logger.error(e, exc_info=True)
+        return pagination_response(
+            False,
+            INTERNAL_SERVER_ERROR,
+            {},
+            BAD_GATEWAY_ERROR_CODE,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
+    
+def ResultRepublishSubmit(request):
+    try:
+        if request.method == 'POST': 
+            context = getuserdetails(request)
+            created_by_id = context['userid']   
+            notfn_title = request.POST.get('notfn_title')         
+            chkstud_list = request.POST.getlist('chkstud')   
+
+            formatted_list = []
+            for exam_reg_id in chkstud_list: 
+                formatted_list.append(f'{{{exam_reg_id}}}') 
+                
+                tt_response = requests.post(editResultStatus_url, headers=headers, json={
+                    "comments": comments,
+                    "created_by_id": created_by_id,
+                    "notfn_title": notfn_title,
+                    "exam_reg_id": exam_reg_id
+                })  
+
+            stud_list = '{' + ', '.join(formatted_list) + '}'   
+            log_select = addLog(request, created_by_id, 'ResultRepublishSubmit', f"comments-{comments}, created_by_id-{created_by_id}, notfn_title-{notfn_title}, stud_list-{stud_list}")                
+
+            return ResultRepublish(request)
+
+    except Exception as e:
+        logger.error(e, exc_info=True)
+        return pagination_response(
+            False,
+            INTERNAL_SERVER_ERROR,
+            {},
+            BAD_GATEWAY_ERROR_CODE,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
+
+  
+
 ####################################################################################
 def result_statistics(request):
     try:
@@ -1643,7 +1699,6 @@ def ResultStatisticsPrint(request):
             if notfn_title is None:
                 return result_statistics(request)
 
-            # Add API call to get exam statistics
             api_payload = {
                 "notification_title": notfn_title,
                 "prgstud_id": prgm_id,
@@ -1663,7 +1718,6 @@ def ResultStatisticsPrint(request):
                 logger.error(f"API call error: {e}")
                 statistics = []
 
-            # Proceed with original code after API call
             if notfn_title is None:
                 return result_statistics(request)
 
@@ -1679,7 +1733,6 @@ def ResultStatisticsPrint(request):
                 else:
                     tt_select = [] 
                 
-                # Add condition for empty tt_select (no data)
                 if not tt_select:
                     logger.error("No timetable data found for the given notification title.")
                     context = {
@@ -1687,7 +1740,7 @@ def ResultStatisticsPrint(request):
                         'tt_select': tt_select,
                         'print': '0',
                         'mnyr': mnyr,
-                        'statistics': statistics,  # Add statistics to context
+                        'statistics': statistics,  
                     }
                     return render(request, 'result_statistics_pdf.html', context)
 
@@ -1703,7 +1756,7 @@ def ResultStatisticsPrint(request):
                         'print': '1',
                         'mnyr': mnyr,
                         'ttc_select': ttc_select,
-                        'statistics': statistics,  # Add statistics to context
+                        'statistics': statistics,  
                     } 
                     return render(request, 'result_statistics_pdf.html', context)  
                 else:
@@ -1712,7 +1765,7 @@ def ResultStatisticsPrint(request):
                         'tt_select': tt_select,
                         'print': '0',
                         'mnyr': mnyr,
-                        'statistics': statistics,  # Add statistics to context
+                        'statistics': statistics,  
                     }
                     return render(request, 'result_statistics_pdf.html', context)
 
@@ -1728,15 +1781,9 @@ def ResultStatisticsPrint(request):
             BAD_GATEWAY_ERROR_CODE,
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
-    
-
 
 def result_date_view(request):
-    """
-    Unified view to load dropdown options and fetch exam result data.
-    """
     try:
-        # Fetch dropdown data
         et_select = getExamDetails(request)
 
         if request.method == 'POST':
@@ -1748,15 +1795,13 @@ def result_date_view(request):
                     "data": []
                 })
 
-            # Call the API using the getExamResultDate function
             try:
                 payload = {"exam_title": exam_title}
-                erd_response = getExamResultDate(payload)  # Assuming this returns a list of results
-                # print(erd_response)
-
+                erd_response = getExamResultDate(payload) 
+               
                 if erd_response:
                     return JsonResponse({
-                        "data": erd_response  # Return the list as JSON
+                        "data": erd_response  
                     })
                 else:
                     return JsonResponse({
@@ -1769,7 +1814,6 @@ def result_date_view(request):
                     "data": []
                 })
 
-        # Default GET request: render the template with dropdown data
         return render(request, 'result_date_view.html', {"et_select": et_select})
 
     except Exception as e:
@@ -1779,40 +1823,22 @@ def result_date_view(request):
             "data": []
         })
 
-
-
-
-def save_result_date(request):
-       
-    try:
-        print('hello')
-        payload = json.loads(request.body.decode('utf-8'))  # Decode the byte string and load as JSON
-
-        # Access the 'result_data' from the parsed JSON
+def save_result_date(request):       
+    try:       
+        payload = json.loads(request.body.decode('utf-8'))   
         result_data = payload.get('result_data', [])
-        print('result_data',result_data)
-        # Parse JSON payload from the request
-    
-
-        # Construct the payload for the Flask API
+        
         results_data = []
         for item in result_data:
-            # Each `item` will be a string representation of a dictionary (e.g., from JavaScript `JSON.stringify`)
-            # item_dict = eval(item)  # Convert string to a dictionary. Prefer safer alternatives like `json.loads` if applicable.
-            exam_id = item.get('exam_code')
-            print(exam_id)
+            exam_id = item.get('exam_code')         
             date = item.get('result_date')
-            print("\n hgkjhg", date )
-            print("\n hgkjhg", item )
 
             if not exam_id or not date:
                 return JsonResponse({"status": "error", "message": "Missing exam_id or date"}, status=400)
 
             results_data.append({"exam_id": exam_id, "date": date})
-            print("ppppp",results_data)
 
-        # Additional required fields for the Flask API
-        created_by_id = request.user.id  # Assuming the user is authenticated
+        created_by_id = request.user.id 
         updated_by_id = request.user.id
 
         payload = {
@@ -1820,11 +1846,8 @@ def save_result_date(request):
             "created_by_id": created_by_id,
             "updated_by_id": updated_by_id
         }
-        print(payload)
-
-        # Call the Flask API
+      
         api_response = saveExamResultDate(payload)
-        print(api_response)
         return JsonResponse(api_response)
     except Exception as e:
         return JsonResponse({"status": "error", "message": str(e)}, status=500)

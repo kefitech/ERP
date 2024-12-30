@@ -503,7 +503,8 @@ class Withheldpublish(ListAPIView):
                 i.status_id = PENDING_STATE
                 i.updated_on = timezone.now()
                 i.updated_by_id = request.user.id
-                i.save()
+                i.save(update_fields=['status_id', 'updated_on', 'updated_by_id'])
+                # i.save()
                 course = WithHeldStudentsCourse.objects.filter(with_held_id=i, status_id=ACTIVE_STATE).all()
                 for y in course:
                     y.status_id = PENDING_STATE
