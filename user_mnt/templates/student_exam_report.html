@@ -528,6 +528,7 @@
                 totalCredits : "TOT_CREDIT",
                 totCreditPoints : "TOT_CREDIT_POINTS",
                 totGradePoints : "TOT_GRADE_POINTS",
+                sgpa : "SGPA",
                 cgpa : "CGPA",
                 termtype : "TERM_TYPE",
                 totlgrade : "TOT_GRADE",
@@ -570,13 +571,14 @@
                 candidate.totMarks = examTotal.totMarks || "";
                 candidate.totlmrks = examTotal.totMks || "";
                 candidate.termtype = examTotal.termType || "";
-                candidate.totlgrade = examTotal.totGrade || "";
+                candidate.totlgrade = examTotal.totlGrade || "";
                 candidate.totalCredits = examTotal.totalCredits || "";
                 candidate.totGrade = examTotal.totGrade || "";
                 candidate.percent = examTotal.percent || "";
                 candidate.doi = examTotal.doi || "";
                 candidate.totCreditPoints = examTotal.totCreditPoints || "";
                 candidate.totGradePoints = examTotal.totGradePoints || "";
+                candidate.sgpa = examTotal.sgpa || "";
                 candidate.cgpa = examTotal.cgpa || "";
                 candidate.recstatus = examTotal.mrkRecStatus || "";
 
@@ -608,6 +610,7 @@
                 });
                 const dynamicValues = [];
 
+                
                 candidate.examCourses.forEach((course, i) => {
                     if (i < maxCourses) {
                         dynamicValues.push(

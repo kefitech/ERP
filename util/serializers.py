@@ -9682,7 +9682,7 @@ class StudentExamRegistrationSerializer(serializers.ModelSerializer):
 
                     inv = ""
                     
-                    cors_params.append({"course_name":cors_name, "course_code":cors_code, "esa_max":esa_maximum, "pr_esa_max": pr_maximum, "ca_max":cors_ca_max.course_parmas_value, "credits":creds, "esa_marks":esa_marks, "pr_marks":pr_marks,"ca_marks":ca_marks, "tot_mrks":tot_marks, "tot_mrks_words":tot_marks_in_words, "remarks":inv, "credibility":inv, "sub_grade":sub_grade, "grade_points":grade_points, "credit_points":credit_points})
+                    cors_params.append({"course_name":cors_name, "course_code":cors_code, "esa_max":inv, "pr_esa_max": inv, "ca_max":inv, "credits":creds, "esa_marks":inv, "pr_marks":inv,"ca_marks":inv, "tot_mrks":tot_marks, "tot_mrks_words":tot_marks_in_words, "remarks":inv, "credibility":inv, "sub_grade":sub_grade, "grade_points":grade_points, "credit_points":credit_points})
             
 
             courses = unique_everseen(cors_params)
@@ -9965,7 +9965,7 @@ class StudentExamRegistrationSerializer(serializers.ModelSerializer):
                     inv = ""
 
 
-            exam_total.append({"tot_marks":tot_marks, "total_credits":total_credits,"tot_grade":tot_grade, "percent":inv, "doi":inv, "exam_type":inv,"tot_mks":inv, "term_type":inv, "totl_grade":inv, "tot_credit_points":tot_credit_points,"tot_grade_points":tot_grade_points, "cgpa":final_cgpa, "mrk_rec_status":mrk_rec_status, "exam_name":exam_name, "exam_code":exam_code})
+            exam_total.append({"tot_marks":tot_marks, "total_credits":total_credits,"tot_grade":tot_grade, "percent":inv, "doi":inv, "exam_type":inv,"tot_mks":inv, "term_type":inv, "totl_grade":inv, "tot_credit_points":tot_credit_points,"tot_grade_points":tot_grade_points, "sgpa":final_cgpa, "mrk_rec_status":mrk_rec_status, "exam_name":exam_name, "exam_code":exam_code, "cgpa":inv})
             
             return exam_total
         except Exception as e:
