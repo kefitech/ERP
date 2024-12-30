@@ -662,8 +662,8 @@ class ProvisionalRankViewTop10(ListAPIView):
                         ).first()
                         pgmid = stusem.colg_batch_prgm_sem.prgm_semester.programme.id
                         request.data['prgm']=prgm_id
-                        other_api_url = 'http://erp:8889/certificates/sigle-student-consolidated/'+str(i.candidate_code)
-                        # other_api_url = 'http://10.20.20.105/certificates/sigle-student-consolidated/'+str(i.candidate_code)
+                        # other_api_url = 'http://erp:8889/certificates/sigle-student-consolidated/'+str(i.candidate_code)
+                        other_api_url = 'http://10.20.20.105/certificates/sigle-student-consolidated/'+str(i.candidate_code)
 
                     
                         api_key = 'a205ce2c1554fb6f3d905805c99c8078d41d5a01'
@@ -800,8 +800,8 @@ class ProvisionalRankView(ListAPIView):
                         ).first()
                         pgmid = stusem.colg_batch_prgm_sem.prgm_semester.programme.id
                         request.data['prgm']=prgm_id
-                        other_api_url = 'http://erp:8889/certificates/sigle-student-consolidated/'+str(i.candidate_code)
-                        # other_api_url = 'http://10.20.20.105/certificates/sigle-student-consolidated/'+str(i.candidate_code)
+                        # other_api_url = 'http://erp:8889/certificates/sigle-student-consolidated/'+str(i.candidate_code)
+                        other_api_url = 'http://10.20.20.105/certificates/sigle-student-consolidated/'+str(i.candidate_code)
 
                     
                         api_key = 'a205ce2c1554fb6f3d905805c99c8078d41d5a01'
@@ -936,8 +936,8 @@ class ProvisionalRankListPrint(ListAPIView):
                         userid=user.id
                         request.data['candidate_code']=i.candidate_code
                         request.data['prgm']=prgm_id
-                        other_api_url = 'http://erp:8889/certificates/sigle-student-consolidated/'+str(i.candidate_code)
-                        # other_api_url = 'http://10.20.20.105/certificates/sigle-student-consolidated/'+str(i.candidate_code)
+                        # other_api_url = 'http://erp:8889/certificates/sigle-student-consolidated/'+str(i.candidate_code)
+                        other_api_url = 'http://10.20.20.105/certificates/sigle-student-consolidated/'+str(i.candidate_code)
 
                     
                         api_key = 'a205ce2c1554fb6f3d905805c99c8078d41d5a01'
@@ -1198,4 +1198,3 @@ def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
                     created_on = timezone.now(),
                     status_id = ACTIVE_STATE
                 )
-
