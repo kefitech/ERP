@@ -9904,6 +9904,8 @@ class StudentExamRegistrationSerializer(serializers.ModelSerializer):
                         es_max = cors_esa_max.course_parmas_value
                         if cors_ca_max:
                             c_max = cors_ca_max.course_parmas_value
+                        else:
+                            c_max = 0
                     else:
                         cors_esa_max = CourseParamsValue.objects.filter(course_parms_programme_type = ca_max, course= cors).first()
                         es_max = cors_esa_max.course_parmas_value
@@ -9942,9 +9944,29 @@ class StudentExamRegistrationSerializer(serializers.ModelSerializer):
                     stud_sem_cors = StudentSemesterCourse.objects.filter(prgm_sem_course__course_id = i, id__in = student_crs).first()
                     exam_crs = ExamRegistrationCourseMapper.objects.filter(exam_registration = exam_reg, student_semester_course = stud_sem_cors).first()
 
-                    sub_total = int(cors_esa_max.course_parmas_value) + int(cors_ca_max.course_parmas_value)
+                    es_max = None
+                    c_max = None
+                    creds = None
+                    if cors_esa_max:
+                        es_max = cors_esa_max.course_parmas_value
+                        if cors_ca_max:
+                            c_max = cors_ca_max.course_parmas_value
+                        else:
+                            c_max = 0
+                    else:
+                        cors_esa_max = CourseParamsValue.objects.filter(course_parms_programme_type = ca_max, course= cors).first()
+                        es_max = cors_esa_max.course_parmas_value
+                        c_max = 0
 
-                    course_credit_value = int(cors_credits.course_parmas_value)
+                    sub_total = int(es_max) + int(c_max)
+
+                    if cors_credits:
+                        creds = cors_credits.course_parmas_value
+                    else:
+                        creds = 0
+
+                    course_credit_value = int(creds)
+
                     total_credits += course_credit_value
                     tot_marks += sub_total
                     crs_dfm = DigitalFalseNumber.objects.filter(exam_registration_course = exam_crs).first()
