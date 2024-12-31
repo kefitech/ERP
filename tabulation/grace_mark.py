@@ -340,27 +340,32 @@ class StudentMarkViewListing(APIView):
                         
                     except Exception as e:                    
                         logger.error(e,exc_info=True)
+                    # print("api_resp_data.get('internalData')api_resp_data.get('internalData')",api_resp_data.get('internalData'))
 
                     for i in api_resp_data.get('internalData'):
                         courseDetail={}
-                        course_id=CourseMaster.objects.filter(code=i.get('courseCode')).first().id
-                        courseDetail["id"] = course_id
+                        # course_id=CourseMaster.objects.filter(code=i.get('courseCode')).all()
+                        # Fetch all matching CourseMaster objects and get their IDs
+                        course_ids = list(CourseMaster.objects.filter(code=i.get('courseCode')).values_list('id', flat=True))
+                        # courseDetail["id"] = course_id
                         courseDetail["code"] = i.get('courseCode')
                         courseDetail["course_name"] = i.get('courseName')
                         courseDetail["ESAMark"] = i.get('final')
                         courseDetail["CAMark"] = i.get('intern')
                         for key, value in dfm_crs_mpr.items():
-                            if key==course_id:
-                                courseDetail["DfmId"] = value
-                                StudentGraceMarkObj=StudentGraceMark.objects.filter(digital_false_no_id=value).first()
-                                if StudentGraceMarkObj:
-                                    courseDetail["grace_mark"] = mark_decrypt(StudentGraceMarkObj.mark)
-                                    courseDetail["grace_type"] = StudentGraceMarkObj.grace_type.name
-                                    courseDetail["grace_type_id"] = StudentGraceMarkObj.grace_type.id
-                                else:
-                                    courseDetail["grace_mark"] = "NA"
-                                    courseDetail["grace_type"] = "NA"
-                                    courseDetail["grace_type_id"] = "NA"
+                            for course_id in course_ids:
+                                if key==course_id:
+                                    courseDetail["id"] = course_id
+                                    courseDetail["DfmId"] = value
+                                    StudentGraceMarkObj=StudentGraceMark.objects.filter(digital_false_no_id=value).first()
+                                    if StudentGraceMarkObj:
+                                        courseDetail["grace_mark"] = mark_decrypt(StudentGraceMarkObj.mark)
+                                        courseDetail["grace_type"] = StudentGraceMarkObj.grace_type.name
+                                        courseDetail["grace_type_id"] = StudentGraceMarkObj.grace_type.id
+                                    else:
+                                        courseDetail["grace_mark"] = "NA"
+                                        courseDetail["grace_type"] = "NA"
+                                        courseDetail["grace_type_id"] = "NA"
                             
                         studentMarkViewListingData.append(courseDetail)
    
