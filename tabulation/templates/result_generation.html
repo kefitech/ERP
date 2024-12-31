@@ -585,7 +585,6 @@
 
             });
         function renderlist(res) {
-            console.log(res.data.semester)
             $("#sem").empty()
             $("#sem").append('<option value=""></option>')
             $.each(res.data.semester, function (j, value) {
@@ -602,7 +601,6 @@
         $("#exm").empty()
         var prg = $("#programme option:selected").val()
         var sem = $("#sem option:selected").val()
-        console.log(prg, sem)
         var token = '{{csrf_token}}'
         var res = jQuery.ajax
 
@@ -619,13 +617,12 @@
 
             });
         function renderlist(res) {
-            console.log(res.data)
             $("#exm").empty()
             $("#exm").append('<option value=""></option>')
             $.each(res.data.prgTypeSer, function (j, value) {
                 var examtitle = value.examTitle + " (" + value.examCode + ")"
 
-                $("#exm").append('<option value="' + value.id + '">' + examtitle + '</option>');
+                $("#exm").append('<option value="' + value.examId + '">' + examtitle + '</option>');
             });
 
         }
