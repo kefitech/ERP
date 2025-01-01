@@ -2009,8 +2009,8 @@ class ExtendedTabulationSheetPrint(ListAPIView):
                         for x in range(0, len(res1), splitedSize)
                     ]
                     courselist = list({v["courseid"]: v for v in res2}.values())
+                    courselist.sort(key=lambda x: x["courseorder"])
                     moderation_mark = list(unique_everseen({v["gen_mod"]: v for v in res1}))
-                    
                     course_splitted = [
                         courselist[x : x + 2] for x in range(0, len(courselist), 2)
                     ]
@@ -2915,6 +2915,7 @@ class ExamList(ListAPIView):
             examprgsemser = ExamProgrammeSemMappingSerializer(
                 examprgsem, many=True
             )
+            print(examprgsemser.data)
             return format_response(
                 True,
                 "success",
@@ -4116,7 +4117,6 @@ class TabulationSheetPrint(ListAPIView):
                     result2 = cursecond.fetchall()
                     res2 = [x[0] for x in result2]
                     res1 = [x[0] for x in result1]
-
                     student_list = []
                     splitedSize = 12
                     students_splited_list = [
@@ -4124,6 +4124,7 @@ class TabulationSheetPrint(ListAPIView):
                         for x in range(0, len(res1), splitedSize)
                     ]
                     courselist = list({v["courseid"]: v for v in res2}.values())
+                    courselist.sort(key=lambda x: x["courseorder"])
                     course_splitted = [
                         courselist[x : x + 2] for x in range(0, len(courselist), 2)
                     ]
