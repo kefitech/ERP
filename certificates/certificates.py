@@ -27456,7 +27456,11 @@ class MarklistPortal(APIView):
                             course_code = []
                             for i in finalmarkdata:
                                 course_code.append(i['course_code'])
-                            
+                                
+                                for crs in grade_list:
+                                    if crs['grade_couser'] == i['course_code']:
+                                        i['grade'] = crs['grade']
+                                        i['grade_point'] = crs['grade_point']
                             course_temp_credits = (
                                             CourseParamsValue.objects.filter(
                                                 course_id__in=courses,
