@@ -323,13 +323,20 @@
                 const currentDate = new Date();
                 let entryLastDate = new Date();  
         
-                const url = `{% url 'getCourseRegdCandidates' %}` +
+                /*const url = `{% url 'getCourseRegdCandidates' %}` +
                     `?programme_id=${encodeURIComponent(discipline)}&` +
                     `batch_id=${encodeURIComponent(yrofadmn)}&` +
                     `semester_id=${encodeURIComponent(sem)}&` +
                     `course_id=${encodeURIComponent(course)}&` +
                     `college_id=${encodeURIComponent(college_id)}&` +
-                    `chk_print=${encodeURIComponent(chk_print)}`;
+                    `chk_print=${encodeURIComponent(chk_print)}`;*/
+
+                var notfn_title = document.getElementById("notfn_title").value;
+                var regn_status = '0';
+                const url = `{% url 'getExamRegisteredCands' %}?prgm_crs_id=${encodeURIComponent(discipline)}
+                &notfn_title=${encodeURIComponent(notfn_title)}
+                &regn_status=${encodeURIComponent(regn_status)}
+                &course_id=${encodeURIComponent(course)}`;
         
                 const response = await fetch(url);
                 const data = await response.json();
