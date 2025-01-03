@@ -175,7 +175,8 @@ class InternalViewMarkPrint(APIView):
             if CollegewiseCourseInternalMarkPublishobj!=None:
                 
                
-                stdsem=StudentSemester.objects.filter(colg_batch_prgm_sem_id=CollegewiseCourseInternalMarkPublishobj.colg_batch_prgm_sem.id).order_by('student_details__candidate_code')
+                stdsem=StudentSemester.objects.filter(colg_batch_prgm_sem_id=CollegewiseCourseInternalMarkPublishobj.colg_batch_prgm_sem.id).order_by('student_details__candidate_code'
+                                                                                                                                                      ).exclude(student_details__student__user__groups__id=53)
                 int_mark_stud_serializer=InternalMarkStudentprintSerializer(stdsem,many=True)
                 
                 ProgrammeSemesteronj=ProgrammeSemester.objects.filter(id=CollegewiseCourseInternalMarkPublishobj.colg_batch_prgm_sem.prgm_semester.id).first()
