@@ -235,15 +235,28 @@ def getColDisc(request):
     return cd_select
 
 def getExamRegisteredCands(request):
-    notfn_title = request.GET.get('notfn_title') 
-    prgm_id = request.GET.get('prgm_id')  
-    college_id = request.GET.get('college_id')   
+    notfn_title = request.GET.get('notfn_title').strip()
+    prgstud_id = request.GET.get('prgm_id') 
+    if prgstud_id is None:
+        prgstud_id = 0
+    college_id = request.GET.get('college_id') 
+    if college_id == 0 or college_id is None:
+        context = getuserdetails(request)
+        college_id = context['college_id']  
     regn_status = request.GET.get('regn_status') 
+    prgm_id = request.GET.get('prgm_crs_id') 
+    course_id = request.GET.get('course_id') 
+    if course_id is None:
+        course_id = 0
+
     rc_response = requests.post(getExamRegisteredCands_url, headers=headers, json={"notfn_title": notfn_title,
                                                                             "prgm_id": prgm_id,
                                                                             "college_id":college_id,
-                                                                            "regn_status":regn_status
-                                                                            })   
+                                                                            "regn_status":regn_status,
+                                                                            "prgstud_id":prgstud_id,
+                                                                            "course_id":course_id
+                                                                            }) 
+    
     if rc_response.status_code == 200:
         rc_select = rc_response.json()  
     else:
@@ -1122,13 +1135,16 @@ def HTViewSubmit(request):
             if notfn_title is None or prgm_id is None or college_id is None:
                 return HTView(request)
             
-            log_select = addLog(request, created_by_id, 'HTViewSubmit', f"comments-{comments}, created_by_id-{created_by_id}, status_id-2, notfn_title-{notfn_title}, prgm_id-{prgm_id}, college_id-{college_id}")
-            # stud details
+            log_select = addLog(request, created_by_id, 'HTViewSubmit', f"comments-{comments}, created_by_id-{created_by_id}, status_id-2, notfn_title-{notfn_title}, prgstud_id-{prgm_id}, college_id-{college_id}")
+
             rc_response = requests.post(getExamRegisteredCands_url, headers=headers, json={"notfn_title": notfn_title,
-                                                                                "prgm_id": prgm_id,
-                                                                                "college_id":college_id,
-                                                                                "regn_status":regn_status
-                                                                                })   
+                                                                            "prgm_id": 0,
+                                                                            "college_id":college_id,
+                                                                            "regn_status":regn_status,
+                                                                            "prgstud_id":prgm_id,
+                                                                            "course_id":0
+                                                                            })  
+             
             if rc_response.status_code == 200:
                 rc_select = rc_response.json()  
             else:
