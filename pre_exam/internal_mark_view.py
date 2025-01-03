@@ -49,7 +49,8 @@ class InternalMarkView(ListAPIView):
             pk=request.GET.get('id')
             collegecourseinternalmark=CollegewiseCourseInternalMarkPublish.objects.filter(id=pk).first()
             colg_batch_prgm_sem=collegecourseinternalmark.colg_batch_prgm_sem
-            stdsem=StudentSemester.objects.filter(colg_batch_prgm_sem=colg_batch_prgm_sem).order_by('student_details__candidate_code')
+            stdsem=StudentSemester.objects.filter(colg_batch_prgm_sem=colg_batch_prgm_sem
+                ).order_by('student_details__candidate_code').exclude(student_details__student__user__groups__id=53)
             int_mark_stud_serializer=InternalMarkStudentSerializer(stdsem,many=True)
             prgm_semester=collegecourseinternalmark.colg_batch_prgm_sem.prgm_semester
             programmecoursesemester=ProgrammeCourseSemester.objects.filter(programme_semester=prgm_semester).order_by('course_order')
