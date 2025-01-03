@@ -85,7 +85,7 @@ class RankGenerateview(ListAPIView):
             
                 #stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem=i.id)
                 #stud_sem_list=[y.id for y in stud_sem]
-                stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem__in=colg_batch_prgm_list)
+                stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem__in=colg_batch_prgm_list, status_id = 48)
                 stud_sem_list=[y.id for y in stud_sem]
                 stud_details_list=[y.student_details for y in stud_sem]
                 failedstudents = StudentSemesterCourse.objects.filter(
@@ -311,7 +311,7 @@ class RankGeneratePrint(ListAPIView):
                 
                     #stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem=i.id)
                     #stud_sem_list=[y.id for y in stud_sem]
-                    stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem__in=colg_batch_prgm_list)
+                    stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem__in=colg_batch_prgm_list,status_id = 48)
                     stud_sem_list=[y.id for y in stud_sem]
                     stud_details_list=[y.student_details for y in stud_sem]
                     suppexmregcrs = ExamRegistrationCourseMapper.objects.filter(
@@ -432,7 +432,7 @@ class RankGenerateTop10(ListAPIView):
             
                 #stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem=i.id)
                 #stud_sem_list=[y.id for y in stud_sem]
-                stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem__in=colg_batch_prgm_list)
+                stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem__in=colg_batch_prgm_list,status_id = 48)
                 stud_sem_list=[y.id for y in stud_sem]
                 stud_details_list=[y.student_details for y in stud_sem]
                 
@@ -537,7 +537,7 @@ class RankGenerateTop10Print(ListAPIView):
             
                 #stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem=i.id)
                 #stud_sem_list=[y.id for y in stud_sem]
-                stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem__in=colg_batch_prgm_list)
+                stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem__in=colg_batch_prgm_list,status_id = 48)
                 stud_sem_list=[y.id for y in stud_sem]
                 stud_details_list=[y.student_details for y in stud_sem]
                 suppexmregcrs = ExamRegistrationCourseMapper.objects.filter(
@@ -1039,7 +1039,7 @@ def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
                 student_details_list = []
                 stud_sem_exam_reg_list = []
 
-                stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem__in=colg_batch_prgm_list)
+                stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem__in=colg_batch_prgm_list,status_id = 48)
                 stud_sem_list=[y.id for y in stud_sem]
                 stud_details_list=[y.student_details for y in stud_sem]
                 stud_details_list1=[y.student_details.candidate_code for y in stud_sem]
@@ -1084,7 +1084,7 @@ def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
                 student_details_list = []
                 stud_sem_exam_reg_list = []
 
-                stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem__in=colg_batch_prgm_list)
+                stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem__in=colg_batch_prgm_list,status_id = 48)
                 stud_sem_list=[y.id for y in stud_sem]
                 stud_details_list=[y.student_details for y in stud_sem]
                 stud_details_list1=[y.student_details.candidate_code for y in stud_sem]
@@ -1131,7 +1131,7 @@ def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
                 student_details_list = []
                 stud_sem_exam_reg_list = []
 
-                stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem__in=colg_batch_prgm_list)
+                stud_sem=StudentSemester.objects.filter(colg_batch_prgm_sem__in=colg_batch_prgm_list,status_id = 48)
                 stud_sem_list=[y.id for y in stud_sem]
                 stud_details_list=[y.student_details for y in stud_sem]
             
