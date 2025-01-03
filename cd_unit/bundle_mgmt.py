@@ -349,7 +349,7 @@ class SuCampList(ListAPIView):
         try:
             campid = request.data["campid"]
 
-            subcamp = SubCampMaster.objects.filter(camp_id = campid,status_id=ACTIVE_STATE)
+            subcamp = SubCampMaster.objects.filter(camp_id = campid,status_id=ACTIVE_STATE).exclude(camp_closure='closed')
             subcamplist = []
             for i in subcamp:
                 subcampdict = {
@@ -376,7 +376,7 @@ class CampWiswQpcode(ListAPIView):
             camp_id = request.data["camp_id"]
             user = request.user
         
-            qp_codes = BundleCamp.objects.filter(camp_id=camp_id,status__label__in=["COLLECTED","GENERATED","DELIVERED UNIVERSITY","DELIVERED CAMP"]).values("bundle__qp_code")
+            qp_codes = BundleCamp.objects.filter(camp_id=camp_id,status__label__in=["COLLECTED","GENERATED","DELIVERED UNIVERSITY","DELIVERED CAMP"]).exclude(sub_camp__camp_closure='closed').values("bundle__qp_code")
             qp_query = QuestionPaper.objects.filter(status_id=ACTIVE_STATE,qp_code__in=qp_codes)
             if not qp_query:
                 return format_response(True,"qpnot found",data={'bundle_list':"NA"},status_code=status.HTTP_200_OK,template_name="bundle_generation/bundle_camp_list.html")
