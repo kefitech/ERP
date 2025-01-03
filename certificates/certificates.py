@@ -33295,8 +33295,8 @@ class ConsolidatedPortal(APIView):
                                 extr_value_dict["final"]=extr_value_dict["final"]
                             else:
                                 extr_value_dict["final"] += finalmark_list
-                        else:
-                            finalmark_dict = {
+                        
+                        finalmark_dict = {
                                 "final": finalmark_list,
                                 "course_name": cours_nme,
                                 "course_code": cours_code,
