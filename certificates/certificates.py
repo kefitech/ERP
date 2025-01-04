@@ -32991,6 +32991,34 @@ class ConsolidatedPortal(APIView):
                                 plvf_value
                             )
 
+                            PlvfAdditionalmark=PLVFAdditionalMarkEntry.objects.filter(
+                                    plvf_dfm_mrk_id=plvf.id,
+                                    plvf_addtnl_type_id = 2             #internship
+                                )
+                                
+                            if PlvfAdditionalmark:
+                                
+                                for adlplvf in PlvfAdditionalmark:
+
+                                    addlplvf_value = 0
+                                    
+
+                                    lenth = len(adlplvf.mark) - 1
+                                    addlplvfmark = adlplvf.mark[2:lenth]
+
+                                    decrypted_message = f_mark.decrypt(
+                                        (str(addlplvfmark).encode())
+                                    )
+                                    adllplvf_mark_dict = {
+                                        "addlplvf_mark": decrypted_message.decode()
+                                    }
+
+                                    addl_plvf_value = adllplvf_mark_dict["addlplvf_mark"]
+
+                                    plvffinalmark_list = float(plvffinalmark_list) + float(
+                                        addl_plvf_value
+                                    )
+
                             extrl_ = tuple(
                                 filter(
                                     lambda x: x.get("course__code") == cours_code,
@@ -33836,6 +33864,7 @@ class ConsolidatedPortal(APIView):
                         )
                         # print(f"{ungraded_courses=}")
                         for i in grade_list:
+                            
                             for j in external_data:
                                 if i["grade_couser"] == j["coure"]:
                                     graderesultstatr.append(i["grade_status"])
@@ -34065,6 +34094,7 @@ class ConsolidatedPortal(APIView):
                     )
                     # (f"{internalmark_list=}")
                     # f"{new_data=}")
+                    
                     for i in internalmark_list:
                         for j in new_data:
                             if i["course_code"] == j["course_code"]:
