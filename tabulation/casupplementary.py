@@ -91,7 +91,6 @@ class CaSupplementaryscheme(ListAPIView):
 
     def get(self, request):
         try:
-
             return format_response(
                 True,
                 PROGRAMME_CATEGORY_FETCH_SUCCESS_MSG,
@@ -629,12 +628,13 @@ class CasupplyExamRegCheck(ListAPIView):
             candid = request.data.get("candid")
             examcode=request.data.get("examcode")
             coursename = request.data.get("coursename")
+            
             #taking examcode from studentsemester. 
            
             check_exam_reg=ExamRegistration.objects.filter(
                    exam__code = examcode,
                     student_semester__student_details__candidate_code=candid
-                   
+                 
                 ).exists()
             
             examregstatus=False
@@ -933,3 +933,27 @@ class CasupplyExamRegistration(ListAPIView):
             template_name='casuppcorrected.html',
         )
 
+class CaImprovement(ListAPIView):
+
+    def get(self, request):
+        try:
+            return format_response(
+                True,
+                PROGRAMME_CATEGORY_FETCH_SUCCESS_MSG,
+                data={
+                   
+                },
+                status_code=status.HTTP_200_OK,
+                template_name="casupplementary.html",
+            )
+           
+        except Exception as e:
+            print(e)
+            logger.error(e, exc_info=True)
+            return format_response(
+                False,
+                BAD_GATEWAY,
+                {},
+                BAD_GATEWAY_ERROR_CODE,
+                status_code=status.HTTP_400_BAD_REQUEST,
+            )
