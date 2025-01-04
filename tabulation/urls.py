@@ -166,6 +166,8 @@ urlpatterns=[
     path('ca-supplement-examcodefetch',casupplementary.CasupplyExamCodeFetch.as_view(),name='ca-supplement-examcodefetch'),
     path('ca-supplement-examreg-check',casupplementary.CasupplyExamRegCheck.as_view(),name='ca-supplement-examreg-check'),
     path('ca-supplement-mark-save',casupplementary.CasupplyMarkAllocation.as_view(),name='ca-supplement-mark-save'),
+    path('ca-improvement',casupplementary.CaImprovement.as_view(),name='ca-improvement'),
+
 
 #CA EDIT
     path('ca-edit-scheme',camarkedit.Caeditscheme.as_view(),name='ca-edit-scheme'),
