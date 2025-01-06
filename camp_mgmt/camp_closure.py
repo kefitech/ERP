@@ -81,7 +81,7 @@ class CampClosureSubCampList(APIView): #camp wise subcamp list
             jsondata = request.GET.get
             usercamp = jsondata('campdata')
             subcamdata=SubCampMaster.objects.filter(Q(camp=usercamp),Q(status=State.objects.get(label=ACTIVE))).all()#subcamps
-            subcampmasterserializer=CampSubCampSerializers(subcamdata,many=True)
+            subcampmasterserializer=CampSubCampFilterSerializers(subcamdata,many=True)
             return format_response(True,STUDENT_LIST_FETCH_MSG,data={"subcampdatas":subcampmasterserializer.data},status_code=status.HTTP_201_CREATED,template_name='none')
         except  Exception as e:
             logger.error(e,exc_info=True)
