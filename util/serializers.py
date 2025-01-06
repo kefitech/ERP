@@ -6935,13 +6935,15 @@ class CampSubCampFilterSerializers(serializers.ModelSerializer):
             if obj.camp_closure == 'closed':
                 return f'{obj.name} -- (Closed)'
             elif obj.camp_closure == 'reopen':
+                print(f'reopen{obj.name} -- (Active){obj}')
                 return f'{obj.name} -- (Active)'
-            elif  obj.camp_closure is None and all(schedule.end_date >= current_date for schedule in obj.campschedule_set.all()):
+            elif (obj.camp_closure is None and obj.campschedule_set.exists() and all(schedule.end_date >= current_date for schedule in obj.campschedule_set.all())):                
                 return f'{obj.name} -- (Active)'
-            elif all(schedule.end_date < current_date for schedule in obj.campschedule_set.all()):
+            elif obj.campschedule_set.exists() and all(schedule.end_date < current_date for schedule in obj.campschedule_set.all()):
                 return f'{obj.name} -- (DateExpired)'
-            else:
-                return f'{obj.name} -- (Active)'
+            elif not obj.campschedule_set.exists():
+                return f'{obj.name} -- (No data in Camp Schedule)'
+            
                 
         except Exception as e:
             # Log or handle errors appropriately
