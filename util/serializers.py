@@ -25,6 +25,7 @@ from rest_framework.authtoken.models import Token
 from django.conf import settings
 from iteration_utilities import unique_everseen
 from num2words import num2words
+from datetime import date
 
 import threading
 from cryptography.fernet import Fernet
@@ -6912,7 +6913,40 @@ class CampSubCampSerializers(serializers.ModelSerializer):
         'created_by': {'write_only': True},
         'updated_by': {'write_only': True},
         }  
-        
+class CampSubCampFilterSerializers(serializers.ModelSerializer):
+    name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = SubCampMaster
+        fields = ["name", "id", "display_name"]
+        extra_kwargs = {
+            'created_on': {'write_only': True},
+            'updated_on': {'write_only': True},
+            'created_by': {'write_only': True},
+            'updated_by': {'write_only': True},
+        }
+
+    def get_name(self, obj):
+        """
+        Generates a dynamic name field based on the camp's closure status or related CampSchedule dates.
+        """
+        try:
+            current_date = date.today()
+            if obj.camp_closure == 'closed':
+                return f'{obj.name} -- (Closed)'
+            elif obj.camp_closure == 'reopen':
+                return f'{obj.name} -- (Active)'
+            elif  obj.camp_closure is None and all(schedule.end_date >= current_date for schedule in obj.campschedule_set.all()):
+                return f'{obj.name} -- (Active)'
+            elif all(schedule.end_date < current_date for schedule in obj.campschedule_set.all()):
+                return f'{obj.name} -- (DateExpired)'
+            else:
+                return f'{obj.name} -- (Active)'
+                
+        except Exception as e:
+            # Log or handle errors appropriately
+            return f'{obj.name} -- (Error: {str(e)})'
+   
         
 #=====================================================================================================#
 #                         Attendance_upolad Serializher Start
