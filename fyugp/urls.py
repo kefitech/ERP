@@ -39,6 +39,7 @@ urlpatterns = [
     path("getCourseRegdCandidates/",views.getCourseRegdCandidates,name="getCourseRegdCandidates"),  
     path("getCAentrdCandidates/",views.getCAentrdCandidates,name="getCAentrdCandidates"),  
     path("getResultWithheldCands/",views.getResultWithheldCands,name="getResultWithheldCands"), 
+    path("getExamRegisteredCandsCA/",views.getExamRegisteredCandsCA,name="getExamRegisteredCandsCA"), 
     
     #-------------------------------------------------------------------------------------
     path("resultStatistics/",views.result_statistics,name="resultStatistics"), 
