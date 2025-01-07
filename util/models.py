@@ -1705,6 +1705,7 @@ class ExaminationAdmissionYear(Base): #Examination Admission Year(999)
     exam = models.ForeignKey(Examination,on_delete=models.CASCADE,related_name="admission_yr")
     admission_year = models.ForeignKey(AdmissionYearMaster,on_delete=models.CASCADE)
     improvement=models.BooleanField(null=True,blank=True)
+    Regular=models.BooleanField(null=True,blank=True)
 
     # objects = CustomManager()
     class Meta:
