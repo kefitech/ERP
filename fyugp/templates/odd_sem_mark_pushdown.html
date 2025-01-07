@@ -333,7 +333,7 @@
 
                 var notfn_title = document.getElementById("notfn_title").value;
                 var regn_status = '0';
-                const url = `{% url 'getExamRegisteredCands' %}?prgm_crs_id=${encodeURIComponent(discipline)}
+                const url = `{% url 'getExamRegisteredCandsCA' %}?prgm_crs_id=${encodeURIComponent(discipline)}
                 &notfn_title=${encodeURIComponent(notfn_title)}
                 &regn_status=${encodeURIComponent(regn_status)}
                 &course_id=${encodeURIComponent(course)}`;
@@ -349,8 +349,7 @@
         
                 const url2 = `{% url 'getCAentrdCandidates' %}` +
                 `?programme_id=${encodeURIComponent(discipline)}&` +
-                `batch_id=${encodeURIComponent(yrofadmn)}&` +
-                `semester_id=${encodeURIComponent(sem)}&` +
+                `notfn_title=${encodeURIComponent(notfn_title)}&` +
                 `course_id=${encodeURIComponent(course)}&` +
                 `college_id=${encodeURIComponent(college_id)}`;
 

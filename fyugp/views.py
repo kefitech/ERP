@@ -6,13 +6,11 @@ from django.views.decorators.csrf import csrf_exempt
 from django.http import HttpResponse
 from django.http import HttpResponseNotFound
 from django.template.loader import get_template
+from django.conf import settings
 from util.models import *
 from util.serializers import * 
-import requests, socket, paramiko, os 
 from datetime import datetime as dt  
-from django.conf import settings
- 
-
+import requests, socket, paramiko, os 
 import json
  
 ######################################################################################################
@@ -72,6 +70,8 @@ getExamResultDate_url = URL + "/getExamResultDate"
 saveResultDates_url = URL + "/saveResultDates"
 getResultWithheldCands_url = URL + "/getResultWithheldCands"
 editResultStatus_url = URL + "/editResultStatus"
+getExamRegisteredCandsCA_url = URL + "/getExamRegisteredCandsCA"
+
 ######################################################################################################
 
 def getuserdetails(request):   
@@ -272,6 +272,45 @@ def getExamRegisteredCands(request):
     filtered_rc_select = rc_select 
     return JsonResponse({'Data': filtered_rc_select})
 
+def getExamRegisteredCandsCA(request):
+    notfn_title = request.GET.get('notfn_title').strip()
+    prgstud_id = request.GET.get('prgm_id') 
+    if prgstud_id is None:
+        prgstud_id = 0
+    college_id = request.GET.get('college_id') 
+    if college_id == 0 or college_id is None:
+        context = getuserdetails(request)
+        college_id = context['college_id']  
+    regn_status = request.GET.get('regn_status') 
+    prgm_id = request.GET.get('prgm_crs_id') 
+    course_id = request.GET.get('course_id') 
+    if course_id is None:
+        course_id = 0
+
+    rc_response = requests.post(getExamRegisteredCandsCA_url, headers=headers, json={"notfn_title": notfn_title,
+                                                                            "prgm_id": prgm_id,
+                                                                            "college_id":college_id,
+                                                                            "regn_status":regn_status,
+                                                                            "prgstud_id":prgstud_id,
+                                                                            "course_id":course_id
+                                                                            }) 
+    
+    if rc_response.status_code == 200:
+        rc_select = rc_response.json()  
+    else:
+        rc_select = [] 
+    
+    for item in rc_select:
+        prgm_code = item.get('prg_code')  
+        col_code = item.get('col_code')  
+        c_code = item.get('candcod').lower()      
+        image_url = settings.BASE_FILE_PATH + 'media/photo' + item.get('photo_url')  
+        item['image_url'] = image_url
+
+    filtered_rc_select = rc_select 
+    return JsonResponse({'Data': filtered_rc_select})
+
+
 def getStudentSemRegCors(request):
     stud_id = request.GET.get('stud_id')  
     semester_id = request.GET.get('semester_id')
@@ -369,11 +408,10 @@ def getStaffDisciplineDetails(request,college_id):
         stfdisc_select = []
     return stfdisc_select
 
-def getCAentrdCandidatesWithValue(request,college_id,programme_id,batch_id,semester_id,course_id):
+def getCAentrdCandidatesWithValue(request,college_id,programme_id,notfn_title,course_id):
  
     chk_response = requests.post(getCAentrdCandidates_url, headers=headers, json={"programme_id": programme_id,
-                                                                            "batch_id": batch_id,
-                                                                            "semester_id":semester_id,
+                                                                            "notfn_title": notfn_title,
                                                                             "course_id":course_id,
                                                                             "college_id":college_id
                                                                             })  
@@ -544,10 +582,9 @@ def getCourseRegdCandidates(request):
 def getCAentrdCandidates(request):
     college_id = request.GET.get('college_id')
     programme_id = request.GET.get('programme_id')   
-    batch_id = request.GET.get('batch_id')  
-    semester_id = request.GET.get('semester_id')  
+    notfn_title = request.GET.get('notfn_title')  
     course_id = request.GET.get('course_id')   
-    chk_data = getCAentrdCandidatesWithValue(request,college_id,programme_id,batch_id,semester_id,course_id)
+    chk_data = getCAentrdCandidatesWithValue(request,college_id,programme_id,notfn_title,course_id)
  
     return JsonResponse({'Data': chk_data}, status=200)
 
@@ -1350,13 +1387,14 @@ def IPPrintSubmit(request):
                 programme_id = request.POST.get('discipline')   
                 batch_id = request.POST.get('admnyr_hidden')  
                 semester_id = request.POST.get('sem_hidden')  
-                course_id = request.POST.get('course')   
+                course_id = request.POST.get('course')
+                notfn_title = request.POST.get('notfn_title')   
 
                 log_select = addLog(request, created_by_id, 'Reports-CA mark list', "comments-"+comments+ 
-                                            ", college_id-"+str(college_id)+", programme_id-"+str(programme_id)+", batch_id-"+str(batch_id)+
-                                             ", semester_id-"+str(semester_id)+", course_id-"+str(course_id)  )    
+                                            ", college_id-"+str(college_id)+", programme_id-"+str(programme_id)+", notfn_title-"+str(notfn_title)+
+                                            ", course_id-"+str(course_id)  )    
 
-                ca_select = getCAentrdCandidatesWithValue(request,college_id,programme_id,batch_id,semester_id,course_id)
+                ca_select = getCAentrdCandidatesWithValue(request,college_id,programme_id,notfn_title,course_id)
                 distinct_apr_users = set(entry['apr_user'] for entry in ca_select if entry['apr_user'] != '-') 
                 distinct_entry_users = set(entry['entry_user'] for entry in ca_select if entry['entry_user'] != '-')
  
@@ -1377,14 +1415,15 @@ def IPPrintSubmit(request):
 
                 programme_id = request.POST.get('discipline',0)   
                 batch_id = request.POST.get('admnyr_hidden',0)  
-                semester_id = request.POST.get('sem_hidden',0)  
+                semester_id = request.POST.get('sem_hidden',0)
+                notfn_title = request.POST.get('notfn_title',0)                   
                 course_id = 0    
 
                 log_select = addLog(request, created_by_id, 'Reports-College Mark Entry Status', "comments-"+comments+ 
-                                            ", college_id-"+str(college_id)+", programme_id-"+str(programme_id)+", batch_id-"+str(batch_id)+
-                                             ", semester_id-"+str(semester_id)+", course_id-"+str(course_id)  ) 
+                                            ", college_id-"+str(college_id)+", programme_id-"+str(programme_id)+", notfn_title-"+str(notfn_title)+
+                                            ", course_id-"+str(course_id)  ) 
 
-                ca_select = getCAentrdCandidatesWithValue(request,college_id,programme_id,batch_id,semester_id,course_id) 
+                ca_select = getCAentrdCandidatesWithValue(request,college_id,programme_id,notfn_title,course_id) 
                 unique_result_set = set(
                     (item['apr_user'], item['course_code'], item['course_title'],  item['apr_status_id'], item['prg_title'])
                     for item in ca_select
