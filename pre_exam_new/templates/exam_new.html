@@ -370,11 +370,11 @@
                             </div>
                         </div>
                         <div class="row" id="check_box_scroll">
-                            <div class="row col-12 mt-3 mb-1" style="display: flex; align-items: center;">
-                                <div class="col-md-5">
+                            <div class="col-6 mt-3 mb-1" style="display: flex;flex-direction: column;">
+                                <div>
                                     <label>Improvements available for this exam: </label>
                                 </div>
-                                <div class="col-md-4">
+                                <div>
                                     <div class="n-chk mt-1">
                                         <label class="new-control new-checkbox checkbox-primary">
                                             <input type="radio" name="improvement" class="new-control-input" value="yes" id="improvementyes">
@@ -389,7 +389,7 @@
                                     </div>
                                 </div>
                                 <!-- Improvement Years Section -->
-                                <div class="col-md-5" id="asmission_year_improvement" style="display: none;">
+                                <div  id="asmission_year_improvement" style="display: none">
                                     <span class="n-chk">
                                         <label>Admission Years Considered For The Improvement:</label>
                                         <code id="" style="float: right;"></code>
@@ -407,7 +407,17 @@
                                     </div>
                                 </div>
                             </div>
+                            <div class="col-sm-6 mb-2 mt-2">
+                                <span class="n-chk">
+                                    <label>Admission Years Considerd For The Regular Exam</label>
+                                    <code id="year_valid" style="float: right;"></code>
+                                </span>
+                                <select class="form-control tagging admission_regular" multiple required
+                                    id="admission_regular" name="admission_regular">
+                                </select>
+                            </div>
                         </div>
+                        
                         
                         <div class="row form-sec">
                             <div class="col-8 mt-2 mb-3 ">
@@ -891,7 +901,12 @@
             
             var options = document.getElementById('admission_year').selectedOptions;
             var values = Array.from(options).map(({ value }) => value);
+            console.log("admission_year//////",values)
             admissionYearList = []
+
+            var options = document.getElementById('admission_regular').selectedOptions;
+            var regular_admission_values = Array.from(options).map(({ value }) => value);
+            console.log("admission_regularregularregular//////",regular_admission_values)
             const myInput = document.getElementById('exampleFormControlFile1');
             
             const formData = new FormData()
@@ -913,6 +928,8 @@
             formData.append('order_number', $('#order_number').val())
             formData.append('attendance_upload_end_date', $('#attendance_upload_end_date').val())
             formData.append('notif_date', $('#notif_date').val())
+            formData.append('admissionyear_regular_list',regular_admission_values)
+
             // Conditionally append admissionimprovement if "YES" is selected
             if (document.getElementById('improvementyes').checked) {
                 formData.append('admissionimprovement', $('#admission_improvement').val());
@@ -1048,9 +1065,12 @@
                     $.each(uniqueAdmissionyear, function (j, value1) {
                         $('#admission_year').append('<option value="' + value1.admissionYearId + '" data-scheme="' + value.id + '">' + value1.admissionYear + '</option>');
                         $('#admission_improvement').append('<option value="' + value1.admissionYearId + '">' + value1.admissionYear + '</option>');
+                        $('#admission_regular').append('<option value="' + value1.admissionYearId + '">' + value1.admissionYear + '</option>');
+
 
                     });
                 });
+               
                 
             }
         });
