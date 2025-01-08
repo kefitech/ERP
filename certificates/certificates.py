@@ -9383,6 +9383,7 @@ class UGMarkListGenerate(APIView):
                             if mrk.get("final") == "-":
                                 esa_awarded += 0.0
                                 if mrk.get("grade") == "ABSENT":
+                                    mrk["grade"] = 'AB'
                                     mrk["final"] = "AB"
                             else:
                                 esa_awarded += mrk.get("final", 0.0)
@@ -9433,17 +9434,26 @@ class UGMarkListGenerate(APIView):
                             if mrk.get("course_min") == 0.0:
                                 mrk["course_min"] = "-"
 
-                            if mrk.get("final") == 0.0 and mrk.get("final") == 'AB': 
+                            if mrk.get("final") == 0.0 or mrk.get("final") == 'AB': 
                                 mrk["final"] = "AB"
 
                             if mrk.get("external_max") == 0.0:
+                               
                                 mrk["external_max"] = "-"
                             if mrk.get("total") == 0.0 or mrk.get("total") == "AB":
                                 mrk["total"] = "-"
                             if mrk.get("total_min") == 0.0:
                                 mrk["total_min"] = "-"
+                            
+                            
                             if mrk.get("total_max") == 0.0:
                                 mrk["total_max"] = "-"
+                            
+                            
+                            if mrk.get("final") =='AB':
+                                mrk['grade'] = 'F'
+                                mrk['credit_point'] = '-'
+                                mrk['grade_point'] = '-'
 
                     if (ca_min == 0.0) or (ca_min == 0):
                         ca_min = "-"
@@ -23952,7 +23962,8 @@ class MarklistPortal(APIView):
                                     if credits_thirteen_ :
                                        
                                         thirteen_credits= credits_thirteen_[0].get("credits")
-                                   
+                                    
+                                    
                                     finalmarkdata.append(
                                         {
                                             "externalstatus": i["internstatus"],
@@ -23964,10 +23975,8 @@ class MarklistPortal(APIView):
                                             "course_type": i["course_type"],
                                             "gradestatus": j["gradestatus"],
                                             "total": j["total"],
-                                            "grade_point": j["grade_point"] if i["course_type"] !=13
-                                            else "" ,
-                                            "credit_point": j["credit_point"]if i["course_type"] !=13
-                                            else "" ,
+                                            "grade_point": j.get("grade_point", '-') if i["course_type"] == 13 else j.get("grade_point", ''),
+                                            "credit_point": j.get("credit_point", '-') if i["course_type"] == 13 else j.get("credit_point", ''),
                                             "grade": j["grade"],
                                             "intern": i["intern"],
                                             "intern_max": i.get("max_mark")
@@ -24387,6 +24396,11 @@ class MarklistPortal(APIView):
                             if mrk.get("total_max") == 0.0:
                                 mrk["total_max"] = "-"
 
+                            if mrk.get('grade') == 'FAIL':
+                                mrk['grade'] = 'F'
+                                mrk['grade_point']= '-'
+                                mrk['credit_point']= '-'
+
                     if (ca_min == 0.0) or (ca_min == 0):
                         ca_min = "-"
                     if (esa_min == 0.0) or (esa_min == 0):
@@ -24511,8 +24525,11 @@ class MarklistPortal(APIView):
                         totalcredits = 0
                         totalcreditpoints = 0
                         for i in finalmarkdata:
-                            totalcreditpoints += float(i["credit_point"])
-                            totalcredits += float(i["credits"])
+                            if "credit_point" in i:
+                               
+                                if i['credit_point'] != '-' and i['credit_point'] != '':
+                                    totalcreditpoints += float(i["credit_point"])
+                                    totalcredits += float(i["credits"])
                        
                     
                     # crs cancel items to remove

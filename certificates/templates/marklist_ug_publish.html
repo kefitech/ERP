@@ -3744,7 +3744,15 @@ padding-bottom: 17px;
                                         <td class="border-l">${result.total}</td>
                                         <td class="border-l">${result.internMax}</td>
                                         <td class="border-l">${result.externalMax}</td>
-                                        <td class="border-l">${result.internMax + result.externalMax}</td>
+                                        <td class="border-l">${
+                                            result.internMax === '-' && result.externalMax === '-'
+                                            ? '' // If both are '-', show nothing
+                                            : result.internMax === '-'
+                                            ? result.externalMax // If only internMax is '-', show externalMax
+                                            : result.externalMax === '-'
+                                            ? result.internMax // If only externalMax is '-', show internMax
+                                            : result.internMax + result.externalMax // If both are valid, show the sum
+                                        }</td>
                                         <td class="border-l">${result.grade}</td>
                                         <td class="border-l">${result.gradePoint}</td>
                                         <td class="border-l">${result.creditPoint}</td>
@@ -3783,7 +3791,15 @@ padding-bottom: 17px;
                                                 <td class="border-l">${result.total}</td>
                                                 <td class="border-l">${result.internMax}</td>
                                                 <td class="border-l">${result.externalMax}</td>
-                                                <td class="border-l">${result.internMax + result.externalMax}</td>
+                                                <td class="border-l">${
+                                                    result.internMax === '-' && result.externalMax === '-'
+                                                    ? '' // If both are '-', show nothing
+                                                    : result.internMax === '-'
+                                                    ? result.externalMax // If only internMax is '-', show externalMax
+                                                    : result.externalMax === '-'
+                                                    ? result.internMax // If only externalMax is '-', show internMax
+                                                    : result.internMax + result.externalMax // If both are valid, show the sum
+                                                }</td>
                                                 <td class="border-l">${result.grade}</td>
                                                 <td class="border-l">${result.gradePoint}</td>
                                                 <td class="border-l">${result.creditPoint}</td>
@@ -3803,7 +3819,15 @@ padding-bottom: 17px;
                                             <td class="border-l">${result.total}</td>
                                             <td class="border-l">${result.internMax}</td>
                                             <td class="border-l">${result.externalMax}</td>
-                                            <td class="border-l">${result.internMax + result.externalMax}</td>
+                                            <td class="border-l">${
+                                                result.internMax === '-' && result.externalMax === '-'
+                                                ? '' // If both are '-', show nothing
+                                                : result.internMax === '-'
+                                                ? result.externalMax // If only internMax is '-', show externalMax
+                                                : result.externalMax === '-'
+                                                ? result.internMax // If only externalMax is '-', show internMax
+                                                : result.internMax + result.externalMax // If both are valid, show the sum
+                                            }</td>
                                             <td class="border-l">${result.grade}</td>
                                             <td class="border-l">${result.gradePoint}</td>
                                             <td class="border-l">${result.creditPoint}</td>
@@ -3831,7 +3855,15 @@ padding-bottom: 17px;
                                         <td class="border-l">${result.total}</td>
                                         <td class="border-l">${result.internMax}</td>
                                         <td class="border-l">${result.externalMax}</td>
-                                        <td class="border-l">${result.internMax + result.externalMax}</td>
+                                        <td class="border-l">${
+                                            result.internMax === '-' && result.externalMax === '-'
+                                            ? '' // If both are '-', show nothing
+                                            : result.internMax === '-'
+                                            ? result.externalMax // If only internMax is '-', show externalMax
+                                            : result.externalMax === '-'
+                                            ? result.internMax // If only externalMax is '-', show internMax
+                                            : result.internMax + result.externalMax // If both are valid, show the sum
+                                        }</td>
                                         <td class="border-l">${result.grade}</td>
                                         <td class="border-l">${result.gradePoint}</td>
                                         <td class="border-l">${result.creditPoint}</td>
