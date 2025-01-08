@@ -107,7 +107,14 @@ class RankGenerateview(ListAPIView):
                     status_id = 1
                 ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
                 grc_mrk_stud_det = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in grc_mrk]
-                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det ]
+                
+                failedstudents = StudentSemesterCourse.objects.filter(
+                    student_semester__student_details__in = stud_details_list,
+                    status_id = 49
+                    ).distinct('student_semester__student_details')
+                failedstudents = [i.student_semester.student_details for i in failedstudents]
+                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det and i not in failedstudents ]
+
                 student_sem=StudentSemester.objects.filter(student_details__in=student_details_list)
                 student_sem_list=[y.id for y in student_sem]
 
@@ -328,7 +335,14 @@ class RankGeneratePrint(ListAPIView):
                         status_id = 1
                     ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
                     grc_mrk_stud_det = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in grc_mrk]
-                    student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det]
+                    
+                    failedstudents = StudentSemesterCourse.objects.filter(
+                    student_semester__student_details__in = stud_details_list,
+                    status_id = 49
+                    ).distinct('student_semester__student_details')
+                    failedstudents = [i.student_semester.student_details for i in failedstudents]
+                    
+                    student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det and i not in failedstudents ]
             
                     student_sem=StudentSemester.objects.filter(student_details__in=student_details_list)
                     student_sem_list=[y.id for y in student_sem]
@@ -450,7 +464,14 @@ class RankGenerateTop10(ListAPIView):
                     status_id = 1
                 ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
                 grc_mrk_stud_det = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in grc_mrk]
-                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det]
+                
+                failedstudents = StudentSemesterCourse.objects.filter(
+                    student_semester__student_details__in = stud_details_list,
+                    status_id = 49
+                    ).distinct('student_semester__student_details')
+                failedstudents = [i.student_semester.student_details for i in failedstudents]
+                    
+                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det and i not in failedstudents ]
                 student_sem=StudentSemester.objects.filter(student_details__in=student_details_list)
                 student_sem_list=[y.id for y in student_sem]
                 exam_reg = ExamRegistration.objects.filter(exam_id=exam_id,student_semester_id__in=student_sem_list,status_id=13).all()
@@ -554,7 +575,14 @@ class RankGenerateTop10Print(ListAPIView):
                     status_id = 1
                 ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
                 grc_mrk_stud_det = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in grc_mrk]
-                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det]
+                
+                failedstudents = StudentSemesterCourse.objects.filter(
+                    student_semester__student_details__in = stud_details_list,
+                    status_id = 49
+                    ).distinct('student_semester__student_details')
+                failedstudents = [i.student_semester.student_details for i in failedstudents]
+                
+                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det and i not in failedstudents ]
            
 
                 student_sem=StudentSemester.objects.filter(student_details__in=student_details_list)
@@ -1061,8 +1089,13 @@ def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
             
                 grc_mrk_stud_det = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in grc_mrk]
                 
-
-                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det ]
+                failedstudents = StudentSemesterCourse.objects.filter(
+                    student_semester__student_details__in = stud_details_list,
+                    status_id = 49
+                    ).distinct('student_semester__student_details')
+                failedstudents = [i.student_semester.student_details for i in failedstudents]
+                
+                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det and i not in failedstudents ]
                 student_sem=StudentSemester.objects.filter(student_details__in=student_details_list)
                 student_sem_list=[y.id for y in student_sem]
                 exam_reg = ExamRegistration.objects.filter(student_semester_id__in=student_sem_list,status_id=13
@@ -1106,8 +1139,14 @@ def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
             
                 grc_mrk_stud_det = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in grc_mrk]
                 
+                failedstudents = StudentSemesterCourse.objects.filter(
+                    student_semester__student_details__in = stud_details_list,
+                    status_id = 49
+                    ).distinct('student_semester__student_details')
+                failedstudents = [i.student_semester.student_details for i in failedstudents]
+                
+                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det and i not in failedstudents ]
 
-                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det ]
                 student_sem=StudentSemester.objects.filter(student_details__in=student_details_list)
                 student_sem_list=[y.id for y in student_sem]
                 exam_reg = ExamRegistration.objects.filter(student_semester_id__in=student_sem_list,status_id=13
@@ -1149,7 +1188,15 @@ def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
                     status_id = 1
                 ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
                 grc_mrk_stud_det = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in grc_mrk]
-                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det ]
+                
+                failedstudents = StudentSemesterCourse.objects.filter(
+                    student_semester__student_details__in = stud_details_list,
+                    status_id = 49
+                    ).distinct('student_semester__student_details')
+                failedstudents = [i.student_semester.student_details for i in failedstudents]
+                    
+                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det and i not in failedstudents ]
+                
                 student_sem=StudentSemester.objects.filter(student_details__in=student_details_list)
                 student_sem_list=[y.id for y in student_sem]
                 
