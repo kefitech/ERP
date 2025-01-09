@@ -71,6 +71,8 @@ saveResultDates_url = URL + "/saveResultDates"
 getResultWithheldCands_url = URL + "/getResultWithheldCands"
 editResultStatus_url = URL + "/editResultStatus"
 getExamRegisteredCandsCA_url = URL + "/getExamRegisteredCandsCA"
+getexistingDetailsApi_url = URL + "/getExamRegisteredCandsForDateExtension"
+addDateExtensionCeEse_url=URL+"/addDateExtensionCeEse"
 
 ######################################################################################################
 
@@ -1906,4 +1908,143 @@ def save_result_date(request):
         return JsonResponse(api_response)
     except Exception as e:
         return JsonResponse({"status": "error", "message": str(e)}, status=500)
+    
+def CaEsaDateExtn(request):
+    try:
+        et_select = getExamDetails(request)  
+        cd_select = getColDisc(request) 
+        col_select = sorted(list({(i['col_id'], i['col_name'], i['col_cod']) for i in cd_select}), key=lambda x: x[1])
+        prg_select = sorted(list({(i['id'], i['title'], i['code']) for i in cd_select}), key=lambda x: x[1])
+                      
+        context = {
+               'et_select':et_select,
+               'cd_select':cd_select,
+               'col_select':col_select,
+               'prg_select':prg_select
+        }  
+        return render(request, 'ca_esa_Date_extension.html',context)
+    except Exception as e:
+        logger.error(e, exc_info=True)
+        return pagination_response(
+            False,
+            INTERNAL_SERVER_ERROR,
+            {},
+            BAD_GATEWAY_ERROR_CODE,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
         
+def getexistingDetailsApi(request): 
+    if request.method == "POST":
+        try:
+            data = json.loads(request.body)  # Parse the JSON body
+            notfn_title = data.get('notfn_title') 
+            prgm_id = data.get('prgm_id')  
+            college_id = data.get('college_id')  
+            course_id = data.get('course_id')  
+            prgstud_id = data.get('prgstudId')
+            regn_status = data.get('regn_status', [])  # Default to an empty list if not provided
+
+            # Send request to external API
+            rc_response = requests.post(getexistingDetailsApi_url, headers=headers, json={
+                "notfn_title": notfn_title,
+                "prgm_id": prgm_id,
+                "college_id": college_id,
+                "regn_status": regn_status,
+                "prgstud_id": prgstud_id,
+                "course_id": course_id
+            })
+            
+
+            # Check if the API request was successful
+            if rc_response.status_code == 200:
+                rc_select = rc_response.json()  
+            else:
+                rc_select = []  # If response is not successful, return empty list
+            
+            # Add image URL to each item
+            for item in rc_select:
+                photo_url = item.get('photo_url', '')
+                item['image_url'] = settings.BASE_FILE_PATH + 'media/photo' + photo_url if photo_url else ''
+
+            return JsonResponse({'Data': rc_select})
+
+        except json.JSONDecodeError as e: 
+            return JsonResponse({'error': 'Invalid JSON format'}, status=400)
+        except Exception as e: 
+            return JsonResponse({'error': 'An unexpected error occurred'}, status=500)
+
+    return JsonResponse({'error': 'Invalid request method'}, status=405)
+
+def addDateExtensionceese(request):
+    
+    if request.method == "POST":
+        try:
+            context = getuserdetails(request)
+            data = json.loads(request.body)  # Parse the JSON body
+            
+            # Debug: Print the incoming data to verify
+            
+            
+            # Get the data from the request with the correct keys
+            notfn_title = data.get('notfn_title')
+            prgm_id = data.get('prgm_id')  
+            college_id = data.get('college_id')
+            course_id = data.get('course_id')
+            stud_id = data.get('stud_id')
+            end_date = data.get('extension_date')  
+            remarks = data.get('remarks')   
+            updated_on = data.get('updated_on')  
+            semester_id = data.get('semester_id')  
+            
+            
+            # If updated_on is passed as 'NULL', set it as None (NULL in DB)
+            if updated_on == 'NULL':
+                updated_on = None
+
+            # Ensure `created_by_id` comes from the context (user details)
+            created_by_id = data.get('created_by_id')    
+
+            # API call
+            rc_response = requests.post(addDateExtensionCeEse_url, headers=headers, json={
+                "notfn_title": notfn_title,
+                "programme_id": prgm_id,
+                "college_id": college_id,
+                "course_id": course_id,
+                "stud_id": stud_id,
+                "end_date": end_date,
+                "remarks": remarks,
+                "created_by_id": created_by_id,
+                "semester_id":semester_id,
+            })
+            
+
+            # Check response and return status
+            if rc_response.status_code == 200:
+                return JsonResponse({'message': 'Data saved successfully'}, status=200)
+            else:
+                
+                return JsonResponse({'error': 'Failed to save data', 'details': rc_response.text}, status=rc_response.status_code)
+
+        except json.JSONDecodeError as e:
+            
+            return JsonResponse({'error': 'Invalid JSON format'}, status=400)
+        except Exception as e:
+            
+            return JsonResponse({'error': 'Internal server error', 'details': str(e)}, status=500)
+
+    return JsonResponse({'error': 'Invalid request method'}, status=405)
+
+def handle_form_submission(request):
+    if request.method == "POST":
+        # Extracting values from the POST request
+        notfn_title = request.POST.get('notfn_title')
+        admnyr = request.POST.get('admnyr')
+        sem = request.POST.get('sem')
+        college_id = request.POST.get('college_id')
+        prgm_id = request.POST.get('prgm_id')
+        course = request.POST.get('course') 
+
+        # Optionally, return a response
+        return JsonResponse({"message": "Form submitted successfully!"})
+
+    return JsonResponse({"error": "Invalid request method!"})
