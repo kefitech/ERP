@@ -1,0 +1,656 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block additional_styles %}
+    <!-- BEGIN GLOBAL MANDATORY STYLES -->
+    <link href="https://fonts.googleapis.com/css?family=Quicksand:400,500,600,700&display=swap" rel="stylesheet">
+    <!-- END GLOBAL MANDATORY STYLES -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="{% static 'plugins/flatpickr/flatpickr.css' %}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/noUiSlider/nouislider.min.css' %}" rel="stylesheet" type="text/css">
+    <!-- END THEME GLOBAL STYLES -->
+    <!-- BEGIN CUSTOM STYLE FILE -->
+    <link href="{% static 'assets/css/scrollspyNav.css' %}" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css' %}">
+    <link href="{% static 'plugins/flatpickr/custom-flatpickr.css' %}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css' %}" rel="stylesheet" type="text/css">
+    <link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css' %}" rel="stylesheet" type="text/css">
+
+    <!-- Collapsible Style -->
+    <style>
+        
+
+        
+        .content {
+            padding:  18px;
+            display: none;
+            overflow: hidden;
+            width: 100%;
+            background-color: #f1f1f1;
+            margin-left: 50px; /* Fixed left margin for Open Section 1 */
+            
+        }
+               
+        .update-btn {
+            margin-top: 20px;
+            margin-bottom: 20px; /* Bottom margin for button */
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .select-label {
+            position: absolute;
+            top: -20px;
+            left: 0;
+            font-size: 15px;
+            color: #8c12a2;
+            font-weight: bold;
+            transition: all 0.2s ease;
+            pointer-events: none; /* Prevent clicking the label */
+        }
+        
+        
+        .heading{
+            margin-left: 80px;
+            color: #8c12a2;
+
+        }
+        .increased-margin {
+            margin-left: 50px;
+        }
+        .resultincreased-margin {
+            margin-left: 50px;
+        }
+        
+    </style>
+    <style>
+        #additionalFields {
+            display: none;
+            margin-left: auto; /* Align to table's left margin */
+            margin-right: auto; /* Align to table's right margin */
+            width: 90%; /* Adjust width to match table's width */
+        }
+    
+        #additionalFields .row {
+            display: flex;
+            justify-content: space-between; /* Space out items evenly */
+            gap: 20px; /* Add spacing between columns */
+        }
+    
+        #additionalFields .col-6 {
+            flex: 1; /* Ensure equal column width */
+            max-width: 48%; /* Adjust the width if needed */
+        }
+    
+        #additionalFields .form-control, 
+        #additionalFields .select-label {
+            width: 100%; /* Ensure full width */
+        }
+    </style>
+    
+    <style>
+        #resultsTable {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+    
+        #resultsTable th, #resultsTable td 
+        {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+    
+        #resultsTable th{
+            background-color: #f4f4f4;
+        }
+    
+        .selectAll {
+            margin-left: 10px;
+        }
+    
+        .table-bordered {
+            border: 1px solid #ddd;
+        }
+    
+        /* Optional: Add hover effect on rows */
+        #resultsTable tr:hover {
+            background-color: #f1f1f1;
+        }
+        
+        #resultsSection {
+            display: none;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            margin-top: 5px; /* Reduce margin-top */
+            border-radius: 8px;
+            margin-left: 120px;
+            margin-bottom: 30px; /* Reduce bottom margin */
+        }
+        #resultsSection h4 {
+             background-color: #8c12a2; /* Add a shade to the heading */
+    color: white; /* White text for contrast */
+    padding: 10px; /* Add some padding for better appearance */
+    text-align: center; /* Center the text */
+    border-radius: 5px; /* Optional: Slightly rounded corners */
+    margin-bottom: 10px; /* Space between the heading and the table */
+    font-size: 16px; /* Adjust font size */
+    font-weight: bold; /* Make the heading bold */
+}
+        
+    </style>
+{% endblock additional_styles %}
+
+{% block content %}
+<div class="row layout-top-spacing" id="cancel-row">
+    <div class="d-flex justify-content-between w-100">
+        <div id="date_time_picker" class="layout-top-spacing">
+            <div class="seperator-header mx-3">
+                <h4 class="heading" style="color: #8c12a2;" >Extend Odd Sem Mark entry Date</h4>
+            </div>
+        </div>
+        <div>
+            <nav class="breadcrumb-one" aria-label="breadcrumb">
+                <ol class="breadcrumb bg-white mt-3">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page"><span>Extend Odd Sem Mark entry Date</span></li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Collapsible Section 1 -->
+    <div class="container">
+        <form method="POST" id="myForm" action="{% url 'handle_form_submission' %}">
+            {% csrf_token %}
+            <div class="col mb-4 increased-margin" style="margin: auto;">
+                <div class="filterz increased-margin">
+                    <div id="extendedCaContent">
+                        <div class="row form-sec">
+                            <!-- Examination Dropdown -->
+                            <div class="col-6 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" id="notfn_title" name="notfn_title" onchange="pop_College()" required>
+                                        <option value="" disabled selected></option>
+                                        {% for i in et_select %}
+                                            <option value="{{ i.notfn_title }}" data-admnyr="{{ i.regularbatch }}" data-sem="{{ i.semester_id }}">{{ i.notfn_title }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Examination</label>
+                                    <input type="hidden" value="" id="admnyr" name="admnyr">
+                                    <input type="hidden" value="" id="sem" name="sem">
+                                </div>
+                            </div>    
+    
+                            <!-- College Dropdown -->
+                            <div class="col-6 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text college_id" id="college_id" name="college_id" onchange="pop_Programme()" required>
+                                        {% for college in college_list %}
+                                            <option value="{{ college.id }}">{{ college.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">College</label>
+                                </div>
+                            </div>
+                        </div>
+    
+                        <div class="row form-sec">
+                            <!-- Programme Dropdown -->
+                            <div class="col-6 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text prgm_id" id="prgm_id" name="prgm_id" onchange="pop_course()" required>
+                                        {% for programme in programme_list %}
+                                            <option value="{{ programme.id }}">{{ programme.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Programme</label>
+                                </div>
+                            </div>        
+    
+                            <!-- Course Dropdown -->
+                            <div class="col-6 mb-4 mt-1">
+                                <div class="select">
+                                    <select class="select-text" id="course" name="course" required>
+                                        {% for course in course_list %}
+                                            <option value="{{ course.id }}">{{ course.name }}</option>
+                                        {% endfor %}
+                                    </select> 
+                                     <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Course</label> 
+                                </div>
+                            </div>                             
+                        </div>
+    
+                        <!-- Button Container (flex row to place both buttons on the same line) -->
+                        <div class="d-flex justify-content-start">
+                            <button type="button" class="btn btn-primary update-btn large-font" id="fetchDataButton">View Students</button>
+                           
+                        </div>
+                    </div>
+                </div>                                    
+            </div>   
+        </form>
+    </div>
+    <!-- Content after View Students Button -->
+    <div id="resultsSection">
+    
+    <div class="container">
+        <div id="resultsContainer" style="display: none; margin-bottom: 80px;">
+            <h4 style="background-color: inherit; padding: 5px; color: white;">Student Details</h4>
+            
+            <!-- Move this div to the top of the resultsSection -->
+            <div id="resultsTableContainer" class="resultincreased-margin" style="margin-bottom: 20px;">
+                <table class="container" id="resultsTable">
+                        <thead>
+                            <tr>
+                                <th><input type="checkbox" id="selectAll" class="selectAll"> Select All</th>
+                                <th>Student ID</th>
+                                <th>Student Name</th>
+                                <th>Course</th>
+                                <th>Extension Date</th> <!-- New column for end_date -->
+                                <th>Remarks</th> <!-- New column for remarks -->
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+
+                    
+                </div>
+
+
+                <div id="additionalFields" style="display: none;">
+                    <div class="row">
+                        <div class="col-6 mb-4 mt-1">
+                            <label for="extension_date" class="select-label">Extension Date</label>
+                            <input type="date" id="extension_date" name="extension_date" class="form-control">
+                        </div>
+                        <div class="col-6 mb-4 mt-1">
+                            <label for="reason_for_extension" class="select-label">Reason for Extension</label>
+                            <select id="reason_for_extension" name="reason_for_extension" class="form-control">
+                                <option value="" disabled selected>Select</option>
+                                <option value="1">Mark Correction</option>
+                                <option value="2">Mark Not Entered so far</option>
+                                <option value="3">Wrong Registration</option>
+                                <option value="4">Not Registered</option>
+                                <option value="5">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-6 mb-4 mt-1">
+                            <label for="remarks" class="select-label">Remarks</label>
+                            <textarea id="remarks" name="remarks" class="form-control" rows="1"></textarea>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-primary update-btn" id="updateButton">Update</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById('fetchDataButton').addEventListener('click', async function () {
+            const notfnTitle = document.getElementById('notfn_title').value;
+            const programmeId = document.getElementById('prgm_id').value;
+            const collegeId = document.getElementById('college_id').value;
+            const courseId = document.getElementById('course').value;
+            const regnStatus = [1, 12, 13, 19];
+            const prgstudId = 0;
+        
+            if (!notfnTitle || !collegeId || !courseId) {
+                alert('Please select all required fields!');
+                return;
+            }
+        
+            const url = '{% url "getexistingDetailsApi" %}';
+        
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}',
+                    },
+                    body: JSON.stringify({
+                        notfn_title: notfnTitle,
+                        prgm_id: programmeId,
+                        college_id: collegeId,
+                        regn_status: regnStatus,
+                        prgstudId: prgstudId,
+                        course_id: courseId,
+                    }),
+                });
+        
+                if (!response.ok) {
+                    throw new Error('Failed to fetch data from the server');
+                }
+        
+                const data = await response.json();
+                const students = data.Data;
+         
+        
+                if (!students || students.length === 0) {
+                    alert('No students found for the selected options.');
+                    return;
+                }
+        
+                const resultsContainer = document.getElementById('resultsContainer');
+                const resultsTable = document.getElementById('resultsTable').querySelector('tbody');
+                const additionalFields = document.getElementById('additionalFields');
+                const resultsSection = document.getElementById('resultsSection'); 
+        
+                // Clear previous results
+                resultsTable.innerHTML = '';
+        
+                // Iterate over the student data and append to the table
+                students.forEach(student => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><input type="checkbox" class="studentCheckbox" data-id="${student.stud_id}"></td>
+                        <td>${student.candcod}</td>
+                        <td style="text-align: left;">${student.studname}</td>
+                        <td style="text-align: left;">${student.prgstud_title}</td>
+                        <td>${student.end_date}</td>
+                        <td style="text-align: left;">${student.remarks}</td>
+                    `;
+                    resultsTable.appendChild(row);
+                });
+        
+                // Show results table
+                document.getElementById('resultsTable').style.display = 'table';
+                resultsSection.style.display = 'block';
+                resultsContainer.style.display = 'block';
+                additionalFields.style.display = 'block'; 
+        
+                // Handling the "Select All" checkbox
+                const selectAllCheckbox = document.getElementById('selectAll');
+                selectAllCheckbox.addEventListener('change', function () {
+                    const checkboxes = document.querySelectorAll('.studentCheckbox');
+                    checkboxes.forEach(checkbox => {
+                        checkbox.checked = selectAllCheckbox.checked;
+                    });
+                });
+        
+            } catch (error) {
+                alert('An error occurred while fetching data.');
+            }
+        });
+        // Update button click handler
+        document.getElementById('updateButton').addEventListener('click', async function () {
+            // Collect selected students' IDs
+            const selectedStudents = [];
+            document.querySelectorAll('.studentCheckbox:checked').forEach(checkbox => {
+                selectedStudents.push(checkbox.dataset.id);
+            });
+        
+            // Collect additional form data
+            const extensionDate = document.getElementById('extension_date').value;
+            const remarkss = document.getElementById('remarks').value;
+            const notfnTitle = document.getElementById('notfn_title').value;
+            const programmeId = document.getElementById('prgm_id').value; // Add programmeId here
+            const courseId = document.getElementById('course').value;
+            const semesterId = document.querySelector('#notfn_title option:checked').getAttribute('data-sem');
+            const reasonSelect = document.getElementById('reason_for_extension'); // Correctly declare and initialize reasonSelect
+            const selectedReason = reasonSelect.options[reasonSelect.selectedIndex]?.text; // Safely get the selected reason text
+            const remarks = `${selectedReason} - ${remarkss}`;
+            //const selectedReason = reasonSelect.options[reasonSelect.selectedIndex].text;
+            // const remarks= selectedReason + " - " + remarkss; 
+            // Ensure all required fields are filled
+            if (selectedStudents.length === 0) {
+                alert('Please select at least one student!');
+                return;
+            }
+        
+            if (!extensionDate || !remarks) {
+                alert('Please provide extension date and remarks!');
+                return;
+            }
+        
+            if (!programmeId || !courseId) {
+                alert('Please select Programme and Course!');
+                return;
+            }
+        
+            // Iterate through selected students to call the API for each one
+
+
+            const url = '{% url "addDateExtensionceese" %}';
+
+            // Your API endpoint
+            try {
+                for (const studentId of selectedStudents) {
+                    // Prepare data for the API call
+                    const requestData = {
+                        notfn_title: notfnTitle,
+                        prgm_id: programmeId, // Ensure programmeId is included
+                        college_id: document.getElementById('college_id').value,
+                        course_id: courseId,
+                        stud_id: studentId, // Assuming `candcod` and `stud_id` are the same
+                        extension_date: extensionDate,
+                        remarks: remarks,
+                        created_by_id: 10, // Replace with actual created_by_id (you need to pass this correctly)
+                        semester_id: semesterId,
+                    };
+        
+        
+                    // Send a POST request to the API
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': '{{ csrf_token }}', // Include CSRF token if using Django
+                        },
+                        body: JSON.stringify(requestData),
+                    });
+        
+                    const result = await response.json();
+                    if (!response.ok) {
+                        alert(`Error saving details for student ${studentId}.`);
+                        return;
+                    }
+                }
+        
+                alert('All selected student details updated successfully!');
+                // Optionally clear form fields after success
+                document.getElementById('extension_date').value = '';
+                document.getElementById('remarks').value = '';
+                document.querySelectorAll('.studentCheckbox').forEach(checkbox => {
+                    checkbox.checked = false;
+                });
+                setTimeout(() => {
+                    location.reload();
+                }, 1000); 
+            } catch (error) {
+                alert('An error occurred while saving details.');
+            }
+        });
+        
+    </script>
+    
+<script>
+    // JavaScript to enable collapsible functionality for both sections
+    document.addEventListener("DOMContentLoaded", function() {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById("extension_date").setAttribute("min", today);
+        document.getElementById("extension_date2").setAttribute("min", today);
+    });
+</script>
+
+{% endblock content %}
+
+
+
+{% block head %}
+    <script src="{%static 'plugins/perfect-scrollbar/perfect-scrollbar.min.js'%}"></script>
+    <script src="{%static 'assets/js/app.js'%}"></script>
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+    <script src="{%static 'plugins/highlight/highlight.pack.js'%}"></script>
+    <script src="{%static 'assets/js/custom.js'%}"></script>
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="{%static 'assets/js/scrollspyNav.js'%}"></script>
+    <script src="{%static 'plugins/noUiSlider/nouislider.min.js'%}"></script>
+    <script src="{%static 'plugins/noUiSlider/custom-nouiSlider.js'%}"></script>
+    <script src="{%static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js'%}"></script>
+
+    <script src="{% static 'assets/js/libs/jquery-3.1.1.min.js' %}"></script>
+    <script src="{% static 'assets/js/qr.js' %}"></script>
+    <script type="text/javascript" src="{% static 'assets/js/jquery.qrcode.min.js' %}"></script>
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+    <script>
+        const cd_select = {{ cd_select|safe }};        
+        const programSelect = document.getElementById('prgm_id');
+        const collegeSelect = document.getElementById('college_id');
+    
+        function pop_College() {
+            const collegeSelect = document.getElementById('college_id');   
+            collegeSelect.innerHTML = "";        
+        
+            // Add the 'All' option
+            
+        
+            const col_select = Array.from(new Set(cd_select.map(item => item.col_id)))
+                .map(col_id => cd_select.find(item => item.col_id === col_id));
+            col_select.sort((a, b) => a.col_cod.localeCompare(b.col_cod));
+        
+            col_select.forEach(college => {
+                const option = document.createElement('option');
+                option.value = college.col_id;
+                option.textContent = `${college.col_cod} - ${college.col_name}`;
+                collegeSelect.appendChild(option);
+            });
+            pop_Programme(); 
+        }
+        {% comment %} function pop_Programme() {             
+            const selectedColId = document.getElementById('college_id').value;
+            const ProgrammeSelect = document.getElementById('prgm_id');
+            ProgrammeSelect.innerHTML = "";
+        
+            // Add the 'All' option
+            const allOption = document.createElement('option');
+            allOption.value = "0";
+            allOption.textContent = "All"; 
+            allOption.selected = true; // Make it selected by default
+            ProgrammeSelect.appendChild(allOption);
+        
+            const filteredProgrammes = cd_select.filter(item => item.col_id == selectedColId);
+            const uniqueProgrammes = Array.from(new Set(filteredProgrammes.map(item => item.id)));
+            uniqueProgrammes.sort((a, b) => {
+                const ProgrammeA = cd_select.find(item => item.id == a);
+                const ProgrammeB = cd_select.find(item => item.id == b);
+                return ProgrammeA.code.localeCompare(ProgrammeB.code);  
+            });
+        
+            uniqueProgrammes.forEach(pgmId => {
+                const Programme = cd_select.find(item => item.id == pgmId);
+                const option = document.createElement('option'); 
+                option.value = Programme.id;
+                option.textContent = `${Programme.code} - ${Programme.title}`;
+                ProgrammeSelect.appendChild(option);
+            });
+        }  {% endcomment %}
+        function pop_Programme() {
+            const selectedColId = document.getElementById('college_id').value; // Selected college ID
+            const ProgrammeSelect = document.getElementById('prgm_id'); // Program dropdown
+            ProgrammeSelect.innerHTML = ""; // Clear current options
+        
+            let filteredProgrammes;
+        
+            // Filter programs based on selected college
+            if (selectedColId === "0") {
+                filteredProgrammes = cd_select; // All programs if no college is selected
+            } else {
+                filteredProgrammes = cd_select.filter(item => item.col_id == selectedColId);
+            }
+        
+            // Extract unique programs and sort
+            const uniqueProgrammes = Array.from(
+                new Set(filteredProgrammes.map(item => item.id)) // Get unique IDs
+            ).map(id => filteredProgrammes.find(item => item.id === id)); // Find matching program objects
+        
+            uniqueProgrammes.sort((a, b) => a.code.localeCompare(b.code)); // Sort by code
+        
+            // Populate the dropdown
+            uniqueProgrammes.forEach(programme => {
+                const option = document.createElement('option');
+                option.value = programme.id;
+                option.textContent = `${programme.code} - ${programme.title}`;
+                ProgrammeSelect.appendChild(option);
+            });
+        }
+         
+    </script>
+    <script>
+
+        document.getElementById("notfn_title").addEventListener("change", function() {
+            var selectedOption = this.options[this.selectedIndex];
+            var admnyr = selectedOption.getAttribute("data-admnyr");
+            var sem = selectedOption.getAttribute("data-sem");
+            document.getElementById("admnyr").value = admnyr;
+            document.getElementById("sem").value = sem;
+        });
+ 
+ 
+        async function pop_course() {
+            var discipline = document.getElementById("prgm_id").value;
+    var yrofadmn = document.getElementById("admnyr").value;
+    var sem = document.getElementById("sem").value;
+    var coursecategory = 0;
+    var batch_type = 'cur';
+    var desig = '{{desig}}';
+    var college_id = document.getElementById("college_id").value;
+
+    // Ensure required fields are selected before proceeding
+    if (sem == 0 || yrofadmn == 0 || discipline == 0) {
+        return;
+    }
+
+    var popSelect = document.getElementById("course");
+    popSelect.innerHTML = ""; // Clear current options
+
+    var url = "{% url 'getColYrAdSemDisCourse' %}?discipline=" + encodeURIComponent(discipline) +
+        "&yrofadmn=" + encodeURIComponent(yrofadmn) +
+        "&sem=" + encodeURIComponent(sem) +
+        "&coursecategory=" + encodeURIComponent(coursecategory) +
+        "&batch_type=" + encodeURIComponent(batch_type) +
+        "&college_id=" + encodeURIComponent(college_id);
+
+    try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        // Check if the received data is an array
+        if (Array.isArray(data.Data)) {
+            for (const pop of data.Data) {
+                var option = document.createElement("option");
+                option.value = pop.course_id;
+                option.text = pop.course_code + ' - ' + pop.course_title;
+                popSelect.appendChild(option);
+            }
+        } 
+    } catch (error) {
+        console.error("Error fetching sections:", error);
+    }
+
+    document.getElementById("submit_button").disabled = false;
+}
+  
+        
+         
+    </script>
+ 
+
+{% endblock head %}
+
+
+

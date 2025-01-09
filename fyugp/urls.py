@@ -46,6 +46,12 @@ urlpatterns = [
     path("ResultStatisticsPrint/",views.ResultStatisticsPrint,name="ResultStatisticsPrint"),    
     path('result_date_view/',views.result_date_view, name='result_date_view'),
     path('save-result-date/', views.save_result_date, name='save_result_date'),
+    path("CaEsaDateExtn/",views.CaEsaDateExtn,name="CaEsaDateExtn"),
+    path("getexistingDetailsApi/",views.getexistingDetailsApi,name="getexistingDetailsApi"),
+    path("addDateExtensionceese/",views.addDateExtensionceese,name="addDateExtensionceese"),
+    path('handle_form_submission/', views.handle_form_submission, name='handle_form_submission'),
+   
+
           
 ]
 if settings.DEBUG:
