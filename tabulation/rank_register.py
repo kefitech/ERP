@@ -1173,7 +1173,13 @@ def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
                     ).distinct('student_semester__student_details')
                 failedstudents = [i.student_semester.student_details for i in failedstudents]
                 
-                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det and i not in failedstudents ]
+                readmitted_students =  ReadmissionStudDetail.objects.filter(stud_detail_id__in = stud_details_list)
+                readmitted_stud_list = [i.stud_detail_id for i in readmitted_students]
+                readmitted_stud = StudentDetail.objects.filter(comments__istartswith = 're')
+                readmitted_studlist = [i for i in readmitted_stud]
+                
+                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det
+                                        and i not in failedstudents and i not in readmitted_stud_list and i not in readmitted_studlist]
 
                 student_sem=StudentSemester.objects.filter(student_details__in=student_details_list)
                 student_sem_list=[y.id for y in student_sem]
@@ -1223,7 +1229,13 @@ def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
                     ).distinct('student_semester__student_details')
                 failedstudents = [i.student_semester.student_details for i in failedstudents]
                     
-                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det and i not in failedstudents ]
+                readmitted_students =  ReadmissionStudDetail.objects.filter(stud_detail_id__in = stud_details_list)
+                readmitted_stud_list = [i.stud_detail_id for i in readmitted_students]
+                readmitted_stud = StudentDetail.objects.filter(comments__istartswith = 're')
+                readmitted_studlist = [i for i in readmitted_stud]
+                
+                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det
+                                        and i not in failedstudents and i not in readmitted_stud_list and i not in readmitted_studlist]
                 
                 student_sem=StudentSemester.objects.filter(student_details__in=student_details_list)
                 student_sem_list=[y.id for y in student_sem]
