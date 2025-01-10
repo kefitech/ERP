@@ -541,20 +541,22 @@ class Demandcost(ListAPIView):
                                         else:
                                             examtype=ExamRegistrationCourseMapper.objects.filter(exam_registration_id=examregid).first().exam_type_id
                                             if examtype==1:
-                                                created_on=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first().created_on
+                                                pyt_type=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
 
-                                                exam_id=ExamRegistration.objects.filter(id=examregid).first().exam_id
-                                                examreg_id=ExamRegistration.objects.filter(exam_id=exam_id).all()
-                                                demandobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id__in=examreg_id,status_id=SUCCESS_STATE).all()
-                                                exm_id=[i.id for i in examreg_id]
-                                                payment_date = Dcbhistory.objects.filter(examreg_id__in=exm_id,candidate_code=candicode).first()
-                                                if payment_date:
-                                                    remitted_date=payment_date.created_on
-                                                    remitt_date = remitted_date.replace(tzinfo=None).date()
-                                                for i in demandobj:
-                                                    demands=i.amount_to_paid
-                                                    if demands!=0:
-                                                        demand=demands
+                                                if pyt_type:
+                                                    created_on = pyt_type.created_on
+                                                    exam_id=ExamRegistration.objects.filter(id=examregid).first().exam_id
+                                                    examreg_id=ExamRegistration.objects.filter(exam_id=exam_id).all()
+                                                    demandobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id__in=examreg_id,status_id=SUCCESS_STATE).all()
+                                                    exm_id=[i.id for i in examreg_id]
+                                                    payment_date = Dcbhistory.objects.filter(examreg_id__in=exm_id,candidate_code=candicode).first()
+                                                    if payment_date:
+                                                        remitted_date=payment_date.created_on
+                                                        remitt_date = remitted_date.replace(tzinfo=None).date()
+                                                    for i in demandobj:
+                                                        demands=i.amount_to_paid
+                                                        if demands!=0:
+                                                            demand=demands
 
                                             else:
 
