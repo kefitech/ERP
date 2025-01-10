@@ -478,24 +478,34 @@ class Demandcost(ListAPIView):
                                                 corstypeid=CourseMaster.objects.filter(id=corsid).first().course_type_id
                                                 if corstypeid in (1,2,3,4,5,6,11,12,14,15,16,17,18,19,10):
                                                     fee_parameter = FeeParameters.objects.get(name='Theory per paper')
-                                                    fee_amount = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
-                                                    tfee.append(fee_amount)
+                                                    fee_def = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first()
+                                                    if fee_def:
+                                                        fee_amount = fee_def.amount
+                                                        tfee.append(fee_amount)
                                                 elif corstypeid in(8,9):
                                                     fee_parameter = FeeParameters.objects.get(name='Practical per paper')
-                                                    fee_amount = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
-                                                    pfee.append(fee_amount)
+                                                    fee_def = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first()
+                                                    if fee_def:   
+                                                        pfee.append(fee_def.amount)
                                                 elif corstypeid==7:
                                                     fee_parameter = FeeParameters.objects.get(name='Project/Thesis/Dissertation')
-                                                    fee_amount = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
-                                                    profee.append(fee_amount)
+                                                    fee_def = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first()
+                                                    if fee_def:
+                                                        profee.append(fee_def.amount)
                                             total_fee=sum(tfee)+sum(pfee)+sum(profee)
                                         fee_parameter = FeeParameters.objects.get(name='Mark list')
-                                        marklistfee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
+                                        marklist_fee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first()
+                                        if marklist_fee:
+                                            marklistfee = marklist_fee.amount
                                         fee_parameter = FeeParameters.objects.get(name='CV camp')
-                                        campfee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
+                                        camp_fee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first()
+                                        if camp_fee:
+                                            campfee = camp_fee.amount
                                         fee_parameter = FeeParameters.objects.get(name='Application')
 
-                                        applicationfee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
+                                        application_fee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first()
+                                        if application_fee:
+                                            applicationfee = application_fee.amount
                                         examid=ExamRegistration.objects.filter(id=examregid).first().exam_id
                                         created_onobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
                                         if created_onobj:
@@ -515,17 +525,24 @@ class Demandcost(ListAPIView):
                                             fine=0
                                         elif created_on>=finestartdate and created_on<=fineenddate:
                                             fee_parameter = FeeParameters.objects.get(name='With fine')
-                                            fine= FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
+                                            fine_def= FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first()
+                                            if fine_def:
+                                                fine = fine_def.amount
                                         elif created_on>=superfinestartdate and created_on<=superfinenddate:
                                             fee_parameter = FeeParameters.objects.get(name='With superfine')
-                                            fine= FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
+                                            fine_def= FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first()
+                                            if fine_def:
+                                                fine = fine_def.amount
                                         elif created_on>=penaltystartdate and created_on<=penaltyenddate:
                                             fee_parameter = FeeParameters.objects.get(name='With penalty')
-                                            fine= FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
+                                            fine_def= FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first()
+                                            if fine_def:
+                                                fine = fine_def.amount
                                         else:
                                             fee_parameter = FeeParameters.objects.get(name='With penalty')
-                                            fine= FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
-
+                                            fine_def= FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first()
+                                            if fine_def:
+                                                fine = fine_def.amount
                                         
                     
                                         if fee_consession==False:
