@@ -12,6 +12,7 @@ from util.serializers import *
 from datetime import datetime as dt  
 import requests, socket, paramiko, os 
 import json
+import psutil
  
 ######################################################################################################
 
@@ -87,8 +88,37 @@ def getuserdetails(request):
     }
     return context
 
+def get_real_ip():
+    """
+    Get the real IP address of the machine by checking all network interfaces.
+    """
+    real_ip = None
+    for interface, addresses in psutil.net_if_addrs().items():
+        for addr in addresses:
+            # Look for IPv4 addresses that are not loopback
+            if addr.family == socket.AF_INET and addr.address != "127.0.0.1":
+                real_ip = addr.address
+                break
+        if real_ip:
+            break
+    return real_ip or "0.0.0.0"  # Default to "0.0.0.0" if no valid address is found
+
+def get_client_ip(request):
+    """
+    Get the IP address of the client making the request.
+    """
+    ip_address = request.META.get('REMOTE_ADDR', '0.0.0.0')
+    # Check if the IP is a loopback address
+    if ip_address in ("127.0.0.1", "::1"):
+        # Fallback to the real IP from the server's network interfaces
+        ip_address = get_real_ip()
+    return ip_address
+
+
 def addLog(request,created_by_id, event_name, description):
-    ip_address = socket.gethostbyname(socket.gethostname())
+    # ip_address = socket.gethostbyname(socket.gethostname())
+    ip_address = get_client_ip(request)
+
     log_response = requests.post(addUserActivityLog_url, headers=headers, json={
                                                             "created_by_id":created_by_id, 
                                                             "event_name":event_name, 
@@ -1917,6 +1947,9 @@ def save_result_date(request):
             "created_by_id": created_by_id,
             "updated_by_id": updated_by_id
         }
+
+        log_select = addLog(request, created_by_id, 'Reports-Basket ', "comments-"+comments+", results_data-"+str(results_data)+
+                                    ", created_by_id-"+str(created_by_id)+", updated_by_id-"+str(updated_by_id)) 
       
         api_response = saveExamResultDate(payload)
         return JsonResponse(api_response)
@@ -2016,7 +2049,13 @@ def addDateExtensionceese(request):
                 updated_on = None
 
             # Ensure `created_by_id` comes from the context (user details)
-            created_by_id = data.get('created_by_id')    
+            created_by_id = data.get('created_by_id')   
+
+            log_select = addLog(request, created_by_id, 'Reports-Basket ', "comments-"+comments+", notfn_title-"+str(notfn_title)+
+                                    ", prgm_id-"+str(prgm_id)+", college_id-"+str(college_id)+
+                                    ", course_id-"+str(course_id)+", stud_id-"+str(stud_id)+
+                                    ", end_date-"+str(end_date)+", remarks-"+str(remarks)+
+                                    ", created_by_id-"+str(created_by_id)+", semester_id-"+str(semester_id))     
 
             # API call
             rc_response = requests.post(addDateExtensionCeEse_url, headers=headers, json={
