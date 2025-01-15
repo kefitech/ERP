@@ -236,24 +236,47 @@
                             <div class="col mb-4" style="margin: auto;">
                                 <div class="filterz">
                                     <div class="row form-sec">
-                                        <div class="col-7 mb-4 mt-1">
-                                            <div class="select">
-                                            
-                                                <select class="select-text" id="notfn_title" name="notfn_title"  required>
+                                        <div class="col-12 mb-4 mt-1">
+                                            <div class="select">                                                
+                                                <select class="select-text" id="notfn_title" name="notfn_title" onchange="pop_College()"   required>
                                                     <option value="" disabled selected></option>
                                                     {% for i  in et_select %}
                                                         {% if i.status_id == 1 %}
-                                                            <option value="{{ i.notfn_title }}">{{i.notfn_title}}</option>
-                                                        {% endif %}
+                                                            <option value="{{ i.notfn_title }}"  data-admnyr="{{ i.regularbatch }}" data-sem="{{ i.semester_id }}">{{i.notfn_title}}</option>
+                                                        {% endif %}                                                    
                                                     {% endfor %} 
                                                 </select>
                                                 
                                                 <span class="select-highlight"></span>
                                                 <span class="select-bar"></span>
                                                 <label class="select-label">Examination</label>
+                                                <input type="hidden" value="" id="admnyr" name="admnyr">
+                                                <input type="hidden" value="" id="sem" name="sem">
                                             </div>
-                                        </div>                                            
-                                    </div>  
+                                        </div>   
+                                    </div>
+                                    <div class="row form-sec">
+                                        <div class="col-6 mb-4 mt-1">
+                                            <div class="select">
+                                                <select class="select-text college_id" id="college_id" name="college_id" onchange="pop_Programme()" required>
+                                                    <option value="" disabled selected></option>                                                                                                    
+                                                </select>
+                                                <span class="select-highlight"></span>
+                                                <span class="select-bar"></span>
+                                                <label class="select-label">College</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-6 mb-4 mt-1">
+                                            <div class="select">
+                                                <select class="select-text prgm_id" id="prgm_id" name="prgm_id" onchange="pop_course()" required>
+                                                    <option value="" disabled selected></option>                                            
+                                                </select>
+                                                <span class="select-highlight"></span>
+                                                <span class="select-bar"></span>
+                                                <label class="select-label">Programme</label>
+                                            </div>
+                                        </div>        
+                                    </div>
                                     <div class="col-12" style="text-align: right; padding: 0px;">
                                         <button class="mt-1 btn btn-danger mb-1"   type="reset"  id="clrBtn" onclick="setReset()" >Reset</button> 
                                         <button class="mt-1 btn btn-primary mb-1 " type="button" id="submit_button" onclick="pop_StudList()" >Submit</button>
@@ -313,10 +336,15 @@
 <!-- BEGIN PAGE LEVEL SCRIPTS -->
 
 <script> 
-    function setReset() {     
- 
-        document.getElementById("notfn_title").selectedIndex = 0;
+    window.onload = function() {
+        document.getElementById('republish_button').disabled = true;
     }
+
+    function setReset() {      
+        document.getElementById("notfn_title").selectedIndex = 0;
+        document.getElementById('republish_button').disabled = true;
+    }
+
     function fn_selectall() {
         var checkboxes = document.querySelectorAll('input[name="chkstud"]');
         var selectAllCheckbox = document.getElementById('selectall');
@@ -324,11 +352,25 @@
           checkbox.checked = selectAllCheckbox.checked;
         });    
     }
+
     function pop_StudList() {
-        var notfnSelect = document.getElementById("notfn_title").value;
-        var url = "{% url 'getResultWithheldCands' %}?notfn_title=" + encodeURIComponent(notfnSelect);
+        var notfn_title = document.getElementById("notfn_title").value;
+        var prgm_id = document.getElementById("prgm_id").value;
+        var college_id = document.getElementById("college_id").value;
+        document.getElementById('republish_button').disabled = true;
+
+        
+        var url = "{% url 'getResultWithheldCands' %}?notfn_title=" + encodeURIComponent(notfn_title) +
+                "&prgm_id=" + encodeURIComponent(prgm_id) +
+                "&college_id=" + encodeURIComponent(college_id);
+
         var selectAllCheckbox = document.getElementById('selectall');          
         selectAllCheckbox.checked = false; 
+
+        if (notfn_title == 0 || prgm_id == 0 || college_id == 0) {
+            alert("no data");
+            return;
+        }
       
         fetch(url)
           .then(response => response.json())
@@ -350,8 +392,10 @@
                   </tr>
                 `;
                 tbody.innerHTML += row;
-              
+
+                document.getElementById('republish_button').disabled = false;              
               });
+              
             } else {
               alert("No data");
               console.error("Data received from server is not an array:", data.Data);
@@ -361,6 +405,50 @@
             console.error("Error fetching sections:", error);
           });
       }
+
 </script> 
+<script> 
+    const cd_select = {{ cd_select|safe }};        
+    const programSelect = document.getElementById('prgm_id');
+    const collegeSelect = document.getElementById('college_id');
+
+    function pop_College() {
+        const collegeSelect = document.getElementById('college_id');   
+        collegeSelect.innerHTML = "";        
+        const col_select = Array.from(new Set(cd_select.map(item => item.col_id)))
+            .map(col_id => cd_select.find(item => item.col_id === col_id));
+        col_select.sort((a, b) => a.col_cod.localeCompare(b.col_cod));
+        for (let i = 0; i < col_select.length; i++) {
+            const college = col_select[i];                 
+            const option = document.createElement('option');
+            option.value = college.col_id;
+            option.textContent = `${college.col_cod} - ${college.col_name}`;
+            option.selected = true;
+            collegeSelect.appendChild(option);
+        }
+        pop_Programme(); 
+    }
+
+    function pop_Programme() {             
+        const selectedColId = document.getElementById('college_id').value;
+        const ProgrammeSelect = document.getElementById('prgm_id');
+        ProgrammeSelect.innerHTML = '<option value="" disabled selected></option>';
+        const filteredProgrammes = cd_select.filter(item => item.col_id == selectedColId);
+        const uniqueProgrammes = Array.from(new Set(filteredProgrammes.map(item => item.id)));
+        uniqueProgrammes.sort((a, b) => {
+            const ProgrammeA = cd_select.find(item => item.id == a);
+            const ProgrammeB = cd_select.find(item => item.id == b);
+            return ProgrammeA.code.localeCompare(ProgrammeB.code);  
+        });
+        uniqueProgrammes.forEach(pgmId => {
+            const Programme = cd_select.find(item => item.id == pgmId);
+            const option = document.createElement('option'); 
+            option.value = Programme.id;
+            option.textContent = `${Programme.code} - ${Programme.title}`;
+            ProgrammeSelect.appendChild(option);
+        });
+    }
+
+    </script> 
 
 {% endblock head %}
