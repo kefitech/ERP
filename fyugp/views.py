@@ -592,7 +592,12 @@ def getCAentrdCandidates(request):
 
 def getResultWithheldCands(request):
     notfn_title = request.GET.get('notfn_title')
-    response = requests.post(getResultWithheldCands_url, headers=headers, json={"notfn_title":notfn_title})       
+    prgm_id = request.GET.get('prgm_id')
+    college_id = request.GET.get('college_id')
+    response = requests.post(getResultWithheldCands_url, headers=headers, json={"notfn_title":notfn_title,
+                                                                                "prgm_id":prgm_id,
+                                                                                "college_id":college_id
+                                                                                })       
     if response.status_code == 200:
         select = response.json()
     return JsonResponse({'Data': select})
@@ -660,9 +665,9 @@ def DateExtnClgBasket(request):
         ip_select = getInstitutionPlanDetails(request)  
         if ip_select is not None:  
             for item in ip_select:
-                date_obj = datetime.strptime(item['activefrom'], '%a, %d %b %Y %H:%M:%S %Z')
+                date_obj = datetime.datetime.strptime(item['activefrom'], '%a, %d %b %Y %H:%M:%S %Z')
                 item['activefrom'] = date_obj.strftime('%d %b %Y')
-                date_obj = datetime.strptime(item['activeto'], '%a, %d %b %Y %H:%M:%S %Z')
+                date_obj = datetime.datetime.strptime(item['activeto'], '%a, %d %b %Y %H:%M:%S %Z')
                 item['activeto'] = date_obj.strftime('%d %b %Y')
 
         context = {
@@ -1668,11 +1673,20 @@ def OddSemTSSubmit(request):
 
 def ResultRepublish(request):
     try:
-        et_select = getExamDetails(request)                   
+        et_select = getExamDetails(request)  
+        cd_select = getColDisc(request) 
+        col_select = sorted(list({(i['col_id'], i['col_name'], i['col_cod']) for i in cd_select}), key=lambda x: x[1])
+        prg_select = sorted(list({(i['id'], i['title'], i['code']) for i in cd_select}), key=lambda x: x[1])
+                        
         context = {
-               'et_select':et_select
+               'et_select':et_select,
+               'cd_select':cd_select,
+               'col_select':col_select,
+               'prg_select':prg_select
         }  
         return render(request, 'result_republish.html',context)
+    
+ 
     except Exception as e:
         logger.error(e, exc_info=True)
         return pagination_response(
