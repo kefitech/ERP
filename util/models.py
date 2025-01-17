@@ -3215,8 +3215,8 @@ class PLVFAdditionalMarkEntry(Base):
         db_table = "pgd_plvf_addtnl_mrk"
 
 class MarkUploadLog(Base):
-    request = models.CharField(max_length=5000)
-    response = models.CharField(max_length=5000)
+    request = models.CharField(max_length=50000)
+    response = models.CharField(max_length=50000)
 
     class Meta:
         db_table = "pgd_mrk_dfm_upload_log"
