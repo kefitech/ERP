@@ -7619,7 +7619,15 @@ class UGMarkListGenerate(APIView):
                                                 (str(myStr).encode())
                                             )
                             
-                                       
+                                
+                                if check_intern_improv.id == 2 : # CA Improvement case
+
+                                    lenth = len(intern.internal_mark) - 1
+                                    myStr = intern.internal_mark[2:lenth]
+
+                                    decrypted_message = f_mark.decrypt(
+                                        (str(myStr).encode())
+                                    )
 
                                 # else:
 
@@ -20969,36 +20977,42 @@ class MarklistPortal(APIView):
                             # ("intern enteered")
 
                             check_intern_improv = intern.internal_mark_type
-                            if check_intern_improv:
+                            
+                            if check_intern_improv :
 
-                                # studsemcrs= intern.student_semester_course.id
+                                internexam=intern.exam # CA supplemtry
                                 
                                 
-                                # examcrs = ExamRegistrationCourseMapper.objects.filter(
-                                #  student_semester_course=studsemcrs
-                                # ).exclude(status_id__in=[69,26,25])
-
-                                # for extype in examcrs:
+                                if internexam:
                                     
-                                    # if extype.exam_type.id == 3:
-                                    #     exmreg_id = extype.exam_registration.id
-                                        
-                                        
-                                        # Ensure you get a single instance of ExamRegistration
+                                    exmreg_id=intern.exam.id
                                 
-                                        # exam_registration = ExamRegistration.objects.get(id=exmreg_id)
-                                        
-                                        # Now get the single instance of Examination
-                                        # exam_code = Examination.objects.get(id=exam_registration.exam.id).code
-                                exmreg_id=intern.exam.id
+                                    exam_code = Examination.objects.get(id=exmreg_id).code
+                                    
+                                    current_examcode=int(current_examcode)
+                                    exam_code=int(exam_code)
                                 
-                                exam_code = Examination.objects.get(id=exmreg_id).code
-                                
-                                current_examcode=int(current_examcode)
-                                exam_code=int(exam_code)
-                               
 
-                                if current_examcode >= exam_code:
+                                    if current_examcode >= exam_code:
+
+                                        lenth = len(intern.internal_mark) - 1
+                                        myStr = intern.internal_mark[2:lenth]
+
+                                        decrypted_message = f_mark.decrypt(
+                                            (str(myStr).encode())
+                                        )
+                                    else :
+
+                                        lenth = len(intern.old_internal) - 1
+                                        myStr = intern.old_internal[2:lenth]
+
+                                        decrypted_message = f_mark.decrypt(
+                                            (str(myStr).encode())
+                                        )
+                    
+                            
+
+                                if check_intern_improv.id == 2 : # CA Improvement case
 
                                     lenth = len(intern.internal_mark) - 1
                                     myStr = intern.internal_mark[2:lenth]
@@ -21006,15 +21020,8 @@ class MarklistPortal(APIView):
                                     decrypted_message = f_mark.decrypt(
                                         (str(myStr).encode())
                                     )
-                                else :
 
-                                    lenth = len(intern.old_internal) - 1
-                                    myStr = intern.old_internal[2:lenth]
 
-                                    decrypted_message = f_mark.decrypt(
-                                        (str(myStr).encode())
-                                    )
-                    
                             else :    
 
                                 lenth = len(intern.internal_mark) - 1
