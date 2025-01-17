@@ -1,7 +1,7 @@
 from django.urls import path,include
 from . import student_grievance
 from . import notional_registration
-from . import studenthistory
+from . import studenthistory,offlineexam_registartion,semreg_revert
 urlpatterns = [
 
     path('stud-grievance-list',student_grievance.StudentGrievanceList.as_view(),name='stud-grievance-list'),
@@ -37,6 +37,41 @@ urlpatterns = [
         'studenthistory',
         studenthistory.studenthistory.as_view(),
         name='studenthistory'
-    )  
-    
+    ), 
+    path(
+        'OfflineExamRegistartion',
+        offlineexam_registartion.OfflineExamRegistartion.as_view(),
+        name='OfflineExamRegistartion'
+    ),
+    path(
+        'OfflineExamRegistartionStudentDetails',
+        offlineexam_registartion.OfflineExamRegistartionStudentDetails.as_view(),
+        name='OfflineExamRegistartionStudentDetails'
+    ),
+    path(
+        'OfllineExamRegSemesterCoursesFetch',
+        offlineexam_registartion.OfllineExamRegSemesterCoursesFetch.as_view(),
+        name='OfllineExamRegSemesterCoursesFetch'
+    ),
+    path(
+        'OfflineExamRegSemesterRegistration',
+        offlineexam_registartion.OfflineExamRegSemesterRegistration.as_view(),
+        name='OfflineExamRegSemesterRegistration'
+    ),
+    path(
+        'OfllineExamRegCoursesFetch',
+        offlineexam_registartion.OfllineExamRegCoursesFetch.as_view(),
+        name='OfllineExamRegCoursesFetch'
+    ),
+    path(
+        'OfllineExamRegPaymentDetails',
+        offlineexam_registartion.OfllineExamRegPaymentDetails.as_view(),
+        name='OfllineExamRegPaymentDetails'
+    ),
+    path(
+        'OfflineStudExamRegistration',
+        offlineexam_registartion.OfflineStudExamRegistration.as_view(),
+        name='OfflineStudExamRegistration'
+    ),
+   
 ]
