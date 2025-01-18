@@ -1585,6 +1585,7 @@ class ConsolidatedMarkListGenerate(APIView):
                                     x = float(ext["final"])
                                 else:
                                     x = float(ext["final"]) + float(inte["intern"])
+                                    x = float(str(x)[:str(x).find('.') + 3])
                                 external_data.append(
                                     {
                                         "externalstatus": ext[
