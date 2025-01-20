@@ -74,6 +74,7 @@ editResultStatus_url = URL + "/editResultStatus"
 getExamRegisteredCandsCA_url = URL + "/getExamRegisteredCandsCA"
 getexistingDetailsApi_url = URL + "/getExamRegisteredCandsForDateExtension"
 addDateExtensionCeEse_url=URL+"/addDateExtensionCeEse"
+getRevaluation_Report_url=URL + "/getRevaluationRegisteredCandsForReports"
 
 ######################################################################################################
 
@@ -2101,3 +2102,68 @@ def handle_form_submission(request):
         return JsonResponse({"message": "Form submitted successfully!"})
 
     return JsonResponse({"error": "Invalid request method!"})
+
+def RevaluationReports(request):
+    try:
+        et_select = getExamDetails(request)        
+        context = {
+               'et_select':et_select,              
+        }  
+        return render(request, 'revaluation_reports.html',context)
+    except Exception as e:
+        logger.error(e, exc_info=True)
+        return pagination_response(
+            False,
+            INTERNAL_SERVER_ERROR,
+            {},
+            BAD_GATEWAY_ERROR_CODE,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
+def getRevlauationRegCandDet(request):
+    if request.method == "POST":
+        try:
+            # Parse JSON data from request body
+            data = json.loads(request.body)
+            
+            mod_value = int(data.get('mod_value', 0))  # Extract mod_value from data
+            notfn_title = data.get('exam', '0')
+            prgm_id = data.get('prgm_id', '0')
+            college_id = data.get('college_id', '0')
+            regn_status = data.get('regn_status', '0')
+            prgstud_id = data.get('prgstudId', '0')
+            course_id = data.get('course_id', '0')
+            
+            # Example URL and headers for your API request
+           
+            
+            # Send API request
+            response = requests.post(getRevaluation_Report_url, headers=headers,
+                                     json={
+                                         "mod_value": mod_value,
+                                         "notfn_title": notfn_title,
+                                         "prgm_id": prgm_id,
+                                         "college_id": college_id,
+                                         "regn_status": regn_status,
+                                         "prgstud_id": prgstud_id,
+                                         "course_id": course_id
+                                     })
+            
+            # Check if the response was successful
+            if response.status_code == 200:
+                report_data = response.json()  # Assuming response is in JSON format
+                
+                # Return the response data
+                return JsonResponse({
+                    "mod_value": mod_value,
+                    "report_data": report_data
+                })
+            else:
+                return JsonResponse({"error": "Failed to fetch data from API"}, status=response.status_code)
+        
+        except json.JSONDecodeError as e:
+            return JsonResponse({"error": "Invalid JSON format"}, status=400)
+        
+        except Exception as e:
+            return JsonResponse({"error": str(e)}, status=500)
+    
+    return JsonResponse({"error": "Invalid request method"}, status=405)
