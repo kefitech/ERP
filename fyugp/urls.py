@@ -50,6 +50,8 @@ urlpatterns = [
     path("getexistingDetailsApi/",views.getexistingDetailsApi,name="getexistingDetailsApi"),
     path("addDateExtensionceese/",views.addDateExtensionceese,name="addDateExtensionceese"),
     path('handle_form_submission/', views.handle_form_submission, name='handle_form_submission'),
+    path("RevaluationReports/",views.RevaluationReports,name="RevaluationReports"),
+    path("getRevlauationRegCandDet/",views.getRevlauationRegCandDet,name="getRevlauationRegCandDet"),
    
 
           
