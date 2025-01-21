@@ -883,8 +883,10 @@
 
 <script>
     var token = '{{csrf_token}}'
-        $("#button1").click(function () {
+        $("#button1").one("click",function () {
             purposeList = []
+            $(this).prop("disabled", true);
+
             var sample_dict1 = { "purposeId": $("#purposeId1").val(), "startDate": $("#startDate1").val(), "endDate": $("#endDate1").val() }
             var sample_dict2 = { "purposeId": $("#purposeId2").val(), "startDate": $("#startDate2").val(), "endDate": $("#endDate2").val() }
             var sample_dict3 = { "purposeId": $("#purposeId3").val(), "startDate": $("#startDate3").val(), "endDate": $("#endDate3").val() }
