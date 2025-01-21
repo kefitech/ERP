@@ -100,6 +100,7 @@
     <div class="container mt-4 mb-5" id="revaluation-report-container" style="display: none;">
         <div class="shadow p-4 rounded">
             <h5 class="mb-4 text-center">Revaluation Report</h5>
+            <h6 id="selected-exam-container-1" class="mb-4 text-left" style="font-weight: bold;"></h6> <!-- Placeholder for exam title -->
             <table class="table table-striped">
                 <thead>
                     <tr>
@@ -125,6 +126,7 @@
     <div class="container mt-4 mb-5" id="revaluation-report-mod2" style="display: none;">
         <div class="shadow p-4 rounded">
             <h5 class="mb-4 text-center">Revaluation Report</h5>
+            <h6 id="selected-exam-container-2" class="mb-4 text-left" style="font-weight: bold;"></h6> <!-- Placeholder for exam title -->
             <table class="table table-striped">
                 <thead>
                     <tr>
@@ -149,6 +151,7 @@
     <div class="container mt-4 mb-5" id="revaluation-report-district-wise" style="display: none;">
         <div class="shadow p-4 rounded">
             <h5 class="mb-4 text-center">District Wise Report</h5>
+            <h6 id="selected-exam-container-3" class="mb-4 text-left" style="font-weight: bold;"></h6> <!-- Placeholder for exam title -->
             <table class="table table-striped">
                 <thead>
                     <tr>
@@ -192,7 +195,7 @@
         document.querySelectorAll('form').forEach(form => {
             form.addEventListener('submit', function(event) {
                 event.preventDefault(); // Prevent the default form submission behavior
-    
+                updateSelectedExam(); 
                 const formData = new FormData(form);
                 const data = {};
     
@@ -505,7 +508,7 @@
                     contentHtml = `
                     <div class="d-flex mb-4 mt-1" style="margin-left: 20px;">
                         <div class="select" style="flex: 1; margin-right: 10px;">
-                            <select class="select-text w-100" id="exam" name="exam" onchange="pop_College()" required style="width: 100%; max-width: 600px; padding: 10px;">
+                            <select class="select-text w-100" id="exam" name="exam" onchange="updateSelectedExam()" required style="width: 100%; max-width: 600px; padding: 10px;">
                                 <option value="" disabled selected></option>
                                 {% for i in et_select %}
                                     <option value="{{ i.notfn_title }}" data-admnyr="{{ i.regularbatch }}" data-sem="{{ i.semester_id }}">
@@ -541,6 +544,17 @@
             // Set the content and show the container
             dynamicContent.innerHTML = contentHtml;
             dynamicContainer.style.display = 'block';
+            updateSelectedExam();
+        }
+        function updateSelectedExam() {
+            const examSelect = document.getElementById('exam');
+            const selectedExam = examSelect.options[examSelect.selectedIndex].text;
+        
+            // Update the selected exam in all relevant containers
+            const examContainers = document.querySelectorAll('[id^="selected-exam-container-"]');
+            examContainers.forEach(container => {
+                container.innerText = `Selected Exam: ${selectedExam}`;
+            });
         }
     </script>
 {% endblock content %}
