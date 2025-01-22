@@ -1,7 +1,7 @@
 from django.urls import path,include
 from . import student_grievance
 from . import notional_registration
-from . import studenthistory,offlineexam_registartion,specialexam
+from . import studenthistory,offlineexam_registartion,specialexam,semreg_revert
 urlpatterns = [
 
     path('stud-grievance-list',student_grievance.StudentGrievanceList.as_view(),name='stud-grievance-list'),
@@ -39,9 +39,9 @@ urlpatterns = [
         name='studenthistory'
     ), 
     path(
-        'OfflineExamRegistartion',
-        offlineexam_registartion.OfflineExamRegistartion.as_view(),
-        name='OfflineExamRegistartion'
+        'OfflineExamRegistration',
+        offlineexam_registartion.OfflineExamRegistration.as_view(),
+        name='OfflineExamRegistration'
     ),
     path(
         'OfflineExamRegistartionStudentDetails',
@@ -97,5 +97,15 @@ urlpatterns = [
         'specialexamrevert',
         specialexam.SpecialExamRevert.as_view(),
         name='specialexamrevert'
+    ), 
+    path(
+        'SemesterRegStudRevert',
+        semreg_revert.SemesterRegStudRevert.as_view(),
+        name='SemesterRegStudRevert'
     ),  
+    path(
+        'StudSemesterRegStudRevert',
+        semreg_revert.StudSemesterRegStudRevert.as_view(),
+        name='StudSemesterRegStudRevert'
+    ),   
 ]

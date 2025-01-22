@@ -396,7 +396,7 @@
                                         </div>
                                     </td>
                                 </tr>
-                                <tr>
+                                <!-- <tr>
                                   <th style="padding: 3px;">Select the Exam Reg Type</th>
                                   <td style="padding: 3px;">&nbsp;:&nbsp;</td>
                                   <td  style="padding: 3px;">
@@ -410,7 +410,7 @@
                                     </div>
 
                                   </td>
-                                </tr>
+                                </tr> -->
                                 <tr>
                                   <th style="padding: 3px;">Select the ExamCode</th>
                                   <td style="padding: 3px;">&nbsp;:&nbsp;</td>
@@ -928,6 +928,7 @@ $(document).on('click', "a.view_button", function () {
         },
         success: function (res) {
             var courses = res.data.course;
+            console.log("courses///1245////",courses)
             // var maxmark = res.data.maxmark;
 
             var stuname = res.data.studentname;
@@ -941,17 +942,84 @@ $(document).on('click', "a.view_button", function () {
           
 
             $('#stu_name').text(stuname)
-            for (i = 0; i < courses.length; i++) {
+            // for (i = 0; i < courses.length; i++) {
 
-                student_details.innerHTML += `
-                    <tr class="table_row">
+            //     student_details.innerHTML += `
 
-                        <td class="stud_name"><input type="checkbox" class="big-checkbox" id="checkbox`+ i + `" /><label for="checkbox` + i + `">` + courses[i].name + `</label></td>
-                        <td style="text-transform:uppercase" class="courseid" id='stucrsid' hidden>`+ courses[i].stusemcrsid + `</td>
-                    </tr>`
+            //         <tr class="table_row">
+            //             <td class="stud_name"><input type="checkbox" class="big-checkbox" id="checkbox`+ i + `" /><label for="checkbox` + i + `">` + courses[i].name + `</label></td>
+            //             <td style="text-transform:uppercase" class="courseid" id='stucrsid' hidden>`+ courses[i].stusemcrsid + `</td>
+            //         </tr>`
 
 
+            // }
+            // Separate courses based on status
+            let improvementCourses = courses.filter(course => course.studcorsstatusId === 48);
+            let supplementaryCourses = courses.filter(course => course.studcorsstatusId === 49);
+            let otherCourses = courses.filter(course => course.studcorsstatusId !== 48 && course.studcorsstatusId !== 49 );
+            console.log("otherCoursesotherCourses///",otherCourses)
+
+            // Initialize HTML content
+            let htmlContent = "";
+
+              // Add Improvement section if there are any courses with status 48
+            if (improvementCourses.length > 0) {
+                  htmlContent += `<h2>Improvement</h2>`;
+                  improvementCourses.forEach((course, i) => {
+                      htmlContent += `
+                          <tr class="table_row">
+                              <td class="stud_name">
+                                  <input type="checkbox" class="big-checkbox" id="checkbox_improve_${i}" />
+                                  <label for="checkbox_improve_${i}">${course.name}</label>
+                              </td>
+                              <td style="text-transform:uppercase" class="courseid" id='stucrsid' hidden>
+                                  ${course.stusemcrsid}
+                              </td>
+                          </tr>
+                      `;
+                  });
             }
+
+              // Add Supplementary section if there are any courses with status 49
+              if (supplementaryCourses.length > 0) {
+                  htmlContent += `<h2>Supplementary</h2>`;
+                  supplementaryCourses.forEach((course, i) => {
+                      htmlContent += `
+                          <tr class="table_row">
+                              <td class="stud_name">
+                                  <input type="checkbox" class="big-checkbox" id="checkbox_supp_${i}" />
+                                  <label for="checkbox_supp_${i}">${course.name}</label>
+                              </td>
+                              <td style="text-transform:uppercase" class="courseid" id='stucrsid' hidden>
+                                  ${course.stusemcrsid}
+                              </td>
+                          </tr>
+                      `;
+                  });
+              }
+              if (otherCourses.length > 0) {
+                // Add remaining courses without any heading
+                htmlContent += `<h2>Regular</h2>`;
+                otherCourses.forEach((course, i) => {
+                  console.log("iiiiiiiiiiiiiii")
+                    htmlContent += `
+                        <tr class="table_row">
+                            <td class="stud_name">
+                                <input type="checkbox" class="big-checkbox" id="checkbox_other_${i}" />
+                                <label for="checkbox_other_${i}">${course.name}</label>
+                            </td>
+                            <td style="text-transform:uppercase" class="courseid" id='stucrsid' hidden>
+                                ${course.stusemcrsid}
+                            </td>
+                        </tr>
+                    `;
+                });
+              }
+            console.log("oooooooo",htmlContent)
+
+            // Append the generated HTML to your table
+            document.getElementById("student_details").innerHTML = htmlContent;
+
         }
     })
 })
@@ -986,7 +1054,7 @@ $("#save_button").click(function () {
           html: `
                   <p>
                     <strong>Receipt Date:</strong> ${data.receiptDate}<br>
-                    <strong>Amount:</strong>$${data.amount}
+                    <strong>Amount:</strong>&#x20B9;${data.amount}
                   </p>
                 `,          
           type: 'info',
@@ -1001,7 +1069,6 @@ $("#save_button").click(function () {
             var candid = $('#candid').val();
             var sem = $('#sem_num').val();
             var exm_code=$('#examcode').val();
-            var exam_reg_type=$('#exam_reg_type').val();
             $.ajax({
               headers: {
                 'Content-Type': 'application/json',
@@ -1016,12 +1083,15 @@ $("#save_button").click(function () {
               "crsidmark": inputdata,
               "op_paymnt_id":studopid,
               "exam_code":exm_code,
-              "exam_reg_type":exam_reg_type
                 
               }),
               success: function (res) {
                 if(res.data==1){
-                  alert("Exam Registration Done");
+                  alert("Exam Registration Already Done!");
+                }else if(res.data==3){
+                  alert("Malpractice Found!");
+                }else if (res.data==4){
+                  alert("This OP ID is  Invalid!");
                 }else{
                   alert("Offline Exam Registration Successful");
                 }

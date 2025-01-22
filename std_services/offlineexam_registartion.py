@@ -49,7 +49,7 @@ def txt_encrypt(message):
 
     except Exception as e:
         logger.error(e, exc_info=True)
-class OfflineExamRegistartion(APIView):
+class OfflineExamRegistration(APIView):
     def get(self,request):
         return format_response(
             True,
@@ -211,8 +211,9 @@ class OfllineExamRegCoursesFetch(APIView):
                 ).order_by('id')
                 crs_lis=[]
                 # Construct a list of courses with their IDs, codes, and names
-                crs_lis = [{'stusemcrsid': i.id,'code': i.prgm_sem_course.course.code,'name': f"{i.prgm_sem_course.course.name} ({i.prgm_sem_course.sub_course.name})--{i.prgm_sem_course.course.code}" if i.prgm_sem_course.sub_course else f'{i.prgm_sem_course.course.name}--{i.prgm_sem_course.course.code}'} 
+                crs_lis = [{'stusemcrsid': i.id,'studcorsstatus_id':i.status_id,'code': i.prgm_sem_course.course.code,'name': f"{i.prgm_sem_course.course.name} ({i.prgm_sem_course.sub_course.name})--{i.prgm_sem_course.course.code}" if i.prgm_sem_course.sub_course else f'{i.prgm_sem_course.course.name}--{i.prgm_sem_course.course.code}'} 
                 for i in crs]
+                print("crs_liscrs_liscrs_liscrs_lis////",crs_lis)
            
                 # Return the formatted response with the student name and courses list
                 return format_response(
@@ -236,6 +237,7 @@ class OfllineExamRegPaymentDetails(APIView):
         try:
             canop_paymnt_id = request.data.get("op_paymnt_id")
             receipt_nme=kucash_receipt_master.objects.filter(rcpt_num=canop_paymnt_id).first()
+            print("receipt_nmereceipt_nme////",receipt_nme)
             receipt_details = {
                 'receipt_date': receipt_nme.rcpt_date_time.strftime('%Y-%m-%d'),  # Format datetime as a string
                 'amount': float(receipt_nme.amount)  # Convert Decimal to float
@@ -266,13 +268,30 @@ class OfflineStudExamRegistration(APIView):
             exam_id=request.data.get("exam_code")
             candid = request.data.get("candid")
             sem = request.data.get("sem")
-            exam_reg_type=request.data.get("exam_reg_type")
             student=User.objects.filter(username=candid).last()
             stud_sem_detal_fetch=(StudentSemester.objects.filter(student_details__candidate_code=candid,
                 colg_batch_prgm_sem__prgm_semester__semester__title=sem).first()
             )
             prog_code=stud_sem_detal_fetch.colg_batch_prgm_sem.college_batch_prgm.college_programm.programme.code
             exam_code=Examination.objects.get(id=exam_id)
+            receipt_nme=kucash_receipt_master.objects.filter(rcpt_num=canop_paymnt_id,comments="OfflineExamRegistration").first()
+            if receipt_nme:
+                return format_response(
+                    success=True,
+                    data=4,
+                    message=FETCH_SUCCESS_MSG,
+                    status_code=status.HTTP_200_OK,
+                    template_name="offineexmreg.html"
+                )
+            smp_obj=Smpstatushistory.objects.filter(candidate_code=candid,status_id=ACTIVE_STATE).exists()
+            if smp_obj:
+                return format_response(
+                    success=True,
+                    data=3,
+                    message=FETCH_SUCCESS_MSG,
+                    status_code=status.HTTP_200_OK,
+                    template_name="offineexmreg.html"
+                )
             exm_reg_exist=ExamRegistration.objects.filter(exam=exam_code,student_semester=stud_sem_detal_fetch).exclude(status_id__in=[DELETE_STATE,PENDING_STATE])
             if exm_reg_exist.exists():
                 return format_response(
@@ -294,7 +313,6 @@ class OfflineStudExamRegistration(APIView):
                     )
             reg_sem_id=ExamRegistration.objects.get(id=exm_reg.id)
             
-            exm_typ=ExamRegistrationTypeMaster.objects.get(code=exam_reg_type)
             reg_date_string = datetime.datetime.now().strftime("%Y%m%d%H%M%S")
             exam_center = ExaminationCenter.objects.get(
                     College=stud_sem_detal_fetch.colg_batch_prgm_sem.college_batch_prgm.college_programm.college_department.college
@@ -310,9 +328,15 @@ class OfflineStudExamRegistration(APIView):
             )
             exam_registration_centre.save()
             #Registering exam courses and digital false number
-            
+            exam_type_mapping = {
+                48: "102",
+                49: "103",
+            }
+                            
             for i in crsidmark:
                 stu_sem_crs=StudentSemesterCourse.objects.get(id=i)
+                exm_typ_code = exam_type_mapping.get(stu_sem_crs.status_id, "101")  # Default to "101"
+                exm_typ = ExamRegistrationTypeMaster.objects.get(code=exm_typ_code)
                 exm_crs_reg=ExamRegistrationCourseMapper.objects.create(
                         exam_registration=reg_sem_id,
                         exam_type=exm_typ,
@@ -339,6 +363,7 @@ class OfflineStudExamRegistration(APIView):
                 kucash_receipt_obj.created_by=student
                 kucash_receipt_obj.exam_registration=reg_sem_id
                 kucash_receipt_obj.payment_status_id=SUCCESS_STATUS
+                kucash_receipt_obj.comments="OfflineExamRegistration"
                 kucash_receipt_obj.save()
             exm_reg_payment=ExamRegistrationPaymentType.objects.create(
                 exam_registration=reg_sem_id,
