@@ -1,0 +1,746 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block additional_styles %}
+
+
+<!--  BEGIN CUSTOM STYLE FILE  -->
+
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css' %}">
+<link href="{% static 'plugins/flatpickr/custom-flatpickr.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css' %}" rel="stylesheet" type="text/css">
+<!--  BEGIN CUSTOM STYLE FILE  -->
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/select2/select2.min.css' %}">
+<!--  END CUSTOM STYLE FILE  -->
+
+
+<style>
+  /* Scaling the size of the checkbox */
+  .big-checkbox {
+    transform: scale(1);
+    margin-right: 10px;
+    /* Scale the size of the checkbox */
+  }
+</style>
+<style>
+  /* Hide the up and down arrows */
+  input.internalmarks[type="number"]::-webkit-outer-spin-button,
+  input.internalmarks[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+</style>
+<style>
+  #tag-container {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    border: 1px solid #ced4da;
+    padding: 5px;
+    height: auto;
+    /* Adjust the height if needed */
+  }
+
+  #tag-container input {
+    border: none;
+    outline: none;
+    flex: 1;
+    min-width: 150px;
+  }
+
+  .tag {
+    background-color: #e9ecef;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    margin-right: 5px;
+    padding: 5px;
+  }
+
+  .tag .remove-btn {
+    background: none;
+    border: none;
+    margin-left: 5px;
+    cursor: pointer;
+  }
+</style>
+<style>
+  #dbl {
+    display: none;
+  }
+
+  #dblz {
+    display: none;
+  }
+
+  #add {
+    display: none;
+  }
+
+  .clipboard {
+    background-color: #f1f2f3;
+    padding: 20px;
+    border-radius: 6px;
+  }
+
+  .general-info .info .dropify-wrapper {
+    margin: auto;
+  }
+
+  .general-info .info .upload p {
+    text-align: center;
+  }
+
+  input[readonly]+label {
+
+    top: -15px;
+
+    font-size: 14px;
+
+    transform: translateY(0);
+
+    left: 15px;
+
+    opacity: 1;
+
+    color: #8f12a5;
+
+  }
+</style>
+<!--  END CUSTOM STYLE FILE  -->
+<style>
+  input[type=date]:required:invalid::-webkit-datetime-edit {
+    color: transparent;
+  }
+
+  input[type=date]:focus::-webkit-datetime-edit {
+    color: black !important;
+  }
+
+  input[type=month]:required:invalid::-webkit-datetime-edit {
+    color: transparent;
+  }
+
+  input[type=month]:focus::-webkit-datetime-edit {
+    color: black !important;
+  }
+
+  #tag-container {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    border: 1px solid #ced4da;
+    padding: 5px;
+    height: auto;
+    /* Adjust the height if needed */
+  }
+
+  #tag-container input {
+    border: none;
+    outline: none;
+    flex: 1 0 auto;
+    min-width: 150px;
+    order: -1;
+    /* Keep input at the left */
+  }
+
+  .tag {
+    background-color: #e9ecef;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    margin-right: 5px;
+    padding: 5px;
+    flex: 0 0 auto;
+    /* Ensure tags don't shrink or grow */
+  }
+
+  .tag .remove-btn {
+    background: none;
+    border: none;
+    margin-left: 5px;
+    cursor: pointer;
+  }
+</style>
+
+
+<!-- BEGIN PAGE LEVEL STYLES -->
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+<!-- END PAGE LEVEL STYLES -->
+
+<!--  BEGIN CUSTOM STYLE FILE  -->
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/dropify/dropify.min.css' %}">
+<link href="{% static 'assets/css/users/account-setting.css' %}" rel="stylesheet" type="text/css' %}" />
+<!--  END CUSTOM STYLE FILE  -->
+{% endblock additional_styles %}
+
+{% block content %}
+
+
+<!--  BEGIN CONTENT AREA  -->
+<div class="row layout-top-spacing" id="cancel-row">
+  <div class="d-flex justify-content-between w-100">
+    <div id="date_time_picker" class=" layout-top-spacing">
+      <div class="seperator-header mx-3">
+        <h4 class="">&nbsp &nbsp Special Exam</h4>
+      </div>
+    </div>
+    <div>
+      <nav class="breadcrumb-one" aria-label="breadcrumb">
+        <ol class="breadcrumb bg-white mt-3">
+          <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+          <li class="breadcrumb-item active" aria-current="page"><span>Special Exam</span>
+          </li>
+        </ol>
+      </nav>
+    </div>
+  </div>
+  <div class="container">
+    <div class="pl -4">
+      <div class="col mb-4" style="margin: auto;">
+        <div class="filterz" id="filterz">
+          <div class="row">
+            <div class="col">
+              <label for="candid-input">Candidate Code</label>
+              <div id="tag-container" class="form-control">
+                <input type="tel" id="candid" placeholder="Enter code" style="height: 33px;">
+              </div>
+            </div>
+            <div class="col">
+              <label>Semester</label>
+              <select class="form-control" id="sem" ">
+                <option value="" disabled selected></option>
+              </select>
+            </div>
+            <div class=" col">
+                <label>Exam Code</label>
+                <select class="form-control" id="exm_code" ">
+                <option value="" disabled selected></option>
+              </select>
+            </div>
+            <div class=" col">
+                  <label>Course</label>
+                  <select class="form-control" id="exm_crs">
+                    <option value="" disabled selected></option>
+                  </select>
+            </div>
+          </div>
+          <br>
+          <div class="row">
+            <div class="col">
+              <label for="candid">QP Code</label>
+              <input class="form-control" type="tel" required="required" id="qpcode">
+            </div>
+            <div class="col">
+              <label for="dateField">Date</label>
+              <input class="form-control" type="date" required="required" id="date" name="dateField">
+            </div>
+            <div class="col">
+              <label for="timeField">Start Time</label>
+              <input class="form-control" type="time" required="required" id="starttime" name="timeField">
+            </div>
+            <div class="col">
+              <label for="timeField">End Time</label>
+              <input class="form-control" type="time" required="required" id="endtime" name="timeField">
+            </div>
+          </div>
+          <br>
+          <div class="col-12" style="text-align: right; padding: 0px;" id="RSbutton">
+            <button class="mt-1 btn btn-danger mb-1" type="reset" onclick="resetbutton()">Reset</button>
+            <button class="mt-1 btn btn-primary mb-1" type="submit" id="submitbutton" disabled
+              onclick="F()">Submit</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="container">
+    <div class="pl -4">
+      <div class="col mb-4" style="margin: auto;">
+        <div class="row layout-top-spacing">
+          <div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0">
+            <div class="widget-content br-6">
+              <div class="table-responsive mb-4 mt-3">
+                <table id="style-32" class="table style-3" style="width:100%">
+                  <thead id="table_head1">
+                    <tr>
+                      <th class="text-center">Exam Code</th>
+                      <th class="text-center">Course</th>
+                      <th class="text-center">QP code</th>
+                      <th class="text-center">Exam Date</th>
+                      <th class="text-center">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {%for i in specialexamdetails%}
+
+                    <tr>
+                      <td class="text-center" hidden>{{i.exmschdid}}</td>
+                      <td class="text-center" hidden>{{i.qpoldid}}</td>
+                      <td class="text-center" hidden>{{i.qpexmid}}</td>
+                      <td class="text-center">{{i.examcode}}</td>
+                      <td class="text-center">{{i.exmcrs}}</td>
+                      <td class="text-center">{{i.qpcode}}</td>
+                      <td class="text-center">{{i.examdate}}</td>
+                      <td class="text-center">
+                        <button type="button" class="btn btn-primary" id="revert" data-exmschdid="{{ i.exmschdid }}"
+                          data-qpoldid="{{ i.qpoldid }}" data-qpexmid="{{ i.qpexmid }}"
+                          data-examdate="{{ i.examdate }}">Revert</button>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!--  END CONTENT AREA  -->
+
+
+<!-- END MAIN CONTAINER -->
+{% endblock content %}
+
+{% block head %}
+
+
+
+
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+<script src=" {% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+
+<script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+<script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+
+
+<script>
+  $(function () {
+    $('[data-toggle="tooltip"]').tooltip()
+  })
+</script>
+
+<script src="{% static 'plugins/table/datatable/datatables.js' %}"></script>
+<script>
+  // var e;
+  c1 = $('#style-1').DataTable({
+    headerCallback: function (e, a, t, n, s) {
+      e.getElementsByTagName("th")[0].innerHTML = '<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+    },
+    columnDefs: [{
+      targets: 0, width: "30px", className: "", orderable: !1, render: function (e, a, t, n) {
+        return '<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+      }
+    }],
+    "oLanguage": {
+      "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+      "sInfo": "Showing page _PAGE_ of _PAGES_",
+      "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+      "sSearchPlaceholder": "Search...",
+      "sLengthMenu": "Results :  _MENU_",
+    },
+    "lengthMenu": [10, 20, 50, 100],
+    "pageLength": 10
+  });
+
+  multiCheck(c1);
+
+  c2 = $('#style-2').DataTable({
+    headerCallback: function (e, a, t, n, s) {
+      e.getElementsByTagName("th")[0].innerHTML = '<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+    },
+    columnDefs: [{
+      targets: 0, width: "30px", className: "", orderable: !1, render: function (e, a, t, n) {
+        return '<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+      }
+    }],
+    "oLanguage": {
+      "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+      "sInfo": "Showing page _PAGE_ of _PAGES_",
+      "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+      "sSearchPlaceholder": "Search...",
+      "sLengthMenu": "Results :  _MENU_",
+    },
+    "lengthMenu": [10, 20, 50, 100],
+    "pageLength": 10
+  });
+
+  multiCheck(c2);
+
+  c3 = $('#style-3').DataTable({
+    "oLanguage": {
+      "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+      "sInfo": "Showing page _PAGE_ of _PAGES_",
+      "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+      "sSearchPlaceholder": "Search...",
+      "sLengthMenu": "Results :  _MENU_",
+    },
+    "stripeClasses": [],
+    "lengthMenu": [10, 20, 50, 100],
+    "pageLength": 10
+  });
+
+  multiCheck(c3);
+
+</script>
+<!-- END PAGE LEVEL SCRIPTS -->
+<!-- BEGIN THEME GLOBAL STYLE -->
+<script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+<script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+<!-- END THEME GLOBAL STYLE -->
+<!--  BEGIN CUSTOM SCRIPTS FILE  -->
+<script src="{% static 'plugins/select2/select2.min.js' %}"></script>
+<script src="{% static 'plugins/select2/custom-select2.js' %}"></script>
+<script>
+  $(".tagging").select2({
+    tags: true
+  });
+</script>
+<!--  END CUSTOM SCRIPTS FILE  -->
+
+
+<script>
+  function resetbutton() {
+    document.getElementById('candid').value = '';
+    // document.getElementById('sem').value = '';
+    $('#exm_crs').empty();
+    $('#sem').prop('selectedIndex', 0); // Reset to the first option
+
+    document.getElementById('qpcode').value = '';
+    document.getElementById('date').value = '';
+    document.getElementById('starttime').value = '';
+    document.getElementById('endtime').value = '';
+    document.getElementById('exm_code').selectedIndex = -1;
+  }
+</script>
+<!-- <script>
+  $(document).ready(function () {
+    $('#resetButton').click(function () {
+      $('#candid').val(''); // Clear the input field
+    });
+  });
+</script> -->
+<!-- <script>
+  $(document).ready(function () {
+    // Function to check if both fields have values
+    function checkFields() {
+      const candid = $('#candid').val().trim(); // Get and trim the candidate code value
+      const sem = $('#sem').val();
+      const exmcode = $('#exm_code').val();
+      const qpcode = $('#qpcode').val();
+      const exmcrs = $('#exm_crs').val();
+      const date = $('#date').val(); // Get the date value
+      const starttime = $('#starttime').val();
+      const endtime = $('#endtime').val();
+      // Enable or disable the submit button based on whether both fields have values
+      if (candid && exmcode && sem && qpcode && exmcrs && date && starttime && endtime) {
+        $('#submitbutton').prop('disabled', false);
+      } else {
+        $('#submitbutton').prop('disabled', true);
+      }
+    }
+
+    // Add event listeners to check fields when they change
+    $('#candid').on('input', checkFields); // Check fields when the candidate code changes
+    $('#qpcode').on('input', checkFields);
+    $('#date').on('input', checkFields);
+    $('#starttime').on('input', checkFields);
+    $('#endtime').on('input', checkFields);
+
+    // Add event listeners to check fields with delay when sem, exm_code, or exm_crs change
+    $('#sem').on('change', function () {
+      setTimeout(checkFields, 100); // Check fields after 100ms
+    });
+    $('#exm_code').on('change', function () {
+      setTimeout(checkFields, 100); // Check fields after 100ms
+    });
+    $('#exm_crs').on('change', function () {
+      setTimeout(checkFields, 100); // Check fields after 100ms
+    });
+
+    // Initial check to set the correct state of the submit button on page load
+    checkFields();
+  });
+</script> -->
+
+
+<script>
+  $(document).ready(function () {
+    const candidValues = [];
+
+    $('#candid').on('keypress', function (event) {
+      if (event.key === 'Enter' && $(this).val().trim() !== '') {
+        event.preventDefault(); // Prevent form submission or other default behavior
+        const value = $(this).val().trim();
+        createTag(value);
+        candidValues.push(value);
+        $(this).val('');
+        $(this).trigger('change'); // Manually trigger the change event
+      }
+    });
+
+    function createTag(value) {
+      const tag = $('<div>').addClass('tag').text(value);
+      const removeBtn = $('<button>').addClass('remove-btn').text('x').on('click', function () {
+        const index = candidValues.indexOf(value);
+        if (index !== -1) {
+          candidValues.splice(index, 1);
+        }
+        $(this).parent().remove();
+      });
+
+      tag.append(removeBtn);
+      $('#tag-container').append(tag);
+    }
+
+    // Handle input change event to send AJAX request
+    $('#candid').on('change', function () {
+      $("#sem").empty();
+      $("#exm_code").empty();
+      $("#exm_crs").empty();
+      var token = '{{csrf_token}}';
+      var url = "{% url 'specialexam' %}?format=json";
+      $.ajax({
+        headers: {
+          'Content-Type': 'application/json',
+          "X-CSRFToken": token
+        },
+        url: url,
+        dataType: 'json',
+        type: 'post',
+        data: JSON.stringify({ 'candid': candidValues }),
+        success: function (res) {
+          var sem = res.data.sem;
+          $("#sem").append('<option value="" disabled selected> </option>\n');
+          sem.forEach(function (sem) {
+            $("#sem").append('<option value="' + sem + '">' + sem + '</option>\n');
+          });
+        },
+        error: function (xhr, status, error) {
+          console.error('Error:', error);
+        }
+      });
+    });
+
+    $("#sem").on('change', function () {
+      $("#exm_code").empty();
+      $("#exm_crs").empty();
+      var candid = candidValues;
+      var sem = $('#sem').val();
+      var token = '{{csrf_token}}';
+      var url = "{% url 'specialexamcode' %}?format=json";
+
+      $.ajax({
+        headers: {
+          'Content-Type': 'application/json',
+          "X-CSRFToken": token
+        },
+        url: url,
+        dataType: 'json',
+        type: 'post',
+        data: JSON.stringify({ 'candid': candidValues, 'sem': sem }),
+
+
+        success: function (res) {
+          var examcode = res.data.examcode
+          $("#exm_code").append('<option value="" disabled selected></option>\n');
+          examcode.forEach(function (exmcode) {
+            $("#exm_code").append('<option value="' + exmcode + '">' + exmcode + '</option>\n');
+          });
+
+        },
+
+        error: function (xhr, status, error) {
+
+        }
+      })
+    })
+    $("#exm_code").on('change', function () {
+      $("#exm_crs").empty();
+      var exmcode = $('#exm_code').val();
+
+      var token = '{{csrf_token}}';
+      var url = "{% url 'specialexamcourse' %}?format=json";
+
+      $.ajax({
+        headers: {
+          'Content-Type': 'application/json',
+          "X-CSRFToken": token
+        },
+        url: url,
+        dataType: 'json',
+        type: 'post',
+        data: JSON.stringify({ 'candid': candidValues, 'examcode': exmcode }),
+
+        success: function (res) {
+          var exmcrs = res.data.exmcrs
+          $("#exm_crs").append('<option value="" disabled selected></option>\n');
+          exmcrs.forEach(function (exmcors) {
+            $("#exm_crs").append('<option value="' + exmcors + '">' + exmcors + '</option>\n');
+          });
+
+        },
+        error: function (xhr, status, error) {
+
+        }
+      })
+    })
+    $('#submitbutton').click(function () {
+      var sem = $('#sem').val();
+      var exmcode = $('#exm_code').val();
+      var qpcode = $('#qpcode').val();
+      var exmcrs = $('#exm_crs').val();
+      var date = $('#date').val(); // Get the date value
+      var starttime = $('#starttime').val();
+      var endtime = $('#endtime').val();
+
+      var token = '{{csrf_token}}';
+      var url = "{% url 'specialexamreg' %}?format=json";
+
+      $.ajax({
+        headers: {
+          'Content-Type': 'application/json',
+          "X-CSRFToken": token
+        },
+        url: url,
+        dataType: 'json',
+        type: 'POST',
+        data: JSON.stringify({
+          "candid": candidValues, "sem": sem, "examcode": exmcode, "qpcode": qpcode,
+          "exmcrs": exmcrs, "date": date, "starttime": starttime, "endtime": endtime
+        }),
+        success: function (res) {
+          var flag = res.data.flag
+          if (flag == 1) {
+            swal(
+              'Info',
+              'Done Successfully',
+              'success'
+            ).then(() => {
+              // Reload the page regardless of the user's action
+              location.reload();
+            });
+          }
+          else {
+            swal(
+              'Info',
+              'Error',
+              'error'
+            )
+          }
+        },
+
+        error: function (xhr, errmsg, err) {
+          console.log(xhr.status + ": " + xhr.responseText);
+          console.log('error')
+        }
+
+      });
+    })
+
+
+    // Function to check if both fields have values
+    function checkFields() {
+      const candid = candidValues; // Get and trim the candidate code value
+      const sem = $('#sem').val();
+      const exmcode = $('#exm_code').val();
+      const qpcode = $('#qpcode').val();
+      const exmcrs = $('#exm_crs').val();
+      const date = $('#date').val(); // Get the date value
+      const starttime = $('#starttime').val();
+      const endtime = $('#endtime').val();
+      // Enable or disable the submit button based on whether both fields have values
+      if (candid && exmcode && sem && qpcode && exmcrs && date && starttime && endtime) {
+        $('#submitbutton').prop('disabled', false);
+      } else {
+        $('#submitbutton').prop('disabled', true);
+      }
+    }
+
+    // Add event listeners to check fields when they change
+    $('#candid').on('input', checkFields); // Check fields when the candidate code changes
+    $('#qpcode').on('input', checkFields);
+    $('#date').on('input', checkFields);
+    $('#starttime').on('input', checkFields);
+    $('#endtime').on('input', checkFields);
+
+    // Add event listeners to check fields with delay when sem, exm_code, or exm_crs change
+    $('#sem').on('change', function () {
+      setTimeout(checkFields, 100); // Check fields after 100ms
+    });
+    $('#exm_code').on('change', function () {
+      setTimeout(checkFields, 100); // Check fields after 100ms
+    });
+    $('#exm_crs').on('change', function () {
+      setTimeout(checkFields, 100); // Check fields after 100ms
+    });
+
+    // Initial check to set the correct state of the submit button on page load
+    checkFields();
+  });
+
+</script>
+
+<script>
+  $(document).on('click', '#revert', function () {
+    var exmschdid = $(this).data('exmschdid');
+    var qpoldid = $(this).data('qpoldid');
+    var qpexmid = $(this).data('qpexmid');
+    var examdate = $(this).data('examdate');
+    var examDateObj = new Date(examdate); // converts to Date object
+    var currentDate = new Date(); // gets current date
+
+    var token = '{{csrf_token}}';
+    var url = "{% url 'specialexamrevert' %}?format=json";
+
+    $.ajax({
+      headers: {
+        'Content-Type': 'application/json',
+        "X-CSRFToken": token
+      },
+      url: url,
+      dataType: 'json',
+      type: 'POST',
+      data: JSON.stringify({
+        "exmschdid": exmschdid, "qpoldid": qpoldid, "qpexmid": qpexmid,
+        "examdate": examDateObj
+      }),
+      success: function (res) {
+        var flag = res.data.flag
+        var msg = res.data.msg
+        if (flag == 1) {
+          swal(
+            'Info',
+            msg,
+            'success'
+          ).then(() => {
+            // Reload the page regardless of the user's action
+            location.reload();
+          });
+        }
+        else {
+          swal(
+            '',
+            msg,
+            'error'
+          )
+        }
+      },
+
+      error: function (xhr, errmsg, err) {
+        console.log(xhr.status + ": " + xhr.responseText);
+        console.log('error')
+      }
+
+    });
+  })
+
+</script>
+{% endblock head %}
