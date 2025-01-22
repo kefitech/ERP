@@ -1417,7 +1417,9 @@ class StudentRankSerializer(serializers.ModelSerializer):
             for y in student_sgpa:
                 sgpa_serializer=ResultSGPASerializer(y).data
                 if sgpa_serializer['status']==48:
-                    total_mark=float(total_mark)+float(sgpa_serializer['totalmarks'])
+                    tot_mark=float(total_mark)+float(sgpa_serializer['totalmarks'])
+                    total_mark = round(float(tot_mark), 2)
+
                 else:
                     total_mark=0.0
                     break
