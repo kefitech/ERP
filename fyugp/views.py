@@ -1961,14 +1961,18 @@ def CaEsaDateExtn(request):
     try:
         et_select = getExamDetails(request)  
         cd_select = getColDisc(request) 
+        disc_select = getColYrAdSemDisciplineAllotted4StaffWithValue(request, 0, 0, 0, 0, 1) 
         col_select = sorted(list({(i['col_id'], i['col_name'], i['col_cod']) for i in cd_select}), key=lambda x: x[1])
         prg_select = sorted(list({(i['id'], i['title'], i['code']) for i in cd_select}), key=lambda x: x[1])
-                      
+
+
+        print (disc_select)              
         context = {
                'et_select':et_select,
                'cd_select':cd_select,
                'col_select':col_select,
-               'prg_select':prg_select
+               'prg_select':prg_select,
+               'disc_select':disc_select,
         }  
         return render(request, 'ca_esa_Date_extension.html',context)
     except Exception as e:
@@ -1980,7 +1984,7 @@ def CaEsaDateExtn(request):
             BAD_GATEWAY_ERROR_CODE,
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
-        
+            
 def getexistingDetailsApi(request): 
     if request.method == "POST":
         try:
