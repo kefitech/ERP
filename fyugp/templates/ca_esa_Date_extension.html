@@ -206,15 +206,13 @@
                             <div class="col-6 mb-4 mt-1">
                                 <div class="select">
                                     <select class="select-text prgm_id" id="prgm_id" name="prgm_id" onchange="pop_course()" required>
-                                        {% for programme in programme_list %}
-                                            <option value="{{ programme.id }}">{{ programme.name }}</option>
-                                        {% endfor %}
+                                        <!-- This will be populated by pop_Programme -->
                                     </select>
                                     <span class="select-highlight"></span>
                                     <span class="select-bar"></span>
-                                    <label class="select-label">Discipline</label>
+                                    <label class="select-label">Programme</label>
                                 </div>
-                            </div>        
+                            </div>      
     
                             <!-- Course Dropdown -->
                             <div class="col-6 mb-4 mt-1">
@@ -256,7 +254,7 @@
                                 <th><input type="checkbox" id="selectAll" class="selectAll"> Select All</th>
                                 <th>Student ID</th>
                                 <th>Student Name</th>
-                                <th>Programme</th>
+                                <th>Course</th>
                                 <th>Extension Date</th> <!-- New column for end_date -->
                                 <th>Remarks</th> <!-- New column for remarks -->
                             </tr>
@@ -335,7 +333,8 @@
         
                 const data = await response.json();
                 const students = data.Data;
-         
+        
+                console.log('Student Data:', students);
         
                 if (!students || students.length === 0) {
                     alert('No students found for the selected options.');
@@ -380,6 +379,7 @@
                 });
         
             } catch (error) {
+                console.error('Error fetching students:', error);
                 alert('An error occurred while fetching data.');
             }
         });
@@ -440,6 +440,8 @@
                         semester_id: semesterId,
                     };
         
+                    // Log the request data before making the API call
+                    console.log('API Request Data:', requestData);
         
                     // Send a POST request to the API
                     const response = await fetch(url, {
@@ -453,6 +455,7 @@
         
                     const result = await response.json();
                     if (!response.ok) {
+                        console.error('Failed to save for student:', studentId, result);
                         alert(`Error saving details for student ${studentId}.`);
                         return;
                     }
@@ -469,6 +472,7 @@
                     location.reload();
                 }, 1000); 
             } catch (error) {
+                console.error('Error during API call:', error);
                 alert('An error occurred while saving details.');
             }
         });
@@ -508,142 +512,168 @@
     <!-- BEGIN PAGE LEVEL SCRIPTS -->
 
     <script>
-        const cd_select = {{ cd_select|safe }};        
-        const programSelect = document.getElementById('prgm_id');
+        const cd_select = {{ cd_select|safe }};
+
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log(cd_select); // Check if the data is available
+        pop_College();  // Call pop_College after DOM is loaded
+    });
+    const programSelect = document.getElementById('prgm_id');
+    const collegeSelect = document.getElementById('college_id');
+    function pop_College() {
+        console.log("pop_College function triggered");
         const collegeSelect = document.getElementById('college_id');
-    
-        function pop_College() {
-            const collegeSelect = document.getElementById('college_id');   
-            collegeSelect.innerHTML = "";        
+        collegeSelect.innerHTML = "";  // Clear the existing options
         
-            // Add the 'All' option
-            
         
-            const col_select = Array.from(new Set(cd_select.map(item => item.col_id)))
-                .map(col_id => cd_select.find(item => item.col_id === col_id));
-            col_select.sort((a, b) => a.col_cod.localeCompare(b.col_cod));
         
-            col_select.forEach(college => {
-                const option = document.createElement('option');
-                option.value = college.col_id;
-                option.textContent = `${college.col_cod} - ${college.col_name}`;
-                collegeSelect.appendChild(option);
-            });
-            pop_Programme(); 
-        }
-        {% comment %} function pop_Programme() {             
-            const selectedColId = document.getElementById('college_id').value;
-            const ProgrammeSelect = document.getElementById('prgm_id');
-            ProgrammeSelect.innerHTML = "";
         
-            // Add the 'All' option
-            const allOption = document.createElement('option');
-            allOption.value = "0";
-            allOption.textContent = "All"; 
-            allOption.selected = true; // Make it selected by default
-            ProgrammeSelect.appendChild(allOption);
+        // Filter and sort colleges based on cd_select data
+        const col_select = Array.from(new Set(cd_select.map(item => item.col_id)))
+            .map(col_id => cd_select.find(item => item.col_id === col_id));
+        col_select.sort((a, b) => a.col_cod.localeCompare(b.col_cod));
         
-            const filteredProgrammes = cd_select.filter(item => item.col_id == selectedColId);
-            const uniqueProgrammes = Array.from(new Set(filteredProgrammes.map(item => item.id)));
-            uniqueProgrammes.sort((a, b) => {
-                const ProgrammeA = cd_select.find(item => item.id == a);
-                const ProgrammeB = cd_select.find(item => item.id == b);
-                return ProgrammeA.code.localeCompare(ProgrammeB.code);  
-            });
+        col_select.forEach(college => {
+            const option = document.createElement('option');
+            option.value = college.col_id;
+            option.textContent = `${college.col_cod} - ${college.col_name}`;
+            collegeSelect.appendChild(option);
+        });
+   
+        // Set default values based on the first college
+        const firstCollege = col_select[0];
+        document.getElementById('admnyr').value = firstCollege.regularbatch || 0;
+        document.getElementById('sem').value = firstCollege.semester_id || 0;
         
-            uniqueProgrammes.forEach(pgmId => {
-                const Programme = cd_select.find(item => item.id == pgmId);
-                const option = document.createElement('option'); 
-                option.value = Programme.id;
-                option.textContent = `${Programme.code} - ${Programme.title}`;
-                ProgrammeSelect.appendChild(option);
-            });
-        }  {% endcomment %}
+        console.log(cd_select); // Verify the cd_select data
+        pop_Programme();  // Call to populate Programme dropdown based on selected college
+    }
+        
+        // Function to populate the Programme dropdown
+        const disc_select = {{ disc_select|safe }};  // Get the disc_select data from Django context
+
         function pop_Programme() {
-            const selectedColId = document.getElementById('college_id').value; // Selected college ID
-            const ProgrammeSelect = document.getElementById('prgm_id'); // Program dropdown
-            ProgrammeSelect.innerHTML = ""; // Clear current options
+            const selectedColId = document.getElementById('college_id').value;  // Get selected college ID
+            const ProgrammeSelect = document.getElementById('prgm_id');  // Programme dropdown
+            ProgrammeSelect.innerHTML = "";  // Clear current options
+        
+            // Add the 'All' option for programmes
+            const allOption = document.createElement('option');
+            allOption.value = "0";  // All programmes
+            allOption.textContent = "Select Programmes"; // Default option
+            allOption.selected = true;  // Make it selected by default
+            ProgrammeSelect.appendChild(allOption);
         
             let filteredProgrammes;
         
-            // Filter programs based on selected college
+            // Filter programmes based on selected college
             if (selectedColId === "0") {
-                filteredProgrammes = cd_select; // All programs if no college is selected
+                filteredProgrammes = disc_select;  // If "All" college is selected, show all programs
             } else {
-                filteredProgrammes = cd_select.filter(item => item.col_id == selectedColId);
+                // Since the current data doesn't include college filtering, we'll skip filtering by college here
+                filteredProgrammes = disc_select;  // Show all programs as is
             }
         
-            // Extract unique programs and sort
-            const uniqueProgrammes = Array.from(
-                new Set(filteredProgrammes.map(item => item.id)) // Get unique IDs
-            ).map(id => filteredProgrammes.find(item => item.id === id)); // Find matching program objects
+            // Sort programmes by their code
+            filteredProgrammes.sort((a, b) => a.code.localeCompare(b.code));
         
-            uniqueProgrammes.sort((a, b) => a.code.localeCompare(b.code)); // Sort by code
-        
-            // Populate the dropdown
-            uniqueProgrammes.forEach(programme => {
+            // Populate the dropdown with options
+            filteredProgrammes.forEach(programme => {
                 const option = document.createElement('option');
                 option.value = programme.id;
                 option.textContent = `${programme.code} - ${programme.title}`;
                 ProgrammeSelect.appendChild(option);
             });
         }
-         
-    </script>
-    <script>
 
+        
+        // Function to fetch and populate courses based on selected Programme, Semester, etc.
         document.getElementById("notfn_title").addEventListener("change", function() {
             var selectedOption = this.options[this.selectedIndex];
             var admnyr = selectedOption.getAttribute("data-admnyr");
             var sem = selectedOption.getAttribute("data-sem");
             document.getElementById("admnyr").value = admnyr;
             document.getElementById("sem").value = sem;
-        });
- 
- 
+            });
         async function pop_course() {
             var discipline = document.getElementById("prgm_id").value;
-    var yrofadmn = document.getElementById("admnyr").value;
-    var sem = document.getElementById("sem").value;
-    var coursecategory = 0;
-    var batch_type = 'cur';
-    var desig = '{{desig}}';
-    var college_id = document.getElementById("college_id").value;
-
-    // Ensure required fields are selected before proceeding
-    if (sem == 0 || yrofadmn == 0 || discipline == 0) {
-        return;
-    }
-
-    var popSelect = document.getElementById("course");
-    popSelect.innerHTML = ""; // Clear current options
-
-    var url = "{% url 'getColYrAdSemDisCourse' %}?discipline=" + encodeURIComponent(discipline) +
-        "&yrofadmn=" + encodeURIComponent(yrofadmn) +
-        "&sem=" + encodeURIComponent(sem) +
-        "&coursecategory=" + encodeURIComponent(coursecategory) +
-        "&batch_type=" + encodeURIComponent(batch_type) +
-        "&college_id=" + encodeURIComponent(college_id);
-
-    try {
-        const response = await fetch(url);
-        const data = await response.json();
-
-        // Check if the received data is an array
-        if (Array.isArray(data.Data)) {
-            for (const pop of data.Data) {
-                var option = document.createElement("option");
-                option.value = pop.course_id;
-                option.text = pop.course_code + ' - ' + pop.course_title;
-                popSelect.appendChild(option);
+            var yrofadmn = document.getElementById("admnyr").value;
+            var sem = document.getElementById("sem").value;
+            var coursecategory = 0;
+            var batch_type = 'cur';
+            var desig = '{{desig}}';
+            var college_id = document.getElementById("college_id").value;
+        
+            console.log("pop_course invoked");
+            console.log("Discipline:", discipline);
+            console.log("Year of Admission:", yrofadmn);
+            console.log("Semester:", sem);
+            console.log("College ID:", college_id);
+            console.log("Course Category:", coursecategory);
+            console.log("Batch Type:", batch_type);
+            console.log("Designation:", desig); 
+            // Ensure required fields are selected before proceeding
+            if (sem == 0 || yrofadmn == 0 || discipline == 0) {
+                console.error("Missing required values.");
+                return;
             }
-        } 
-    } catch (error) {
-        console.error("Error fetching sections:", error);
-    }
-
-    document.getElementById("submit_button").disabled = false;
-}
+        
+            var popSelect = document.getElementById("course");
+            popSelect.innerHTML = "";  // Clear current options
+        
+            var url = "{% url 'getColYrAdSemDisCourse' %}?discipline=" + encodeURIComponent(discipline) +
+                "&yrofadmn=" + encodeURIComponent(yrofadmn) +
+                "&sem=" + encodeURIComponent(sem) +
+                "&coursecategory=" + encodeURIComponent(coursecategory) +
+                "&batch_type=" + encodeURIComponent(batch_type) +
+                "&college_id=" + encodeURIComponent(college_id);
+        
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+        
+                console.log("Course data received:", data);
+        
+                if (Array.isArray(data.Data)) {
+                    data.Data.forEach(pop => {
+                        var option = document.createElement("option");
+                        option.value = pop.course_id;
+                        option.text = `${pop.course_code} - ${pop.course_title}`;
+                        popSelect.appendChild(option);
+                    });
+                } else {
+                    console.error("Data received from server is not an array:", data.Data);
+                }
+            } catch (error) {
+                console.error("Error fetching sections:", error);
+            }
+        
+            document.getElementById("submit_button").disabled = false;
+        }
+        
+        // Ensure the page loads with proper initial selections
+        document.addEventListener('DOMContentLoaded', function() {
+            pop_College();  // Initialize the College dropdown
+        });
+        document.addEventListener('DOMContentLoaded', function () {
+            // Initially clear options for College and Programme
+            clearSelectOptions('college_id');
+            clearSelectOptions('prgm_id');
+        });
+        
+        // Function to clear options in a select element
+        function clearSelectOptions(selectId) {
+            const selectElement = document.getElementById(selectId);
+            selectElement.innerHTML = ""; // Clear existing options
+            const defaultOption = document.createElement('option');
+            defaultOption.value = "";
+            defaultOption.textContent = "";
+            defaultOption.disabled = true;
+            defaultOption.selected = true;
+            selectElement.appendChild(defaultOption);
+        }
+        
+        
   
         
          
