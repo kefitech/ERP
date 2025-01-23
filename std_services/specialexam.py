@@ -13,7 +13,7 @@ from util.constants import(
   format_response,
   ACTIVE_STATE,
   PENDING_STATE,
-  SPECIAL_EXAM
+  SPECIAL_EXAM,
 )
 from util.models import (
   StudentSemester,
@@ -176,9 +176,8 @@ class SpecialExamRegistration(ListAPIView):
           exm_schdl=ExaminationSchedule.objects.filter(exam__code=examcode,
                                                       programme_semester_course=prgcrssem).first()
           exm_schdl.status_id = SPECIAL_EXAM
-          exm_schdl.comments = "Status id changed from 1 to 6 for special exam"
+          exm_schdl.comments = "Status id changed for special exam"
           exm_schdl.save()
-
           #Creating entry in examination schedule to schedule the new exam details.
           exmschdl=ExaminationSchedule.objects.filter(exam__code=examcode,
                                                       programme_semester_course=prgcrssem,
@@ -229,7 +228,7 @@ class SpecialExamRegistration(ListAPIView):
           ).exclude(qp_code=qp_code).last()        
           exm_type=que_paper_old.exam_type
           que_paper_old.status_id=SPECIAL_EXAM
-          que_paper_old.comments="Status changed from 1 to 2 for activating special exam"
+          que_paper_old.comments="Status changed for activating special exam"
           que_paper_old.save()
 
           #Creating new entry in questionpaper for new qp code.Condition give to avoid multiple creation of questionpaper entries.
@@ -255,7 +254,7 @@ class SpecialExamRegistration(ListAPIView):
             qp=que_paper_old).first()
           
           que_pap_exm_map_old.status_id = SPECIAL_EXAM
-          que_pap_exm_map_old.comments = "Status id changed from 1 to 6 for special exam"
+          que_pap_exm_map_old.comments = "Status id changed for special exam"
           que_pap_exm_map_old.save()
 
           #Creating new entry in QuestionPaperExamMapper for new qp code.Condition give to avoid multiple creation of QuestionPaperExamMapper entries.
@@ -304,7 +303,7 @@ class SpecialExamRevert(ListAPIView):
           que_paper_old = QuestionPaper.objects.filter(id = qpoldid).update(status_id = ACTIVE_STATE, comments="")    
           que_pap_exm_map_new = QuestionPaperExamMapper.objects.filter(id = qpexmid).update(status_id = ACTIVE_STATE, comments="")
           msg = "Successful"
-          flag=1  
+          flag = 1  
     except Exception as e:
         logger.error(e,exc_info=True)
     
@@ -314,6 +313,4 @@ class SpecialExamRevert(ListAPIView):
         data={'flag':flag , 'msg':msg},
         status_code=status.HTTP_200_OK,
         template_name="specialexam.html"
-    )
-  
-    
+    ) 
