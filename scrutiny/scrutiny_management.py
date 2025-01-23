@@ -706,6 +706,7 @@ class CandidateScrutinyView(ListAPIView):
             for i in scrutinyobj:
 
                 userprofiles = UserProfiles.objects.get(user = i.digital_false_no.exam_registration_course.exam_registration.student_semester.student_details.student.user)
+                print("userprofilesuserprofilesuserprofiles//",userprofiles)
                 
                 
                 useraddress = UserAddress.objects.get(user_profile = userprofiles)
@@ -724,11 +725,15 @@ class CandidateScrutinyView(ListAPIView):
                 if float(scrmark[0]) < float(actmark[0]):
                     diff = float(actmark[0])-float(scrmark[0])
                     opr ='(-)'
+                if userprofiles.profile_pic:
+                    profile_pic = base64.b64encode(base64.b64decode(userprofiles.profile_pic)).decode()
+                else:
+                    with open("pegado/static/assets/img/default-avatar-profile.jpg", "rb") as imagefile:
+                        profile_pic = base64.b64encode(imagefile.read()).decode()
 
                 cs = {
                     "candidate":userprofiles.full_name,
-                    "profilepic":base64.b64encode(base64.b64decode(userprofiles.profile_pic)).decode(),
-                    "email":i.digital_false_no.exam_registration_course.exam_registration.student_semester.student_details.student.user.email,
+                    "profilepic": profile_pic, 
                     "collegename":i.digital_false_no.exam_registration_course.student_semester_course.student_semester.colg_batch_prgm_sem.college_batch_prgm.college_programm.college_department.college.name,
                     "course":i.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.name,
                     "coursecode":i.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.code,
@@ -2067,6 +2072,7 @@ class CampWiseScrutinyApplicationBundlesPrint(ListAPIView):
 
             aodata=CampRoleAllocation.objects.filter(camp_schedule__sub_camp__id__in=camplist,camp_group__group=22).distinct('camp_user')
             ao=ExaminerallocationDataobjectSerializers(aodata,many=True).data
+            print("LOLOLOLOLOLOLOOLOL9090909090909090")
 
             data_set={
                     "programme_id": programme_id,
@@ -2158,9 +2164,11 @@ class CampWiseScrutinyApplicationBundlesPrintMin(ListAPIView):
             type_id=request.data.get('type_id')
             class_id=request.data.get('class_id')
             order_bundle = request.data.get('order_bundle')
+            print("order_bundleorder_bundle/////",order_bundle)
 
             exam=Examination.objects.filter(id=exam_id).first()
             programme=Programme.objects.filter(id=programme_id).first()
+            print("KKkkkkkkkkkkkkkkkkkkkkk")
 
             ### Get all courses of program for displaying in the COURSE INDEX ###
             # examination_schedule_obj=ExaminationSchedule.objects.filter(exam_id=exam_id,programme_semester_course__programme_semester__programme_id=programme_id,programme_semester_course__programme_semester__semester_id=sem_id).distinct("programme_semester_course__course__id")
