@@ -90,6 +90,11 @@ class CourseMarkConfigListAPI(APIView):
                 prgm_sem.append(i.id)
             prgm_sem_crs=ProgrammeCourseSemester.objects.filter(programme_semester_id__in=prgm_sem).all().order_by('programme_semester__semester__title')
             crs_param=ProgrammeCourseMarkSemesterSerializer(prgm_sem_crs,many=True,context={'prgm_type':prgm_type}).data
+
+            
+            crs_param=filter_courses_with_status_pending(crs_param)
+            
+
             return format_response(True,PRGTYPE_SUCCESS_FETCH_MSG,data={'pgm_crs':crs_param},status_code=status.HTTP_200_OK,template_name='course_mark_config_list.html')
         except  Exception as e:
             logger.error(e,exc_info=True)
@@ -306,17 +311,173 @@ class CourseParameterApprove(APIView):
             return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST,template_name='course_mark_config_list.html')
 
 
-                            
-                    
+
+
+def filter_courses_with_all_na(data):
+    """
+    Filters out courses where all course_param_value entries are 'NA'.
+
+    :param data: List of OrderedDict containing semester and course data.
+    :return: Filtered list of OrderedDicts with courses that do not have all 'NA' parameters.
+    """
+    filtered_data = []
+
+    for semester in data:
+        filtered_courses = []
+        for course in semester['course']:
+            # Check if all course_param have 'course_param_value' == 'NA'
+            all_na = all(param['course_param_value'] == 'NA' for param in course['course_param'])
+            if all_na:
+                filtered_courses.append(course)
         
+        if filtered_courses:
+            # Add semester with filtered courses only
+            filtered_semester = OrderedDict(semester)
+            filtered_semester['course'] = filtered_courses
+            filtered_data.append(filtered_semester)
 
-                            
-                            
-             
-        
-
-     
+    return filtered_data
 
 
 
+def filter_courses_with_status_pending(data):
+    """
+    Filters out courses where  status 2.
+
+    :param data: List of OrderedDict containing semester and course data.
+    :return: Filtered list of OrderedDicts with courses that do  have status 2.
+    """
+    filtered_data = []
+
+    for semester in data:
+        filtered_courses = []
+        for course in semester['course']:
             
+            all_na = any(param['status'] == 2 for param in course['course_param'])
+            if all_na:
+                filtered_courses.append(course)
+        
+        if filtered_courses:
+            # Add semester with filtered courses only
+            filtered_semester = OrderedDict(semester)
+            filtered_semester['course'] = filtered_courses
+            filtered_data.append(filtered_semester)
+
+    return filtered_data
+
+
+                            
+class SectionCourseMarkConfigEnterAPI(APIView): 
+    def get(self,request):
+        try:
+
+            staffbase=StaffBase.objects.filter(user=request.user).first()           
+            staffsection=StaffSection.objects.filter(staff=staffbase)
+         
+            subsection=[]
+            for  subsect in staffsection:
+                subsection.append(subsect.sub_section)
+                
+            subsectionprg=SubsectionProgramme.objects.filter(sub_section_id__in=subsection).order_by('-programme__title')
+           
+            prgm_type=[]
+            prgm_grp=[]
+            prgm_class=[]
+            for subsectprg in subsectionprg:
+                if subsectprg.programme.programme_type not in prgm_type:
+                    prgm_type.append(subsectprg.programme.programme_type)
+                if subsectprg.programme.programme_group not in prgm_grp:
+                    prgm_grp.append(subsectprg.programme.programme_group)
+                if subsectprg.programme.programme_class not in prgm_class:
+                    prgm_class.append(subsectprg.programme.programme_class)
+
+            programmetypes = ProgrammeTypeMasterSerializers(prgm_type,many=True)
+            
+            return format_response(True,PROGRAMME_CATEGORY_FETCH_SUCCESS_MSG,data={'programmetypes': programmetypes.data},status_code=status.HTTP_200_OK, template_name='section_course_config.html')
+   
+        except  Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST,template_name='section_course_config.html')
+    
+    def post(self,request):
+        try:
+            jsondata=request.data
+            prgm_type = jsondata['pgm_type']
+            pgm_grp = jsondata['pgm_grp']
+            prgm = jsondata['prgm']
+            sem_id = jsondata['sem_id']
+            prgm_sem=[]
+            prgmsem=ProgrammeSemester.objects.filter(programme__programme_type_id=prgm_type,programme__programme_group_id=pgm_grp,semester_id__in=sem_id,programme_id=prgm).all()
+            for i in prgmsem:
+                prgm_sem.append(i.id)
+            
+            
+            prgm_sem_crs=ProgrammeCourseSemester.objects.filter(programme_semester_id__in=prgm_sem).all().order_by('programme_semester__semester__title')
+
+
+            crs_param=ProgrammeCourseMarkSemesterSerializer(prgm_sem_crs,many=True,context={'prgm_type':prgm_type}).data
+            
+
+            crs_param = filter_courses_with_all_na(crs_param)
+                       
+            return format_response(True,PRGTYPE_SUCCESS_FETCH_MSG,data={'pgm_crs':crs_param},status_code=status.HTTP_200_OK,template_name='course_mark_config.html')
+        except  Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST,template_name='course_mark_config.html')
+        
+
+
+class CourseMarkConfigViewAPI(APIView):
+    def get(self,request):
+        try:
+
+            staffbase=StaffBase.objects.filter(user=request.user).first()           
+            staffsection=StaffSection.objects.filter(staff=staffbase)
+         
+            subsection=[]
+            for  subsect in staffsection:
+                subsection.append(subsect.sub_section)
+                
+            subsectionprg=SubsectionProgramme.objects.filter(sub_section_id__in=subsection).order_by('-programme__title')
+           
+            prgm_type=[]
+            prgm_grp=[]
+            prgm_class=[]
+            for subsectprg in subsectionprg:
+                if subsectprg.programme.programme_type not in prgm_type:
+                    prgm_type.append(subsectprg.programme.programme_type)
+                if subsectprg.programme.programme_group not in prgm_grp:
+                    prgm_grp.append(subsectprg.programme.programme_group)
+                if subsectprg.programme.programme_class not in prgm_class:
+                    prgm_class.append(subsectprg.programme.programme_class)
+
+            programmetypes = ProgrammeTypeMasterSerializers(prgm_type,many=True)
+            
+            return format_response(True,PROGRAMME_CATEGORY_FETCH_SUCCESS_MSG,data={'programmetypes': programmetypes.data},status_code=status.HTTP_200_OK, template_name='course_mark_view.html')
+   
+        except  Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST,template_name='course_mark_view.html')
+    
+    def post(self,request):
+        try:
+            jsondata=request.data
+            prgm_type = jsondata['pgm_type']
+            pgm_grp = jsondata['pgm_grp']
+            prgm = jsondata['prgm']
+            sem_count=Programme.objects.filter(id=prgm).all().values('programme_duration_count')
+            for i in sem_count:
+                x=i['programme_duration_count']
+            
+            sem_id=list(range(1,x+1))
+            prgm_sem=[]
+            prgmsem=ProgrammeSemester.objects.filter(programme__programme_type_id=prgm_type,programme__programme_group_id=pgm_grp,semester_id__in=sem_id,programme_id=prgm).all()
+            for i in prgmsem:
+                prgm_sem.append(i.id)
+            prgm_sem_crs=ProgrammeCourseSemester.objects.filter(programme_semester_id__in=prgm_sem).all().order_by('programme_semester__semester__title')
+            crs_param=ProgrammeCourseMarkSemesterSerializer(prgm_sem_crs,many=True,context={'prgm_type':prgm_type}).data
+
+            return format_response(True,PRGTYPE_SUCCESS_FETCH_MSG,data={'pgm_crs':crs_param},status_code=status.HTTP_200_OK,template_name='course_mark_config_list.html')
+        except  Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST,template_name='course_mark_config_list.html')
