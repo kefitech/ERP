@@ -448,6 +448,16 @@ urlpatterns = [
         course_mapping.ProgrammeCourse.as_view(),
         name="programme-coursefetch",
     ),
+    path(
+        "section_course_mark_config_enter",
+        course_mark_conig.SectionCourseMarkConfigEnterAPI.as_view(),
+        name="section_course_mark_config_enter",
+    ),
+    path(
+        "course_mark_view",
+        course_mark_conig.CourseMarkConfigViewAPI.as_view(),
+        name="course_mark_view",
+    ),
 
 
 
