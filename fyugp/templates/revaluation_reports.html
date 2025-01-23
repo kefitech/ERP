@@ -32,6 +32,7 @@
     .result-container {
         margin-bottom: 2rem; /* Adjust the margin as needed */
     }
+    
 </style>
 {% block content %}
 <div class="row layout-top-spacing" id="cancel-row">
@@ -74,6 +75,11 @@
                 <div class="col-md-5 mb-3">
                     <button class="btn btn-outline-primary btn-lg w-100" onclick="showCriteria(this)" data-mod-value="4" data-criteria-type="district-wise">
                         District wise
+                    </button>
+                </div>
+                <div class="col-md-5 mb-3">
+                    <button class="btn btn-outline-primary btn-lg w-100" onclick="showCriteria(this)" data-mod-value="5" data-criteria-type="new-criteria-type">
+                       College Wise Total
                     </button>
                 </div>
             </div>
@@ -148,7 +154,7 @@
         </div>
         </div>
     </div>
-    <div class="container mt-4 mb-5" id="revaluation-report-district-wise" style="display: none;">
+    <div class="container mt-4 mb-5" id="revaluation-report-district-wise" style="display: none;" >
         <div class="shadow p-4 rounded">
             <h5 class="mb-4 text-center">District Wise Report</h5>
             <h6 id="selected-exam-container-3" class="mb-4 text-left" style="font-weight: bold;"></h6> <!-- Placeholder for exam title -->
@@ -171,7 +177,30 @@
             </div>
         </div>
     </div>
-
+    <div class="container mt-4 mb-5" id="revaluation-report-new-criteria" style="display: none;">
+        <div class="shadow p-4 rounded">
+            <h5 class="mb-4 text-center">College Wise Total Report</h5>
+            <h6 id="selected-exam-container-5" class="mb-4 text-left" style="font-weight: bold;"></h6> <!-- Placeholder for exam title -->
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">College Code</th>
+                        <th scope="col">College Name</th>
+                        <th scope="col">Total Count</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Rows will be dynamically inserted here by JS -->
+                </tbody>
+            </table>
+            <!-- Add the Print Button -->
+            <div class="text-center mt-3">
+                <button class="btn btn-secondary" onclick="printReport('revaluation-report-new-criteria')">Print</button>
+            </div>
+        </div>
+    </div>
+    
 
    
     <script>
@@ -222,17 +251,26 @@
                     console.log("Response from server:", data);
     
                     // Determine which report container to display based on mod_value
-                    const reportContainer = document.getElementById(data.mod_value === 2 ? 'revaluation-report-mod2' : 'revaluation-report-container');
-                    const noReportContainer = document.getElementById(data.mod_value === 2 ? 'revaluation-report-container' : 'revaluation-report-mod2');
+                    const reportContainers = {
+                        1: 'revaluation-report-container',
+                        2: 'revaluation-report-mod2',
+                        3: 'revaluation-report-new-criteria', // Replace with the actual container ID for College Wise
+                        4: 'revaluation-report-district-wise',
+                        5: 'revaluation-report-new-criteria',
+                    };
     
                     // Hide the non-relevant container
-                    if (noReportContainer) {
-                        noReportContainer.style.display = 'none';
-                    }
-    
-                    // Show the correct report container
+                    const reportContainer = document.getElementById(reportContainers[data.mod_value]);
+                    const allContainers = document.querySelectorAll('.container[id^="revaluation-report"]');
+
+                    // Hide all report containers
+                    allContainers.forEach(container => {
+                        container.style.display = 'none';
+                    });
+
+                    // Show the relevant container
                     if (reportContainer) {
-                        reportContainer.style.display = 'block'; // Make it visible
+                        reportContainer.style.display = 'block';
                     }
     
                     // Populate the table based on the mod_value
@@ -244,11 +282,13 @@
                         } else if (data.mod_value === 3) {
                             populateCollegeWiseTable(data.report_data);
                         } else if (data.mod_value === 4) {
-                            const reportContainer = document.getElementById('revaluation-report-district-wise');
-                            const noReportContainer = document.querySelectorAll('.container[id^="revaluation-report"]:not(#revaluation-report-district-wise)');
-                            noReportContainer.forEach(container => (container.style.display = 'none')); // Hide others
-                            reportContainer.style.display = 'block'; // Show district-wise container
                             populateDistrictWiseTable(data.report_data);
+                        } else if (data.mod_value === 5) { // New criteria type
+                            const reportContainer = document.getElementById('revaluation-report-new-criteria');
+                            const noReportContainer = document.querySelectorAll('.container[id^="revaluation-report"]:not(#revaluation-report-new-criteria)');
+                            noReportContainer.forEach(container => (container.style.display = 'none')); // Hide others
+                            reportContainer.style.display = 'block'; // Show new criteria container
+                            populateNewCriteriaTable(data.report_data);
                         }
                     } else {
                         console.error("No report data found in response");
@@ -308,7 +348,7 @@
                     // Use the full courseKey as it is (no split necessary)
                     const courseRow = document.createElement('tr');
                     courseRow.innerHTML = `
-                        <td colspan="5" class="text-center font-weight-bold">
+                        <td colspan="6" class="text-center font-weight-bold">
                             Course: ${courseKey} <!-- Use the full course key without splitting -->
                         </td>
                     `;
@@ -330,7 +370,7 @@
                 
                     // Add a row to separate courses (optional)
                     const separatorRow = document.createElement('tr');
-                    separatorRow.innerHTML = '<td colspan="5"><hr></td>';
+                    separatorRow.innerHTML = '<td colspan="6"><hr></td>';
                     tableBody.appendChild(separatorRow);
                 });
             } else {
@@ -340,8 +380,8 @@
             }
         }
         function populateCollegeWiseTable(reportData) {
-            const tableBody = document.querySelector('#revaluation-report-container table tbody');
-            const tableHeader = document.querySelector('#revaluation-report-container table thead');
+            const tableBody = document.querySelector('#revaluation-report-new-criteria table tbody');
+            const tableHeader = document.querySelector('#revaluation-report-new-criteria table thead');
             
             tableBody.innerHTML = ''; // Clear existing rows
             
@@ -411,9 +451,8 @@
             tableBody.innerHTML = ''; // Clear existing rows
         
             if (reportData.length > 0) {
-                // Grouping data by district
                 const groupedByDistrict = reportData.reduce((acc, entry) => {
-                    const district = entry.title.trim(); // Trim district name
+                    const district = (entry.title || '').trim(); // Handle null or undefined titles
                     if (!acc[district]) {
                         acc[district] = [];
                     }
@@ -421,19 +460,17 @@
                     return acc;
                 }, {});
         
-                Object.keys(groupedByDistrict).forEach((district, districtIndex) => {
-                    // Add a heading for each district
+                Object.keys(groupedByDistrict).forEach(district => {
                     const districtRow = document.createElement('tr');
                     districtRow.innerHTML = `
                         <td colspan="5" class="text-center font-weight-bold bg-primary text-white">
-                            District: ${district}
+                            District: ${district || 'Unknown District'}
                         </td>
                     `;
                     tableBody.appendChild(districtRow);
         
-                    // Group by college within each district
                     const groupedByCollege = groupedByDistrict[district].reduce((acc, entry) => {
-                        const collegeKey = `${entry.col_code.trim()} - ${entry.col_title.trim()}`;
+                        const collegeKey = `${entry.col_code?.trim()} - ${entry.col_title?.trim()}`;
                         if (!acc[collegeKey]) {
                             acc[collegeKey] = [];
                         }
@@ -441,42 +478,72 @@
                         return acc;
                     }, {});
         
-                    Object.keys(groupedByCollege).forEach((college, collegeIndex) => {
-                        // Highlight college details
+                    Object.keys(groupedByCollege).forEach(college => {
                         const collegeRow = document.createElement('tr');
                         collegeRow.innerHTML = `
-                        <td colspan="5" class="text-center font-weight-bold" style="background-color: #f8f9fa; font-size: 1rem; color: black;">
-                            College : <span style="color: black;">${college.split('-')[0].trim()}</span>-
-                             <span style="color: black;">${college.split('-')[1].trim()}</span>
-                        </td>
+                            <td colspan="5" class="text-center font-weight-bold">
+                                College: ${college || 'Unknown College'}
+                            </td>
                         `;
                         tableBody.appendChild(collegeRow);
         
-                        // Add rows for courses under each college
-                        groupedByCollege[college].forEach((course, courseIndex) => {
+                        groupedByCollege[college].forEach((course, index) => {
                             const courseRow = document.createElement('tr');
                             courseRow.innerHTML = `
-                                <td>${courseIndex + 1}</td>
-                                <td>${course.course_code.trim() || 'N/A'}</td>
-                                <td>${course.course_title.trim() || 'N/A'}</td>
+                                <td>${index + 1}</td>
+                                <td>${course.course_code?.trim() || 'N/A'}</td>
+                                <td>${course.course_title?.trim() || 'N/A'}</td>
                                 <td>${course.count || 0}</td>
                             `;
                             tableBody.appendChild(courseRow);
                         });
-        
-                        // Optional: Add a separator row for better readability
-                        const separatorRow = document.createElement('tr');
-                        separatorRow.innerHTML = '<td colspan="5"><hr></td>';
-                        tableBody.appendChild(separatorRow);
                     });
                 });
             } else {
-                // If no data is available, display a message
                 const noDataRow = document.createElement('tr');
                 noDataRow.innerHTML = `<td colspan="5" class="text-center">No data available for the selected criteria</td>`;
                 tableBody.appendChild(noDataRow);
             }
         }
+        function populateNewCriteriaTable(reportData) {
+            const tableBody = document.querySelector('#revaluation-report-new-criteria table tbody');
+            tableBody.innerHTML = ''; // Clear existing rows
+
+    if (reportData.length > 0) {
+        // Aggregate data by college
+        const aggregatedData = reportData.reduce((acc, entry) => {
+            const colCode = entry.col_code.trim();
+            const colTitle = entry.col_title.trim();
+
+            if (!acc[colCode]) {
+                acc[colCode] = { colCode, colTitle, count: 0 };
+            }
+
+            acc[colCode].count += entry.count;
+            return acc;
+        }, {});
+
+        // Convert aggregated data to an array
+        const aggregatedArray = Object.values(aggregatedData);
+
+        // Populate table rows with aggregated data
+        aggregatedArray.forEach((college, index) => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${index + 1}</td>
+                <td>${college.colCode}</td>
+                <td>${college.colTitle}</td>
+                <td>${college.count}</td>
+            `;
+            tableBody.appendChild(row);
+        });
+    } else {
+        const noDataRow = document.createElement('tr');
+        noDataRow.innerHTML = `<td colspan="4" class="text-center">No data available for the selected criteria</td>`;
+        tableBody.appendChild(noDataRow);
+    }
+}
+
     </script>
     <script>
         // Function to show the dynamic container and populate content based on the button clicked
@@ -505,6 +572,7 @@
                 case 'course-wise':
                 case 'college-wise':
                 case 'district-wise':
+                case 'new-criteria-type':
                     contentHtml = `
                     <div class="d-flex mb-4 mt-1" style="margin-left: 20px;">
                         <div class="select" style="flex: 1; margin-right: 10px;">
@@ -644,6 +712,3 @@
  
 
 {% endblock head %}
-
-
-
