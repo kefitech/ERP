@@ -88,28 +88,16 @@
                                         <label for="ub">University Mark Entry Status</label>  
                                     </td>
                                 </tr>
+                                <tr>
+                                    <td>
+                                        <input type="radio" id="fd" name="radio_field" value="fd" onclick=populateBox('on')>
+                                        <label for="ub">Fee Remittance Details</label>   
+                                    </td>                                   
+                                </tr>
                             </table>  
 
                             <div class="filterz" id="selection">
-                                <div class="col-12 mb-4 mt-1">
-                                    <div class="select" id="college_div">
-                                        <select class="select-text"   id="college" name="college">                                            
-                                            {% comment %} <option value="" disabled selected></option> {% endcomment %}
-                                            {% for i in college_select %} 
-                                                {% if college_id|stringformat:"s" == '0' %}
-                                                    <option value="{{ i.college_id }}">{{ i.college_name }} ({{ i.college_code }})</option>
-                                                {% else %}
-                                                    {% if college_id|stringformat:"s" != '0' and college_id|stringformat:"s" == i.college_id|stringformat:"s" %}
-                                                        <option value="{{ i.college_id }}">{{ i.college_name }} ({{ i.college_code }})</option>
-                                                    {% endif %}     
-                                                {% endif %}                                               
-                                            {% endfor %}
-                                        </select>
-                                        <span class="select-highlight"></span>
-                                        <span class="select-bar"></span>
-                                        <label class="select-label">College</label>
-                                    </div>
-                                </div>
+                                
                                 <div class="col-12 mb-4 mt-1">
                                     <div class="select" id ="yrofadmn_div">
                                         <select class="select-text"   id="yrofadmn" name="yrofadmn">                                            
@@ -154,7 +142,26 @@
                                         <input type="hidden" value="" id="year_hidden" name="year_hidden">
                                         <input type="hidden" value="" id="admnyr_hidden" name="admnyr_hidden">
                                     </div>
-                                </div>      
+                                </div>    
+                                <div class="col-12 mb-4 mt-1">
+                                    <div class="select" id="college_div">
+                                        <select class="select-text"   id="college" name="college">                                            
+                                            <option value="" disabled selected></option>
+                                            {% for i in college_select %} 
+                                                {% if college_id|stringformat:"s" == '0' %}
+                                                    <option value="{{ i.college_id }}">{{ i.college_name }} ({{ i.college_code }})</option>
+                                                {% else %}
+                                                    {% if college_id|stringformat:"s" != '0' and college_id|stringformat:"s" == i.college_id|stringformat:"s" %}
+                                                        <option value="{{ i.college_id }}">{{ i.college_name }} ({{ i.college_code }})</option>
+                                                    {% endif %}     
+                                                {% endif %}                                               
+                                            {% endfor %}
+                                        </select>
+                                        <span class="select-highlight"></span>
+                                        <span class="select-bar"></span>
+                                        <label class="select-label">College</label>
+                                    </div>
+                                </div>  
                                 <div class="col-12 mb-4 mt-1">
                                     <div class="select" id ="discipline_div">
                                         <select class="select-text"    id="discipline" name="discipline" onchange="getcoursescript()">
@@ -475,7 +482,19 @@
             document.getElementById('wc_div').style.display = "none";// Hide
             document.getElementById('examdate_div').style.display = "none";// Hide
             document.getElementById('prg_div').style.display = "none";// Hide
-        }                                                     
+        }else if(document.getElementById("fd").checked == true){
+            document.getElementById('college_div').style.display =  "block";// Show
+            document.getElementById('yrofadmn_div').style.display = "none";// Hide
+            document.getElementById('sem_div').style.display = "none";// Hide
+            document.getElementById('discipline_div').style.display = "block";// Show
+            document.getElementById('coursecategory_div').style.display = "none";// Hide
+            document.getElementById('course_div').style.display =  "none";// Hide
+            document.getElementById('wd_div').style.display = "none";// Hide
+            document.getElementById('notfn_div').style.display = "block";// Show
+            document.getElementById('wc_div').style.display = "none";// Hide
+            document.getElementById('examdate_div').style.display = "none";// Hide
+            document.getElementById('prg_div').style.display = "none";// Hide
+        }                                                      
     }
  
     function getcoursescript() {
