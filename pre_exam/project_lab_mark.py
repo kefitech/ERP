@@ -1,6 +1,8 @@
 from django.shortcuts import render,redirect
 from rest_framework.serializers import Serializer
 from util.models import *
+from django.db.models import F, FloatField, Prefetch, Q, Sum
+from django.db.models.functions import Cast
 from util.models import *
 from util.serializers import *
 from django.http import HttpResponse,Http404 # witten httpresponse
@@ -1028,3 +1030,377 @@ class PLVFMarkRegeneration(APIView):
             logger.error(e,exc_info=True)
             return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='project_mark_list.html')
 
+
+
+
+class ProjectVivaReEntryMark(APIView): 
+
+    def get(self,request):
+        try:
+            
+
+            
+            return format_response(True,PROGRAMME_CATEGORY_FETCH_SUCCESS_MSG,data={},
+                                   status_code=status.HTTP_200_OK, template_name='project_viva_reEntry.html')
+   
+        except  Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,
+                                   status_code=status.HTTP_400_BAD_REQUEST,template_name='project_viva_reEntry.html')                  
+    
+    def post(self,request):
+        try:
+            
+            candidatecode = request.data.get("candidatecode")
+            
+
+            candname_obj=UserProfiles.objects.filter(
+                user__username=candidatecode
+            ).first()
+            candname=candname_obj.full_name
+
+            return format_response(True,PRGTYPE_SUCCESS_FETCH_MSG,data={
+                'candname':candname
+            },status_code=status.HTTP_200_OK,template_name='project_viva_reEntry.html')
+        
+        except  Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,
+                                   status_code=status.HTTP_400_BAD_REQUEST,template_name='project_viva_reEntry.html')
+        
+
+
+
+class ProjectCourseList(APIView):
+    def post(self, request):
+        try:
+            
+            jsondata = request.POST.get
+            candidatecode = request.POST.get("candcode")
+            sem = jsondata("sem")
+            acadamicyear = jsondata("acadamicyear")
+            
+            courseObject=StudentSemesterCourse.objects.filter(
+                student_semester__student_details__candidate_code=candidatecode,
+                prgm_sem_course__programme_semester__semester_id=sem,
+                prgm_sem_course__course__course_type_id=7
+
+            )
+
+            course_list = []
+            for crs in courseObject:
+                course_list.append({
+                    'courseId': crs.prgm_sem_course.course.id,
+                    'courseName': f"{crs.prgm_sem_course.course.title} - {crs.prgm_sem_course.course.code}"
+                })
+
+        
+            return format_response(
+                True,
+                EXAM_FETCH_SUCCESS_MSG,
+                data={'course': course_list},
+                status_code=status.HTTP_200_OK,
+                template_name="casupplementary.html",
+            )
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            logger.error(request.data)
+            return format_response(
+                False,
+                BAD_GATEWAY,
+                {},
+                BAD_GATEWAY_ERROR_CODE,
+                status_code=status.HTTP_400_BAD_REQUEST,
+            )
+        
+
+
+class StudentExamCodeFetch(APIView):
+
+    def post(self,request):
+        try:
+            candid = request.data.get("candid")
+            sem=request.data.get("sem")
+            studet=StudentDetail.objects.filter(candidate_code=candid).last()
+            studentname=studet.student.user.first_name + ' ' + studet.student.user.last_name 
+            coursename = request.data.get("coursename")
+            
+            #To fetch coursename and coursecode from CourseMaster
+            courseid = CourseMaster.objects.filter(id = coursename).first()
+            course = {'coursename' :courseid.name , 
+                    'coursecode' :courseid.code }
+             
+
+            #taking examcode from studentsemester. 
+
+            check_can_sem=StudentSemester.objects.filter(
+                student_details__candidate_code=candid,
+            ).first()
+            pgm_code=check_can_sem.colg_batch_prgm_sem.prgm_semester.programme.code 
+            exam_prgm_sem=ExamProgrammeSemesterMapping.objects.filter(
+                programme_semester__programme__code = pgm_code,
+                programme_semester__semester__title = sem,
+            )
+            
+
+            examcode=[]
+
+            for i in exam_prgm_sem:
+                examcode.append(i.exam.code)
+            
+            
+            examregstatus_obj=ExamRegistration.objects.filter(
+                exam__code__in=examcode,
+                student_semester__student_details__candidate_code=candid
+            ).values_list('exam__code', flat=True)
+
+           
+
+            examcodes = [code for code in examcode if code not in examregstatus_obj]
+
+           
+
+            result_publish_codes = ResultPublish.objects.filter(
+                exam__code__in=examcode
+            ).values_list('exam__code', flat=True)
+
+            
+
+            exam_code = [code for code in examcodes if code not in result_publish_codes]
+           
+
+            return format_response(
+            True,
+            FETCH_SUCCESS_MSG,
+
+            data={'examcode':exam_code,
+                  'studname':studentname,
+                  'course' :course},
+            status_code=status.HTTP_200_OK,
+            template_name="casupplementary.html"
+        )
+                     
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(
+                False,
+                BAD_GATEWAY,
+                {},
+                BAD_GATEWAY_ERROR_CODE,
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                template_name="casupplementary.html",
+            )
+        
+
+class FetchProjectMarks(APIView):
+
+    def post(self, request):
+        try:
+            candidate_code = request.data.get("candid")
+            exam_code = request.data.get('examcode')
+            semester = request.data.get('sem')
+
+            with open("public_key_certificate.pem", "r") as privatefile:
+                private_key_cert = privatefile.read()
+            f_cert = Fernet(private_key_cert.encode())
+
+            with open("pvt_key_me.pem", "r") as privatefile:
+                private_key = privatefile.read()
+
+            f_mark = Fernet(private_key.encode())
+
+           
+            
+            StudentSemesterCourse_obj=StudentSemesterCourse.objects.filter(
+                student_semester__student_details__candidate_code=candidate_code,
+                prgm_sem_course__status_id__in=ACTIVE_AND_CLOSED,
+                prgm_sem_course__programme_semester__semester_id=semester,
+                prgm_sem_course__course__course_type_id=7,
+                
+            )
+            
+            examregcousr = ExamRegistrationCourseMapper.objects.filter(
+                student_semester_course__in=StudentSemesterCourse_obj
+            )
+
+            digitfalsenum = set(
+                    DigitalFalseNumber.objects.filter(
+                        exam_registration_course__in=examregcousr
+                    ).values_list("id", flat=True)
+            )
+
+            FalseNumberMarkobj=FalseNumberMark.objects.filter(
+                digital_false_no_id__in=digitfalsenum
+            )
+            
+            project_esa=0
+
+            project_marks_list=[]
+            
+            for mark in FalseNumberMarkobj:
+
+                digi_mark = mark.digital_false_no
+                plvf_value = 0
+                lenth = len(mark.mark) - 1
+                plvfmark = mark.mark[2:lenth]
+
+                decrypted_message = f_mark.decrypt(
+                    (str(plvfmark).encode())
+                )
+                plvf_mark_dict = {
+                    "plvf_mark": decrypted_message.decode()
+                }
+
+                plvf_value = plvf_mark_dict["plvf_mark"]
+                
+
+                project_marks_list.append(float(plvf_value))
+            
+            
+            if len(project_marks_list) > 1:
+
+                project_esa=max(project_marks_list)
+            else:
+                project_esa=project_marks_list[0]
+            
+
+
+            examregstatus_obj=ExamRegistration.objects.filter(
+                exam__code=exam_code,
+                student_semester__student_details__candidate_code=candidate_code
+            )
+
+            examregstatus=False
+            if examregstatus_obj:
+                examregstatus=True
+            
+            
+
+            return format_response(
+                True,
+                EXAM_FETCH_SUCCESS_MSG,
+                data={'examregstatus':examregstatus,'project_esa':project_esa },
+                status_code=status.HTTP_200_OK,
+                template_name="casupplementary.html",
+            )
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            logger.error(request.data)
+            return format_response(
+                False,
+                BAD_GATEWAY,
+                {},
+                BAD_GATEWAY_ERROR_CODE,
+                status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+
+class ProjectMarkSave(APIView):
+
+    def post(self,request):
+        try:
+            user_id=request.user.id
+
+            candidate_code = request.data.get("candidatecode")
+            exam_code = request.data.get('examcode')
+            semester = request.data.get('semester')
+            projectEsa = request.data.get('esamark')
+            vivamark = request.data.get('vivamark')
+            course = request.data.get('course')
+            
+
+           
+
+            dfm_object=ExamRegistrationCourseMapper.objects.filter(
+                exam_registration__exam__code=exam_code,
+                student_semester_course__prgm_sem_course__programme_semester__semester_id=semester,
+                exam_registration__student_semester__student_details__candidate_code=candidate_code,
+                student_semester_course__prgm_sem_course__course__course_type_id='7'
+            )
+
+            digitfalsenum =DigitalFalseNumber.objects.filter(
+                        exam_registration_course__in=dfm_object
+                    ).first()
+            
+
+
+            plvf_total_mark=float(projectEsa)+float(vivamark)
+
+            crs_prms_pass_min = (
+                        CourseParamsValue.objects.filter(
+                            course_id=course,
+                            course_parms_programme_type__course_parms__title="Course Pass Minimum",
+                            # course_parms_programme_type__programme_type_id='7',
+                        )
+                        .values("course__code")
+                        .order_by("course__code")
+                        .annotate(
+                            mrk_flt=Cast("course_parmas_value", FloatField())
+                        )
+                        .annotate(max_mark=Sum("mrk_flt"))
+                    )
+            
+            coursepassmin = crs_prms_pass_min[0]['mrk_flt']
+            
+
+            result_status=False
+            if  plvf_total_mark >= coursepassmin:
+                result_status=True
+
+
+            plvf_total_mark=mark_encryption(str(plvf_total_mark))
+
+
+            
+            
+            StudentSemesterCourse_obj=StudentSemesterCourse.objects.filter(
+                student_semester__student_details__candidate_code=candidate_code,
+                prgm_sem_course__status_id__in=ACTIVE_AND_CLOSED,
+                prgm_sem_course__programme_semester__semester_id=semester,
+                prgm_sem_course__course__course_type_id=7,
+                
+            )
+            
+            
+            PLVFMarkEntry_obj=PLVFMarkEntry.objects.create(
+                digital_false_no=digitfalsenum,
+                result_status=result_status,
+                student_semester_course_id=StudentSemesterCourse_obj[0].id,
+                mark=plvf_total_mark,
+                created_by_id=user_id,
+                created_on=timezone.now()
+            )
+            
+
+            vivamark=mark_encryption(str(vivamark))
+
+            PLVFAdditionalMarkEntry_obj=PLVFAdditionalMarkEntry.objects.create(
+                plvf_dfm_mrk=PLVFMarkEntry_obj,
+                plvf_addtnl_type_id=1,
+                mark=vivamark,
+                created_by_id=user_id,
+                result_status="",
+                created_on=timezone.now()
+            )
+
+            
+            
+
+            return format_response(
+                True,
+                EXAM_FETCH_SUCCESS_MSG,
+                data={'msg':1},
+                status_code=status.HTTP_200_OK,
+                template_name="casupplementary.html",
+            )
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            logger.error(request.data)
+            return format_response(
+                False,
+                BAD_GATEWAY,
+                {},
+                BAD_GATEWAY_ERROR_CODE,
+                status_code=status.HTTP_400_BAD_REQUEST,
+            )
