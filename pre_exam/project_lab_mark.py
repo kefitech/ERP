@@ -1136,10 +1136,22 @@ class StudentExamCodeFetch(APIView):
             check_can_sem=StudentSemester.objects.filter(
                 student_details__candidate_code=candid,
             ).first()
+
             pgm_code=check_can_sem.colg_batch_prgm_sem.prgm_semester.programme.code 
+
+            program_sem=check_can_sem.colg_batch_prgm_sem.prgm_semester.id
+            
+            ProgrammeCourseSemesterobj=ProgrammeCourseSemester.objects.filter(
+                programme_semester_id=program_sem
+            ).first()
+
+
+            scheme=ProgrammeCourseSemesterobj.scheme.id
+
             exam_prgm_sem=ExamProgrammeSemesterMapping.objects.filter(
                 programme_semester__programme__code = pgm_code,
                 programme_semester__semester__title = sem,
+                scheme_id=scheme
             )
             
 
@@ -1154,21 +1166,22 @@ class StudentExamCodeFetch(APIView):
                 student_semester__student_details__candidate_code=candid
             ).values_list('exam__code', flat=True)
 
-           
-
             examcodes = [code for code in examcode if code not in examregstatus_obj]
-
-           
-
+            
             result_publish_codes = ResultPublish.objects.filter(
                 exam__code__in=examcode
             ).values_list('exam__code', flat=True)
 
-            
-
             exam_code = [code for code in examcodes if code not in result_publish_codes]
-           
-
+            
+            if len(exam_code) < 1:
+                
+                exam_code = [int(code) for code in examregstatus_obj]
+                exam_code = max(exam_code)
+            
+                exam_code=[str(exam_code)]
+            
+                       
             return format_response(
             True,
             FETCH_SUCCESS_MSG,
