@@ -481,3 +481,91 @@ class CourseMarkConfigViewAPI(APIView):
         except  Exception as e:
             logger.error(e,exc_info=True)
             return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST,template_name='course_mark_config_list.html')
+
+
+
+
+class FetchCourse(ListAPIView):
+    
+    def post(self, request):
+        
+        user = request.user
+
+        prgm_id = request.data.get("prgm")
+        scheme_id = request.data.get("scheme")
+
+        course_obj=ProgrammeCourseSemester.objects.filter(
+            programme_semester__programme_id=prgm_id,
+            scheme_id=scheme_id
+        )
+        courses=[]
+        for crs in course_obj:
+            courses.append((crs.course.id, crs.course.name + " " + crs.course.code))
+
+       
+        
+        return format_response(
+            True,
+            FETCH_SUCCESS_MSG,
+            data={"courses": courses},
+            status_code=status.HTTP_200_OK,
+            template_name="marklist_gen.html",
+        )
+
+
+
+
+
+class ProjectCourseMark(APIView): 
+    def get(self,request):
+        try:
+
+            staffbase=StaffBase.objects.filter(user=request.user).first()           
+            staffsection=StaffSection.objects.filter(staff=staffbase)
+         
+            subsection=[]
+            for  subsect in staffsection:
+                subsection.append(subsect.sub_section)
+                
+            subsectionprg=SubsectionProgramme.objects.filter(sub_section_id__in=subsection).order_by('-programme__title')
+           
+            prgm_type=[]
+            prgm_grp=[]
+            prgm_class=[]
+            for subsectprg in subsectionprg:
+                if subsectprg.programme.programme_type not in prgm_type:
+                    prgm_type.append(subsectprg.programme.programme_type)
+                if subsectprg.programme.programme_group not in prgm_grp:
+                    prgm_grp.append(subsectprg.programme.programme_group)
+                if subsectprg.programme.programme_class not in prgm_class:
+                    prgm_class.append(subsectprg.programme.programme_class)
+
+            programmetypes = ProgrammeTypeMasterSerializers(prgm_type,many=True)
+            
+            return format_response(True,PROGRAMME_CATEGORY_FETCH_SUCCESS_MSG,data={'programmetypes': programmetypes.data},status_code=status.HTTP_200_OK, template_name='project_mark_config.html')
+   
+        except  Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST,template_name='course_mark_config.html')                  
+        
+
+                            
+                            
+    def post(self,request):
+        try:
+            jsondata=request.data
+            prgm_type = jsondata['pgm_type']
+            pgm_grp = jsondata['pgm_grp']
+            prgm = jsondata['prgm']
+            scheme = jsondata['scheme']
+            course =  jsondata['course']
+            
+            prgm_sem_crs=ProgrammeCourseSemester.objects.filter(course_id=course)
+            crs_param=ProgrammeCourseMarkSemesterSerializer(prgm_sem_crs,many=True,context={'prgm_type':prgm_type}).data
+            return format_response(True,PRGTYPE_SUCCESS_FETCH_MSG,data={'pgm_crs':crs_param},status_code=status.HTTP_200_OK,template_name='course_mark_config.html')
+        except  Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST,template_name='course_mark_config.html')
+        
+
+     

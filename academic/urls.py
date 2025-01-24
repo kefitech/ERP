@@ -458,6 +458,16 @@ urlpatterns = [
         course_mark_conig.CourseMarkConfigViewAPI.as_view(),
         name="course_mark_view",
     ),
+    path(
+        "project-coursemark",
+        course_mark_conig.ProjectCourseMark.as_view(),
+        name="project-coursemark",
+    ),
+    path(
+        "project-course-select",
+        course_mark_conig.FetchCourse.as_view(),
+        name="project-course-select",
+    ),
 
 
 
