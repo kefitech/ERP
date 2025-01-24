@@ -404,6 +404,12 @@ urlpatterns = [
 
     #============================ FYUGP Nominal roll Course details ===============================================================#
     path("getCourseDesc/",views.getCourseDesc,name="getCourseDesc"), 
+    
+    path("ProjectVivaReEntryMark/",project_lab_mark.ProjectVivaReEntryMark.as_view(),name = 'ProjectVivaReEntryMark'),
+    path("ProjectCourseList/",project_lab_mark.ProjectCourseList.as_view(),name = 'ProjectCourseList'),
+    path("fetch-project-mark-viva",project_lab_mark.FetchProjectMarks.as_view(),name = 'fetch-project-mark-viva'),
+    path("project-mark-save",project_lab_mark.ProjectMarkSave.as_view(),name = 'project-mark-save'),
+    path("project-exam-fetch",project_lab_mark.StudentExamCodeFetch.as_view(),name = 'project-exam-fetch'),
 
 
 ]
