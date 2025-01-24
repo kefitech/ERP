@@ -705,6 +705,136 @@
                         </tr>
                     {% endfor %}    
                 </table> 
+            <!-- Fee Details -->
+            {% elif fd_select %} 
+                <table style="padding: 6px; font-size: 12px; font-weight: bold;">                    
+                    <tr><td align="center"><h1>Exam Registration Fee Remittance Details</h1></td></tr>
+                    <tr><td align="center"><h2>{{notfnTitle}}</h2></td></tr>                            
+                    <tr><td align="center"><hr></td></tr>                    
+                    {% if colname %} <tr><td align="center"><h3>{{colname}}</h3></td></tr> {%endif%}
+                    {% if discTitle %} <tr><td align="center"><h3>{{discTitle}}</h3></td></tr> {%endif%}
+                </table>
+                <br>
+                {% if colname or discTitle %} 
+                    <table  style="padding: 8px; border-radius: 1px; " border="1" align="center"> 
+                        <tr>                     
+                                            
+                            <th align="center">Candidate Code</th>   
+                            <th align="center">Candidate Name</th> 
+                            <th align="center">Address</th> 
+                            <th align="center">Mobile</th> 
+                            <th align="center">Email</th>                         
+                            
+                            <th align="center">Demand</th>    
+                            <th align="center">Collection</th> 
+                            <th align="center">Balance</th>  
+                            <th align="center">Excess</th>  
+                            
+                            <th align="center">Payment Type</th> 
+                            <th align="center">Receipt Date</th>
+                            <th align="center">Receipt Number</th> 
+                            
+                        </tr> 
+                        {% for i in fd_select %}  
+                            {% if not colname %}
+                                {% ifchanged i.col_title %}
+                                    <tr>
+                                        <td align="center" colspan="7"><strong>{{i.col_title}}</strong></td>      
+                                    </tr>
+                                {%endifchanged%}
+                            {%endif%}
+                            {% if not discTitle %}
+                                {% ifchanged i.prgstud_title %}
+                                    <tr>
+                                        <td align="left" colspan="7"><strong>{{i.prgstud_title}}</strong></td>      
+                                    </tr>
+                                {%endifchanged%}                        
+                            {%endif%}
+                            <tr>   
+                                                                                            
+                                <td align="left" >{{i.candcod}}</td> 
+                                <td align="left" >{{i.studname}}</td>  
+
+                                <td align="left">{{ i.address|upper }}</td>
+                                <td align="left" >{{i.mobile_number}}</td>  
+                                <td align="left" >{{i.email}}</td>  
+                                
+                                <td align="right" >{{i.demand}}</td>  
+                                <td align="right" >{{i.collection}}</td>  
+                                {% if i.balance == '0.00' %} 
+                                    <td align="right" style="color: black;"> {{i.balance}}</td>  
+                                {%else%} 
+                                    <td align="right" style="color: red;"> {{i.balance}}</td> 
+                                {%endif%}
+                                {% if i.excess == '0.00' %} 
+                                    <td align="right" style="color: black;"> {{i.excess}}</td>  
+                                {%else%} 
+                                    <td align="right" style="color: blue;"> {{i.excess}}</td> 
+                                {%endif%}                              
+                                <td align="left" >{{i.payment_type}}</td>  
+
+                                {% if i.receipt_no %}      
+                                    <td align="left" >{{i.receipt_date}}</td>                           
+                                    <td align="left" >{{i.receipt_no}}</td>                                
+                                {%else%}
+                                    <td >-</td>
+                                    <td >-</td>                           
+                                {%endif%}
+                                                        
+                            </tr>
+                        {% endfor %}  
+                        {% for i in fd_select %}  
+                            {% ifchanged i.tot_demand %}       
+                                <tr>
+                                    <td colspan="5"><br><strong>Total</strong></td>
+                                    <td align="right"><strong>{{ i.tot_demand }}</strong></td>
+                                    <td align="right"><strong>{{ i.tot_collection }}</strong></td>
+                                    {% if i.tot_balance == '0.00' %} 
+                                        <td align="right" style="color: black;"> <strong>{{i.tot_balance}}</strong></td>  
+                                    {%else%} 
+                                        <td align="right" style="color: red;"> <strong>{{i.tot_balance}}</strong></td> 
+                                    {%endif%}
+                                    {% if i.tot_excess == '0.00' %} 
+                                        <td align="right" style="color: black;"> <strong>{{i.tot_excess}}</strong></td>  
+                                    {%else%} 
+                                        <td align="right" style="color: blue;"> <strong>{{i.tot_excess}}</strong></td> 
+                                    {%endif%}
+                                    <td colspan="3"><br><strong> </strong></td>
+                                </tr>
+                            {%endifchanged%}
+                        {% endfor %}  
+                    </table> 
+                {%else%}
+                    <table  style="padding: 8px; border-radius: 1px; " border="1" align="center"> 
+                        <tr>        
+                            <th align="center">Demand</th>    
+                            <th align="center">Collection</th> 
+                            <th align="center">Balance</th>  
+                            <th align="center">Excess</th>                              
+                        </tr> 
+
+                        {% for i in fd_select %}  
+                            {% ifchanged i.tot_demand %}       
+                                <tr>                                    
+                                    <td align="right"><strong>{{ i.tot_demand }}</strong></td>
+                                    <td align="right"><strong>{{ i.tot_collection }}</strong></td>
+                                    {% if i.tot_balance == '0.00' %} 
+                                        <td align="right" style="color: black;"> <strong>{{i.tot_balance}}</strong></td>  
+                                    {%else%} 
+                                        <td align="right" style="color: red;"> <strong>{{i.tot_balance}}</strong></td> 
+                                    {%endif%}
+                                    {% if i.tot_excess == '0.00' %} 
+                                        <td align="right" style="color: black;"> <strong>{{i.tot_excess}}</strong></td>  
+                                    {%else%} 
+                                        <td align="right" style="color: blue;"> <strong>{{i.tot_excess}}</strong></td> 
+                                    {%endif%}
+                                </tr>
+                            {%endifchanged%}
+                        {% endfor %}  
+                    </table>
+                    
+                {%endif%}
+
             {% endif %}   
         </section>
         <!-- END -->

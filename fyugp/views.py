@@ -73,8 +73,9 @@ getResultWithheldCands_url = URL + "/getResultWithheldCands"
 editResultStatus_url = URL + "/editResultStatus"
 getExamRegisteredCandsCA_url = URL + "/getExamRegisteredCandsCA"
 getexistingDetailsApi_url = URL + "/getExamRegisteredCandsForDateExtension"
-addDateExtensionCeEse_url=URL+"/addDateExtensionCeEse"
-getRevaluation_Report_url=URL + "/getRevaluationRegisteredCandsForReports"
+addDateExtensionCeEse_url = URL+"/addDateExtensionCeEse"
+getRevaluation_Report_url = URL + "/getRevaluationRegisteredCandsForReports"
+getExamFeeDetails_url = URL + "/getExamFeeDetails"
 
 ######################################################################################################
 
@@ -1307,6 +1308,9 @@ def IPPrintSubmit(request):
             if college_info:
                 colcod = college_info['college_code']
                 colname = college_info['college_name']  + ' (' + colcod + ')'  
+            else:
+                colcod = 0
+                colname = ''
              
             selected_option = request.POST.get('radio_field') 
             if selected_option == 'da': # discipline assignment 
@@ -1510,6 +1514,32 @@ def IPPrintSubmit(request):
                     'now':datetime.datetime.now(),
                     'notfnTitle':notfnTitle.upper(), 
                     'discTitle':discTitle.upper(), 
+                }
+            elif selected_option == 'fd': # Fee Details       
+
+                notfnTitle = request.POST.get('notfnTitle', 0) 
+                discTitle = request.POST.get('discTitle', 0)                 
+
+                programme_id = request.POST.get('discipline', 0)   
+                notfn_title = request.POST.get('notfn_title')     
+
+                log_select = addLog(request, created_by_id, 'Reports-University Mark Entry Status ', "comments-"+comments+ 
+                                            ", college_id-"+str(college_id)+", programme_id-"+str(programme_id)+", notfn_title-"+str(notfn_title))  
+
+                chk_response = requests.post(getExamFeeDetails_url, headers=headers, json={"programme_id": programme_id,
+                                                                            "notfn_title": notfn_title,
+                                                                            "college_id":college_id
+                                                                            })  
+ 
+                if chk_response.status_code == 200:
+                    fd_select = chk_response.json()  
+                
+                context = {             
+                    'fd_select': fd_select,
+                    'now':datetime.datetime.now(),
+                    'notfnTitle':notfnTitle.upper(), 
+                    'discTitle':discTitle.upper(), 
+                    'colname':colname.upper(),
                 }
             else: 
                 if selected_option == 'ub': # university basket  
@@ -1964,9 +1994,7 @@ def CaEsaDateExtn(request):
         disc_select = getColYrAdSemDisciplineAllotted4StaffWithValue(request, 0, 0, 0, 0, 1) 
         col_select = sorted(list({(i['col_id'], i['col_name'], i['col_cod']) for i in cd_select}), key=lambda x: x[1])
         prg_select = sorted(list({(i['id'], i['title'], i['code']) for i in cd_select}), key=lambda x: x[1])
-
-
-        print (disc_select)              
+              
         context = {
                'et_select':et_select,
                'cd_select':cd_select,
