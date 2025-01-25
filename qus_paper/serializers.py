@@ -182,9 +182,10 @@ class ExamwiseCourse(serializers.ModelSerializer):
             }
         
     def get_prgm_course_order(self,obj):
+        need_list = [1,2,3,4,5,6,10,11,12,14,15,16,17,18]
         exm = ExamRegistrationCourseMapper.objects.filter(exam_registration__exam_id = obj.id).distinct('student_semester_course__prgm_sem_course')
         courses = [i.student_semester_course.prgm_sem_course.id for i in exm ]
-        prgm_sem_cour_final = ProgrammeCourseSemester.objects.filter(id__in=courses).order_by("course_order")
+        prgm_sem_cour_final = ProgrammeCourseSemester.objects.filter(id__in=courses,course__course_type_id__in=need_list).order_by("course_order")
         prgm_course_order_serl = ProgrammeCourseSemesterNew(prgm_sem_cour_final,many=True)
         return prgm_course_order_serl.data  
     
