@@ -1,244 +1,265 @@
-
 {% extends 'base.html' %}
 {% load static %}
 {% block additional_styles %}
-    <link href="{% static 'plugins/flatpickr/flatpickr.css'%}" rel="stylesheet" type="text/css">
-    <link href="{% static 'plugins/noUiSlider/nouislider.min.css'%}" rel="stylesheet" type="text/css">
-    <!-- END THEME GLOBAL STYLES -->
-    <!--  BEGIN CUSTOM STYLE FILE  -->
-    <link href="{% static 'assets/css/scrollspyNav.css'%}" rel="stylesheet" type="text/css" />
-    <link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css'%}">
-    <link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css'%}">
-    <link href="{% static 'plugins/flatpickr/custom-flatpickr.css'%}" rel="stylesheet" type="text/css">
-    <link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css'%}" rel="stylesheet" type="text/css">
-    <link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css'%}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/flatpickr/flatpickr.css'%}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/noUiSlider/nouislider.min.css'%}" rel="stylesheet" type="text/css">
+<!-- END THEME GLOBAL STYLES -->
+<!--  BEGIN CUSTOM STYLE FILE  -->
+<link href="{% static 'assets/css/scrollspyNav.css'%}" rel="stylesheet" type="text/css" />
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css'%}">
+<link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css'%}">
+<link href="{% static 'plugins/flatpickr/custom-flatpickr.css'%}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css'%}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css'%}" rel="stylesheet" type="text/css">
 
-    <link href="https://fonts.googleapis.com/css?family=Quicksand:400,500,600,700&display=swap" rel="stylesheet">
-
-
-    <link href="{%static 'plugins/flatpickr/flatpickr.css'%}" rel="stylesheet" type="text/css">
-    <link href="{%static 'plugins/noUiSlider/nouislider.min.css'%}" rel="stylesheet" type="text/css">
-    <!-- END THEME GLOBAL STYLES -->
-    <!--  BEGIN CUSTOM STYLE FILE  -->
-
-    <link rel="stylesheet" type="text/css" href="{%static 'plugins/jquery-step/jquery.steps.css'%}">
-    <link rel="stylesheet" type="text/css" href="{%static 'assets/css/forms/theme-checkbox-radio.css'%}">
-    <link href="{%static 'plugins/flatpickr/custom-flatpickr.css'%}" rel="stylesheet" type="text/css">
-    <link href="{%static 'plugins/noUiSlider/custom-nouiSlider.css'%}" rel="stylesheet" type="text/css">
-    <link href="{%static 'plugins/bootstrap-range-Slider/bootstrap-slider.css'%}" rel="stylesheet" type="text/css">
-
-    <style>
-        #dbl {
-            display: none;
-        }
-        #dblz {
-            display: none;
-        }
-        .space {
-            padding: 5px 0px;
-        }
-        .history {
-            color: crimson;
-            font-weight: 800;
-            font-size: 14px;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            text-align: center;
-        }
-        .select-text2
-        {
-            position: relative;
-            font-family: inherit;
-            background-color: transparent;
-            width: 100%;
-            padding: 10px 10px 10px 0;
-            font-size: 14px;
-            border-radius: 0;
-            border: none;
-            border-bottom: 2px solid red;
-        }
-                /* Remove focus */
-        .select-text2:focus {
-            outline: none;
-            border-bottom: 2px solid #445ede !important;
-        }
-
-            /* Use custom arrow */
-        .select .select-text2 {
-            appearance: none;
-            -webkit-appearance:none
-        }
-    </style>
-
-    <!--  END CUSTOM STYLE FILE  -->
-    <style>
-        input[type=date]:required:invalid::-webkit-datetime-edit {
-            color: transparent;
-        }
-
-        input[type=date]:focus::-webkit-datetime-edit {
-            color: black !important;
-        }
-
-        input[type=month]:required:invalid::-webkit-datetime-edit {
-            color: transparent;
-        }
-
-        input[type=month]:focus::-webkit-datetime-edit {
-            color: black !important;
-        }
-    </style>
-    <!-- BEGIN PAGE LEVEL STYLES -->
-    <link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/datatables.css'%}">
-    <link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/dt-global_style.css'%}">
-    <!-- END PAGE LEVEL STYLES -->
-    <!-- BEGIN THEME GLOBAL STYLES -->
+<link href="https://fonts.googleapis.com/css?family=Quicksand:400,500,600,700&display=swap" rel="stylesheet">
 
 
-    <link href="{%static 'plugins/sweetalerts/sweetalert2.min.css'%}" rel="stylesheet" type="text/css" />
-    <link href="{%static 'plugins/sweetalerts/sweetalert.css'%}" rel="stylesheet" type="text/css" />
-    <link href="{%static 'assets/css/components/custom-sweetalert.css'%}" rel="stylesheet" type="text/css" />
-    <!-- END THEME GLOBAL STYLES -->
-    <link href="{%static 'assets/css/components/tabs-accordian/custom-tabs.css'%}" rel="stylesheet" type="text/css" />
-    <style>
-        .switch {
-            position: relative;
-            display: block;
-            vertical-align: top;
-            width: 100px;
-            height: 30px;
-            padding: 3px;
-            margin: 0;
-            background: linear-gradient(to bottom, #eeeeee, #FFFFFF 25px);
-            background-image: -webkit-linear-gradient(top, #eeeeee, #FFFFFF 25px);
-            border-radius: 18px;
-            box-shadow: inset 0 -1px white, inset 0 1px 1px rgba(0, 0, 0, 0.05);
-            cursor: pointer;
-            box-sizing: content-box;
-        }
-        .switch-input {
-            position: absolute;
-            top: 0;
-            left: 0;
-            opacity: 0;
-            box-sizing: content-box;
-        }
-        .switch-label {
-            position: relative;
-            display: block;
-            height: inherit;
-            font-size: 10px;
-            text-transform: uppercase;
-            background: #eceeef;
-            border-radius: inherit;
-            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12), inset 0 0 2px rgba(0, 0, 0, 0.15);
-            box-sizing: content-box;
-        }
-        .switch-label:before,
-        .switch-label:after {
-            position: absolute;
-            top: 50%;
-            margin-top: -.5em;
-            line-height: 1;
-            -webkit-transition: inherit;
-            -moz-transition: inherit;
-            -o-transition: inherit;
-            transition: inherit;
-            box-sizing: content-box;
-        }
-        .switch-label:before {
-            content: attr(data-off);
-            right: 11px;
-            color: #FFFFFF;
-            text-shadow: 0 1px rgba(255, 255, 255, 0.5);
-        }
-        .switch-label:after {
-            content: attr(data-on);
-            left: 11px;
-            color: #FFFFFF;
-            text-shadow: 0 1px rgba(0, 0, 0, 0.2);
-            opacity: 0;
-        }
-        .switch-input:checked~.switch-label {
-            background: #E1B42B;
-            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15), inset 0 0 3px rgba(0, 0, 0, 0.2);
-        }
-        .switch-input:checked~.switch-label:before {
-            opacity: 0;
-        }
-        .switch-input:checked~.switch-label:after {
-            opacity: 1;
-        }
-        .switch-handle {
-            position: absolute;
-            top: 4px;
-            left: 4px;
-            width: 28px;
-            height: 28px;
-            background: linear-gradient(to bottom, #FFFFFF 40%, #f0f0f0);
-            background-image: -webkit-linear-gradient(top, #FFFFFF 40%, #f0f0f0);
-            border-radius: 100%;
-            box-shadow: 1px 1px 5px rgba(0, 0, 0, 0.2);
-        }
-        .switch-handle:before {
-            content: "";
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            margin: -6px 0 0 -6px;
-            width: 12px;
-            height: 12px;
-            background: linear-gradient(to bottom, #eeeeee, #FFFFFF);
-            background-image: -webkit-linear-gradient(top, #eeeeee, #FFFFFF);
-            border-radius: 6px;
-            box-shadow: inset 0 1px rgba(0, 0, 0, 0.02);
-        }
-        .switch-input:checked~.switch-handle {
-            left: 74px;
-            box-shadow: -1px 1px 5px rgba(0, 0, 0, 0.2);
-        }
-        /* Switch Left Right
+<link href="{%static 'plugins/flatpickr/flatpickr.css'%}" rel="stylesheet" type="text/css">
+<link href="{%static 'plugins/noUiSlider/nouislider.min.css'%}" rel="stylesheet" type="text/css">
+<!-- END THEME GLOBAL STYLES -->
+<!--  BEGIN CUSTOM STYLE FILE  -->
+
+<link rel="stylesheet" type="text/css" href="{%static 'plugins/jquery-step/jquery.steps.css'%}">
+<link rel="stylesheet" type="text/css" href="{%static 'assets/css/forms/theme-checkbox-radio.css'%}">
+<link href="{%static 'plugins/flatpickr/custom-flatpickr.css'%}" rel="stylesheet" type="text/css">
+<link href="{%static 'plugins/noUiSlider/custom-nouiSlider.css'%}" rel="stylesheet" type="text/css">
+<link href="{%static 'plugins/bootstrap-range-Slider/bootstrap-slider.css'%}" rel="stylesheet" type="text/css">
+
+<style>
+    #dbl {
+        display: none;
+    }
+
+    #dblz {
+        display: none;
+    }
+
+    .space {
+        padding: 5px 0px;
+    }
+
+    .history {
+        color: crimson;
+        font-weight: 800;
+        font-size: 14px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        text-align: center;
+    }
+
+    .select-text2 {
+        position: relative;
+        font-family: inherit;
+        background-color: transparent;
+        width: 100%;
+        padding: 10px 10px 10px 0;
+        font-size: 14px;
+        border-radius: 0;
+        border: none;
+        border-bottom: 2px solid red;
+    }
+
+    /* Remove focus */
+    .select-text2:focus {
+        outline: none;
+        border-bottom: 2px solid #445ede !important;
+    }
+
+    /* Use custom arrow */
+    .select .select-text2 {
+        appearance: none;
+        -webkit-appearance: none
+    }
+</style>
+
+<!--  END CUSTOM STYLE FILE  -->
+<style>
+    input[type=date]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=date]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+
+    input[type=month]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=month]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+</style>
+<!-- BEGIN PAGE LEVEL STYLES -->
+<link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/datatables.css'%}">
+<link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/dt-global_style.css'%}">
+<!-- END PAGE LEVEL STYLES -->
+<!-- BEGIN THEME GLOBAL STYLES -->
+
+
+<link href="{%static 'plugins/sweetalerts/sweetalert2.min.css'%}" rel="stylesheet" type="text/css" />
+<link href="{%static 'plugins/sweetalerts/sweetalert.css'%}" rel="stylesheet" type="text/css" />
+<link href="{%static 'assets/css/components/custom-sweetalert.css'%}" rel="stylesheet" type="text/css" />
+<!-- END THEME GLOBAL STYLES -->
+<link href="{%static 'assets/css/components/tabs-accordian/custom-tabs.css'%}" rel="stylesheet" type="text/css" />
+<style>
+    .switch {
+        position: relative;
+        display: block;
+        vertical-align: top;
+        width: 100px;
+        height: 30px;
+        padding: 3px;
+        margin: 0;
+        background: linear-gradient(to bottom, #eeeeee, #FFFFFF 25px);
+        background-image: -webkit-linear-gradient(top, #eeeeee, #FFFFFF 25px);
+        border-radius: 18px;
+        box-shadow: inset 0 -1px white, inset 0 1px 1px rgba(0, 0, 0, 0.05);
+        cursor: pointer;
+        box-sizing: content-box;
+    }
+
+    .switch-input {
+        position: absolute;
+        top: 0;
+        left: 0;
+        opacity: 0;
+        box-sizing: content-box;
+    }
+
+    .switch-label {
+        position: relative;
+        display: block;
+        height: inherit;
+        font-size: 10px;
+        text-transform: uppercase;
+        background: #eceeef;
+        border-radius: inherit;
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12), inset 0 0 2px rgba(0, 0, 0, 0.15);
+        box-sizing: content-box;
+    }
+
+    .switch-label:before,
+    .switch-label:after {
+        position: absolute;
+        top: 50%;
+        margin-top: -.5em;
+        line-height: 1;
+        -webkit-transition: inherit;
+        -moz-transition: inherit;
+        -o-transition: inherit;
+        transition: inherit;
+        box-sizing: content-box;
+    }
+
+    .switch-label:before {
+        content: attr(data-off);
+        right: 11px;
+        color: #FFFFFF;
+        text-shadow: 0 1px rgba(255, 255, 255, 0.5);
+    }
+
+    .switch-label:after {
+        content: attr(data-on);
+        left: 11px;
+        color: #FFFFFF;
+        text-shadow: 0 1px rgba(0, 0, 0, 0.2);
+        opacity: 0;
+    }
+
+    .switch-input:checked~.switch-label {
+        background: #E1B42B;
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15), inset 0 0 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .switch-input:checked~.switch-label:before {
+        opacity: 0;
+    }
+
+    .switch-input:checked~.switch-label:after {
+        opacity: 1;
+    }
+
+    .switch-handle {
+        position: absolute;
+        top: 4px;
+        left: 4px;
+        width: 28px;
+        height: 28px;
+        background: linear-gradient(to bottom, #FFFFFF 40%, #f0f0f0);
+        background-image: -webkit-linear-gradient(top, #FFFFFF 40%, #f0f0f0);
+        border-radius: 100%;
+        box-shadow: 1px 1px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    .switch-handle:before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        margin: -6px 0 0 -6px;
+        width: 12px;
+        height: 12px;
+        background: linear-gradient(to bottom, #eeeeee, #FFFFFF);
+        background-image: -webkit-linear-gradient(top, #eeeeee, #FFFFFF);
+        border-radius: 6px;
+        box-shadow: inset 0 1px rgba(0, 0, 0, 0.02);
+    }
+
+    .switch-input:checked~.switch-handle {
+        left: 74px;
+        box-shadow: -1px 1px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Switch Left Right
         ==========================*/
-        .switch-left-right .switch-label {
-            overflow: hidden;
-        }
-        .switch-left-right .switch-label:before,
-        .switch-left-right .switch-label:after {
-            width: 20px;
-            height: 20px;
-            top: 4px;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            padding: 11px 0 0 0;
-            text-indent: -37px;
-            border-radius: 20px;
-            box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.2), inset 0 0 3px rgba(0, 0, 0, 0.1);
-        }
-        .switch-left-right .switch-label:before {
-            background: #87CEEB;
-            text-align: left;
-            padding-left: 80px;
-        }
-        .switch-left-right .switch-label:after {
-            text-align: left;
-            text-indent: 9px;
-            background: #FF7F50;
-            left: -100px;
-            opacity: 1;
-            width: 100%;
-        }
-        .switch-left-right .switch-input:checked~.switch-label:before {
-            opacity: 1;
-            left: 100px;
-        }
-        .switch-left-right .switch-input:checked~.switch-label:after {
-            left: 0;
-        }
-        .switch-left-right .switch-input:checked~.switch-label {
-            background: inherit;
-        }
-    </style>
+    .switch-left-right .switch-label {
+        overflow: hidden;
+    }
+
+    .switch-left-right .switch-label:before,
+    .switch-left-right .switch-label:after {
+        width: 20px;
+        height: 20px;
+        top: 4px;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 11px 0 0 0;
+        text-indent: -37px;
+        border-radius: 20px;
+        box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.2), inset 0 0 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .switch-left-right .switch-label:before {
+        background: #87CEEB;
+        text-align: left;
+        padding-left: 80px;
+    }
+
+    .switch-left-right .switch-label:after {
+        text-align: left;
+        text-indent: 9px;
+        background: #FF7F50;
+        left: -100px;
+        opacity: 1;
+        width: 100%;
+    }
+
+    .switch-left-right .switch-input:checked~.switch-label:before {
+        opacity: 1;
+        left: 100px;
+    }
+
+    .switch-left-right .switch-input:checked~.switch-label:after {
+        left: 0;
+    }
+
+    .switch-left-right .switch-input:checked~.switch-label {
+        background: inherit;
+    }
+</style>
 
 
 
@@ -247,96 +268,96 @@
 
 
 
-                    <div class="row layout-top-spacing" id="cancel-row">
-                        <div class="d-flex justify-content-between w-100">
-                            <div id="date_time_picker" class=" layout-top-spacing">
-                                <div class="seperator-header mx-3">
-                                    <h4 class="">QP Code Update</h4>
-                                </div>
-                            </div>
-                            <div>
-                                <nav class="breadcrumb-one" aria-label="breadcrumb">
-                                    <ol class="breadcrumb bg-white mt-3">
-                                        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
-                                        <li class="breadcrumb-item active" aria-current="page"><span>QP Code Update</span>
-                                        </li>
-                                    </ol>
-                                </nav>
+<div class="row layout-top-spacing" id="cancel-row">
+    <div class="d-flex justify-content-between w-100">
+        <div id="date_time_picker" class=" layout-top-spacing">
+            <div class="seperator-header mx-3">
+                <h4 class="">QP Code Update</h4>
+            </div>
+        </div>
+        <div>
+            <nav class="breadcrumb-one" aria-label="breadcrumb">
+                <ol class="breadcrumb bg-white mt-3">
+                    <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page"><span>QP Code Update</span>
+                    </li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    <div class="container">
+        <div class="pl-4">
+            <div class="col mb-4" style="margin: auto;">
+                <div class="filterz">
+                    <div class="row form-sec">
+                        <div class="col-3 mb-4 mt-1">
+                            <div class="select">
+                                <select class="select-text exm_code" id="exm_code" required>
+                                    <option value="" disabled selected></option>
+                                    {% for i in data.exam_data %}
+                                    <option value="{{i.exam_id}}">{{i.exam_code}}</option>
+                                    {% endfor %}
+                                </select>
+                                <span class="select-highlight"></span>
+                                <span class="select-bar"></span>
+                                <label class="select-label">Examination</label>
                             </div>
                         </div>
-                        <div class="container">
-                            <div class="pl-4">
-                                <div class="col mb-4" style="margin: auto;">
-                                    <div class="filterz">
-                                        <div class="row form-sec">
-                                            <div class="col-3 mb-4 mt-1">
-                                                <div class="select">
-                                                    <select class="select-text exm_code" id="exm_code" required>
-                                                        <option value="" disabled selected></option>
-                                                        {% for i in data.exam_data %}
-                                                        <option value="{{i.exam_id}}">{{i.exam_code}}</option>
-                                                        {% endfor %}
-                                                    </select>
-                                                    <span class="select-highlight"></span>
-                                                    <span class="select-bar"></span>
-                                                    <label class="select-label">Examination</label>
-                                                </div>
-                                            </div>
-                                            <div class="col-3 mb-4 mt-1">
-                                                <div class="select">                                                  
-                                                    <select class="select-text"  id="prgm" required>
-                                                        <option value="" disabled selected></option>
-                                                    </select>
-                                                    <span class="select-highlight"></span>
-                                                    <span class="select-bar"></span>
-                                                    <label class="select-label">Programme</label>
-                                                </div>
-                                            </div>
-                                            <div class="col-3 mb-4 mt-1">
-                                                <div class="select">
-                                                    <select class="select-text"  id="schm" required>
-                                                        <option value="" disabled selected></option>
-                                                    </select>
-                                                    <span class="select-highlight"></span>
-                                                    <span class="select-bar"></span>
-                                                    <label class="select-label">Scheme</label>
-                                                </div>
-                                            </div>
-                                            <div class="col-3 mb-4 mt-1">
-                                                <div class="select">
-                                                    <select class="select-text"  id="sem"  required>
-                                                        <option value="" disabled selected></option>
-                                                    </select>
-                                                    <span class="select-highlight"></span>
-                                                    <span class="select-bar"></span>
-                                                    <label class="select-label">Semester</label>
-                                                </div>
-                                            </div>
-                                            <!-- <div class="col-3 mb-4 mt-1">
+                        <div class="col-3 mb-4 mt-1">
+                            <div class="select">
+                                <select class="select-text" id="prgm" required>
+                                    <option value="" disabled selected></option>
+                                </select>
+                                <span class="select-highlight"></span>
+                                <span class="select-bar"></span>
+                                <label class="select-label">Programme</label>
+                            </div>
+                        </div>
+                        <div class="col-3 mb-4 mt-1">
+                            <div class="select">
+                                <select class="select-text" id="schm" required>
+                                    <option value="" disabled selected></option>
+                                </select>
+                                <span class="select-highlight"></span>
+                                <span class="select-bar"></span>
+                                <label class="select-label">Scheme</label>
+                            </div>
+                        </div>
+                        <div class="col-3 mb-4 mt-1">
+                            <div class="select">
+                                <select class="select-text" id="sem" required>
+                                    <option value="" disabled selected></option>
+                                </select>
+                                <span class="select-highlight"></span>
+                                <span class="select-bar"></span>
+                                <label class="select-label">Semester</label>
+                            </div>
+                        </div>
+                        <!-- <div class="col-3 mb-4 mt-1">
                                                 <input class="input-text" type="date" required="required">
                                                 <label>Date</label>
                                                 <div class="cover"></div>
                                             </div> -->
-                                        </div>
-                                        <div class="col-12" style="text-align: right; padding: 0px;">
-                                            <button class="mt-1 btn btn-danger mb-1" onclick="reset_check()" type="reset">Reset</button>
-                                            <button class="mt-1 btn btn-primary mb-1" type="button" id="get_course" >Submit</button>
-                                        </div>
-                                    </div>
-                                    <div class="row layout-top-spacing" id="dbl">
-                                        <div class="col table-responsive">
-                                            <table class="table mb-4 ">
-                                                <thead>
-                                                    <tr>
-                                                        <th class="text-center">Sl.No.</th>
-                                                        <th>Course&nbsp;Code</th>
-                                                        <th>Course</th>
-                                                        <th class="text-center">QP&nbsp;Code</th>
-                                                        <th hidden >CourseId</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody id="courses_list" class="courses_list">
-                                                    <!-- <tr>
+                    </div>
+                    <div class="col-12" style="text-align: right; padding: 0px;">
+                        <button class="mt-1 btn btn-danger mb-1" onclick="reset_check()" type="reset">Reset</button>
+                        <button class="mt-1 btn btn-primary mb-1" type="button" id="get_course">Submit</button>
+                    </div>
+                </div>
+                <div class="row layout-top-spacing" id="dbl">
+                    <div class="col table-responsive">
+                        <table class="table mb-4 ">
+                            <thead>
+                                <tr>
+                                    <th class="text-center">Sl.No.</th>
+                                    <th>Course&nbsp;Code</th>
+                                    <th>Course</th>
+                                    <th class="text-center">QP&nbsp;Code</th>
+                                    <th hidden>CourseId</th>
+                                </tr>
+                            </thead>
+                            <tbody id="courses_list" class="courses_list">
+                                <!-- <tr>
                                                         <td class="text-center">1</td>
                                                         <td>Lorem ipsum</td>
                                                         <td>Lorem ipsum Lorem ipsum</td>
@@ -348,60 +369,60 @@
                                                         <td>Lorem ipsum Lorem ipsum</td>
                                                         <td><input style="background-color: white;" type="tel" class="form-control"></td>
                                                     </tr> -->
-                                                </tbody>
-                                            </table>
-                                            <code id="course_valid"></code>
-                                        </div>
-                                        <div class="col-12" style="text-align: center;">
-                                            <button class="btn btn-primary mt-3 mb-2" id="save_button" type="button">Save</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                            </tbody>
+                        </table>
+                        <code id="course_valid"></code>
                     </div>
-                
+                    <div class="col-12" style="text-align: center;">
+                        <button class="btn btn-primary mt-3 mb-2" id="save_button" type="button">Save</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 {% endblock content %}
 {% block head %}
 
 
-    <script>
-        $(document).ready(function () {
-            App.init();
-        });
-    </script>
+<script>
+    $(document).ready(function () {
+        App.init();
+    });
+</script>
 
-    <script src="{%static 'plugins/highlight/highlight.pack.js'%}"></script>
+<script src="{%static 'plugins/highlight/highlight.pack.js'%}"></script>
 
-    <!-- END GLOBAL MANDATORY SCRIPTS -->
+<!-- END GLOBAL MANDATORY SCRIPTS -->
 
-    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
 
-    <script src="{%static 'plugins/noUiSlider/nouislider.min.js'%}"></script>
+<script src="{%static 'plugins/noUiSlider/nouislider.min.js'%}"></script>
 
-    <script src="{%static 'plugins/noUiSlider/custom-nouiSlider.js'%}"></script>
-    <script src="{%static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js'%}"></script>
-    <!-- BEGIN PAGE LEVEL SCRIPTS -->
-
-
+<script src="{%static 'plugins/noUiSlider/custom-nouiSlider.js'%}"></script>
+<script src="{%static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js'%}"></script>
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
 
 
-    <script>
-        $(function () {
-            $('[data-toggle="tooltip"]').tooltip()
-        })
-    </script>
+
+
+<script>
+    $(function () {
+        $('[data-toggle="tooltip"]').tooltip()
+    })
+</script>
 
 <script src="{%static 'plugins/table/datatable/datatables.js'%}"></script>
 <script>
     // var e;
     c1 = $('#style-1').DataTable({
-        headerCallback:function(e, a, t, n, s) {
-            e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        headerCallback: function (e, a, t, n, s) {
+            e.getElementsByTagName("th")[0].innerHTML = '<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
         },
-        columnDefs:[ {
-            targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
-                return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        columnDefs: [{
+            targets: 0, width: "30px", className: "", orderable: !1, render: function (e, a, t, n) {
+                return '<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
             }
         }],
         "oLanguage": {
@@ -409,7 +430,7 @@
             "sInfo": "Showing page _PAGE_ of _PAGES_",
             "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
             "sSearchPlaceholder": "Search...",
-           "sLengthMenu": "Results :  _MENU_",
+            "sLengthMenu": "Results :  _MENU_",
         },
         "lengthMenu": [5, 10, 20, 50],
         "pageLength": 5
@@ -418,12 +439,12 @@
     multiCheck(c1);
 
     c2 = $('#style-2').DataTable({
-        headerCallback:function(e, a, t, n, s) {
-            e.getElementsByTagName("th")[0].innerHTML='<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        headerCallback: function (e, a, t, n, s) {
+            e.getElementsByTagName("th")[0].innerHTML = '<label class="new-control new-checkbox checkbox-outline-primary m-auto">\n<input type="checkbox" class="new-control-input chk-parent select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
         },
-        columnDefs:[ {
-            targets:0, width:"30px", className:"", orderable:!1, render:function(e, a, t, n) {
-                return'<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
+        columnDefs: [{
+            targets: 0, width: "30px", className: "", orderable: !1, render: function (e, a, t, n) {
+                return '<label class="new-control new-checkbox checkbox-outline-primary  m-auto">\n<input type="checkbox" class="new-control-input child-chk select-customers-info" id="customer-all-info">\n<span class="new-control-indicator"></span><span style="visibility:hidden">c</span>\n</label>'
             }
         }],
         "oLanguage": {
@@ -431,10 +452,10 @@
             "sInfo": "Showing page _PAGE_ of _PAGES_",
             "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
             "sSearchPlaceholder": "Search...",
-           "sLengthMenu": "Results :  _MENU_",
+            "sLengthMenu": "Results :  _MENU_",
         },
         "lengthMenu": [5, 10, 20, 50],
-        "pageLength": 5 
+        "pageLength": 5
     });
 
     multiCheck(c2);
@@ -445,7 +466,7 @@
             "sInfo": "Showing page _PAGE_ of _PAGES_",
             "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
             "sSearchPlaceholder": "Search...",
-           "sLengthMenu": "Results :  _MENU_",
+            "sLengthMenu": "Results :  _MENU_",
         },
         "stripeClasses": [],
         "lengthMenu": [5, 10, 20, 50],
@@ -455,90 +476,90 @@
     multiCheck(c3);
 
 </script>
-    <!-- END PAGE LEVEL SCRIPTS -->
-    <!-- BEGIN THEME GLOBAL STYLE -->
-    <script src="{%static 'plugins/sweetalerts/sweetalert2.min.js'%}"></script>
-    <script src="{%static 'plugins/sweetalerts/custom-sweetalert.js'%}"></script>
-    <!-- END THEME GLOBAL STYLE -->
-    <script>
-        $('.widget-content .warning.confirm').on('click', function () {
-            swal({
-                title: 'Are you sure?',
-                text: "You won't be able to revert this!",
-                type: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Yes, Delete!',
-                padding: '2em'
-            }).then(function (result) {
-                if (result.value) {
-                    swal(
-                        'Deleted!',
-                        'Question Paper Deleted.',
-                        'success'
-                    )
-                }
-            })
+<!-- END PAGE LEVEL SCRIPTS -->
+<!-- BEGIN THEME GLOBAL STYLE -->
+<script src="{%static 'plugins/sweetalerts/sweetalert2.min.js'%}"></script>
+<script src="{%static 'plugins/sweetalerts/custom-sweetalert.js'%}"></script>
+<!-- END THEME GLOBAL STYLE -->
+<script>
+    $('.widget-content .warning.confirm').on('click', function () {
+        swal({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            type: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Delete!',
+            padding: '2em'
+        }).then(function (result) {
+            if (result.value) {
+                swal(
+                    'Deleted!',
+                    'Question Paper Deleted.',
+                    'success'
+                )
+            }
         })
+    })
 
-        $('.widget-content .warnings.confirms').on('click', function () {
-            swal({
-                title: 'Are you sure?',
-                text: "You won't be able to revert this!",
-                type: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Yes, Approve!',
-                padding: '2em'
-            }).then(function (result) {
-                if (result.value) {
-                    swal(
-                        'Approved!',
-                        'Question Paper Approved.',
-                        'success'
-                    )
-                }
-            })
+    $('.widget-content .warnings.confirms').on('click', function () {
+        swal({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            type: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Approve!',
+            padding: '2em'
+        }).then(function (result) {
+            if (result.value) {
+                swal(
+                    'Approved!',
+                    'Question Paper Approved.',
+                    'success'
+                )
+            }
         })
-    </script>
+    })
+</script>
 
 
 <script>
-    
 
-$("#exm_code").change(function(){
-    $("#courses_list").empty()
-    exam_id = $(this).val()
-    $("#prgm").empty()
-    $("#schm").empty()
-    $("#sem").empty() 
-    var res=jQuery.ajax     
-      ({
-          type:"GET",
-          url:"{% url 'exam-scheme-sem-prg' %}",
-          dataType:"json",
-          data:{
-              "exam_id":exam_id,             
-          },
-          success:renderlist    
-      });
-      function renderlist(res)
-      {  var values = res.data
-        sessionStorage.clear()  ;
-        sessionStorage.setItem("prg_sem",JSON.stringify(values.exm.programmeSemId))
-        $("#prgm").append('<option value="'+ values.exm.programmeId +'" disabled selected>'+ values.exm.programme +'</option>')
-        $("#schm").append('<option value="'+ values.exm.schemeTitle +'" disabled selected>'+ values.exm.schemeTitle +'</option>')
-        $("#sem").append('<option value="'+ values.exm.semesterId +'" disabled selected>'+ values.exm.semester +'</option>')
 
-      sessionStorage.setItem("exist",JSON.stringify(res.data.qpcodeExist))
-      if (res.data.qpcodeExist === true) { 
+    $("#exm_code").change(function () {
+        $("#courses_list").empty()
+        exam_id = $(this).val()
+        $("#prgm").empty()
+        $("#schm").empty()
+        $("#sem").empty()
+        var res = jQuery.ajax
+            ({
+                type: "GET",
+                url: "{% url 'exam-scheme-sem-prg' %}",
+                dataType: "json",
+                data: {
+                    "exam_id": exam_id,
+                },
+                success: renderlist
+            });
+        function renderlist(res) {
+            var values = res.data
+            sessionStorage.clear();
+            sessionStorage.setItem("prg_sem", JSON.stringify(values.exm.programmeSemId))
+            $("#prgm").append('<option value="' + values.exm.programmeId + '" disabled selected>' + values.exm.programme + '</option>')
+            $("#schm").append('<option value="' + values.exm.schemeTitle + '" disabled selected>' + values.exm.schemeTitle + '</option>')
+            $("#sem").append('<option value="' + values.exm.semesterId + '" disabled selected>' + values.exm.semester + '</option>')
 
-        const swalWithBootstrapButtons = swal.mixin({
+            sessionStorage.setItem("exist", JSON.stringify(res.data.qpcodeExist))
+            if (res.data.qpcodeExist === true) {
+
+                const swalWithBootstrapButtons = swal.mixin({
                     confirmButtonClass: 'btn btn-success btn-rounded',
                     cancelButtonClass: 'btn btn-danger btn-rounded mr-3',
                     buttonsStyling: false,
-                    })
-                    
-                    swalWithBootstrapButtons({
-                    
+                })
+
+                swalWithBootstrapButtons({
+
                     title: 'qp code already entered for this examination do you want to continue',
                     type: 'warning',
                     showCancelButton: true,
@@ -546,282 +567,283 @@ $("#exm_code").change(function(){
                     cancelButtonText: 'No, cancel!',
                     reverseButtons: true,
                     padding: '2em'
-                    }).then(function(result) {
-                        if(result.value!==true){
-                            location.reload();
-                        }
-                    })       
-        }     
-      }
-      $(".get_course").prop('disabled', false);
-      $(".button1").prop('disabled', true);
-      var prgData = document.getElementById("prgm")
-      var schemeData = document.getElementById("schm")
-      var semData = document.getElementById("sem")
-      prgData.required = false;
-      schemeData.required = false;
-      semData.required = false;
-    
-});
+                }).then(function (result) {
+                    if (result.value !== true) {
+                        location.reload();
+                    }
+                })
+            }
+        }
+        $(".get_course").prop('disabled', false);
+        $(".button1").prop('disabled', true);
+        var prgData = document.getElementById("prgm")
+        var schemeData = document.getElementById("schm")
+        var semData = document.getElementById("sem")
+        prgData.required = false;
+        schemeData.required = false;
+        semData.required = false;
+
+    });
 
 </script>
 <script>
-    $(".exm_code").change(function(){
+    $(".exm_code").change(function () {
         document.getElementById("exm_code").className = "select-text";
     })
-    </script>
+</script>
 
-<script> 
+<script>
 
-    $('#get_course').click(function(){
+    $('#get_course').click(function () {
         $("#courses_list").empty()
         var xam_code = document.getElementById('exm_code').value
-        if (xam_code.length < 1) {                                                    
-           document.getElementById("exm_code").className = "select-text2"
-           document.getElementById("cancel-row").scrollIntoView();
-             return ; } 
-            var url = "{% url 'semester-wise-course-fetch-qpcode-enter' %}"
-            var prgm_id = $('#prgm option:selected').val()
-            var scheme_id = $('#schm option:selected').val()
-            console.log("scheme_id//////",scheme_id)
-            var semester_id = $('#sem option:selected').val()
-            var prgm_sem = JSON.parse(sessionStorage.prg_sem)
-            var res = jQuery.ajax
-                ({
-                    headers: { 'X-CSRFToken': '{{csrf_token}}' },
-                    method: "POST",
-                    data: {
-                        "programmeId": prgm_id,
-                        "schemeid": scheme_id,
-                        "semesterId": semester_id,
-                        "prgm_sem":prgm_sem
-                    },
-                    url: url,
-                    dataType: "json",
-                    success: course_renderlist,
-                });
-                function course_renderlist(res) {
-                    var x = document.getElementById("dbl");
-                     x.style.display = "flex";
-                    var course_list = res.data.dataList[0].prgmCourseOrder
-                    for(var i=0;i<course_list.length;i++)
-                    {                       
-                        $("#courses_list").append('<tr><td class="text-center">'+(i+1)+'</td> <td >'+course_list[i].courseCode+'</td><td >'+course_list[i].courseName+'</td> <td><input maxlength="8" style="background-color: white;" type="tel" class="form-control qp_codes"><td hidden value="test"><input class="hidcourse_id"   value="' + course_list[i].courseId+ '"/>' + course_list[i].courseId + '</td></tr>')
-                    } 
-             
-                      }                                                                   
-               });
-    
-    
-    </script>
-    <script>
-        function reset_check (){
-            
-            $('#exm_code').prop('selectedIndex', 0);
-            $('#prgm').empty()
-            $('#schm').empty()
-            $('#sem').empty()
-            $("#courses").empty()
-            var prgData = document.getElementById("prgm")
-            var schemeData = document.getElementById("schm")
-            var semData = document.getElementById("sem")
-            prgData.required = true;
-            schemeData.required = true;
-            semData.required = true;
-            var x = document.getElementById("dbl");
-            x.style.display = "none";                       
+        if (xam_code.length < 1) {
+            document.getElementById("exm_code").className = "select-text2"
+            document.getElementById("cancel-row").scrollIntoView();
+            return;
         }
-    </script>
+        var url = "{% url 'semester-wise-course-fetch-qpcode-enter' %}"
+        var prgm_id = $('#prgm option:selected').val()
+        var scheme_id = $('#schm option:selected').val()
+        console.log("scheme_id//////", scheme_id)
+        var semester_id = $('#sem option:selected').val()
+        var prgm_sem = JSON.parse(sessionStorage.prg_sem)
+        var res = jQuery.ajax
+            ({
+                headers: { 'X-CSRFToken': '{{csrf_token}}' },
+                method: "POST",
+                data: {
+                    "examid": xam_code,
+                    "programmeId": prgm_id,
+                    "schemeid": scheme_id,
+                    "semesterId": semester_id,
+                    "prgm_sem": prgm_sem
+                },
+                url: url,
+                dataType: "json",
+                success: course_renderlist,
+            });
+        function course_renderlist(res) {
+            var x = document.getElementById("dbl");
+            x.style.display = "flex";
+            var course_list = res.data.dataList[0].prgmCourseOrder
+            for (var i = 0; i < course_list.length; i++) {
+                $("#courses_list").append('<tr><td class="text-center">' + (i + 1) + '</td> <td >' + course_list[i].courseCode + '</td><td >' + course_list[i].courseName + '</td> <td><input maxlength="8" style="background-color: white;" type="tel" class="form-control qp_codes"><td hidden value="test"><input class="hidcourse_id"   value="' + course_list[i].courseId + '"/>' + course_list[i].courseId + '</td></tr>')
+            }
+
+        }
+    });
+
+
+</script>
+<script>
+    function reset_check() {
+
+        $('#exm_code').prop('selectedIndex', 0);
+        $('#prgm').empty()
+        $('#schm').empty()
+        $('#sem').empty()
+        $("#courses").empty()
+        var prgData = document.getElementById("prgm")
+        var schemeData = document.getElementById("schm")
+        var semData = document.getElementById("sem")
+        prgData.required = true;
+        schemeData.required = true;
+        semData.required = true;
+        var x = document.getElementById("dbl");
+        x.style.display = "none";
+    }
+</script>
 
 
 <script>
     var token = '{{csrf_token}}'
-    $(document).ready(function() {
-        $("#save_button").click(function() { 
+    $(document).ready(function () {
+        $("#save_button").click(function () {
             var qp_exist = JSON.parse(sessionStorage.exist)
             var prgm_sem = JSON.parse(sessionStorage.prg_sem)
-            var exam_id = $("#exm_code").val()   
+            var exam_id = $("#exm_code").val()
             var scheme_id = $('#schm option:selected').val()
-            var  qpcode_list = []
-            var courseid_list =[]
+            var qpcode_list = []
+            var courseid_list = []
             var corssel_qry = document.querySelectorAll(".courses_list");
             var qryLength = corssel_qry.length
-            for(var i=0;i<qryLength;++i){
-                    cors_input = corssel_qry[i]; 
-                        var qpcode_data =cors_input.querySelectorAll(".qp_codes");
-                        var cors_data =cors_input.querySelectorAll(".hidcourse_id");
-                        var a = qpcode_data.length
-                        for (var n=0;n<a;++n){                         
-                                var qpsel_code = qpcode_data[n]   
-                                var coursesel_id = cors_data[n]                           
-                                if (qpsel_code.value === "") { 
-                                    const toast = swal.mixin({
-                                    toast: true,
-                                    position: 'top',
-                                    showConfirmButton: false,
-                                    timer: 3000,
-                                    padding: '2em'
-                                    });                   
-                                    toast({
-                                    type: 'error',
-                                    title: "Qp code Empty",
-                                    text:"Please fill the required field",
-                                    padding: '2em',
-                                    })           
-                                    return 
-                                    }  
-
-                                if (qpsel_code.value.includes(" ") === false) { 
-                                    const toast = swal.mixin({
-                                    toast: true,
-                                    position: 'top',
-                                    showConfirmButton: false,
-                                    timer: 3000,
-                                    padding: '2em'
-                                    });                   
-                                    toast({
-                                    type: 'error',
-                                    title: "qp code in wrong format",
-                                    text:"Enter in this format  eg:   CO 123 ",
-                                    padding: '2em',
-                                    })           
-                                    return 
-                                    } 
-                                var my_string = qpsel_code.value
-                                var my_char =  my_string.substr(0,my_string.indexOf(' ')).toUpperCase(); 
-                                var my_digit = my_string.substr(my_string.indexOf(' ')+1).trim();
-                                var fnl_str = my_char+" "+my_digit
-                                //
-                                if (!isNaN(parseFloat(my_digit)) && isFinite(my_digit)===false || /^[a-z]+$/i.test(my_char)===false)//validating first is char and second is digit
-                                    {
-                                        const toast = swal.mixin({
-                                    toast: true,
-                                    position: 'top',
-                                    showConfirmButton: false,
-                                    timer: 3000,
-                                    padding: '2em'
-                                    });                   
-                                    toast({
-                                    type: 'error',
-                                    title: "qp code in wrong format",
-                                    text:"Enter in this format  eg:   CO 123 ",
-                                    padding: '2em',
-                                    })           
-                                    return 
-                                }
-                                //
-                                // if (qpcode_list.includes(fnl_str)) { //validting duplicate
-                                //     const toast = swal.mixin({
-                                //     toast: true,
-                                //     position: 'top',
-                                //     showConfirmButton: false,
-                                //     timer: 3000,
-                                //     padding: '2em'
-                                //     });                   
-                                //     toast({
-                                //     type: 'error',
-                                //     title: "Duplicate qp code entered",
-                                //     text:"Please remove the dupliate code ",
-                                //     padding: '2em',
-                                //     })           
-                                //     return 
-                                //     } 
-                                qpcode_list.push(fnl_str)
-                                courseid_list.push(coursesel_id.value)
-                        }
-                    }
-                    var qpcode_dict = {};
-                    courseid_list.forEach((key, i) => qpcode_dict[key] = qpcode_list[i]);  
-
-        blockUI();
-                fetch("{% url 'qus-paper-code-enter' %}", {
-        method: 'post',
-        headers: {
-            'Accept': 'application/json',
-            'Content-Type': 'application/json',"X-CSRFToken":token
-        },
-        body: JSON.stringify({
-            "qp_code":qpcode_dict,
-            "exam_id":exam_id,
-            "scheme_id":scheme_id
-
+            for (var i = 0; i < qryLength; ++i) {
+                cors_input = corssel_qry[i];
+                var qpcode_data = cors_input.querySelectorAll(".qp_codes");
+                var cors_data = cors_input.querySelectorAll(".hidcourse_id");
+                var a = qpcode_data.length
+                for (var n = 0; n < a; ++n) {
+                    var qpsel_code = qpcode_data[n]
+                    var coursesel_id = cors_data[n]
+                    if (qpsel_code.value === "") {
+                        const toast = swal.mixin({
+                            toast: true,
+                            position: 'top',
+                            showConfirmButton: false,
+                            timer: 3000,
+                            padding: '2em'
+                        });
+                        toast({
+                            type: 'error',
+                            title: "Qp code Empty",
+                            text: "Please fill the required field",
+                            padding: '2em',
                         })
-        }).then(function(res){ return res.json(); })
-        .then(function(data){   
-            unblockUI();       
-            if(data.success==true){
-                const toast = swal.mixin({
-            toast: true,
-            position: 'top',
-            showConfirmButton: false,
-            timer: 2000,
-            padding: '2em'
-        });                   
-              toast({
-            type: 'success',
-            title: "Done",
-            text:data.message,
-            padding: '2em',
-        }).then(() => {
-        location.reload();
-        });                       
+                        return
+                    }
+
+                    if (qpsel_code.value.includes(" ") === false) {
+                        const toast = swal.mixin({
+                            toast: true,
+                            position: 'top',
+                            showConfirmButton: false,
+                            timer: 3000,
+                            padding: '2em'
+                        });
+                        toast({
+                            type: 'error',
+                            title: "qp code in wrong format",
+                            text: "Enter in this format  eg:   CO 123 ",
+                            padding: '2em',
+                        })
+                        return
+                    }
+                    var my_string = qpsel_code.value
+                    var my_char = my_string.substr(0, my_string.indexOf(' ')).toUpperCase();
+                    var my_digit = my_string.substr(my_string.indexOf(' ') + 1).trim();
+                    var fnl_str = my_char + " " + my_digit
+                    //
+                    if (!isNaN(parseFloat(my_digit)) && isFinite(my_digit) === false || /^[a-z]+$/i.test(my_char) === false)//validating first is char and second is digit
+                    {
+                        const toast = swal.mixin({
+                            toast: true,
+                            position: 'top',
+                            showConfirmButton: false,
+                            timer: 3000,
+                            padding: '2em'
+                        });
+                        toast({
+                            type: 'error',
+                            title: "qp code in wrong format",
+                            text: "Enter in this format  eg:   CO 123 ",
+                            padding: '2em',
+                        })
+                        return
+                    }
+                    //
+                    // if (qpcode_list.includes(fnl_str)) { //validting duplicate
+                    //     const toast = swal.mixin({
+                    //     toast: true,
+                    //     position: 'top',
+                    //     showConfirmButton: false,
+                    //     timer: 3000,
+                    //     padding: '2em'
+                    //     });                   
+                    //     toast({
+                    //     type: 'error',
+                    //     title: "Duplicate qp code entered",
+                    //     text:"Please remove the dupliate code ",
+                    //     padding: '2em',
+                    //     })           
+                    //     return 
+                    //     } 
+                    qpcode_list.push(fnl_str)
+                    courseid_list.push(coursesel_id.value)
+                }
             }
-            else{
-                const toast = swal.mixin({
-            toast: true,
-            position: 'top',
-            showConfirmButton: false,
-            timer: 2000,
-            padding: '2em'
-        });                   
-              toast({
-            type: 'error',
-            title: "Oops",
-            text:data.message,
-            padding: '2em',
-        }).then(() => {
-        location.reload();
-        });        
-            }
+            var qpcode_dict = {};
+            courseid_list.forEach((key, i) => qpcode_dict[key] = qpcode_list[i]);
+
+            blockUI();
+            fetch("{% url 'qus-paper-code-enter' %}", {
+                method: 'post',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json', "X-CSRFToken": token
+                },
+                body: JSON.stringify({
+                    "qp_code": qpcode_dict,
+                    "exam_id": exam_id,
+                    "scheme_id": scheme_id
+
+                })
+            }).then(function (res) { return res.json(); })
+                .then(function (data) {
+                    unblockUI();
+                    if (data.success == true) {
+                        const toast = swal.mixin({
+                            toast: true,
+                            position: 'top',
+                            showConfirmButton: false,
+                            timer: 2000,
+                            padding: '2em'
+                        });
+                        toast({
+                            type: 'success',
+                            title: "Done",
+                            text: data.message,
+                            padding: '2em',
+                        }).then(() => {
+                            location.reload();
+                        });
+                    }
+                    else {
+                        const toast = swal.mixin({
+                            toast: true,
+                            position: 'top',
+                            showConfirmButton: false,
+                            timer: 2000,
+                            padding: '2em'
+                        });
+                        toast({
+                            type: 'error',
+                            title: "Oops",
+                            text: data.message,
+                            padding: '2em',
+                        }).then(() => {
+                            location.reload();
+                        });
+                    }
+                });
         });
-        });
-        });
-    </script>
+    });
+</script>
 
 
-{% endblock head %}
 
 
 <script>
 
-document.querySelector('#from1').addEventListener('submit', function(e) {
-  var form = this;
+    document.querySelector('#from1').addEventListener('submit', function (e) {
+        var form = this;
 
-  e.preventDefault(); // <--- prevent form from submitting
+        e.preventDefault(); // <--- prevent form from submitting
 
-  swal({
-      title: "Are you sure?",
-      text: "You will not be able to recover this imaginary file!",
-      icon: "warning",
-      buttons: [
-        'No, cancel it!',
-        'Yes, I am sure!'
-      ],
-      dangerMode: true,
-    }).then(function(isConfirm) {
-      if (isConfirm) {
         swal({
-          title: 'Shortlisted!',
-          text: 'Candidates are successfully shortlisted!',
-          icon: 'success'
-        }).then(function() {
-          form.submit(); // <--- submit form programmatically
-        });
-      } else {
-        swal("Cancelled", "Your imaginary file is safe :)", "error");
-      }
-    })
-});
+            title: "Are you sure?",
+            text: "You will not be able to recover this imaginary file!",
+            icon: "warning",
+            buttons: [
+                'No, cancel it!',
+                'Yes, I am sure!'
+            ],
+            dangerMode: true,
+        }).then(function (isConfirm) {
+            if (isConfirm) {
+                swal({
+                    title: 'Shortlisted!',
+                    text: 'Candidates are successfully shortlisted!',
+                    icon: 'success'
+                }).then(function () {
+                    form.submit(); // <--- submit form programmatically
+                });
+            } else {
+                swal("Cancelled", "Your imaginary file is safe :)", "error");
+            }
+        })
+    });
 
 
 </script>
+{% endblock head %}
