@@ -5041,7 +5041,9 @@ class UGMarkListGenerate(APIView):
                             )
                     
                     course_code_ca=[]
+                    
                     for intern in internalmark:
+                       
                         ca_examid=''
                         if intern.exam:
                             course_code_ca.append(intern.student_semester_course.prgm_sem_course.course.code)
@@ -5119,9 +5121,7 @@ class UGMarkListGenerate(APIView):
                                 if intern.exam:
 
                                     exmreg_id=intern.exam.id
-                                    
-
-                                    
+ 
                                     
                                     # Now get the single instance of Examination
                                     exam_code = Examination.objects.get(id=exmreg_id).code
@@ -5130,7 +5130,6 @@ class UGMarkListGenerate(APIView):
                                     exam_code=int(exam_code)
 
                                     
-
                                     
                                     if current_examcode >= exam_code:
 
@@ -5156,9 +5155,11 @@ class UGMarkListGenerate(APIView):
                                             decrypted_message = f_mark.decrypt(
                                                 (str(myStr).encode())
                                             )
+                                        
+                                    
                             
                                 
-                            if check_intern_improv and check_intern_improv.id == 2 : # CA Improvement case
+                            elif  check_intern_improv == 2 : # CA Improvement case
 
                                 lenth = len(intern.internal_mark) - 1
                                 myStr = intern.internal_mark[2:lenth]
@@ -5176,11 +5177,13 @@ class UGMarkListGenerate(APIView):
                                 )
 
                             
+
                             internal_mark_dict = {
                                 "internal_mark": decrypted_message.decode()
                             }
 
                             intrr_value = internal_mark_dict["internal_mark"]
+                            print(intrr_value)
                             inter = float(intrr_value)
                             
                             intrr_vale = list(
@@ -25153,7 +25156,7 @@ class MarklistPortal(APIView):
                                                 )
                                 
                                     
-                                if check_intern_improv and check_intern_improv.id == 2 : # CA Improvement case
+                                elif check_intern_improv == 2 : # CA Improvement case
 
                                     lenth = len(intern.internal_mark) - 1
                                     myStr = intern.internal_mark[2:lenth]
@@ -25170,7 +25173,7 @@ class MarklistPortal(APIView):
                                         (str(myStr).encode())
                                     )
 
-
+                                
                                 
                                 internal_mark_dict = {
                                     "internal_mark": decrypted_message.decode()
