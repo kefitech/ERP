@@ -86,8 +86,7 @@ class SemesterwiseCourse(serializers.ModelSerializer):
         need_list = [1,2,3,4,5,6,10,11,12,14,15,16,17,18]
         scheme_id = self.context.get('scheme_name')
         schm_obj=SchemeMaster.objects.filter(name=scheme_id).first()
-        prgm_course_order = ProgrammeCourseSemester.objects.filter(programme_semester=obj,scheme=schm_obj).order_by("course_order")
-
+        prgm_course_order = ProgrammeCourseSemester.objects.filter(programme_semester=obj,scheme=schm_obj).order_by("course_order")        
         for prg_cour in prgm_course_order:
             cour_id = prg_cour.course.id
             course_data_id.append(cour_id)
@@ -170,3 +169,30 @@ class ExamCenterScheduleMappingSerializer(serializers.ModelSerializer):
         return exam_reg
     
    
+class ExamwiseCourse(serializers.ModelSerializer):
+    prgm_course_order = serializers.SerializerMethodField()
+    class Meta:
+        model = Examination
+        fields = ["prgm_course_order"]
+        extra_kwargs ={
+            'created_on': {'write_only': True},
+            'updated_on': {'write_only': True},
+            'created_by': {'write_only': True},
+            'updated_by': {'write_only': True},
+            }
+        
+    def get_prgm_course_order(self,obj):
+        exm = ExamRegistrationCourseMapper.objects.filter(exam_registration__exam_id = obj.id).distinct('student_semester_course__prgm_sem_course')
+        courses = [i.student_semester_course.prgm_sem_course.id for i in exm ]
+        prgm_sem_cour_final = ProgrammeCourseSemester.objects.filter(id__in=courses).order_by("course_order")
+        prgm_course_order_serl = ProgrammeCourseSemesterNew(prgm_sem_cour_final,many=True)
+        return prgm_course_order_serl.data  
+    
+    # def get_prgm_course_order(self,obj):
+    #     exm = ExaminationSchedule.objects.filter(exam_id = obj.id,status_id = ACTIVE_STATE)
+    #     print(obj.id)
+    #     print(exm)
+    #     courses = [i.programme_semester_course.id for i in exm ]
+    #     prgm_sem_cour_final = ProgrammeCourseSemester.objects.filter(id__in=courses).order_by("course_order")
+    #     prgm_course_order_serl = ProgrammeCourseSemesterNew(prgm_sem_cour_final,many=True)
+    #     return prgm_course_order_serl.data  
