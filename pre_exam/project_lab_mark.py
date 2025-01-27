@@ -1335,6 +1335,16 @@ class ProjectMarkSave(APIView):
                         exam_registration_course__in=dfm_object
                     ).first()
             
+            
+            # marking absent for all other registrations
+            exmregcours=ExamRegistrationCourseMapper.objects.filter(
+                
+                student_semester_course__prgm_sem_course__programme_semester__semester_id=semester,
+                exam_registration__student_semester__student_details__candidate_code=candidate_code,
+                student_semester_course__prgm_sem_course__course__course_type_id='7'
+            ).exclude(exam_registration__exam__code=exam_code).update(status_id=25)
+
+            
 
 
             plvf_total_mark=float(projectEsa)+float(vivamark)
