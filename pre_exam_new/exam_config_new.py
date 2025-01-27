@@ -287,17 +287,14 @@ class SemesterwiseCourseFetch(ListAPIView):
 
             # prgm_sem = ProgrammeSemester.objects.filter(programme_id=prgm_id,semester_id=semester_id).first()
           
-            exam_reg = ExamRegistration.objects.filter(exam_id = exam_id).all()
+            exam_reg = ExamRegistration.objects.filter(exam_id = exam_id, status_id__in = [ACTIVE_STATE]).all()
             exam_get = ExamProgrammeSemesterMapping.objects.filter(programme_semester_id=prgm_sem,status_id=ACTIVE_STATE).first()
             
             if exam_get:
-                obj_data = ProgrammeSemester.objects.filter(id=prgm_sem).all()  
-               
+                obj_data = ProgrammeSemester.objects.filter(id=prgm_sem).all()
                 # serialized_data = SemesterwiseCourse(obj_data,many=True)
                 serialized_data = SemesterwiseCourse(obj_data, many=True, context={'scheme_id': scheme_id, 'exam_reg':exam_reg})
 
-
-                
                 return format_response(False,EXAM_EXIST_MSG,data={"data_list":serialized_data.data},status_code=status.HTTP_200_OK,template_name='exam.html')
                 # return format_response(False,EXAM_EXIST_MSG,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_200_OK,template_name='exam.html')
             else:
@@ -513,11 +510,9 @@ class ExamSingleGet(ListAPIView):
         try:
             exam_obj=Examination.objects.prefetch_related('admission_yr','prgm_sem','prgm_details','purpose_list').filter(pk=pk).first()
             serialize_data=ExamSingleFtechSerializer(exam_obj)
-            print("\nsjsjsjs",serialize_data.data)
            
             hist = Examination.history.filter(id=pk).all()
             hist_serializer= ExaminationHistorySerializer(hist,many=True)
-            print("\njsjsjsj",hist_serializer.data)
             return format_response(True,EXAM_FETCH_SUCCESS_MSG,data={"exam_details":serialize_data.data,"his_details":hist_serializer.data},status_code=status.HTTP_200_OK,template_name="exam.html")
 
 
