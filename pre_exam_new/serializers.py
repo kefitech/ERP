@@ -21,6 +21,7 @@ from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.http import JsonResponse
 from django.db.models import F
 from functools import reduce
+from iteration_utilities import unique_everseen
 
 import threading
 from django.db.models import Q
@@ -1061,11 +1062,15 @@ class SemesterwiseCourse(serializers.ModelSerializer):
             }
     def get_prgm_course_order(self,obj):
         scheme_id = self.context.get('scheme_id')
+        exam_reg = self.context.get('exam_reg')
         course_id = []
         course_data_id = []
         course_type_id = [13]
         schm_obj=SchemeMaster.objects.filter(name=scheme_id).first()
-        prgm_course_order = ProgrammeCourseSemester.objects.filter(programme_semester=obj,scheme=schm_obj,status_id=ACTIVE_STATE).order_by("course_order")
+        exam_reg_crs = ExamRegistrationCourseMapper.objects.filter(exam_registration__in = exam_reg).all()
+        stud_exm_crs = [regcrs.student_semester_course.prgm_sem_course.id for regcrs in exam_reg_crs]
+        stud_crs = list(unique_everseen(stud_exm_crs))
+        prgm_course_order = ProgrammeCourseSemester.objects.filter(programme_semester=obj,scheme=schm_obj,id__in = stud_crs,status_id=ACTIVE_STATE).order_by("course_order")
         for prg_cour in prgm_course_order:
             cour_id = prg_cour.course.id
             course_data_id.append(cour_id)
