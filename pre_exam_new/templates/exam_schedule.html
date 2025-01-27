@@ -677,6 +677,7 @@ $('#get_course').click(function(e){
         var scheme_id = $('#schm option:selected').val()
         var semester_id = $('#sem option:selected').val()
         var prgm_sem = $('#prgm_sem').val()
+        var exm_id = $('#exm_code option:selected').val()
         $("#courses").empty()
         document.getElementById("ca_datediv").style.display = "none"
         var res = jQuery.ajax
@@ -687,7 +688,8 @@ $('#get_course').click(function(e){
                     "programmeId": prgm_id,
                     "schemeId": scheme_id,
                     "semesterId": semester_id,
-                    "prgm_sem":prgm_sem
+                    "prgm_sem":prgm_sem,
+                    "exam_id":exm_id
                 },
                 url: url,
                 dataType: "json",
