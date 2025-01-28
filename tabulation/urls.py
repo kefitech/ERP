@@ -119,6 +119,7 @@ urlpatterns=[
     path('rank-scheme-list', rank_register.FetchSchemeList.as_view(), name='rank-scheme-list'),
     path('rank-semester-list', rank_register.FetchSemesterList.as_view(), name='rank-semester-list'),
     path('rank-exam-year-list', rank_register.FetchExamyearList.as_view(), name='rank-exam-list-month'),
+    path('rank-exam-month', rank_register.FetchExamMonthlist.as_view(), name='rank-exam-month'),
     path('rank-exam-list', rank_register.FetchExamlist.as_view(), name='rank-exam-list'),
     path('rank-print',rank_register.RankGeneratePrint.as_view(),name='rank-print'),
     path('ranklist-top-ten', rank_register.RankGenerateTop10.as_view(), name='ranklist-top-ten'),

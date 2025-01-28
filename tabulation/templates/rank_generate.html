@@ -489,6 +489,7 @@
                         $("#month").empty()
                         var prg = $("#programme option:selected").val()
                         var sem = $("#semester option:selected").val()
+                        var scheme = $("#scheme option:selected").val()
 
                         var token = '{{csrf_token}}'
                         var res = jQuery.ajax
@@ -500,7 +501,8 @@
                                 dataType: "json",
                                 data: {
                                     "prg": prg,
-                                    "sem": sem
+                                    "sem": sem,
+                                    "scheme": scheme
                                 },
                                 success: renderlist
 
@@ -510,22 +512,43 @@
                             $.each(res.data.exams, function (j, value) {
                                 $("#year").append('<option value="' + value.year + '">' + value.year + '</option>');
                             });
-                            $("#month").append('<option value=""></option>')
-                            $.each(res.data.exams, function (j, value) {
-                                $("#month").append('<option value="' + value.month + '">' + value.month + '</option>');
-                            });
+
                         }
                     })
 
                     $("#year").change(function () {
                         $('#style-3').dataTable().fnClearTable();
-
-                        $("#month").val('')
                         $("#exam").empty()
-                        $("#subcamp").empty()
-                        $("#courses").empty()
-                        $("#level").empty()
+                        $("#month").empty()
+                        var prg = $("#programme option:selected").val()
+                        var sem = $("#semester option:selected").val()
+                        var scheme = $("#scheme option:selected").val()
+                        var year = $("#year option:selected").val()
 
+                        var token = '{{csrf_token}}'
+                        var res = jQuery.ajax
+
+                            ({
+                                headers: { "X-CSRFToken": token },
+                                type: "GET",
+                                url: "{% url 'rank-exam-month' %}?format=json",
+                                dataType: "json",
+                                data: {
+                                    "prg": prg,
+                                    "sem": sem,
+                                    "scheme": scheme,
+                                    "year_id": year
+                                },
+                                success: renderlist
+
+                            });
+                        function renderlist(res) {
+
+                            $("#month").append('<option value=""></option>')
+                            $.each(res.data.exams, function (j, value) {
+                                $("#month").append('<option value="' + value.month + '">' + value.month + '</option>');
+                            });
+                        }
                     })
 
                     $("#month").change(function () {
@@ -537,6 +560,8 @@
                         var year = $("#year option:selected").val()
                         var prg = $("#programme option:selected").val()
                         var sem = $("#semester option:selected").val()
+                        var scheme = $("#scheme option:selected").val()
+
 
 
                         var token = '{{csrf_token}}'
@@ -551,7 +576,8 @@
                                     "month_id": month,
                                     "year_id": year,
                                     "prg": prg,
-                                    "sem": sem
+                                    "sem": sem,
+                                    "scheme": scheme
                                 },
                                 success: renderlist
 
