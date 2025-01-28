@@ -27430,8 +27430,9 @@ class MarklistPortal(APIView):
                             if mrk.get("total") == "-":
                                 mrk["gradestatus"] = "FAIL"
 
-                            if  float(mrk.get("total")) < float(mrk.get("course_min")):
-                                mrk["gradestatus"] = "FAIL"
+                            if mrk.get("course_min") != "-":
+                                if  float(mrk.get("total")) < float(mrk.get("course_min")):
+                                    mrk["gradestatus"] = "FAIL"
 
                         if (ca_min == 0.0) or (ca_min == 0):
                             ca_min = "-"
