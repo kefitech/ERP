@@ -369,53 +369,59 @@
                                 <h4 style="color: red;">Please select one of the options above to proceed.</h4>
                             </div>
                         </div>
-                        <div class="row" id="check_box_scroll">
-                            <div class="col-6 mt-3 mb-1" style="display: flex;flex-direction: column;">
-                                <div>
-                                    <label>Improvements available for this exam: </label>
+                        <div class="row">
+                            <div class="col-sm-12 mb-2 mt-2">
+                                <div class="d-flex align-items-center">
+                                    <label class="me-2" style="min-width: 450px; white-space: nowrap;">Admission Year Considered For The Regular Chance:</label>
+                                    <select class="form-control tagging admission_regular" multiple required
+                                        id="admission_regular" name="admission_regular" style="flex-grow: 1; min-width: 250px;">
+                                    </select>
+                                    <code id="year_valid" style="float: right;"></code>
                                 </div>
-                                <div>
-                                    <div class="n-chk mt-1">
-                                        <label class="new-control new-checkbox checkbox-primary">
-                                            <input type="radio" name="improvement" class="new-control-input" value="yes" id="improvementyes">
-                                            <span class="new-control-indicator"></span>
-                                            <span style="color: #555555; font-weight: 500;">YES</span>
-                                        </label>
-                                        <label class="new-control new-checkbox checkbox-primary">
-                                            <input type="radio" name="improvement" class="new-control-input" value="no" id="improvementno">
-                                            <span class="new-control-indicator"></span>
-                                            <span style="color: #555555; font-weight: 500;">NO</span>
-                                        </label>
+                            </div>
+                        </div>
+                        <div class="row" id="check_box_scroll">
+                            <div class="col-12 mt-3 mb-1" style="display: flex;flex-direction: column;">
+                                <div class="d-flex align-items-center">
+                                    <label>Improvement available for this exam: </label>
+                                    <div>
+                                        <div class="n-chk mt-1 ml-2 mb-1">
+                                            <label class="new-control new-checkbox checkbox-primary">
+                                                <input type="radio" name="improvement" class="new-control-input" value="yes" id="improvementyes">
+                                                <span class="new-control-indicator"></span>
+                                                <span style="color: #555555; font-weight: 500;">YES</span>
+                                            </label>
+                                            <label class="new-control new-checkbox checkbox-primary">
+                                                <input type="radio" name="improvement" class="new-control-input" value="no" id="improvementno">
+                                                <span class="new-control-indicator"></span>
+                                                <span style="color: #555555; font-weight: 500;">NO</span>
+                                            </label>
+                                        </div>
                                     </div>
                                 </div>
+                                
                                 <!-- Improvement Years Section -->
                                 <div  id="asmission_year_improvement" style="display: none">
-                                    <span class="n-chk">
-                                        <label>Admission Years Considered For The Improvement:</label>
-                                        <code id="" style="float: right;"></code>
-                                    </span>
+                                    <div class="d-flex align-items-center">
+                                        <label class="me-2" style="min-width: 450px; white-space: nowrap;">Admission Year Considered For The Improvement:</label>
+                                        <div class="select">
+                                            <select class="select-text admission_improvement" required id="admission_improvement" name=" admission_improvement" style="flex-grow: 1; min-width: 250px;">
+    
+                                            </select>
+                                            <span class="select-highlight"></span>
+                                            <span class="select-bar"></span>
+                                        </div>
+                                        <code id="" style="float: left;"></code>
+                                    </div>
+                                    
                                     <!-- <select class="form-control  admission_improvement"  required id="admission_improvement" name="admission_improvement">
                                         <option value="" disabled selected></option>
 
                                     </select> -->
-                                    <div class="select">
-                                        <select class="select-text admission_improvement" required id="admission_improvement" name=" admission_improvement">
-
-                                        </select>
-                                        <span class="select-highlight"></span>
-                                        <span class="select-bar"></span>
-                                    </div>
+                                    
                                 </div>
                             </div>
-                            <div class="col-sm-6 mb-2 mt-2">
-                                <span class="n-chk">
-                                    <label>Admission Years Considerd For The Regular Exam</label>
-                                    <code id="year_valid" style="float: right;"></code>
-                                </span>
-                                <select class="form-control tagging admission_regular" multiple required
-                                    id="admission_regular" name="admission_regular">
-                                </select>
-                            </div>
+                            
                         </div>
                         
                         
@@ -517,7 +523,7 @@
                             </div>
                             <div class="col-sm-6 mb-2 mt-2">
                                 <span class="n-chk">
-                                    <label>Admission Years Considerd For The Exam</label>
+                                    <label>Admission Years Considered For The Exam</label>
                                     <code id="year_valid" style="float: right;"></code>
                                 </span>
                                 <select class="form-control tagging admission_year" multiple required
