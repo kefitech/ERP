@@ -1,5 +1,5 @@
 from django.urls import path,include
-from . import scrutiny_online
+from . import scrutiny_online,scrutiny_revert
 from .scrutiny_management import (
     
     MarkEntry,
@@ -119,4 +119,12 @@ urlpatterns = [
   path('camp-wise-onscreen-scrutiny-answersheet',CampWiseOnscreenScrutinyAnswersheet.as_view(),name = 'camp-wise-onscreen-scrutiny-answersheet'),
 
   path('stud-result-view',StudentResultModalView.as_view(),name = 'stud-result-view'), 
+  path('ScrutinyStudRevert',scrutiny_revert.ScrutinyStudRevert.as_view(),name = 'ScrutinyStudRevert'), 
+  path('ScrutinyApplicationRevert',scrutiny_revert.ScrutinyApplicationRevert.as_view(),name = 'ScrutinyApplicationRevert'), 
+  path('ScrutinyRevertSemFetch',scrutiny_revert.ScrutinyRevertSemFetch.as_view(),name = 'ScrutinyRevertSemFetch'), 
+  path('ScrutinyRevertExamDetailsFetch',scrutiny_revert.ScrutinyRevertExamDetailsFetch.as_view(),name = 'ScrutinyRevertExamDetailsFetch'), 
+
+
+
+
 ]

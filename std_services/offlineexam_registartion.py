@@ -80,7 +80,7 @@ class OfflineExamRegistartionStudentDetails(APIView):
                 student_details['sem_registered']=True
                 exm_reg = ExamRegistration.objects.filter(
                     student_semester=stud_sem_detal_fetch
-                ).exclude(status_id__in=[2,5])
+                ).exclude(status_id__in=[13])
                 if exm_reg:
                     student_details['exm_registered']=True
                 else:
@@ -292,7 +292,7 @@ class OfflineStudExamRegistration(APIView):
                     status_code=status.HTTP_200_OK,
                     template_name="offineexmreg.html"
                 )
-            exm_reg_exist=ExamRegistration.objects.filter(exam=exam_code,student_semester=stud_sem_detal_fetch).exclude(status_id__in=[DELETE_STATE,PENDING_STATE])
+            exm_reg_exist=ExamRegistration.objects.filter(exam=exam_code,student_semester=stud_sem_detal_fetch).all()
             if exm_reg_exist.exists():
                 return format_response(
                     success=True,
