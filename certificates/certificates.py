@@ -5183,7 +5183,7 @@ class UGMarkListGenerate(APIView):
                             }
 
                             intrr_value = internal_mark_dict["internal_mark"]
-                            print(intrr_value)
+                            
                             inter = float(intrr_value)
                             
                             intrr_vale = list(
@@ -5242,7 +5242,8 @@ class UGMarkListGenerate(APIView):
 
 
                     ##------------------------------ PLVF Mark Fetch ------------------------------##
-                            
+
+                    
                     externalmark_list = []
             
                     plvfmarkentry = PLVFMarkEntry.objects.filter(
@@ -7157,6 +7158,26 @@ class UGMarkListGenerate(APIView):
 
                     #== Filters all Internal Only Courses from finalmarkdata ==#
                     filtered_courses = list(filter(lambda course: course['course_type'] == 13, finalmarkdata))
+
+                    for crs in filtered_courses:
+
+                        crs_prms_value = (
+                                CourseParamsValue.objects.filter(
+                                    course__code=crs['course_code'],
+                                    course_parms_programme_type__course_parms__title="Internal Marks",
+                                    course_parms_programme_type__programme_type_id=prgm_type_id,
+                                )
+                                .values("course__code")
+                                .order_by("course__code")
+                                .annotate(
+                                    mrk_flt=Cast("course_parmas_value", FloatField())
+                                )
+                                .annotate(max_mark=Sum("mrk_flt"))
+                        ).first()
+
+                        crs['intern_max']=crs_prms_value['max_mark']
+
+                    
                     for course in filtered_courses:
                             prgm_det = {
                                 "programme_type":prgm_type,
@@ -7569,6 +7590,10 @@ class UGMarkListGenerate(APIView):
                         )
                         .annotate(max_mark=Sum("mrk_flt"))
                     )
+
+                    for i in crs_prms_value:
+                        print(i)
+                        print()
                     
                     type_credit = (
                                 CourseParamsValue.objects.filter(
@@ -27466,6 +27491,26 @@ class MarklistPortal(APIView):
 
                         #== Filters all Internal Only Courses from finalmarkdata ==#
                         filtered_courses = list(filter(lambda course: course['course_type'] == 13, finalmarkdata))
+
+                        for crs in filtered_courses:
+
+                            crs_prms_value = (
+                                    CourseParamsValue.objects.filter(
+                                        course__code=crs['course_code'],
+                                        course_parms_programme_type__course_parms__title="Internal Marks",
+                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                    )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        mrk_flt=Cast("course_parmas_value", FloatField())
+                                    )
+                                    .annotate(max_mark=Sum("mrk_flt"))
+                            ).first()
+
+                            crs['intern_max']=crs_prms_value['max_mark']
+
+
                         for course in filtered_courses:
                                 prgm_det = {
                                     "programme_type":prgm_type_id,
