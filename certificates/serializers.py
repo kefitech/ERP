@@ -28,6 +28,129 @@ def mark_decrypt(data):
     except Exception as e:
         return 0.0
 
+class ProgrammeClassSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ProgrammeClassMaster
+
+        fields = ["id", "title", "code"]
+
+        extra_kwargs = {
+            "created_on": {"write_only": True},
+            "updated_on": {"write_only": True},
+            "created_by": {"write_only": True},
+            "updated_by": {"write_only": True},
+        }
+
+class ProgrammeCourseSerializer(serializers.ModelSerializer):
+
+    course_id = serializers.CharField(source="course.id")
+    course_code = serializers.CharField(source="course.code")
+    course_name = serializers.CharField(source="course.title")
+
+
+    class Meta:
+        model = ProgrammeCourseSemester
+
+        fields = ["course_id", "course_code", "course_name"]
+
+        extra_kwargs = {
+            "created_on": {"write_only": True},
+            "updated_on": {"write_only": True},
+            "created_by": {"write_only": True},
+            "updated_by": {"write_only": True},
+        }
+
+class DistrictSerializer(serializers.ModelSerializer):
+
+    id = serializers.CharField(source="college_department.college.district.id")
+    district = serializers.CharField(source="college_department.college.district.title")
+    
+
+    class Meta:
+        model = CollegeProgramme
+
+        fields = ["id", "district",]
+
+        extra_kwargs = {
+            "created_on": {"write_only": True},
+            "updated_on": {"write_only": True},
+            "created_by": {"write_only": True},
+            "updated_by": {"write_only": True},
+        }
+
+class GenderSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = UserGenderMaster
+
+        fields = ["id", "name"]
+
+        extra_kwargs = {
+            "created_on": {"write_only": True},
+            "updated_on": {"write_only": True},
+            "created_by": {"write_only": True},
+            "updated_by": {"write_only": True},
+        }
+
+
+class ReligionSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = UserReligionMaster
+
+        fields = ["id", "name"]
+
+        extra_kwargs = {
+            "created_on": {"write_only": True},
+            "updated_on": {"write_only": True},
+            "created_by": {"write_only": True},
+            "updated_by": {"write_only": True},
+        }
+
+class AdmisnSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = AdmissionYearMaster
+
+        fields = ["id", "admission_year"]
+
+        extra_kwargs = {
+            "created_on": {"write_only": True},
+            "updated_on": {"write_only": True},
+            "created_by": {"write_only": True},
+            "updated_by": {"write_only": True},
+        }
+
+class CasteSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = UserCasteMaster
+
+        fields = ["id", "name"]
+
+        extra_kwargs = {
+            "created_on": {"write_only": True},
+            "updated_on": {"write_only": True},
+            "created_by": {"write_only": True},
+            "updated_by": {"write_only": True},
+        }
+
+
+
+
+class ExamTypeSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = ExamRegistrationTypeMaster
+
+        fields = ["id", "name"]
+
+        extra_kwargs = {
+            "created_on": {"write_only": True},
+            "updated_on": {"write_only": True},
+            "created_by": {"write_only": True},
+            "updated_by": {"write_only": True},
+        }
 
 
 class AddressSerializers(serializers.ModelSerializer):
