@@ -1,6 +1,6 @@
 from django.urls import path
 
-from certificates import certificates
+from certificates import certificates,registerofrecords
 from . import bridge_course
 from . import certificate_services
 
@@ -217,6 +217,62 @@ urlpatterns = [
         certificates.FetchCertificateCount.as_view(),
         name="degree-certificate-types",
     ),
+    path(
+        "register-of-records",
+        registerofrecords.RegisterOfRecord.as_view(),
+        name="register-of-records",
+    ),
+    path(
+        "register-of-records-Exams",
+        registerofrecords.FetchExamsRecords.as_view(),
+        name="register-of-records-Exams",
+    ),
+    path(
+        "consolidated-programmes-class",
+        registerofrecords.FetchProgramClass.as_view(),
+        name="consolidated-programmes-class",
+    ),
+    path(
+        "consolidated-programmes-fetch",
+        registerofrecords.FetchProgrammes.as_view(),
+        name="consolidated-programmes-fetch",
+    ),
+    path(
+        "consolidated-programmes-courses",
+        registerofrecords.FetchCourses.as_view(),
+        name="consolidated-programmes-courses",
+    ),
+    path(
+        "consolidated-districts-fetch",
+        registerofrecords.FetchDistrict.as_view(),
+        name="consolidated-districts-fetch",
+    ),
+    path(
+        "consolidated-college-fetch",
+        registerofrecords.FetchCollege.as_view(),
+        name="consolidated-college-fetch",
+    ),
+    path(
+        "consolidated-gender-fetch",
+        registerofrecords.FetchGender.as_view(),
+        name="consolidated-gender-fetch",
+    ),
+    path(
+        "consolidated-religion-fetch",
+        registerofrecords.FetchReligion.as_view(),
+        name="consolidated-religion-fetch",
+    ),
+    path(
+        "consolidated-caste-fetch",
+        registerofrecords.FetchCaste.as_view(),
+        name="consolidated-caste-fetch",
+    ),
+    path(
+        "consolidated-admission-fetch",
+        registerofrecords.FetchAdmissionYear.as_view(),
+        name="consolidated-admission-fetch",
+    ),
+    
         
 
 
