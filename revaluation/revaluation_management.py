@@ -53,7 +53,6 @@ def rev_rslt_publishable(rev_crs):
     """
     Returns only the rev_crs of students whose whole application is completed.
     """
-    print("Enter Function")
     rev_app_id_lst = tuple(unique_everseen([x.revaluation_application_id for x in rev_crs if x.status_id == COMPLETED_STATE]))
     rev_id_tmp = list(rev_app_id_lst)
     for rev_app_id in rev_app_id_lst:
@@ -269,7 +268,6 @@ class CampWiseRevaluationApplicationBundles(ListAPIView):
             rev_applications_list = RevaluationCourseApplicationSerializer(rev_crs,many=True).data
             
             # # TEST
-            # print(f"\n{camplist=}")
             # qp = []
 
             rev_data = []
@@ -1124,8 +1122,6 @@ class RevaluationStatusReport(ListAPIView):
                                         })
 
             reval_report.sort(key=lambda x:str(x.get("cnd_code")))
-            print("reval_reportreval_reportreval_reportreval_report",reval_report)
-
             data = {
                 "revaluation_report": reval_report,
                 "courses":courses
@@ -1643,7 +1639,6 @@ class RevaluationSendMemo(ListAPIView):
 
             rev_crs_obj = RevaluationCourse.objects.filter(pk = rev_crs_id).first()
 
-
             #-------------allow result generation of selected program students only - start-------------------------
 
             DigitalFalseNumberObj=DigitalFalseNumber.objects.filter(id=rev_crs_obj.digital_false_no.id).last()
@@ -1651,12 +1646,12 @@ class RevaluationSendMemo(ListAPIView):
             programme_type_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_type.id
             programme_group_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_group.id
             programme_class_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_class.id
-            
-            if programme_id not in [80,81,82,83,84,85,86,87,88,89,90,91,23,24,21,20,22,11,12,13,14,15,16,17,18,19,93]:
-                return format_response(False,"Sorry! Not able to publish result and generate memo.",{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='rev_status_report_list.html')
+
+
+            # if programme_id not in [95,80,81,82,83,84,85,86,87,88,89,90,91,23,24,21,20,22,11,12,13,14,15,16,17,18,19,93]:  #Commented due to revaluation issue on 4/2/25 
+            #     return format_response(False,"Sorry! Not able to publish result and generate memo.",{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='rev_status_report_list.html')
 
             #----------allow result generation of selected program students only - end-------------------------------------------------
-
             RevaluationCourse_tot_cnt=RevaluationCourse.objects.filter(revaluation_application=rev_crs_obj.revaluation_application).count()
             RevaluationCourse_cmpltd_cnt=RevaluationCourse.objects.filter(revaluation_application=rev_crs_obj.revaluation_application,status_id=COMPLETED_STATE).count()
             if(RevaluationCourse_tot_cnt != RevaluationCourse_cmpltd_cnt):
@@ -1762,15 +1757,8 @@ class RevaluationSendMemo(ListAPIView):
                 programme_class_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.prgm_sem_course.programme_semester.programme.programme_class.id
                 student_semester_id=DigitalFalseNumberObj.exam_registration_course.student_semester_course.student_semester.id
                 exam_obj=rev_crs_obj.revaluation_application.exam_registration.exam
-                moderation_definition_obj=ModerationDefinition.objects.filter(exam=exam_obj).first()
-                moderation_definition_id=moderation_definition_obj.id
-                moderation_status_id=ModerationStatus.objects.filter(moderation_definition=moderation_definition_obj).first().id
-                user_id = request.user.id
 
-                moderation_id_array=[]
-                moderation_id_array.append(moderation_definition_id)
-                mod_status_id_list=[]
-                mod_status_id_list.append(moderation_status_id)
+                user_id = request.user.id
                 programme_type_list =[]
                 programme_type_list.append(programme_type_id)
                 programme_group_list = []
@@ -1781,19 +1769,26 @@ class RevaluationSendMemo(ListAPIView):
                 programme_id_list.append(programme_id)
                 student_semester_id_list = []
                 student_semester_id_list.append(student_semester_id)
-                effected_by_list = []
-                effected_by_list.append(user_id)
+                moderation_definition_obj=ModerationDefinition.objects.filter(exam=exam_obj,status_id=42).first()
 
-                input_data={"programme_type":programme_type_list,"programme_group":programme_group_list,"programme_class":programme_class_list,"programme":programme_id_list,"moderation_definition":moderation_id_array,"moderation_status":mod_status_id_list,"student_semester":student_semester_id_list,"effected_by":effected_by_list}
-                params = config_uat2()
-                conn = psycopg2.connect(**params)
-                cur = conn.cursor()
-                cur.execute("call uok.moderation_effect_proc(%s,%s)",(Json(input_data),'res'))
-                conn.commit()
-                result = cur.fetchone()
-                conn.close()
+                if moderation_definition_obj:
+                    moderation_definition_id=moderation_definition_obj.id
+                    moderation_status_id=ModerationStatus.objects.filter(moderation_definition=moderation_definition_obj).first().id
+                    moderation_id_array=[]
+                    moderation_id_array.append(moderation_definition_id)
+                    mod_status_id_list=[]
+                    mod_status_id_list.append(moderation_status_id)
+                    effected_by_list = []
+                    effected_by_list.append(user_id)
+                    input_data={"programme_type":programme_type_list,"programme_group":programme_group_list,"programme_class":programme_class_list,"programme":programme_id_list,"moderation_definition":moderation_id_array,"moderation_status":mod_status_id_list,"student_semester":student_semester_id_list,"effected_by":effected_by_list}
+                    params = config_uat2()
+                    conn = psycopg2.connect(**params)
+                    cur = conn.cursor()
+                    cur.execute("call uok.moderation_effect_proc(%s,%s)",(Json(input_data),'res'))
+                    conn.commit()
+                    result = cur.fetchone()
+                    conn.close()
 
-                print("AFTER MODERATION : ",result[0])
 
                 #-------------To call procedure for apply moderation - end-------------------#
 
@@ -1807,7 +1802,6 @@ class RevaluationSendMemo(ListAPIView):
                 eval_type_id_list.append(eval_type)
 
                 input_data={"programme_type":programme_type_list,"programme_group":programme_group_list,"programme_class":programme_class_list,"programme":programme_id_list,"res_gen_status":result_generation_status_id_list,"student_semester":student_semester_id_list,"eval_type":eval_type_id_list}
-
                 params = config_uat2()
                 conn = psycopg2.connect(**params)
                 cur=conn.cursor()
@@ -1816,7 +1810,6 @@ class RevaluationSendMemo(ListAPIView):
                 result = cur.fetchone()
                 conn.close()
 
-                print("AFTER RESULT GENERATION : ",result[0])
 
                 #-------------To call procedure for generate result - end-------------------#
 
@@ -1972,7 +1965,6 @@ class RevaluationSendMultipleMemo(ListAPIView):
                 emailid = stud_user_obj.email
                 email_subject = f"{exam}-Revaluation of Answer Books."
                 email_content = f"Shri./Smt,\n\t{c_name} Candidate with Register Number {c_code} at the {exam} is informed that upon revaluation his/her ESA mark for {course} has {mark_status}.\n\nRegards,\nTeam SLCM."
-                # print("\nEmailID: ", emailid)
 
                 data = {'to_email':emailid,
                         'email_body': email_content, 
@@ -2835,7 +2827,6 @@ class RevaluationResultRegenerateWithoutMemoGeneration(ListAPIView):
                 result = cur.fetchone()
                 conn.close()
 
-                print("AFTER MODERATION : ",result[0])
 
                 #-------------To call procedure for apply moderation - end-------------------#
 
@@ -2858,7 +2849,6 @@ class RevaluationResultRegenerateWithoutMemoGeneration(ListAPIView):
                 result = cur.fetchone()
                 conn.close()
 
-                print("AFTER RESULT GENERATION : ",result[0])
 
                 #-------------To call procedure for generate result - end-------------------#
 
