@@ -58,6 +58,7 @@ class RankGenerateview(ListAPIView):
             sem_id=request.data['semester_id']
             pgmtype=request.data['pgmtype'] 
             pgm=request.data['prgm_id']
+            pgmgrp = request.data['pgmgrp']
             rslt_pblish = ResultGenerationStatus.objects.filter(
                 exam_id=request.data['exam_id'],
                 status_id=RESULT_GENERATED
@@ -108,7 +109,6 @@ class RankGenerateview(ListAPIView):
                     status_id = 49
                     ).distinct('student_semester__student_details')
                 failedstudents = [i.student_semester.student_details for i in failedstudents]
-
                 readmitted_students =  ReadmissionStudDetail.objects.filter(stud_detail_id__in = stud_details_list)
                 readmitted_stud_list = [i.stud_detail_id for i in readmitted_students]
                 readmitted_stud = StudentDetail.objects.filter(comments__istartswith = 're')
@@ -141,7 +141,84 @@ class RankGenerateview(ListAPIView):
                             item.update( {"exam_name":month_year["title"],"exam_code":month_year["code"],"exam_year":month_year["year"],"exam_month":month_year["month"],"agr_total":schm_reg_param.parameter_value,"rank":rank_postion,"class":final_class})
                             student_list.append(item)
                     rank_postion+=1
-                return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={'ranklist':student_list},status_code=status.HTTP_200_OK,template_name='rank_generate.html')
+                ranklist=[]
+                exam = Examination.objects.filter(id=exam_id).first()
+                prg = Programme.objects.filter(id = prgm_id).first()
+                for i in student_list:    
+                        user=request.user
+                        userid=user.id
+                        request.data['candidate_code']=i['candidate_code']
+                        request.data['prgm']=prgm_id
+                        # other_api_url = 'http://erp:8889/certificates/sigle-student-consolidated/'+str(i.candidate_code)
+                        other_api_url = 'http://10.20.20.105/certificates/sigle-student-consolidated/'+str(i['candidate_code'])
+
+                    
+                        api_key = 'a205ce2c1554fb6f3d905805c99c8078d41d5a01'
+                        
+                        headers = {
+                            'Authorization': f'Token {api_key}',
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                            'data':json.dumps(request.data)
+                        
+                        }
+                        
+                        try:
+                            response = requests.get(other_api_url, headers=headers,verify=False)
+                            response.raise_for_status()  # This checks for HTTP error responses
+                            data=response.json()
+                            if pgmtype == '8' and pgmgrp == '4': #MPES 
+                                final = data[0]['sgpaList']['cgpa']
+                            # if pgmtype == '7' and pgmgrp == '3': #Newgen UG
+                            #     final = data[0]['consolgradecard']['ccpa']
+                            # elif pgmtype == '7' and pgmgrp == '4': #Newgen PG
+                            #     final = f'{i["mark_details"]}/{i["agr_total"]}'
+                            # elif pgmtype == '8' and pgmgrp == '3' and (pgm in ['11','12','13']): #Btech
+                            #     final = data[0]['consolgradecard']['ccpa']
+                            # elif pgmtype == '5':
+                            #     final = data[0]['consolgradecard']['ccpa']
+                            else:
+                                final = f'{i["mark_details"]}/{i["agr_total"]}'
+                            user_address = UserAddress.objects.filter(user_profile__user__username = i['candidate_code']).first()
+                            clg_code = i['candidate_code'][5:8]
+                            clg = AffiliatedCollege.objects.filter(code = clg_code).first()
+                            student = User.objects.filter(username = i['candidate_code']).first()
+                            studname = f'{student.first_name} {student.last_name}'
+                            userprofile = UserProfiles.objects.filter(user__username = i['candidate_code']).first()
+                            profle = base64.b64decode(userprofile.profile_pic)
+                            image_url = base64.b64encode(profle).decode()
+
+                            ranklist.append(
+                                {
+                                    'exam_name': exam.title,
+                                    'exam_month': exam.month,
+                                    'exam_year': exam.year,
+                                    'rank': i['rank'],
+                                    'programme': prg.title,
+                                    'candidate_code': i['candidate_code'],
+                                    'student_image' : image_url,
+                                    'student_full_name': studname,
+                                    'address_line_1': user_address.address_line_1,
+                                    'address_line_2': user_address.address_line_2,
+                                    'address_line_3': user_address.address_line_3,
+                                    'zip_code': user_address.zip_code,
+                                    'district': user_address.district.title,       
+                                    'mark_details': i['mark_details'],
+                                    'agr_total': i['agr_total'],
+                                    'college_name': clg.name,
+                                    'college_code': clg_code , 
+                                    'class':i['class'],
+                                    'final':final
+                                })
+                            
+                        except requests.exceptions.RequestException as e:
+                            logger.error(e, exc_info=True)
+                            print(f'Request error: {e}')
+                            return Response({'error': 'Unable to make the API request'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+                currentdate = datetime.now().strftime("%d/%m/%Y")
+                return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={"startdate": currentdate,'ranklist':ranklist},status_code=status.HTTP_200_OK,template_name='rank_generate.html')
+                
+                # return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={'ranklist':student_list},status_code=status.HTTP_200_OK,template_name='rank_generate.html')
             else:
                 return format_response(
                     False,
@@ -307,7 +384,7 @@ class RankGeneratePrint(ListAPIView):
                 sem_id=request.data['semester_id']
                 pgmtype=request.data['pgmtype']
                 pgm=request.data['prgm_id']
-
+                pgmgrp = request.data['pgmgrp']
                 rslt_pblish = ResultGenerationStatus.objects.filter(
                 exam_id=request.data['exam_id'],status_id=RESULT_GENERATED).first()
 
@@ -396,7 +473,83 @@ class RankGeneratePrint(ListAPIView):
                                 student_list.append(item)
                         rank_postion+=1
                     currentdate = datetime.now().strftime("%d/%m/%Y")
-                    return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={"startdate": currentdate,'ranklist':student_list},status_code=status.HTTP_200_OK,template_name='rank_reg_pg_print.html')
+                    ranklist=[]
+                    exam = Examination.objects.filter(id=exam_id).first()
+                    prg = Programme.objects.filter(id = prgm_id).first()
+                    for i in student_list:    
+                            user=request.user
+                            userid=user.id
+                            request.data['candidate_code']=i['candidate_code']
+                            request.data['prgm']=prgm_id
+                            # other_api_url = 'http://erp:8889/certificates/sigle-student-consolidated/'+str(i.candidate_code)
+                            other_api_url = 'http://10.20.20.105/certificates/sigle-student-consolidated/'+str(i['candidate_code'])
+
+                        
+                            api_key = 'a205ce2c1554fb6f3d905805c99c8078d41d5a01'
+                            
+                            headers = {
+                                'Authorization': f'Token {api_key}',
+                                'Accept': 'application/json',
+                                'Content-Type': 'application/json',
+                                'data':json.dumps(request.data)
+                            
+                            }
+                            
+                            try:
+                                response = requests.get(other_api_url, headers=headers,verify=False)
+                                response.raise_for_status()  # This checks for HTTP error responses
+                                data=response.json()
+                                if pgmtype == '8' and pgmgrp == '4': #MPES 
+                                    final = data[0]['sgpaList']['cgpa']
+                                # if pgmtype == '7' and pgmgrp == '3': #Newgen UG
+                                #     final = data[0]['consolgradecard']['ccpa']
+                                # elif pgmtype == '7' and pgmgrp == '4': #Newgen PG
+                                #     final = f'{i["mark_details"]}/{i["agr_total"]}'
+                                # elif pgmtype == '8' and pgmgrp == '3' and (pgm in ['11','12','13']): #Btech
+                                #     final = data[0]['consolgradecard']['ccpa']
+                                # elif pgmtype == '5':
+                                #     final = data[0]['consolgradecard']['ccpa']
+                                else:
+                                    final = f'{i["mark_details"]}/{i["agr_total"]}'
+                                user_address = UserAddress.objects.filter(user_profile__user__username = i['candidate_code']).first()
+                                clg_code = i['candidate_code'][5:8]
+                                clg = AffiliatedCollege.objects.filter(code = clg_code).first()
+                                student = User.objects.filter(username = i['candidate_code']).first()
+                                studname = f'{student.first_name} {student.last_name}'
+                                userprofile = UserProfiles.objects.filter(user__username = i['candidate_code']).first()
+                                profle = base64.b64decode(userprofile.profile_pic)
+                                image_url = base64.b64encode(profle).decode()
+
+                                ranklist.append(
+                                    {
+                                        'exam_name': exam.title,
+                                        'exam_month': exam.month,
+                                        'exam_year': exam.year,
+                                        'rank': i['rank'],
+                                        'programme': prg.title,
+                                        'candidate_code': i['candidate_code'],
+                                        'student_image' : image_url,
+                                        'student_full_name': studname,
+                                        'address_line_1': user_address.address_line_1,
+                                        'address_line_2': user_address.address_line_2,
+                                        'address_line_3': user_address.address_line_3,
+                                        'zip_code': user_address.zip_code,
+                                        'district': user_address.district.title,       
+                                        'mark_details': i['mark_details'],
+                                        'agr_total': i['agr_total'],
+                                        'college_name': clg.name,
+                                        'college_code': clg_code , 
+                                        'class':i['class'],
+                                        'final':final
+                                    })
+                                
+                            except requests.exceptions.RequestException as e:
+                                logger.error(e, exc_info=True)
+                                print(f'Request error: {e}')
+                                return Response({'error': 'Unable to make the API request'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+                    currentdate = datetime.now().strftime("%d/%m/%Y")
+                    return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={"startdate": currentdate,'ranklist':ranklist},status_code=status.HTTP_200_OK,template_name='rank_reg_pg_print.html')
+                    # return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={"startdate": currentdate,'ranklist':student_list},status_code=status.HTTP_200_OK,template_name='rank_reg_pg_print.html')
                 else:
                     return format_response(
                         False,
@@ -439,6 +592,7 @@ class RankGenerateTop10(ListAPIView):
             sem_id=request.data['semester_id']
             pgmtype=request.data['pgmtype']
             pgm=request.data['prgm_id']
+            pgmgrp = request.data['pgmgrp']
 
             rslt_pblish = ResultGenerationStatus.objects.filter(
                 exam_id=request.data['exam_id'],status_id=RESULT_GENERATED
@@ -529,8 +683,83 @@ class RankGenerateTop10(ListAPIView):
                             item.update( {"exam_name":month_year["title"],"exam_code":month_year["code"],"exam_year":month_year["year"],"exam_month":month_year["month"],"agr_total":schm_reg_param.parameter_value,"rank":rank_postion,"class":final_class})
                             student_list.append(item)
                     rank_postion+=1
+                ranklist=[]
+                exam = Examination.objects.filter(id=exam_id).first()
+                prg = Programme.objects.filter(id = prgm_id).first()
+                for i in student_list:    
+                        user=request.user
+                        userid=user.id
+                        request.data['candidate_code']=i['candidate_code']
+                        request.data['prgm']=prgm_id
+                        # other_api_url = 'http://erp:8889/certificates/sigle-student-consolidated/'+str(i.candidate_code)
+                        other_api_url = 'http://10.20.20.105/certificates/sigle-student-consolidated/'+str(i['candidate_code'])
 
-                return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={'ranklist':student_list},status_code=status.HTTP_200_OK,template_name='rank_generate_top10.html')
+                    
+                        api_key = 'a205ce2c1554fb6f3d905805c99c8078d41d5a01'
+                        
+                        headers = {
+                            'Authorization': f'Token {api_key}',
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                            'data':json.dumps(request.data)
+                        
+                        }
+                        
+                        try:
+                            response = requests.get(other_api_url, headers=headers,verify=False)
+                            response.raise_for_status()  # This checks for HTTP error responses
+                            data=response.json()
+                            if pgmtype == '8' and pgmgrp == '4': #MPES 
+                                final = data[0]['sgpaList']['cgpa']
+                            # if pgmtype == '7' and pgmgrp == '3': #Newgen UG
+                            #     final = data[0]['consolgradecard']['ccpa']
+                            # elif pgmtype == '7' and pgmgrp == '4': #Newgen PG
+                            #     final = f'{i["mark_details"]}/{i["agr_total"]}'
+                            # elif pgmtype == '8' and pgmgrp == '3' and (pgm in ['11','12','13']): #Btech
+                            #     final = data[0]['consolgradecard']['ccpa']
+                            # elif pgmtype == '5':
+                            #     final = data[0]['consolgradecard']['ccpa']
+                            else:
+                                final = f'{i["mark_details"]}/{i["agr_total"]}'
+                            user_address = UserAddress.objects.filter(user_profile__user__username = i['candidate_code']).first()
+                            clg_code = i['candidate_code'][5:8]
+                            clg = AffiliatedCollege.objects.filter(code = clg_code).first()
+                            student = User.objects.filter(username = i['candidate_code']).first()
+                            studname = f'{student.first_name} {student.last_name}'
+                            userprofile = UserProfiles.objects.filter(user__username = i['candidate_code']).first()
+                            profle = base64.b64decode(userprofile.profile_pic)
+                            image_url = base64.b64encode(profle).decode()
+
+                            ranklist.append(
+                                {
+                                    'exam_name': exam.title,
+                                    'exam_month': exam.month,
+                                    'exam_year': exam.year,
+                                    'rank': i['rank'],
+                                    'programme': prg.title,
+                                    'candidate_code': i['candidate_code'],
+                                    'student_image' : image_url,
+                                    'student_full_name': studname,
+                                    'address_line_1': user_address.address_line_1,
+                                    'address_line_2': user_address.address_line_2,
+                                    'address_line_3': user_address.address_line_3,
+                                    'zip_code': user_address.zip_code,
+                                    'district': user_address.district.title,       
+                                    'mark_details': i['mark_details'],
+                                    'agr_total': i['agr_total'],
+                                    'college_name': clg.name,
+                                    'college_code': clg_code , 
+                                    'class':i['class'],
+                                    'final':final
+                                })
+                            
+                        except requests.exceptions.RequestException as e:
+                            logger.error(e, exc_info=True)
+                            print(f'Request error: {e}')
+                            return Response({'error': 'Unable to make the API request'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+                currentdate = datetime.now().strftime("%d/%m/%Y")
+                return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={"startdate": currentdate,'ranklist':ranklist},status_code=status.HTTP_200_OK,template_name='rank_generate_top10.html')
+                # return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={'ranklist':student_list},status_code=status.HTTP_200_OK,template_name='rank_generate_top10.html')
              
                 #return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={'ranklist':new_student_data[:10]},#status_code=status.HTTP_200_OK,template_name='rank_generate_top10.html')
             else:
@@ -558,6 +787,7 @@ class RankGenerateTop10Print(ListAPIView):
             sem_id=request.data['semester_id']
             pgmtype=request.data['pgmtype']
             pgm=request.data['prgm_id']
+            pgmgrp = request.data['pgmgrp']
 
             rslt_pblish = ResultGenerationStatus.objects.filter(
                 exam_id=request.data['exam_id'],status_id=RESULT_GENERATED
@@ -648,7 +878,83 @@ class RankGenerateTop10Print(ListAPIView):
                             student_list.append(item)
                     rank_postion+=1
                     currentdate = datetime.now().strftime("%d/%m/%Y")
-                return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={"startdate": currentdate,'ranklist':student_list},status_code=status.HTTP_200_OK,template_name='rank_reg_pg_print_top10.html')
+                ranklist=[]
+                exam = Examination.objects.filter(id=exam_id).first()
+                prg = Programme.objects.filter(id = prgm_id).first()
+                for i in student_list:    
+                        user=request.user
+                        userid=user.id
+                        request.data['candidate_code']=i['candidate_code']
+                        request.data['prgm']=prgm_id
+                        # other_api_url = 'http://erp:8889/certificates/sigle-student-consolidated/'+str(i.candidate_code)
+                        other_api_url = 'http://10.20.20.105/certificates/sigle-student-consolidated/'+str(i['candidate_code'])
+
+                    
+                        api_key = 'a205ce2c1554fb6f3d905805c99c8078d41d5a01'
+                        
+                        headers = {
+                            'Authorization': f'Token {api_key}',
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                            'data':json.dumps(request.data)
+                        
+                        }
+                        
+                        try:
+                            response = requests.get(other_api_url, headers=headers,verify=False)
+                            response.raise_for_status()  # This checks for HTTP error responses
+                            data=response.json()
+                            if pgmtype == '8' and pgmgrp == '4': #MPES 
+                                final = data[0]['sgpaList']['cgpa']
+                            # if pgmtype == '7' and pgmgrp == '3': #Newgen UG
+                            #     final = data[0]['consolgradecard']['ccpa']
+                            # elif pgmtype == '7' and pgmgrp == '4': #Newgen PG
+                            #     final = f'{i["mark_details"]}/{i["agr_total"]}'
+                            # elif pgmtype == '8' and pgmgrp == '3' and (pgm in ['11','12','13']): #Btech
+                            #     final = data[0]['consolgradecard']['ccpa']
+                            # elif pgmtype == '5':
+                            #     final = data[0]['consolgradecard']['ccpa']
+                            else:
+                                final = f'{i["mark_details"]}/{i["agr_total"]}'
+                            user_address = UserAddress.objects.filter(user_profile__user__username = i['candidate_code']).first()
+                            clg_code = i['candidate_code'][5:8]
+                            clg = AffiliatedCollege.objects.filter(code = clg_code).first()
+                            student = User.objects.filter(username = i['candidate_code']).first()
+                            studname = f'{student.first_name} {student.last_name}'
+                            userprofile = UserProfiles.objects.filter(user__username = i['candidate_code']).first()
+                            profle = base64.b64decode(userprofile.profile_pic)
+                            image_url = base64.b64encode(profle).decode()
+
+                            ranklist.append(
+                                {
+                                    'exam_name': exam.title,
+                                    'exam_month': exam.month,
+                                    'exam_year': exam.year,
+                                    'rank': i['rank'],
+                                    'programme': prg.title,
+                                    'candidate_code': i['candidate_code'],
+                                    'student_image' : image_url,
+                                    'student_full_name': studname,
+                                    'address_line_1': user_address.address_line_1,
+                                    'address_line_2': user_address.address_line_2,
+                                    'address_line_3': user_address.address_line_3,
+                                    'zip_code': user_address.zip_code,
+                                    'district': user_address.district.title,       
+                                    'mark_details': i['mark_details'],
+                                    'agr_total': i['agr_total'],
+                                    'college_name': clg.name,
+                                    'college_code': clg_code , 
+                                    'class':i['class'],
+                                    'final':final
+                                })
+                            
+                        except requests.exceptions.RequestException as e:
+                            logger.error(e, exc_info=True)
+                            print(f'Request error: {e}')
+                            return Response({'error': 'Unable to make the API request'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+                currentdate = datetime.now().strftime("%d/%m/%Y")
+                return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={"startdate": currentdate,'ranklist':ranklist},status_code=status.HTTP_200_OK,template_name='rank_reg_pg_print_top10.html')
+                # return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={"startdate": currentdate,'ranklist':student_list},status_code=status.HTTP_200_OK,template_name='rank_reg_pg_print_top10.html')
             else:
                 return format_response(
                     False,
@@ -712,6 +1018,7 @@ class ProvisionalRankViewTop10(ListAPIView):
                         profle = base64.b64decode(userprofile.profile_pic)
                         image_url = base64.b64encode(profle).decode()
                         final = f'{i.earned_total}/{i.agg_total}'
+                        
                         ranklist.append({
                             'candidateCode': i.candidate_code,
                             'studentFullName': studname,
@@ -748,14 +1055,16 @@ class ProvisionalRankViewTop10(ListAPIView):
                             response = requests.get(other_api_url, headers=headers,verify=False)
                             response.raise_for_status()  # This checks for HTTP error responses
                             data=response.json() 
-                            if pgmtype == '7' and pgmgrp == '3': #Newgen UG
-                                final = data[0]['consolgradecard']['ccpa']
-                            elif pgmtype == '7' and pgmgrp == '4': #Newgen PG
-                                final = f'{i.earned_total}/{i.agg_total}'
-                            elif pgmtype == '8' and pgmgrp == '3' and (pgm in ['11','12','13']): #Btech
-                                final = data[0]['consolgradecard']['ccpa']
-                            elif pgmtype == '5':
-                                final = data[0]['consolgradecard']['ccpa']
+                            if pgmtype == '8' and pgmgrp == '4': #MPES 
+                                final = data[0]['sgpaList']['cgpa']
+                            # if pgmtype == '7' and pgmgrp == '3': #Newgen UG
+                            #     final = data[0]['consolgradecard']['ccpa']
+                            # elif pgmtype == '7' and pgmgrp == '4': #Newgen PG
+                            #     final = f'{i.earned_total}/{i.agg_total}'
+                            # elif pgmtype == '8' and pgmgrp == '3' and (pgm in ['11','12','13']): #Btech
+                            #     final = data[0]['consolgradecard']['ccpa']
+                            # elif pgmtype == '5':
+                            #     final = data[0]['consolgradecard']['ccpa']
                             else:
                                 final = f'{i.earned_total}/{i.agg_total}'
                                 
@@ -773,11 +1082,11 @@ class ProvisionalRankViewTop10(ListAPIView):
                                 'agrTotal': i.agg_total,
                                 'final':final
                             })
+                            
                         except requests.exceptions.RequestException as e:
                             logger.error(e, exc_info=True)
                             print(f'Request error: {e}')
                             return Response({'error': 'Unable to make the API request'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-
 
                     
                    
@@ -886,14 +1195,16 @@ class ProvisionalRankView(ListAPIView):
                             response = requests.get(other_api_url, headers=headers,verify=False)
                             response.raise_for_status()  # This checks for HTTP error responses
                             data=response.json() 
-                            if pgmtype == '7' and pgmgrp == '3': #Newgen UG
-                                final = data[0]['consolgradecard']['ccpa']
-                            elif pgmtype == '7' and pgmgrp == '4': #Newgen PG
-                                final = f'{i.earned_total}/{i.agg_total}'
-                            elif pgmtype == '8' and pgmgrp == '3' and (pgm in ['11','12','13']): #Btech
-                                final = data[0]['consolgradecard']['ccpa']
-                            elif pgmtype == '5':
-                                final = data[0]['consolgradecard']['ccpa']
+                            if pgmtype == '8' and pgmgrp == '4': #MPES 
+                                final = data[0]['sgpaList']['cgpa']
+                            # if pgmtype == '7' and pgmgrp == '3': #Newgen UG
+                            #     final = data[0]['consolgradecard']['ccpa']
+                            # elif pgmtype == '7' and pgmgrp == '4': #Newgen PG
+                            #     final = f'{i.earned_total}/{i.agg_total}'
+                            # elif pgmtype == '8' and pgmgrp == '3' and (pgm in ['11','12','13']): #Btech
+                            #     final = data[0]['consolgradecard']['ccpa']
+                            # elif pgmtype == '5':
+                            #     final = data[0]['consolgradecard']['ccpa']
                             else:
                                 final = f'{i.earned_total}/{i.agg_total}'
                                 
@@ -1021,14 +1332,16 @@ class ProvisionalRankListPrint(ListAPIView):
                             response = requests.get(other_api_url, headers=headers,verify=False)
                             response.raise_for_status()  # This checks for HTTP error responses
                             data=response.json()
-                            if pgmtype == '7' and pgmgrp == '3': #Newgen UG
-                                final = data[0]['consolgradecard']['ccpa']
-                            elif pgmtype == '7' and pgmgrp == '4': #Newgen PG
-                                final = f'{i.earned_total}/{i.agg_total}'
-                            elif pgmtype == '8' and pgmgrp == '3' and (pgm in ['11','12','13']): #Btech
-                                final = data[0]['consolgradecard']['ccpa']
-                            elif pgmtype == '5':
-                                final = data[0]['consolgradecard']['ccpa']
+                            # if pgmtype == '7' and pgmgrp == '3': #Newgen UG
+                            #     final = data[0]['consolgradecard']['ccpa']
+                            # elif pgmtype == '7' and pgmgrp == '4': #Newgen PG
+                            #     final = f'{i.earned_total}/{i.agg_total}'
+                            # elif pgmtype == '8' and pgmgrp == '3' and (pgm in ['11','12','13']): #Btech
+                            #     final = data[0]['consolgradecard']['ccpa']
+                            # elif pgmtype == '5':
+                            #     final = data[0]['consolgradecard']['ccpa']
+                            if pgmtype == '8' and pgmgrp == '4': #MPES 
+                                final = data[0]['sgpaList']['cgpa']
                             else:
                                 final = f'{i.earned_total}/{i.agg_total}'
                             user_address = UserAddress.objects.filter(user_profile__user__username = i.candidate_code).first()

@@ -613,6 +613,8 @@
                                 "scheme_id": scheme,
                                 "semester_id": sem,
                                 "pgmtype": Progm_type,
+                                "pgmgrp": Prgm_grp
+
                             }),
                             dataType: "json",
                             success: renderlist
@@ -636,7 +638,7 @@
                                 var slno = 1
                                 for (i = 0; i < res.data.ranklist.length; i++) {
 
-                                    tr = $('<tr><td class="text-center">' + (i + 1) + '</td><td class="text-center">' + res.data.ranklist[i].candidateCode + '</td><td>' + res.data.ranklist[i].studentFullName + ' </td><td class="text-center"><img alt="avatar" class="img-fluid" src="data:image;base64,' + res.data.ranklist[i].studentImage + '" style="max-width: 70px;"></td><<td class="text-center">' + res.data.ranklist[i].rank + '</td><td class="text-center"><div>' + Math.round(res.data.ranklist[i].markDetails) + '</div><div>----</div><div>' + res.data.ranklist[i].agrTotal + '</div></td>');
+                                    tr = $('<tr><td class="text-center">' + (i + 1) + '</td><td class="text-center">' + res.data.ranklist[i].candidateCode + '</td><td>' + res.data.ranklist[i].studentFullName + ' </td><td class="text-center"><img alt="avatar" class="img-fluid" src="data:image;base64,' + res.data.ranklist[i].studentImage + '" style="max-width: 70px;"></td><<td class="text-center">' + res.data.ranklist[i].rank + '</td><td class="text-center"><div>' + res.data.ranklist[i].final + '</div></td>');
                                     table.row.add(tr[0]).draw();
 
 
@@ -688,6 +690,7 @@
                             "scheme_id": scheme,
                             "semester_id": sem,
 
+
                         }
                         var token = '{{csrf_token}}'
                         $.ajax({
@@ -700,6 +703,7 @@
                                 "scheme_id": scheme,
                                 "semester_id": sem,
                                 "pgmtype": Progm_type,
+                                "pgmgrp": Prgm_grp
 
                             },
                             success: function (res) {
