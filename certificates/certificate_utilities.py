@@ -947,26 +947,26 @@ def finalMpesGrade(cgpa):
     cgpa=float(cgpa)
 
     if cgpa >=9 and cgpa <= 10:
-        return "O (Outsatanding)"
+        return "O"
     elif cgpa >= 8.5 and cgpa < 9:
-        return "A+ (Exceptional)"
+        return "A+"
     elif cgpa >= 8 and cgpa <8.5:
-        return "A (Excellent)" 
+        return "A" 
     elif cgpa >= 7.5 and cgpa <8:
-        return "B+ (Very Good)"
+        return "B+"
     elif cgpa >= 7 and cgpa <7.5:
-        return "B (Good)"
+        return "B"
     elif cgpa >= 6.5 and cgpa <7:
-        return "C+ (Above Average)"
+        return "C+"
     elif cgpa >= 6 and cgpa <6.5:
-        return "C (Above Satisfactory)"
+        return "C"
     elif cgpa >= 5.5 and cgpa <6:
-        return "D+ (Satisfactory)"
+        return "D+"
     
     elif cgpa >= 5 and cgpa <5.5:
-        return "D (Pass)"
+        return "D"
     else :
-        return "F (Fail)"
+        return "F"
 ##------------------------Grade / Class Processing Utilities -END- ------------------------##
 
 
