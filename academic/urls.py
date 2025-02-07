@@ -468,6 +468,16 @@ urlpatterns = [
         course_mark_conig.FetchCourse.as_view(),
         name="project-course-select",
     ),
+    path(
+        "fetch-chief",
+        stafflist.FetchChiefSup.as_view(),
+        name="fetch-chief",
+    ),
+    path(
+        "staff-reset-pass",
+        stafflist.ResetStaffPassword.as_view(),
+        name="staff-reset-pass",
+    ),
 
 
 
