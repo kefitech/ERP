@@ -75,12 +75,15 @@ class OfflineExamRegistartionStudentDetails(APIView):
             stud_sem_detal_fetch=(StudentSemester.objects.filter(student_details__candidate_code=candidate_code,
              colg_batch_prgm_sem__prgm_semester__semester__title=stud_sem).first()
             )
+            print("stud_sem_detal_fetchstud_sem_detal_fetch",stud_sem_detal_fetch)
             sem_check_reg=SemesterRegistrationStatus.objects.filter(student_semester=stud_sem_detal_fetch,status_id=ACTIVE_STATE).first()
+            print("sem_check_regsem_check_reg",sem_check_reg)
             if sem_check_reg:
                 student_details['sem_registered']=True
                 exm_reg = ExamRegistration.objects.filter(
                     student_semester=stud_sem_detal_fetch
-                ).exclude(status_id__in=[13])
+                ).exclude(status_id__in=[13,5])
+                print("exm_regexm_reg//",exm_reg)
                 if exm_reg:
                     student_details['exm_registered']=True
                 else:
@@ -89,6 +92,7 @@ class OfflineExamRegistartionStudentDetails(APIView):
             else:
                 student_details['sem_registered']=False
                 student_details['exm_registered']=True
+            print("std/////",student_details)
             return format_response(
                 success=True,
                 message="success",
