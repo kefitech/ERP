@@ -74,7 +74,7 @@ class DistrictList(APIView):
                    
                 },
                 status_code=status.HTTP_200_OK,
-                template_name="stafflist.html",
+                template_name="institution_mngmnt.html",
             )
            
         except Exception as e:
@@ -110,12 +110,13 @@ class DistrictList(APIView):
             
             logger.error(e,exc_info=True)
             return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST,template_name='stafflist.html')
+
 class CollegeSubmit(APIView):
     def post(self, request):
         try:
             jsondata = request.data
             colg_id = jsondata.get("clg_type")
-            print("//////",colg_id)
+           
             if colg_id is None:
                 return format_response(False, "clg_type is required.", {}, status.HTTP_400_BAD_REQUEST, template_name='stafflist.html')
 
@@ -127,23 +128,99 @@ class CollegeSubmit(APIView):
             collname = collegeobj.name
             collphone = collegeobj.phone_number
             collcode = collegeobj.code
+            institutionType = collegeobj.college_category.title
 
             principal_info = {}
-            colltchrobj = CollegeTeacher.objects.filter(college_id=colg_id).all()
+
+            colltchrobj = CollegeTeacherProgramme.objects.filter(college_teacher__college_id=colg_id).all()
+        
+
+            teacher_info=[]
+            Hod_info=[]
+            department=[]
+            staffdept=''
+            progrmdept=[]
+            staffprg=[]
 
             for colltchr in colltchrobj:
-                techrid = colltchr.teacher_id
+
+                staffprg=[]
+
+                if colltchr.college_teacher.department:
+
+                    staffdept = colltchr.college_teacher.department_id
+
+                    department_info = {
+                        'id': colltchr.college_teacher.department.id,
+                        'name': colltchr.college_teacher.department.title
+                    }
+                    
+                    # Check if the department is already in the list
+                    if department_info not in department:
+                        department.append(department_info)
+
+                
+                if colltchr.college_programm:
+
+                    staffprg.append(colltchr.college_programm.programme.name)
+
+                    programdept_info = {
+                        'dept_id': colltchr.college_programm.college_department.department.id,
+                        'prgID': colltchr.college_programm.programme.id,
+                        'prgName': colltchr.college_programm.programme.name,
+                    }
+
+                    
+                    progrmdept.append(programdept_info)
+ 
+                
+                
+                techrid = colltchr.college_teacher.teacher_id
+                
                 teachobj = TeacherBase.objects.filter(id=techrid).first()
+                
 
                 if teachobj:
                     user_id = teachobj.user_id
                     user = User.objects.filter(id=user_id).first()
 
+                    
+
                     if user:
                         usrobj = user.groups.all()
+                       
 
                         for usr in usrobj:
+
                             if usr.id == 2:  # Assuming 2 is the group ID for principals
+                                
+                                first_name = user.first_name
+                                last_name = user.last_name
+                                username=user.username
+                                mobobj=user.id
+                                
+                                roleobj=user.groups.all()
+                                role=[]
+                                
+                                for desig in roleobj:
+                                    desigobj=Group.objects.filter(id=desig.id).first()
+                                    designme=desigobj.name
+                                    role.append(designme)
+                                mobid=UserProfiles.objects.filter(user_id=mobobj).first()
+                                mobno=mobid.mobile_number
+                                fullname = f"{first_name} {last_name}"
+                                email = user.email
+
+                                principal_info = {
+                                    "name": fullname,
+                                    "email": email,
+                                    "mobno":mobno,
+                                    "role":role,
+                                    "username":username
+                                }
+                            
+                            elif usr.id == 4:
+
                                 first_name = user.first_name
                                 
                                 last_name = user.last_name
@@ -161,21 +238,90 @@ class CollegeSubmit(APIView):
                                 fullname = f"{first_name} {last_name}"
                                 email = user.email
 
-                                principal_info = {
+                                chief_info = {
                                     "name": fullname,
                                     "email": email,
                                     "mobno":mobno,
                                     "role":role,
                                     "username":username
                                 }
+                            
+                            elif usr.id == 3:
 
-         
+                                first_name = user.first_name
+                                
+                                last_name = user.last_name
+                                username=user.username
+                                mobobj=user.id
+                                
+                                roleobj=user.groups.all()
+                                role=[]
+                                for desig in roleobj:
+                                    desigobj=Group.objects.filter(id=desig.id).first()
+                                    designme=desigobj.name
+                                    role.append(designme)
+                                mobid=UserProfiles.objects.filter(user_id=mobobj).first()
+                                mobno=mobid.mobile_number
+                                fullname = f"{first_name} {last_name}"
+                                email = user.email
 
+                                teacher_info.append({
+                                    "name": fullname,
+                                    "email": email,
+                                    "mobno":mobno,
+                                    "role":role,
+                                    "username":username,
+                                    'staffdept':staffdept,
+                                    'staffprg':staffprg
+                                })
+
+                            elif usr.id == 5:
+
+                                first_name = user.first_name
+                                
+                                last_name = user.last_name
+                                username=user.username
+                                mobobj=user.id
+                                
+                                roleobj=user.groups.all()
+                                role=[]
+                                for desig in roleobj:
+                                    desigobj=Group.objects.filter(id=desig.id).first()
+                                    designme=desigobj.name
+                                    role.append(designme)
+                                mobid=UserProfiles.objects.filter(user_id=mobobj).first()
+                                mobno=mobid.mobile_number
+                                fullname = f"{first_name} {last_name}"
+                                email = user.email
+
+                                Hod_info.append({
+                                    "name": fullname,
+                                    "email": email,
+                                    "mobno":mobno,
+                                    "role":role,
+                                    "username":username,
+                                    'staffdept':staffdept
+                                })
+
+            if principal_info:
+
+                teacher_info = [teacher for teacher in teacher_info if teacher["username"] != principal_info["username"]]
+            
+
+            currentUser=request.user           
+            
             response_data = {
+                'currentUser':str(currentUser), 
                 "collegename": collname,
                 "phone": collphone,
                 "code": collcode,
-                "principal": principal_info
+                "institutionType":institutionType,
+                "principal": principal_info,
+                "chief_info":chief_info,
+                "Hod_info":Hod_info,
+                "teacher_info":teacher_info,
+                "department":department,
+                'progrmdept':progrmdept
             }
             
             return format_response(True, "Data retrieved successfully.", data=response_data, status_code=status.HTTP_200_OK, template_name='stafflist.html')
@@ -406,4 +552,56 @@ class ResetTeacherPassword(APIView):
        
         except Exception as e:
 
-            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST,template_name='stafflist.html')       
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST,template_name='stafflist.html')   
+
+
+class FetchChiefSup(APIView):
+    
+    def post(self,request):        
+        try:
+           
+            col_id=request.data['col_code']
+           
+         
+            collgeTeacherprg=CollegeTeacherProgramme.objects.filter(
+                college_programm__college_department__college__code = col_id
+            )
+            
+            # collegeDetails=InstitutionSerializer()
+    
+
+            return format_response(True,PASSWORD_SUCCSS_MSG,data={"message"},status_code=status.HTTP_201_CREATED,template_name='stafflist.html')
+        
+       
+        except Exception as e:
+
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST,template_name='stafflist.html')   
+
+
+class ResetStaffPassword(APIView):
+   
+    def post(self,request):        
+        try:
+            
+           
+            user_id = request.data['user_id']
+
+            user = User.objects.filter(username=user_id).first()
+            
+                             
+            if user:
+
+                passwordobj=User.objects.filter(id='2').first()
+                
+                password=passwordobj.password
+                                
+                user.password=password
+                
+                user.save()   
+                       
+            return format_response(True,PASSWORD_SUCCSS_MSG,data={"message"},status_code=status.HTTP_201_CREATED,template_name='stafflist.html')
+        
+       
+        except Exception as e:
+
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST,template_name='stafflist.html')
