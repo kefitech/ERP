@@ -83,7 +83,7 @@
                 </tr>
                 <tr>
                 <th style="text-align: left; width: 25% !important;"><img src="{% static 'assets/img/qr.png' %}"
-                        width="75px;" height="75px;" id="qr-code" hidden></th>
+                        width="75px;" height="75px;" id="qr-code" ></th>
                 <th style="text-align: center; width: 50% !important;"><img src="{% static 'assets/img/uok_logo.png' %}"
                         width="75px;" height="75px;"></th>
                 <th style="text-align: right; width: 25% !important;"></th>
@@ -329,7 +329,7 @@
             return plvf_course_types.indexOf(a.courseType) - plvf_course_types.indexOf(b.courseType);
         });
         var sgpa = data.sgpa_list.sgpa_mark;
-        var verify = data.verify
+        
         var sign = data.sign;
         var apprvl_date = data.gen_date.toString()
         intern_awarded = 0.0
@@ -575,7 +575,7 @@
         $("#apprvl-date").html(apprvl_date)
 
 
-
+        verify='https://slcm.keralauniversity.ac.in/verification/certificate-verification'
 
 
         let qr_gen = new Promise(function (resolve, reject) {
