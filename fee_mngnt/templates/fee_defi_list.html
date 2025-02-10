@@ -608,36 +608,7 @@
                                                                             </tr>
                                                                         </thead>
                                                                         <tbody id="fee-update-modal">
-                                                                            <tr>
-                                                                                <td class="text-center">1</td>
-                                                                                <td>Application</td>
-                                                                                <td class="text-center"><input type="tel" class="form-control currency" value="500"></td>
-                                                                                <td class="text-center"><input type="tel" class="form-control currency" value="500.50"></td>
-                                                                                <td class="text-center"><input type="tel" class="form-control currency" value=""></td>
-                                                                                <td class="text-center"><input type="tel" class="form-control currency" value=""></td>
-                                                                                <td class="text-center"><input type="tel" class="form-control currency" value=""></td>
-                                                                                <td class="text-center"><input type="tel" class="form-control currency" value=""></td>
-                                                                            </tr>
-                                                                            {% comment %} <tr>
-                                                                                <td class="text-center">2</td>
-                                                                                <td>Scrutiny</td>
-                                                                                <td class="text-center"><input type="tel" class="form-control currency" value=""></td>
-                                                                                <td class="text-center"><input type="tel" class="form-control currency" value=""></td>
-                                                                                <td class="text-center"><input type="tel" class="form-control currency" value=""></td>
-                                                                                <td class="text-center"><input type="tel" class="form-control currency" value=""></td>
-                                                                                <td class="text-center"><input type="tel" class="form-control currency" value=""></td>
-                                                                                <td class="text-center"><input type="tel" class="form-control currency" value=""></td>
-                                                                            </tr>
-                                                                            <tr>
-                                                                                <td class="text-center">3</td>
-                                                                                <td>Revaluation</td>
-                                                                                <td class="text-center"><input type="tel" class="form-control currency" value=""></td>
-                                                                                <td class="text-center"><input type="tel" class="form-control currency" value=""></td>
-                                                                                <td class="text-center"><input type="tel" class="form-control currency" value=""></td>
-                                                                                <td class="text-center"><input type="tel" class="form-control currency" value=""></td>
-                                                                                <td class="text-center"><input type="tel" class="form-control currency" value=""></td>
-                                                                                <td class="text-center"><input type="tel" class="form-control currency" value=""></td>
-                                                                            </tr> {% endcomment %}
+                                                                            
                                                                         </tbody>
                                                                     </table>
                                                                 </div>
@@ -928,13 +899,13 @@
                 });
         
         
-                {% comment %} $("#semester").empty();
-                $("#semester").append('<option value="" disabled selected></option>'); {% endcomment %}
-                {% comment %} $.map(semesters,function(semester)
+                $("#semester").empty();
+                $("#semester").append('<option value="" disabled selected></option>');
+                $.map(semesters,function(semester)
                 {
                     
                     $("#semester").append('<option value='+semester.semId+'>'+semester.semTitle+'</option>');
-                }); {% endcomment %}
+                });
 
             }
         });
@@ -1094,9 +1065,9 @@
                             $('#'+tbodyid+' #'+param+''+categoryclass+'_amount').html(value.amount);
                             $('#'+tbodyid+' #'+param+''+categoryclass+'_concession').html(value.concession);
 
-                            {% comment %} $('#'+param+''+categoryclass+'_amount').val(value.amount);
+                            $('#'+param+''+categoryclass+'_amount').val(value.amount);
                             $('#'+param+''+categoryclass+'_concession').val(value.concession);
-                            $('#'+tbodyid+' .'+parameterclass+'').append('<td class="">'+value.amount+'</td><td class="">'+value.concession+'</td>') {% endcomment %}
+                            //$('#'+tbodyid+' .'+parameterclass+'').append('<td class="">'+value.amount+'</td><td class="">'+value.concession+'</td>') 
                         
                     })
 
@@ -1183,13 +1154,14 @@
                 var data = res.data
                 actdval = data.examname
                 $('#examtd').html(actdval);
-                $('#fee-update-modal').empty()
+                $('#fee-update-modal').empty();
+                console.log('suppli',res.data)
                 res.data.feeparameterlist.forEach(function (value,index) {
                     
                     sl_no = parseInt(index) + parseInt(1)
                     var paramid = value.name.replace(/\\|\//g,'').replace(/\s/g, '');
 
-                    $('#fee-update-modal').append('<tr id="'+paramid+'" class="tr_class"><td class="text-center">'+sl_no+'</td><td class="parameter '+value.name+'">'+value.name+'</td><td class="text-center"><input type="tel" class="form-control currency regular_amount"  id="'+paramid+'Regular_amount" ></td><td class="text-center"><input type="tel" class="form-control currency regular_cocession" id="'+paramid+'Regular_concession" ></td><td class="text-center"><input type="tel" class="form-control currency improvement_amount" value="" id="'+paramid+'Improvement_amount" ></td><td class="text-center"><input type="tel" class="form-control currency improvement_cocession" value="" id="'+paramid+'Improvement_concession" ></td><td class="text-center"><input type="tel" class="form-control currency supplimentary_amount" value="" id="'+paramid+'Supplimentary_amount" ></td><td class="text-center"><input type="tel" class="form-control currency supplimentary_concession" value="" id="'+paramid+'Supplimentary_concession" ></td></tr>')
+                    $('#fee-update-modal').append('<tr id="'+paramid+'" class="tr_class"><td class="text-center">'+sl_no+'</td><td class="parameter '+value.name+'">'+value.name+'</td><td class="text-center"><input type="tel" class="form-control currency regular_amount"  id="'+paramid+'Regular_amount" ></td><td class="text-center"><input type="tel" class="form-control currency regular_cocession" id="'+paramid+'Regular_concession" ></td><td class="text-center"><input type="tel" class="form-control currency improvement_amount" value="" id="'+paramid+'Improvement_amount" ></td><td class="text-center"><input type="tel" class="form-control currency improvement_cocession" value="" id="'+paramid+'Improvement_concession" ></td><td class="text-center"><input type="tel" class="form-control currency supplimentary_amount" value="" id="'+paramid+'Supplementary_amount" ></td><td class="text-center"><input type="tel" class="form-control currency supplimentary_concession" value="" id="'+paramid+'Supplementary_concession" ></td></tr>')
                     
                 })
 
@@ -1230,6 +1202,7 @@
 
 
         res.data.feesupplimentarylist.forEach(function (value) {
+            
                         
             var param = value.parameter.replace(/\\|\//g,'').replace(/\s/g, '');
             var categoryclass = value.category.replace(/\s/g, '');
@@ -1240,17 +1213,17 @@
             
             //$(".regular_amount").val(value.amount);
 
-            $('#'+param+''+categoryclass+'_amount').val(value.amount);
+            $('#'+inputid).val(value.amount);
             $('#'+param+''+categoryclass+'_concession').val(value.concession);        
         
     })
     res.data.feenotionallist.forEach(function (value) {
         //<tr><td class="text-center text-primary">Notional&nbsp;Registration&nbsp;Fee</td><td class="text-center" id="Notional">NA</td></tr>
-        {% comment %} var param = value.parameter.replace(/\s/g, '');
+        var param = value.parameter.replace(/\s/g, '');
         var categoryclass = value.category.replace(/\s/g, '');
         
         var inputid =param+categoryclass+'_amount'
-        console.log(inputid) {% endcomment %}
+        console.log(inputid)
         //var tbodyid = "parameter"+value.semester
         
         //$(".regular_amount").val(value.amount);
