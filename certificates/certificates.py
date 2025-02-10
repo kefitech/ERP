@@ -135,7 +135,8 @@ from util.models import (
     RevaluationCourse,StudentDetail,
     AdmissionYearMaster,
     ProgrammeSemester,
-    DegreeCertificateCopy
+    DegreeCertificateCopy,
+    SubCourseMaster
 )
 from util.serializers import (
     CollegeProgrammeSerializer,
