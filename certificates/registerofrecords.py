@@ -713,7 +713,7 @@ class RegisterOfRecord(APIView):
                 sgpa_data = SGPA.objects.filter(
                     student_semester__student_details__student__user__username__in=user_ids_with_all_sems,
                     student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm,
-                   
+                    exam_reg__registered_courses__exam_type_id__in=examTypes
                 ).exclude(
                     status_id__in=[5, 49]
                 )
@@ -756,7 +756,8 @@ class RegisterOfRecord(APIView):
                 sgpa_data = SGPA.objects.filter(
                     student_semester__colg_batch_prgm_sem__prgm_semester_id__in=semesters,
                     student_semester__student_details__student__user__username__in=user_ids,
-                    student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm
+                    student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm,
+                    exam_reg__registered_courses__exam_type_id__in=examTypes
                 ).exclude(status_id__in=[5, 49])
 
                 sgpa_mark_dict = {}
@@ -803,7 +804,8 @@ class RegisterOfRecord(APIView):
                         student_semester_course__student_semester__colg_batch_prgm_sem__prgm_semester_id__in=semesters,
                         student_semester_course__student_semester__student_details__student__user__username=userid,
                         exam_registration__exam_id__in=resultpublishedExams,
-                        student_semester_course__prgm_sem_course__course_id__in=courses
+                        student_semester_course__prgm_sem_course__course_id__in=courses,
+                        exam_type_id__in=examTypes
                     ).exclude(status_id__in=EXAM_CANCEL)
 
                     
