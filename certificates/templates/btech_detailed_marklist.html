@@ -255,7 +255,7 @@
                                             <th class="text-center">Candi.&nbsp;Code</th>
                                             <th>Candidate</th>
                                             <th>Result Status</th>
-                                            <th>Generation Status</th>
+                                            <th> </th>
                                             <th class="text-center">Actions</th>
                                         </tr>
                                     </thead>
@@ -817,41 +817,41 @@
 
 
         {
-            targets: 5, orderable: !1, render: function (e, a, t, n) {
-                if (e == "PENDING") {
+            // targets: 5, orderable: !1, render: function (e, a, t, n) {
+            //     if (e == "PENDING") {
 
-                    return `
-                <td>
-                                                <div style="display: inline-flex;">
-                                                    <div class="t-dot bg-warning mt-1"></div>
-                                                    &nbsp;${e}
-                                                </div>
-                                            </td>
-                `
-                }
+            //         return `
+            //     <td>
+            //                                     <div style="display: inline-flex;">
+            //                                         <div class="t-dot bg-warning mt-1"></div>
+            //                                         &nbsp;${e}
+            //                                     </div>
+            //                                 </td>
+            //     `
+            //     }
 
-                else if (e == "GENERATED") {
-                    return `
-                <td>
-                                                <div style="display: inline-flex;">
-                                                    <div class="t-dot bg-success mt-1"></div>
-                                                    &nbsp;${e}
-                                                </div>
-                                            </td>
-                `
-                }
+            //     else if (e == "GENERATED") {
+            //         return `
+            //     <td>
+            //                                     <div style="display: inline-flex;">
+            //                                         <div class="t-dot bg-success mt-1"></div>
+            //                                         &nbsp;${e}
+            //                                     </div>
+            //                                 </td>
+            //     `
+            //     }
 
-                else {
-                    return `
-                <td>
-                                                <div style="display: inline-flex;">
-                                                    <div class="t-dot bg-danger mt-1"></div>
-                                                    &nbsp;${e}
-                                                </div>
-                                            </td>
-                `
-                }
-            }
+            //     else {
+            //         return `
+            //     <td>
+            //                                     <div style="display: inline-flex;">
+            //                                         <div class="t-dot bg-danger mt-1"></div>
+            //                                         &nbsp;${e}
+            //                                     </div>
+            //                                 </td>
+            //     `
+            //     }
+            // }
         },
 
 
@@ -1355,7 +1355,7 @@
                                     candidate.candidateCode,
                                     candidate.candidateName,
                                     candidate.resultStatus,
-                                    candidate.generationStatus,
+                                    ' ',
                                     candidate.user
                                 ]).node().setAttribute('data-candidate-code', candidate.candidateCode);  // Add candidate code to the row
                                 
