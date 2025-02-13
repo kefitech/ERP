@@ -63,7 +63,6 @@ class RankGenerateview(ListAPIView):
                 exam_id=request.data['exam_id'],
                 status_id=RESULT_GENERATED
             ).first()
-
             if rslt_pblish:
                 schm_reg_param = UniversityRegulationSchemeProgrammeParams.objects.filter(regulation_scheme_pgm__programme__id=prgm_id,regulation_scheme_pgm__scheme__id=scheme_id,parameter__code='103').first()  
               
@@ -167,7 +166,7 @@ class RankGenerateview(ListAPIView):
                             response = requests.get(other_api_url, headers=headers,verify=False)
                             response.raise_for_status()  # This checks for HTTP error responses
                             data=response.json()
-                            if pgmtype == '8' and pgmgrp == '4': #MPES 
+                            if pgmtype == '8' and pgmgrp == '4' and pgm == '94': #MPES 
                                 final = data[0]['sgpaList']['cgpa']
                             # if pgmtype == '7' and pgmgrp == '3': #Newgen UG
                             #     final = data[0]['consolgradecard']['ccpa']
@@ -499,7 +498,7 @@ class RankGeneratePrint(ListAPIView):
                                 response = requests.get(other_api_url, headers=headers,verify=False)
                                 response.raise_for_status()  # This checks for HTTP error responses
                                 data=response.json()
-                                if pgmtype == '8' and pgmgrp == '4': #MPES 
+                                if pgmtype == '8' and pgmgrp == '4' and pgm == '94': #MPES 
                                     final = data[0]['sgpaList']['cgpa']
                                 # if pgmtype == '7' and pgmgrp == '3': #Newgen UG
                                 #     final = data[0]['consolgradecard']['ccpa']
@@ -709,7 +708,7 @@ class RankGenerateTop10(ListAPIView):
                             response = requests.get(other_api_url, headers=headers,verify=False)
                             response.raise_for_status()  # This checks for HTTP error responses
                             data=response.json()
-                            if pgmtype == '8' and pgmgrp == '4': #MPES 
+                            if pgmtype == '8' and pgmgrp == '4' and pgm == '94': #MPES 
                                 final = data[0]['sgpaList']['cgpa']
                             # if pgmtype == '7' and pgmgrp == '3': #Newgen UG
                             #     final = data[0]['consolgradecard']['ccpa']
@@ -904,7 +903,7 @@ class RankGenerateTop10Print(ListAPIView):
                             response = requests.get(other_api_url, headers=headers,verify=False)
                             response.raise_for_status()  # This checks for HTTP error responses
                             data=response.json()
-                            if pgmtype == '8' and pgmgrp == '4': #MPES 
+                            if pgmtype == '8' and pgmgrp == '4' and pgm == '94': #MPES 
                                 final = data[0]['sgpaList']['cgpa']
                             # if pgmtype == '7' and pgmgrp == '3': #Newgen UG
                             #     final = data[0]['consolgradecard']['ccpa']
@@ -1055,7 +1054,7 @@ class ProvisionalRankViewTop10(ListAPIView):
                             response = requests.get(other_api_url, headers=headers,verify=False)
                             response.raise_for_status()  # This checks for HTTP error responses
                             data=response.json() 
-                            if pgmtype == '8' and pgmgrp == '4': #MPES 
+                            if pgmtype == '8' and pgmgrp == '4' and pgm == '94': #MPES 
                                 final = data[0]['sgpaList']['cgpa']
                             # if pgmtype == '7' and pgmgrp == '3': #Newgen UG
                             #     final = data[0]['consolgradecard']['ccpa']
@@ -1195,7 +1194,7 @@ class ProvisionalRankView(ListAPIView):
                             response = requests.get(other_api_url, headers=headers,verify=False)
                             response.raise_for_status()  # This checks for HTTP error responses
                             data=response.json() 
-                            if pgmtype == '8' and pgmgrp == '4': #MPES 
+                            if pgmtype == '8' and pgmgrp == '4' and pgm == '94': #MPES 
                                 final = data[0]['sgpaList']['cgpa']
                             # if pgmtype == '7' and pgmgrp == '3': #Newgen UG
                             #     final = data[0]['consolgradecard']['ccpa']
@@ -1340,7 +1339,7 @@ class ProvisionalRankListPrint(ListAPIView):
                             #     final = data[0]['consolgradecard']['ccpa']
                             # elif pgmtype == '5':
                             #     final = data[0]['consolgradecard']['ccpa']
-                            if pgmtype == '8' and pgmgrp == '4': #MPES 
+                            if pgmtype == '8' and pgmgrp == '4' and pgm == '94': #MPES 
                                 final = data[0]['sgpaList']['cgpa']
                             else:
                                 final = f'{i.earned_total}/{i.agg_total}'
