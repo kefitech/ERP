@@ -350,6 +350,13 @@ class ConsolidatedMarkListGenerate(APIView):
             f_mark = Fernet(private_key.encode())
 
             for exam_reg in examregs:
+                # ch=StudentSemesterCourse.objects.filter(student_semester__student_details=exam_reg.student_semester.student_details)
+                # for i in ch:
+                #     print(i.id,"|",i.status_id,"|",i.prgm_sem_course.course.code,"|",i.student_semester.colg_batch_prgm_sem.prgm_semester.semester.title)
+                #     x = ExamRegistrationCourseMapper.objects.filter(student_semester_course=i)
+                #     for i in x:
+                #         print(i.exam_registration.exam.code)
+                #     print("-----------------------------")
                 examreg = {exam_reg}
                 std_mrk_obj = StudentMarkList.objects.filter(
                     exam_registration_id=exam_reg.id,
@@ -20837,7 +20844,6 @@ class MarklistPortal(APIView):
 
     def get(self, request,id):
         try:
-
             usernme = id
             candidate=usernme
             data_dict = json.loads(request.headers['data'])
@@ -21012,7 +21018,6 @@ class MarklistPortal(APIView):
                     exam_registration__in=examreg,
                     student_semester_course__student_semester__student_details__student__user_id=candidate,
                     ).exclude(status_id__in=[69,26])
-
                     digitfalsenum = set(
                         DigitalFalseNumber.objects.filter(
                             exam_registration_course__in=examregcousr
@@ -27457,7 +27462,9 @@ class MarklistPortal(APIView):
                                 mrk["gradestatus"] = "FAIL"
 
                             if mrk.get("course_min") != "-":
-                                if  float(mrk.get("total")) < float(mrk.get("course_min")):
+                                if mrk.get("total") == "-":
+                                    mrk["gradestatus"] = "FAIL"
+                                elif float(mrk.get("total")) < float(mrk.get("course_min")):
                                     mrk["gradestatus"] = "FAIL"
 
                         if (ca_min == 0.0) or (ca_min == 0):
