@@ -99,8 +99,8 @@ class Cancellation(ListAPIView):
                         profid.save()
                         studsemcorsid=examregcors.student_semester_course_id
                         studsemcorsobj=StudentSemesterCourse.objects.filter(id=studsemcorsid).first()
-                        studsemcorsobj.status_id=DELETE_STATE
-                        studsemcorsobj.save()
+                        # studsemcorsobj.status_id=DELETE_STATE
+                        # studsemcorsobj.save()
                         intmark=StudentSemesterCourseInternalMark.objects.filter(student_semester_course_id=studsemcorsobj.id).first()
                         if intmark:
                             intmark.status_id=DELETE_STATE
