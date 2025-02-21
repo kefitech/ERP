@@ -24819,10 +24819,13 @@ class MarklistPortal(APIView):
                             #     print(i.student_semester_course.prgm_sem_course.status_id,"|",i.student_semester_course.prgm_sem_course.id)
 
                             #######  exam registration course with smp #######
-
                             for i in examregcousr:
-                                if i.status.id == 25:
+                                if i.status.id == 24:               #updated code 
+                                    crs_status_list = False
+                                    break
+                                else:
                                     crs_status_list = True
+                                
 
 
                             examregcoursesmp =  ExamRegistrationCourseMapper.objects.filter(
@@ -25621,7 +25624,6 @@ class MarklistPortal(APIView):
                             attended_externals.add(mark.digital_false_no.id)
                             
                             digi_mark = mark.digital_false_no
-
                             cours_nme = (
                                 mark.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.title
                             )
@@ -25792,7 +25794,6 @@ class MarklistPortal(APIView):
                                 finalmark_list = float(exnl_value)
                             else:
                                 external_mark_dict = {"external_mark": "NA"}
-
                             #======== Student Moderation Mark Decryptions ========#
                             studmodemark = StudentModerationMark.objects.filter(
                                 digital_false_no=digi_mark
@@ -26417,7 +26418,6 @@ class MarklistPortal(APIView):
                             "exam_month": exmprgmsemeter.exam.month,
                             "semester": current_semester,
                         }
-                        
                         if len(externalmark_list) > 0:
                             course_codes = set()
                             external_data_course_codes = []
@@ -26800,7 +26800,6 @@ class MarklistPortal(APIView):
                             )
 
                             finalmarkdata.sort(key=lambda x: x.get("course_code"))
-                            
                             data = {
                                 "candidate_name": fullname,
                                 "candidate_code": candidate_code,
@@ -26881,7 +26880,6 @@ class MarklistPortal(APIView):
                                 )
                         finalmarkdata = []
                         coursecodeslist = set()
-
                         crs_prms_value = (
                             CourseParamsValue.objects.filter(
                                 course_id__in=courses,
@@ -27055,7 +27053,6 @@ class MarklistPortal(APIView):
                                         coursecodeslist.add(j['course_code'])
 
                         ##---------- Handles Courses with Internal_mark but no External mark -END- ----------##
-                                        
                         for i in internalmark_list:
                             for j in new_data:
                                 crs_extrl_ = tuple(
@@ -27071,7 +27068,6 @@ class MarklistPortal(APIView):
 
                                 if i["course_code"] not in coursecodeslist:
                                     if i["course_type"] == 13:
-                                        
                                         grades = ""
                                         gradestatus = "PASS"
 
@@ -27119,7 +27115,6 @@ class MarklistPortal(APIView):
                                     )
                                     
                                     coursecodeslist.add(i["course_code"])
-                        
                         #============== Combining internal data to finalmarkdata -END- ==============#
                         
 
@@ -27153,7 +27148,6 @@ class MarklistPortal(APIView):
                             cours_type = (
                                 digi.exam_registration_course.student_semester_course.prgm_sem_course.course.course_type.id
                             )
-
                             studgracemark = StudentGraceMark.objects.filter(
                                 digital_false_no=digi_false
                             ).first()
@@ -27224,6 +27218,7 @@ class MarklistPortal(APIView):
                                 "min_mark": ext_min_mark,
                                 "grade_status": "ABSENT",
                             }
+                            
                             wth_hld = WithHeldStudentsCourse.objects.filter(
                                 digital_false_no=digi.id,
                                 status_id=ACTIVE_STATE,
@@ -27240,7 +27235,6 @@ class MarklistPortal(APIView):
                                     plvffinalmark_dict["externalstatus"] = "Absent"
                             externalmark_list.append(plvffinalmark_dict)
                     
-                        
                         for extr_mrk in externalmark_list:
                             temp_ex = list(
                                 filter(
@@ -27251,7 +27245,10 @@ class MarklistPortal(APIView):
                             )
 
                             if temp_ex == []:
-                                
+                                #Updated code 21/2 for solving issue regarding grade not coming for certain cases in student result view
+                                for mark in digitfalsenum:
+                                    grdcrd = GradeCard.objects.filter(digital_false_no_id=mark).first()
+                                    crs = grdcrd.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.code
                                 finalmarkdata.append(
                                     {
                                         "externalstatus": "True",
@@ -27270,7 +27267,8 @@ class MarklistPortal(APIView):
                                         >= extr_mrk.get("min_mark", "0")
                                         else "FAIL",
                                         "total": extr_mrk.get("final", "-"),
-                                        "grade": "",
+                                        # "grade": "",
+                                        "grade": grdcrd.grade if grdcrd else "",
                                         "intern": "-",
                                         "intern_max": "-",
                                         "course_min": extr_mrk.get("min_mark", "-"),
@@ -27323,7 +27321,6 @@ class MarklistPortal(APIView):
                                     if i['course_code'] == j['course_code']:
 
                                         j['intern_max'] = i['max_mark']
-
 
 
                         for mrk in finalmarkdata:
@@ -27460,7 +27457,6 @@ class MarklistPortal(APIView):
                             
                             if mrk.get("total") == "-":
                                 mrk["gradestatus"] = "FAIL"
-
                             if mrk.get("course_min") != "-":
                                 if mrk.get("total") == "-":
                                     mrk["gradestatus"] = "FAIL"
@@ -27495,8 +27491,6 @@ class MarklistPortal(APIView):
                     
                         
                         finalmarkdata.sort(key=lambda x: x.get("course_code"))
-
-
                         #== Filters all Internal Only Courses from finalmarkdata ==#
                         filtered_courses = list(filter(lambda course: course['course_type'] == 13, finalmarkdata))
 
@@ -35479,6 +35473,3 @@ def config_uat2(filename=procedure_db, section='postgresql'):
         raise Exception('Section {0} not found in the {1} file'.format(section, filename))
 
     return db
-
-
-
