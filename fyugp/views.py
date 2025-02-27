@@ -280,6 +280,8 @@ def getExamRegisteredCands(request):
         college_id = context['college_id']  
     regn_status = request.GET.get('regn_status') 
     prgm_id = request.GET.get('prgm_crs_id') 
+    if prgm_id is  None:
+        prgm_id = 0
     course_id = request.GET.get('course_id') 
     if course_id is None:
         course_id = 0
