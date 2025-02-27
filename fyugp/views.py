@@ -76,6 +76,7 @@ getexistingDetailsApi_url = URL + "/getExamRegisteredCandsForDateExtension"
 addDateExtensionCeEse_url = URL+"/addDateExtensionCeEse"
 getRevaluation_Report_url = URL + "/getRevaluationRegisteredCandsForReports"
 getExamFeeDetails_url = URL + "/getExamFeeDetails"
+getTeacherIndexCardDetails_url = URL + "/getTeacherIndexCardDetails"
 
 ######################################################################################################
 
@@ -1269,7 +1270,8 @@ def IPPrint(request):
         sem_select = getColYrAdSemesterWithvalue (request,0,0,chk_print)      
         disc_select = getColYrAdSemDisciplineAllotted4StaffWithValue(request, 0, 0, 0, 0, chk_print)        
         crscat_select = getcourseCategoryWithvalue (request, chk_print, desig)  
-        cur_select = getBasketWithValue(request,0,0,0,college_id,batch_id) 
+        # cur_select = getBasketWithValue(request,0,0,0,college_id,batch_id) 
+        cur_select = []
         et_select = getExamDetails(request)  
         year = timezone.now().year
         date_list=[]
@@ -1432,6 +1434,9 @@ def IPPrintSubmit(request):
                 course_id = request.POST.get('course')
                 notfn_title = request.POST.get('notfn_title')   
 
+                if notfn_title is None:
+                    return IPPrint(request)
+
                 log_select = addLog(request, created_by_id, 'Reports-CA mark list', "comments-"+comments+ 
                                             ", college_id-"+str(college_id)+", programme_id-"+str(programme_id)+", notfn_title-"+str(notfn_title)+
                                             ", course_id-"+str(course_id)  )    
@@ -1460,6 +1465,9 @@ def IPPrintSubmit(request):
                 semester_id = request.POST.get('sem_hidden',0)
                 notfn_title = request.POST.get('notfn_title',0)                   
                 course_id = 0    
+
+                if notfn_title is None:
+                    return IPPrint(request)
 
                 log_select = addLog(request, created_by_id, 'Reports-College Mark Entry Status', "comments-"+comments+ 
                                             ", college_id-"+str(college_id)+", programme_id-"+str(programme_id)+", notfn_title-"+str(notfn_title)+
@@ -1521,7 +1529,10 @@ def IPPrintSubmit(request):
                 discTitle = request.POST.get('discTitle', 0)                 
 
                 programme_id = request.POST.get('discipline', 0)   
-                notfn_title = request.POST.get('notfn_title')     
+                notfn_title = request.POST.get('notfn_title')    
+
+                if notfn_title is None:
+                    return IPPrint(request) 
 
                 log_select = addLog(request, created_by_id, 'Reports-University Mark Entry Status ', "comments-"+comments+ 
                                             ", college_id-"+str(college_id)+", programme_id-"+str(programme_id)+", notfn_title-"+str(notfn_title))  
@@ -1540,6 +1551,41 @@ def IPPrintSubmit(request):
                     'notfnTitle':notfnTitle.upper(), 
                     'discTitle':discTitle.upper(), 
                     'colname':colname.upper(),
+                }
+            elif selected_option == 'cas': # Course Assignment
+                batch_id = request.POST.get('yrofadmn',0)  
+                semester_id = request.POST.get('sem',0)
+                yrofadmnTitle = request.POST.get('yrofadmnTitle',0)
+       
+                log_select = addLog(request, created_by_id, 'Course Assignment Print', "comments-"+comments+                                   
+                                                                        ", college_id-"+str(college_id)+
+                                                                        ", batch_id-"+str(batch_id)+
+                                                                        ", semester_id-"+str(semester_id)+                                                                   
+                                                                        ", chk_flag-"+"1"
+                                                                        )  
+                chk_response = requests.post(getTeacherIndexCardDetails_url, headers=headers, json={"programme_id":0, 
+                                                                        "course_id":0, 
+                                                                        "college_id":college_id,
+                                                                        "batch_id":batch_id,
+                                                                        "semester_id":semester_id,
+                                                                        "au_user_id":0,
+                                                                        "chk_flag":1
+                                                                        })  
+                if chk_response.status_code == 200:
+                    cas_select = chk_response.json()                      
+                    course_assigned = {(item.get('crs_title'), item.get('crs_code'), item.get('clg_title')) for item in cas_select if item.get('tcr_idx_sts') == 1}
+                    course_not_assigned = {(item.get('crs_title'), item.get('crs_code'), item.get('clg_title')) for item in cas_select if item.get('tcr_idx_sts') == 0}
+                    unassigned_courses = [{"crs_title": title, "crs_code": code, "clg_title": college} for title, code, college in (course_not_assigned - course_assigned)]
+                    unassigned_courses.sort(key=lambda x: (x["clg_title"], x["crs_code"]))
+
+                else:
+                    cas_select = []
+                context = {             
+                    'cas_select': cas_select ,
+                    'now':datetime.datetime.now(),  
+                    'yrofadmnTitle':yrofadmnTitle,
+                    'semester_id':semester_id,
+                    'unassigned_courses':unassigned_courses,                   
                 }
             else: 
                 if selected_option == 'ub': # university basket  

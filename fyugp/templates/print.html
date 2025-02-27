@@ -92,6 +92,10 @@
                                     <td>
                                         <input type="radio" id="fd" name="radio_field" value="fd" onclick=populateBox('on')>
                                         <label for="ub">Fee Remittance Details</label>   
+                                    </td>
+                                    <td>
+                                        <input type="radio" id="cas" name="radio_field" value="cas" onclick=populateBox('on')>
+                                        <label for="ub">Course Assignment</label>   
                                     </td>                                   
                                 </tr>
                             </table>  
@@ -491,6 +495,18 @@
             document.getElementById('course_div').style.display =  "none";// Hide
             document.getElementById('wd_div').style.display = "none";// Hide
             document.getElementById('notfn_div').style.display = "block";// Show
+            document.getElementById('wc_div').style.display = "none";// Hide
+            document.getElementById('examdate_div').style.display = "none";// Hide
+            document.getElementById('prg_div').style.display = "none";// Hide
+        }else if(document.getElementById("cas").checked == true){
+            document.getElementById('college_div').style.display =  "block";// Show
+            document.getElementById('yrofadmn_div').style.display = "block";// Show
+            document.getElementById('sem_div').style.display = "block";// Show
+            document.getElementById('discipline_div').style.display = "none";// Hide
+            document.getElementById('coursecategory_div').style.display = "none";// Hide
+            document.getElementById('course_div').style.display =  "none";// Hide
+            document.getElementById('wd_div').style.display = "none";// Hide
+            document.getElementById('notfn_div').style.display = "none";// Hide
             document.getElementById('wc_div').style.display = "none";// Hide
             document.getElementById('examdate_div').style.display = "none";// Hide
             document.getElementById('prg_div').style.display = "none";// Hide

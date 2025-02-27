@@ -835,6 +835,63 @@
                     
                 {%endif%}
 
+            <!-- Course Assignment -->
+            {% elif cas_select %} 
+            <table style="padding: 6px; font-size: 12px; font-weight: bold;">
+                <tr><td align="center"><h1>Teacher Course Assignment List</h1></td></tr>                              
+                <tr><td align="center"><hr></td></tr>                    
+                <tr><td align="left">{{yrofadmnTitle}}</td></tr> 
+                <tr><td align="left">Semester: {{semester_id}}</td></tr> 
+            </table>                
+            <br>
+            <table  style="padding: 8px; border-radius: 1px; " border="1" align="center"> 
+                <tr>             
+                    <td width="20%" align="center"><b>Teaching Staffs</b></td>
+                    <td width="20%" align="center"><b>Designation</b></td>
+                    <td width="20%" align="center"><b>Email</b></td>
+                    <td width="20%" align="center"><b>Mobile</b></td>
+                    <td width="40%" align="center"><b>College</b></td>  
+                </tr> 
+                {% for i in cas_select %} 
+                    {% if i.tcr_idx_sts == 1 %}   
+                        {% ifchanged i.batch_id or i.semester_id or i.prg_title %}
+                            <tr>   
+                                <td colspan="5" align="center"><b>Discipline : {{i.prg_title}}</b></td>                                 
+                            </tr>
+                        {% endifchanged %}                             
+                        {% ifchanged i.crs_title %}
+                            <tr>   
+                                <td  colspan="5" align="left"><b>{{i.crs_title}} ({{i.crs_code}})</b></td>  
+                            </tr>
+                        {% endifchanged %}   
+                        <tr>   
+                            <td >{{i.pf_full_name}}</td> 
+                            <td >{{i.designation}}</td>  
+                            <td >{{i.email}}</td>  
+                            <td >{{i.mobile_number}}</td>   
+                            <td >{{i.clg_title}}</td>  
+                        </tr>
+                    {% endif %}
+                {% endfor %}    
+            </table> 
+            <br><br>
+            <table  style="padding: 8px; border-radius: 1px; width:500px; " border="1" align="left" > 
+                <tr>   
+                    <td align="center"><b>Course Not Assigned </b></td>  
+                </tr>
+                {% for i in unassigned_courses %} 
+                    {% ifchanged i.clg_title %}
+                        <tr>   
+                            <td align="left"><b><u>{{i.clg_title}}</u></b></td>  
+                        </tr>
+                    {% endifchanged %}   
+                    <tr>   
+                        <td align="left">{{i.crs_title}}  ({{i.crs_code}})</td>  
+                    </tr>
+                {% endfor %}    
+            </table> 
+
+
             {% endif %}   
         </section>
         <!-- END -->
