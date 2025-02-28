@@ -547,12 +547,23 @@ def sgpa_mark_filter_two(sgpa_mark):
     return new_sgpa_mark, sgpa
 
 
-def exam_reg_course_filter(examregcousr,finalmarkdata):
+# def exam_reg_course_filter(examregcousr,finalmarkdata):
+#     """
+#     Returns only the registered course data.
+#     """
+#     reg_coursecode_list = [x.student_semester_course.prgm_sem_course.course.code for x in examregcousr]
+    
+#     return [d for d in finalmarkdata if d["course_code"] in reg_coursecode_list ]
+
+def exam_reg_course_filter(examregcousr,finalmarkdata,internalmark):
     """
     Returns only the registered course data.
     """
     reg_coursecode_list = [x.student_semester_course.prgm_sem_course.course.code for x in examregcousr]
-    return [d for d in finalmarkdata if d["course_code"] in reg_coursecode_list]
+    internal_course_list = [x.student_semester_course.prgm_sem_course.course.code for x in internalmark      #for taking supplementary internal courses
+                            if x.internal_mark_type and x.internal_mark_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT] ] 
+    
+    return [d for d in finalmarkdata if d["course_code"] in reg_coursecode_list or d["course_code"] in internal_course_list]
 
 
 def find_grade_ug(prg_type,prg_grp,prg_class,gpoints):

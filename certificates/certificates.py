@@ -277,7 +277,6 @@ class ConsolidatedMarkListGenerate(APIView):
         try:
             user = request.user
             exam_data = request.data.get("exam")
-            print(exam_data)
             prgm_id = request.data.get("prgm")
             clg_id = request.data.get("clg")
             scheme_id = request.data.get("schme")
@@ -2187,7 +2186,7 @@ class ConsolidatedMarkListGenerate(APIView):
                 
                 ## improvement and supply
                 if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
-                    finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
+                    finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata,internalmark)
                 
 
 
@@ -7010,7 +7009,7 @@ class UGMarkListGenerate(APIView):
 
                     #==== Improvement and Supplementary Course Filter ====#
                     if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
-                        finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
+                        finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata,internalmark)
                     
                     for i in internalmark_list:
                         
@@ -7598,10 +7597,6 @@ class UGMarkListGenerate(APIView):
                         )
                         .annotate(max_mark=Sum("mrk_flt"))
                     )
-
-                    for i in crs_prms_value:
-                        print(i)
-                        print()
                     
                     type_credit = (
                                 CourseParamsValue.objects.filter(
@@ -9685,7 +9680,7 @@ class UGMarkListGenerate(APIView):
                     
                     if examregcousr:
                         if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
-                            finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
+                            finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata,internalmark)
 
                     # FOR BPED COURSE  
                     if program_class_id == BPED:
@@ -20419,7 +20414,7 @@ class BtechDetailedMarklist(APIView):
 
                     #==== Improvement and Supplementary Course Filter ====#
                     if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
-                        finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
+                        finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata,internalmark)
                     for mrk in finalmarkdata:
                         is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
                         intern_ = mrk.get("intern", 0.0)
@@ -22527,7 +22522,7 @@ class MarklistPortal(APIView):
                         == 0
                     )
                     if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
-                        finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
+                        finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata,internalmark)
                     for mrk in finalmarkdata:
 
                         for inter in internalmark_list:
@@ -24385,7 +24380,7 @@ class MarklistPortal(APIView):
                     )
                     if examregcousr:
                         if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
-                            finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
+                            finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata,internalmark)
 
                     if not sgpa_mark:
                         is_pass = False 
@@ -27298,7 +27293,7 @@ class MarklistPortal(APIView):
 
                         #==== Improvement and Supplementary Course Filter ====#
                         if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
-                            finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
+                            finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata,internalmark)
 
                         
                         
@@ -34636,7 +34631,7 @@ class ConsolidatedPortal(APIView):
                         == 0
                     )
                     if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
-                        finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata)
+                        finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata,internalmark)
                     for mrk in finalmarkdata:
                         # (f"{is_pass=}")
                         # (f"{mrk.get('externalstatus')=}")
