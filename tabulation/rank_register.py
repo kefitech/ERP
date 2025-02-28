@@ -169,7 +169,7 @@ class RankGenerateview(ListAPIView):
                             if pgmtype == '8' and pgmgrp == '4' and pgm == '94': #MPES 
                                 final = data[0]['sgpaList']['cgpa']
                             elif pgmtype == '7' and pgmgrp == '3': #Newgen UG
-                                final = data[0]['consolgradecard']['ccpa']
+                                final = data[0]['consolgradecard']['ccpas']
                             # elif pgmtype == '7' and pgmgrp == '4': #Newgen PG
                             #     final = f'{i["mark_details"]}/{i["agr_total"]}'
                             # elif pgmtype == '8' and pgmgrp == '3' and (pgm in ['11','12','13']): #Btech
@@ -501,7 +501,7 @@ class RankGeneratePrint(ListAPIView):
                                 if pgmtype == '8' and pgmgrp == '4' and pgm == '94': #MPES 
                                     final = data[0]['sgpaList']['cgpa']
                                 elif pgmtype == '7' and pgmgrp == '3': #Newgen UG
-                                    final = data[0]['consolgradecard']['ccpa']
+                                    final = data[0]['consolgradecard']['ccpas']
                                 # elif pgmtype == '7' and pgmgrp == '4': #Newgen PG
                                 #     final = f'{i["mark_details"]}/{i["agr_total"]}'
                                 # elif pgmtype == '8' and pgmgrp == '3' and (pgm in ['11','12','13']): #Btech
@@ -711,7 +711,7 @@ class RankGenerateTop10(ListAPIView):
                             if pgmtype == '8' and pgmgrp == '4' and pgm == '94': #MPES 
                                 final = data[0]['sgpaList']['cgpa']
                             elif pgmtype == '7' and pgmgrp == '3': #Newgen UG
-                                final = data[0]['consolgradecard']['ccpa']
+                                final = data[0]['consolgradecard']['ccpas']
                             # elif pgmtype == '7' and pgmgrp == '4': #Newgen PG
                             #     final = f'{i["mark_details"]}/{i["agr_total"]}'
                             # elif pgmtype == '8' and pgmgrp == '3' and (pgm in ['11','12','13']): #Btech
@@ -906,7 +906,7 @@ class RankGenerateTop10Print(ListAPIView):
                             if pgmtype == '8' and pgmgrp == '4' and pgm == '94': #MPES 
                                 final = data[0]['sgpaList']['cgpa']
                             elif pgmtype == '7' and pgmgrp == '3': #Newgen UG
-                                final = data[0]['consolgradecard']['ccpa']
+                                final = data[0]['consolgradecard']['ccpas']
                             # elif pgmtype == '7' and pgmgrp == '4': #Newgen PG
                             #     final = f'{i["mark_details"]}/{i["agr_total"]}'
                             # elif pgmtype == '8' and pgmgrp == '3' and (pgm in ['11','12','13']): #Btech
@@ -1057,7 +1057,7 @@ class ProvisionalRankViewTop10(ListAPIView):
                             if pgmtype == '8' and pgmgrp == '4' and pgm == '94': #MPES 
                                 final = data[0]['sgpaList']['cgpa']
                             elif pgmtype == '7' and pgmgrp == '3': #Newgen UG
-                                final = data[0]['consolgradecard']['ccpa']
+                                final = data[0]['consolgradecard']['ccpas']
                             # elif pgmtype == '7' and pgmgrp == '4': #Newgen PG
                             #     final = f'{i.earned_total}/{i.agg_total}'
                             # elif pgmtype == '8' and pgmgrp == '3' and (pgm in ['11','12','13']): #Btech
@@ -1197,7 +1197,7 @@ class ProvisionalRankView(ListAPIView):
                             if pgmtype == '8' and pgmgrp == '4' and pgm == '94': #MPES 
                                 final = data[0]['sgpaList']['cgpa']
                             elif pgmtype == '7' and pgmgrp == '3': #Newgen UG
-                                final = data[0]['consolgradecard']['ccpa']
+                                final = data[0]['consolgradecard']['ccpas']
                             # elif pgmtype == '7' and pgmgrp == '4': #Newgen PG
                             #     final = f'{i.earned_total}/{i.agg_total}'
                             # elif pgmtype == '8' and pgmgrp == '3' and (pgm in ['11','12','13']): #Btech
@@ -1334,7 +1334,7 @@ class ProvisionalRankListPrint(ListAPIView):
                             if pgmtype == '8' and pgmgrp == '4' and pgm == '94': #MPES 
                                 final = data[0]['sgpaList']['cgpa']
                             elif pgmtype == '7' and pgmgrp == '3': #Newgen UG
-                                final = data[0]['consolgradecard']['ccpa']
+                                final = data[0]['consolgradecard']['ccpas']
                             # elif pgmtype == '7' and pgmgrp == '4': #Newgen PG
                             #     final = f'{i.earned_total}/{i.agg_total}'
                             # elif pgmtype == '8' and pgmgrp == '3' and (pgm in ['11','12','13']): #Btech
