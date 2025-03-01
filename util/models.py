@@ -3018,6 +3018,7 @@ class ExamRegistrationPaymentType(Base):
     exam_registration = models.ForeignKey(ExamRegistration,on_delete=models.CASCADE)
     payment_type = models.ForeignKey(PaymentTypeMaster,on_delete=models.CASCADE)
     amount_to_paid = models.DecimalField(max_digits=10,decimal_places=2)
+    amount_to_pay = models.DecimalField(max_digits=10,decimal_places=2,null=True,blank=True)
     slug = models.SlugField(max_length=100,null=True,blank=True)
 
     def save(self, *args, **kwargs):
