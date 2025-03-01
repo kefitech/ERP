@@ -2206,8 +2206,8 @@ class ConsolidatedMarkListGenerate(APIView):
                
                 for mrk in finalmarkdata:
                    
-                    if mrk.get('final') == 0:
-                        mrk['gradestatus'] = "FAIL"
+                    # if mrk.get('final') == 0:
+                    #     mrk['gradestatus'] = "FAIL"
 
                     is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
                     
