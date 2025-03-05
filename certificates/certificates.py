@@ -138,6 +138,7 @@ from util.models import (
     DegreeCertificateCopy,
     SubCourseMaster
 )
+
 from util.serializers import (
     CollegeProgrammeSerializer,
     ExaminationSerializer,
@@ -313,7 +314,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13
-                    # ,student_semester__student_details__candidate_code='52922800001'
+                    ,student_semester__student_details__candidate_code='16522352011'
                    
                 )
                 .all().exclude(status_id=5)
@@ -349,13 +350,13 @@ class ConsolidatedMarkListGenerate(APIView):
             f_mark = Fernet(private_key.encode())
 
             for exam_reg in examregs:
-                # ch=StudentSemesterCourse.objects.filter(student_semester__student_details=exam_reg.student_semester.student_details)
-                # for i in ch:
-                #     print(i.id,"|",i.status_id,"|",i.prgm_sem_course.course.code,"|",i.student_semester.colg_batch_prgm_sem.prgm_semester.semester.title)
-                #     x = ExamRegistrationCourseMapper.objects.filter(student_semester_course=i)
-                #     for i in x:
-                #         print(i.exam_registration.exam.code)
-                #     print("-----------------------------")
+                ch=StudentSemesterCourse.objects.filter(student_semester__student_details=exam_reg.student_semester.student_details)
+                for i in ch:
+                    print(i.id,"|",i.status_id,"|",i.prgm_sem_course.course.code,"|",i.student_semester.colg_batch_prgm_sem.prgm_semester.semester.title)
+                    x = ExamRegistrationCourseMapper.objects.filter(student_semester_course=i)
+                    for i in x:
+                        print(i.exam_registration.exam.code)
+                    print("-----------------------------")
                 examreg = {exam_reg}
                 std_mrk_obj = StudentMarkList.objects.filter(
                     exam_registration_id=exam_reg.id,
@@ -2186,7 +2187,7 @@ class ConsolidatedMarkListGenerate(APIView):
                 
                 ## improvement and supply
                 if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
-                    finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata,internalmark)
+                    finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata,internalmark) #Code updated on 28/02/2025 to include supplementary internal subjects in the mark list.
                 
 
 
@@ -2206,7 +2207,7 @@ class ConsolidatedMarkListGenerate(APIView):
                
                 for mrk in finalmarkdata:
                    
-                    # if mrk.get('final') == 0:
+                    # if mrk.get('final') == 0:   Code commented on 01/03/2025 to prevent students marked as failed in improvement exams due to being absent. 
                     #     mrk['gradestatus'] = "FAIL"
 
                     is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
@@ -3747,10 +3748,8 @@ class PercentageCertificate(APIView):
             prg_grp_id = programme.programme_group.id
             prgm_type_id =  programme.programme_type.id
             prg_class_name =programme.programme_class.title
-
             course_name = f"{prg_class} {prgm_name}"
 
-           
             exam = Examination.objects.filter(id=exam_data).first()
             exreg=ExamRegistration.objects.filter(exam=exam).first()
             last_exam=Examination.objects.filter(id=exam_data).first()
@@ -3890,7 +3889,7 @@ class PercentageCertificate(APIView):
                                 student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
                             ).all()
                         sgpaserilizer = AllSemSGPASerializer(sgpa, many=True)
-
+                        
                         sem_list = [ int(x.colg_batch_prgm_sem.prgm_semester.semester.title) for x in StudentSemester.objects.filter(student_details = stud_det)]
                         mnth_n_yr,exm_cd,exm_nm = final_pass_month_and_year(sem_list,sgpaserilizer)  
                     
@@ -3898,21 +3897,19 @@ class PercentageCertificate(APIView):
                         sgpa_mark = list(sgpaserilizer.data)
                         sgpa_mark.sort(key=lambda x: int(x.get("semester", 0)))
                         sgpa_mark=sgpa_mark_filter(sgpa_mark)
-
                         sgpa_total=0
                         percntlist=[]
 
                         resstatus=True
-                        for i in sgpa_mark:    
-                            
-                            sgpa_total = sgpa_total + int(float(i["total"]))
-                        
+                        sgpa={}
+                        for i in sgpa_mark:     
+                            sgpa_total = sgpa_total + int(float(i["total"]))               
+                            sem=i["semester"]
+                            sgpa_mark_dic=i["sgpa"]
+                            sgpa[sem]=sgpa_mark_dic
                             if i['status'] != 48:
                                 resstatus = False
-                                break  
-
-                            
-                    
+                                break                                                 
                         
                         sem_wise_courses = list(
                                     StudentSemesterCourse.objects.filter(
@@ -3965,37 +3962,60 @@ class PercentageCertificate(APIView):
                                 semper[key]=crs_temp["max_mark"]
                                 
                                 crs_total=crs_total+crs_temp["max_mark"]
-                    
-                        perc_dic={}
+                        perc_dic={}  
+                        all_sem_total_sgpa = 0
+                        aggregate_sgpa = 0
                         for i in sgpa_mark:
                             sem=i["semester"]
                             total=float(i['total'])
-                            
+
                             if sem in semper:
-                                
-                                percentage = (total / semper[sem]) * 100
-                                percentage_wise = "{:.3f}".format(percentage)
-                                third_decimal = int(percentage_wise[-1])
-
-                                if third_decimal < 5:
-                                    percentage_rounded = float(percentage_wise[:-1])
+                                if prgm_code == '942': #Code updated on 5/3/25 to calculate percentage of CSS course M.Ed
+                                    percentage = float(i['sgpa'])*10
+                                    
+                                    percentage_wise = "{:.3f}".format(percentage)
+                                    third_decimal = int(percentage_wise[-1])
+                                    
+                                    if third_decimal < 5:
+                                        percentage_rounded = float(percentage_wise[:-1])
+                                    else:
+                                        percentage_rounded = float("{:.2f}".format(percentage + 0.01))
+                                    
+                                    all_sem_total_sgpa = all_sem_total_sgpa+percentage_rounded
+                                    aggregate_sgpa = aggregate_sgpa + 1*100   
+                                    percentage_total=(all_sem_total_sgpa/aggregate_sgpa)*100
+                                    percentage_total = int(percentage_total * 100) / 100  # 81.875 → 81.87
+                                    
                                 else:
-                                    percentage_rounded = float("{:.2f}".format(percentage + 0.01))
-                                
-                                perc_dic[sem]=percentage_rounded
-                            
+                                    percentage = (total / semper[sem]) * 100
+                                    percentage_wise = "{:.3f}".format(percentage)
+                                    third_decimal = int(percentage_wise[-1])
+                                    percentage_total=(sgpa_total/crs_total)*100
+                                    if third_decimal < 5:
+                                        percentage_rounded = float(percentage_wise[:-1])
+                                    else:
+                                        percentage_rounded = float("{:.2f}".format(percentage + 0.01))
+                            perc_dic[sem]=percentage_rounded
                         
+                        if prgm_code == '942':  #Code updated on 5/3/25 to calculate aggregate percentage of CSS course M.Ed                                                       
+                            percentage_total_str = "{:.2f}".format(percentage_total)
 
-                        percentage_total=(sgpa_total/crs_total)*100
-                    
-                        percentage_total_str = "{:.3f}".format(percentage_total)
-                        third_decimal = int(percentage_total_str[-1])
-
-                        if third_decimal < 5:
-                            percentage_total_rounded = float(percentage_total_str[:-1])
+                            third_decimal = int(percentage_total_str[-1])
+                            
+                            if third_decimal < 5:
+                                percentage_total_rounded = float(percentage_total_str[:-1])
+                            else:
+                                percentage_total_rounded = float("{:.1f}".format(percentage_total + 0.01))
                         else:
-                            percentage_total_rounded = float("{:.2f}".format(percentage_total + 0.01))
 
+                            percentage_total_str = "{:.3f}".format(percentage_total)
+
+                            third_decimal = int(percentage_total_str[-1])
+                            
+                            if third_decimal < 5:
+                                percentage_total_rounded = float(percentage_total_str[:-1])
+                            else:
+                                percentage_total_rounded = float("{:.2f}".format(percentage_total + 0.01))
 
                         
 
@@ -4018,9 +4038,7 @@ class PercentageCertificate(APIView):
                         
                        
                         if (prgm_type_id == CSS) :
-                           
-
-                           
+                                                     
                             sgpa_cp_list = [(float(entry['sgpa']), float(entry['total_cp'])) for entry in sgpa_mark]
 
                             
@@ -4054,7 +4072,6 @@ class PercentageCertificate(APIView):
 
 
 
-
                         data={
 
                                 "candidate_name": fullname,
@@ -4075,13 +4092,12 @@ class PercentageCertificate(APIView):
                                 "class":stud_class,
                                 "perclist":perc_dic,
                                 "finalmonthyear":mnth_n_yr,
+                                "sgpa_mark":sgpa,
 
                         }
-
+                        print(data)
                         complete_data.append(data)
                 complete_data = list(unique_everseen(complete_data))
-
-            
             elif prg_grp_id==3:
 
                 complete_data = []
@@ -4711,6 +4727,7 @@ class UGMarkListGenerate(APIView):
 
     def post(self, request):
         try:
+            print('hello')
             user = request.user
             exam_data = request.data.get("exam")
             prgm_sem=request.data.get("prgm_sem")
@@ -7009,7 +7026,7 @@ class UGMarkListGenerate(APIView):
 
                     #==== Improvement and Supplementary Course Filter ====#
                     if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
-                        finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata,internalmark)
+                        finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata,internalmark) #Code updated on 28/02/2025 to include supplementary internal subjects in the mark list.
                     
                     for i in internalmark_list:
                         
@@ -7399,7 +7416,7 @@ class UGMarkListGenerate(APIView):
                         "generation_status": generation_status,
                         "exam_reg": exam_reg.id,
                         "verify": encrypted_message,
-                        "sign": sign,
+                        # "sign": sign,
                         "gen_date": date_gen,
                         "course_pass": course_pass,
                         
@@ -7409,7 +7426,7 @@ class UGMarkListGenerate(APIView):
                     complete_data.append(data)
 
                 complete_data = list(unique_everseen(complete_data))
-
+                print(complete_data,'1111')
                 return format_response(
                     True,
                     FETCH_SUCCESS_MSG,
@@ -9680,7 +9697,7 @@ class UGMarkListGenerate(APIView):
                     
                     if examregcousr:
                         if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
-                            finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata,internalmark)
+                            finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata,internalmark) #Code updated on 28/02/2025 to include supplementary internal subjects in the mark list.
 
                     # FOR BPED COURSE  
                     if program_class_id == BPED:
@@ -9778,11 +9795,9 @@ class UGMarkListGenerate(APIView):
                     complete_data.append(data)
 
                 complete_data = list(unique_everseen(complete_data))
-                
                 html_template = "marklist_ug_generate.html"
                 # if prgm_type == HONOURS:
                 #     html_template = "marklist_ug_generate_Honours.html"
-                
                 return format_response(
                     True,
                     FETCH_SUCCESS_MSG,
@@ -20414,7 +20429,7 @@ class BtechDetailedMarklist(APIView):
 
                     #==== Improvement and Supplementary Course Filter ====#
                     if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
-                        finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata,internalmark)
+                        finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata,internalmark) #Code updated on 28/02/2025 to include supplementary internal subjects in the mark list.
                     for mrk in finalmarkdata:
                         is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
                         intern_ = mrk.get("intern", 0.0)
@@ -20845,7 +20860,6 @@ class MarklistPortal(APIView):
             exam_data = data_dict['exam']
             prgm_id =data_dict['prgm']
             sem_id=data_dict['sem']
-            
             request_type = data_dict["request_type"]
         
             programme = Programme.objects.filter(id=prgm_id).first()
@@ -20880,7 +20894,8 @@ class MarklistPortal(APIView):
             
             examregs = ExamRegistration.objects.filter(
                 student_semester__student_details__student__user=user,
-                exam=exam_id,status_id=13
+                exam=exam_id,status_id=13,
+
             ).all()
             
             complete_data = []
@@ -21008,7 +21023,6 @@ class MarklistPortal(APIView):
 
                 ##----------------------------- NEWGEN UG -----------------------------##
                 if programme.programme_type_id == 7 and programme.programme_group_id == 3:
-                    
                     examregcousr = ExamRegistrationCourseMapper.objects.filter(
                     exam_registration__in=examreg,
                     student_semester_course__student_semester__student_details__student__user_id=candidate,
@@ -21791,16 +21805,13 @@ class MarklistPortal(APIView):
                             digital_false_no__in=plvf_marks_list
                         )
                         gradeserializer = GradeCardSerializer(gradecard, many=True)
-
                     else:
                         gradecard = GradeCard.objects.filter(
                             digital_false_no__in=digitfalsenum
                         )
                         gradeserializer = GradeCardSerializer(gradecard, many=True)
-
                     plvf_gragdata = gradeserializer.data
-                    
-                    
+
                     for grd in plvf_gragdata:
 
                         grade_list.append(
@@ -21814,7 +21825,6 @@ class MarklistPortal(APIView):
                                 "total": grd["description"],
                             }
                         )
-                  
                     # StudentSemesterCourseInternalMark
                     # ------------------------------------------------------------------------------
                     # sgpa= SGPA.objects.filter(student_semester__student_details__student__user=user)
@@ -21950,7 +21960,7 @@ class MarklistPortal(APIView):
                                 external_data,
                             )
                         )
-                        
+                        #zzzzz
                         for i in grade_list:
                             for j in external_data:
                                 if i["grade_couser"] == j["coure"]:
@@ -21985,6 +21995,7 @@ class MarklistPortal(APIView):
                                                 "intern": j["intern"],
                                             }
                                         )
+                                       
                                     course_codes.add(j["coure"])
                                 if j["course_type"] == 13:
                                     if j["coure"] not in course_codes:
@@ -22063,7 +22074,6 @@ class MarklistPortal(APIView):
                                 }
                             )
                             course_codes.add(j["coure"])
-
                     else:
                         is_pass = False
                         is_with_hld = not (
@@ -22140,7 +22150,6 @@ class MarklistPortal(APIView):
                                     "course_type": inte["course_type"],
                                 }
                             )
-
                         graderesultstatr = []
 
                         for j in external_data:
@@ -22163,7 +22172,6 @@ class MarklistPortal(APIView):
                                     "intern": j["intern"],
                                 }
                             )
-
                     finalmarkdata = []
                     coursecodeslist = set()
                     # Course Pass Minimum
@@ -22197,6 +22205,7 @@ class MarklistPortal(APIView):
                     )
                     # (f"{internalmark_list=}")
                     # f"{new_data=}")
+
                     for i in internalmark_list:
                         for j in new_data:
                             if i["course_code"] == j["course_code"]:
@@ -22249,7 +22258,6 @@ class MarklistPortal(APIView):
                                     coursecodeslist.add(i["course_code"])
 
                     # f"{finalmarkdata=}")
-
                     for i in internalmark_list:
                         for j in new_data:
                             crs_extrl_ = tuple(
@@ -22522,7 +22530,7 @@ class MarklistPortal(APIView):
                         == 0
                     )
                     if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
-                        finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata,internalmark)
+                        finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata,internalmark) #Code updated on 28/02/2025 to include supplementary internal subjects in the mark list.
                     for mrk in finalmarkdata:
 
                         for inter in internalmark_list:
@@ -22644,7 +22652,6 @@ class MarklistPortal(APIView):
                     finalmarkdata.sort(key=lambda x: x.get("course_code"))
                     
                     
-                    
                     data = {
                         "candidate_name": fullname,
                         "candidate_code": candidate_code,
@@ -22698,7 +22705,6 @@ class MarklistPortal(APIView):
                     
                     complete_data.append(data)
 
-                
                     complete_data = list(unique_everseen(complete_data))# Remove duplicates
                     # return Response(data={"data":complete_data}, status=status.HTTP_200_OK)
                     return format_response(True,FETCH_SUCCESS_MSG,data={"data":complete_data},status_code=status.HTTP_200_OK)
@@ -24380,7 +24386,7 @@ class MarklistPortal(APIView):
                     )
                     if examregcousr:
                         if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
-                            finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata,internalmark)
+                            finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata,internalmark) #Code updated on 28/02/2025 to include supplementary internal subjects in the mark list.
 
                     if not sgpa_mark:
                         is_pass = False 
@@ -27293,7 +27299,7 @@ class MarklistPortal(APIView):
 
                         #==== Improvement and Supplementary Course Filter ====#
                         if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
-                            finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata,internalmark)
+                            finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata,internalmark) #Code updated on 28/02/2025 to include supplementary internal subjects in the mark list.
 
                         
                         
@@ -27832,7 +27838,6 @@ class MarklistPortal(APIView):
                         complete_data.append(data)
 
                     complete_data = list(unique_everseen(complete_data))
-
                     return format_response(True,FETCH_SUCCESS_MSG,data={"data":complete_data},status_code=status.HTTP_200_OK)
                 
         except Exception as e:
@@ -34631,7 +34636,7 @@ class ConsolidatedPortal(APIView):
                         == 0
                     )
                     if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
-                        finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata,internalmark)
+                        finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata,internalmark) #Code updated on 28/02/2025 to include supplementary internal subjects in the mark list.
                     for mrk in finalmarkdata:
                         # (f"{is_pass=}")
                         # (f"{mrk.get('externalstatus')=}")
