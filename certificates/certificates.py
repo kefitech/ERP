@@ -314,7 +314,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam_id,status_id=13
-                    ,student_semester__student_details__candidate_code='16522352011'
+                    # ,student_semester__student_details__candidate_code='16522352011'
                    
                 )
                 .all().exclude(status_id=5)
@@ -351,12 +351,12 @@ class ConsolidatedMarkListGenerate(APIView):
 
             for exam_reg in examregs:
                 ch=StudentSemesterCourse.objects.filter(student_semester__student_details=exam_reg.student_semester.student_details)
-                for i in ch:
-                    print(i.id,"|",i.status_id,"|",i.prgm_sem_course.course.code,"|",i.student_semester.colg_batch_prgm_sem.prgm_semester.semester.title)
-                    x = ExamRegistrationCourseMapper.objects.filter(student_semester_course=i)
-                    for i in x:
-                        print(i.exam_registration.exam.code)
-                    print("-----------------------------")
+                # for i in ch:
+                #     # print(i.id,"|",i.status_id,"|",i.prgm_sem_course.course.code,"|",i.student_semester.colg_batch_prgm_sem.prgm_semester.semester.title)
+                #     x = ExamRegistrationCourseMapper.objects.filter(student_semester_course=i)
+                #     for i in x:
+                #         # print(i.exam_registration.exam.code)
+                #     # print("-----------------------------")
                 examreg = {exam_reg}
                 std_mrk_obj = StudentMarkList.objects.filter(
                     exam_registration_id=exam_reg.id,
