@@ -924,7 +924,7 @@ class ExamWisePrgmSem(ListAPIView):
     def get(self,request):
         try:
             exam_id = request.GET.get("exam_id")
-            exm_date = ExaminationDate.objects.filter(exam_id=exam_id,purpose=EXAM_WITH_PENALITY).first()
+            exm_date = ExaminationDate.objects.filter(exam_id=exam_id,purpose=EXAM_WITH_SUPR_FINE).first()
             exm_prgm_sem = ExamProgrammeSemesterMapping.objects.filter(exam_id=exam_id).first()
             serializer_data = ExamProgrammeSemesterMappingFetchSerializer(exm_prgm_sem)
             return format_response(True,EXAM_WISE_PRGM_SEM,data={"exm":serializer_data.data,"exm_date":exm_date.end_date},status_code=status.HTTP_202_ACCEPTED,template_name='exam_schedule.html')

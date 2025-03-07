@@ -58,13 +58,10 @@ class StudentReport(APIView):
             student_details__admission_year_id=yoa_id,
             colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college_id=college_id,status_id__in=[ACTIVE_STATE,PENDING_STATE])
             
-            for i in studsem:
-                print("\njjjj",i.id)
             # studdet=StudentDetail.objects.filter(id__in=studsem)
             #studdet=StudentSemester.objects.filter(id__in=studsem)
          
             studlist=StudentListSerializer(studsem,many=True).data
-            print("\n mmmmm",studlist)
             stud_list=(list(unique_everseen(studlist)))
             stud_list.sort(key=lambda x: x.get("code"))
 

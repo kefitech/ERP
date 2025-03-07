@@ -8981,10 +8981,11 @@ class ControllerApprovedTeacherListSerializer(serializers.ModelSerializer):
     course_code = serializers.SerializerMethodField()
     teacher_joindate = serializers.SerializerMethodField()
     teacher_relievedate = serializers.SerializerMethodField()
+    student_count = serializers.SerializerMethodField()
     status = serializers.CharField(source='status.label')
     class Meta:
         model = ControllerApprovedTeacherList
-        fields = ["id","teacher_id","programme_id","course_allocated_id","college_name","college_code","programme_title","teacher_name","teacher_department","teacher_designation","teacher_subcat","teacher_ug","teacher_pg","teacher_pg","teacher_oth","teacher_email","teacher_mobile","teacher_camp","course_name","course_code","status","teacher_joindate","teacher_relievedate"]
+        fields = ["id","teacher_id","programme_id","course_allocated_id","college_name","college_code","programme_title","teacher_name","teacher_department","teacher_designation","teacher_subcat","teacher_ug","teacher_pg","teacher_pg","teacher_oth","teacher_email","teacher_mobile","teacher_camp","course_name","course_code","status","teacher_joindate","teacher_relievedate","student_count"]
 
     def get_college_name(self,obj):
         try:
@@ -9170,6 +9171,28 @@ class ControllerApprovedTeacherListSerializer(serializers.ModelSerializer):
         except Exception as e:
             logger.error(e,exc_info = True)
             return "NA"
+    def get_student_count(self,obj):
+        try:
+            crs = obj.course_allocated_id
+            yrid = obj.academic_year_id
+            tchr = obj.teacher
+            colgtcr_prgcrs = CollegeProgrammeCourseTeacher.objects.filter(teacher_prgm__college_teacher__teacher = tchr, teacher_prgm__college_programm__programme = obj.programme, academic_year__id = yrid, colg_batch_cors__prgm_cors_sem__course__id = crs).first()
+            stud_count = None
+            if colgtcr_prgcrs:
+               colg_btch_sem = colgtcr_prgcrs.colg_batch_cors.colg_batch_prgm_sem
+               stud_sems = StudentSemester.objects.filter(colg_batch_prgm_sem = colg_btch_sem, status_id__in = [ACTIVE_STATE, PASSED, FAIL]).all()
+               stud_sem_crs = StudentSemesterCourse.objects.filter(student_semester__in = stud_sems, prgm_sem_course__course__id = crs).all()
+
+               stud_count = stud_sem_crs.count()
+            else:
+                stud_count = "NA"
+
+            return stud_count
+        
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+
 
 class TeacherUpdateDateSerializer(serializers.ModelSerializer):
     academic_year = serializers.SerializerMethodField()
