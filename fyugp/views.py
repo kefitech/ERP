@@ -257,7 +257,7 @@ def getExamScheduleDetails(request):
 
         # Convert start_time to 'h:mm AM/PM'
         start_time_str = item.get('start_time')
-        start_time_obj = datetime.datetime.strptime(start_time_str, '%H:%M:%S')
+        start_time_obj = datetime.datetime.strptime(start_time_str, '%H:%M')
         item['start_time'] = start_time_obj.strftime('%I:%M %p')
     return JsonResponse({'Data': e_select})
 
