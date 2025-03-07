@@ -213,7 +213,7 @@ class ExamRegCountView(APIView):
             exam_reg2 = ExamRegistration.objects.filter(exam_id=exam_id, status_id__in=[ACTIVE_STATE,HALLTICKET_PUBLISH_STATE]).all()
                         
             today = date.today()
-            examreg_end_date= ExaminationDate.objects.filter(exam_id= exam_id, status__label=ACTIVE, purpose__name=EXAM_DATE_WITH_PENALTY_PURPOSE).first()
+            examreg_end_date= ExaminationDate.objects.filter(exam_id= exam_id, status__label=ACTIVE, purpose__name=EXAM_DATE_WITH_SUPER_FINE_PURPOSE).first()
             exmend_date=examreg_end_date.end_date
             
             endDate=exmend_date+timedelta(days=20)

@@ -369,6 +369,17 @@
                                 <h4 style="color: red;">Please select one of the options above to proceed.</h4>
                             </div>
                         </div>
+                        <div class = "row">
+                            <div class="col-sm-12 mb-2 mt-2">
+                                <div class="d-flex align-items-center">
+                                    <label class="me-2" style="min-width: 480px; white-space: nowrap;">Admission Years Considered For The Examination:<br><span style="font-size: 0.7em;">(All admission years including regular, improvement and supplementary)</span></label>
+                                <select class="form-control tagging admission_year" multiple required
+                                    id="admission_year" name="admission_year" style="flex-grow: 1; min-width: 220px;">
+                                </select>
+                                <code id="year_valid" style="float: right;"></code>
+                                </div>
+                            </div>
+                        </div>
                         <div class="row">
                             <div class="col-sm-12 mb-2 mt-2">
                                 <div class="d-flex align-items-center">
@@ -521,15 +532,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-sm-6 mb-2 mt-2">
-                                <span class="n-chk">
-                                    <label>Admission Years Considered For The Exam</label>
-                                    <code id="year_valid" style="float: right;"></code>
-                                </span>
-                                <select class="form-control tagging admission_year" multiple required
-                                    id="admission_year" name="admission_year">
-                                </select>
-                            </div>
+                            
                         </div>
                         <div class="row" id="check_box_scroll">
                             <div class="row col-6  mt-3 mb-1">
@@ -631,7 +634,7 @@
                                     <div class="cover"></div>
                                 </div>
                             </div>
-                            <div class="row form-sec" id="with_penality_fine">
+                            <!-- <div class="row form-sec" id="with_penality_fine">
                                 <input type="text" hidden value="4" class="purposeId4" id="purposeId4">
                                 <div class="col-6 mb-4 mt-2">
                                     <input class="input-text startDate4" type="text" onfocus="(this.type='date')"
@@ -648,7 +651,7 @@
                                     <label>With Penalty (End Date)</label>
                                     <div class="cover"></div>
                                 </div>
-                            </div>
+                            </div> -->
                             <code id="dive_id"></code>
                         
                         <div class="col-12" style="text-align: center; ">
@@ -896,8 +899,8 @@
             var sample_dict1 = { "purposeId": $("#purposeId1").val(), "startDate": $("#startDate1").val(), "endDate": $("#endDate1").val() }
             var sample_dict2 = { "purposeId": $("#purposeId2").val(), "startDate": $("#startDate2").val(), "endDate": $("#endDate2").val() }
             var sample_dict3 = { "purposeId": $("#purposeId3").val(), "startDate": $("#startDate3").val(), "endDate": $("#endDate3").val() }
-            var sample_dict4 = { "purposeId": $("#purposeId4").val(), "startDate": $("#startDate4").val(), "endDate": $("#endDate4").val() }
-            purposeList = [sample_dict1, sample_dict2, sample_dict3,sample_dict4]
+            //var sample_dict4 = { "purposeId": $("#purposeId4").val(), "startDate": $("#startDate4").val(), "endDate": $("#endDate4").val() }
+            purposeList = [sample_dict1, sample_dict2, sample_dict3]
             scheduleList = []
             exam_type_dic = {}
             $('input[name="examType"]').each(function (index, element) {
@@ -1171,17 +1174,17 @@
         var purpose_1 = document.getElementById('purposeId1').value
         var purpose_2 = document.getElementById('purposeId2').value
         var purpose_3 = document.getElementById('purposeId3').value
-        var purpose_4 = document.getElementById('purposeId4').value
+        //var purpose_4 = document.getElementById('purposeId4').value
 
         var startDate1 = document.getElementById('startDate1').value
         var startDate2 = document.getElementById('startDate2').value
         var startDate3 = document.getElementById('startDate3').value
-        var startDate4 = document.getElementById('startDate4').value
+        //var startDate4 = document.getElementById('startDate4').value
 
         var endDate1 = document.getElementById('endDate1').value
         var endDate2 = document.getElementById('endDate2').value
         var endDate3 = document.getElementById('endDate3').value
-        var endDate4 = document.getElementById('endDate4').value
+        //var endDate4 = document.getElementById('endDate4').value
 
         var quest_paper_id = document.getElementsByClassName('quest_paper_class').value
         var exam_type_id = document.getElementsByClassName('exam_type_class').value
@@ -1326,23 +1329,23 @@
             document.getElementById('check_box_scroll').scrollIntoView();
         }
 
-        else if (purpose_4.length < 1) {
-            document.getElementById("purposeId4").className = "input-text2";
-            document.getElementById("dive_id").innerHTML = "* This field is required";
-            document.getElementById('check_box_scroll').scrollIntoView();
-        }
+        //else if (purpose_4.length < 1) {
+            //document.getElementById("purposeId4").className = "input-text2";
+            //document.getElementById("dive_id").innerHTML = "* This field is required";
+            //document.getElementById('check_box_scroll').scrollIntoView();
+        //}
 
-        else if (startDate4.length < 1) {
-        document.getElementById("startDate4").className = "input-text2";
-        document.getElementById("dive_id").innerHTML = "* This field is required";
-        document.getElementById('check_box_scroll').scrollIntoView();
-        }
+        //else if (startDate4.length < 1) {
+        //document.getElementById("startDate4").className = "input-text2";
+        //document.getElementById("dive_id").innerHTML = "* This field is required";
+        //document.getElementById('check_box_scroll').scrollIntoView();
+        //}
 
-        else if (endDate4.length < 1) {
-        document.getElementById("endDate4").className = "input-text2";
-        document.getElementById("dive_id").innerHTML = "* This field is required";
-        document.getElementById('check_box_scroll').scrollIntoView();
-        }
+        //else if (endDate4.length < 1) {
+        //document.getElementById("endDate4").className = "input-text2";
+        //document.getElementById("dive_id").innerHTML = "* This field is required";
+        //document.getElementById('check_box_scroll').scrollIntoView();
+        //}
 
         
         else {
@@ -1416,7 +1419,7 @@
             var purposeId1 = document.getElementById("purposeId1");
             var purposeId2 = document.getElementById("purposeId2");
             var purposeId3 = document.getElementById("purposeId3");
-            var purposeId4 = document.getElementById("purposeId4");
+            //var purposeId4 = document.getElementById("purposeId4");
             
             var text1 = "Exam Register"
             var text2 = "Exam Register with fine"
@@ -1426,9 +1429,9 @@
             var sample_dict1 = { "purposeId":text1, "startDate": $("#startDate1").val(), "endDate": $("#endDate1").val() }
             var sample_dict2 = { "purposeId":text2 , "startDate": $("#startDate2").val(), "endDate": $("#endDate2").val() }
             var sample_dict3 = { "purposeId":text3 , "startDate": $("#startDate3").val(), "endDate": $("#endDate3").val() }
-            var sample_dict4 = { "purposeId":text4, "startDate": $("#startDate4").val(), "endDate": $("#endDate4").val() }
+            //var sample_dict4 = { "purposeId":text4, "startDate": $("#startDate4").val(), "endDate": $("#endDate4").val() }
 
-            const purposeList = [sample_dict1, sample_dict2, sample_dict3,sample_dict4]
+            const purposeList = [sample_dict1, sample_dict2, sample_dict3]
             purposeList.forEach((element) => {
                 var start_datearray = element.startDate.split("-");
                 var new_startdate = start_datearray[2] + '-' + start_datearray[1] + '-' + start_datearray[0];
@@ -1481,11 +1484,11 @@
         $("#endDate3").val('');
         $('#endDate3').attr('type', 'text');
 
-        $("#startDate4").val('');
-        $('#startDate4').attr('type', 'text');
+        //$("#startDate4").val('');
+        //$('#startDate4').attr('type', 'text');
 
-        $("#endDate4").val('');
-        $('#endDate4').attr('type', 'text');
+        //$("#endDate4").val('');
+        //$('#endDate4').attr('type', 'text');
 
         
     })
@@ -1544,10 +1547,10 @@
         document.getElementById("purposeId2").style.borderColor = "";
         document.getElementById("dive_id").innerHTML = "";
     })
-    $(".purposeId3").change(function () {
+    /*$(".purposeId3").change(function () {
         document.getElementById("purposeId3").style.borderColor = "";
         document.getElementById("dive_id").innerHTML = "";
-    })
+    })*/
     $(".startDate1").change(function () {
         var todaystartDate1 = $("#startDate1").val()
         $(".endDate1").attr('min', todaystartDate1);
@@ -1558,10 +1561,10 @@
         document.getElementById("startDate2").className = "input-text";
         document.getElementById("dive_id").innerHTML = "";
     })
-    $(".startDate3").change(function () {
+    /*$(".startDate3").change(function () {
         document.getElementById("startDate3").className = "input-text";
         document.getElementById("dive_id").innerHTML = "";
-    })
+    })*/
     $(".endDate1").change(function () {
         var today2 = $("#endDate1").val()
         document.getElementById("endDate1").className = "input-text";
@@ -1576,18 +1579,18 @@
         $(".startDate3").attr('min', today3);
         $(".endDate3").attr('min', today3);
     })
-    $(".endDate3").change(function () {
+    /*$(".endDate3").change(function () {
         var select_date2 = $("#endDate3").val()
         document.getElementById("endDate3").className = "input-text";
         document.getElementById("dive_id").innerHTML = "";
-    })
-    $(".endDate4").change(function () {
+    })*/
+    /*$(".endDate4").change(function () {
         document.getElementById("endDate4").className = "input-text";
         document.getElementById("dive_id").innerHTML = "";
         var select_date3 = new Date($("#endDate4").val())
         select_date3.setDate(select_date3.getDate() + 1)
         
-    })
+    })*/
 </script>
 
 <script>
@@ -1616,11 +1619,11 @@
         $("#endDate3").val('');
         $('#endDate3').attr('type', 'text');
 
-        $("#startDate4").val('');
+        /*$("#startDate4").val('');
         $('#startDate4').attr('type', 'text');
 
         $("#endDate4").val('');
-        $('#endDate4').attr('type', 'text');
+        $('#endDate4').attr('type', 'text');*/
         
     })
 
@@ -1634,15 +1637,15 @@
         $("#endDate3").val('');
         $('#endDate3').attr('type', 'text');
 
-        $("#startDate4").val('');
+        /*$("#startDate4").val('');
         $('#startDate4').attr('type', 'text');
 
         $("#endDate4").val('');
-        $('#endDate4').attr('type', 'text');
+        $('#endDate4').attr('type', 'text');*/
 
        
     })
-    $("#startDate3").change(function () {
+    /*$("#startDate3").change(function () {
         $("#endDate3").val('');
         $('#endDate3').attr('type', 'text');
 
@@ -1652,13 +1655,13 @@
         $("#endDate4").val('');
         $('#endDate4').attr('type', 'text');
 
-    })
+    })*/
 
-    $("#startDate4").change(function () {
+    /*$("#startDate4").change(function () {
         $("#endDate4").val('');
         $('#endDate4').attr('type', 'text');
        
-    })
+    })*/
     $(".endDate1").change(function () {
         var today1 = new Date($("#endDate1").val())
         today1.setDate(today1.getDate() + 1)
@@ -1674,11 +1677,11 @@
         $("#endDate3").val('');
         $('#endDate3').attr('type', 'text');
 
-        $("#startDate4").val('');
+        /*$("#startDate4").val('');
         $('#startDate4').attr('type', 'text');
 
         $("#endDate4").val('');
-        $('#endDate4').attr('type', 'text');
+        $('#endDate4').attr('type', 'text');*/
 
         $("#startDate2").attr('min', today1.toISOString().split('T')[0]);
         $("#endDate2").attr('min', today1.toISOString().split('T')[0]);
@@ -1694,11 +1697,11 @@
         $("#endDate3").val('');
         $('#endDate3').attr('type', 'text');
 
-        $("#startDate4").val('');
+        /*$("#startDate4").val('');
         $('#startDate4').attr('type', 'text');
 
         $("#endDate4").val('');
-        $('#endDate4').attr('type', 'text');
+        $('#endDate4').attr('type', 'text');*/
 
         $("#startDate3").attr('min', today2.toISOString().split('T')[0]);
         $("#endDate3").attr('min', today2.toISOString().split('T')[0]);
@@ -1710,7 +1713,7 @@
         // $(".weekclassE").empty();
     })
 
-    $(".endDate3").change(function () {
+    /*$(".endDate3").change(function () {
         var today3 = new Date($("#endDate3").val())
         today3.setDate(today3.getDate() + 1)
         $('#startDate4').attr('type', 'date');
@@ -1726,7 +1729,7 @@
         $(".course_start_time").val('');
         $(".course_end_time").val('');
        
-    })
+    })*/
 
     $("#notif_date").change(function () {
         var notif_data = $(this).val()

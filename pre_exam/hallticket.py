@@ -162,6 +162,7 @@ class HallticketView(APIView):
                             return format_response(True,HALLTICKET_FETCH_SUCCESS_MSG,data={"student_details":serialized_data.data,"general_instrns":general_instrns.data,"prgmwise_instrns":prgmwise_instrns.data,"htl_data":htl_data},status_code=status.HTTP_201_CREATED,template_name='admit_card.html')
                         # return Response({"my_options":a})
                     else:
+                        
                         htl_data = "false"
                         return format_response(True,HALLTICKET_NOT_FOUND_MSG,data={"htl_data":htl_data},status_code=status.HTTP_201_CREATED,template_name='admit_card.html')
                 else:
@@ -485,13 +486,8 @@ class HallticketPublish(APIView):
 
             exam_cntr_map = ExamRegistrationCentreMapper.objects.filter(exam_center_id=exam_center_id)
             
-            
-
-
-
-            purpose = ExaminationDate.objects.filter(exam_id = exam_id,purpose_id =EXAM_WITH_PENALITY).first()
+            purpose = ExaminationDate.objects.filter(exam_id = exam_id,purpose_id =EXAM_WITH_SUPR_FINE).first()
             end_date = purpose.end_date
-           
            
             end_dt =  end_date.strftime("%m/%d/%Y")
             
@@ -499,14 +495,14 @@ class HallticketPublish(APIView):
             
             exam_reg_date = Begindate + timedelta(days=EXAM_PUBLISH_DATE)
             final_reg_date = exam_reg_date.strftime("%m/%d/%Y")
-          
+            
             # if publish_date>final_reg_date:
             for exm in exam_cntr_map:
                 exam_reg = exm.exam_registration.id
                 
                 exam_course_map = ExamRegistrationCourseMapper.objects.filter(exam_registration=exam_reg,exam_type=NOTIONAL_REG).values_list('exam_registration', flat=True).order_by('id').all()
 
-                status_change = ExamRegistration.objects.filter(pk = exam_reg,status=HALLTICKET_GENERATE_STATE).filter(~Q(id__in=exam_course_map)).update(status=HALLTICKET_PUBLISH_STATE, comments="Hallticket Published", updated_by_id = request.user, updated_on=timezone.now())
+                status_change = ExamRegistration.objects.filter(pk = exam_reg,status=HALLTICKET_GENERATE_STATE).filter(~Q(id__in=exam_course_map)).update(status=HALLTICKET_PUBLISH_STATE, comments="Hallticket Published", updated_by = request.user, updated_on=timezone.now())
 
                 # status_change = ExamRegistration.objects.filter(pk=exam_reg,status=HALLTICKET_GENERATE_STATE).update(status=HALLTICKET_PUBLISH_STATE)
             

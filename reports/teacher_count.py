@@ -93,6 +93,23 @@ def get_ce_approval_status(tchr_id,acad_yr,sem_id):
         stat = '3'
     return stat
 
+def get_student_count(tcr_cors,yrid,sem):
+    try:
+        clg_prgm = tcr_cors.teacher_prgm.college_programm
+        colg_btch_sem = CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm__college_programm = clg_prgm, prgm_semester__semester__id = sem).first()
+        studs = StudentSemesterCourse.objects.filter(student_semester__colg_batch_prgm_sem = colg_btch_sem, student_semester__student_details__admission_year__id = yrid, status_id__in = [ACTIVE_STATE, PASSED, FAIL], prgm_sem_course__course = tcr_cors.colg_batch_cors.prgm_cors_sem.course).all()
+        student_count = None
+        if studs:
+            student_count = studs.count()
+        else:
+            student_count = "NA"
+
+        return student_count
+    
+    except Exception as e:
+        logger.error(e,exc_info=True)
+        return "NA"
+
 def get_teacher_profile(usr_id):
     userprofile = UserProfiles.objects.get(user_id=usr_id)
     return userprofile.full_name, userprofile.mobile_number
@@ -286,6 +303,7 @@ class TeacherCountCourseList(ListAPIView):
                 userprofile = UserProfiles.objects.get(user_id=i.teacher_prgm.college_teacher.teacher.user.id)
                 tchr_designation = i.teacher_prgm.college_teacher.teacher.rank.name
                 approv_status = get_ce_approval_status(tchr_id,yrid,sem)
+                stud_count = get_student_count(i,yrid,sem)
 
                 return {
                     "teacher_id":tchr_id,
@@ -311,7 +329,8 @@ class TeacherCountCourseList(ListAPIView):
                     "tchr_relievedate": tchr_relieve,
                     "tchr_subcat": tchr_subcat,
                     "tchr_desig":tchr_designation,
-                    "approve_status":approv_status
+                    "approve_status":approv_status,
+                    "student_count":stud_count
                 }
 
             def fetch_minimal_teacher_info(i):
@@ -351,7 +370,8 @@ class TeacherCountCourseList(ListAPIView):
                     "tchr_relievedate": tchr_relieve,
                     "tchr_subcat": tchr_subcat,
                     "tchr_desig":tchr_designation,
-                    "approve_status":approv_status
+                    "approve_status":approv_status,
+                    "student_count":"NA"
                 }
 
             
@@ -370,6 +390,7 @@ class TeacherCountCourseList(ListAPIView):
 
             # Remove duplicates
             colgtcr_course_data = list(unique_everseen(colg_tcr_course))
+            print("\njajaja",colg_tcr_course)
             
             return format_response(True,PROGRAMME_FETCH_SUCCESS_MSG,data={"Teacher_data":colgtcr_course_data},status_code=status.HTTP_200_OK,template_name='tchr_cors_list.html')
 
@@ -432,6 +453,7 @@ class TeacherCountListReport(ListAPIView):
                 userprofile = UserProfiles.objects.get(user_id=i.teacher_prgm.college_teacher.teacher.user.id)
                 tchr_designation = i.teacher_prgm.college_teacher.teacher.rank.name
                 approv_status = get_ce_approval_status(tchr_id,yrid,sem)
+                stud_count = get_student_count(i,yrid,sem)
 
                 return {
                     "teacher_id":tchr_id,
@@ -457,7 +479,8 @@ class TeacherCountListReport(ListAPIView):
                     "tchr_relievedate": tchr_relieve,
                     "tchr_subcat": tchr_subcat,
                     "tchr_desig":tchr_designation,
-                    "approve_status":approv_status
+                    "approve_status":approv_status,
+                    "student_count":stud_count
                 }
 
             def fetch_minimal_teacher_info(i):
@@ -497,7 +520,8 @@ class TeacherCountListReport(ListAPIView):
                     "tchr_relievedate": tchr_relieve,
                     "tchr_subcat": tchr_subcat,
                     "tchr_desig":tchr_designation,
-                    "approve_status":approv_status
+                    "approve_status":approv_status,
+                    "student_count":"NA"
                 }
 
             # Combine the detailed and minimal teacher information into one list

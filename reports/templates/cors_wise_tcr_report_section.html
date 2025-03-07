@@ -431,6 +431,7 @@
                                         <th class="border pth" rowspan="2">Camp Preference</th>
                                         <th class="border pth" rowspan="2">Course</th>
                                         <th class="border pth" rowspan="2">Course Code</th>
+                                        <th class="border pth" rowspan="2">Student Count</th>
                                         <th class="border pth" rowspan="2">Status</th>
                                     </tr>
                                     <tr>
@@ -1049,6 +1050,7 @@
                                     '<td class = "text-center">'+teacher.teacherCamp+'</td>'+
                                     '<td>'+teacher.courseName+'</td>'+
                                     '<td class = "text-center">'+teacher.courseCode+'</td>'+
+                                    '<td class = "text-center">'+teacher.studentCount+'</td>'+
                                     '<td class = "text-center">'+stat+'</td>'+
                                     '</tr>'
                             $("#preview-table").append(row);
@@ -1087,6 +1089,7 @@
             "Camp Preference",
             "Course",
             "Course Code",
+            "Student Count",
             "Status"
         ];
         csv.push(headerRow1.join(','));

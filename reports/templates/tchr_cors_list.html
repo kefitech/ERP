@@ -203,7 +203,6 @@
                                 <div class="select">
                                     <select class="select-text" required id="prg_type">
                                         <option value="" disabled selected></option>
-                                        <p>{{data}}</p>
                                         {% for i in data.programmetype %}
                                             <option value="{{ i.prgtyp_id }}">{{ i.prgtyp_title }}</option>
                                         {% endfor %}
@@ -392,6 +391,7 @@
                                         <th class="border pth" rowspan="2">Camp Preference</th>
                                         <th class="border pth" rowspan="2">Course</th>
                                         <th class="border pth" rowspan="2">Course Code</th>
+                                        <th class="border pth" rowspan="2">Student Count</th>
                                         <th class="border pth" rowspan="2">Status</th>
                                     </tr>
                                     <tr>
@@ -473,6 +473,7 @@
                                         <th class="border pth" rowspan="2">Camp Preference</th>
                                         <th class="border pth" rowspan="2">Course</th>
                                         <th class="border pth" rowspan="2">Course Code</th>
+                                        <th class="border pth" rowspan="2">Student Count</th>
                                         <th class="border pth" rowspan="2">Status</th>
                                     </tr>
                                     <tr>
@@ -934,6 +935,7 @@
                                     '<td class = "text-center">'+teacher.tchrCamp+'</td>'+
                                     '<td class = "text-center">'+teacher.crsTitle+'</td>'+
                                     '<td class = "text-center">'+teacher.crsCode+'</td>'+
+                                    '<td class = "text-center">'+teacher.studentCount+'</td>'+
                                     '<td class = "text-center">'+stat+'</td>'+
                                     '</tr>'
                             $("#preview-table").append(row);
@@ -1028,6 +1030,7 @@
 
                     $("#preview-table_report").empty();
                     teacherData = res.data.TeacherData
+                    console.log('\nmmmm',teacherData.studentCount)
                     teacherData.forEach(function(teacher,i){
                         var status = teacher.status
                         var stat;
@@ -1055,6 +1058,7 @@
                                 '<td class = "text-center">'+teacher.teacherCamp+'</td>'+
                                 '<td class = "text-center">'+teacher.courseName+'</td>'+
                                 '<td class = "text-center">'+teacher.courseCode+'</td>'+
+                                '<td class = "text-center">'+teacher.studentCount+'</td>'+
                                 '<td class = "text-center">'+stat+'</td>'+
                                 '</tr>'
                         $("#preview-table_report").append(row);
