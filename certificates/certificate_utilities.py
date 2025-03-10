@@ -1031,9 +1031,9 @@ def mpescoursefinallist(finalmarkdata,prgm_type_id):
     # Iterate through the courses data
     for course in finalmarkdata:
         # Check if the course code has "(P)" suffix
-        if "(P)" in course['course_code']:
+        if " P" in course['course_code'] or "(P)" in course['course_code']:
             # Extract the course code without "(P)"
-            course_code_without_p = course['course_code'].replace(" (P)", "")
+            course_code_without_p = course['course_code'].replace(" (P)", "").replace(" P", "")
             # Add or update the (P) course data
             if course_code_without_p not in p_courses:
                 p_courses[course_code_without_p] = {'practical_mark': course['final'], 'p_credit': course['credits'],'practical_max':course['external_max']}
@@ -1045,7 +1045,7 @@ def mpescoursefinallist(finalmarkdata,prgm_type_id):
     # Iterate through the courses data again to update non-(P) courses
     for course in finalmarkdata:
         # Check if the course code does not have "(P)" suffix
-        if "(P)" not in course['course_code']:
+        if " P" not in course['course_code'] or "(P)" not in course['course_code']:
             # Update the non-(P) course data if there is corresponding (P) course data
             if course['course_code'] in p_courses:
                 course['practical_mark'] = p_courses[course['course_code']]['practical_mark']
@@ -1059,7 +1059,7 @@ def mpescoursefinallist(finalmarkdata,prgm_type_id):
             i['practical_max'] = '-'
         
     # Remove the query set with the course code containing "(P)"
-    finalmarkdata = [course for course in finalmarkdata if "(P)" not in course['course_code']]
+    finalmarkdata = [course for course in finalmarkdata if " P" not in course['course_code'] and "(P)" not in course['course_code']]
     for i in finalmarkdata:
         if (i['final'] == 'AB') or (i['final'] =='-'): 
             pass
