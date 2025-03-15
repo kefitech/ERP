@@ -766,8 +766,6 @@
   });
 </script>
 
-
-
 <script>
   $(document).on('click', "a.edit_button", function () {
     var college_id = null
@@ -807,7 +805,7 @@
             <tr class="table_row">
                 <td class="text-center" id='crscode'>` + courses[i].code + `</td>
                 <td class="stud_name"><input type="checkbox" class="big-checkbox" id="checkbox`+ i + `" /><label for="checkbox` + i + `">` + courses[i].name + `</label></td>
-                <td class="text-center"><input type="number" class="form-control internalmarks text-center" id="internalmark" value=`+ courses[i].intmarks + ` ></td>
+                <td class="text-center"><input type="text" class="form-control internalmarks text-center" id="internalmark" value=`+ courses[i].intmarks + ` ></td>
                 <td class="text-center"><input type="number" id="maxmarks" class="form-control text-center" value=`+ maxmark[i] + ` readonly></td>
                 <td style="text-transform:uppercase" class="courseid" id='stucrsid' hidden>`+ courses[i].stusemcrsid + `</td>
                 
@@ -818,7 +816,6 @@
       }
     })
   })
-              // <td class="text-center"><input type="number" class="form-control internalmarks text-center" value="" id="internalmark"></td>
 
 </script>
 
@@ -1030,9 +1027,6 @@
       var candidValue = $('#candid').val();
       var semValue = $('#sem_num').val();
 
-      // if (candidValue && semValue) {
-      // $('#candid, #sem_num').on('change', function () {
-      // Check if all three values are selected
       if (candidValue && semValue) {
         $('#submitbutton').prop('disabled', false); // Activate submit button
       } else {
@@ -1135,106 +1129,102 @@
 
 </script>
 
-<!-- <script>
-  $("#examcode, #student_details").on('change', function () {
-    const examcodeSelected = $("#examcode").val() !== null;
-    var s = 0;
-    if (examcodeSelected) {
-      $('#student_details input[type="checkbox"]:checked').each(function () {
-        $('#save_button').prop('disabled', true);
+<script>
+  $(document).ready(function () {
+    $("#save_button").click(function () {
+      let isValid = true; // Flag to track if input is valid
 
-        var $row = $(this).closest('tr');
-        var cmark = $row.find(".internalmarks").val();
+      $(".internalmarks").each(function () {
+        let value = $(this).val().toUpperCase().trim(); // Convert to uppercase and remove spaces
+        $(this).val(value); // Ensure field contains uppercase "NA" if typed in lowercase
 
-        if (cmark !== null && cmark !== "") {
-          $('#save_button').prop('disabled', false);
-        }
-        else {
-          $('#save_button').prop('disabled', true);
+        // Check if value is not a number and not "NA"
+        if (value !== "NA" && isNaN(value)) {
+          alert("Please enter a valid CA mark, or enter 'NA' if the subject does not have internal marks.");
+          $(this).focus(); // Focus on the first invalid input
+          isValid = false;
+          return false; // Break out of `.each()`
         }
       });
-    }
-  });
-</script> -->
 
-<script>
-
-  $("#save_button").click(function () {
-
-    var token = '{{csrf_token}}';
-    var url = "{% url 'notionalexamreg' %}?format=json";
-    inputdata = []
-    var examcode = $('#examcode').val();
-    var candid = $('#candid').val();
-    var sem = $('#sem_num').val();
-
-    $('#student_details input[type="checkbox"]:checked').each(function () {
-      var $row = $(this).closest('tr');
-      var input_dict = {
-        "coursecode": $row.find("#crscode").text().trim(),
-        "courseid": $row.find(".courseid").text().trim(),
-        "cmark": $row.find(".internalmarks").val()
-      };
-
-      inputdata.push(input_dict);
-    });
-
-    $.ajax({
-
-      headers: {
-        // 'Accept': 'application/json',
-        'Content-Type': 'application/json',
-        "X-CSRFToken": token
-      },
-      url: url,
-      dataType: 'json',
-      type: 'POST',
-      data: JSON.stringify({
-        "candid": candid,
-        "sem": sem,
-        "crsidmark": inputdata,
-        "examcode": examcode,
-      }),
-      success: function (res) {
-        var msg = res.data.msg
-        if (msg === 1) {
-          swal(
-            'Info',
-            'Notional Registration Successful',
-            'success'
-          ).then(function callfunc(params) {
-            if (params.value) {
-              $("#modal_close").trigger('click');
-              location.reload()
-            }
-          });
-        }
-        else if (msg === 2) {
-          swal(
-            'Info',
-            'Exam Already Registered. Contact SLCM',
-            'error'
-          )
-        }
-
-        else {
-          swal(
-            'Info',
-            'Notional Registration Failed',
-            'error'
-          )
-        }
-
-
-
-      },
-      error: function (xhr, status, error) {
-
-        console.error(xhr.responseText);
+      if (!isValid) {
+        return false; // Stop the save action
       }
-    });
 
-  })
+      var token = '{{csrf_token}}';
+      var url = "{% url 'notionalexamreg' %}?format=json";
+      inputdata = []
+      var examcode = $('#examcode').val();
+      var candid = $('#candid').val();
+      var sem = $('#sem_num').val();
+
+      $('#student_details input[type="checkbox"]:checked').each(function () {
+        var $row = $(this).closest('tr');
+        var input_dict = {
+          "coursecode": $row.find("#crscode").text().trim(),
+          "courseid": $row.find(".courseid").text().trim(),
+          "cmark": $row.find(".internalmarks").val()
+        };
+
+        inputdata.push(input_dict);
+      });
+
+      $.ajax({
+
+        headers: {
+          // 'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          "X-CSRFToken": token
+        },
+        url: url,
+        dataType: 'json',
+        type: 'POST',
+        data: JSON.stringify({
+          "candid": candid,
+          "sem": sem,
+          "crsidmark": inputdata,
+          "examcode": examcode,
+        }),
+        success: function (res) {
+          var msg = res.data.msg
+          if (msg === 1) {
+            swal(
+              'Info',
+              'Notional Registration Successful',
+              'success'
+            ).then(function callfunc(params) {
+              if (params.value) {
+                $("#modal_close").trigger('click');
+                location.reload()
+              }
+            });
+          }
+          else if (msg === 2) {
+            swal(
+              'Info',
+              'Exam Already Registered. Contact SLCM',
+              'error'
+            )
+          }
+
+          else {
+            swal(
+              'Info',
+              'Notional Registration Failed',
+              'error'
+            )
+          }
+
+
+
+        },
+        error: function (xhr, status, error) {
+
+          console.error(xhr.responseText);
+        }
+      });
+    });
+  });
 </script>
 
 <script>
