@@ -80,7 +80,8 @@ def mark_encrpt(data):
   with open("pvt_key_me.pem", "r") as privatefile:
     private_key = privatefile.read()
   f = Fernet(private_key.encode())
-  encrypted_mark = f.encrypt(round_off(data).encode())
+  #encrypted_mark = f.encrypt(round_off(data).encode())
+  encrypted_mark = f.encrypt((data).encode())
   return encrypted_mark
 
 
@@ -148,7 +149,9 @@ class MarkRegeneration(APIView):
                     maxMark=CourseParamsValue.objects.filter(course_parms_programme_type__programme_type=prg_type, status_id=ACTIVE_STATE,course=course, course_parms_programme_type__course_parms__code=ESA_PASS_MINIMUM_CODE).last().course_parmas_value
 
                     qp_code=prg_cors_sem.qp_code
-                    pass_min_diff=float(maxMark)-float(round_off(marl_list[0]))
+                    #pass_min_diff=float(maxMark)-float(round_off(marl_list[0]))
+                    pass_min_diff=float(maxMark)-float((marl_list[0]))
+
                     if pass_min_diff < 0:
                         pass_min_diff=0
                     if pass_min_diff == 0:
@@ -188,7 +191,9 @@ class MarkRegeneration(APIView):
                     maxMark=CourseParamsValue.objects.filter(course_parms_programme_type__programme_type=prg_type, status_id=ACTIVE_STATE,course=course, course_parms_programme_type__course_parms__code=ESA_PASS_MINIMUM_CODE).last().course_parmas_value
 
                     qp_code=prg_cors_sem.qp_code
-                    pass_min_diff=float(maxMark)-float(round_off(mark))
+                    #pass_min_diff=float(maxMark)-float(round_off(mark))
+                    pass_min_diff=float(maxMark)-float((mark))
+
                     if pass_min_diff < 0:
                         pass_min_diff=0
                     if pass_min_diff == 0:
@@ -205,7 +210,9 @@ class MarkRegeneration(APIView):
                 chief_mlist=ExaminerFalseNumberMark.objects.filter(examiner_false_number__digital_false_no_id=digital_false_number.get('fno'),examiner_false_number__camp_rol_allo__camp_group__group__name=CHIEF_EXAMINER).first()
                 if chief_mlist:
                   chief_mark= mark_decrypt(chief_mlist.mark)
-                  pass_min_diff=float(maxMark)-float(round_off(chief_mark))
+                  #pass_min_diff=float(maxMark)-float(round_off(chief_mark))
+                  pass_min_diff=float(maxMark)-float((chief_mark))
+
                   if pass_min_diff < 0:
                       pass_min_diff=0
                   if pass_min_diff == 0:
