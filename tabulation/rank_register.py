@@ -113,7 +113,13 @@ class RankGenerateview(ListAPIView):
                 readmitted_stud = StudentDetail.objects.filter(comments__istartswith = 're')
                 readmitted_studlist = [i for i in readmitted_stud]
                 
-                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det and i not in failedstudents and i not in readmitted_stud_list and i not in readmitted_studlist]
+                modmark = StudentModerationMark.objects.filter(
+                            digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in = stud_details_list ,
+                            ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details'
+                            ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
+                mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
+                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det and i not in failedstudents 
+                                        and i not in readmitted_stud_list and i not in readmitted_studlist]
 
                 student_sem=StudentSemester.objects.filter(student_details__in=student_details_list)
                 student_sem_list=[y.id for y in student_sem]
@@ -139,11 +145,12 @@ class RankGenerateview(ListAPIView):
                             final_class = find_class(schm_reg_param.parameter_value,item["mark_details"],pgmtype,pgm) 
                             item.update( {"exam_name":month_year["title"],"exam_code":month_year["code"],"exam_year":month_year["year"],"exam_month":month_year["month"],"agr_total":schm_reg_param.parameter_value,"rank":rank_postion,"class":final_class})
                             student_list.append(item)
-                    rank_postion+=1
+                    # rank_postion+=1
                 ranklist=[]
                 exam = Examination.objects.filter(id=exam_id).first()
                 prg = Programme.objects.filter(id = prgm_id).first()
-                for i in student_list:    
+                for i in student_list:
+                        rank_postion+=1    
                         user=request.user
                         userid=user.id
                         request.data['candidate_code']=i['candidate_code']
@@ -192,7 +199,7 @@ class RankGenerateview(ListAPIView):
                                     'exam_name': exam.title,
                                     'exam_month': exam.month,
                                     'exam_year': exam.year,
-                                    'rank': i['rank'],
+                                    # 'rank': i['rank'],
                                     'programme': prg.title,
                                     'candidate_code': i['candidate_code'],
                                     'student_image' : image_url,
@@ -208,14 +215,32 @@ class RankGenerateview(ListAPIView):
                                     'college_code': clg_code , 
                                     'class':i['class'],
                                     'final':final
-                                })
-                            
+                                })                                       
                         except requests.exceptions.RequestException as e:
                             logger.error(e, exc_info=True)
                             print(f'Request error: {e}')
                             return Response({'error': 'Unable to make the API request'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+                ranklist.sort(key=lambda x: x['final'], reverse=True)
+                top_ranks = []  # Stores students up to rank 3 (including ties)
+                rank = 0  # Current rank position
+                prev_final = None  # Track previous 'final' score
+                count = 0  # Count of students added
+
+                for idx, item in enumerate(ranklist):
+                    # Update rank only if 'final' score is different from previous
+                    if item['final'] != prev_final:
+                        rank += 1
+                    
+                    item['rank'] = rank  # Assign rank
+                    top_ranks.append(item)  # Add to final list
+                    prev_final = item['final']  # Update previous final score
+                    count += 1
+
+                    # Stop when the last assigned rank exceeds 3, while including ties
+                    if rank >= 3 and (idx + 1 < len(ranklist) and ranklist[idx + 1]['final'] != prev_final):
+                        break
                 currentdate = datetime.now().strftime("%d/%m/%Y")
-                return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={"startdate": currentdate,'ranklist':ranklist},status_code=status.HTTP_200_OK,template_name='rank_generate.html')
+                return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={"startdate": currentdate,'ranklist':top_ranks},status_code=status.HTTP_200_OK,template_name='rank_generate.html')
                 
                 # return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={'ranklist':student_list},status_code=status.HTTP_200_OK,template_name='rank_generate.html')
             else:
@@ -344,7 +369,6 @@ class FetchExamlist(ListAPIView):
 
 def find_class(agr_total,gnd_total,pgmtype,pgm):
     per=float(gnd_total)/float(agr_total)*100
-
     if pgmtype=='8' and pgm in ('20','21','22','23','24'):
         if per >= 75:
             return 'D'
@@ -366,7 +390,7 @@ def find_class(agr_total,gnd_total,pgmtype,pgm):
     else:
         if per >= 60.0:
             return "I"
-        elif per >= 59 and per <= 50:
+        elif per < 60 and per >= 50:
             return "II"
         else:
             return ""
@@ -444,7 +468,11 @@ class RankGeneratePrint(ListAPIView):
                     readmitted_stud_list = [i.stud_detail_id for i in readmitted_students]
                     readmitted_stud = StudentDetail.objects.filter(comments__istartswith = 're')
                     readmitted_studlist = [i for i in readmitted_stud]
-                    
+                    modmark = StudentModerationMark.objects.filter(
+                            digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in = stud_details_list ,
+                            ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details'
+                            ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
+                    mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
                     student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det and i not in failedstudents 
                                             and i not in readmitted_stud_list and i not in readmitted_studlist]
             
@@ -470,7 +498,7 @@ class RankGeneratePrint(ListAPIView):
                                 final_class = find_class(schm_reg_param.parameter_value,item["mark_details"],pgmtype,pgm)                              
                                 item.update( {"exam_name":month_year["title"],"exam_code":month_year["code"],"exam_year":month_year["year"],"exam_month":month_year["month"],"agr_total":schm_reg_param.parameter_value,"rank":rank_postion,"class":final_class})
                                 student_list.append(item)
-                        rank_postion+=1
+                        # rank_postion+=1
                     currentdate = datetime.now().strftime("%d/%m/%Y")
                     ranklist=[]
                     exam = Examination.objects.filter(id=exam_id).first()
@@ -524,7 +552,7 @@ class RankGeneratePrint(ListAPIView):
                                         'exam_name': exam.title,
                                         'exam_month': exam.month,
                                         'exam_year': exam.year,
-                                        'rank': i['rank'],
+                                        # 'rank': i['rank'],
                                         'programme': prg.title,
                                         'candidate_code': i['candidate_code'],
                                         'student_image' : image_url,
@@ -547,7 +575,26 @@ class RankGeneratePrint(ListAPIView):
                                 print(f'Request error: {e}')
                                 return Response({'error': 'Unable to make the API request'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
                     currentdate = datetime.now().strftime("%d/%m/%Y")
-                    return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={"startdate": currentdate,'ranklist':ranklist},status_code=status.HTTP_200_OK,template_name='rank_reg_pg_print.html')
+                    ranklist.sort(key=lambda x: x['final'], reverse=True)
+                    top_ranks = []  # Stores students up to rank 3 (including ties)
+                    rank = 0  # Current rank position
+                    prev_final = None  # Track previous 'final' score
+                    count = 0  # Count of students added
+
+                    for idx, item in enumerate(ranklist):
+                        # Update rank only if 'final' score is different from previous
+                        if item['final'] != prev_final:
+                            rank += 1
+                        
+                        item['rank'] = rank  # Assign rank
+                        top_ranks.append(item)  # Add to final list
+                        prev_final = item['final']  # Update previous final score
+                        count += 1
+
+                        # Stop when the last assigned rank exceeds 3, while including ties
+                        if rank >= 3 and (idx + 1 < len(ranklist) and ranklist[idx + 1]['final'] != prev_final):
+                            break
+                    return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={"startdate": currentdate,'ranklist':top_ranks},status_code=status.HTTP_200_OK,template_name='rank_reg_pg_print.html')
                     # return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={"startdate": currentdate,'ranklist':student_list},status_code=status.HTTP_200_OK,template_name='rank_reg_pg_print.html')
                 else:
                     return format_response(
@@ -639,13 +686,13 @@ class RankGenerateTop10(ListAPIView):
                 grcmrkexmreg = ExamRegistrationCourseMapper.objects.filter(
                             student_semester_course__student_semester__student_details__in = stud_details_list ,
                             ).select_related('student_semester_course__student_semester__student_details')
+                
                 grc_mrk = StudentGraceMark.objects.filter(
                     digital_false_no__exam_registration_course__in=grcmrkexmreg,
                     status_id = 1
                 ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details'
                 ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
                 grc_mrk_stud_det = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in grc_mrk]
-                
                 failedstudents = StudentSemesterCourse.objects.filter(
                     student_semester__student_details__in = stud_details_list,
                     status_id = 49
@@ -657,8 +704,13 @@ class RankGenerateTop10(ListAPIView):
                 readmitted_stud = StudentDetail.objects.filter(comments__istartswith = 're')
                 readmitted_studlist = [i for i in readmitted_stud]
                 
+                modmark = StudentModerationMark.objects.filter(
+                            digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in = stud_details_list ,
+                            ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details'
+                            ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
+                mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
                 student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det and i not in failedstudents 
-                                        and i not in readmitted_stud_list and i not in readmitted_studlist]
+                                            and i not in readmitted_stud_list and i not in readmitted_studlist ]
                     
                 student_sem=StudentSemester.objects.filter(student_details__in=student_details_list)
                 student_sem_list=[y.id for y in student_sem]
@@ -681,7 +733,7 @@ class RankGenerateTop10(ListAPIView):
                             final_class = find_class(schm_reg_param.parameter_value,item["mark_details"],pgmtype,pgm)
                             item.update( {"exam_name":month_year["title"],"exam_code":month_year["code"],"exam_year":month_year["year"],"exam_month":month_year["month"],"agr_total":schm_reg_param.parameter_value,"rank":rank_postion,"class":final_class})
                             student_list.append(item)
-                    rank_postion+=1
+                    # rank_postion+=1
                 ranklist=[]
                 exam = Examination.objects.filter(id=exam_id).first()
                 prg = Programme.objects.filter(id = prgm_id).first()
@@ -734,7 +786,7 @@ class RankGenerateTop10(ListAPIView):
                                     'exam_name': exam.title,
                                     'exam_month': exam.month,
                                     'exam_year': exam.year,
-                                    'rank': i['rank'],
+                                    # 'rank': i['rank'],
                                     'programme': prg.title,
                                     'candidate_code': i['candidate_code'],
                                     'student_image' : image_url,
@@ -756,8 +808,28 @@ class RankGenerateTop10(ListAPIView):
                             logger.error(e, exc_info=True)
                             print(f'Request error: {e}')
                             return Response({'error': 'Unable to make the API request'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+                # ranklist = sorted(list({d['final'] for d in ranklist}),reverse=True)
+                ranklist.sort(key=lambda x: x['final'], reverse=True)
+                top_ranks = []  # Stores students up to rank 3 (including ties)
+                rank = 0  # Current rank position
+                prev_final = None  # Track previous 'final' score
+                count = 0  # Count of students added
+
+                for idx, item in enumerate(ranklist):
+                    # Update rank only if 'final' score is different from previous
+                    if item['final'] != prev_final:
+                        rank += 1
+                    
+                    item['rank'] = rank  # Assign rank
+                    top_ranks.append(item)  # Add to final list
+                    prev_final = item['final']  # Update previous final score
+                    count += 1
+
+                    # Stop when the last assigned rank exceeds 10, while including ties
+                    if rank >= 10 and (idx + 1 < len(ranklist) and ranklist[idx + 1]['final'] != prev_final):
+                        break
                 currentdate = datetime.now().strftime("%d/%m/%Y")
-                return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={"startdate": currentdate,'ranklist':ranklist},status_code=status.HTTP_200_OK,template_name='rank_generate_top10.html')
+                return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={"startdate": currentdate,'ranklist':top_ranks},status_code=status.HTTP_200_OK,template_name='rank_generate_top10.html')
                 # return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={'ranklist':student_list},status_code=status.HTTP_200_OK,template_name='rank_generate_top10.html')
              
                 #return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={'ranklist':new_student_data[:10]},#status_code=status.HTTP_200_OK,template_name='rank_generate_top10.html')
@@ -851,6 +923,11 @@ class RankGenerateTop10Print(ListAPIView):
                 readmitted_stud = StudentDetail.objects.filter(comments__istartswith = 're')
                 readmitted_studlist = [i for i in readmitted_stud]
                 
+                modmark = StudentModerationMark.objects.filter(
+                            digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in = stud_details_list ,
+                            ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details'
+                            ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
+                mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
                 student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det and i not in failedstudents 
                                             and i not in readmitted_stud_list and i not in readmitted_studlist]           
 
@@ -875,7 +952,7 @@ class RankGenerateTop10Print(ListAPIView):
                             final_class = find_class(schm_reg_param.parameter_value,item["mark_details"],pgmtype,pgm)
                             item.update( {"exam_name":month_year["title"],"exam_code":month_year["code"],"exam_year":month_year["year"],"exam_month":month_year["month"],"agr_total":schm_reg_param.parameter_value,"rank":rank_postion,"class":final_class})
                             student_list.append(item)
-                    rank_postion+=1
+                    # rank_postion+=1
                     currentdate = datetime.now().strftime("%d/%m/%Y")
                 ranklist=[]
                 exam = Examination.objects.filter(id=exam_id).first()
@@ -929,7 +1006,7 @@ class RankGenerateTop10Print(ListAPIView):
                                     'exam_name': exam.title,
                                     'exam_month': exam.month,
                                     'exam_year': exam.year,
-                                    'rank': i['rank'],
+                                    # 'rank': i['rank'],
                                     'programme': prg.title,
                                     'candidate_code': i['candidate_code'],
                                     'student_image' : image_url,
@@ -951,8 +1028,27 @@ class RankGenerateTop10Print(ListAPIView):
                             logger.error(e, exc_info=True)
                             print(f'Request error: {e}')
                             return Response({'error': 'Unable to make the API request'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+                ranklist.sort(key=lambda x: x['final'], reverse=True)
+                top_ranks = []  # Stores students up to rank 3 (including ties)
+                rank = 0  # Current rank position
+                prev_final = None  # Track previous 'final' score
+                count = 0  # Count of students added
+
+                for idx, item in enumerate(ranklist):
+                    # Update rank only if 'final' score is different from previous
+                    if item['final'] != prev_final:
+                        rank += 1
+                    
+                    item['rank'] = rank  # Assign rank
+                    top_ranks.append(item)  # Add to final list
+                    prev_final = item['final']  # Update previous final score
+                    count += 1
+
+                    # Stop when the last assigned rank exceeds 10, while including ties
+                    if rank >= 10 and (idx + 1 < len(ranklist) and ranklist[idx + 1]['final'] != prev_final):
+                        break
                 currentdate = datetime.now().strftime("%d/%m/%Y")
-                return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={"startdate": currentdate,'ranklist':ranklist},status_code=status.HTTP_200_OK,template_name='rank_reg_pg_print_top10.html')
+                return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={"startdate": currentdate,'ranklist':top_ranks},status_code=status.HTTP_200_OK,template_name='rank_reg_pg_print_top10.html')
                 # return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={"startdate": currentdate,'ranklist':student_list},status_code=status.HTTP_200_OK,template_name='rank_reg_pg_print_top10.html')
             else:
                 return format_response(
@@ -1003,11 +1099,9 @@ class ProvisionalRankViewTop10(ListAPIView):
             if rslt_pblish:
                 flag = 1
                 provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user)
-                pro_rank_lis = (
-                    ProvisionalRankList.objects
-                    .annotate(rank_int=Cast('rank', IntegerField()))
-                    .filter(prov_rank_gen__exam_id=exam_id, status_id=ACTIVE_STATE, rank_int__range=(1, rank_limit))
-                    .order_by('rank_int'))
+                pro_rank_lis = ProvisionalRankList.objects.filter(prov_rank_gen__exam_id=exam_id, status_id=ACTIVE_STATE)
+                
+                
                 ranklist=[]
                 for i in pro_rank_lis:
                     if prgm_id in ['77','78','358','71','72','73','74']:
@@ -1022,7 +1116,7 @@ class ProvisionalRankViewTop10(ListAPIView):
                             'candidateCode': i.candidate_code,
                             'studentFullName': studname,
                             'studentImage': image_url ,
-                            'rank': i.rank,
+                            # 'rank': i.rank,
                             'markDetails': i.earned_total,
                             'agrTotal': i.agg_total,
                             'final':final
@@ -1076,26 +1170,45 @@ class ProvisionalRankViewTop10(ListAPIView):
                                 'candidateCode': i.candidate_code,
                                 'studentFullName': studname,
                                 'studentImage': image_url ,
-                                'rank': i.rank,
+                                # 'rank': i.rank,
                                 'markDetails': i.earned_total,
                                 'agrTotal': i.agg_total,
                                 'final':final
                             })
                             
+                            
                         except requests.exceptions.RequestException as e:
                             logger.error(e, exc_info=True)
                             print(f'Request error: {e}')
                             return Response({'error': 'Unable to make the API request'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+                    ranklist.sort(key=lambda x: x['final'], reverse=True)
+                    top_ranks = []  # Stores students up to rank 3 (including ties)
+                    rank = 0  # Current rank position
+                    prev_final = None  # Track previous 'final' score
+                    count = 0  # Count of students added
 
+                    for idx, item in enumerate(ranklist):
+                        # Update rank only if 'final' score is different from previous
+                        if item['final'] != prev_final:
+                            rank += 1
+                        
+                        item['rank'] = rank  # Assign rank
+                        top_ranks.append(item)  # Add to final list
+                        prev_final = item['final']  # Update previous final score
+                        count += 1
+
+                        # Stop when the last assigned rank exceeds 10, while including ties
+                        if rank >= 10 and (idx + 1 < len(ranklist) and ranklist[idx + 1]['final'] != prev_final):
+                            break
+                        
                     
-                   
             else:
                 ranklist = []
                 flag=0 
             return format_response(
             True,
             FETCH_SUCCESS_MSG,
-            data={'ranklist':ranklist,'flag':flag},
+            data={'ranklist':top_ranks,'flag':flag},
             status_code=status.HTTP_200_OK,
             template_name="provisionalranklist.html"
             )
@@ -1144,11 +1257,12 @@ class ProvisionalRankView(ListAPIView):
             if rslt_pblish:
                 flag = 1
                 provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user)
-                pro_rank_lis = (
-                    ProvisionalRankList.objects
-                    .annotate(rank_int=Cast('rank', IntegerField()))
-                    .filter(prov_rank_gen__exam_id=exam_id, status_id=ACTIVE_STATE, rank_int__range=(1, rank_limit))
-                    .order_by('rank_int'))
+                pro_rank_lis = ProvisionalRankList.objects.filter(prov_rank_gen__exam_id=exam_id, status_id=ACTIVE_STATE)
+                # pro_rank_lis = (
+                #     ProvisionalRankList.objects
+                #     .annotate(rank_int=Cast('rank', IntegerField()))
+                #     .filter(prov_rank_gen__exam_id=exam_id, status_id=ACTIVE_STATE, rank_int__range=(1, rank_limit))
+                #     .order_by('rank_int'))
                 ranklist=[]
                 for i in pro_rank_lis:
                     if prgm_id in ['77','78','358','71','72','73','74']:
@@ -1162,7 +1276,7 @@ class ProvisionalRankView(ListAPIView):
                             'candidateCode': i.candidate_code,
                             'studentFullName': studname,
                             'studentImage': image_url ,
-                            'rank': i.rank,
+                            # 'rank': i.rank,
                             'markDetails': i.earned_total,
                             'agrTotal': i.agg_total,
                             'final':final
@@ -1216,11 +1330,33 @@ class ProvisionalRankView(ListAPIView):
                                 'candidateCode': i.candidate_code,
                                 'studentFullName': studname,
                                 'studentImage': image_url ,
-                                'rank': i.rank,
+                                # 'rank': i.rank,
                                 'markDetails': i.earned_total,
                                 'agrTotal': i.agg_total,
                                 'final':final
                             })
+                            ranklist.sort(key=lambda x: x['final'], reverse=True)
+                            # for idx, item in enumerate(ranklist[:3], start=1):
+                            #     item['rank'] = idx
+
+                            top_ranks = []  # Stores students up to rank 3 (including ties)
+                            rank = 0  # Current rank position
+                            prev_final = None  # Track previous 'final' score
+                            count = 0  # Count of students added
+
+                            for idx, item in enumerate(ranklist):
+                                # Update rank only if 'final' score is different from previous
+                                if item['final'] != prev_final:
+                                    rank += 1
+                                
+                                item['rank'] = rank  # Assign rank
+                                top_ranks.append(item)  # Add to final list
+                                prev_final = item['final']  # Update previous final score
+                                count += 1
+
+                                # Stop when the last assigned rank exceeds 3, while including ties
+                                if rank >= 3 and (idx + 1 < len(ranklist) and ranklist[idx + 1]['final'] != prev_final):
+                                    break
                         except requests.exceptions.RequestException as e:
                             logger.error(e, exc_info=True)
                             print(f'Request error: {e}')
@@ -1235,7 +1371,7 @@ class ProvisionalRankView(ListAPIView):
             return format_response(
             True,
             FETCH_SUCCESS_MSG,
-            data={'ranklist':ranklist,'flag':flag},
+            data={'ranklist':top_ranks,'flag':flag},
             status_code=status.HTTP_200_OK,
             template_name="provisionalranklist.html"
             )
@@ -1259,11 +1395,7 @@ class ProvisionalRankListPrint(ListAPIView):
                 pgm=request.data['prgm_id']
                 rank_limit=request.data['rank']
                 pgmgrp=request.data['prgmgrp']
-                pro_rank_lis = (
-                ProvisionalRankList.objects
-                .annotate(rank_int=Cast('rank', IntegerField()))
-                .filter(prov_rank_gen__exam_id=exam_id, status_id=ACTIVE_STATE, rank_int__range=(1, rank_limit))
-                .order_by('rank_int'))
+                pro_rank_lis = ProvisionalRankList.objects.filter(prov_rank_gen__exam_id=exam_id, status_id=ACTIVE_STATE)
                 exam = Examination.objects.filter(id=exam_id).first()
                 prg = Programme.objects.filter(id = prgm_id).first()
                 ranklist=[]
@@ -1290,7 +1422,7 @@ class ProvisionalRankListPrint(ListAPIView):
                                 'exam_name': exam.title,
                                 'exam_month': exam.month,
                                 'exam_year': exam.year,
-                                'rank': i.rank,
+                                # 'rank': i.rank,
                                 'programme': prg.title,
                                 'candidate_code': i.candidate_code,
                                 'student_image' : image_url,
@@ -1331,6 +1463,7 @@ class ProvisionalRankListPrint(ListAPIView):
                             response = requests.get(other_api_url, headers=headers,verify=False)
                             response.raise_for_status()  # This checks for HTTP error responses
                             data=response.json()
+
                             if pgmtype == '8' and pgmgrp == '4' and pgm == '94': #MPES 
                                 final = data[0]['sgpaList']['cgpa']
                             elif pgmtype == '7' and pgmgrp == '3': #Newgen UG
@@ -1341,8 +1474,6 @@ class ProvisionalRankListPrint(ListAPIView):
                             #     final = data[0]['consolgradecard']['ccpa']
                             # elif pgmtype == '5':
                             #     final = data[0]['consolgradecard']['ccpa']
-                            if pgmtype == '8' and pgmgrp == '4' and pgm == '94': #MPES 
-                                final = data[0]['sgpaList']['cgpa']
                             else:
                                 final = f'{i.earned_total}/{i.agg_total}'
                             user_address = UserAddress.objects.filter(user_profile__user__username = i.candidate_code).first()
@@ -1359,7 +1490,7 @@ class ProvisionalRankListPrint(ListAPIView):
                                     'exam_name': exam.title,
                                     'exam_month': exam.month,
                                     'exam_year': exam.year,
-                                    'rank': i.rank,
+                                    # 'rank': i.rank,
                                     'programme': prg.title,
                                     'candidate_code': i.candidate_code,
                                     'student_image' : image_url,
@@ -1382,9 +1513,26 @@ class ProvisionalRankListPrint(ListAPIView):
                             print(f'Request error: {e}')
                             return Response({'error': 'Unable to make the API request'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
-                        
+                ranklist.sort(key=lambda x: x['final'], reverse=True)
+                top_ranks = []  # Stores students up to rank 3 (including ties)
+                rank = 0  # Current rank position
+                prev_final = None  # Track previous 'final' score
+                count = 0  # Count of students added
+                for idx, item in enumerate(ranklist):
+                    # Update rank only if 'final' score is different from previous
+                    if item['final'] != prev_final:
+                        rank += 1
+                    
+                    item['rank'] = rank  # Assign rank
+                    top_ranks.append(item)  # Add to final list
+                    prev_final = item['final']  # Update previous final score
+                    count += 1
+
+                    # Stop when the last assigned rank exceeds rank limit, while including ties
+                    if rank >= int(rank_limit) and (idx + 1 < len(ranklist) and ranklist[idx + 1]['final'] != prev_final):
+                        break   
                 currentdate = datetime.now().strftime("%d/%m/%Y")
-                return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={"startdate": currentdate,'ranklist':ranklist},status_code=status.HTTP_200_OK,template_name='provisional_ranklist_print.html')
+                return format_response(True,MOD_EFFECT_SUCCESS_MSG,data={"startdate": currentdate,'ranklist':top_ranks},status_code=status.HTTP_200_OK,template_name='provisional_ranklist_print.html')
                
             except Exception as e: 
                          
@@ -1393,7 +1541,6 @@ class ProvisionalRankListPrint(ListAPIView):
 
 def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
     
-
     prov_rank_generated = ProvisionalRankGenerateStatus.objects.filter(exam_id = exam_id ,status_id = PROVISIONAL_RANK_LIST_GENERATED).exists()
 
     if prov_rank_generated:
@@ -1452,8 +1599,13 @@ def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
                 readmitted_stud = StudentDetail.objects.filter(comments__istartswith = 're')
                 readmitted_studlist = [i for i in readmitted_stud]
                 
-                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det
-                                        and i not in failedstudents and i not in readmitted_stud_list and i not in readmitted_studlist]
+                modmark = StudentModerationMark.objects.filter(
+                            digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in = stud_details_list ,
+                            ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details'
+                            ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
+                mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
+                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det and i not in failedstudents 
+                                            and i not in readmitted_stud_list and i not in readmitted_studlist]
                 student_sem=StudentSemester.objects.filter(student_details__in=student_details_list)
                 student_sem_list=[y.id for y in student_sem]
                 exam_reg = ExamRegistration.objects.filter(student_semester_id__in=student_sem_list,status_id=13
@@ -1508,8 +1660,13 @@ def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
                 readmitted_stud = StudentDetail.objects.filter(comments__istartswith = 're')
                 readmitted_studlist = [i for i in readmitted_stud]
                 
-                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det
-                                        and i not in failedstudents and i not in readmitted_stud_list and i not in readmitted_studlist]
+                modmark = StudentModerationMark.objects.filter(
+                            digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in = stud_details_list ,
+                            ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details'
+                            ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
+                mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
+                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det and i not in failedstudents 
+                                            and i not in readmitted_stud_list and i not in readmitted_studlist]
 
                 student_sem=StudentSemester.objects.filter(student_details__in=student_details_list)
                 student_sem_list=[y.id for y in student_sem]
@@ -1564,8 +1721,13 @@ def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
                 readmitted_stud = StudentDetail.objects.filter(comments__istartswith = 're')
                 readmitted_studlist = [i for i in readmitted_stud]
                 
-                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det
-                                        and i not in failedstudents and i not in readmitted_stud_list and i not in readmitted_studlist]
+                modmark = StudentModerationMark.objects.filter(
+                            digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in = stud_details_list ,
+                            ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details'
+                            ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
+                mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
+                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det and i not in failedstudents 
+                                            and i not in readmitted_stud_list and i not in readmitted_studlist]
                 
                 student_sem=StudentSemester.objects.filter(student_details__in=student_details_list)
                 student_sem_list=[y.id for y in student_sem]
@@ -1589,7 +1751,7 @@ def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
                         final_class = find_class(schm_reg_param.parameter_value,item["mark_details"],pgmtype,pgm) 
                         item.update( {"exam_name":month_year["title"],"exam_code":month_year["code"],"exam_year":month_year["year"],"exam_month":month_year["month"],"agr_total":schm_reg_param.parameter_value,"rank":rank_postion,"class":final_class})
                         student_list.append(item)
-                rank_postion+=1
+                # rank_postion+=1
 
             prov_rank_gen = ProvisionalRankGenerateStatus.objects.create(
                 exam_id = exam_id,
@@ -1607,7 +1769,7 @@ def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
                 prov_rank_list = ProvisionalRankList.objects.create(
                     prov_rank_gen = prov_rank_gen,
                     candidate_code = i['candidate_code'],
-                    rank = i['rank'],
+                    # rank = i['rank'],
                     final_class = i['class'],
                     earned_total = i['mark_details'],
                     agg_total = i['agr_total'],

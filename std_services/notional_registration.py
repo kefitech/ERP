@@ -478,27 +478,29 @@ class NotionalExamRegistration(ListAPIView):
            
             
             #encrypting marks & saving it both, in model and historicalmodel together.
-            #If marks already exist updating it ,else creating new entry
+            #If marks already exist updating it ,else creating new entry, if mark is NA then skipping 
 
             regmark=[]            
 
             for i in crsidmark:
-        
-                cmark=StudentSemesterCourseInternalMark.objects.filter(student_semester_course_id=i['courseid'])
-                if cmark:
-                    for cmark in cmark:
-                        cmark.student_semester_course_id=i['courseid']
-                        cmark.internal_mark=mark_encryption(i['cmark'])
-                        cmark.updated_on=timezone.now()
-                        cmark.updated_by=request.user
-                        cmark.save()
+                if i['cmark'].upper()=="NA":  
+                    pass
                 else:
-                    reg_c_mark=StudentSemesterCourseInternalMark(
-                        student_semester_course_id=i['courseid'],
-                        internal_mark=mark_encryption(i['cmark']),
-                        created_on=timezone.now(),
-                        created_by=request.user)
-                    regmark.append(reg_c_mark)
+                    cmark=StudentSemesterCourseInternalMark.objects.filter(student_semester_course_id=i['courseid'])
+                    if cmark:
+                        for cmark in cmark:
+                                cmark.student_semester_course_id=i['courseid']
+                                cmark.internal_mark=mark_encryption(i['cmark'])
+                                cmark.updated_on=timezone.now()
+                                cmark.updated_by=request.user
+                                cmark.save()
+                    else:
+                        reg_c_mark=StudentSemesterCourseInternalMark(
+                            student_semester_course_id=i['courseid'],
+                            internal_mark=mark_encryption(i['cmark']),
+                            created_on=timezone.now(),
+                            created_by=request.user)
+                        regmark.append(reg_c_mark)
             if regmark:
                 regcmarkbulk= bulk_create_with_history(regmark, StudentSemesterCourseInternalMark , batch_size=500)
 
