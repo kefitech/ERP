@@ -23,7 +23,37 @@ from util.constants import *
 from util.serializers import *
 logger = logging.getLogger(__name__)
 
+class SemRevertSemFetch(APIView):
+    def post(self, request):
+        try:
+            candidate_code = request.data.get('candidate_code')
+            # Fetch the student semester details using the candidate code
+            student_semesters = StudentSemester.objects.filter(
+                student_details__candidate_code=candidate_code
+            ).order_by('id')
 
+            # Extracting semester codes
+            semester_codes = [
+                sem.colg_batch_prgm_sem.prgm_semester.semester.code
+                for sem in student_semesters
+            ]
+
+            return format_response(
+                success=True,
+                message=FETCH_SUCCESS_MSG,
+                data=semester_codes,
+                status_code=status.HTTP_200_OK,
+                template_name="rev_revert.html",
+            )
+        except Exception as e:
+            logger.error(f"Unexpected error occurred: {e}", exc_info=True)
+            return format_response(
+                success=False,
+                message=BAD_GATEWAY,
+                data={},
+                error_code=BAD_GATEWAY_ERROR_CODE,
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
 
 
 class SemesterRegStudRevert(APIView):
