@@ -350,7 +350,7 @@ class ConsolidatedMarkListGenerate(APIView):
             f_mark = Fernet(private_key.encode())
 
             for exam_reg in examregs:
-                ch=StudentSemesterCourse.objects.filter(student_semester__student_details=exam_reg.student_semester.student_details)
+                # ch=StudentSemesterCourse.objects.filter(student_semester__student_details=exam_reg.student_semester.student_details)
                 # for i in ch:
                 #     # print(i.id,"|",i.status_id,"|",i.prgm_sem_course.course.code,"|",i.student_semester.colg_batch_prgm_sem.prgm_semester.semester.title)
                 #     x = ExamRegistrationCourseMapper.objects.filter(student_semester_course=i)
@@ -421,7 +421,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     student_semester_course__prgm_sem_course__status_id__in=ACTIVE_AND_CLOSED
                 )
                 for i in examregcousr:
-                    if i.status.id == 25:
+                    if i.status_id == 25:
                         crs_status_list = True
                 
                 # for i in examregcousr:
