@@ -413,7 +413,7 @@
     
     
     $('#candidate_code').on('change', function(){
-        var url = "{% url 'RevaluationRevertSemFetch' %}?format=json";
+        var url = "{% url 'SemRevertSemFetch' %}?format=json";
         var token = "{{csrf_token}}";
         var candidate_code =$("#candidate_code").val();
         console.log("candidate_codecandidate_code",candidate_code)

@@ -107,5 +107,10 @@ urlpatterns = [
         'StudSemesterRegStudRevert',
         semreg_revert.StudSemesterRegStudRevert.as_view(),
         name='StudSemesterRegStudRevert'
-    ),   
+    ),  
+    path(
+        'SemRevertSemFetch',
+        semreg_revert.SemRevertSemFetch.as_view(),
+        name='SemRevertSemFetch'
+    ),  
 ]
