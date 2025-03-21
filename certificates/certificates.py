@@ -20856,7 +20856,12 @@ class MarklistPortal(APIView):
         try:
             usernme = id
             candidate=usernme
-            data_dict = json.loads(request.headers['data'])
+
+            try: #code updated on 21/3/25 to avoid result not showing in result view of students.
+                data_dict = json.loads(request.body)                    
+            except:
+                data_dict = json.loads(request.headers['data'])
+
             exam_data = data_dict['exam']
             prgm_id =data_dict['prgm']
             sem_id=data_dict['sem']
