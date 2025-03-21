@@ -25765,18 +25765,18 @@ class MarklistPortal(APIView):
                                     exnl_value = external_mark_dict["external_mark"]
                                     final_mark = float(exnl_value)
                                     #-------------------------
-                                    if RevaluationCourseObj:
-                                        if scrutiny_mark >= final_mark and scrutiny_mark >= rev_mark:
-                                            finalmark_list = scrutiny_mark
-                                        elif final_mark >= scrutiny_mark and final_mark >= rev_mark:
-                                            finalmark_list = final_mark
-                                        else:
-                                            finalmark_list = rev_mark
-                                    else :
-                                        if scrutiny_mark >= final_mark:
-                                            finalmark_list = scrutiny_mark
-                                        elif final_mark >= scrutiny_mark:
-                                            finalmark_list = final_mark
+                                    # if RevaluationCourseObj:
+                                    #     if scrutiny_mark >= final_mark and scrutiny_mark >= rev_mark:
+                                    #         finalmark_list = scrutiny_mark
+                                    #     elif final_mark >= scrutiny_mark and final_mark >= rev_mark:
+                                    #         finalmark_list = final_mark
+                                    #     else:
+                                    #         finalmark_list = rev_mark
+                                # else :
+                                    if scrutiny_mark >= final_mark:
+                                        finalmark_list = scrutiny_mark
+                                    elif final_mark >= scrutiny_mark:
+                                        finalmark_list = final_mark
                             #-----------------------------------------------------------------------------------------------
 
                             elif mark:
