@@ -4146,7 +4146,7 @@ class StudentCertificateApprovalDetails(Base):
     stud_cert= models.ForeignKey(StudentCertificate, on_delete=models.CASCADE,null=True,blank=True)
     stud_mark_list = models.ForeignKey(StudentMarkList, on_delete=models.CASCADE,null=True,blank=True)
     appr_auth = models.ForeignKey(StudentCertificateApprovalHeirarchy, on_delete=models.CASCADE)
-    appr_auth_sign = models.BinaryField()
+    appr_auth_sign = models.BinaryField(null=True,blank=True)
     description = models.CharField(max_length=500)
 
     class Meta:

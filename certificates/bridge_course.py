@@ -203,11 +203,11 @@ class BridgeCourseMarkListGenerate(APIView):
                 # print(std_cert,'certrt')
                 date_gen = "Date of Generation."
                 if std_cert:
-                    sign = std_cert.appr_auth_sign.tobytes()
+                    # sign = std_cert.appr_auth_sign.tobytes()
                     date_gen = std_cert.created_on.strftime("%d-%m-%Y")
-                else:
-                    sign = b""
-                sign = sign.decode()
+                # else:
+                #     sign = b""
+                # sign = sign.decode()
                 # print(sign,'sign')
                 generation_status = "PENDING"
                 if is_generated:
@@ -697,7 +697,7 @@ class BridgeCourseMarkListGenerate(APIView):
                             "generation_status": generation_status,
                             "exam_reg": exam_reg,
                             "verify": encrypted_message,
-                            "sign": sign,
+                            # "sign": sign,
                             "gen_date": date_gen
                             # "apprvl_date": signed_date,
                         }
@@ -989,7 +989,7 @@ class BridgeCourseMarkListGenerate(APIView):
                         "generation_status": generation_status,
                         "exam_reg": exam_reg,
                         "verify": encrypted_message,
-                        "sign": sign,
+                        # "sign": sign,
                         "gen_date": date_gen
                         # "apprvl_date": signed_date,
                     }
@@ -1113,7 +1113,7 @@ class BridgeCourseMarkList(APIView):
                     # mark_list_type=mark_list_type,
                     stud_mark_list=temp,
                     appr_auth=appr_auth,
-                    appr_auth_sign=sign,
+                    # appr_auth_sign=sign,
                     description="",
                     created_by=user,
                     created_on=created_on,
