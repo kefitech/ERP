@@ -383,11 +383,11 @@ class ConsolidatedMarkListGenerate(APIView):
                 )
                 date_gen = rslt_sts.date.strftime("%d-%m-%Y")
                 if std_cert:
-                    sign = std_cert.appr_auth_sign.tobytes()
+                    # sign = std_cert.appr_auth_sign.tobytes()
                     date_gen = rslt_sts.date.strftime("%d-%m-%Y")
-                else:
-                    sign = b""
-                sign = sign.decode()
+                # else:
+                #     sign = b""
+                # sign = sign.decode()
 
                 generation_status = "PENDING"
                 if is_generated:
@@ -1831,7 +1831,7 @@ class ConsolidatedMarkListGenerate(APIView):
                         "generation_status": generation_status,
                         "exam_reg": exam_reg.id,
                         "verify": encrypted_message,
-                        "sign": sign,
+                        # "sign": sign,
                         "gen_date": date_gen,
                         "course_pass": "FAILED"
                         # "apprvl_date": signed_date,
@@ -2415,7 +2415,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     "generation_status": generation_status,
                     "exam_reg": exam_reg.id,
                     "verify": encrypted_message,
-                    "sign": sign,
+                    # "sign": sign,
                     "gen_date": date_gen,
                     "course_pass": course_pass,
                     "prgm_class":prgm_class,
@@ -2901,7 +2901,7 @@ class ConsolidatedMarkList(APIView):
                     # mark_list_type=mark_list_type,
                     stud_mark_list=temp,
                     appr_auth=appr_auth,
-                    appr_auth_sign=sign,
+                    # appr_auth_sign=sign,
                     description="",
                     created_by=user,
                     created_on=created_on,
@@ -3117,7 +3117,7 @@ class ProvisionalGenerate(APIView):
                     # mark_list_type=mark_list_type,
                     stud_cert=temp,
                     appr_auth=appr_auth,
-                    appr_auth_sign=sign,
+                    # appr_auth_sign=sign,
                     description="",
                     created_by=user,
                     created_on=created_on,
@@ -3582,7 +3582,7 @@ class ProvisionalCandidates(APIView):
                         ).first()
 
                         date_gen = rslt_sts.date.strftime("%d-%m-%Y")
-                        sign = b""
+                        # sign = b""
                         if std_cert_obj:
                             std_cert_id = std_cert_obj.id
                             is_generated = True
@@ -3595,10 +3595,10 @@ class ProvisionalCandidates(APIView):
                             )
 
                             if std_cert:
-                                sign = std_cert.appr_auth_sign.tobytes()
+                                # sign = std_cert.appr_auth_sign.tobytes()
                                 date_gen = rslt_sts.date.strftime("%d-%m-%Y")
-                            else:
-                                sign = b""
+                            # else:
+                            #     sign = b""
                         else:
                             std_cert_id = "0"
                             is_generated = False
@@ -3608,7 +3608,7 @@ class ProvisionalCandidates(APIView):
                             str(verification_data).encode()
                         ).decode()
 
-                        sign = sign.decode()
+                        # sign = sign.decode()
 
                         generation_status = "PENDING"
                         publish_date = '-'
@@ -3648,7 +3648,7 @@ class ProvisionalCandidates(APIView):
                             "course_name": course_name,
                             # "total_ccpa":total_ccpa, ## X ##
                             # "proced_result":result, ## X ##
-                            "sign": sign,
+                            # "sign": sign,
                             "acc_class":grade_class,
                             "publish_date":publish_date,
                             "verify": encrypted_message,
@@ -3809,7 +3809,7 @@ class PercentageCertificate(APIView):
                     
 
                     date_gen = rslt_sts.date.strftime("%d-%m-%Y")
-                    sign = b""
+                    # sign = b""
                     if std_cert_obj:
                         std_cert_id = std_cert_obj.id
                         is_generated = True
@@ -3822,10 +3822,10 @@ class PercentageCertificate(APIView):
                         )
 
                         if std_cert:
-                            sign = std_cert.appr_auth_sign.tobytes()
+                            # sign = std_cert.appr_auth_sign.tobytes()
                             date_gen = rslt_sts.date.strftime("%d-%m-%Y")
-                        else:
-                            sign = b""
+                        # else:
+                        #     sign = b""
                     else:
                         std_cert_id = "0"
                         is_generated = False
@@ -3835,7 +3835,7 @@ class PercentageCertificate(APIView):
                         str(verification_data).encode()
                     ).decode()
 
-                    sign = sign.decode()
+                    # sign = sign.decode()
                     
                     generation_status = "PENDING"
                     publish_date = '-'
@@ -4082,7 +4082,7 @@ class PercentageCertificate(APIView):
                                 "generation_status": generation_status,
                                 "exam_reg": exam_reg.id,
                                 "verify": encrypted_message,
-                                "sign": sign,
+                                # "sign": sign,
                                 "gen_date": publish_date,
                                 "result_status": "PASSED" if resstatus==True else "FAILED", 
                                 "prgmgroup":prg_grp_id,
@@ -4130,7 +4130,7 @@ class PercentageCertificate(APIView):
                     
 
                     date_gen = rslt_sts.date.strftime("%d-%m-%Y")
-                    sign = b""
+                    # sign = b""
                     if std_cert_obj:
                         std_cert_id = std_cert_obj.id
                         is_generated = True
@@ -4143,10 +4143,10 @@ class PercentageCertificate(APIView):
                         )
 
                         if std_cert:
-                            sign = std_cert.appr_auth_sign.tobytes()
+                            # sign = std_cert.appr_auth_sign.tobytes()
                             date_gen = rslt_sts.date.strftime("%d-%m-%Y")
-                        else:
-                            sign = b""
+                        # else:
+                        #     sign = b""
                     else:
                         std_cert_id = "0"
                         is_generated = False
@@ -4156,7 +4156,7 @@ class PercentageCertificate(APIView):
                         str(verification_data).encode()
                     ).decode()
 
-                    sign = sign.decode()
+                    # sign = sign.decode()
                     
                     generation_status = "PENDING"
                     publish_date = '-'
@@ -4429,7 +4429,7 @@ class PercentageCertificate(APIView):
                             "generation_status": generation_status,
                             "exam_reg": exam_reg.id,
                             "verify": encrypted_message,
-                            "sign": sign,
+                            # "sign": sign,
                             "gen_date": publish_date,
                             "result_status": "PASSED" if resstatus==True else "FAILED", 
                             "prgmgroup":prg_grp_id,
@@ -4555,7 +4555,7 @@ class PercentageCertGenerate(APIView):
                     # mark_list_type=mark_list_type,
                     stud_mark_list=temp,
                     appr_auth=appr_auth,
-                    appr_auth_sign=sign,
+                    # appr_auth_sign=sign,
                     description="",
                     created_by=user,
                     created_on=created_on,
@@ -4847,12 +4847,12 @@ class UGMarkListGenerate(APIView):
                     date_gen = rslt_sts.date.strftime("%d-%m-%Y")
                     
                     if std_cert:
-                        sign = std_cert.appr_auth_sign.tobytes()
+                        # sign = std_cert.appr_auth_sign.tobytes()
                         date_gen = rslt_sts.date.strftime("%d-%m-%Y")
                         
-                    else:
-                        sign = b""
-                    sign = sign.decode()
+                    # else:
+                    #     sign = b""
+                    # sign = sign.decode()
 
                     generation_status = "PENDING"
                     if is_generated:
@@ -6536,7 +6536,7 @@ class UGMarkListGenerate(APIView):
                             "generation_status": generation_status,
                             "exam_reg": exam_reg.id,
                             "verify": encrypted_message,
-                            "sign": sign,
+                            # "sign": sign,
                             "gen_date": date_gen,
                             "course_pass": "FAILED"
                             # "apprvl_date": signed_date,
@@ -7496,12 +7496,12 @@ class UGMarkListGenerate(APIView):
                     date_gen = rslt_sts.date.strftime("%d-%m-%Y")
                     
                     if std_cert:
-                        sign = std_cert.appr_auth_sign.tobytes()
+                        # sign = std_cert.appr_auth_sign.tobytes()
                         date_gen = rslt_sts.date.strftime("%d-%m-%Y")
                         
-                    else:
-                        sign = b""
-                    sign = sign.decode()
+                    # else:
+                    #     sign = b""
+                    # sign = sign.decode()
 
                     generation_status = "PENDING"
                     if is_generated:
@@ -8904,7 +8904,7 @@ class UGMarkListGenerate(APIView):
                             "generation_status": generation_status,
                             "exam_reg": exam_reg.id,
                             "verify": encrypted_message,
-                            "sign": sign,
+                            # "sign": sign,
                             "gen_date": date_gen,
                             "course_pass": "FAILED"
                             # "apprvl_date": signed_date,
@@ -9777,7 +9777,7 @@ class UGMarkListGenerate(APIView):
                         "generation_status": generation_status,
                         "exam_reg": exam_reg.id,
                         "verify": encrypted_message,
-                        "sign": sign,
+                        # "sign": sign,
                         "gen_date": date_gen,
                         "scheme_name":scheme_name,
                         "course_pass": course_pass,
@@ -10030,7 +10030,7 @@ class UGProvisionalGenerate(APIView):
                     # mark_list_type=mark_list_type,
                     stud_cert=temp,
                     appr_auth=appr_auth,
-                    appr_auth_sign=sign,
+                    # appr_auth_sign=sign,
                     description="",
                     created_by=user,
                     created_on=created_on,
@@ -10156,7 +10156,7 @@ class UG_ProvisionalCandidates(APIView):
                    
                     # f"{std_cert_obj=}")
                     date_gen = rslt_sts.date.strftime("%d-%m-%Y")
-                    sign = b""
+                    # sign = b""
                     if std_cert_obj:
                         std_cert_id = std_cert_obj.id
                         is_generated = True
@@ -10169,10 +10169,10 @@ class UG_ProvisionalCandidates(APIView):
                         )
 
                         if std_cert:
-                            sign = std_cert.appr_auth_sign.tobytes()
+                            # sign = std_cert.appr_auth_sign.tobytes()
                             date_gen = rslt_sts.date.strftime("%d-%m-%Y")
-                        else:
-                            sign = b""
+                        # else:
+                        #     sign = b""
                     else:
                         std_cert_id = "0"
                         is_generated = False
@@ -10182,7 +10182,7 @@ class UG_ProvisionalCandidates(APIView):
                         str(verification_data).encode()
                     ).decode()
 
-                    sign = sign.decode()
+                    # sign = sign.decode()
 
                     generation_status = "PENDING"
                     publish_date = '-'
@@ -10316,7 +10316,7 @@ class UG_ProvisionalCandidates(APIView):
                             "exam_name": exm_nm,
                             "user": candidate,
                             "course_name": course_name,
-                            "sign": sign,
+                            # "sign": sign,
                             "grade":ug_grade,
                             "publish_date":publish_date,
                             "verify": encrypted_message,
@@ -10503,7 +10503,7 @@ class UG_ProvisionalCandidates(APIView):
                             ).first()
 
                             date_gen = rslt_sts.date.strftime("%d-%m-%Y")
-                            sign = b""
+                            # sign = b""
                             if std_cert_obj:
                                 std_cert_id = std_cert_obj.id
                                 is_generated = True
@@ -10516,10 +10516,10 @@ class UG_ProvisionalCandidates(APIView):
                                 )
 
                                 if std_cert:
-                                    sign = std_cert.appr_auth_sign.tobytes()
+                                    # sign = std_cert.appr_auth_sign.tobytes()
                                     date_gen = rslt_sts.date.strftime("%d-%m-%Y")
-                                else:
-                                    sign = b""
+                                # else:
+                                #     sign = b""
                             else:
                                 std_cert_id = "0"
                                 is_generated = False
@@ -10529,7 +10529,7 @@ class UG_ProvisionalCandidates(APIView):
                                 str(verification_data).encode()
                             ).decode()
 
-                            sign = sign.decode()
+                            # sign = sign.decode()
 
                             generation_status = "PENDING"
                             if is_generated:
@@ -10565,7 +10565,7 @@ class UG_ProvisionalCandidates(APIView):
                                 "course_name": course_name,
                                 # "total_ccpa":total_ccpa, ## X ##
                                 # "proced_result":result, ## X ##
-                                "sign": sign,
+                                # "sign": sign,
                                 "grade":grade_class,
                                 "verify": encrypted_message,
                                 "programmeClassid":prg_class_id
@@ -10839,7 +10839,7 @@ class GenerateUGConsolidate(APIView):
                     is_consolidated=True
                 ).first()
                 date_gen = rslt_sts.date.strftime("%d-%m-%Y")
-                sign = b""
+                # sign = b""
                 if std_cert_obj:
                     std_cert_id = std_cert_obj.id
                     is_generated = True
@@ -10852,10 +10852,10 @@ class GenerateUGConsolidate(APIView):
                     )
 
                     if std_cert:
-                        sign = std_cert.appr_auth_sign.tobytes()
+                        # sign = std_cert.appr_auth_sign.tobytes()
                         date_gen = rslt_sts.date.strftime("%d-%m-%Y")
-                    else:
-                        sign = b""
+                    # else:
+                    #     sign = b""
                 else:
                     std_cert_id = "0"
                     is_generated = False
@@ -10865,7 +10865,7 @@ class GenerateUGConsolidate(APIView):
                     str(verification_data).encode()
                 ).decode()
 
-                sign = sign.decode()
+                # sign = sign.decode()
 
                 generation_status = "PENDING"
                 if is_generated:
@@ -12299,7 +12299,7 @@ class GenerateUGConsolidate(APIView):
                                 "generation_status": generation_status,
                                 "exam_reg": exam_reg.id,
                                 "verify": encrypted_message,
-                                "sign": sign,
+                                # "sign": sign,
                                 "gen_date": date_gen,
                                 "course_pass": "FAILED"
                                 # "apprvl_date": signed_date,
@@ -12965,7 +12965,7 @@ class GenerateUGConsolidate(APIView):
                             "generation_status": generation_status,
                             "exam_reg": exam_reg.id,
                             "verify": encrypted_message,
-                            "sign": sign,
+                            # "sign": sign,
                             "gen_date": date_gen,
                             "course_pass": course_pass,
                             "attenddancegrade":reformatted_data,
@@ -14653,7 +14653,7 @@ class GenerateUGConsolidate(APIView):
                                 "generation_status": generation_status,
                                 "exam_reg": exam_reg.id,
                                 "verify": encrypted_message,
-                                "sign": sign,
+                                # "sign": sign,
                                 "gen_date": date_gen,
                                 "course_pass": "FAILED"
                                 # "apprvl_date": signed_date,
@@ -15296,7 +15296,7 @@ class GenerateUGConsolidate(APIView):
                             "generation_status": generation_status,
                             "exam_reg": exam_reg.id,
                             "verify": encrypted_message,
-                            "sign": sign,
+                            # "sign": sign,
                             "gen_date": date_gen,
                             "course_pass": course_pass,
                             "csscgpa":cgpa,
@@ -16982,7 +16982,7 @@ class GenerateUGConsolidate(APIView):
                                 "generation_status": generation_status,
                                 "exam_reg": exam_reg.id,
                                 "verify": encrypted_message,
-                                "sign": sign,
+                                # "sign": sign,
                                 "gen_date": date_gen,
                                 "course_pass": "FAILED"
                                 # "apprvl_date": signed_date,
@@ -17853,7 +17853,7 @@ class GenerateUGConsolidate(APIView):
                             "generation_status": generation_status,
                             "exam_reg": exam_reg.id,
                             "verify": encrypted_message,
-                            "sign": sign,
+                            # "sign": sign,
                             "gen_date": date_gen,
                             "course_pass": course_pass,
                             "consolgradecard":consolgradecard if prgm_type_id == 7 and prg_grp_id ==3 else "",
@@ -18013,7 +18013,7 @@ class UGConsolidate(APIView):
                     # mark_list_type=mark_list_type,
                     stud_mark_list=temp,
                     appr_auth=appr_auth,
-                    appr_auth_sign=sign,
+                    # appr_auth_sign=sign,
                     description="",
                     created_by=user,
                     created_on=created_on,
@@ -18293,12 +18293,12 @@ class BtechDetailedMarklist(APIView):
                     date_gen = rslt_sts.date.strftime("%d-%m-%Y")
                     
                     if std_cert:
-                        sign = std_cert.appr_auth_sign.tobytes()
+                        # sign = std_cert.appr_auth_sign.tobytes()
                         date_gen = rslt_sts.date.strftime("%d-%m-%Y")
                         
-                    else:
-                        sign = b""
-                    sign = sign.decode()
+                    # else:
+                    #     sign = b""
+                    # sign = sign.decode()
 
                     generation_status = "PENDING"
                     if is_generated:
@@ -19939,7 +19939,7 @@ class BtechDetailedMarklist(APIView):
                             "generation_status": generation_status,
                             "exam_reg": exam_reg.id,
                             "verify": encrypted_message,
-                            "sign": sign,
+                            # "sign": sign,
                             "gen_date": date_gen,
                             "course_pass": "FAILED"
                             # "apprvl_date": signed_date,
@@ -20968,7 +20968,7 @@ class MarklistPortal(APIView):
                     date_gen = rslt_sts.date.strftime("%d-%m-%Y")
 
                     if std_cert:
-                        sign = std_cert.appr_auth_sign.tobytes()
+                        # sign = std_cert.appr_auth_sign.tobytes()
                         date_gen = rslt_sts.date.strftime("%d-%m-%Y")
                     else:
                         # sign = std_cert.appr_auth_sign.tobytes()
@@ -20979,7 +20979,7 @@ class MarklistPortal(APIView):
                             {},
                             status_code=status.HTTP_200_OK,
                         )
-                    sign = sign.decode()
+                    # sign = sign.decode()
                     encrypted_message = f"{settings.BASE_FILE_PATH}verification/certificate-verification"
                 ##------Student Result View------##
                 else:
@@ -20996,7 +20996,7 @@ class MarklistPortal(APIView):
                     #         )
                     # ##------------ Block Student Result View -END- ------------##
 
-                    sign = ""
+                    # sign = ""
                     is_generated = True
                     encrypted_message = ""
                     date_gen = ""
@@ -22131,7 +22131,7 @@ class MarklistPortal(APIView):
                             "generation_status": generation_status,
                             "exam_reg": exam_reg.id,
                             "verify": encrypted_message,
-                            "sign": sign,
+                            # "sign": sign,
                             "gen_date": date_gen,
                             "course_pass": "FAILED"
                             # "apprvl_date": signed_date,
@@ -23933,7 +23933,7 @@ class MarklistPortal(APIView):
                             "generation_status": generation_status,
                             "exam_reg": exam_reg.id,
                             "verify": encrypted_message,
-                            "sign": sign,
+                            # "sign": sign,
                             "gen_date": date_gen,
                             "course_pass": "FAILED"
                             # "apprvl_date": signed_date,
@@ -26843,7 +26843,7 @@ class MarklistPortal(APIView):
                                 "generation_status": generation_status,
                                 "exam_reg": exam_reg.id,
                                 "verify": encrypted_message,
-                                "sign": sign,
+                                # "sign": sign,
                                 "gen_date": date_gen,
                                 "course_pass": "FAILED"
                                 # "apprvl_date": signed_date,
@@ -27982,7 +27982,7 @@ class ConsolidatedPortal(APIView):
                     ).first()
                     
                     date_gen = rslt_sts.date.strftime("%d-%m-%Y")
-                    sign = b""
+                    # sign = b""
                     if std_cert_obj:
                         std_cert_id = std_cert_obj.id
                         is_generated = True
@@ -27995,10 +27995,10 @@ class ConsolidatedPortal(APIView):
                         )
 
                         if std_cert:
-                            sign = std_cert.appr_auth_sign.tobytes()
+                            # sign = std_cert.appr_auth_sign.tobytes()
                             date_gen = rslt_sts.date.strftime("%d-%m-%Y")
-                        else:
-                            sign = b""
+                        # else:
+                        #     sign = b""
                     else:
                         # std_cert_id = 12
                         # is_generated = True
@@ -28016,7 +28016,7 @@ class ConsolidatedPortal(APIView):
                     # ).decode()
                     encrypted_message = f"{settings.BASE_FILE_PATH}verification/certificate-verification"
 
-                    sign = sign.decode()
+                    # sign = sign.decode()
                     
                     generation_status = "PENDING"
                     if is_generated:
@@ -29660,7 +29660,7 @@ class ConsolidatedPortal(APIView):
                                 "generation_status": generation_status,
                                 "exam_reg": exam_reg.id,
                                 "verify": encrypted_message,
-                                "sign": sign,
+                                # "sign": sign,
                                 "gen_date": date_gen,
                                 "course_pass": "FAILED"
                                 # "apprvl_date": signed_date,
@@ -30819,7 +30819,7 @@ class ConsolidatedPortal(APIView):
                         ).first()
                     
                         date_gen = rslt_sts.date.strftime("%d-%m-%Y")
-                        sign = b""
+                        # sign = b""
                         if std_cert_obj:
                             std_cert_id = std_cert_obj.id
                             is_generated = True
@@ -30832,10 +30832,10 @@ class ConsolidatedPortal(APIView):
                             )
 
                             if std_cert:
-                                sign = std_cert.appr_auth_sign.tobytes()
+                                # sign = std_cert.appr_auth_sign.tobytes()
                                 date_gen = rslt_sts.date.strftime("%d-%m-%Y")
-                            else:
-                                sign = b""
+                            # else:
+                            #     sign = b""
                         else:
                             # std_cert_id = 12
                             # is_generated = True
@@ -30853,7 +30853,7 @@ class ConsolidatedPortal(APIView):
                         # ).decode()
                         encrypted_message = f"{settings.BASE_FILE_PATH}verification/certificate-verification"
 
-                        sign = sign.decode()
+                        # sign = sign.decode()
 
                     
                         generation_status = "PENDING"
@@ -32112,7 +32112,7 @@ class ConsolidatedPortal(APIView):
                                     "generation_status": generation_status,
                                     "exam_reg": exam_reg.id,
                                     "verify": encrypted_message,
-                                    "sign": sign,
+                                    # "sign": sign,
                                     "gen_date": date_gen,
                                     "course_pass": "FAILED"
                                     # "apprvl_date": signed_date,
@@ -32964,7 +32964,7 @@ class ConsolidatedPortal(APIView):
                     # #f"{std_cert=}")
                     date_gen = rslt_sts.date.strftime("%d-%m-%Y")
                     if std_cert:
-                        sign = std_cert.appr_auth_sign.tobytes()
+                        # sign = std_cert.appr_auth_sign.tobytes()
                         date_gen = rslt_sts.date.strftime("%d-%m-%Y")
                     else:
                         return format_response(
@@ -32973,7 +32973,7 @@ class ConsolidatedPortal(APIView):
                             {},
                             status_code=status.HTTP_200_OK,
                         )
-                    sign = sign.decode()
+                    # sign = sign.decode()
 
                     generation_status = "PENDING"
                     if is_generated:
@@ -34299,7 +34299,7 @@ class ConsolidatedPortal(APIView):
                             "generation_status": generation_status,
                             "exam_reg": exam_reg.id,
                             "verify": encrypted_message,
-                            "sign": sign,
+                            # "sign": sign,
                             "gen_date": date_gen,
                             "course_pass": "FAILED"
                             # "apprvl_date": signed_date,
@@ -34953,7 +34953,7 @@ class PercentagePortal(APIView):
                     # #f"{std_cert=}")
                     date_gen = rslt_sts.date.strftime("%d-%m-%Y")
                     if std_cert:
-                        sign = std_cert.appr_auth_sign.tobytes()
+                        # sign = std_cert.appr_auth_sign.tobytes()
                         date_gen = rslt_sts.date.strftime("%d-%m-%Y")
                     else:
                         return format_response(
@@ -34962,7 +34962,7 @@ class PercentagePortal(APIView):
                             {},
                             status_code=status.HTTP_200_OK,
                         )
-                    sign = sign.decode()
+                    # sign = sign.decode()
 
                     generation_status = "PENDING"
                     publish_date = '-'
@@ -35257,7 +35257,7 @@ class PercentagePortal(APIView):
                     # #f"{std_cert=}")
                     date_gen = rslt_sts.date.strftime("%d-%m-%Y")
                     if std_cert:
-                        sign = std_cert.appr_auth_sign.tobytes()
+                        # sign = std_cert.appr_auth_sign.tobytes()
                         date_gen = rslt_sts.date.strftime("%d-%m-%Y")
                     else:
                         return format_response(
@@ -35266,7 +35266,7 @@ class PercentagePortal(APIView):
                             {},
                             status_code=status.HTTP_200_OK,
                         )
-                    sign = sign.decode()
+                    # sign = sign.decode()
 
                     generation_status = "PENDING"
                     publish_date = '-'
@@ -35422,7 +35422,7 @@ class PercentagePortal(APIView):
                             "generation_status": generation_status,
                             "exam_reg": exam_reg.id,
                             "verify": encrypted_message,
-                            "sign": sign,
+                            # "sign": sign,
                             "gen_date": publish_date,
                             "result_status": "PASSED" if resstatus==True else "FAILED", 
                             "prgmGroupId":prgm_group_id,
