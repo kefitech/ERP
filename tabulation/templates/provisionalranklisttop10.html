@@ -637,7 +637,14 @@
         else {
           document.getElementById('db2').style.display = 'block'
           var table = $('#style-3').DataTable();
-          $('#style-3').dataTable().fnClearTable();
+          if (Progm_type == '7' && Prgm_grp == '3') {
+            $("#style-3 thead th:nth-child(6)").html('<span style="text-transform: none;">CCPA(s)</span>');
+          }
+          else {
+            $("#style-3 thead th:nth-child(6)").html('<span style="text-transform: none;">Total</span>');
+          }
+          // $('#style-3').dataTable().fnClearTable();
+          table.clear().draw();
 
           var slno = 1
           for (i = 0; i < res.data.ranklist.length; i++) {
@@ -647,6 +654,8 @@
 
 
           }
+          // table.draw(); // Redraw the table with updated data
+
         }
       },
       error: function (xhr, errmsg, err) {
