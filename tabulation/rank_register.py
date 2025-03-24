@@ -552,6 +552,8 @@ class RankGeneratePrint(ListAPIView):
                                         'exam_name': exam.title,
                                         'exam_month': exam.month,
                                         'exam_year': exam.year,
+                                        "pgmtype":pgmtype,
+                                        "pgmgrp":pgmgrp,
                                         # 'rank': i['rank'],
                                         'programme': prg.title,
                                         'candidate_code': i['candidate_code'],
@@ -1006,6 +1008,8 @@ class RankGenerateTop10Print(ListAPIView):
                                     'exam_name': exam.title,
                                     'exam_month': exam.month,
                                     'exam_year': exam.year,
+                                    "pgmtype":pgmtype,
+                                    "pgmgrp":pgmgrp,
                                     # 'rank': i['rank'],
                                     'programme': prg.title,
                                     'candidate_code': i['candidate_code'],
@@ -1023,7 +1027,6 @@ class RankGenerateTop10Print(ListAPIView):
                                     'class':i['class'],
                                     'final':final
                                 })
-                            
                         except requests.exceptions.RequestException as e:
                             logger.error(e, exc_info=True)
                             print(f'Request error: {e}')
@@ -1423,6 +1426,8 @@ class ProvisionalRankListPrint(ListAPIView):
                                 'exam_month': exam.month,
                                 'exam_year': exam.year,
                                 # 'rank': i.rank,
+                                "pgmtype":pgmtype,
+                                "pgmgrp":pgmgrp,
                                 'programme': prg.title,
                                 'candidate_code': i.candidate_code,
                                 'student_image' : image_url,
@@ -1490,6 +1495,8 @@ class ProvisionalRankListPrint(ListAPIView):
                                     'exam_name': exam.title,
                                     'exam_month': exam.month,
                                     'exam_year': exam.year,
+                                    "pgmtype":pgmtype,
+                                    "pgmgrp":pgmgrp,
                                     # 'rank': i.rank,
                                     'programme': prg.title,
                                     'candidate_code': i.candidate_code,
