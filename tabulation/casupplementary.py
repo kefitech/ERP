@@ -669,28 +669,28 @@ class CasupplyExamRegCheck(ListAPIView):
 # API for Allocating CA_ESA_ Mark ....
     
 class CasupplyMarkAllocation(ListAPIView):
-
+    @transaction.atomic    
     def post(self,request):
         try:
             candid = request.data.get("candidatecode")
             examcode=request.data.get("examcode")
             courseid = request.data.get("course")
-            camark = request.data.get("ca_mark")
-            esamark = request.data.get("esa_mark")
+            camarkorginal = request.data.get("ca_mark")
+            esamarkorginal = request.data.get("esa_mark")
             semester = request.data.get("semester")
             pgmcode = candid[:3]
-           
+            exam = Examination.objects.filter(code=examcode).first()
+            new_internal_mark = mark_encryption(camarkorginal)
+            esamark = mark_encryption(esamarkorginal)
+            decrypted_mark = mark_decrypt(new_internal_mark)
 
-            #taking examcode from studentsemester. 
-           
-            # Check if the exam registration exists
+        # Check if the exam registration exists
             exam_reg=ExamRegistration.objects.filter(
-                   exam__code = examcode,
-                    student_semester__student_details__candidate_code=candid
-                   
+                exam__code = examcode,
+                student_semester__student_details__candidate_code=candid
+                
                 ).first()
-                    
-          
+            
             # Fetch the StudentSemesterCourse object (assumed based on course name)
             student_semester_course = StudentSemesterCourse.objects.filter(
                 prgm_sem_course__course_id=courseid,
@@ -699,118 +699,168 @@ class CasupplyMarkAllocation(ListAPIView):
                 student_semester__student_details__candidate_code=candid
             ).first()
 
-            exam_center = ExaminationCenter.objects.get(
-                    College=student_semester_course.student_semester.colg_batch_prgm_sem.college_batch_prgm.college_programm.college_department.college
-                    )
-
-
-            coursecode = CourseMaster.objects.filter(
-                id=courseid,
-            ).first()
-
             internal_mark_type = ExamRegistrationTypeMaster.objects.filter(code=103).first()
-            exam_reg_course_mapper = ExamRegistrationCourseMapper.objects.filter(exam_registration = exam_reg,
-                exam_type = internal_mark_type,
-                student_semester_course = student_semester_course).first()
-            
-            if exam_reg_course_mapper:
-                exam_reg_course_mapper.status_id = PRESENT_STATE
-                exam_reg_course_mapper.updated_on=timezone.now()
-            else :  
-                exam_reg_course_mapper = ExamRegistrationCourseMapper.objects.create(
-                exam_registration = exam_reg,
-                exam_type = internal_mark_type,
-                student_semester_course = student_semester_course,
-                comments="CA Supplementary Registration",
-                status_id = PRESENT_STATE,
-                created_on=timezone.now(),
-                created_by=request.user)  
-            
-            student_programme = student_semester_course.student_semester.colg_batch_prgm_sem.college_batch_prgm.college_programm.programme
-            
-            reg_date_string = datetime.now().strftime("%Y%m%d%H%M%S")
-            dfn_data = { "ccode":candid, "ecode":examcode, "cencode":exam_center.code, 
-                            "crscode":coursecode.code, "pgmcode":student_programme.code, "datetime":reg_date_string }
 
-            false_num = txt_encrypt(json.dumps(dfn_data))
-            digital_false_num = DigitalFalseNumber.objects.filter(
-                exam_registration_course=exam_reg_course_mapper, 
-                ).first()
-            
-            if not digital_false_num:
-                digital_false_num = DigitalFalseNumber(
-                    exam_registration_course=exam_reg_course_mapper, 
-                    false_number=false_num, 
-                    description="NA", 
-                    comments='CA Supplementary',
-                    created_on=timezone.now(),
-                    created_by=request.user)
-                digital_false_num.save()
-            
-            
-            exam = Examination.objects.filter(code=examcode).first()
-            new_internal_mark = mark_encryption(camark)
-            esamark = mark_encryption(esamark)
-            decrypted_mark = mark_decrypt(new_internal_mark)
-            
-            stud_sem_int_mrk = StudentSemesterCourseInternalMark.objects.filter(student_semester_course=student_semester_course).first()
-            stud_sem_int_mrk.old_internal = stud_sem_int_mrk.internal_mark
-            stud_sem_int_mrk.internal_mark = new_internal_mark
-            stud_sem_int_mrk.internal_mark_type = internal_mark_type
-            stud_sem_int_mrk.updated_on = timezone.now()
-            stud_sem_int_mrk.exam = exam
-            stud_sem_int_mrk.save()
-            
-            false_number_mark = FalseNumberMark.objects.filter(
-                digital_false_no = digital_false_num,
-            ).first()
+            #For internal courses
+            if student_semester_course.prgm_sem_course.course.course_type.id == 13 and camarkorginal != '':   
+                stud_sem_int_mrk = StudentSemesterCourseInternalMark.objects.filter(student_semester_course=student_semester_course).first()
+                stud_sem_int_mrk.old_internal = stud_sem_int_mrk.internal_mark
+                stud_sem_int_mrk.internal_mark = new_internal_mark
+                stud_sem_int_mrk.internal_mark_type = internal_mark_type
+                stud_sem_int_mrk.updated_on = timezone.now()
+                stud_sem_int_mrk.exam = exam
+                stud_sem_int_mrk.save()
 
-            if false_number_mark:
+                exam_reg_course_mapper = ExamRegistrationCourseMapper.objects.filter(exam_registration = exam_reg,
+                    exam_type = internal_mark_type,
+                    student_semester_course = student_semester_course).first()
                 
-                
-
-                mark_copy = OldFalseNumberMarkCopy.objects.create(
-                    digital_false_no = false_number_mark.digital_false_no,
-                    pass_min_diff = false_number_mark.pass_min_diff,
-                    qp_code = false_number_mark.qp_code,
-                    mark = false_number_mark.mark,
-                    result_status = false_number_mark.result_status,
-                    student_semester_course = student_semester_course.id,
-                    is_locked = false_number_mark.is_locked,
-                    comments='CA Supplementary mark edit',
+                if exam_reg_course_mapper:
+                    exam_reg_course_mapper.status_id = PRESENT_STATE
+                    exam_reg_course_mapper.updated_on=timezone.now()
+                else :  
+                    exam_reg_course_mapper = ExamRegistrationCourseMapper.objects.create(
+                    exam_registration = exam_reg,
+                    exam_type = internal_mark_type,
+                    student_semester_course = student_semester_course,
+                    comments="CA Supplementary Registration",
+                    status_id = PRESENT_STATE,
                     created_on=timezone.now(),
-                    created_by=request.user)
-                mark_copy.save()
+                    created_by=request.user) 
 
-                false_number_mark.mark = esamark
-                false_number_mark.save() 
-                # is_mark_copy_exist = FalseNumberMark.objects.filter(
-                #     digital_false_no = false_number_mark.digital_false_no).exists()
-            
-                
-            else :
-               false_number_mark = FalseNumberMark.objects.create(
-                    digital_false_no = digital_false_num,
-                    mark = esamark,
-                    result_status = False,
-                    is_locked = False,
-                    comments='CA Supplementary mark edit',
-                    created_on=timezone.now(),
-                    created_by=request.user )
-            
-
-              
-            msg=1
-
-
-            
-            return format_response(
+                msg = 1
+                return format_response(
                 True,
                 FETCH_SUCCESS_MSG,
                 data={'msg':msg},
                 status_code=status.HTTP_200_OK,
-                template_name="casupplementary.html"
-            )
+                template_name="casuppcorrected.html"
+                )
+            
+            #Condition for checking whether ca or esa mark are empty
+            elif camarkorginal == '' or esamarkorginal == '':
+                msg = 2
+                return format_response(
+                True,
+                FETCH_SUCCESS_MSG,
+                data={'msg':msg},
+                status_code=status.HTTP_200_OK,
+                template_name="casuppcorrected.html"
+                )
+
+            #For other courses
+            else:                                                 
+                exam_center = ExaminationCenter.objects.get(
+                        College=student_semester_course.student_semester.colg_batch_prgm_sem.college_batch_prgm.college_programm.college_department.college
+                        )
+
+
+                coursecode = CourseMaster.objects.filter(
+                    id=courseid,
+                ).first()
+
+                stud_sem_int_mrk = StudentSemesterCourseInternalMark.objects.filter(student_semester_course=student_semester_course).first()
+                stud_sem_int_mrk.old_internal = stud_sem_int_mrk.internal_mark
+                stud_sem_int_mrk.internal_mark = new_internal_mark
+                stud_sem_int_mrk.internal_mark_type = internal_mark_type
+                stud_sem_int_mrk.updated_on = timezone.now()
+                stud_sem_int_mrk.exam = exam
+                stud_sem_int_mrk.save()
+
+                exam_reg_course_mapper = ExamRegistrationCourseMapper.objects.filter(exam_registration = exam_reg,
+                    exam_type = internal_mark_type,
+                    student_semester_course = student_semester_course).first()
+                
+                if exam_reg_course_mapper:
+                    exam_reg_course_mapper.status_id = PRESENT_STATE
+                    exam_reg_course_mapper.updated_on=timezone.now()
+                else :  
+                    exam_reg_course_mapper = ExamRegistrationCourseMapper.objects.create(
+                    exam_registration = exam_reg,
+                    exam_type = internal_mark_type,
+                    student_semester_course = student_semester_course,
+                    comments="CA Supplementary Registration",
+                    status_id = PRESENT_STATE,
+                    created_on=timezone.now(),
+                    created_by=request.user)  
+                
+                student_programme = student_semester_course.student_semester.colg_batch_prgm_sem.college_batch_prgm.college_programm.programme
+                
+                reg_date_string = datetime.now().strftime("%Y%m%d%H%M%S")
+                dfn_data = { "ccode":candid, "ecode":examcode, "cencode":exam_center.code, 
+                                "crscode":coursecode.code, "pgmcode":student_programme.code, "datetime":reg_date_string }
+
+                false_num = txt_encrypt(json.dumps(dfn_data))
+                digital_false_num = DigitalFalseNumber.objects.filter(
+                    exam_registration_course=exam_reg_course_mapper, 
+                    ).first()
+                
+                if not digital_false_num:
+                    digital_false_num = DigitalFalseNumber(
+                        exam_registration_course=exam_reg_course_mapper, 
+                        false_number=false_num, 
+                        description="NA", 
+                        comments='CA Supplementary',
+                        created_on=timezone.now(),
+                        created_by=request.user)
+                    digital_false_num.save()
+                
+                stud_sem_int_mrk = StudentSemesterCourseInternalMark.objects.filter(student_semester_course=student_semester_course).first()
+                stud_sem_int_mrk.old_internal = stud_sem_int_mrk.internal_mark
+                stud_sem_int_mrk.internal_mark = new_internal_mark
+                stud_sem_int_mrk.internal_mark_type = internal_mark_type
+                stud_sem_int_mrk.updated_on = timezone.now()
+                stud_sem_int_mrk.exam = exam
+                stud_sem_int_mrk.save()
+                
+                false_number_mark = FalseNumberMark.objects.filter(
+                    digital_false_no = digital_false_num,
+                ).first()
+
+                if false_number_mark:                
+
+                    mark_copy = OldFalseNumberMarkCopy.objects.create(
+                        digital_false_no = false_number_mark.digital_false_no,
+                        pass_min_diff = false_number_mark.pass_min_diff,
+                        qp_code = false_number_mark.qp_code,
+                        mark = false_number_mark.mark,
+                        result_status = false_number_mark.result_status,
+                        student_semester_course = student_semester_course.id,
+                        is_locked = false_number_mark.is_locked,
+                        comments='CA Supplementary mark edit',
+                        created_on=timezone.now(),
+                        created_by=request.user)
+                    mark_copy.save()
+
+                    false_number_mark.mark = esamark
+                    false_number_mark.save() 
+                    # is_mark_copy_exist = FalseNumberMark.objects.filter(
+                    #     digital_false_no = false_number_mark.digital_false_no).exists()
+                
+                    
+                else :
+                    false_number_mark = FalseNumberMark.objects.create(
+                            digital_false_no = digital_false_num,
+                            mark = esamark,
+                            result_status = False,
+                            is_locked = False,
+                            comments='CA Supplementary mark edit',
+                            created_on=timezone.now(),
+                            created_by=request.user )
+                
+
+                
+                msg=1
+
+
+                
+                return format_response(
+                    True,
+                    FETCH_SUCCESS_MSG,
+                    data={'msg':msg},
+                    status_code=status.HTTP_200_OK,
+                    template_name="casupplementary.html"
+                )
 
         except Exception as e:
             logger.error(e, exc_info=True)
