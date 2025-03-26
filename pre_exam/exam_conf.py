@@ -548,8 +548,9 @@ class PrgmwiseSchemeAdmissionYearList(ListAPIView):
         prgm_id= request.data['programme_id']
         scheme_id=request.data['scheme_id']
         obj_data = UniversityRegulationSchemeProgramme.objects.filter(programme = prgm_id,scheme=scheme_id).all()        
-        serialized_data = UniversityRegulationSchemeProgrammeSerializer(obj_data,many = True)
-        return format_response(True,"success",data={"scheme_list":serialized_data.data},status_code=status.HTTP_201_CREATED,template_name='exam_scheme_ajax.html')
+        serialized_data = UniversityRegulationSchemeProgrammeSerializer(obj_data,many = True).data
+        serialdata = unique_everseen(list(serialized_data))
+        return format_response(True,"success",data={"scheme_list":serialdata},status_code=status.HTTP_201_CREATED,template_name='exam_scheme_ajax.html')
         
       except Exception as e: 
         return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST,template_name='exam_scheme_ajax.html')
