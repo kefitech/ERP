@@ -6,6 +6,7 @@ from django.db.models import Prefetch
 from django.utils import timezone
 from iteration_utilities import unique_everseen
 from venv import create
+from datetime import timedelta
 
 # from numpy import delete
 from rest_framework import status  # basically sent back status
@@ -37,8 +38,8 @@ class Extmarkchairmanview(ListAPIView):
         try:
 
             user = request.user
-
-            userids=ExtTeacherAllocation.objects.filter(status_id=80).all()
+            four_months_ago = timezone.now() - timedelta(days=100)
+            userids=ExtTeacherAllocation.objects.filter(status_id=80,created_on__gte=four_months_ago).all()
             print("////////",userids)
 
             fullnames=[]
@@ -85,8 +86,9 @@ class ExtzoneviewFetch(ListAPIView):
             user = request.user
             chairman = request.data.get("chairman")
             print("////////",chairman)
-          
-            extteachobj=ExtTeacherAllocation.objects.filter(parent_id=chairman).all()
+            four_months_ago = timezone.now() - timedelta(days=100)
+
+            extteachobj=ExtTeacherAllocation.objects.filter(parent_id=chairman,created_on__gte=four_months_ago).all()
             print("////////",extteachobj)
 
             fullnames=[]
@@ -126,8 +128,9 @@ class ExttchviewFetch(ListAPIView):
             user = request.user
             zonechairman = request.data.get("zonechairman")
             print("8888888888", zonechairman)
-            
-            extteachobj = ExtTeacherAllocation.objects.filter(parent_id=zonechairman).all()
+            four_months_ago = timezone.now() - timedelta(days=100)
+
+            extteachobj = ExtTeacherAllocation.objects.filter(parent_id=zonechairman,created_on__gte=four_months_ago).all()
             print("////////", extteachobj)
 
             usr_lst = []
