@@ -1354,8 +1354,7 @@ class StudentRankSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = StudentSemester
-        fields = ['id','student_full_name','student_image','student_address','candidate_code',
-            'programme','programme_id', 'college_name', 'college_code', 'mark_details']
+        fields = ['id','student_full_name','student_image','student_address','candidate_code','programme','programme_id', 'college_name', 'college_code', 'mark_details']
 
         extra_kwargs = {
             'created_on': {'write_only': True},
@@ -1400,12 +1399,17 @@ class StudentRankSerializer(serializers.ModelSerializer):
     def get_mark_details(self, obj):
         try:
             StudentSemesterobj=StudentSemester.objects.filter(student_details=obj.student_details,status_id=PASSED).order_by('student_details__candidate_code')
-            stud_sem_list=[i.id for i in StudentSemesterobj]
-
+            stud_sem_list=[i.id for i in StudentSemesterobj]        
+            
             sgpa_exam_reg=SGPA.objects.filter(
                 student_semester__in=stud_sem_list
                 ).values_list('exam_reg_id',flat=True)
-
+            
+            #Taking grace marks to subtract from total marks
+            stud_grc_mrk = StudentGraceMark.objects.filter(
+                digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details=obj.student_details)
+            total_grc_mark = sum(float(mark_decrypt(i.mark)) for i in stud_grc_mrk) 
+            
             exam_reg_list = ExamRegistrationCourseMapper.objects.filter(
                 exam_registration_id__in=sgpa_exam_reg,
                 exam_type__code=EXAM_TYPE_REGULAR
@@ -1417,7 +1421,7 @@ class StudentRankSerializer(serializers.ModelSerializer):
             for y in student_sgpa:
                 sgpa_serializer=ResultSGPASerializer(y).data
                 if sgpa_serializer['status']==48:
-                    tot_mark=float(total_mark)+float(sgpa_serializer['totalmarks'])
+                    tot_mark=float(total_mark)+float(sgpa_serializer['totalmarks']) - float(total_grc_mark)
                     total_mark = round(float(tot_mark), 2)
 
                 else:

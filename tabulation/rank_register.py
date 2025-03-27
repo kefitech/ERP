@@ -94,15 +94,7 @@ class RankGenerateview(ListAPIView):
                             ).select_related('student_semester_course__student_semester__student_details'
                             ).distinct('student_semester_course__student_semester__student_details')
                 supply_stud_det =[i.student_semester_course.student_semester.student_details for i in suppexmregcrs]
-                grcmrkexmreg = ExamRegistrationCourseMapper.objects.filter(
-                            student_semester_course__student_semester__student_details__in = stud_details_list ,
-                            ).select_related('student_semester_course__student_semester__student_details')
-                grc_mrk = StudentGraceMark.objects.filter(
-                    digital_false_no__exam_registration_course__in=grcmrkexmreg,
-                    status_id = 1
-                ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details'
-                ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
-                grc_mrk_stud_det = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in grc_mrk]
+        
                 failedstudents = StudentSemesterCourse.objects.filter(
                     student_semester__student_details__in = stud_details_list,
                     status_id = 49
@@ -113,12 +105,12 @@ class RankGenerateview(ListAPIView):
                 readmitted_stud = StudentDetail.objects.filter(comments__istartswith = 're')
                 readmitted_studlist = [i for i in readmitted_stud]
                 
-                modmark = StudentModerationMark.objects.filter(
-                            digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in = stud_details_list ,
-                            ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details'
-                            ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
-                mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
-                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det and i not in failedstudents 
+                # modmark = StudentModerationMark.objects.filter(
+                #             digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in = stud_details_list ,
+                #             ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details'
+                #             ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
+                # mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
+                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in failedstudents 
                                         and i not in readmitted_stud_list and i not in readmitted_studlist]
 
                 student_sem=StudentSemester.objects.filter(student_details__in=student_details_list)
@@ -448,15 +440,6 @@ class RankGeneratePrint(ListAPIView):
                                 ).select_related('student_semester_course__student_semester__student_details'
                                 ).distinct('student_semester_course__student_semester__student_details')
                     supply_stud_det =[i.student_semester_course.student_semester.student_details for i in suppexmregcrs]
-                    grcmrkexmreg = ExamRegistrationCourseMapper.objects.filter(
-                                student_semester_course__student_semester__student_details__in = stud_details_list ,
-                                ).select_related('student_semester_course__student_semester__student_details')
-                    grc_mrk = StudentGraceMark.objects.filter(
-                        digital_false_no__exam_registration_course__in=grcmrkexmreg,
-                        status_id = 1
-                    ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details'
-                    ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
-                    grc_mrk_stud_det = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in grc_mrk]
                     
                     failedstudents = StudentSemesterCourse.objects.filter(
                     student_semester__student_details__in = stud_details_list,
@@ -468,12 +451,12 @@ class RankGeneratePrint(ListAPIView):
                     readmitted_stud_list = [i.stud_detail_id for i in readmitted_students]
                     readmitted_stud = StudentDetail.objects.filter(comments__istartswith = 're')
                     readmitted_studlist = [i for i in readmitted_stud]
-                    modmark = StudentModerationMark.objects.filter(
-                            digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in = stud_details_list ,
-                            ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details'
-                            ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
-                    mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
-                    student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det and i not in failedstudents 
+                    # modmark = StudentModerationMark.objects.filter(
+                    #         digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in = stud_details_list ,
+                    #         ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details'
+                    #         ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
+                    # mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
+                    student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in failedstudents 
                                             and i not in readmitted_stud_list and i not in readmitted_studlist]
             
                     student_sem=StudentSemester.objects.filter(student_details__in=student_details_list)
@@ -685,16 +668,7 @@ class RankGenerateTop10(ListAPIView):
                             ).select_related('student_semester_course__student_semester__student_details'
                             ).distinct('student_semester_course__student_semester__student_details')
                 supply_stud_det =[i.student_semester_course.student_semester.student_details for i in suppexmregcrs]
-                grcmrkexmreg = ExamRegistrationCourseMapper.objects.filter(
-                            student_semester_course__student_semester__student_details__in = stud_details_list ,
-                            ).select_related('student_semester_course__student_semester__student_details')
-                
-                grc_mrk = StudentGraceMark.objects.filter(
-                    digital_false_no__exam_registration_course__in=grcmrkexmreg,
-                    status_id = 1
-                ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details'
-                ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
-                grc_mrk_stud_det = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in grc_mrk]
+
                 failedstudents = StudentSemesterCourse.objects.filter(
                     student_semester__student_details__in = stud_details_list,
                     status_id = 49
@@ -706,12 +680,12 @@ class RankGenerateTop10(ListAPIView):
                 readmitted_stud = StudentDetail.objects.filter(comments__istartswith = 're')
                 readmitted_studlist = [i for i in readmitted_stud]
                 
-                modmark = StudentModerationMark.objects.filter(
-                            digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in = stud_details_list ,
-                            ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details'
-                            ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
-                mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
-                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det and i not in failedstudents 
+                # modmark = StudentModerationMark.objects.filter(
+                #             digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in = stud_details_list ,
+                #             ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details'
+                #             ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
+                # mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
+                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in failedstudents 
                                             and i not in readmitted_stud_list and i not in readmitted_studlist ]
                     
                 student_sem=StudentSemester.objects.filter(student_details__in=student_details_list)
@@ -904,16 +878,6 @@ class RankGenerateTop10Print(ListAPIView):
                             ).select_related('student_semester_course__student_semester__student_details'
                             ).distinct('student_semester_course__student_semester__student_details')
                 supply_stud_det =[i.student_semester_course.student_semester.student_details for i in suppexmregcrs]
-                grcmrkexmreg = ExamRegistrationCourseMapper.objects.filter(
-                            student_semester_course__student_semester__student_details__in = stud_details_list ,
-                            ).select_related('student_semester_course__student_semester__student_details')
-                grc_mrk = StudentGraceMark.objects.filter(
-                    digital_false_no__exam_registration_course__in=grcmrkexmreg,
-                    status_id = 1
-                ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details'
-                ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
-                grc_mrk_stud_det = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in grc_mrk]
-                
                 failedstudents = StudentSemesterCourse.objects.filter(
                     student_semester__student_details__in = stud_details_list,
                     status_id = 49
@@ -925,12 +889,12 @@ class RankGenerateTop10Print(ListAPIView):
                 readmitted_stud = StudentDetail.objects.filter(comments__istartswith = 're')
                 readmitted_studlist = [i for i in readmitted_stud]
                 
-                modmark = StudentModerationMark.objects.filter(
-                            digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in = stud_details_list ,
-                            ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details'
-                            ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
-                mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
-                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det and i not in failedstudents 
+                # modmark = StudentModerationMark.objects.filter(
+                #             digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in = stud_details_list ,
+                #             ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details'
+                #             ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
+                # mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
+                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det  and i not in failedstudents 
                                             and i not in readmitted_stud_list and i not in readmitted_studlist]           
 
                 student_sem=StudentSemester.objects.filter(student_details__in=student_details_list)
@@ -1584,17 +1548,6 @@ def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
                 supply_stud_det =[i.student_semester_course.student_semester.student_details for i in suppexmregcrs]
                 
 
-                grcmrkexmreg = ExamRegistrationCourseMapper.objects.filter(
-                            student_semester_course__student_semester__student_details__in = stud_details_list ,
-                            ).select_related('student_semester_course__student_semester__student_details')
-                grc_mrk = StudentGraceMark.objects.filter(
-                    digital_false_no__exam_registration_course__in=grcmrkexmreg,
-                    status_id = 1
-                ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details'
-                ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
-            
-                grc_mrk_stud_det = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in grc_mrk]
-                
                 failedstudents = StudentSemesterCourse.objects.filter(
                     student_semester__student_details__in = stud_details_list,
                     status_id = 49
@@ -1606,12 +1559,12 @@ def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
                 readmitted_stud = StudentDetail.objects.filter(comments__istartswith = 're')
                 readmitted_studlist = [i for i in readmitted_stud]
                 
-                modmark = StudentModerationMark.objects.filter(
-                            digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in = stud_details_list ,
-                            ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details'
-                            ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
-                mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
-                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det and i not in failedstudents 
+                # modmark = StudentModerationMark.objects.filter(
+                #             digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in = stud_details_list ,
+                #             ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details'
+                #             ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
+                # mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
+                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in failedstudents 
                                             and i not in readmitted_stud_list and i not in readmitted_studlist]
                 student_sem=StudentSemester.objects.filter(student_details__in=student_details_list)
                 student_sem_list=[y.id for y in student_sem]
@@ -1645,17 +1598,6 @@ def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
                 supply_stud_det =[i.student_semester_course.student_semester.student_details for i in suppexmregcrs]
                 
 
-                grcmrkexmreg = ExamRegistrationCourseMapper.objects.filter(
-                            student_semester_course__student_semester__student_details__in = stud_details_list ,
-                            ).select_related('student_semester_course__student_semester__student_details')
-                grc_mrk = StudentGraceMark.objects.filter(
-                    digital_false_no__exam_registration_course__in=grcmrkexmreg,
-                    status_id = 1
-                ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details'
-                ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
-            
-                grc_mrk_stud_det = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in grc_mrk]
-                
                 failedstudents = StudentSemesterCourse.objects.filter(
                     student_semester__student_details__in = stud_details_list,
                     status_id = 49
@@ -1667,12 +1609,12 @@ def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
                 readmitted_stud = StudentDetail.objects.filter(comments__istartswith = 're')
                 readmitted_studlist = [i for i in readmitted_stud]
                 
-                modmark = StudentModerationMark.objects.filter(
-                            digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in = stud_details_list ,
-                            ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details'
-                            ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
-                mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
-                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det and i not in failedstudents 
+                # modmark = StudentModerationMark.objects.filter(
+                #             digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in = stud_details_list ,
+                #             ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details'
+                #             ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
+                # mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
+                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in failedstudents 
                                             and i not in readmitted_stud_list and i not in readmitted_studlist]
 
                 student_sem=StudentSemester.objects.filter(student_details__in=student_details_list)
@@ -1707,15 +1649,6 @@ def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
                             ).select_related('student_semester_course__student_semester__student_details'
                             ).distinct('student_semester_course__student_semester__student_details')
                 supply_stud_det =[i.student_semester_course.student_semester.student_details for i in suppexmregcrs]
-                grcmrkexmreg = ExamRegistrationCourseMapper.objects.filter(
-                            student_semester_course__student_semester__student_details__in = stud_details_list ,
-                            ).select_related('student_semester_course__student_semester__student_details')
-                grc_mrk = StudentGraceMark.objects.filter(
-                    digital_false_no__exam_registration_course__in=grcmrkexmreg,
-                    status_id = 1
-                ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details'
-                ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
-                grc_mrk_stud_det = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in grc_mrk]
                 
                 failedstudents = StudentSemesterCourse.objects.filter(
                     student_semester__student_details__in = stud_details_list,
@@ -1728,12 +1661,12 @@ def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
                 readmitted_stud = StudentDetail.objects.filter(comments__istartswith = 're')
                 readmitted_studlist = [i for i in readmitted_stud]
                 
-                modmark = StudentModerationMark.objects.filter(
-                            digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in = stud_details_list ,
-                            ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details'
-                            ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
-                mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
-                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in grc_mrk_stud_det and i not in failedstudents 
+                # modmark = StudentModerationMark.objects.filter(
+                #             digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in = stud_details_list ,
+                #             ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details'
+                #             ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
+                # mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
+                student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in failedstudents 
                                             and i not in readmitted_stud_list and i not in readmitted_studlist]
                 
                 student_sem=StudentSemester.objects.filter(student_details__in=student_details_list)
