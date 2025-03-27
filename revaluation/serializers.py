@@ -755,15 +755,17 @@ class RevaluationStatusReportSerializer(serializers.ModelSerializer):
         
     def get_new_mrk(self,obj):
         try:
-            print("CD.. :",obj.revaluation_application.exam_registration.student_semester.student_details.candidate_code)
             scrutiny_obj = RevaluationCourse.objects.filter(digital_false_no=obj.digital_false_no,revaluation_application__revaluation_application_type__code = REV_APPLN_TYPE_SCRUTINY).first()
             
             if obj.status.id in [COMPLETED_STATE,RESULT_GENERATED,RESULT_HOLD,INACTIVE_STATE]:
                 if obj.new_mark != "NA":
                     mark = round_to_nearest_integer(float(mark_decrypt(obj.new_mark)))
                     if scrutiny_obj:
-                        if scrutiny_obj.new_mark is not None:
-                            if scrutiny_obj.new_mark >= obj.new_mark:
+                        if scrutiny_obj.new_mark is not None and scrutiny_obj.new_mark != "NA":
+                            decrypted_value=mark_decrypt(scrutiny_obj.new_mark)
+                            if decrypted_value is not  None:
+                                scrutiny_mark = round_to_nearest_integer(float(decrypted_value))
+                            if scrutiny_mark >= mark:
                                 mark = mark_decrypt(scrutiny_obj.new_mark)
                 else:
                     mark = "No Change"
