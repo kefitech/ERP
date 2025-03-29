@@ -254,8 +254,8 @@ class AnswerSheetPrintingPage(ListAPIView):
                 # template_name='facing_sheet/facing_sheet_pg.html'
                 template_name='facing_sheet/facing_sheet_print_2024_P.html'
             elif answr_gen_typ.title == 'UG-001':
-                template_name='facing_sheet/facing_sheet_ug.html'
-           
+                template_name='facing_sheet/facing_sheet_print_UG.html'
+            print(data,"===data")
             return format_response(
                 True,
                 ANSWER_SHEET_PRINT_SUCCESS_MSG,
@@ -264,6 +264,7 @@ class AnswerSheetPrintingPage(ListAPIView):
                 template_name=template_name
             )
         except Exception as e:
+            print(e,"====error===")
             logger.error(e,exc_info=True)
             return format_response(
                 False,

@@ -1,0 +1,1089 @@
+{% load static %}
+{% load qr_code %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <style>
+            table {
+                margin: auto;
+                width: 100%;
+                border-collapse: collapse;
+            }
+            .border {
+                border: 1px solid gray;
+                text-align: center;
+            }
+            .border-l {
+                /* border-left: 1px solid gray; */
+                border: 1px solid gray;
+                padding: 5px;
+                text-align: center;
+            }
+            .border-qr {
+                border: 1px solid gray;
+                padding: 12px 5px 7px;
+                text-align: center;
+            }
+            .pth {
+                padding: 5.5px 9px;
+            }
+            .inst {
+                border: none;
+                font-size: 15px;
+                text-align: left;
+                margin-top: 20px;
+                margin-bottom: 40px;
+            }
+            .inst-t {
+                padding: 7px 0px;
+            }
+            .inst-th {
+                padding: 5px 0px;
+            }
+            .space {
+                padding: 10px 0px 0px;
+            }
+            .spacez {
+                padding: 3px 0px;
+                border-bottom: 1px dashed gray;
+            }
+            .box {
+                padding: 6px;
+                border: 1px solid gray;
+                margin-top: 5px;
+            }
+            .box1 {
+                padding: 5px;
+                border: 1px solid gray;
+                margin-top: 5px;
+            }
+            .boxz {
+                padding: 10px 30px;
+                border: 1px solid gray;
+            }
+            /* Hide scrollbar for Chrome, Safari and Opera */
+            body::-webkit-scrollbar {
+            display: none;
+            width: 0;
+            height: 0;
+            background: transparent;
+            }
+
+            #rotate {
+                -moz-transform: rotate(-90.0deg);  /* FF3.5+ */
+                -o-transform: rotate(-90.0deg);  /* Opera 10.5 */
+                -webkit-transform: rotate(-90.0deg);  /* Saf3.1+, Chrome */
+                filter:  progid:DXImageTransform.Microsoft.BasicImage(rotation=0.083);  /* IE6,IE7 */
+                -ms-filter: "progid:DXImageTransform.Microsoft.BasicImage(rotation=0.083)"; /* IE8 */
+            }
+            /* Hide scrollbar for IE, Edge and Firefox */
+            html, body {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+            }
+
+            @media print {
+                @page {
+                    size: A3 landscape !important; /* auto is default A3 landscape; */
+                    margin: 0px !important;
+                }
+            }
+            #watermark1 {
+                color: gray;
+                opacity: 0.3;
+                font-size: 37pt;
+                -webkit-transform: rotate(-20deg);
+                -moz-transform: rotate(-20deg);
+                position: absolute;
+                /* width: 100%; */
+                /* height: 100%; */
+                margin: 0;
+                z-index: -1;
+                left:177px;
+                top:879px;
+            }
+            #watermark2 {
+                color: gray;
+                opacity: 0.3;
+                font-size: 37pt;
+                -webkit-transform: rotate(-20deg);
+                -moz-transform: rotate(-20deg);
+                position: absolute;
+                /* width: 100%; */
+                /* height: 100%; */
+                margin: 0;
+                z-index: -1;
+                left:153PX;
+                top:868px;
+            }
+            #watermark3 {
+                color: gray;
+                opacity: 0.3;
+                font-size: 37pt;
+                -webkit-transform: rotate(-20deg);
+                -moz-transform: rotate(-20deg);
+                position: absolute;
+                /* width: 100%; */
+                /* height: 100%; */
+                margin: 0;
+                z-index: -1;
+                left:176px;
+                top:525px;
+            }
+            #watermark4 {
+                color: gray;
+                opacity: 0.3;
+                font-size: 37pt;
+                -webkit-transform: rotate(-20deg);
+                -moz-transform: rotate(-20deg);
+                position: absolute;
+                /* width: 100%; */
+                /* height: 100%; */
+                margin: 0;
+                z-index: -1;
+                left:153PX;
+                top:167px;
+            }
+            .half {
+                width: 50%;
+                padding: 50px;
+                vertical-align: top;
+                position: relative;
+            }
+            .blankline {
+                padding: 16px 0px;
+                border-bottom: 1px dashed gray;
+            }
+            .inst_th_main {
+                text-align: center;
+                font-size: 16px;
+                padding-top: 30px;
+            }
+            .inst_th {
+                text-align: center;
+                font-size: 14px;
+                padding-top: 10px;
+            }
+            .inst_td {
+                text-align: left;
+                font-size: 14px;
+                vertical-align: top;
+                padding: 5px 0px;
+            }
+            .line_text {
+                overflow: hidden;
+                font-size: 9px;
+                color: gray;
+                background-color: #ffffff;
+            }
+            .line_vert {
+                color: gray;
+                -webkit-transform: rotate(-90deg);
+                -moz-transform: rotate(-90deg);
+                position: absolute;
+                left:-444px;
+                bottom  :438px;
+            }
+            .text_vert {
+                writing-mode: vertical-lr;
+                -ms-writing-mode: tb-rl;
+                transform: rotate(180deg);
+            }
+        </style>
+    </head>
+    <body>
+        <!-- BEGIN -->
+        {% for x in data %}
+
+        <section class="main">
+            <table>
+                <tr>
+                    <td class="half">
+                        <table class="border" class="border" style="text-align: center; font-size: 13px;">
+                            <h1 id="watermark4">FOURTH EVALUATOR</h1>
+                            <tr>
+                                <th rowspan="3" style="padding: 1px; width: 20px;vertical-align: top;"><img src="{% qr_url_from_text x.qr_data %}" width="73px;" height="73px;"></th>
+                                <th rowspan="2" class="border-l" style=" padding: 1px;"><span class="text_vert" style="font-size: 12px;">A<br>PART</span></th>
+                                <th class="border-l pth">Qn.</th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th rowspan="8" style="padding: 3px; width: 20px; vertical-align: top;">
+                                    <table>
+                                        <tr>
+                                            <th style="border: 1px solid gray;height: 200px;vertical-align: top;padding-top: 5px;">GRAND TOTAL</th>
+                                        </tr>
+                                    </table>
+                                </th>
+                            </tr>
+                            <tr>
+                                <th class="border-l pth">Mark</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                            </tr>
+
+                            <tr>
+                                <th rowspan="2" class="border-l" style=" padding: 1px;"><span class="text_vert" style="font-size: 12px;">B<br>PART</span></th>
+                                <th class="border-l pth">Qn.</th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                            </tr>
+                            <tr>
+                                <th rowspan="7" class="pth"><span class="text_vert" style="font-size: 16px;">Fourth Evaluator</span></th>
+                                <th class="border-l pth">Mark</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                            </tr>
+
+                            <tr>
+                                <th rowspan="2" class="border-l" style=" padding: 1px;"><span class="text_vert" style="font-size: 12px;">C<br>PART</span></th>
+                                <th class="border-l pth">Qn.</th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                            </tr>
+                            <tr>
+                                <th class="border-l pth">Mark</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                            </tr>
+                            <tr>
+                                <th rowspan="2" class="border-l" style=" padding: 1px;"><span class="text_vert" style="font-size: 12px;">D<br>PART</span></th>
+                                <th class="border-l pth">Qn.</th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                            </tr>
+                            <tr>
+                                <th class="border-l pth">Mark</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                            </tr>
+                            <tr>
+                                <th rowspan="2" class="border-l" style=" padding: 1px;"><span class="text_vert" style="font-size: 12px;">E<br>PART</span></th>
+                                <th class="border-l pth">Qn.</th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th rowspan="3" style="padding: 1px; width: 20px; vertical-align: bottom;"><img src="{% qr_url_from_text x.qr_data %}" width="73px;" height="73px;"></th>
+
+                            </tr>
+                            <tr>
+                                <th class="border-l pth">Mark</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                            </tr>
+                            <tr>
+                                <th colspan="2" class="border-l">Bundle Code</th>
+                                <td colspan="5"  class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                <th colspan="3" class="border-l">Sequence No.</th>
+                                <td colspan="5"  class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                            </tr>
+                        </table>
+                        <table style="margin: 10px 0px;">
+                            <tr>
+                                <td style="white-space: nowrap;">-----------------------------------------------&#9986;---------------------------------------------------------------------------------</td>
+                            </tr>
+                        </table>
+                        <table class="border" class="border" style="text-align: center; font-size: 13px;">
+                            <h1 id="watermark3">THIRD EVALUATOR</h1>
+                            <tr>
+                                <th rowspan="3" style="padding: 1px; width: 20px;vertical-align: top;"><img src="{% qr_url_from_text x.qr_data %}" width="73px;" height="73px;"></th>
+                                <th rowspan="2" class="border-l" style=" padding: 1px;"><span class="text_vert" style="font-size: 12px;">A<br>PART</span></th>
+                                <th class="border-l pth">Qn.</th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th rowspan="8" style="padding: 3px; width: 20px; vertical-align: top;">
+                                    <table>
+                                        <tr>
+                                            <th style="border: 1px solid gray;height: 200px;vertical-align: top;padding-top: 5px;">GRAND TOTAL</th>
+                                        </tr>
+                                    </table>
+                                </th>
+                            </tr>
+                            <tr>
+                                <th class="border-l pth">Mark</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                            </tr>
+
+                            <tr>
+                                <th rowspan="2" class="border-l" style=" padding: 1px;"><span class="text_vert" style="font-size: 12px;">B<br>PART</span></th>
+                                <th class="border-l pth">Qn.</th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                            </tr>
+                            <tr>
+                                <th rowspan="7" class="pth"><span class="text_vert" style="font-size: 16px;">Third Evaluator</span></th>
+                                <th class="border-l pth">Mark</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                            </tr>
+
+                            <tr>
+                                <th rowspan="2" class="border-l" style=" padding: 1px;"><span class="text_vert" style="font-size: 12px;">C<br>PART</span></th>
+                                <th class="border-l pth">Qn.</th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                            </tr>
+                            <tr>
+                                <th class="border-l pth">Mark</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                            </tr>
+                            <tr>
+                                <th rowspan="2" class="border-l" style=" padding: 1px;"><span class="text_vert" style="font-size: 12px;">D<br>PART</span></th>
+                                <th class="border-l pth">Qn.</th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                            </tr>
+                            <tr>
+                                <th class="border-l pth">Mark</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                            </tr>
+                            <tr>
+                                <th rowspan="2" class="border-l" style=" padding: 1px;"><span class="text_vert" style="font-size: 12px;">E<br>PART</span></th>
+                                <th class="border-l pth">Qn.</th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th rowspan="3" style="padding: 1px; width: 20px; vertical-align: bottom;"><img src="{% qr_url_from_text x.qr_data %}" width="73px;" height="73px;"></th>
+
+                            </tr>
+                            <tr>
+                                <th class="border-l pth">Mark</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                            </tr>
+                            <tr>
+                                <th colspan="2" class="border-l">Bundle Code</th>
+                                <td colspan="5"  class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                <th colspan="3" class="border-l">Sequence No.</th>
+                                <td colspan="5"  class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                            </tr>
+                        </table>
+                        <table style="margin: 10px 0px;">
+                            <tr>
+                                <td style="white-space: nowrap;">-----------------------------------------------&#9986;---------------------------------------------------------------------------------</td>
+                            </tr>
+                        </table>
+                        <table class="border" class="border" style="text-align: center; font-size: 13px;">
+                            <h1 id="watermark2">SECOND EVALUATOR</h1>
+                            <tr>
+                                <th rowspan="3" style="padding: 1px; width: 20px;vertical-align: top;"><img src="{% qr_url_from_text x.qr_data %}" width="73px;" height="73px;"></th>
+                                <th rowspan="2" class="border-l" style=" padding: 1px;"><span class="text_vert" style="font-size: 12px;">A<br>PART</span></th>
+                                <th class="border-l pth">Qn.</th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th rowspan="8" style="padding: 3px; width: 20px; vertical-align: top;">
+                                    <table>
+                                        <tr>
+                                            <th style="border: 1px solid gray;height: 200px;vertical-align: top;padding-top: 5px;">GRAND TOTAL</th>
+                                        </tr>
+                                    </table>
+                                </th>
+                            </tr>
+                            <tr>
+                                <th class="border-l pth">Mark</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                            </tr>
+
+                            <tr>
+                                <th rowspan="2" class="border-l" style=" padding: 1px;"><span class="text_vert" style="font-size: 12px;">B<br>PART</span></th>
+                                <th class="border-l pth">Qn.</th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                            </tr>
+                            <tr>
+                                <th rowspan="7" class="pth"><span class="text_vert" style="font-size: 16px;">Second Evaluator</span></th>
+                                <th class="border-l pth">Mark</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                            </tr>
+
+                            <tr>
+                                <th rowspan="2" class="border-l" style=" padding: 1px;"><span class="text_vert" style="font-size: 12px;">C<br>PART</span></th>
+                                <th class="border-l pth">Qn.</th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                            </tr>
+                            <tr>
+                                <th class="border-l pth">Mark</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                            </tr>
+                            <tr>
+                                <th rowspan="2" class="border-l" style=" padding: 1px;"><span class="text_vert" style="font-size: 12px;">D<br>PART</span></th>
+                                <th class="border-l pth">Qn.</th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                            </tr>
+                            <tr>
+                                <th class="border-l pth">Mark</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                            </tr>
+                            <tr>
+                                <th rowspan="2" class="border-l" style=" padding: 1px;"><span class="text_vert" style="font-size: 12px;">E<br>PART</span></th>
+                                <th class="border-l pth">Qn.</th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th rowspan="3" style="padding: 1px; width: 20px; vertical-align: bottom;"><img src="{% qr_url_from_text x.qr_data %}" width="73px;" height="73px;"></th>
+
+                            </tr>
+                            <tr>
+                                <th class="border-l pth">Mark</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                            </tr>
+                            <tr>
+                                <th colspan="2" class="border-l">Bundle Code</th>
+                                <td colspan="5"  class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                <th colspan="3" class="border-l">Sequence No.</th>
+                                <td colspan="5"  class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td class="half">
+                        <table>
+                            <tr>
+                                <th style="text-align: left;"><img src="{% qr_url_from_text x.qr_data %}" width="73px;" height="73px;"></th>
+                                <th style="text-align: center;"><img src="{% static 'assets/img/uok_logo.png' %}" width="73px;" height="73px;"></th>
+                                <th style="text-align: right;"><img src="{% qr_url_from_text x.qr_data %}" width="73px;" height="73px;"></th>
+                            </tr>
+                            <tr>
+                                <th colspan="3" style="text-align: center; font-size: 19px; padding: 5px 0px;">UNIVERSITY OF KERALA</th>
+                            </tr>
+                        </table>
+                        <table>
+                            <tr>
+                                <td style="text-align: left; font-size: 15px;">
+                                    <!-- <code>Sl.No.&nbsp;:&nbsp;01234</code> -->
+                                </td>
+                                <th style="text-align: right; font-size: 13px;">Total Pages&nbsp;</th>
+                                <th style="text-align: center; border: 1px solid gray; width: 40px; padding: 5px;">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th style="text-align: center; width: 40px; font-size: 30px;">&nbsp;U1</th>
+                            </tr>
+                        </table>
+                        <table style="margin-bottom: 10px; margin-top: 0px;">
+                            <tr style="text-align: left; font-size: 13px;">
+                                <td class="space">Name&nbsp;of&nbsp;Examination................................................................................................................................................................20...............</td>
+                            </tr>
+                            <tr style="text-align: left; font-size: 13px;">
+                                <td class="space">Name&nbsp;of&nbsp;Course&nbsp;/&nbsp;Paper&nbsp;Name&nbsp;(as&nbsp;in&nbsp;the&nbsp;Question&nbsp;Paper)...........................................................................................................................</td>
+                            </tr>
+                        </table>
+                        <table style="margin-bottom: 10px;">
+                            <tr>
+                                <td style="font-size: 11px; text-align: left;" colspan="2">Programme Code</td>
+                                <td style="font-size: 11px; text-align: center;" colspan="2">Course Code</td>
+                                <td style="font-size: 11px; text-align: center;" colspan="2">Date of Examination</td>
+                            </tr>
+                            <tr style="height: 30px;">
+                                <td style="font-size: 11px; text-align: left;" colspan="2">
+                                    <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                    <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                    <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                </td>
+                                <td style="font-size: 11px; text-align: center;" colspan="2">
+                                    <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                    <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                    <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                    <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                    <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                    <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                    <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                    <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                    <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                    <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                    <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                    <span class="box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                </td>
+                                <td style="font-size: 11px; text-align: center;" colspan="2" class="border"></td>
+                            </tr>
+                            <tr style="height: 30px;">
+                                <td style="font-size: 11px;">Question Paper Code</td>
+                                <td style="font-size: 11px;" colspan="3">
+                                    <span class="box1">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                </td>
+                                <td colspan="2"></td>
+                            </tr>
+                        </table>
+                        <table>
+                            <tr>
+                                <th class="border" style="font-size: 11px; padding: 3px;" colspan="4">(To be filled by the Camp Officials)</th>
+                            </tr>
+                            <tr>
+                                <td class="border" style="font-size: 13px; text-align: left; padding: 3px 5px;">Bundle Code</td>
+                                <td class="border" style="font-size: 13px; text-align: left; padding: 3px 5px;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                <td class="border" style="font-size: 13px; text-align: left; padding: 3px 5px;">Sequence No.</td>
+                                <td class="border" style="font-size: 13px; text-align: left; padding: 3px 5px;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                           </tr>
+                        </table>
+                        <table style="height: 321px;">
+
+                        </table>
+                        <table style="margin: 10px 0px;">
+                            <tr>
+                                <td style="white-space: nowrap;">-----------------------------------------------&#9986;---------------------------------------------------------------------------------</td>
+                            </tr>
+                        </table>
+                        <table class="border" class="border" style="text-align: center; font-size: 13px;">
+                            <h1 id="watermark1">CHIEF/ADDITIONAL</h1>
+                            <tr>
+                                <th rowspan="3" style="padding: 1px; width: 20px;vertical-align: top;"><img src="{% qr_url_from_text x.qr_data %}" width="73px;" height="73px;"></th>
+                                <th rowspan="2" class="border-l" style=" padding: 1px;"><span class="text_vert" style="font-size: 12px;">A<br>PART</span></th>
+                                <th class="border-l pth">Qn.</th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th rowspan="8" style="padding: 3px; width: 20px; vertical-align: top;">
+                                    <table>
+                                        <tr>
+                                            <th style="border: 1px solid gray;height: 200px;vertical-align: top;padding-top: 5px;">GRAND TOTAL</th>
+                                        </tr>
+                                    </table>
+                                </th>
+                            </tr>
+                            <tr>
+                                <th class="border-l pth">Mark</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                            </tr>
+
+                            <tr>
+                                <th rowspan="2" class="border-l" style=" padding: 1px;"><span class="text_vert" style="font-size: 12px;">B<br>PART</span></th>
+                                <th class="border-l pth">Qn.</th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                            </tr>
+                            <tr>
+                                <th rowspan="7" class="pth"><span class="text_vert" style="font-size: 16px;">Chief/Additional</span></th>
+                                <th class="border-l pth">Mark</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                            </tr>
+
+                            <tr>
+                                <th rowspan="2" class="border-l" style=" padding: 1px;"><span class="text_vert" style="font-size: 12px;">C<br>PART</span></th>
+                                <th class="border-l pth">Qn.</th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                            </tr>
+                            <tr>
+                                <th class="border-l pth">Mark</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                            </tr>
+                            <tr>
+                                <th rowspan="2" class="border-l" style=" padding: 1px;"><span class="text_vert" style="font-size: 12px;">D<br>PART</span></th>
+                                <th class="border-l pth">Qn.</th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                            </tr>
+                            <tr>
+                                <th class="border-l pth">Mark</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                            </tr>
+                            <tr>
+                                <th rowspan="2" class="border-l" style=" padding: 1px;"><span class="text_vert" style="font-size: 12px;">E<br>PART</span></th>
+                                <th class="border-l pth">Qn.</th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th class="border-l pth"></th>
+                                <th rowspan="3" style="padding: 1px; width: 20px; vertical-align: bottom;"><img src="{% qr_url_from_text x.qr_data %}" width="73px;" height="73px;"></th>
+
+                            </tr>
+                            <tr>
+                                <th class="border-l pth">Mark</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th class="border-l pth">&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                            </tr>
+                            <tr>
+                                <th colspan="2" class="border-l">Bundle Code</th>
+                                <td colspan="5"  class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                                <th colspan="3" class="border-l">Sequence No.</th>
+                                <td colspan="5"  class="border-l">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+            <table style="page-break-before: always; page-break-after: always;">
+                <tr>
+                    <td class="half">
+                        <table>
+                            <tr>
+                                <th style="text-align: center; height: 306px;"><img src="{% qr_url_from_text x.qr_data %}" width="100px;" height="100px;"></th>
+                                <td style="width: 70%; border-top: 1px solid gray; border-left: 1px solid gray; border-right: 1px solid gray; padding: 10px; vertical-align: top;">
+                                    <strong style="text-transform: uppercase;">Instructions</strong>
+                                </td>
+                            </tr>
+                        </table>
+                        <table style="margin: 10px 0px;">
+                            <tr>
+                                <td style="white-space: nowrap;">-----------------------------------------------&#9986;---------------------------------------------------------------------------------</td>
+                            </tr>
+                        </table>
+                        <table>
+                            <tr>
+                                <th style="text-align: center; height: 306px;"><img src="{% qr_url_from_text x.qr_data %}" width="100px;" height="100px;"></th>
+                                <td style="width: 70%; border-left: 1px solid gray; border-right: 1px solid gray; padding: 10px; vertical-align: top;">
+
+                                </td>
+                            </tr>
+                        </table>
+                        <table style="margin: 10px 0px;">
+                            <tr>
+                                <td style="white-space: nowrap;">-----------------------------------------------&#9986;---------------------------------------------------------------------------------</td>
+                            </tr>
+                        </table>
+                        <table>
+                            <tr>
+                                <th style="text-align: center; height: 306px;"><img src="{% qr_url_from_text x.qr_data %}" width="100px;" height="100px;"></th>
+                                <td style="width: 70%; border-bottom: 1px solid gray; border-left: 1px solid gray; border-right: 1px solid gray; padding: 10px; vertical-align: top;">
+                                    
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td class="half">
+                        <table>
+                            <tr>
+                                <th style="text-align: center; height: 306px;"><img src="{% qr_url_from_text x.qr_data %}" width="100px;" height="100px;"></th>
+                                <td style="width: 70%;"></td>
+                            </tr>
+                        </table>
+                        <table style="margin: 10px 0px; visibility: hidden;">
+                            <tr>
+                                <td style="white-space: nowrap;">-----------------------------------------------&#9986;---------------------------------------------------------------------------------</td>
+                            </tr>
+                        </table>
+                        <table style="visibility: hidden;">
+                            <tr>
+                                <th style="text-align: center; height: 306px;"><img src="{% qr_url_from_text x.qr_data %}" width="100px;" height="100px;"></th>
+                                <td style="width: 70%;"></td>
+                            </tr>
+                        </table>
+                        <table style="margin: 10px 0px;">
+                            <tr>
+                                <td style="white-space: nowrap;">-----------------------------------------------&#9986;---------------------------------------------------------------------------------</td>
+                            </tr>
+                        </table>
+                        <table>
+                            <tr>
+                                <th style="text-align: center; height: 306px;"><img src="{% qr_url_from_text x.qr_data %}" width="100px;" height="100px;"></th>
+                                <td style="width: 70%;"></td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+        </section>
+        <!-- END -->
+        {% endfor %}
+        <script src="{% static 'assets/js/libs/jquery-3.1.1.min.js' %}"></script>
+        <script>
+            $(document).ready(function () {
+                window.print();
+            });
+        </script>
+    </body>
+</html>
