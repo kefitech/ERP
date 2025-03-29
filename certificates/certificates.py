@@ -22482,37 +22482,41 @@ class MarklistPortal(APIView):
                             
                         if temp_ex == []:
                             
-
-                            finalmarkdata.append(
-                                {
-                                    "externalstatus": "True",
-                                    "final": extr_mrk.get("final", "-"),
-                                    "external_max": extr_mrk.get("max_mark", "-"),
-                                    "external_min": extr_mrk.get("min_mark", "-"),
-                                    "course_name": extr_mrk.get(
-                                        "course_name", "-"
-                                    ),
-                                    "course_code": extr_mrk.get(
-                                        "course_code", "-"
-                                    ),
-                                    "course_type": extr_mrk.get("course_type"),
-                                    "gradestatus": "PASS"
-                                    if extr_mrk.get("final", -1)
-                                    >= extr_mrk.get("min_mark", "0")
-                                    else "FAIL",
-                                    "total": extr_mrk.get("final", "-"),
-                                    "grade": "",
-                                    "intern": "-",
-                                    "intern_max": "-",
-                                    "course_min": extr_mrk.get("min_mark", "-"),
-                                    "credits": crsval if extr_mrk.get("course_type")  == 7 else "" , # need to add here
-                                    "credit_point":credit_points if extr_mrk.get("course_type")  == 7 else "",
-                                    "grade_point":grade_points if extr_mrk.get("course_type")  == 7 else "",
-                                    "grade":gr_d if extr_mrk.get("course_type")  == 7 else "",
-                                    
-                                 
-                                }
-                            )
+                            for mark in digitfalsenum:
+                                grdcrd = GradeCard.objects.filter(digital_false_no_id=mark).first()
+                                crs = grdcrd.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.code
+                                if extr_mrk.get("course_code") == crs:                                 
+                                    finalmarkdata.append(
+                                        {
+                                            "externalstatus": "True",
+                                            "final": extr_mrk.get("final", "-"),
+                                            "external_max": extr_mrk.get("max_mark", "-"),
+                                            "external_min": extr_mrk.get("min_mark", "-"),
+                                            "course_name": extr_mrk.get(
+                                                "course_name", "-"
+                                            ),
+                                            "course_code": extr_mrk.get(
+                                                "course_code", "-"
+                                            ),
+                                            "course_type": extr_mrk.get("course_type"),
+                                            "gradestatus": "PASS"
+                                            if extr_mrk.get("final", -1)
+                                            >= extr_mrk.get("min_mark", "0")
+                                            else "FAIL",
+                                            "total": extr_mrk.get("final", "-"),
+                                            # "grade": "",
+                                            "grade": grdcrd.grade if grdcrd else "",
+                                            "intern": "-",
+                                            "intern_max": "-",
+                                            "course_min": extr_mrk.get("min_mark", "-"),
+                                            "credits": crsval if extr_mrk.get("course_type")  == 7 else "" , # need to add here
+                                            "credit_point":credit_points if extr_mrk.get("course_type")  == 7 else "",
+                                            "grade_point":grade_points if extr_mrk.get("course_type")  == 7 else "",
+                                            "grade":gr_d if extr_mrk.get("course_type")  == 7 else "",
+                                            
+                                        
+                                        }
+                                    )
                             
 
                     plvf_course_types = {8, 9, 19}
@@ -24345,30 +24349,35 @@ class MarklistPortal(APIView):
                             )
                         )
                         if temp_ex == []:
-                            finalmarkdata.append(
-                                {
-                                    "externalstatus": "True",
-                                    "final": extr_mrk.get("final", "-"),
-                                    "external_max": extr_mrk.get("max_mark", "-"),
-                                    "external_min": extr_mrk.get("min_mark", "-"),
-                                    "course_name": extr_mrk.get(
-                                        "course_name", "-"
-                                    ),
-                                    "course_code": extr_mrk.get(
-                                        "course_code", "-"
-                                    ),
-                                    "course_type": extr_mrk.get("course_type"),
-                                    "gradestatus": "PASS"
-                                    if extr_mrk.get("final", -1)
-                                    >= extr_mrk.get("min_mark", "0")
-                                    else "FAIL",
-                                    "total": extr_mrk.get("final", "-"),
-                                    "grade": "",
-                                    "intern": "-",
-                                    "intern_max": "-",
-                                    "course_min": extr_mrk.get("min_mark", "-"),
-                                }
-                            )
+                            for mark in digitfalsenum:
+                                grdcrd = GradeCard.objects.filter(digital_false_no_id=mark).first()
+                                crs = grdcrd.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.code
+                                if extr_mrk.get("course_code") == crs:
+                                    finalmarkdata.append(
+                                        {
+                                            "externalstatus": "True",
+                                            "final": extr_mrk.get("final", "-"),
+                                            "external_max": extr_mrk.get("max_mark", "-"),
+                                            "external_min": extr_mrk.get("min_mark", "-"),
+                                            "course_name": extr_mrk.get(
+                                                "course_name", "-"
+                                            ),
+                                            "course_code": extr_mrk.get(
+                                                "course_code", "-"
+                                            ),
+                                            "course_type": extr_mrk.get("course_type"),
+                                            "gradestatus": "PASS"
+                                            if extr_mrk.get("final", -1)
+                                            >= extr_mrk.get("min_mark", "0")
+                                            else "FAIL",
+                                            "total": extr_mrk.get("final", "-"),
+                                            # "grade": "",
+                                            "grade": grdcrd.grade if grdcrd else "",
+                                            "intern": "-",
+                                            "intern_max": "-",
+                                            "course_min": extr_mrk.get("min_mark", "-"),
+                                        }
+                                    )
 
                     plvf_course_types = {8, 9, 19}
                     plvf_courses_list = list(
@@ -27255,32 +27264,33 @@ class MarklistPortal(APIView):
                                 for mark in digitfalsenum:
                                     grdcrd = GradeCard.objects.filter(digital_false_no_id=mark).first()
                                     crs = grdcrd.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.code
-                                finalmarkdata.append(
-                                    {
-                                        "externalstatus": "True",
-                                        "final": extr_mrk.get("final", "-"),
-                                        "external_max": extr_mrk.get("max_mark", "-"),
-                                        "external_min": extr_mrk.get("min_mark", "-"),
-                                        "course_name": extr_mrk.get(
-                                            "course_name", "-"
-                                        ),
-                                        "course_code": extr_mrk.get(
-                                            "course_code", "-"
-                                        ),
-                                        "course_type": extr_mrk.get("course_type"),
-                                        "gradestatus": "PASS"
-                                        if extr_mrk.get("final", -1)
-                                        >= extr_mrk.get("min_mark", "0")
-                                        else "FAIL",
-                                        "total": extr_mrk.get("final", "-"),
-                                        # "grade": "",
-                                        "grade": grdcrd.grade if grdcrd else "",
-                                        "intern": "-",
-                                        "intern_max": "-",
-                                        "course_min": extr_mrk.get("min_mark", "-"),
-                                        "credits": extr_mrk.get("credits", "-")
-                                    }
-                                )
+                                    if extr_mrk.get("course_code") == crs:
+                                        finalmarkdata.append(
+                                            {
+                                                "externalstatus": "True",
+                                                "final": extr_mrk.get("final", "-"),
+                                                "external_max": extr_mrk.get("max_mark", "-"),
+                                                "external_min": extr_mrk.get("min_mark", "-"),
+                                                "course_name": extr_mrk.get(
+                                                    "course_name", "-"
+                                                ),
+                                                "course_code": extr_mrk.get(
+                                                    "course_code", "-"
+                                                ),
+                                                "course_type": extr_mrk.get("course_type"),
+                                                "gradestatus": "PASS"
+                                                if extr_mrk.get("final", -1)
+                                                >= extr_mrk.get("min_mark", "0")
+                                                else "FAIL",
+                                                "total": extr_mrk.get("final", "-"),
+                                                # "grade": "",
+                                                "grade": grdcrd.grade if grdcrd else "",
+                                                "intern": "-",
+                                                "intern_max": "-",
+                                                "course_min": extr_mrk.get("min_mark", "-"),
+                                                "credits": extr_mrk.get("credits", "-")
+                                            }
+                                        )
                         plvf_course_types = {8, 9, 19}
                         plvf_courses_list = list(
                             filter(
