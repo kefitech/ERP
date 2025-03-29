@@ -1902,17 +1902,13 @@
         });
 
 
-
         $(".bd-example-modal-lgsb").on('show.bs.modal', function (e) {
             let relatedElement = e.relatedTarget;
             dataset = relatedElement.dataset;
             var user_id = dataset.user;
             candidates = total_data.candidates;
             data = candidates.filter((obj) => obj.user == user_id)[0]
-            console.log(data)
             var results_total = data.internalData;
-            //("JJJ")
-            //(data)
 
             var final_sem = data.isFinalSem;
             var result_status = data.resultStatus;
@@ -1953,17 +1949,44 @@
 
             var UgSection = document.querySelector(".UgPercentage");
             var dataper = data.percSem
+            if (data.prgmgroup == 4 && data.prgmType == 7 || data.prgmType == 11) {
+                PgSection.style.display = "block"
+                UgBedSection.style.display = "none"
+                NewUgSection.style.display = "none"
+                UgSection.style.display = "none"
+                $(".pth:nth-child(2)").hide(); // Hide the SGPA heading
 
-            if (data.prgmgroup == 4) {
-                console.log('111')
-                if (data.prgmClass === 'MPES' || data.prgmType == 5) {
+                $("#pg-prgm-title").html(programme_name);
 
-                    $("#pg-class").text(stdclass + " Grade");
-                } else {
-                    $("#pg-class").text(stdclass);
-                }
 
-                // console.log(data)
+                $("#pg-date-gen").html(apprvl_date)
+                $("#pg-cand-code").html(candidate_code);
+                $("#pg-sem-title").html(semester);
+                $("#pg-cand-name").html(candidate_name);
+                $("#pg-perc").html(Percentage);
+
+                $("#pg-month-year").html(month_year);
+                $("#sign-img").attr('src', sign);
+
+                $("#sem-one").html(data.perclist[1]);
+                $("#sem-two").html(data.perclist[2]);
+                $("#sem-three").html(data.perclist[3]);
+                $("#sem-four").html(data.perclist[4]);
+                $("#perc-total").html(data.pectotal);
+                $("td[colspan='2']").attr("colspan", "1");
+
+                (function () {
+                    qr = new QRious({
+                        element: document.getElementById("qr-img"),
+                        // size: 97,
+                        value: verify
+
+                    });
+                })();
+
+
+            }
+            else if (data.prgmgroup == 4 && data.prgmType == 5) {
                 PgSection.style.display = "block"
                 UgBedSection.style.display = "none"
                 NewUgSection.style.display = "none"
@@ -1987,7 +2010,64 @@
                 // $("#sem-two-mark").html(Math.round(data.perclist[2] * 10) / 100);
                 // $("#sem-three-mark").html(Math.round(data.perclist[3] * 10) / 100);
                 // $("#sem-four-mark").html(Math.round(data.perclist[4] * 10) / 100);
-                // code updated on 3/5/25 to display sgpa on sgpa section 
+                // code updated on 5/3/25 to display sgpa on sgpa section 
+                $("#sem-one-mark").html(data.sgpaMark[1]);
+                $("#sem-two-mark").html(data.sgpaMark[2]);
+                $("#sem-three-mark").html(data.sgpaMark[3]);
+                $("#sem-four-mark").html(data.sgpaMark[4]);
+
+                $("#sem-one").html(data.perclist[1]);
+                $("#sem-two").html(data.perclist[2]);
+                $("#sem-three").html(data.perclist[3]);
+                $("#sem-four").html(data.perclist[4]);
+                $("#perc-total").html(data.pectotal);
+
+
+
+                (function () {
+                    qr = new QRious({
+                        element: document.getElementById("qr-img"),
+                        // size: 97,
+                        value: verify
+
+                    });
+                })();
+
+
+            }
+
+            else if (data.prgmgroup == 4) {
+                if (data.prgmClass === 'MPES' || data.prgmType == 5) {
+
+                    $("#pg-class").text(stdclass + " Grade");
+                } else {
+                    $("#pg-class").text(stdclass);
+                }
+
+                PgSection.style.display = "block"
+                UgBedSection.style.display = "none"
+                NewUgSection.style.display = "none"
+                UgSection.style.display = "none"
+
+                $("#pg-prgm-title").html(programme_name);
+
+
+                $("#pg-date-gen").html(apprvl_date)
+                $("#pg-cand-code").html(candidate_code);
+                $("#pg-sem-title").html(semester);
+                $("#pg-cand-name").html(candidate_name);
+                $("#pg-perc").html(Percentage);
+
+                $("#pg-month-year").html(month_year);
+                $("#sign-img").attr('src', sign);
+
+
+
+                // $("#sem-one-mark").html(Math.round(data.perclist[1] * 10) / 100);
+                // $("#sem-two-mark").html(Math.round(data.perclist[2] * 10) / 100);
+                // $("#sem-three-mark").html(Math.round(data.perclist[3] * 10) / 100);
+                // $("#sem-four-mark").html(Math.round(data.perclist[4] * 10) / 100);
+                // code updated on 5/3/25 to display sgpa on sgpa section 
                 $("#sem-one-mark").html(data.sgpaMark[1]);
                 $("#sem-two-mark").html(data.sgpaMark[2]);
                 $("#sem-three-mark").html(data.sgpaMark[3]);
@@ -2014,7 +2094,6 @@
             }
 
             else if (data.prgmgroup == 3 && data.prgmClassid == 15) {
-                console.log('222')
                 PgSection.style.display = "none"
                 UgBedSection.style.display = "block"
                 NewUgSection.style.display = "none"
@@ -2062,7 +2141,6 @@
 
 
             else if (data.prgmgroup == 3 && data.prgmClassid == 9) {
-                console.log('333')
                 PgSection.style.display = "none"
                 UgBedSection.style.display = "none"
                 NewUgSection.style.display = "block"
@@ -2106,7 +2184,6 @@
             }
 
             else if (data.prgmgroup == 3) {
-                console.log('444')
                 PgSection.style.display = "none"
                 UgBedSection.style.display = "none"
                 NewUgSection.style.display = "none"
@@ -2124,29 +2201,50 @@
 
                 if (data.prgmClass == "LLB") {
                     $("#ug-main-class").text(stdclass);
+                    $(".pth:nth-child(2)").hide(); // Hide the SGPA heading
+
                 }
                 else {
                     $("#ug-main-class").text(stdclass + " Grade");
+                    $(".pth:nth-child(2)").show();
                 }
                 var tbody = $("#ug-preview-sem-one");
                 tbody.empty();
-
                 $.each(dataper, function (index, sperc) {
+                    let rowHtml = `<tr>
+                         <td class="border pth">${index}</td>`;
 
-                    tbody.append(`<tr>
-                    <td class="border pth">${index}</td>
-                    <td class="border pth" style="text-align: center;">${Math.round((sperc / 10) * 100) / 100}</td>
-                    <td class="border pth">${sperc}</td>
-                   
-                
-                    </tr>`);
-                })
+                    if (data.prgmClass !== "LLB") {
+                        rowHtml += `<td class="border pth" style="text-align: center;">${Math.round((sperc / 10) * 100) / 100}</td>`;
+                    }
 
-                tbody.append(`<tr colspan>
-                    <td class="border pth" colspan="2"><strong>Aggregate Percentage :</strong></td>
-                    <td class="border pth" ><strong>${data.ccpaTotal}</strong></td>
-                
+                    rowHtml += `<td class="border pth">${sperc}</td>
+                        </tr>`;
+
+                    tbody.append(rowHtml);
+                });
+
+                // $.each(dataper, function (index, sperc) {
+
+                //     tbody.append(`<tr>
+                //     <td class="border pth">${index}</td>
+                //     <td class="border pth" style="text-align: center;">${Math.round((sperc / 10) * 100) / 100}</td>
+                //     <td class="border pth">${sperc}</td>
+
+
+                //     </tr>`);
+                // })
+                let colspanValue = data.prgmClass == "LLB" ? 1 : 2; // Set colspan dynamically
+
+                tbody.append(`<tr>
+                    <td class="border pth" colspan="${colspanValue}"><strong>Aggregate Percentage :</strong></td>
+                    <td class="border pth"><strong>${data.ccpaTotal}</strong></td>
                     </tr>`);
+                // tbody.append(`<tr colspan>
+                //     <td class="border pth" colspan="2"><strong>Aggregate Percentage :</strong></td>
+                //     <td class="border pth" ><strong>${data.ccpaTotal}</strong></td>
+
+                //     </tr>`);
 
 
 
