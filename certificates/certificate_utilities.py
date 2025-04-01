@@ -782,7 +782,7 @@ def find_bed_ug_ccpa(std_det):
     total_credit = 0.0
     for std_sem in std_sem_list:
 
-        sgpa_obj = SGPA.objects.filter(student_semester=std_sem).all()
+        sgpa_obj = SGPA.objects.filter(student_semester=std_sem).exclude(exam_reg__status_id = 5).all()
         sgpa_seralizer = AllSemSGPASerializer(sgpa_obj, many=True)
         _, sgpa_mark = sgpa_mark_filter_two(list(sgpa_seralizer.data))
         
