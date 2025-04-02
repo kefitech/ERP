@@ -39,6 +39,165 @@ from util.pagination import *
 from util.serializers import *
 
 from .serializers import *
+from django.db.models import BigIntegerField
+from django.db.models.functions import Cast
+
+def calculate_fees(exm_reg):
+    try:
+        demand = 0
+        tfee=[]
+        pfee=[]
+        profee=[]
+        tcount = 0
+        pcount = 0
+        procount = 0
+        total_fee=0
+
+        user_id = exm_reg.created_by_id
+        user = User.objects.get(id=user_id)
+        cand_code = user.username
+        reg_pyt = ExamRegistrationPaymentType.objects.filter(exam_registration=exm_reg,status_id=SUCCESS_STATE).first()
+
+        stud_det = StudentDetail.objects.filter(candidate_code = cand_code).first()
+        studadmn_yr = stud_det.admission_year
+
+        exam_admnyr = ExaminationAdmissionYear.objects.filter(admission_year = studadmn_yr, exam = exm_reg.exam).first()
+
+        reg_date = reg_pyt.created_on
+        remitt_date = reg_date.replace(tzinfo=None).date()
+
+        stud_sem = exm_reg.student_semester
+        studsem_crs = StudentSemesterCourse.objects.filter(student_semester = stud_sem).first()
+
+        exm_crss = ExamRegistrationCourseMapper.objects.filter(exam_registration = exm_reg).all()
+
+        for crs in exm_crss:
+            exam_type = crs.exam_type_id
+            purpose = "NA"
+            if exam_type == 1:
+                purpose = "Regular"
+            elif exam_type == 2:
+                purpose = "Improvement"
+            elif exam_type == 3:
+                purpose = "Supplementary"
+            else:
+                purpose = "Notional Registration"
+                
+
+            cors_typ = crs.student_semester_course.prgm_sem_course.course.course_type
+            theory_paper = CourseTypeMaster.objects.filter(id__in = [1,2,3,4,5,6,11,12,14,15,16,17,18,19,10,22]).all()
+            practical_paper = CourseTypeMaster.objects.filter(id__in = [8,9,24,25]).all()
+            project_dissertation = CourseTypeMaster.objects.filter(id = 7).all()
+
+            if cors_typ in theory_paper:
+                tcount=tcount+1
+                fee_parameter = FeeParameters.objects.get(name='Theory per paper')
+                fee_amount = FeeDefinition.objects.filter(programme_semester=crs.student_semester_course.prgm_sem_course.programme_semester,fee_category_id=exam_type,fee_parameter_id=fee_parameter).first().amount
+                tfee.append(fee_amount)
+            
+            elif cors_typ in practical_paper:
+                pcount+=1
+                fee_parameter = FeeParameters.objects.get(name='Practical per paper')
+                fee_amount = FeeDefinition.objects.filter(programme_semester=crs.student_semester_course.prgm_sem_course.programme_semester,fee_category_id=exam_type,fee_parameter_id=fee_parameter).first().amount
+                pfee.append(fee_amount)
+
+            elif cors_typ in project_dissertation:
+                procount+=1
+                fee_parameter = FeeParameters.objects.get(name='Project/Thesis/Dissertation')
+                fee_amount = FeeDefinition.objects.filter(programme_semester=crs.student_semester_course.prgm_sem_course.programme_semester,fee_category_id=exam_type,fee_parameter_id=fee_parameter).first().amount
+                profee.append(fee_amount)
+
+        total_fee = sum(tfee) + sum(pfee) + sum(profee)
+
+        reg_regis = ExamRegistrationCourseMapper.objects.filter(exam_registration = exm_reg, exam_type = 1).exists()
+
+        other_fees = 0
+
+        if reg_regis == True:
+            exam_type = 1
+            fee_parameter = FeeParameters.objects.get(name='Provisional Certificate Fee')
+            other_fees = FeeDefinition.objects.filter(programme_semester=studsem_crs.prgm_sem_course.programme_semester,fee_category_id=exam_type,fee_parameter_id=fee_parameter).first().amount
+        else:
+            exam_type = ExamRegistrationCourseMapper.objects.filter(exam_registration = exm_reg).first().exam_type_id
+
+        fee_parameter = FeeParameters.objects.get(name='Mark list')
+        marklistfee = FeeDefinition.objects.filter(programme_semester = studsem_crs.prgm_sem_course.programme_semester, fee_parameter_id=fee_parameter, fee_category_id=exam_type).first().amount
+
+        fee_parameter = FeeParameters.objects.get(name='CV camp')
+        campfee = FeeDefinition.objects.filter(programme_semester = studsem_crs.prgm_sem_course.programme_semester, fee_parameter_id=fee_parameter, fee_category_id=exam_type).first().amount
+
+        fee_parameter = FeeParameters.objects.get(name='Application')
+        applicationfee = FeeDefinition.objects.filter(programme_semester = studsem_crs.prgm_sem_course.programme_semester, fee_parameter_id=fee_parameter, fee_category_id=exam_type).first().amount
+
+        normalstartdate=ExaminationDate.objects.filter(exam_id=exm_reg.exam_id,purpose_id=1, status_id = ACTIVE_STATE).first().start_date
+        normalenddate=ExaminationDate.objects.filter(exam_id=exm_reg.exam_id,purpose_id=1,status_id = ACTIVE_STATE).first().end_date
+
+        finestartdate=ExaminationDate.objects.filter(exam_id=exm_reg.exam_id,purpose_id=2,status_id = ACTIVE_STATE).first().start_date
+        fineenddate=ExaminationDate.objects.filter(exam_id=exm_reg.exam_id,purpose_id=2,status_id = ACTIVE_STATE).first().end_date
+        superfinestartdate=ExaminationDate.objects.filter(exam_id=exm_reg.exam_id,purpose_id=3,status_id = ACTIVE_STATE).first().start_date
+        superfinenddate=ExaminationDate.objects.filter(exam_id=exm_reg.exam_id,purpose_id=3,status_id = ACTIVE_STATE).first().end_date
+
+        fine = 0
+        if remitt_date >= normalstartdate and remitt_date<=normalenddate:
+            fine = 0
+        elif remitt_date >= finestartdate and remitt_date<=fineenddate:
+            fee_parameter = FeeParameters.objects.get(name='With fine')
+            fine = FeeDefinition.objects.filter(programme_semester = studsem_crs.prgm_sem_course.programme_semester, fee_parameter_id=fee_parameter, fee_category_id=exam_type).first().amount
+        elif remitt_date >= superfinestartdate and remitt_date<=superfinenddate:
+            fee_parameter = FeeParameters.objects.get(name='With superfine')
+            fine = FeeDefinition.objects.filter(programme_semester = studsem_crs.prgm_sem_course.programme_semester, fee_parameter_id=fee_parameter, fee_category_id=exam_type).first().amount
+        elif remitt_date>superfinenddate:
+            fee_parameter = FeeParameters.objects.get(name='With penalty')
+            fine = FeeDefinition.objects.filter(programme_semester = studsem_crs.prgm_sem_course.programme_semester, fee_parameter_id=fee_parameter, fee_category_id=exam_type).first().amount
+
+        print("\ntotal_fee",total_fee)
+        print("\nmarklistfee",marklistfee)
+        print("\ncampfee",campfee)
+        print("\napplicationfee",applicationfee)
+        print("\nfine",fine)
+
+        demand = total_fee + other_fees + marklistfee + campfee + applicationfee + fine
+
+        return demand, purpose, remitt_date
+
+    except Exception as e:
+            logger.error(e, exc_info=True)
+            return format_response(
+                False,
+                BAD_GATEWAY,
+                {},
+                BAD_GATEWAY_ERROR_CODE,
+                status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+def get_purpose(exm_reg):
+    try:
+        reg_crs_imp = ExamRegistrationCourseMapper.objects.filter(exam_registration = exm_reg, exam_type_id = 2).exists()
+        reg_crs_sup = ExamRegistrationCourseMapper.objects.filter(exam_registration = exm_reg, exam_type_id = 3).exists()
+        reg_crs_reg = ExamRegistrationCourseMapper.objects.filter(exam_registration = exm_reg, exam_type_id = 1).exists()
+        if reg_crs_imp == True and reg_crs_sup == True:
+            purpose = "Improvement/Supplementary"
+        elif reg_crs_imp == True and reg_crs_sup == False:
+            purpose = "Improvement"
+        elif reg_crs_imp == False and reg_crs_sup == True:
+            purpose = "Supplementary"
+        elif reg_crs_reg == True:
+            purpose = "Regular"
+        else:
+            purpose = "Notional"
+
+        return purpose
+    
+    except Exception as e:
+            logger.error(e, exc_info=True)
+            return format_response(
+                False,
+                BAD_GATEWAY,
+                {},
+                BAD_GATEWAY_ERROR_CODE,
+                status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
 class Demandcost(ListAPIView):
 
     def get(self, request):
@@ -65,13 +224,8 @@ class Demandcost(ListAPIView):
             )
     def post(self, request):
         try:
-            
-            
             examcode = request.POST.get("examcode")
-            
-        
             candidatecode = request.POST.get("candcode")
-            
             collegecode= request.POST.get("collegecode")
             
             total_amount = 0
@@ -79,178 +233,60 @@ class Demandcost(ListAPIView):
             fee_details = []
             if candidatecode:
                 nameobj=User.objects.filter(username=str(candidatecode)).first()
-                
 
                 firstname=nameobj.first_name
                 lastname=nameobj.last_name
                 fullname = f"{firstname} {lastname}"
                 created=User.objects.filter(username=str(candidatecode)).first()
-                examregobj=ExamRegistration.objects.filter(created_by_id=created.id).all()
+                examregobj=ExamRegistration.objects.filter(created_by_id=created.id, status_id__in = [ACTIVE_STATE,LECTURE_APPROVED,HOD_APPROVED,HALLTICKET_GENERATE_STATE,HALLTICKET_PUBLISH_STATE]).all().order_by("student_semester")
+                purpose = "NA"
                 
-            
-
                 for examreg in examregobj:
                     demand=0
-                    tfee=[]
-                    pfee=[]
-                    profee=[]
-                    tcount = 0
-                    pcount = 0
-                    procount = 0
-                    total_fee=0
-
-                    examregid=examreg.id
-
+                    exam_id = examreg.exam.id
+                    examcode = Examination.objects.filter(id = exam_id).first().code
+                    semid = examreg.student_semester.colg_batch_prgm_sem.prgm_semester.semester.id
                     fee_consession=StudentBase.objects.filter(user_id=created.id).first().fee_concession_status
-                    
+                    purpose = get_purpose(examreg) 
 
-                    paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
-                    if paymentregobj:
-                        remitted_date=paymentregobj.created_on
-                        remitt_date = remitted_date.replace(tzinfo=None).date()  # Convert to datetime.date
-
-                    examregcorsobj=ExamRegistrationCourseMapper.objects.filter(exam_registration_id=examregid).all()
-                    for examregcors in examregcorsobj:
-                        studsemobj=examregcors.student_semester_course_id
-                        examtype=examregcors.exam_type_id
-                        if examtype==1:
-                            purpose="Regular"
-                        if examtype==2:
-                            purpose="improvement"
-                        if examtype==3:
-                            purpose="supplementary"
-                        if examtype==4:
-                            purpose="Notional Registration"
-
-                        studsemcorsemobj=StudentSemesterCourse.objects.filter(id=studsemobj).all()
-                       
-                        for studsemcors in studsemcorsemobj:
-                            
-
-                            prgmsemcorsid=studsemcors.prgm_sem_course_id
-                    
-                            prgcorsobj=ProgrammeCourseSemester.objects.filter(id=prgmsemcorsid).first()
-              
-                            prgsemid=prgcorsobj.programme_semester_id
-                            prgsemobj=ProgrammeSemester.objects.filter(id=prgsemid).first()
-                            semid=prgsemobj.semester_id
-                        
-                    
-                            corsid=prgcorsobj.course_id
-                            corstypeid=CourseMaster.objects.filter(id=corsid).first().course_type_id
-                            
-                                     
-                            if corstypeid in(1,2,3,4,5,6,11,12,14,15,16,17,18,19,10,22):
-                                tcount=tcount+1
-                           
-                                fee_parameter = FeeParameters.objects.get(name='Theory per paper')
-                                fee_amount = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
-                                tfee.append(fee_amount)
-                            elif corstypeid in(8,9):
-                                pcount=pcount+1
-                                fee_parameter = FeeParameters.objects.get(name='Practical per paper')
-                                fee_amount = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
-                                pfee.append(fee_amount)
-
-                            elif corstypeid==7:
-                                procount=procount+1
-                                fee_parameter = FeeParameters.objects.get(name='Project/Thesis/Dissertation')
-                                fee_amount = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
-                                profee.append(fee_amount)
-
-                      
-
-                        total_fee=sum(tfee)+sum(pfee)+sum(profee)
-                        
-
-                    fee_parameter = FeeParameters.objects.get(name='Mark list')
-
-                    marklistfee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
-                    fee_parameter = FeeParameters.objects.get(name='CV camp')
-                    campfee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
-                    fee_parameter = FeeParameters.objects.get(name='Application')
-
-                    applicationfee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
-
-                    examid=ExamRegistration.objects.filter(id=examregid).first().exam_id
-                    examcode=Examination.objects.filter(id=examid).first().code
-                    created_onobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
-                    if created_onobj:
-                        created_onobj=created_onobj.created_on
-                        created_on = created_onobj.replace(tzinfo=None).date()  # Convert to datetime.date
-        
-                    normalstartdate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=1).first().start_date
-                    normalenddate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=1).first().end_date
-
-                    finestartdate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=2).first().start_date
-                    fineenddate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=2).first().end_date
-                    superfinestartdate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=3).first().start_date
-                    superfinenddate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=3).first().end_date
-                    penaltystartdate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=4).first().start_date
-                    penaltyenddate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=4).first().end_date
-                    if created_on>=normalstartdate and created_on<=normalenddate:
-                        fine=0
-                    elif created_on>=finestartdate and created_on<=fineenddate:
-                        fee_parameter = FeeParameters.objects.get(name='With fine')
-                        fine= FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
-                    elif created_on>=superfinestartdate and created_on<=superfinenddate:
-                        fee_parameter = FeeParameters.objects.get(name='With superfine')
-                        fine= FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
-                    elif created_on>=penaltystartdate and created_on<=penaltyenddate:
-                        fee_parameter = FeeParameters.objects.get(name='With penalty')
-                        fine= FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
-                    else:
-                        fee_parameter = FeeParameters.objects.get(name='With penalty')
-                        fine= FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
+                    paymentreg=ExamRegistrationPaymentType.objects.filter(exam_registration=examreg,status_id=SUCCESS_STATE).first()
+                    reg_date = paymentreg.created_on
+                    remitt_date = reg_date.replace(tzinfo=None).date()
                     
                     
                     if fee_consession==False:
-                        paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
+                        paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration=examreg,status_id=SUCCESS_STATE).first()
+                        
                         if paymentregobj:
                             collection_amnt=paymentregobj.amount_to_paid
-
-                            demand=float(collection_amnt)
-                        else:
-                            collection_amnt=0
-                            demand=total_fee+fine+marklistfee+campfee+applicationfee
+                            demand = paymentregobj.amount_to_pay
+                            if not demand:
+                                demand = float(collection_amnt)
+                                if collection_amnt == 0.00:
+                                    dem = calculate_fees(examreg)
+                                    demand = dem[0]
+                                    collection_amnt = 0.00
 
                     else:
+                        examtype=ExamRegistrationCourseMapper.objects.filter(exam_registration=examreg).first().exam_type_id
                         
+                        payment_reg=ExamRegistrationPaymentType.objects.filter(exam_registration=examreg,status_id=SUCCESS_STATE).first()
 
-                        examtype=ExamRegistrationCourseMapper.objects.filter(exam_registration_id=examregid).first().exam_type_id
-
-                        if examtype==1:
-                            created_on=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first().created_on
-
-                            exam_id=ExamRegistration.objects.filter(id=examregid).first().exam_id
-
-                            examreg_id=ExamRegistration.objects.filter(exam_id=exam_id).all()                     
-                            demandobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id__in=examreg_id,status_id=SUCCESS_STATE).all()
-                            exm_id=[i.id for i in examreg_id]
-                            payment_date = Dcbhistory.objects.filter(examreg_id__in=exm_id,candidate_code=candidatecode).first()
-                            if payment_date:
-                                remitted_date=payment_date.created_on
-                                remitt_date = remitted_date.replace(tzinfo=None).date()
-                            for i in demandobj:
-                                demands=i.amount_to_paid
-                                if demands!=0:
-                                    demand=demands                                                     
-
-                        else:
-
-                            demand=total_fee+fine+marklistfee+campfee+applicationfee 
-                        paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
-                        if paymentregobj:
-                            amount1=paymentregobj.amount_to_paid
-                            if float(amount1)!=0:
-                                collection_amnt=paymentregobj.amount_to_paid
-                                demand=collection_amnt
-                            else:
-                                dcbhistoryobj=Dcbhistory.objects.filter(examreg_id=examregid,status_id=ACTIVE_STATE).first()
-                                if dcbhistoryobj:
-                                    collection_amnt=dcbhistoryobj.amount
+                        if payment_reg:
+                            created_on = payment_reg.created_on
+                            remitt_date = created_on.replace(tzinfo=None).date()
+                            demand = payment_reg.amount_to_pay
+                            if not demand:
+                                dcb_hist = Dcbhistory.objects.filter(examreg_id = examreg.id).first()
+                                if dcb_hist:
+                                    demand = dcb_hist.amount
+                                    collection_amnt = dcb_hist.amount
                                 else:
-                                    collection_amnt=0
+                                    dem = calculate_fees(examreg)
+                                    demand = dem[0]
+                                    collection_amnt = 0.00
+
+                                                                
 
                     balance=float(demand)-float(collection_amnt)     
                     b_list = {"fullname":fullname,"amnt":float(collection_amnt),"demand":demand,"semester":semid,"examcode":examcode,"purpose":purpose,"remittdate":remitt_date,"balance":balance,"name":1}
@@ -261,157 +297,67 @@ class Demandcost(ListAPIView):
             elif examcode is not None and collegecode == '':
 
                 examobj=Examination.objects.filter(code=str(examcode)).first()
-                examregobj=ExamRegistration.objects.filter(exam_id=examobj.id).all()
+                examregobj=ExamRegistration.objects.filter(exam=examobj).all().order_by(Cast("student_semester__student_details__candidate_code", BigIntegerField()))
+                
                 for examreg in examregobj:
+                    print("\nexmregggge",examreg)
                     demand=0
 
-                    tfee=[]
-                    pfee=[]
-                    profee=[]
-
                     examregid=examreg.id
-                    candid=ExamRegistration.objects.filter(id=examregid).first().created_by_id
+                    candid=examreg.created_by_id
                     candicode=User.objects.filter(id=candid).first().username
                     firstname=User.objects.filter(id=candid).first().first_name
                     lastname=User.objects.filter(id=candid).first().last_name
 
                     fullname = f"{firstname} {lastname}"
-                    created_id=User.objects.filter(username=str(candicode)).first().id
 
+                    fee_consession=StudentBase.objects.filter(user_id=candid).first().fee_concession_status
 
-                    fee_consession=StudentBase.objects.filter(user_id=created_id).first().fee_concession_status
+                    purpose = get_purpose(examreg)
                     
 
-                    paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
+                    paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration=examreg,status_id=SUCCESS_STATE).first()
                     if paymentregobj:
                         remitted_date=paymentregobj.created_on
-                    
-                        
                         remitt_date = remitted_date.replace(tzinfo=None).date()  # Convert to datetime.date
-                    
-                    examregcorsobj=ExamRegistrationCourseMapper.objects.filter(exam_registration_id=examregid).all()
-                    for examregcors in examregcorsobj:
-
-                        studsemobj=examregcors.student_semester_course_id
-                        examtype=examregcors.exam_type_id
-                                          
-                                        
-                        studsemcorsemobj=StudentSemesterCourse.objects.filter(id=studsemobj).all()
-                        for studsemcorsem in studsemcorsemobj:
-                            prgmsemcorsid=studsemcorsem.prgm_sem_course_id
-                            prgcorsobj=ProgrammeCourseSemester.objects.filter(id=prgmsemcorsid).first()
-
-                
-                            prgsemid=prgcorsobj.programme_semester_id
-                            prgsemobj=ProgrammeSemester.objects.filter(id=prgsemid).first()
-                        
-                    
-
-
-
-                            corsid=prgcorsobj.course_id
-                            corstypeid=CourseMaster.objects.filter(id=corsid).first().course_type_id
-                            if corstypeid in (1,2,3,4,5,6,11,12,14,15,16,17,18,19,10):
-                                fee_parameter = FeeParameters.objects.get(name='Theory per paper')
-                                fee_amount = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
-                                tfee.append(fee_amount)
-                            elif corstypeid in(8,9):
-                                fee_parameter = FeeParameters.objects.get(name='Practical per paper')
-                                fee_amount = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
-                                pfee.append(fee_amount)
-                            elif corstypeid==7:
-                                fee_parameter = FeeParameters.objects.get(name='Project/Thesis/Dissertation')
-                                fee_amount = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
-                                profee.append(fee_amount)
-                        total_fee=sum(tfee)+sum(pfee)+sum(profee)
-                    fee_parameter = FeeParameters.objects.get(name='Mark list')
-                    marklistfee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
-                    fee_parameter = FeeParameters.objects.get(name='CV camp')
-                    campfee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
-                    fee_parameter = FeeParameters.objects.get(name='Application')
-
-                    applicationfee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
-                    examid=ExamRegistration.objects.filter(id=examregid).first().exam_id
-                    created_onobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
-                    if created_onobj:
-                        created_onobj=created_onobj.created_on
-                        created_on = created_onobj.replace(tzinfo=None).date()  # Convert to datetime.date
-
-                    normalstartdate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=1).first().start_date
-                    normalenddate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=1).first().end_date
-
-                    finestartdate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=2).first().start_date
-                    fineenddate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=2).first().end_date
-                    superfinestartdate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=3).first().start_date
-                    superfinenddate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=3).first().end_date
-                    penaltystartdate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=4).first().start_date
-                    penaltyenddate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=4).first().end_date
-                    if created_on>=normalstartdate and created_on<=normalenddate:
-                        fine=0
-                    elif created_on>=finestartdate and created_on<=fineenddate:
-                        fee_parameter = FeeParameters.objects.get(name='With fine')
-                        fine= FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
-                    elif created_on>=superfinestartdate and created_on<=superfinenddate:
-                        fee_parameter = FeeParameters.objects.get(name='With superfine')
-                        fine= FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
-                    elif created_on>=penaltystartdate and created_on<=penaltyenddate:
-                        fee_parameter = FeeParameters.objects.get(name='With penalty')
-                        fine= FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
-                    else:
-                        fee_parameter = FeeParameters.objects.get(name='With penalty')
-                        fine= FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
-
                     
 
                     if fee_consession==False:
                         paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
                         if paymentregobj:
                             collection_amnt=paymentregobj.amount_to_paid
-
-                            demand=float(collection_amnt) 
-                        else:
-                            collection_amnt=0
-                            demand=total_fee+fine+marklistfee+campfee+applicationfee
+                            demand=paymentregobj.amount_to_pay 
+                            if not demand:
+                                demand = float(collection_amnt)
+                                if collection_amnt == 0.00:
+                                    dem = calculate_fees(examreg)
+                                    demand = dem[0]
+                                    collection_amnt = 0.00
 
                     else:
-                        examtype=ExamRegistrationCourseMapper.objects.filter(exam_registration_id=examregid).first().exam_type_id
-                        if examtype==1:
-                            created_on=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first().created_on
-                            exam_id=ExamRegistration.objects.filter(id=examregid).first().exam_id
-                            examreg_id=ExamRegistration.objects.filter(exam_id=exam_id).all()
-                            demandobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id__in=examreg_id,status_id=SUCCESS_STATE).all()
-                            exm_id=[i.id for i in examreg_id]
-                            payment_date = Dcbhistory.objects.filter(examreg_id__in=exm_id,candidate_code=candicode).first()
-                            if payment_date:
-                                remitted_date=payment_date.created_on
-                                remitt_date = remitted_date.replace(tzinfo=None).date()
-                            for i in demandobj:
-                                demands=i.amount_to_paid
-                                if demands!=0:
-                                    demand=demands
-                        else:
+                        payment_reg=ExamRegistrationPaymentType.objects.filter(exam_registration=examreg,status_id=SUCCESS_STATE).first()
 
-                            demand=total_fee+fine+marklistfee+campfee+applicationfee                        
-                        paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
-                        if paymentregobj:
-                            amount1=paymentregobj.amount_to_paid
-                            if float(amount1)!=0.00:
-                                collection_amnt=paymentregobj.amount_to_paid
-                                demand=collection_amnt
-                            else:
-                                dcbhistoryobj=Dcbhistory.objects.filter(examreg_id=examregid,status_id=ACTIVE_STATE).first()
-                                if dcbhistoryobj:
-                                    collection_amnt=dcbhistoryobj.amount
+                        if payment_reg:
+                            created_on = payment_reg.created_on
+                            remitt_date = created_on.replace(tzinfo=None).date()
+                            demand = payment_reg.amount_to_pay
+                            if not demand:
+                                dcb_hist = Dcbhistory.objects.filter(examreg_id = examreg.id).first()
+                                if dcb_hist:
+                                    demand = dcb_hist.amount
+                                    collection_amnt = dcb_hist.amount
                                 else:
-                                    collection_amnt=0
+                                    dem = calculate_fees(examreg)
+                                    demand = dem[0]
+                                    collection_amnt = 0.00
+                        
 
-                    balance=float(demand)-float(collection_amnt)
-                    total_amount += float(collection_amnt)
-                    total_balance += balance   
-                    b_list = {"fullname":fullname,"amnt":float(collection_amnt),"demand":demand,"candidatecode":candicode,"balance":balance,"remittdate":remitt_date,"name":2}
+                        balance=float(demand)-float(collection_amnt)
+                        total_amount += float(collection_amnt)
+                        total_balance += balance   
+                        b_list = {"fullname":fullname,"amnt":float(collection_amnt),"demand":demand,"candidatecode":candicode,"balance":balance,"remittdate":remitt_date,"name":2}
 
-
-                    fee_details.append(b_list)
+                        fee_details.append(b_list)
 
             elif collegecode and examcode:
                 exam_id=Examination.objects.filter(code=str(examcode)).first()
@@ -419,186 +365,64 @@ class Demandcost(ListAPIView):
                 collobj=AffiliatedCollege.objects.filter(code=str(collegecode)).first()
                 colldeptobj=CollegeDepartment.objects.filter(college_id=collobj.id).all()
 
-                for colldept in colldeptobj:
-                    collprgmobj=CollegeProgramme.objects.filter(college_department_id=colldept.id).all()
-                    for collgprgm in collprgmobj:
-                        collegebatchobj=CollegeBatchProgramme.objects.filter(college_programm_id=collgprgm.id).all()
-                        for collegebatch in collegebatchobj:
-                            collbatchsemobj=CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm_id=collegebatch.id).all()
-                            for collbatchsem in collbatchsemobj:
-                                studsemobj=StudentSemester.objects.filter(colg_batch_prgm_sem_id=collbatchsem.id).all()
-                                
-                                for studsem in studsemobj:
-                                    examregobj=ExamRegistration.objects.filter(student_semester_id=studsem.id,exam_id=exam_id).all()
-                                    total_paid=[]
-                                    for examreg in examregobj:
-                                        demand=0
+                stud_sems = StudentSemester.objects.filter(colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__in=colldeptobj).all()
 
-                                        tfee=[]
-                                        pfee=[]
-                                        profee=[]
+                exm_reg = ExamRegistration.objects.filter(student_semester__in=stud_sems,exam_id=exam_id).all().order_by(Cast("student_semester__student_details__candidate_code", BigIntegerField()))
 
-                                        examregid=examreg.id
-                                        candid=ExamRegistration.objects.filter(id=examregid).first().created_by_id
-                                        candicode=User.objects.filter(id=candid).first().username
-                                        firstname=User.objects.filter(id=candid).first().first_name
-                                        lastname=User.objects.filter(id=candid).first().last_name
+                for exmreg in exm_reg:
+                    candid=exmreg.created_by_id
+                    candicode=User.objects.filter(id=candid).first().username
+                    firstname=User.objects.filter(id=candid).first().first_name
+                    lastname=User.objects.filter(id=candid).first().last_name
 
-                                        fullname = f"{firstname} {lastname}"
-                                        created_id=User.objects.filter(username=str(candicode)).first().id
-
-                                        fee_consession=StudentBase.objects.filter(user_id=created_id).first().fee_concession_status
-
-                                            
-                                        paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
-                                        if paymentregobj:
-                                            remitted_date=paymentregobj.created_on
-                                            remitt_date = remitted_date.replace(tzinfo=None).date() 
-                                        examregcorsobj=ExamRegistrationCourseMapper.objects.filter(exam_registration_id=examregid).all()
-                                        for examregcors in examregcorsobj:
-
-                                            studsemobj=examregcors.student_semester_course_id
-                                            examtype=examregcors.exam_type_id
-                                          
-                                        
-                                            studsemcorsemobj=StudentSemesterCourse.objects.filter(id=studsemobj).all()
-                                            for studsemcorsem in studsemcorsemobj:
-                                                prgmsemcorsid=studsemcorsem.prgm_sem_course_id
-                                                prgcorsobj=ProgrammeCourseSemester.objects.filter(id=prgmsemcorsid).first()
-
+                    fullname = f"{firstname} {lastname}"
                 
-                                                prgsemid=prgcorsobj.programme_semester_id
-                                                prgsemobj=ProgrammeSemester.objects.filter(id=prgsemid).first()
-                                                semid=prgsemobj.semester_id
+                    fee_consession=StudentBase.objects.filter(user_id=candid).first().fee_concession_status
+
+                    purpose = get_purpose(exmreg)
+
+                    paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration=exmreg,status_id=SUCCESS_STATE).first()
+                    if paymentregobj:
+                        remitted_date=paymentregobj.created_on
+                        remitt_date = remitted_date.replace(tzinfo=None).date()               
                     
+                    if fee_consession==False:
+                        paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration=exmreg,status_id=SUCCESS_STATE).first()
+                        if paymentregobj:
+                            collection_amnt=paymentregobj.amount_to_paid
+                            demand=paymentregobj.amount_to_pay 
+                            if not demand:
+                                demand = float(collection_amnt)
+                                if collection_amnt == 0.00:
+                                    dem = calculate_fees(exmreg)
+                                    demand = dem[0]
+                                    collection_amnt = 0.00
 
+                    else:
+                        payment_reg=ExamRegistrationPaymentType.objects.filter(exam_registration=exmreg,status_id=SUCCESS_STATE).first()
 
-
-                                                corsid=prgcorsobj.course_id
-                                                corstypeid=CourseMaster.objects.filter(id=corsid).first().course_type_id
-                                                if corstypeid in (1,2,3,4,5,6,11,12,14,15,16,17,18,19,10):
-                                                    fee_parameter = FeeParameters.objects.get(name='Theory per paper')
-                                                    fee_def = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first()
-                                                    if fee_def:
-                                                        fee_amount = fee_def.amount
-                                                        tfee.append(fee_amount)
-                                                elif corstypeid in(8,9):
-                                                    fee_parameter = FeeParameters.objects.get(name='Practical per paper')
-                                                    fee_def = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first()
-                                                    if fee_def:   
-                                                        pfee.append(fee_def.amount)
-                                                elif corstypeid==7:
-                                                    fee_parameter = FeeParameters.objects.get(name='Project/Thesis/Dissertation')
-                                                    fee_def = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first()
-                                                    if fee_def:
-                                                        profee.append(fee_def.amount)
-                                            total_fee=sum(tfee)+sum(pfee)+sum(profee)
-                                        fee_parameter = FeeParameters.objects.get(name='Mark list')
-                                        marklist_fee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first()
-                                        if marklist_fee:
-                                            marklistfee = marklist_fee.amount
-                                        fee_parameter = FeeParameters.objects.get(name='CV camp')
-                                        camp_fee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first()
-                                        if camp_fee:
-                                            campfee = camp_fee.amount
-                                        fee_parameter = FeeParameters.objects.get(name='Application')
-
-                                        application_fee = FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first()
-                                        if application_fee:
-                                            applicationfee = application_fee.amount
-                                        examid=ExamRegistration.objects.filter(id=examregid).first().exam_id
-                                        created_onobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
-                                        if created_onobj:
-                                            created_onobj=created_onobj.created_on
-                                            created_on = created_onobj.replace(tzinfo=None).date()  # Convert to datetime.date
-
-                                        normalstartdate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=1).first().start_date
-                                        normalenddate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=1).first().end_date
-
-                                        finestartdate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=2).first().start_date
-                                        fineenddate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=2).first().end_date
-                                        superfinestartdate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=3).first().start_date
-                                        superfinenddate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=3).first().end_date
-                                        penaltystartdate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=4).first().start_date
-                                        penaltyenddate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=4).first().end_date
-                                        if created_on>=normalstartdate and created_on<=normalenddate:
-                                            fine=0
-                                        elif created_on>=finestartdate and created_on<=fineenddate:
-                                            fee_parameter = FeeParameters.objects.get(name='With fine')
-                                            fine_def= FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first()
-                                            if fine_def:
-                                                fine = fine_def.amount
-                                        elif created_on>=superfinestartdate and created_on<=superfinenddate:
-                                            fee_parameter = FeeParameters.objects.get(name='With superfine')
-                                            fine_def= FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first()
-                                            if fine_def:
-                                                fine = fine_def.amount
-                                        elif created_on>=penaltystartdate and created_on<=penaltyenddate:
-                                            fee_parameter = FeeParameters.objects.get(name='With penalty')
-                                            fine_def= FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first()
-                                            if fine_def:
-                                                fine = fine_def.amount
-                                        else:
-                                            fee_parameter = FeeParameters.objects.get(name='With penalty')
-                                            fine_def= FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first()
-                                            if fine_def:
-                                                fine = fine_def.amount
+                        if payment_reg:
+                            created_on = payment_reg.created_on
+                            remitt_date = created_on.replace(tzinfo=None).date()
+                            demand = payment_reg.amount_to_pay
+                            if not demand:
+                                dcb_hist = Dcbhistory.objects.filter(examreg_id = exmreg.id).first()
+                                if dcb_hist:
+                                    demand = dcb_hist.amount
+                                    collection_amnt = dcb_hist.amount
+                                else:
+                                    dem = calculate_fees(exmreg)
+                                    demand = dem[0]
+                                    collection_amnt = 0.00
                                         
-                    
-                                        if fee_consession==False:
-                                            paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
-                                            if paymentregobj:
-                                                collection_amnt=paymentregobj.amount_to_paid
-
-                                                demand=float(collection_amnt)
-                                            else:
-                                                collection_amnt=0
-                                                demand=total_fee+fine+marklistfee+campfee+applicationfee
-
-                                        else:
-                                            examtype=ExamRegistrationCourseMapper.objects.filter(exam_registration_id=examregid).first().exam_type_id
-                                            if examtype==1:
-                                                pyt_type=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
-
-                                                if pyt_type:
-                                                    created_on = pyt_type.created_on
-                                                    exam_id=ExamRegistration.objects.filter(id=examregid).first().exam_id
-                                                    examreg_id=ExamRegistration.objects.filter(exam_id=exam_id).all()
-                                                    demandobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id__in=examreg_id,status_id=SUCCESS_STATE).all()
-                                                    exm_id=[i.id for i in examreg_id]
-                                                    payment_date = Dcbhistory.objects.filter(examreg_id__in=exm_id,candidate_code=candicode).first()
-                                                    if payment_date:
-                                                        remitted_date=payment_date.created_on
-                                                        remitt_date = remitted_date.replace(tzinfo=None).date()
-                                                    for i in demandobj:
-                                                        demands=i.amount_to_paid
-                                                        if demands!=0:
-                                                            demand=demands
-
-                                            else:
-
-                                                demand=total_fee+fine+marklistfee+campfee+applicationfee
-
-                                            paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
-                                            if paymentregobj:
-                                                amount1=paymentregobj.amount_to_paid
-                                                if float(amount1)!=0.00:
-                                                   collection_amnt=paymentregobj.amount_to_paid
-                                                   demand=collection_amnt
-                                                else:
-                                                    dcbhistoryobj=Dcbhistory.objects.filter(examreg_id=examregid,status_id=ACTIVE_STATE).first()
-                                                    if dcbhistoryobj:
-                                                        collection_amnt=dcbhistoryobj.amount
-                                                    else:
-                                                        collection_amnt=0
                                         
-                                        balance=float(demand)-float(collection_amnt)
-                                        total_amount += float(collection_amnt)
-                                        total_balance += balance   
-                                        b_list = {"fullname":fullname,"amnt":float(collection_amnt),"demand":demand,"candidatecode":candicode,"balance":balance,"remittdate":remitt_date,"name":3,}
-                    
+                    balance=float(demand)-float(collection_amnt)
+                    total_amount += float(collection_amnt)
+                    total_balance += balance   
+                    b_list = {"fullname":fullname,"amnt":float(collection_amnt),"demand":demand,"candidatecode":candicode,"balance":balance,"remittdate":remitt_date,"name":3,}
+                        
 
-                                        fee_details.append(b_list)
+                    fee_details.append(b_list)
 
             else:
                 print("No Credential is Passed")
