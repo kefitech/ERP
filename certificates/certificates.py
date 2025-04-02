@@ -21965,7 +21965,6 @@ class MarklistPortal(APIView):
                                 external_data,
                             )
                         )
-                        #zzzzz
                         for i in grade_list:
                             for j in external_data:
                                 if i["grade_couser"] == j["coure"]:
@@ -27340,7 +27339,7 @@ class MarklistPortal(APIView):
 
 
                         for mrk in finalmarkdata:
-                            is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
+                            # is_pass = is_pass and (mrk.get("gradestatus") == "PASS") #Code commented on 2/4/25 to avoid wrong pass status being taken in
                             intern_ = mrk.get("intern", 0.0)
                             intern_max = mrk.get("intern_max", 0.0)
                             intern_min = mrk.get("intern_min", 0.0)
@@ -27691,6 +27690,8 @@ class MarklistPortal(APIView):
 
                         if program_class_id not in [B_TECH] and program_class_id !=7 and prgm_type_id !=12:
                             for crs_data in finalmarkdata:
+                                if crs_data.get("gradestatus") != "PASS": #Code updated on 2/4/25 to take pass status 
+                                    is_pass = False                                  
                                 for i in grade_list:
                                     if crs_data['course_code'] == i['grade_couser']:
                                         course_code = crs_data['course_code']
@@ -27760,6 +27761,8 @@ class MarklistPortal(APIView):
                         
                             
                             for i in finalmarkdata:
+                                if i.get("gradestatus") != "PASS": #Code updated on 2/4/25 to take pass status 
+                                    is_pass = False                                  
                                 for j in course_temp_credits:
 
                                     if i['course_code']==j['course__code']:
@@ -27786,6 +27789,8 @@ class MarklistPortal(APIView):
                             grand_total=0
                             
                             for i in finalmarkdata:
+                                if i.get("gradestatus") != "PASS": #Code updated on 2/4/25 to take pass status 
+                                    is_pass = False                                  
                                 for j in unique_list_of_dicts:
                                     if(i["course_code"]==j["grade_couser"]):
                                         i["total"]=j["total"]
