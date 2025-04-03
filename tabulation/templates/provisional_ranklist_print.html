@@ -130,10 +130,22 @@
         <th class="border pth">Candidate Details</th>
         <th class="border pth">Photo</th>
         <th class="border pth">
-          {% if res.pgmtype == "7" and res.pgmgrp == "3" %}CCPA(s){% else %}Total{% endif %}
+          {% if res.pgmtype == "8" and res.pgmgrp == "4" and res.pgm == "94" %}
+          CGPA
+          {% elif res.pgmtype == "7" and res.pgmgrp == "3" %}
+          CCPA(s)
+          {% else %}
+          Total
+          {% endif %}
         </th>
         <th class="border pth">College</th>
-        <th class="border pth">Class</th>
+        <th class="border pth">
+          {% if res.pgmtype == "8" and res.pgmgrp == "4" and res.pgm == "94" %}
+          Grade
+          {% else %}
+          Class
+          {% endif %}
+        </th>
         <th class="border pth">&nbsp;&nbsp;&nbsp;Remark&nbsp;&nbsp;&nbsp;</th>
       </tr>
       {% endwith %}
