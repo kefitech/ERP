@@ -70,7 +70,9 @@ def calculate_fees(exm_reg):
         studsem_crs = StudentSemesterCourse.objects.filter(student_semester = stud_sem).first()
 
         exm_crss = ExamRegistrationCourseMapper.objects.filter(exam_registration = exm_reg).all()
-
+        prc_amount = 0
+        prc_full = 0
+        per_inc = 0
         for crs in exm_crss:
             exam_type = crs.exam_type_id
             purpose = "NA"
@@ -88,6 +90,7 @@ def calculate_fees(exm_reg):
             theory_paper = CourseTypeMaster.objects.filter(id__in = [1,2,3,4,5,6,11,12,14,15,16,17,18,19,10,22]).all()
             practical_paper = CourseTypeMaster.objects.filter(id__in = [8,9,24,25]).all()
             project_dissertation = CourseTypeMaster.objects.filter(id = 7).all()
+            
 
             if cors_typ in theory_paper:
                 tcount=tcount+1
@@ -99,6 +102,7 @@ def calculate_fees(exm_reg):
                 pcount+=1
                 fee_parameter = FeeParameters.objects.get(name='Practical per paper')
                 fee_amount = FeeDefinition.objects.filter(programme_semester=crs.student_semester_course.prgm_sem_course.programme_semester,fee_category_id=exam_type,fee_parameter_id=fee_parameter).first().amount
+                prc_amount = fee_amount
                 pfee.append(fee_amount)
 
             elif cors_typ in project_dissertation:
@@ -119,6 +123,13 @@ def calculate_fees(exm_reg):
             other_fees = FeeDefinition.objects.filter(programme_semester=studsem_crs.prgm_sem_course.programme_semester,fee_category_id=exam_type,fee_parameter_id=fee_parameter).first().amount
         else:
             exam_type = ExamRegistrationCourseMapper.objects.filter(exam_registration = exm_reg).first().exam_type_id
+
+        if prc_amount == 0.00:
+            fee_parameter = FeeParameters.objects.get(name='Practical Full')
+            prc_full = FeeDefinition.objects.filter(programme_semester=studsem_crs.prgm_sem_course.programme_semester,fee_category_id=exam_type,fee_parameter_id=fee_parameter).first().amount
+
+        fee_parameter = FeeParameters.objects.get(name='Total Increase in Fee 5 Per')
+        per_inc = FeeDefinition.objects.filter(programme_semester=studsem_crs.prgm_sem_course.programme_semester,fee_category_id=exam_type,fee_parameter_id=fee_parameter).first().amount
 
         fee_parameter = FeeParameters.objects.get(name='Mark list')
         marklistfee = FeeDefinition.objects.filter(programme_semester = studsem_crs.prgm_sem_course.programme_semester, fee_parameter_id=fee_parameter, fee_category_id=exam_type).first().amount
@@ -150,13 +161,7 @@ def calculate_fees(exm_reg):
             fee_parameter = FeeParameters.objects.get(name='With penalty')
             fine = FeeDefinition.objects.filter(programme_semester = studsem_crs.prgm_sem_course.programme_semester, fee_parameter_id=fee_parameter, fee_category_id=exam_type).first().amount
 
-        print("\ntotal_fee",total_fee)
-        print("\nmarklistfee",marklistfee)
-        print("\ncampfee",campfee)
-        print("\napplicationfee",applicationfee)
-        print("\nfine",fine)
-
-        demand = total_fee + other_fees + marklistfee + campfee + applicationfee + fine
+        demand = total_fee + other_fees + marklistfee + campfee + applicationfee + fine + prc_full+per_inc
 
         return demand, purpose, remitt_date
 
@@ -238,10 +243,11 @@ class Demandcost(ListAPIView):
                 lastname=nameobj.last_name
                 fullname = f"{firstname} {lastname}"
                 created=User.objects.filter(username=str(candidatecode)).first()
-                examregobj=ExamRegistration.objects.filter(created_by_id=created.id, status_id__in = [ACTIVE_STATE,LECTURE_APPROVED,HOD_APPROVED,HALLTICKET_GENERATE_STATE,HALLTICKET_PUBLISH_STATE]).all().order_by("student_semester")
+                examregobj=ExamRegistration.objects.filter(created_by_id=created.id, status_id__in = [ACTIVE_STATE,LECTURE_APPROVED,HOD_APPROVED,HALLTICKET_GENERATE_STATE,HALLTICKET_PUBLISH_STATE]).only('id').order_by("student_semester")
                 purpose = "NA"
                 
                 for examreg in examregobj:
+                    collection_amnt=0
                     demand=0
                     exam_id = examreg.exam.id
                     examcode = Examination.objects.filter(id = exam_id).first().code
@@ -297,12 +303,12 @@ class Demandcost(ListAPIView):
             elif examcode is not None and collegecode == '':
 
                 examobj=Examination.objects.filter(code=str(examcode)).first()
-                examregobj=ExamRegistration.objects.filter(exam=examobj).all().order_by(Cast("student_semester__student_details__candidate_code", BigIntegerField()))
+                examregobj=ExamRegistration.objects.filter(exam=examobj).only('id').order_by(Cast("student_semester__student_details__candidate_code", BigIntegerField()))
                 
                 for examreg in examregobj:
                     print("\nexmregggge",examreg)
                     demand=0
-
+                    collection_amnt=0
                     examregid=examreg.id
                     candid=examreg.created_by_id
                     candicode=User.objects.filter(id=candid).first().username
@@ -317,11 +323,12 @@ class Demandcost(ListAPIView):
                     
 
                     paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration=examreg,status_id=SUCCESS_STATE).first()
+                    remitt_date = "NA"
                     if paymentregobj:
                         remitted_date=paymentregobj.created_on
                         remitt_date = remitted_date.replace(tzinfo=None).date()  # Convert to datetime.date
                     
-
+                    
                     if fee_consession==False:
                         paymentregobj=ExamRegistrationPaymentType.objects.filter(exam_registration_id=examregid,status_id=SUCCESS_STATE).first()
                         if paymentregobj:
@@ -352,12 +359,13 @@ class Demandcost(ListAPIView):
                                     collection_amnt = 0.00
                         
 
-                        balance=float(demand)-float(collection_amnt)
-                        total_amount += float(collection_amnt)
-                        total_balance += balance   
-                        b_list = {"fullname":fullname,"amnt":float(collection_amnt),"demand":demand,"candidatecode":candicode,"balance":balance,"remittdate":remitt_date,"name":2}
+                    balance=float(demand)-float(collection_amnt)
+                    total_amount += float(collection_amnt)
+                    total_balance += balance   
+                    b_list = {"fullname":fullname,"amnt":float(collection_amnt),"demand":demand,"candidatecode":candicode,"balance":balance,"remittdate":remitt_date,"name":2}
 
-                        fee_details.append(b_list)
+                    fee_details.append(b_list)
+                    
 
             elif collegecode and examcode:
                 exam_id=Examination.objects.filter(code=str(examcode)).first()
@@ -367,7 +375,7 @@ class Demandcost(ListAPIView):
 
                 stud_sems = StudentSemester.objects.filter(colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__in=colldeptobj).all()
 
-                exm_reg = ExamRegistration.objects.filter(student_semester__in=stud_sems,exam_id=exam_id).all().order_by(Cast("student_semester__student_details__candidate_code", BigIntegerField()))
+                exm_reg = ExamRegistration.objects.filter(student_semester__in=stud_sems,exam_id=exam_id).only('id').order_by(Cast("student_semester__student_details__candidate_code", BigIntegerField()))
 
                 for exmreg in exm_reg:
                     candid=exmreg.created_by_id
@@ -376,7 +384,8 @@ class Demandcost(ListAPIView):
                     lastname=User.objects.filter(id=candid).first().last_name
 
                     fullname = f"{firstname} {lastname}"
-                
+                    collection_amnt=0
+                    demand=0
                     fee_consession=StudentBase.objects.filter(user_id=candid).first().fee_concession_status
 
                     purpose = get_purpose(exmreg)
