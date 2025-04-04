@@ -115,11 +115,11 @@ class RankGenerateview(ListAPIView):
                 
                 #For 22 admission onwards students who got gracemarks should be taken and before 22 admissions students who got gracemarks should be avoided
                 
-                grc_mrk_students = [i.student_details.candidate_code for i in stud_sem if int(i.student_details.candidate_code[3:5]) < 22]  
+                grc_mrk_students = [i.student_details for i in stud_sem if int(i.student_details.candidate_code[3:5]) < 22]  
                 grcmarkstudents = StudentGraceMark.objects.filter(
                     digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in=grc_mrk_students
-                    ).values_list('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details',flat="True")
-                grcmarkstudents = list(grcmarkstudents)
+                    ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__candidate_code')
+                grcmarkstudents = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in grcmarkstudents]
                 
                 student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in failedstudents 
                                         and i not in readmitted_stud_list and i not in readmitted_studlist and i not in grcmarkstudents]
@@ -482,11 +482,11 @@ class RankGeneratePrint(ListAPIView):
                     
                     #For 22 admission onwards students who got gracemarks should be taken and before 22 admissions students who got gracemarks should be avoided
                 
-                    grc_mrk_students = [i.student_details.candidate_code for i in stud_sem if int(i.student_details.candidate_code[3:5]) < 22]  
+                    grc_mrk_students = [i.student_details for i in stud_sem if int(i.student_details.candidate_code[3:5]) < 22]  
                     grcmarkstudents = StudentGraceMark.objects.filter(
                         digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in=grc_mrk_students
-                        ).values_list('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details',flat="True")
-                    grcmarkstudents = list(grcmarkstudents)
+                        ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__candidate_code')
+                    grcmarkstudents = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in grcmarkstudents]
                     
                     student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in failedstudents 
                                             and i not in readmitted_stud_list and i not in readmitted_studlist and i not in grcmarkstudents]
@@ -733,13 +733,12 @@ class RankGenerateTop10(ListAPIView):
                 #             ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
                 # mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
                 
-                #For 22 admission onwards students who got gracemarks should be taken and before 22 admissions students who got gracemarks should be avoided
-                
-                grc_mrk_students = [i.student_details.candidate_code for i in stud_sem if int(i.student_details.candidate_code[3:5]) < 22]  
+                #For 22 admission onwards students who got gracemarks should be taken and before 22 admissions students who got gracemarks should be avoided                
+                grc_mrk_students = [i.student_details for i in stud_sem if int(i.student_details.candidate_code[3:5]) < 22]  
                 grcmarkstudents = StudentGraceMark.objects.filter(
                     digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in=grc_mrk_students
-                    ).values_list('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details',flat="True")
-                grcmarkstudents = list(grcmarkstudents)
+                    ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__candidate_code')
+                grcmarkstudents = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in grcmarkstudents]
                 
                 student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in failedstudents 
                                         and i not in readmitted_stud_list and i not in readmitted_studlist and i not in grcmarkstudents]
@@ -963,11 +962,11 @@ class RankGenerateTop10Print(ListAPIView):
                 # mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
                 #For 22 admission onwards students who got gracemarks should be taken and before 22 admissions students who got gracemarks should be avoided
                 
-                grc_mrk_students = [i.student_details.candidate_code for i in stud_sem if int(i.student_details.candidate_code[3:5]) < 22]  
+                grc_mrk_students = [i.student_details for i in stud_sem if int(i.student_details.candidate_code[3:5]) < 22]  
                 grcmarkstudents = StudentGraceMark.objects.filter(
                     digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in=grc_mrk_students
-                    ).values_list('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details',flat="True")
-                grcmarkstudents = list(grcmarkstudents)
+                    ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__candidate_code')
+                grcmarkstudents = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in grcmarkstudents]
                 
                 student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in failedstudents 
                                         and i not in readmitted_stud_list and i not in readmitted_studlist and i not in grcmarkstudents]           
@@ -1655,11 +1654,11 @@ def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
                 # mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
                 #For 22 admission onwards students who got gracemarks should be taken and before 22 admissions students who got gracemarks should be avoided
                 
-                grc_mrk_students = [i.student_details.candidate_code for i in stud_sem if int(i.student_details.candidate_code[3:5]) < 22]  
+                grc_mrk_students = [i.student_details for i in stud_sem if int(i.student_details.candidate_code[3:5]) < 22]  
                 grcmarkstudents = StudentGraceMark.objects.filter(
                     digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in=grc_mrk_students
-                    ).values_list('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details',flat="True")
-                grcmarkstudents = list(grcmarkstudents)
+                    ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__candidate_code')
+                grcmarkstudents = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in grcmarkstudents]
                 
                 student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in failedstudents 
                                         and i not in readmitted_stud_list and i not in readmitted_studlist and i not in grcmarkstudents]
@@ -1713,11 +1712,11 @@ def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
                 # mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
                 #For 22 admission onwards students who got gracemarks should be taken and before 22 admissions students who got gracemarks should be avoided
                 
-                grc_mrk_students = [i.student_details.candidate_code for i in stud_sem if int(i.student_details.candidate_code[3:5]) < 22]  
+                grc_mrk_students = [i.student_details for i in stud_sem if int(i.student_details.candidate_code[3:5]) < 22]  
                 grcmarkstudents = StudentGraceMark.objects.filter(
                     digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in=grc_mrk_students
-                    ).values_list('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details',flat="True")
-                grcmarkstudents = list(grcmarkstudents)
+                    ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__candidate_code')
+                grcmarkstudents = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in grcmarkstudents]
                 
                 student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in failedstudents 
                                         and i not in readmitted_stud_list and i not in readmitted_studlist and i not in grcmarkstudents]
@@ -1773,11 +1772,11 @@ def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
                 # mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
                 #For 22 admission onwards students who got gracemarks should be taken and before 22 admissions students who got gracemarks should be avoided
                 
-                grc_mrk_students = [i.student_details.candidate_code for i in stud_sem if int(i.student_details.candidate_code[3:5]) < 22]  
+                grc_mrk_students = [i.student_details for i in stud_sem if int(i.student_details.candidate_code[3:5]) < 22]  
                 grcmarkstudents = StudentGraceMark.objects.filter(
                     digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in=grc_mrk_students
-                    ).values_list('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details',flat="True")
-                grcmarkstudents = list(grcmarkstudents)
+                    ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__candidate_code')
+                grcmarkstudents = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in grcmarkstudents]
                 
                 student_details_list = [ i for i in stud_details_list if i not in supply_stud_det and i not in failedstudents 
                                         and i not in readmitted_stud_list and i not in readmitted_studlist and i not in grcmarkstudents]
