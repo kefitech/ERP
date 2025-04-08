@@ -1593,13 +1593,13 @@ class RevalMemoDetails(ListAPIView):
             
             mark_status = "not changed"
             scrutiny_obj = RevaluationCourse.objects.filter(digital_false_no=rev_crs_obj.digital_false_no,revaluation_application__revaluation_application_type__code = REV_APPLN_TYPE_SCRUTINY).first()
-
             if rev_crs_obj.new_mark != "NA":
                 org_mark = mark_decryption(rev_crs_obj.actual_mark)
-                
                 new_mark = round_to_nearest_integer(float(mark_decryption(rev_crs_obj.new_mark)))
                 if scrutiny_obj:
-                        if scrutiny_obj.new_mark >= rev_crs_obj.new_mark:
+                    if scrutiny_obj.new_mark is not None and scrutiny_obj.new_mark != "NA":   
+                        scrutiny_mark = round_to_nearest_integer(float(mark_decryption(scrutiny_obj.new_mark)))
+                        if scrutiny_mark >= new_mark:
                             new_mark = mark_decrypt(scrutiny_obj.new_mark)
                 # mark_status = f"changed"
                 mark_status = f"changed from {org_mark} to {new_mark}" 
