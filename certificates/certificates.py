@@ -2210,8 +2210,7 @@ class ConsolidatedMarkListGenerate(APIView):
                     # if mrk.get('final') == 0:   Code commented on 01/03/2025 to prevent students marked as failed in improvement exams due to being absent. 
                     #     mrk['gradestatus'] = "FAIL"
 
-                    is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
-                    
+                    # is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
                     # print(is_pass,mrk.get("course_code"))
                     intern_ = mrk.get("intern", 0.0)
                     intern_max = mrk.get("intern_max", 0.0)
@@ -2374,12 +2373,9 @@ class ConsolidatedMarkListGenerate(APIView):
 
                
                
+                for mrk in finalmarkdata: #Code updated to take pass status
+                    is_pass = is_pass and (mrk.get("gradestatus") == "PASS") and (mrk.get("total") != "AB")
                 
-                
-
-
-
-
 
 
                 data = {
