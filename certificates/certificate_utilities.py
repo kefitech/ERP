@@ -1070,14 +1070,20 @@ def mpescoursefinallist(finalmarkdata,prgm_type_id):
             pass
         else: 
             i['practical_mark']=round_to_nearest_integer(float(i['practical_mark']))
+        
         i['grade_point']="{:.1f}".format(float(i['grade_point']))
         i['credit_point']="{:.1f}".format(float(i['credit_point']))
 
 
     for i in finalmarkdata:
+
         if i['practical_mark'] == '-':
             i['total_max_mark'] = i['intern_max'] + i['external_max']
-        else :
+        else : #code updated on 22/4/25 to solve practical mark not being included in final marks when comparing with coursemin
+            if float(i.get("total")) < float(i.get("course_min")):
+                totalmark = float(i.get("total")) + float(i.get("practical_mark"))  
+                if totalmark > float(i.get("course_min")):
+                    i["gradestatus"] = "PASS"          
             i['total_max_mark'] = i['intern_max'] + i['external_max']  + i['practical_max']
 
     return finalmarkdata

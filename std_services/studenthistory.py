@@ -51,7 +51,8 @@ from util.models import (
     Examination,
     ExaminationDate,
     Dcbhistory,
-    StudentCertificateApplication
+    StudentCertificateApplication,
+    DigitalFalseNumber
 
 
 
@@ -78,7 +79,7 @@ def get_student_image(studdetails):
         col_code = c_code[5:8]
         try:
             image_url=settings.BASE_FILE_PATH+'media/photo/'+str(admissionyear)+'/'+str(prgm_code)+'/'+str(col_code)+'/'+str(c_code)+'.jpg'
-            print(image_url)
+            
 
             return image_url  
         except:
@@ -360,7 +361,7 @@ class studenthistory(APIView):
                 if match:
                     folio_number = match.group(1)  # '0824083'
                     date_of_issue = match.group(2)  # '14/11/24'
-                    print(date_of_issue)
+                    
                 
 
             # check for the case of duplicate degree 
@@ -396,11 +397,15 @@ class studenthistory(APIView):
                 student_semester__student_details__candidate_code=candid,  
             ).order_by('student_semester','exam_reg')
             sem_exam_details=AllSemSGPASerializer(sgpa,many=True).data
-
+            digino = DigitalFalseNumber.objects.filter(
+                exam_registration_course__student_semester_course__student_semester__student_details__candidate_code=candid
+            ).values_list("id",flat=True)
             #To take data of the entire courses to display in student exam details
             gce=GradeCardExtention.objects.filter(
-                student_semester_course__student_semester__student_details__candidate_code=candid
-            ).order_by('student_semester_course__prgm_sem_course__course__code','student_semester_course__student_semester') 
+                student_semester_course__student_semester__student_details__candidate_code=candid,
+                digital_false_no_id__in = digino
+            ).order_by('student_semester_course__prgm_sem_course__course__code','student_semester_course__student_semester')
+            
             markdetails=MarkGradeSerializers(gce,many=True).data
             con_mark_det=[]
 
