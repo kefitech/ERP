@@ -212,7 +212,10 @@ class OfllineExamRegCoursesFetch(APIView):
                 crs=StudentSemesterCourse.objects.filter(
                     student_semester__student_details__candidate_code=candid,
                     prgm_sem_course__programme_semester__semester__title=sem
-                ).order_by('id')
+                    ).exclude(
+                    prgm_sem_course__course__course_type_id=13
+                    ).order_by('id')
+                
                 crs_lis=[]
                 # Construct a list of courses with their IDs, codes, and names
                 crs_lis = [{'stusemcrsid': i.id,'studcorsstatus_id':i.status_id,'code': i.prgm_sem_course.course.code,'name': f"{i.prgm_sem_course.course.name} ({i.prgm_sem_course.sub_course.name})--{i.prgm_sem_course.course.code}" if i.prgm_sem_course.sub_course else f'{i.prgm_sem_course.course.name}--{i.prgm_sem_course.course.code}'} 
