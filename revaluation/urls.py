@@ -6,7 +6,7 @@ from .qr_check import (
 Qrexam,
 Decryptqrcode,
 )
-
+from revaluation import revaluation_revert
 urlpatterns = [
 
     path('camp-wise-revaluation',CampWiseRevaluationApplication.as_view(),name ='camp-wise-revalauation'),
@@ -36,5 +36,10 @@ urlpatterns = [
 
     path('student-result-view',StudentResultModalView.as_view(), name='student-result-view'),
     path('reval-rslt-regenerate',RevaluationResultRegenerateWithoutMemoGeneration.as_view(),name ='reval-rslt-regenerate'), # REVALUATION RESULT REGENERATE
-    
+# ------------------------------------Revaluation Rever------------------------------------------------------
+    path('revaluation-stud-revert',revaluation_revert.RevaluationStudRevert.as_view(),name ='RevaluationStudRever'),
+    path('revaluation-revertsemFetch',revaluation_revert.RevaluationRevertSemFetch.as_view(),name ='RevaluationRevertSemFetch'),
+    path('revaluation-revert-exam-detailsfetch',revaluation_revert.RevaluationRevertExamDetailsFetch.as_view(),name ='RevaluationRevertExamDetailsFetch'),
+    path('revaluation-application-revert',revaluation_revert.RevaluationApplicationRevert.as_view(),name ='RevaluationApplicationRevert'),    
+
 ]
