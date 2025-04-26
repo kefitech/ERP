@@ -807,10 +807,13 @@ class ReadmissionSemesterFetch(APIView):
         try:
             # Extract candidate ID from the request data
             candid = request.data.get("candid")
-            # Extract program code from the candidate ID
-            prg_code = candid[0:3]
-            # Fetch the program using the program code
-            prg_id = Programme.objects.filter(code=str(prg_code)).first()
+            # modified on 26Apr2025 to get programme 
+            stud_sem_detal_fetch=StudentSemester.objects.filter(student_details__candidate_code=candid).latest('id')
+            prg_id=stud_sem_detal_fetch.colg_batch_prgm_sem.college_batch_prgm.college_programm.programme            
+            # # Extract program code from the candidate ID
+            # prg_code = candid[0:3]
+            # # Fetch the program using the program code
+            # prg_id = Programme.objects.filter(code=str(prg_code)).first()
             # Fetch all semesters associated with the program
             prg_semid = ProgrammeSemester.objects.filter(programme_id=prg_id.id).all()
             # Collect semester codes into a list
