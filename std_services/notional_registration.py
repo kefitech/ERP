@@ -116,11 +116,13 @@ class NotionalSemesterFetch(APIView):
         try:
             candid = request.data.get("candid")
 
+            # modified on 26Apr2025 to get programme 
+            stud_sem_detal_fetch=StudentSemester.objects.filter(student_details__candidate_code=candid).latest('id')
+            pgm=stud_sem_detal_fetch.colg_batch_prgm_sem.college_batch_prgm.college_programm.programme 
             #Taking first 3 digits of the candidate code as it is programmecode
-            pgmcode=candid[:3]
-
+            # pgmcode=candid[:3]
             #taking whole semester list of the programme            
-            pgm=Programme.objects.filter(code=pgmcode).last()            
+            # pgm=Programme.objects.filter(code=pgmcode).last() 
             sem=ProgrammeSemester.objects.filter(programme=pgm)
             sem_lis=[i.semester.title for i in sem]
             
