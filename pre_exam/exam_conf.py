@@ -961,95 +961,20 @@ class ExamResheduleList(ListAPIView):
 
             subsection=[]
             list(map(lambda x:subsection.append(x.sub_section),staffsection))
-            # for  subsect in staffsection:
-            #     subsection.append(subsect.sub_section)
-                
+               
             subsectionprg=SubsectionProgramme.objects.filter(sub_section_id__in=subsection)
            
             prgm=[]
+            prgm_type = []
             for subsectprg in subsectionprg:
                 if subsectprg.programme not in prgm:
                     prgm.append(subsectprg.programme)
-            
-            prpg_sem = ProgrammeSemester.objects.filter(programme__in=prgm).all()
-            exam_prgm = ExamProgrammeSemesterMapping.objects.filter(programme_semester__in=prpg_sem).all()
-            
-            exam_list = []
+                    prgm_type.append({"typ_id":subsectprg.programme.programme_type.id, "typ_name":subsectprg.programme.programme_type.title})
 
-            list(map(lambda x:exam_list.append(x.exam.id),exam_prgm))
+            prgmtype = list(unique_everseen(prgm_type))
             
-            # for exm in exam_prgm:
-            #     exam_list.append(exm.exam.id)
-            
-            shedule_data = ExaminationSchedule.objects.filter(exam_id__in=exam_list,status_id__in=states).select_related('programme_semester_course','exam','exam_type')
 
-            
-            if shedule_data:
-                # reshedule_serializer = RecheduleListViewSerializer(shedule_data,many=True)
-                # exam_schd = reshedule_serializer.data
-                
-        
-                # reshedule_serializer2=[]
-                pupose_list = []
-                temp2 = []
-                # list(map(lambda x:temp2.append(x.exam.river.status.recent_approval),shedule_data))
-                # print(temp2)
-                sheduleser=ExamRecheduleListSerializer(shedule_data,many=True)
-                reshedule_serializer2 = sheduleser.data
-                for i in sheduleser.data:
-                    # exam_data = i.exam
-                
-                    # transition_approval = exam_data.river.status.recent_approval
-                
-                    # if(transition_approval!=None):
-                         
-                        # sheduleser=ExamRecheduleListSerializer(i)
-                        # data_val = sheduleser.data
-                        # reshedule_serializer2.append(sheduleser.data)
-                    exam_id = i["exam_id"]
-            
-                    purpose = ExaminationDate.objects.filter(exam_id = exam_id,purpose_id =EXAM_WITH_PENALITY).first()
-                    end_date = purpose.end_date
-                    pupose_list.append(end_date)
-                
-                dup_typ = []
-                dup_grp = []
-                dup_cls = []
-                dup_prgm = []
-                dup_schm = []
-                dup_sem = []
-                dup_status = []
-                dup_course = []
-                temp = []
-                list(map(lambda x:dup_status.append({"status":x["status"]}),reshedule_serializer2))
-                list(map(lambda x:dup_course.append({"course":x["course"]}),reshedule_serializer2))
-                list(map(lambda x:dup_prgm.append({"programme":x["prgmme"]}),reshedule_serializer2))
-                list(map(lambda x:dup_typ.append({"prgtyp":x["prgm_typ"]}),reshedule_serializer2))
-                list(map(lambda x:dup_grp.append({"prggrp":x["prgm_grp"]}),reshedule_serializer2))
-                list(map(lambda x:dup_cls.append({"prgcls":x["prgm_cls"]}),reshedule_serializer2))
-                list(map(lambda x:dup_sem.append({"semester":x["sem"]}),reshedule_serializer2))
-                
-                
-                
-                for exam_sch in reshedule_serializer2:
-              
-                    list(map(lambda x:dup_schm.append({"scheme":x["scheme"]}),exam_sch["prgm_details"]))
-                  
-            
-                programme_type = list(unique_everseen(dup_typ))
-                programme_group = list(unique_everseen(dup_grp))
-                programme_class = list(unique_everseen(dup_cls))
-                programme = list(unique_everseen(dup_prgm))
-                course = list(unique_everseen(dup_course))
-                semester = list(unique_everseen(dup_sem))
-                scheme = list(unique_everseen(dup_schm))
-                exam_status = list(unique_everseen(dup_status))
-                
-             
-                # reshedule_serializer2 = ExamRecheduleListSerializer(shedule_data,many=True)
-                return format_response(True,"success",data={"exam_shedule":reshedule_serializer2,"prg":programme,"prg_typ":programme_type,"prg_cls":programme_class,"prg_grp":programme_group,"sem":semester,"status":exam_status,"course":course,"scheme":scheme,"purpose_end_date":end_date},status_code=status.HTTP_201_CREATED,template_name='exam-reschedule.html')
-            else:
-                return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,template_name='exam-reschedule.html')
+            return format_response(True,"success",data={"prg_typ":prgmtype,},status_code=status.HTTP_201_CREATED,template_name='exam-reschedule.html')
 
         except Examination.DoesNotExist:
             return format_response(False,PRGM_NOT_FOUND_MSG,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_404_NOT_FOUND,template_name='exam-reschedule.html')
@@ -1061,133 +986,114 @@ class ExamResheduleList(ListAPIView):
     def post(self,request):
         try: 
             states=[ACTIVE_STATE,CANCEL_STATE,EXAM_RESCHEDULED_STATE]
-            queryset=ExaminationSchedule.objects.filter(status_id__in=states).all() 
-            # query = self.request.GET.get("search")
+            search = request.data['search']
+            exam_id = search["exam_id"]
+            prg_crs = search["course_list"]
             
-            # srch=request.data.getlist('search')
-            srch = request.data.get('search')
-            # date_sr = request.data.getlist('date_search')
-            date_sr  = request.data["date_search"]
-          
-            start_data,end_date = date_sr
-            
-            for n in request.data.get('search'):
-               
-                query=n
-                if query!=None:
-                    
-                    queryset=queryset.filter(
-                        Q(programme_semester_course__programme_semester__programme__programme_type__title__icontains=query)|
-                        Q(programme_semester_course__programme_semester__programme__programme_group__title__icontains=query)|
-                        Q(programme_semester_course__programme_semester__programme__programme_class__title__icontains=query)|
-                        Q(programme_semester_course__programme_semester__semester__title__icontains=query)|
-                        Q(programme_semester_course__programme_semester__programme__title__icontains=query)|
-                        Q(exam__prgm_details__scheme__name__icontains=query)|
-                        Q(programme_semester_course__course__name__icontains=query)|
-                        Q(status__label__icontains=query)
-                    ).distinct()
-            
-            if start_data and end_date :
-               
-                queryset=queryset.filter(
-                         
-                      Q(start_date__range=[start_data, end_date]) | Q(end_date__range=[start_data,end_date])
+            queryset=ExaminationSchedule.objects.filter(status_id__in=states, exam_id = exam_id, programme_semester_course = prg_crs).all()
 
-                    ).distinct()
-            # if request.data['m_y_search'] != 0:
-            #     m_y = request.data['m_y_search']
-            #     a = m_y
-              
-            #     year_data,month_data = a.split('-')
-             
-                
-            #     queryset=queryset.filter(
-                         
-            #         #   Q(exam__month__icontains=month_data)|
-            #           Q(exam__year__icontains=year_data)
-            #         ).distinct()
+            if queryset.count() > 1:
+                if ExaminationSchedule.objects.filter(status_id = EXAM_RESCHEDULED_STATE, exam_id = exam_id, programme_semester_course = prg_crs).exists():
+                    queryset = ExaminationSchedule.objects.filter(status_id = EXAM_RESCHEDULED_STATE, exam_id = exam_id, programme_semester_course = prg_crs)
+                else:
+                    if ExaminationSchedule.objects.filter(status_id__in = [ACTIVE_STATE], exam_id = exam_id, programme_semester_course = prg_crs).exists():
+                        queryset = ExaminationSchedule.objects.filter(status_id__in = [ACTIVE_STATE], exam_id = exam_id, programme_semester_course = prg_crs)
+                    else:
+                        latest_cancel = ExaminationSchedule.objects.filter(status_id__in = [CANCEL_STATE], exam_id = exam_id, programme_semester_course = prg_crs).latest('created_on')
 
-           
+                        queryset = [latest_cancel] if latest_cancel else []
+            else:
+                queryset = ExaminationSchedule.objects.filter(status_id__in = [CANCEL_STATE, ACTIVE_STATE], exam_id = exam_id, programme_semester_course = prg_crs)
             
-            #     a = month_data.replace('0', '')
-              
-            #     queryset=queryset.filter(
-
-            #           Q(exam__month__icontains=a)
-                      
-            #         ).distinct()
-              
-            # queryset=self.filter_queryset(queryset)  
           
             serializer_class = RecheduleListViewSerializer(queryset,many=True)   
             
-            reshedule_serializer2=[]
             pupose_list = []
-            for i in queryset:
-                # transition_approval = i.river.status.recent_approval
-                # if(transition_approval!=None):
-                    sheduleser= RecheduleListViewSerializer(i)
-                    data_val = sheduleser.data
-                    reshedule_serializer2.append(sheduleser.data)
-                    exam_id = data_val["exam_id"]
-                    purpose = ExaminationDate.objects.filter(exam_id = exam_id,purpose_id =EXAM_WITH_PENALITY).first()
-                    end_date = purpose.end_date
-                    pupose_list.append(end_date)
-
-         
-            
-            # states=[ACTIVE_STATE,CANCEL_STATE,PENDING_STATE]
-            # shedule_data = ExaminationSchedule.objects.filter(status_id__in=states)
-            # reshedule_serializer = ExamRecheduleListTwoSerializer(shedule_data,many=True)
-            # exam_schd = reshedule_serializer.data
-        
-           
-            # dup_typ = []
-            # dup_grp = []
-            # dup_cls = []
-            # dup_prgm = []
-            # dup_schm = []
-            # dup_sem = []
-            # dup_status = []
-            # dup_course = []
-           
-           
-
-            # for exam_sch in exam_schd:
-            #     dup_status.append({"status":exam_sch["status"]})
-            #     dup_course.append({"course":exam_sch["course"]})
-                
-            #     for schm in exam_sch["prgm_details"]:
                     
-            #         dup_schm.append({"scheme":schm["scheme"]})
-            #         dup_prgm.append({"programme":schm["prgmme"]})
-            #         dup_typ.append({"prgtyp":schm["prgm_typ"]})
-            #         dup_grp.append({"prggrp":schm["prgm_grp"]})
-            #         dup_cls.append({"prgcls":schm["prgm_cls"]})
-            #         dup_sem.append({"semester":schm["sem"]})
-               
-        
+            purpose = ExaminationDate.objects.filter(exam_id = exam_id,purpose_id =EXAM_WITH_SUPR_FINE).first()
+            end_date = purpose.end_date
+            pupose_list.append(end_date)
             
-           
-            # programme_type = list(unique_everseen(dup_typ))
-            # programme_group = list(unique_everseen(dup_grp))
-            # programme_class = list(unique_everseen(dup_cls))
-            # programme = list(unique_everseen(dup_prgm))
-            # course = list(unique_everseen(dup_course))
-            # semester = list(unique_everseen(dup_sem))
-            # scheme = list(unique_everseen(dup_schm))
-            # exam_status = list(unique_everseen(dup_status))
-
-           
-            
-            # reshedule_serializer2 = ExamRecheduleListSerializer(shedule_data,many=True)
-            # return format_response(True,"success",data={"exam_shedule":reshedule_serializer2,"prg":programme,"prg_typ":programme_type,"prg_cls":programme_class,"prg_grp":programme_group,"sem":semester,"status":exam_status,"course":course,"scheme":scheme,"purpose_end_date":end_date},status_code=status.HTTP_201_CREATED,template_name='exam-reschedule.html')
-            return format_response(True,"success",data={"exam_shedule":reshedule_serializer2,"purpose_end_date":end_date},status_code=status.HTTP_201_CREATED,template_name='exam-reschedule.html')
+            return format_response(True,"success",data={"exam_shedule":serializer_class.data,"purpose_end_date":end_date},status_code=status.HTTP_201_CREATED,template_name='exam-reschedule.html')
 
         except Exception as e:
             logger.error(e,exc_info=True)
             return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+class ExamRescheduleSchemeList(ListAPIView):
+    def post(self,request):
+        try:
+            programme = request.data['prgm']
+            prg_sem = ProgrammeSemester.objects.filter(programme_id = programme).first()
+            prg_crs = ProgrammeCourseSemester.objects.filter(programme_semester=prg_sem).all()
+            scheme = []
+            for schm in prg_crs:
+                scheme.append({"scheme_id":schm.scheme.id, "scheme_name":schm.scheme.title})
 
+            schemes = list(unique_everseen(scheme))
+
+            return format_response(True,"success",data={"scheme":schemes},status_code=status.HTTP_200_OK)
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+class ExamRescheduleSemesterList(ListAPIView):
+    def post(self,request):
+        try:
+            programme = request.data['prgm']
+            prg_sem = ProgrammeSemester.objects.filter(programme_id = programme).all().order_by("id")
+            semester = []
+            for sem in prg_sem:
+                semester.append({"sem_id":sem.semester.id, "sem_name":sem.semester.title})
+
+            semesters = list(unique_everseen(semester))
+
+            return format_response(True,"success",data={"semester":semesters},status_code=status.HTTP_200_OK)
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+class ExamRescheduleExaminationList(ListAPIView):
+    def post(self,request):
+        try:
+            programme = request.data['prgm']
+            sem = request.data['sem']
+            scheme = request.data['scheme']
+
+            prg_sem = ProgrammeSemester.objects.filter(programme_id = programme, semester_id = sem).first()
+            exm_prg_sem = ExamProgrammeSemesterMapping.objects.filter(programme_semester = prg_sem, scheme_id = scheme).only('id').order_by("-exam_id")
+
+            exam = []
+            for exprg in exm_prg_sem:
+                exam.append({"exam_id":exprg.exam.id, "exam_code":exprg.exam.code, "exm_year":exprg.exam.year, "exm_month":exprg.exam.month})
+
+            exams = list(unique_everseen(exam))
+
+            return format_response(True,"success",data={"exam":exams},status_code=status.HTTP_200_OK)
+
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+class ExamRescheduleExamCourseList(ListAPIView):
+    def post(self,request):
+        try:
+            exam = request.data['exam']
+            exm_crs = ExaminationSchedule.objects.filter(exam_id = exam, status_id__in = [ACTIVE_STATE,CANCEL_STATE,EXAM_RESCHEDULED_STATE]).only('id').order_by("programme_semester_course__course_num")
+
+            courses = []
+            for crs in exm_crs:
+                courses.append({"exm_crs_id":crs.programme_semester_course.id, "crs_code":crs.programme_semester_course.course.code, "crs_name":crs.programme_semester_course.course.name})
+
+            course = list(unique_everseen(courses))
+
+            return format_response(True,"success",data={"course":course},status_code=status.HTTP_200_OK)
+
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 #=================================================================#
 #                  EXAM SHEDULE LIST API END                      #
