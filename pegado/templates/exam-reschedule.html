@@ -144,7 +144,7 @@
                                     <select class="select-text" name="search" id="prgm_type" required>
                                         <option value="" disabled selected></option>
                                         {% for typ in data.prg_typ %}
-                                        <option value="{{typ.prgtyp}}">{{typ.prgtyp}}</option>
+                                        <option value="{{typ.typ_id}}">{{typ.typ_name}}</option>
                                         {% endfor %}
 
                                     </select>
@@ -156,10 +156,6 @@
                             <div class="col-4 mb-4 mt-1">
                                 <div class="select">
                                     <select class="select-text" name="search" id="prgm_group" required>
-                                        <option value="" disabled selected></option>
-                                        {% for grp in data.prg_grp %}
-                                        <option value="{{grp.prggrp}}">{{grp.prggrp}}</option>
-                                        {% endfor %}
                                     </select>
                                     <span class="select-highlight"></span>
                                     <span class="select-bar"></span>
@@ -169,10 +165,7 @@
                             <div class="col-4 mb-4 mt-1">
                                 <div class="select">
                                     <select class="select-text" name="search" id="prgm_class" required>
-                                        <option value="" disabled selected></option>
-                                        {% for cls in data.prg_cls %}
-                                        <option value="{{cls.prgcls}}">{{cls.prgcls}}</option>
-                                        {% endfor %}
+                                        
                                     </select>
                                     <span class="select-highlight"></span>
                                     <span class="select-bar"></span>
@@ -184,10 +177,7 @@
                             <div class="col-4 mb-4 mt-1">
                                 <div class="select">
                                     <select class="select-text prgm_list" id="prgm_list" name="search" required>
-                                        <option value="" disabled selected></option>
-                                        {% for prgm in data.prg %}
-                                        <option value="{{prgm.programme}}">{{prgm.programme}}</option>
-                                        {% endfor %}
+                                        
                                     </select>
                                     <span class="select-highlight"></span>
                                     <span class="select-bar"></span>
@@ -197,10 +187,7 @@
                             <div class="col-4 mb-4 mt-1">
                                 <div class="select">
                                     <select class="select-text scheme_list" id="scheme_list" name="search" required>
-                                        <option value="" disabled selected></option>
-                                        {% for schm in data.scheme %}
-                                        <option value="{{schm.scheme}}">{{schm.scheme}}</option>
-                                        {% endfor %}
+                                        
                                     </select>
                                     <span class="select-highlight"></span>
                                     <span class="select-bar"></span>
@@ -210,10 +197,7 @@
                             <div class="col-4 mb-4 mt-1">
                                 <div class="select">
                                     <select class="select-text sem_list" id="sem_list" name="search" required>
-                                        <option value="" disabled selected></option>
-                                        {% for sem in data.sem %}
-                                        <option value="{{sem.semester}}">{{sem.semester}}</option>
-                                        {% endfor %}
+                                        
                                     </select>
                                     <span class="select-highlight"></span>
                                     <span class="select-bar"></span>
@@ -224,11 +208,18 @@
                         <div class="row form-sec">
                             <div class="col-4 mb-4 mt-1">
                                 <div class="select">
+                                    <select class="select-text" name="search"  id="exam_code" required>
+                                        
+                                    </select>
+                                    <span class="select-highlight"></span>
+                                    <span class="select-bar"></span>
+                                    <label class="select-label">Exam</label>
+                                </div>
+                            </div>
+                            <div class="col-4 mb-4 mt-1">
+                                <div class="select">
                                     <select class="select-text" name="search"  id="course_list" required>
-                                        <option value="" disabled selected></option>
-                                        {% for course in data.course %}
-                                        <option value="{{course.course}}">{{course.course}}</option>
-                                        {% endfor %}
+                                        
                                     </select>
                                     <span class="select-highlight"></span>
                                     <span class="select-bar"></span>
@@ -240,24 +231,8 @@
                                 <label>Month & Year</label>
                                 <div class="cover"></div>
                             </div> -->
-                            <div class="col-4 mb-4 mt-1">
-                                <div class="select">
-                                    <select class="select-text" id="status_list" name="search" required>
-                                        <option value="" disabled selected></option>
-                                        {% for status in data.status %}
-                                        {% if status.status == "EXAM RESCHEDULED" %}
-                                        <option value="{{status.status}}">PENDING</option>
-                                        {% else %}
-                                        <option value="{{status.status}}">{{status.status}}</option>
-                                        {% endif %}
-                                        {% endfor %}
-                                    </select>
-                                    <span class="select-highlight"></span>
-                                    <span class="select-bar"></span>
-                                    <label class="select-label">Status</label>
-                                </div>
-                            </div>
-                            <div class="col-2 mb-4 mt-1" style="background-color: #FFFFFF;">
+                            
+                            <!-- <div class="col-2 mb-4 mt-1" style="background-color: #FFFFFF;">
                                 <input class="input-text date-class" id="startDateList" type="text" onfocus="(this.type='date')" onblur="(this.value == '' ? this.type='text' : this.type='date')" name="date_search" required="required">
                                 <label>Start Date</label>
                                 <div class="cover"></div>
@@ -266,7 +241,7 @@
                                 <input class="input-text date-class" id="endDateList" type="text" onfocus="(this.type='date')" onblur="(this.value == '' ? this.type='text' : this.type='date')" name="date_search" required="required">
                                 <label>End Date</label>
                                 <div class="cover"></div>
-                            </div>
+                            </div> -->
                         </div>
                         <!-- <div class="row form-sec">
                             <div class="col-4 mb-4 mt-1" style="background-color: #FFFFFF;">
@@ -336,7 +311,7 @@
                                     <div class="col row" style="text-align: center;">
                                         <div class="col" style="padding: 1% 0px 1% 0px;">
                                             <span style="margin: auto; font-size: 18px;"
-                                                id="">Rechedule List</span>
+                                                id="">Reschedule List</span>
                                         </div>
                                      </div>  
                                 </div>
@@ -1079,7 +1054,220 @@
     })
 </script>
 <!------------Exam Cancel Start---------->
+<script>
+    $(document).ready(function(){
+        $("#prgm_type").click(function(){
+            $("#prgm_group").empty();
+            var prg_typ = $("#prgm_type option:selected").val();
+            var token = '{{csrf_token}}';
+            $.ajax({
+                type:"GET",
+                headers: {"X-CSRFToken":token},
+                url:'{% url "teacher-count-group-fetch"%}',
+                dataType:"json",
+                data:{
+                    'prg_type': prg_typ
+                },
+                success:(res)=>{
+                    if(res.success == true){
+                        var prg_grp_len = res.data.programmegroup.length
 
+                        $("#prgm_group").append('<option value=""></option>')
+                        for(var i=0; i<prg_grp_len; i++){
+                            $("#prgm_group").append('<option value="'+res.data.programmegroup[i].id+'">'+res.data.programmegroup[i].title+'</option>')
+                        }
+                    }
+                }
+            }) 
+        })
+        $("#prgm_group").click(function(){
+            $("#prgm_class").empty();
+            var prg_typ = $("#prgm_type option:selected").val();
+            var prg_grp = $("#prgm_group option:selected").val();
+            var token = '{{csrf_token}}';
+            $.ajax({
+                type:"GET",
+                headers: {"X-CSRFToken":token},
+                url:'{% url "teacher-count-class-fetch"%}',
+                dataType:"json",
+                data:{
+                    'prg_type': prg_typ,
+                    'prg_grp': prg_grp
+                },
+                success:(res)=>{
+                    if(res.success == true){
+                        var prg_cls_len = res.data.programmeclass.length
+
+                        $("#prgm_class").append('<option value=""></option>')
+                        for(var i=0; i<prg_cls_len; i++){
+                            $("#prgm_class").append('<option value="'+res.data.programmeclass[i].id+'">'+res.data.programmeclass[i].title+'</option>')
+                        }
+                    }
+                }
+            }) 
+        })
+        $("#prgm_class").click(function(){
+            $("#prgm_list").empty();
+            var prg_typ = $("#prgm_type option:selected").val();
+            var prg_grp = $("#prgm_group option:selected").val();
+            var prg_cls = $("#prgm_class option:selected").val();
+            var token = '{{csrf_token}}';
+            $.ajax({
+                type:"GET",
+                headers: {"X-CSRFToken":token},
+                url:'{% url "teacher-count-programme-fetch"%}',
+                dataType:"json",
+                data:{
+                    'prg_type': prg_typ,
+                    'prg_grp': prg_grp,
+                    'prg_cls': prg_cls
+                },
+                success:(res)=>{
+                    if(res.success == true){
+                        var prg_len = res.data.programme.length
+
+                        $("#prgm_list").append('<option value=""></option>')
+                        for(var i=0; i<prg_len; i++){
+                            $("#prgm_list").append('<option value="'+res.data.programme[i].id+'">'+res.data.programme[i].code+' - '+res.data.programme[i].title+'</option>')
+                        }
+                    }
+                }
+            }) 
+        })
+        $("#prgm_list").click(function(){
+            $("#scheme_list").empty();
+            var prg_typ = $("#prgm_type option:selected").val();
+            var prg_grp = $("#prgm_group option:selected").val();
+            var prg_cls = $("#prgm_class option:selected").val();
+            var prg = $("#prgm_list option:selected").val();
+            var token = '{{csrf_token}}';
+            $.ajax({
+                type:"POST",
+                headers: {"X-CSRFToken":token},
+                url:'{% url "reschedule-scheme-list"%}',
+                dataType:"json",
+                data:{
+                    'prg_type': prg_typ,
+                    'prg_grp': prg_grp,
+                    'prg_cls': prg_cls,
+                    'prgm': prg
+                },
+                success:(res)=>{
+                    if(res.success == true){
+                        var sch_len = res.data.scheme.length
+
+                        $("#scheme_list").append('<option value=""></option>')
+                        for(var i=0; i<sch_len; i++){
+                            $("#scheme_list").append('<option value="'+res.data.scheme[i].schemeId+'">'+res.data.scheme[i].schemeName+'</option>')
+                        }
+                    }
+                }
+            }) 
+        })
+        $("#scheme_list").click(function(){
+            $("#sem_list").empty();
+            var prg_typ = $("#prgm_type option:selected").val();
+            var prg_grp = $("#prgm_group option:selected").val();
+            var prg_cls = $("#prgm_class option:selected").val();
+            var prg = $("#prgm_list option:selected").val();
+            var scheme = $("#scheme_list option:selected").val();
+            var token = '{{csrf_token}}';
+            $.ajax({
+                type:"POST",
+                headers: {"X-CSRFToken":token},
+                url:'{% url "reschedule-semester-list"%}',
+                dataType:"json",
+                data:{
+                    'prg_type': prg_typ,
+                    'prg_grp': prg_grp,
+                    'prg_cls': prg_cls,
+                    'prgm': prg,
+                    'scheme': scheme
+                },
+                success:(res)=>{
+                    if(res.success == true){
+                        var sem_len = res.data.semester.length
+
+                        $("#sem_list").append('<option value=""></option>')
+                        for(var i=0; i<sem_len; i++){
+                            $("#sem_list").append('<option value="'+res.data.semester[i].semId+'">'+res.data.semester[i].semName+'</option>')
+                        }
+                    }
+                }
+            }) 
+        })
+        $("#sem_list").click(function(){
+            $("#exam_code").empty();
+            var prg_typ = $("#prgm_type option:selected").val();
+            var prg_grp = $("#prgm_group option:selected").val();
+            var prg_cls = $("#prgm_class option:selected").val();
+            var prg = $("#prgm_list option:selected").val();
+            var scheme = $("#scheme_list option:selected").val();
+            var sem = $("#sem_list option:selected").val();
+            var token = '{{csrf_token}}';
+            $.ajax({
+                type:"POST",
+                headers: {"X-CSRFToken":token},
+                url:'{% url "reschedule-exam-list"%}',
+                dataType:"json",
+                data:{
+                    'prg_type': prg_typ,
+                    'prg_grp': prg_grp,
+                    'prg_cls': prg_cls,
+                    'prgm': prg,
+                    'scheme': scheme,
+                    'sem':sem
+                },
+                success:(res)=>{
+                    if(res.success == true){
+                        var exam_len = res.data.exam.length
+
+                        $("#exam_code").append('<option value=""></option>')
+                        for(var i=0; i<exam_len; i++){
+                            $("#exam_code").append('<option value="'+res.data.exam[i].examId+'">'+res.data.exam[i].examCode+' - '+res.data.exam[i].exmMonth+', '+res.data.exam[i].exmYear+'</option>')
+                        }
+                    }
+                }
+            }) 
+        })
+        $("#exam_code").click(function(){
+            $("#course_list").empty();
+            var prg_typ = $("#prgm_type option:selected").val();
+            var prg_grp = $("#prgm_group option:selected").val();
+            var prg_cls = $("#prgm_class option:selected").val();
+            var prg = $("#prgm_list option:selected").val();
+            var scheme = $("#scheme_list option:selected").val();
+            var sem = $("#sem_list option:selected").val();
+            var exam = $("#exam_code option:selected").val();
+            var token = '{{csrf_token}}';
+            $.ajax({
+                type:"POST",
+                headers: {"X-CSRFToken":token},
+                url:'{% url "reschedule-examcourse-list"%}',
+                dataType:"json",
+                data:{
+                    'prg_type': prg_typ,
+                    'prg_grp': prg_grp,
+                    'prg_cls': prg_cls,
+                    'prgm': prg,
+                    'scheme': scheme,
+                    'sem':sem,
+                    'exam':exam
+                },
+                success:(res)=>{
+                    if(res.success == true){
+                        var crs_len = res.data.course.length
+
+                        $("#course_list").append('<option value=""></option>')
+                        for(var i=0; i<crs_len; i++){
+                            $("#course_list").append('<option value="'+res.data.course[i].exmCrsId+'">'+res.data.course[i].crsCode+' - '+res.data.course[i].crsName+'</option>')
+                        }
+                    }
+                }
+            }) 
+        })
+    })
+</script>
 
 
 <script>
@@ -1168,7 +1356,7 @@
 
 
                                 }).then(() => {
-                                    location.reload();
+                                    $('#submitbutton').click();
                                 });
                                 //   location.reload();
                             }
@@ -1386,7 +1574,8 @@
 
 
                         }).then(() => {
-                            location.reload();
+                            $('.bd-example-modal-lg').modal('hide');
+                            $('#submitbutton').click();
                         });
                         //   location.reload();
                     }
@@ -1409,74 +1598,7 @@
     });
 
 </script>
-<!--------------Exam Reshedule End------------->
 
-<!-- <script>
-    //prgm_list
-    $("#prgm_list").change(function () {
-        var prgm_data = $("#prgm_list").val()
-
-        var res = jQuery.ajax
-
-            ({
-                type: "GET",
-                url: "{% url 'get-scheme-list' %}",
-                dataType: "json",
-                data: {
-                    "programme_id": prgm_data
-                },
-                success: renderlist
-
-            });
-        function renderlist(res) {
-            $("#scheme_list").empty()
-
-            var scheme_len = res.data.examScheme.length
-
-            // $("#prgm_list").
-            $("#scheme_list").append('<option value="" disabled selected></option>')
-            for (var i = 0; i < scheme_len; ++i) {
-                $("#scheme_list").append('<option  value="' + res.data.examScheme[i].examScheme + '">' + res.data.examScheme[i].examScheme + '</option>')
-            }
-        }
-    });
-
-</script> -->
-<!--For Scheme wise semester starts-->
-<!-- <script>
-    //prgm_list
-    $("#scheme_list").change(function () {
-        var scheme_data = $("#scheme_list").val()
-
-        var res = jQuery.ajax
-
-            ({
-                type: "GET",
-                url: "{% url 'get-sem-list' %}",
-                dataType: "json",
-                data: {
-                    "scheme_id": scheme_data
-                },
-                success: renderlist
-
-            });
-        function renderlist(res) {
-            $("#sem_list").empty()
-
-            var sem_len = res.data.semester.length
-
-            //     // $("#prgm_list").
-            $("#sem_list").append('<option value="" disabled selected></option>')
-            for (var i = 0; i < sem_len; ++i) {
-                $("#sem_list").append('<option  value="' + res.data.semester[i].examSem + '">' + res.data.semester[i].examSem + '</option>')
-            }
-        }
-    });
-
-</script> -->
-
-
-<!---FOR BUTTON DESABLE-->
 <script>
     $(document).ready(function () {
         $('.checkbox-column').change(function () {
@@ -1969,7 +2091,7 @@
 
 
                         }).then(() => {
-                            location.reload();
+                            $('#submitbutton').click();
                         });
                         //   location.reload();
                     }
@@ -2142,29 +2264,15 @@
         });
 
         $('#final_mul_approval').click(function () {
-
-
-
             var token = '{{csrf_token}}'
-
             var values = new Array();
-
-
             $.each($("input[name='data_name']:checked"),
                 function () {
-
                     values.push($(this).closest(".checkbox-column").attr("data-id"));
-
-
                 });
-
 
             var comment = $("#mul_comments").val()
             var sate = "ACTIVE"
-
-            // {% url 'exam-reshedule-approval' %}
-
-            // var exam_id $("#end_time").value  {% url 'exam-reshedule' %}
 
             blockUI();
             fetch("{% url 'exam-reshedule-approval' %}", {
@@ -2193,7 +2301,8 @@
 
 
                         }).then(() => {
-                            location.reload();
+                            $('.bd-example-modal-lgz').modal('hide');
+                            $('#submitbutton').click();
                         });
                         //   location.reload();
                     }
@@ -2215,29 +2324,15 @@
 
 
         $('#final_mul_revert').click(function () {
-
-
-
             var token = '{{csrf_token}}'
-
             var values = new Array();
-
-
             $.each($("input[name='data_name']:checked"),
                 function () {
-
                     values.push($(this).closest(".checkbox-column").attr("data-id"));
-
-
                 });
-
 
             var comment = $("#mul_comments").val()
             var sate = "REVERT"
-
-            // {% url 'exam-reshedule-approval' %}
-
-            // var exam_id $("#end_time").value  {% url 'exam-reshedule' %}
 
             blockUI();
             fetch("{% url 'exam-reshedule-approval' %}", {
@@ -2289,28 +2384,7 @@
 
 
 </script>
-<!--------------EXAM MULTIPLE APPROVAL END------------->
 
-<!-- <script>
-    var flag = false
-    $(".select-text").change(function (event) {
-        flag = true
-    });
-    $(".date-class").change(function (event) {
-        flag = true
-    });
-    $(".submitbutton").click(function () {
-        event.preventDefault()
-
-        if (flag === true) {
-            $("#filterform").submit();
-        }
-        else {
-            swal("select filter", "please select at least one filter", "warning");
-        }
-    })
-
-</script>-->
 
 <script>
     $(".reshedule_start_date").change(function (event) {
@@ -2341,9 +2415,12 @@
     $(".date-class").change(function (event) {
         flag = true
     });
+    
     $("#submitbutton").click(function () {
         event.preventDefault()
+        
         var token = '{{csrf_token}}'
+        
         c2.destroy();
         $("#schedule_body").empty()
         var  data_list = []
@@ -2360,7 +2437,6 @@
             if (data_list.length == 0) {
                 
                 var a = $("#dbl")
-                // console.log(a)
                 $(".reschedule_button").prop('disabled', true);
                 $(".cancel_button").prop('disabled', true);
                 $(".mul_approval_button").prop('disabled', true);
@@ -2384,14 +2460,14 @@
             var course_list = $("#course_list").val()
             // var month_list = $("#month_list").val()
             var status_list = $("#status_list").val()
-            var startDateList = $("#startDateList").val()
-            var endDateList = $("#endDateList").val()
+            var exam_id = $("#exam_code").val();
+            
             // if(month_list.length==0){
             //     month_list=0
             // }
 
-            search_list.push(prgm_type,prgm_group,prgm_class,prgm_list,scheme_list,sem_list,course_list,status_list)
-           date_search.push(startDateList,endDateList)
+            var search_list = {prgm_type,prgm_group,prgm_class,prgm_list,scheme_list,sem_list,course_list,exam_id}
+           
            
             // console.log(search_list)
             
@@ -2404,14 +2480,14 @@
                 },
                 body: JSON.stringify({
                     "search": search_list,
-                    "date_search":date_search,
+                    
                     // "m_y_search":month_list
                     
                 })
             }).then(function (res) { return res.json(); })
                 .then(function (data) {
                     unblockUI();
-                    // console.log(data)
+                    console.log('data',data)
                     if (data.success == true) {
                         num = 0
                         // console.log(data.data.purposeEndDate)

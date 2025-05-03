@@ -99,6 +99,10 @@ urlpatterns = [
     path('api/v1/get-scheme-list',exam_conf.PrgmwiseSchemeList.as_view(),name = 'get-scheme-list'),
     path('api/v1/get-sem-list',exam_conf.SchemeSemList.as_view(),name = 'get-sem-list'),
     path('api/v1/get-fee-list',exam_conf.Prgmwisefeelist.as_view(),name = 'get-fee-list'),
+    path('reschedule-scheme-list',exam_conf.ExamRescheduleSchemeList.as_view(),name = 'reschedule-scheme-list'),
+    path('reschedule-semester-list',exam_conf.ExamRescheduleSemesterList.as_view(),name = 'reschedule-semester-list'),
+    path('reschedule-exam-list',exam_conf.ExamRescheduleExaminationList.as_view(),name = 'reschedule-exam-list'),
+    path('reschedule-examcourse-list',exam_conf.ExamRescheduleExamCourseList.as_view(),name = 'reschedule-examcourse-list'),
 
     #-----------------Halltickets---------------------------------------------------#
     path('api/v1/hallticket-generation',hallticket.StudHallticket.as_view(),name='v1-hallticket-generation'),
