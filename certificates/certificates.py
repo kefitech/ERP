@@ -9578,8 +9578,8 @@ class UGMarkListGenerate(APIView):
                             if mrk.get("course_min") == 0.0:
                                 mrk["course_min"] = "-"
 
-                            if mrk.get("final") == 0.0 or mrk.get("final") == 'AB': 
-                                mrk["final"] = "AB"
+                            # if mrk.get("final") == 0.0 or mrk.get("final") == 'AB': 
+                            #     mrk["final"] = "AB"
 
                             if mrk.get("external_max") == 0.0:
                                

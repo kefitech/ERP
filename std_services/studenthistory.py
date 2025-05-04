@@ -260,8 +260,11 @@ class studenthistory(APIView):
                 fineenddate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=2).first().end_date
                 superfinestartdate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=3).first().start_date
                 superfinenddate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=3).first().end_date
-                penaltystartdate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=4).first().start_date
-                penaltyenddate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=4).first().end_date
+                penaltystartdate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=4).first()
+                if penaltystartdate:
+                    penaltystartdate = penaltystartdate.start_date
+                    penaltyenddate=ExaminationDate.objects.filter(exam_id=examid,purpose_id=4).first().end_date
+
                 if created_on>=normalstartdate and created_on<=normalenddate:
                     fine=0
                 elif created_on>=finestartdate and created_on<=fineenddate:
@@ -270,9 +273,10 @@ class studenthistory(APIView):
                 elif created_on>=superfinestartdate and created_on<=superfinenddate:
                     fee_parameter = FeeParameters.objects.get(name='With superfine')
                     fine= FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
-                elif created_on>=penaltystartdate and created_on<=penaltyenddate:
-                    fee_parameter = FeeParameters.objects.get(name='With penalty')
-                    fine= FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
+                if penaltystartdate:
+                    if created_on>=penaltystartdate and created_on<=penaltyenddate:
+                        fee_parameter = FeeParameters.objects.get(name='With penalty')
+                        fine= FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
                 else:
                     fee_parameter = FeeParameters.objects.get(name='With penalty')
                     fine= FeeDefinition.objects.filter(programme_semester=prgsemobj.id,fee_category_id=examtype,fee_parameter_id=fee_parameter).first().amount
