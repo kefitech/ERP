@@ -9416,21 +9416,24 @@ class TeacherIndexSerializer(serializers.ModelSerializer):
                     update_date = update_on.date()
                 else:
                     update_date = tcr_index.created_on.date()
+                if update_period.start_date <= update_date <= update_period.end_date and tcr_index.status_id == ACTIVE_STATE:
+                    return "N1"
+                elif update_period.start_date <= update_date <= update_period.end_date and tcr_index.status_id == PENDING_STATE:
+                    return "N2"
+                elif update_period.start_date >update_date:
+                    return "N3"
+                else:
+                    return "NA"
             else:
                 update_on = obj.updated_on
                 if update_on is not None:
                     update_date = update_on.date()
                 else:
-                    update_date = obj.created_on.date()
-
-            if update_period.start_date <= update_date <= update_period.end_date and tcr_index.status_id == ACTIVE_STATE:
-                return "N1"
-            elif update_period.start_date <= update_date <= update_period.end_date and tcr_index.status_id == PENDING_STATE:
-                return "N2"
-            elif update_period.start_date >update_date:
-                return "N3"
-            else:
-                return "NA"
+                    update_date = obj.created_on.date() #hhh
+                if update_period.start_date >update_date:
+                    return "N3"
+                else:
+                    return "NA"
 
         except Exception as e:
             logger.error(e, exc_info=True)
