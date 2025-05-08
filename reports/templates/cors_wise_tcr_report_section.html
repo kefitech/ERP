@@ -431,6 +431,7 @@
                                         <th class="border pth" rowspan="2">Camp Preference</th>
                                         <th class="border pth" rowspan="2">Course</th>
                                         <th class="border pth" rowspan="2">Course Code</th>
+                                        <th class="border pth" rowspan="2">Chief Superintendent</th>
                                         <th class="border pth" rowspan="2">Student Count</th>
                                         <th class="border pth" rowspan="2">Status</th>
                                     </tr>
@@ -513,6 +514,8 @@
                                         <th class="border pth" rowspan="2">Camp Preference</th>
                                         <th class="border pth" rowspan="2">Course</th>
                                         <th class="border pth" rowspan="2">Course Code</th>
+                                        <th class="border pth" rowspan="2">CS</th>
+                                        <th class="border pth" rowspan="2">Student Count</th>
                                         <th class="border pth" rowspan="2">Status</th>
                                     </tr>
                                     <tr>
@@ -1050,6 +1053,7 @@
                                     '<td class = "text-center">'+teacher.teacherCamp+'</td>'+
                                     '<td>'+teacher.courseName+'</td>'+
                                     '<td class = "text-center">'+teacher.courseCode+'</td>'+
+                                    '<td class = "text-center">'+teacher.csStatus+'</td>'+
                                     '<td class = "text-center">'+teacher.studentCount+'</td>'+
                                     '<td class = "text-center">'+stat+'</td>'+
                                     '</tr>'
@@ -1089,6 +1093,7 @@
             "Camp Preference",
             "Course",
             "Course Code",
+            "Chief Superintendent",
             "Student Count",
             "Status"
         ];
@@ -1103,6 +1108,12 @@
             "", "", "", "", "", ""
         ];
         csv.push(headerRow2.join(','));
+        function escapeCSVValue(value) {
+            if (value.includes(',') || value.includes('"') || value.includes('\n')) {
+                return `"${value.replace(/"/g, '""')}"`;  // Enclose in quotes and escape inner quotes
+            }
+            return value;
+        }
     
         // Extract rows of data
         rows.forEach(function(row, index) {
@@ -1112,13 +1123,14 @@
             var cols = row.querySelectorAll('th, td');
             var rowData = [];
             cols.forEach(function(col) {
-                rowData.push(col.innerText.trim());
+                rowData.push(escapeCSVValue(col.innerText.trim()));
             });
             csv.push(rowData.join(','));
         });
     
         // Create a downloadable CSV file
         var csvFile = new Blob([csv.join('\n')], { type: 'text/csv' });
+        
     
         // Create a link to download the CSV file
         var downloadLink = document.createElement('a');
@@ -1249,6 +1261,8 @@ $("#ce_final_report").click(function(){
                             '<td class = "text-center">'+teacher.teacherCamp+'</td>'+
                             '<td class = "text-center">'+teacher.courseName+'</td>'+
                             '<td class = "text-center">'+teacher.courseCode+'</td>'+
+                            '<td class = "text-center">'+teacher.csStatus+'</td>'+
+                            '<td class = "text-center">'+teacher.studentCount+'</td>'+
                             '<td class = "text-center">'+stat+'</td>'+
                             '</tr>'
                     $("#preview-table_report").append(row);

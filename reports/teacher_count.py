@@ -67,7 +67,11 @@ def get_teacher_service_years(tchr_id, pgm_group_id):
 def get_teacher_index_card_status(tchr_id):
     tchrindex = TeacherIndexCardStatus.objects.filter(teacher_id=tchr_id).first()
     if tchrindex:
-        return tchrindex.date_of_join, tchrindex.date_of_relieve, tchrindex.subject_category.name
+        j_date = tchrindex.date_of_join
+        r_date = tchrindex.date_of_relieve
+        join_date = j_date.strftime('%d/%m/%Y')
+        relieve_date = r_date.strftime('%d/%m/%Y')
+        return join_date, relieve_date, tchrindex.subject_category.name
     return "NA", "NA", "NA"
 
 def get_teacher_camp_preference(tchr_id):
@@ -116,6 +120,16 @@ def get_teacher_profile(usr_id):
 
 def format_designations(designations):
     return ", ".join([desig['name'] for desig in designations])
+
+def cs_determinator(usr_id):
+    user = User.objects.filter(id = usr_id).first()
+    stat = False
+    if user.groups.filter(name__in = ['Chief Superintendent']).exists():
+        stat = True
+    else:
+        stat = False
+
+    return stat
 #####-------------------------------------------------------------------End------------------------------------------------------------------------------#####
 
 class SectionLevelProgrammeTypeFetch(ListAPIView):
@@ -206,6 +220,7 @@ class TeacherCountProgrammeFetch(ListAPIView):
             prg_type = request.GET.get('prg_type')
             prg_grp = request.GET.get('prg_grp')
             prg_cls = request.GET.get('prg_cls')
+
             staffbase=StaffBase.objects.filter(user=request.user).first()           
             staffsection=StaffSection.objects.filter(staff=staffbase)         
             subsection=[subsect.sub_section  for  subsect in staffsection]
@@ -263,6 +278,8 @@ class TeacherCountCourseList(ListAPIView):
             prg = int(request.data.get('prg'))
             yrid = int(request.data.get('year_id'))
             sem = int(request.data.get('sem_id'))
+
+            prog = Programme.objects.filter(id = prg).first()
             
             Colg_prgm = CollegeProgramme.objects.filter(programme_id = prg).all()
             clg_prgm = []
@@ -279,15 +296,26 @@ class TeacherCountCourseList(ListAPIView):
                 college_teacher__teacher__id__in=teacherlist
             ).order_by("college_teacher__college__code","college_teacher__teacher__id")
 
+            
+
             # Extract IDs
             colgtcr_prg = [clgtcrprg.id for clgtcrprg in Colg_tcr_prgm]
+            
 
             # Fetch college programme course teacher records
-            Colg_tchr_prg_crs = CollegeProgrammeCourseTeacher.objects.filter(
-                teacher_prgm_id__in=colgtcr_prg,
-                academic_year_id=yrid,
-                colg_batch_cors__prgm_cors_sem__programme_semester__semester__id=sem
-            ).order_by("teacher_prgm__college_programm__college_department__college__code","teacher_prgm__college_teacher__teacher__id")
+            if prog.programme_type.id == FYUGP:
+                Colg_tchr_prg_crs = CollegeProgrammeCourseTeacher.objects.filter(
+                    teacher_prgm_id__in=colgtcr_prg,
+                    academic_year_id=yrid,
+                ).order_by("teacher_prgm__college_programm__college_department__college__code","teacher_prgm__college_teacher__teacher__id")
+                print("\nColg_tchr_prg_crs",Colg_tchr_prg_crs)
+            else:
+                # Fetch college programme course teacher records
+                Colg_tchr_prg_crs = CollegeProgrammeCourseTeacher.objects.filter(
+                    teacher_prgm_id__in=colgtcr_prg,
+                    academic_year_id=yrid,
+                    colg_batch_cors__prgm_cors_sem__programme_semester__semester__id=sem
+                ).order_by("teacher_prgm__college_programm__college_department__college__code","teacher_prgm__college_teacher__teacher__id")
 
             colg_tcr_course = []
             processed_teachers = set()
@@ -304,6 +332,12 @@ class TeacherCountCourseList(ListAPIView):
                 tchr_designation = i.teacher_prgm.college_teacher.teacher.rank.name
                 approv_status = get_ce_approval_status(tchr_id,yrid,sem)
                 stud_count = get_student_count(i,yrid,sem)
+                cs_det = cs_determinator(userprofile.user.id)
+                cs_stat = None
+                if cs_det == True:
+                    cs_stat = "Yes"
+                else:
+                    cs_stat = "No"
 
                 return {
                     "teacher_id":tchr_id,
@@ -330,7 +364,8 @@ class TeacherCountCourseList(ListAPIView):
                     "tchr_subcat": tchr_subcat,
                     "tchr_desig":tchr_designation,
                     "approve_status":approv_status,
-                    "student_count":stud_count
+                    "student_count":stud_count,
+                    "cs_stat":cs_stat
                 }
 
             def fetch_minimal_teacher_info(i):
@@ -345,6 +380,12 @@ class TeacherCountCourseList(ListAPIView):
                 userprofile = UserProfiles.objects.get(user_id=i.college_teacher.teacher.user.id)
                 tchr_designation = i.college_teacher.teacher.rank.name
                 approv_status = get_ce_approval_status(tchr_id,yrid,sem)
+                cs_det = cs_determinator(userprofile.user.id)
+                cs_stat = None
+                if cs_det == True:
+                    cs_stat = "Yes"
+                else:
+                    cs_stat = "No"
 
                 return {
                     "teacher_id":tchr_id,
@@ -371,7 +412,8 @@ class TeacherCountCourseList(ListAPIView):
                     "tchr_subcat": tchr_subcat,
                     "tchr_desig":tchr_designation,
                     "approve_status":approv_status,
-                    "student_count":"NA"
+                    "student_count":"NA",
+                    "cs_stat":cs_stat
                 }
 
             
@@ -390,7 +432,7 @@ class TeacherCountCourseList(ListAPIView):
 
             # Remove duplicates
             colgtcr_course_data = list(unique_everseen(colg_tcr_course))
-            print("\njajaja",colg_tcr_course)
+            
             
             return format_response(True,PROGRAMME_FETCH_SUCCESS_MSG,data={"Teacher_data":colgtcr_course_data},status_code=status.HTTP_200_OK,template_name='tchr_cors_list.html')
 
@@ -432,12 +474,20 @@ class TeacherCountListReport(ListAPIView):
             # Extract IDs
             colgtcr_prg = [clgtcrprg.id for clgtcrprg in Colg_tcr_prgm]
 
-            # Fetch college programme course teacher records
-            Colg_tchr_prg_crs = CollegeProgrammeCourseTeacher.objects.filter(
-                teacher_prgm_id__in=colgtcr_prg,
-                academic_year_id=yrid,
-                colg_batch_cors__prgm_cors_sem__programme_semester__semester__id=sem
-            ).order_by("teacher_prgm__college_programm__college_department__college__code","teacher_prgm__college_teacher__teacher__id")
+            Colg_tchr_prg_crs = None
+
+            if Prog.programme_type.id == FYUGP:
+                Colg_tchr_prg_crs = CollegeProgrammeCourseTeacher.objects.filter(
+                    teacher_prgm_id__in=colgtcr_prg,
+                    academic_year_id=yrid,
+                ).order_by("teacher_prgm__college_programm__college_department__college__code","teacher_prgm__college_teacher__teacher__id")
+            else:
+                # Fetch college programme course teacher records
+                Colg_tchr_prg_crs = CollegeProgrammeCourseTeacher.objects.filter(
+                    teacher_prgm_id__in=colgtcr_prg,
+                    academic_year_id=yrid,
+                    colg_batch_cors__prgm_cors_sem__programme_semester__semester__id=sem
+                ).order_by("teacher_prgm__college_programm__college_department__college__code","teacher_prgm__college_teacher__teacher__id")
 
             colg_tcr_course = []
             processed_teachers = set()
@@ -454,6 +504,12 @@ class TeacherCountListReport(ListAPIView):
                 tchr_designation = i.teacher_prgm.college_teacher.teacher.rank.name
                 approv_status = get_ce_approval_status(tchr_id,yrid,sem)
                 stud_count = get_student_count(i,yrid,sem)
+                cs_det = cs_determinator(userprofile.user.id)
+                cs_stat = None
+                if cs_det == True:
+                    cs_stat = "Yes"
+                else:
+                    cs_stat = "No"
 
                 return {
                     "teacher_id":tchr_id,
@@ -480,7 +536,8 @@ class TeacherCountListReport(ListAPIView):
                     "tchr_subcat": tchr_subcat,
                     "tchr_desig":tchr_designation,
                     "approve_status":approv_status,
-                    "student_count":stud_count
+                    "student_count":stud_count,
+                    "cs_stat":cs_stat
                 }
 
             def fetch_minimal_teacher_info(i):
@@ -495,6 +552,12 @@ class TeacherCountListReport(ListAPIView):
                 userprofile = UserProfiles.objects.get(user_id=i.college_teacher.teacher.user.id)
                 tchr_designation = i.college_teacher.teacher.rank.name
                 approv_status = get_ce_approval_status(tchr_id,yrid,sem)
+                cs_det = cs_determinator(userprofile.user.id)
+                cs_stat = None
+                if cs_det == True:
+                    cs_stat = "Yes"
+                else:
+                    cs_stat = "No"
 
                 return {
                     "teacher_id":tchr_id,
@@ -521,7 +584,8 @@ class TeacherCountListReport(ListAPIView):
                     "tchr_subcat": tchr_subcat,
                     "tchr_desig":tchr_designation,
                     "approve_status":approv_status,
-                    "student_count":"NA"
+                    "student_count":"NA",
+                    "cs_stat":cs_stat
                 }
 
             # Combine the detailed and minimal teacher information into one list
@@ -728,8 +792,8 @@ class TeacherCountReportGenerate(ListAPIView):
                 tcr = ce_teacher.teacher_id
                     
                 ControllerApprovedTeacherList.objects.filter(id = i,semester_id = semester).update(status_id = GENERATED,
-                                                                                                updated_on = updated_on,
-                                                                                                updated_by = updated_by)
+                    updated_on = updated_on,
+                    updated_by = updated_by)
                     
             return format_response(True,TEACHER_LIST_GENERATED,{},status_code=status.HTTP_200_OK,template_name='cors_wise_tcr_report_section.html')
 
