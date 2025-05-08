@@ -4723,7 +4723,6 @@ class UGMarkListGenerate(APIView):
 
     def post(self, request):
         try:
-            print('hello')
             user = request.user
             exam_data = request.data.get("exam")
             prgm_sem=request.data.get("prgm_sem")
@@ -9077,7 +9076,7 @@ class UGMarkListGenerate(APIView):
                                     
                                     for crs in examregcousr:
                                   
-                                        if crs.status.id == 25 :
+                                        if crs.status_id == 25 :
 
                                             if i["course_code"] not in crs_code:
                                             
@@ -9516,7 +9515,7 @@ class UGMarkListGenerate(APIView):
                             if intern_ != "-" and intern_ != "AB":
                                 
                                 ca_awarded += intern_
-                            if intern_max != "-":
+                            if intern_max != "-" and intern_max is not None:
                                 # intern_max)
                                 ca_max += intern_max
                             if intern_min != "-":
@@ -9550,7 +9549,7 @@ class UGMarkListGenerate(APIView):
                                 
                                 total_awarded += float(mrk.get("total", 0.0))
                             if mrk.get("external_max") == "-":
-                                if mrk.get("intern_max") == "-":
+                                if mrk.get("intern_max") == "-" or mrk.get("intern_max") is None:
                                     total_max += 0.0
                                 else:
                                     total_max += mrk.get("intern_max")
@@ -20852,12 +20851,7 @@ class MarklistPortal(APIView):
         try:
             usernme = id
             candidate=usernme
-
-            try: #code updated on 21/3/25 to avoid result not showing in result view of students.
-                data_dict = json.loads(request.body)                    
-            except:
-                data_dict = json.loads(request.headers['data'])
-
+            data_dict = json.loads(request.headers['data'])
             exam_data = data_dict['exam']
             prgm_id =data_dict['prgm']
             sem_id=data_dict['sem']
