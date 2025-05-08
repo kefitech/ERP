@@ -8983,9 +8983,10 @@ class ControllerApprovedTeacherListSerializer(serializers.ModelSerializer):
     teacher_relievedate = serializers.SerializerMethodField()
     student_count = serializers.SerializerMethodField()
     status = serializers.CharField(source='status.label')
+    cs_status = serializers.SerializerMethodField()
     class Meta:
         model = ControllerApprovedTeacherList
-        fields = ["id","teacher_id","programme_id","course_allocated_id","college_name","college_code","programme_title","teacher_name","teacher_department","teacher_designation","teacher_subcat","teacher_ug","teacher_pg","teacher_pg","teacher_oth","teacher_email","teacher_mobile","teacher_camp","course_name","course_code","status","teacher_joindate","teacher_relievedate","student_count"]
+        fields = ["id","teacher_id","programme_id","course_allocated_id","college_name","college_code","programme_title","teacher_name","teacher_department","teacher_designation","teacher_subcat","teacher_ug","teacher_pg","teacher_pg","teacher_oth","teacher_email","teacher_mobile","teacher_camp","course_name","course_code","status","teacher_joindate","teacher_relievedate","student_count","cs_status"]
 
     def get_college_name(self,obj):
         try:
@@ -9192,8 +9193,20 @@ class ControllerApprovedTeacherListSerializer(serializers.ModelSerializer):
         except Exception as e:
             logger.error(e,exc_info = True)
             return "NA"
+    def get_cs_status(self,obj):
+        try:
+            user = User.objects.filter(id = obj.teacher.user.id).first()
+            stat = 'No'
+            if user.groups.filter(name__in = ['Chief Superintendent']).exists():
+                stat = 'Yes'
+            else:
+                stat = 'No'
 
-
+            return stat
+        
+        except Exception as e:
+            logger.error(e, exc_info=True)
+            return "NA"
 class TeacherUpdateDateSerializer(serializers.ModelSerializer):
     academic_year = serializers.SerializerMethodField()
     term_name = serializers.SerializerMethodField()

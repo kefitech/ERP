@@ -391,6 +391,7 @@
                                         <th class="border pth" rowspan="2">Camp Preference</th>
                                         <th class="border pth" rowspan="2">Course</th>
                                         <th class="border pth" rowspan="2">Course Code</th>
+                                        <th class="border pth" rowspan="2">Chief Superintendent</th>
                                         <th class="border pth" rowspan="2">Student Count</th>
                                         <th class="border pth" rowspan="2">Status</th>
                                     </tr>
@@ -473,6 +474,7 @@
                                         <th class="border pth" rowspan="2">Camp Preference</th>
                                         <th class="border pth" rowspan="2">Course</th>
                                         <th class="border pth" rowspan="2">Course Code</th>
+                                        <th class="border pth" rowspan="2">CS</th>
                                         <th class="border pth" rowspan="2">Student Count</th>
                                         <th class="border pth" rowspan="2">Status</th>
                                     </tr>
@@ -822,8 +824,9 @@
                 success:(res)=>{
                     if(res.success == true){
                         //c3.destroy();
+
                         teacherData = res.data.TeacherData;
-                        
+                        console.log('yyy',teacherData)
                         var append_data="#append-data"
                         var tbody2 = $(append_data);
                         tbody2.empty();
@@ -916,6 +919,24 @@
                             }else if(status == "2"){
                                 stat = '<div style="display: inline-flex;"></div>&nbsp;GENERATED</div>';
                             }
+                            var ugmnth;
+                            if(teacher.tchrugMonths < 10){
+                                ugmnth = '0'+teacher.tchrugMonths
+                            }else{
+                                ugmnth = teacher.tchrugMonths
+                            }
+                            var pgmnth;
+                            if(teacher.tchrpgMonths < 10){
+                                pgmnth = '0'+teacher.tchrpgMonths
+                            }else{
+                                pgmnth = teacher.tchrpgMonths
+                            }
+                            var othmnth;
+                            if(teacher.tchrotherMonths < 10){
+                                othmnth = '0'+teacher.tchrotherMonths
+                            }else{
+                                othmnth = teacher.tchrotherMonths
+                            }
                             var row = '<tr>'+
                                     '<td class = "text-center">'+(i+1)+'</td>'+
                                     '<td class = "text-center">'+teacher.colgName+'</td>'+
@@ -927,14 +948,15 @@
                                     '<td class = "text-center">'+teacher.tchrSubcat+'</td>'+
                                     '<td class = "text-center">'+teacher.teacherMob+'</td>'+
                                     '<td class = "text-center">'+teacher.tchrEmail+'</td>'+
-                                    '<td class = "text-center">'+teacher.tchrugYears+' years  '+teacher.tchrugMonths+' months'+'</td>'+
-                                    '<td class = "text-center">'+teacher.tchrpgYears+' years  '+teacher.tchrpgMonths+' months'+'</td>'+
-                                    '<td class = "text-center">'+teacher.tchrotherYears+' years  '+teacher.tchrotherMonths+' months'+'</td>'+
+                                    '<td class = "text-center">'+teacher.tchrugYears+'.'+ugmnth+' yrs'+'</td>'+
+                                    '<td class = "text-center">'+teacher.tchrpgYears+'.'+pgmnth+' yrs'+'</td>'+
+                                    '<td class = "text-center">'+teacher.tchrotherYears+'.'+othmnth+' yrs'+'</td>'+
                                     '<td class = "text-center">'+teacher.tchrJoindate+'</td>'+
                                     '<td class = "text-center">'+teacher.tchrRelievedate+'</td>'+
                                     '<td class = "text-center">'+teacher.tchrCamp+'</td>'+
                                     '<td class = "text-center">'+teacher.crsTitle+'</td>'+
                                     '<td class = "text-center">'+teacher.crsCode+'</td>'+
+                                    '<td class = "text-center">'+teacher.csStat+'</td>'+
                                     '<td class = "text-center">'+teacher.studentCount+'</td>'+
                                     '<td class = "text-center">'+stat+'</td>'+
                                     '</tr>'
@@ -1058,6 +1080,7 @@
                                 '<td class = "text-center">'+teacher.teacherCamp+'</td>'+
                                 '<td class = "text-center">'+teacher.courseName+'</td>'+
                                 '<td class = "text-center">'+teacher.courseCode+'</td>'+
+                                '<td class = "text-center">'+teacher.csStatus+'</td>'+
                                 '<td class = "text-center">'+teacher.studentCount+'</td>'+
                                 '<td class = "text-center">'+stat+'</td>'+
                                 '</tr>'
