@@ -53,7 +53,7 @@ from rest_framework.exceptions import (
 
 logger=logging.getLogger(__name__)
 import csv, io
-
+from django.db.models.functions import Substr
 from calendar import month_name
 
 
@@ -63,6 +63,14 @@ def get_teacher_service_years(tchr_id, pgm_group_id):
     if service_record:
         return service_record.service_years, service_record.service_month
     return "NA", "NA"
+
+def get_courses_by_semester(sem):
+    return CourseMaster.objects.annotate(
+        sem_char=Substr('code', 3, 1)  # Get the third character from the code
+    ).filter(
+        code__startswith='UK',
+        sem_char=str(sem)
+    )
 
 def get_teacher_index_card_status(tchr_id):
     tchrindex = TeacherIndexCardStatus.objects.filter(teacher_id=tchr_id).first()
@@ -102,6 +110,7 @@ def get_student_count(tcr_cors,yrid,sem):
         clg_prgm = tcr_cors.teacher_prgm.college_programm
         colg_btch_sem = CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm__college_programm = clg_prgm, prgm_semester__semester__id = sem).first()
         studs = StudentSemesterCourse.objects.filter(student_semester__colg_batch_prgm_sem = colg_btch_sem, student_semester__student_details__admission_year__id = yrid, status_id__in = [ACTIVE_STATE, PASSED, FAIL], prgm_sem_course__course = tcr_cors.colg_batch_cors.prgm_cors_sem.course).all()
+        
         student_count = None
         if studs:
             student_count = studs.count()
@@ -294,7 +303,7 @@ class TeacherCountCourseList(ListAPIView):
             Colg_tcr_prgm = CollegeTeacherProgramme.objects.filter(
                 college_programm_id__in=clg_prgm,
                 college_teacher__teacher__id__in=teacherlist
-            ).order_by("college_teacher__college__code","college_teacher__teacher__id")
+            ).only('id').order_by("college_teacher__college__code","college_teacher__teacher__id")
 
             
 
@@ -304,18 +313,21 @@ class TeacherCountCourseList(ListAPIView):
 
             # Fetch college programme course teacher records
             if prog.programme_type.id == FYUGP:
+                courses = get_courses_by_semester(sem)
+                
                 Colg_tchr_prg_crs = CollegeProgrammeCourseTeacher.objects.filter(
                     teacher_prgm_id__in=colgtcr_prg,
                     academic_year_id=yrid,
-                ).order_by("teacher_prgm__college_programm__college_department__college__code","teacher_prgm__college_teacher__teacher__id")
-                print("\nColg_tchr_prg_crs",Colg_tchr_prg_crs)
+                    colg_batch_cors__prgm_cors_sem__course__in = courses
+                ).only('id').order_by("teacher_prgm__college_programm__college_department__college__code","teacher_prgm__college_teacher__teacher__id")
+                
             else:
                 # Fetch college programme course teacher records
                 Colg_tchr_prg_crs = CollegeProgrammeCourseTeacher.objects.filter(
                     teacher_prgm_id__in=colgtcr_prg,
                     academic_year_id=yrid,
                     colg_batch_cors__prgm_cors_sem__programme_semester__semester__id=sem
-                ).order_by("teacher_prgm__college_programm__college_department__college__code","teacher_prgm__college_teacher__teacher__id")
+                ).only('id').order_by("teacher_prgm__college_programm__college_department__college__code","teacher_prgm__college_teacher__teacher__id")
 
             colg_tcr_course = []
             processed_teachers = set()
@@ -419,6 +431,7 @@ class TeacherCountCourseList(ListAPIView):
             
             # Combine the detailed and minimal teacher information into one list
             for i in Colg_tchr_prg_crs:
+                print("\njuuuauuu",i)
                 tchr_id = i.teacher_prgm.college_teacher.teacher.id
                 colg_tcr_course.append(fetch_teacher_info(i))
                 processed_teachers.add(tchr_id)
@@ -477,17 +490,21 @@ class TeacherCountListReport(ListAPIView):
             Colg_tchr_prg_crs = None
 
             if Prog.programme_type.id == FYUGP:
+                courses = get_courses_by_semester(sem)
+               
                 Colg_tchr_prg_crs = CollegeProgrammeCourseTeacher.objects.filter(
                     teacher_prgm_id__in=colgtcr_prg,
                     academic_year_id=yrid,
-                ).order_by("teacher_prgm__college_programm__college_department__college__code","teacher_prgm__college_teacher__teacher__id")
+                    colg_batch_cors__prgm_cors_sem__course__in = courses
+                ).only('id').order_by("teacher_prgm__college_programm__college_department__college__code","teacher_prgm__college_teacher__teacher__id")
+                
             else:
                 # Fetch college programme course teacher records
                 Colg_tchr_prg_crs = CollegeProgrammeCourseTeacher.objects.filter(
                     teacher_prgm_id__in=colgtcr_prg,
                     academic_year_id=yrid,
                     colg_batch_cors__prgm_cors_sem__programme_semester__semester__id=sem
-                ).order_by("teacher_prgm__college_programm__college_department__college__code","teacher_prgm__college_teacher__teacher__id")
+                ).only('id').order_by("teacher_prgm__college_programm__college_department__college__code","teacher_prgm__college_teacher__teacher__id")
 
             colg_tcr_course = []
             processed_teachers = set()
@@ -692,7 +709,7 @@ class TeacherCountApprovedFinalReport(ListAPIView):
             aca_year = academic_year.academic_year
             admn_year = academic_year.admission_year
 
-            ce_teacher = ControllerApprovedTeacherList.objects.filter(teacher_id__in = tchr_id, status_id = CONTROLLER_APPROVED).all()
+            ce_teacher = ControllerApprovedTeacherList.objects.filter(teacher_id__in = tchr_id, status_id = CONTROLLER_APPROVED).only('id')
 
             teacher_data = ControllerApprovedTeacherListSerializer(ce_teacher,many=True).data
 
