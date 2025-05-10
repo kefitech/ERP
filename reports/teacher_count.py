@@ -107,9 +107,20 @@ def get_ce_approval_status(tchr_id,acad_yr,sem_id):
 
 def get_student_count(tcr_cors,yrid,sem):
     try:
+        clg = tcr_cors.teacher_prgm.college_programm.college_department.college
         clg_prgm = tcr_cors.teacher_prgm.college_programm
-        colg_btch_sem = CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm__college_programm = clg_prgm, prgm_semester__semester__id = sem).first()
-        studs = StudentSemesterCourse.objects.filter(student_semester__colg_batch_prgm_sem = colg_btch_sem, student_semester__student_details__admission_year__id = yrid, status_id__in = [ACTIVE_STATE, PASSED, FAIL], prgm_sem_course__course = tcr_cors.colg_batch_cors.prgm_cors_sem.course).all()
+        prg_type = clg_prgm.programme.programme_type.id
+        colg_btch_sem = None
+
+        if prg_type == FYUGP:
+            colg_btch_sem = CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm__college_programm__college_department__college = clg, prgm_semester__semester__id = sem).only('id')
+            print("\ngggagga",colg_btch_sem)
+        else:
+            colg_btch_sem = CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm__college_programm = clg_prgm, prgm_semester__semester__id = sem).only('id')
+
+        studs = StudentSemesterCourse.objects.filter(student_semester__colg_batch_prgm_sem__in = colg_btch_sem, student_semester__student_details__admission_year__id = yrid, prgm_sem_course__course = tcr_cors.colg_batch_cors.prgm_cors_sem.course).all()
+
+        print("\ntttatta",studs)
         
         student_count = None
         if studs:
