@@ -9177,14 +9177,21 @@ class ControllerApprovedTeacherListSerializer(serializers.ModelSerializer):
             crs = obj.course_allocated_id
             yrid = obj.academic_year_id
             tchr = obj.teacher
+            sem = obj.semester.id
             colgtcr_prgcrs = CollegeProgrammeCourseTeacher.objects.filter(teacher_prgm__college_teacher__teacher = tchr, teacher_prgm__college_programm__programme = obj.programme, academic_year__id = yrid, colg_batch_cors__prgm_cors_sem__course__id = crs).first()
             stud_count = None
+            prg_type = colgtcr_prgcrs.teacher_prgm.college_programm.programme.programme_type.id
+            clg = colgtcr_prgcrs.teacher_prgm.college_programm.college_department.college
+            clg_prgm = colgtcr_prgcrs.teacher_prgm.college_programm
             if colgtcr_prgcrs:
-               colg_btch_sem = colgtcr_prgcrs.colg_batch_cors.colg_batch_prgm_sem
-               stud_sems = StudentSemester.objects.filter(colg_batch_prgm_sem = colg_btch_sem, status_id__in = [ACTIVE_STATE, PASSED, FAIL]).all()
-               stud_sem_crs = StudentSemesterCourse.objects.filter(student_semester__in = stud_sems, prgm_sem_course__course__id = crs).all()
+                if prg_type == FYUGP:
+                   colg_btch_sem = CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm__college_programm__college_department__college = clg, prgm_semester__semester__id = sem).only('id')
+                else:
+                    colg_btch_sem = CollegeBatchProgrammeSemester.objects.filter(college_batch_prgm__college_programm = clg_prgm, prgm_semester__semester__id = sem).only('id')
+                stud_sems = StudentSemester.objects.filter(colg_batch_prgm_sem__in = colg_btch_sem, status_id__in = [ACTIVE_STATE, PASSED, FAIL]).all()
+                stud_sem_crs = StudentSemesterCourse.objects.filter(student_semester__in = stud_sems, prgm_sem_course__course__id = crs).all()
 
-               stud_count = stud_sem_crs.count()
+                stud_count = stud_sem_crs.count()
             else:
                 stud_count = "NA"
 
