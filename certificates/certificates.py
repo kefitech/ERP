@@ -11597,40 +11597,53 @@ class GenerateUGConsolidate(APIView):
                             #---If scrutiny marks exist, greater of 3 marks will be taken - start--------------------------------------------------------------------------------------------
 
                             elif RevaluationCourseObjScrutiny and RevaluationCourseObjScrutiny.new_mark != 0 and RevaluationCourseObjScrutiny.new_mark !="NA" and RevaluationCourseObjScrutiny.new_mark is not None :
-
-                                    lenth = len(RevaluationCourseObjScrutiny.new_mark) - 1
-                                    mymark = RevaluationCourseObjScrutiny.new_mark[2:lenth]
-                                    decrypted_message = f_mark.decrypt(
-                                        (str(mymark).encode())
-                                    )
-                                    external_mark_dict = {
-                                        "external_mark": (float(decrypted_message.decode()))
-                                    }
-                                    exnl_value = external_mark_dict["external_mark"]
-                                    scrutiny_mark = float(exnl_value)
-
-                                    #---esa mark------------------------------------
-
-                                    lenth = len(mark.mark) - 1
-                                    mymark = mark.mark[2:lenth]
+                                if RevaluationCourseObj and RevaluationCourseObj.new_mark != 0 and RevaluationCourseObj.new_mark !="NA" and RevaluationCourseObj.new_mark is not None :
+                                    lenth = len(RevaluationCourseObj.new_mark) - 1
+                                    mymark = RevaluationCourseObj.new_mark[2:lenth]
 
                                     decrypted_message = f_mark.decrypt(
                                         (str(mymark).encode())
                                     )
                                     external_mark_dict = {
-                                        "external_mark": decrypted_message.decode()
+                                        "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
                                     }
-
                                     exnl_value = external_mark_dict["external_mark"]
-                                    final_mark = float(exnl_value)
+                                    rev_mark = float(exnl_value)
+                                else:
+                                    rev_mark = 0
+                                lenth = len(RevaluationCourseObjScrutiny.new_mark) - 1
+                                mymark = RevaluationCourseObjScrutiny.new_mark[2:lenth]
+                                decrypted_message = f_mark.decrypt(
+                                    (str(mymark).encode())
+                                )
+                                external_mark_dict = {
+                                    "external_mark": (float(decrypted_message.decode()))
+                                }
+                                exnl_value = external_mark_dict["external_mark"]
+                                scrutiny_mark = float(exnl_value)
 
-                                    #----------------------------
-                                    if scrutiny_mark >= final_mark and scrutiny_mark >= rev_mark:
-                                        finalmark_list = scrutiny_mark
-                                    elif final_mark >= scrutiny_mark and final_mark >= rev_mark:
-                                        finalmark_list = final_mark
-                                    else:
-                                        finalmark_list = rev_mark
+                                #---esa mark------------------------------------
+
+                                lenth = len(mark.mark) - 1
+                                mymark = mark.mark[2:lenth]
+
+                                decrypted_message = f_mark.decrypt(
+                                    (str(mymark).encode())
+                                )
+                                external_mark_dict = {
+                                    "external_mark": decrypted_message.decode()
+                                }
+
+                                exnl_value = external_mark_dict["external_mark"]
+                                final_mark = float(exnl_value)
+
+                                #----------------------------
+                                if scrutiny_mark >= final_mark and scrutiny_mark >= rev_mark:
+                                    finalmark_list = scrutiny_mark
+                                elif final_mark >= scrutiny_mark and final_mark >= rev_mark:
+                                    finalmark_list = final_mark
+                                else:
+                                    finalmark_list = rev_mark
                             #---If scrutiny marks exist, greater of 3 marks will be taken - end--------------------------------------------------------------------------------------------
 
                             elif mark:
@@ -24615,20 +24628,23 @@ class MarklistPortal(APIView):
                         std_collegeid=StudentSemester.objects.filter(student_details__candidate_code=candidate_code).first()
                         clg_id=std_collegeid.colg_batch_prgm_sem.college_batch_prgm.college_programm.college_department.college.id
                         # colg_batch_prgm_stud = std_collegeid.colg_batch_prgm_sem.college_batch_prgm
-                        prgm_sem = ProgrammeSemester.objects.filter(programme=prgm_id,semester__id=sem_id).first()
+                        prgm_sem = ProgrammeSemester.objects.filter(programme=prgm_id,semester__title=current_semester).first()
                         # attendance_clg_wrk_days=AttendanceCollegeWorkingDays.objects.filter(attendance=AttendanceUpload.objects.filter(colg_batch_prgm__college_programm__college_department__college__id=clg_id,prgm_semester__id=prgm_sem.id,colg_batch_prgm=colg_batch_prgm_stud).first()).first()
 
                         colg_batch_prgm_stud = exam_reg.student_semester.colg_batch_prgm_sem.college_batch_prgm
-                        attendance_upload = AttendanceUpload.objects.filter(colg_batch_prgm__college_programm__college_department__college__id=clg_id,
-                                                prgm_semester__id=prgm_sem.id,colg_batch_prgm=colg_batch_prgm_stud).all()
-                        attnd_idlist=[]
-                        for attndid in attendance_upload:
-                            attnd_idlist.append(attndid.id)
-                        attendance_clg_wrk_days = AttendanceCollegeWorkingDays.objects.filter(attendance_id__in=attnd_idlist).first()
-                        
+                        # attendance_upload = AttendanceUpload.objects.filter(colg_batch_prgm__college_programm__college_department__college__id=clg_id,
+                        #                         prgm_semester__id=prgm_sem.id,colg_batch_prgm=colg_batch_prgm_stud).all()
+                        # attnd_idlist=[]
+                        # for attndid in attendance_upload:
+                        #     attnd_idlist.append(attndid.id)
+                        # attendance_clg_wrk_days = AttendanceCollegeWorkingDays.objects.filter(attendance_id__in=attnd_idlist).first()
+                        attendancestudent = AttendanceStudents.objects.filter(student_id = std_collegeid.student_details.student.id,
+                                                               attendance_colg_working_day__attendance__prgm_semester = prgm_sem,
+                                                               attendance_colg_working_day__attendance__colg_batch_prgm=colg_batch_prgm_stud
+                                                               ).first()                    
+                        attendance_clg_wrk_days = AttendanceCollegeWorkingDays.objects.filter(id=attendancestudent.attendance_colg_working_day.id).first()
 
-
-                        
+                      
                         total_no_of_working_days=attendance_clg_wrk_days.total_no_of_working_days
                         student_attandances=AttendanceStudents.objects.filter(attendance_colg_working_day=attendance_clg_wrk_days.id,student__user__id=(StudentDetail.objects.get(candidate_code=candidate_code)).student.user.id)
                         

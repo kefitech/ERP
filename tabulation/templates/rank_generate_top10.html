@@ -606,14 +606,15 @@
                                 'Accept': 'application/json',
                                 'Content-Type': 'application/json', "X-CSRFToken": csrftoken
                             },
-                            url: "{% url 'ranklist-top-ten' %}",
+                            url: "{% url 'ranklist-top-three' %}",
                             data: JSON.stringify({
                                 "exam_id": exam,
                                 "prgm_id": prg,
                                 "scheme_id": scheme,
                                 "semester_id": sem,
                                 "pgmtype": Progm_type,
-                                "pgmgrp": Prgm_grp
+                                "pgmgrp": Prgm_grp,
+                                "ranklimit": 10
 
                             }),
                             dataType: "json",
@@ -708,14 +709,15 @@
                         $.ajax({
                             headers: { "X-CSRFToken": token },
                             type: "POST",
-                            url: "{% url 'ranklist-print-top-ten' %}",
+                            url: "{% url 'rank-print' %}",
                             data: {
                                 "exam_id": exam,
                                 "prgm_id": prg,
                                 "scheme_id": scheme,
                                 "semester_id": sem,
                                 "pgmtype": Progm_type,
-                                "pgmgrp": Prgm_grp
+                                "pgmgrp": Prgm_grp,
+                                "ranklimit": 10
 
                             },
                             success: function (res) {
