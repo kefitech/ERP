@@ -607,7 +607,7 @@
     var month = $("#month option:selected").val()
     var exam = $("#exam option:selected").val()
     var rank = 10;
-    var url = "{% url 'prov_rank_lis_top10' %}?format=json";
+    var url = "{% url 'prov_rank_lis' %}?format=json";
     var csrftoken = '{{csrf_token}}'
     $.ajax({
       headers: {
