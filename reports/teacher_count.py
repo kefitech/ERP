@@ -577,7 +577,7 @@ class TeacherCountListReport(ListAPIView):
                 tchrdept = get_teacher_department(colgteacher)
                 userprofile = UserProfiles.objects.get(user_id=i.college_teacher.teacher.user.id)
                 tchr_designation = i.college_teacher.teacher.rank.name
-                approv_status = get_ce_approval_status(tchr_id,yrid,sem)
+                approv_status = get_ce_approval_status(tchr_id,Prog,yrid,sem)
                 cs_det = cs_determinator(userprofile.user.id)
                 cs_stat = None
                 if cs_det == True:
