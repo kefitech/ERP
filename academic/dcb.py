@@ -245,8 +245,14 @@ class Demandcost(ListAPIView):
                 created=User.objects.filter(username=str(candidatecode)).first()
                 examregobj=ExamRegistration.objects.filter(created_by_id=created.id, status_id__in = [ACTIVE_STATE,LECTURE_APPROVED,HOD_APPROVED,HALLTICKET_GENERATE_STATE,HALLTICKET_PUBLISH_STATE]).only('id').order_by("student_semester")
                 purpose = "NA"
-                
-                for examreg in examregobj:
+                examregs = []
+                for reg in examregobj:
+                    if ExamRegistrationCourseMapper.objects.filter(exam_registration = reg, status_id = PRESENT_STATE).exists():
+                        examregs.append(reg)
+                    elif ExamRegistrationPaymentType.objects.filter(exam_registration=reg,status_id=SUCCESS_STATE).exists():
+                        examregs.append(reg)
+
+                for examreg in examregs:
                     collection_amnt=0
                     demand=0
                     exam_id = examreg.exam.id
@@ -256,8 +262,9 @@ class Demandcost(ListAPIView):
                     purpose = get_purpose(examreg) 
 
                     paymentreg=ExamRegistrationPaymentType.objects.filter(exam_registration=examreg,status_id=SUCCESS_STATE).first()
-                    reg_date = paymentreg.created_on
-                    remitt_date = reg_date.replace(tzinfo=None).date()
+                    if paymentreg:
+                        reg_date = paymentreg.created_on
+                        remitt_date = reg_date.replace(tzinfo=None).date()
                     
                     
                     if fee_consession==False:
@@ -272,6 +279,15 @@ class Demandcost(ListAPIView):
                                     dem = calculate_fees(examreg)
                                     demand = dem[0]
                                     collection_amnt = 0.00
+                        else:
+                            paymentregobj = ExamRegistrationPaymentType.objects.filter(exam_registration=examreg,status_id=FAILED_STATE).first()
+                            demand = paymentregobj.amount_to_pay
+                            collection_amnt = 0.00
+                            if not demand:
+                                demand = paymentregobj.amount_to_paid
+                                if demand == 0.00:
+                                    dem = calculate_fees(examreg)
+                                    demand = dem[0]
 
                     else:
                         examtype=ExamRegistrationCourseMapper.objects.filter(exam_registration=examreg).first().exam_type_id
@@ -304,9 +320,15 @@ class Demandcost(ListAPIView):
 
                 examobj=Examination.objects.filter(code=str(examcode)).first()
                 examregobj=ExamRegistration.objects.filter(exam=examobj).only('id').order_by(Cast("student_semester__student_details__candidate_code", BigIntegerField()))
+
+                examregs = []
+                for reg in examregobj:
+                    if ExamRegistrationCourseMapper.objects.filter(exam_registration = reg, status_id = PRESENT_STATE).exists():
+                        examregs.append(reg)
+                    elif ExamRegistrationPaymentType.objects.filter(exam_registration=reg,status_id=SUCCESS_STATE).exists():
+                        examregs.append(reg)
                 
-                for examreg in examregobj:
-                    print("\nexmregggge",examreg)
+                for examreg in examregs:
                     demand=0
                     collection_amnt=0
                     examregid=examreg.id
@@ -340,6 +362,16 @@ class Demandcost(ListAPIView):
                                     dem = calculate_fees(examreg)
                                     demand = dem[0]
                                     collection_amnt = 0.00
+
+                        else:
+                            paymentregobj = ExamRegistrationPaymentType.objects.filter(exam_registration=examreg,status_id=FAILED_STATE).first()
+                            demand = paymentregobj.amount_to_pay
+                            collection_amnt = 0.00
+                            if not demand:
+                                demand = paymentregobj.amount_to_paid
+                                if demand == 0.00:
+                                    dem = calculate_fees(examreg)
+                                    demand = dem[0]
 
                     else:
                         payment_reg=ExamRegistrationPaymentType.objects.filter(exam_registration=examreg,status_id=SUCCESS_STATE).first()
@@ -377,7 +409,14 @@ class Demandcost(ListAPIView):
 
                 exm_reg = ExamRegistration.objects.filter(student_semester__in=stud_sems,exam_id=exam_id).only('id').order_by(Cast("student_semester__student_details__candidate_code", BigIntegerField()))
 
-                for exmreg in exm_reg:
+                examregs = []
+                for reg in exm_reg:
+                    if ExamRegistrationCourseMapper.objects.filter(exam_registration = reg, status_id = PRESENT_STATE).exists():
+                        examregs.append(reg) 
+                    elif ExamRegistrationPaymentType.objects.filter(exam_registration=reg,status_id=SUCCESS_STATE).exists():
+                        examregs.append(reg)
+
+                for exmreg in examregs:
                     candid=exmreg.created_by_id
                     candicode=User.objects.filter(id=candid).first().username
                     firstname=User.objects.filter(id=candid).first().first_name
@@ -406,6 +445,16 @@ class Demandcost(ListAPIView):
                                     dem = calculate_fees(exmreg)
                                     demand = dem[0]
                                     collection_amnt = 0.00
+
+                        else:
+                            paymentregobj = ExamRegistrationPaymentType.objects.filter(exam_registration=examreg,status_id=FAILED_STATE).first()
+                            demand = paymentregobj.amount_to_pay
+                            collection_amnt = 0.00
+                            if not demand:
+                                demand = paymentregobj.amount_to_paid
+                                if demand == 0.00:
+                                    dem = calculate_fees(examreg)
+                                    demand = dem[0]
 
                     else:
                         payment_reg=ExamRegistrationPaymentType.objects.filter(exam_registration=exmreg,status_id=SUCCESS_STATE).first()
