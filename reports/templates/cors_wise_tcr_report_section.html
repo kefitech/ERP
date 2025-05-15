@@ -432,6 +432,7 @@
                                         <th class="border pth" rowspan="2">Course</th>
                                         <th class="border pth" rowspan="2">Course Code</th>
                                         <th class="border pth" rowspan="2">Chief Superintendent</th>
+                                        <th class="border pth" rowspan="2">Principal</th>
                                         <th class="border pth" rowspan="2">Student Count</th>
                                         <th class="border pth" rowspan="2">Status</th>
                                     </tr>
@@ -515,6 +516,7 @@
                                         <th class="border pth" rowspan="2">Course</th>
                                         <th class="border pth" rowspan="2">Course Code</th>
                                         <th class="border pth" rowspan="2">CS</th>
+                                        <th class="border pth" rowspan="2">Principal</th>
                                         <th class="border pth" rowspan="2">Student Count</th>
                                         <th class="border pth" rowspan="2">Status</th>
                                     </tr>
@@ -1054,6 +1056,7 @@
                                     '<td>'+teacher.courseName+'</td>'+
                                     '<td class = "text-center">'+teacher.courseCode+'</td>'+
                                     '<td class = "text-center">'+teacher.csStatus+'</td>'+
+                                    '<td class = "text-center">'+teacher.pStatus+'</td>'+
                                     '<td class = "text-center">'+teacher.studentCount+'</td>'+
                                     '<td class = "text-center">'+stat+'</td>'+
                                     '</tr>'
@@ -1094,6 +1097,7 @@
             "Course",
             "Course Code",
             "Chief Superintendent",
+            "Principal",
             "Student Count",
             "Status"
         ];
@@ -1262,6 +1266,7 @@ $("#ce_final_report").click(function(){
                             '<td class = "text-center">'+teacher.courseName+'</td>'+
                             '<td class = "text-center">'+teacher.courseCode+'</td>'+
                             '<td class = "text-center">'+teacher.csStatus+'</td>'+
+                            '<td class = "text-center">'+teacher.pStatus+'</td>'+
                             '<td class = "text-center">'+teacher.studentCount+'</td>'+
                             '<td class = "text-center">'+stat+'</td>'+
                             '</tr>'
