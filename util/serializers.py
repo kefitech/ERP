@@ -8984,9 +8984,10 @@ class ControllerApprovedTeacherListSerializer(serializers.ModelSerializer):
     student_count = serializers.SerializerMethodField()
     status = serializers.CharField(source='status.label')
     cs_status = serializers.SerializerMethodField()
+    p_status = serializers.SerializerMethodField()
     class Meta:
         model = ControllerApprovedTeacherList
-        fields = ["id","teacher_id","programme_id","course_allocated_id","college_name","college_code","programme_title","teacher_name","teacher_department","teacher_designation","teacher_subcat","teacher_ug","teacher_pg","teacher_pg","teacher_oth","teacher_email","teacher_mobile","teacher_camp","course_name","course_code","status","teacher_joindate","teacher_relievedate","student_count","cs_status"]
+        fields = ["id","teacher_id","programme_id","course_allocated_id","college_name","college_code","programme_title","teacher_name","teacher_department","teacher_designation","teacher_subcat","teacher_ug","teacher_pg","teacher_pg","teacher_oth","teacher_email","teacher_mobile","teacher_camp","course_name","course_code","status","teacher_joindate","teacher_relievedate","student_count","cs_status","p_status"]
 
     def get_college_name(self,obj):
         try:
@@ -9211,6 +9212,19 @@ class ControllerApprovedTeacherListSerializer(serializers.ModelSerializer):
 
             return stat
         
+        except Exception as e:
+            logger.error(e, exc_info=True)
+            return "NA"
+    def get_p_status(self,obj):
+        try:
+            user = User.objects.filter(id = obj.teacher.user.id).first()
+            stat = 'No'
+            if user.groups.filter(name__in = ['Principal']).exists():
+                stat = 'Yes'
+            else:
+                stat = 'No'
+
+            return stat
         except Exception as e:
             logger.error(e, exc_info=True)
             return "NA"
