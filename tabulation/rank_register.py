@@ -249,7 +249,7 @@ class RankGenerateview(ListAPIView):
                     # mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
                     #For 22 admission onwards students who got gracemarks should be taken and before 22 admissions students who got gracemarks should be avoided
                     
-                    candid = int(stud_details_list[0].candidate_code[3:5])
+                    candid = max(int(i.candidate_code[3:5]) for i in stud_details_list)
                     #For 22 admission onwards students who got gracemarks should be taken and before 22 admissions students who got gracemarks should be avoided
                     if candid < 22:                
                         grcmarkstudent = StudentGraceMark.objects.filter(
@@ -317,7 +317,7 @@ class RankGenerateview(ListAPIView):
                     # mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
                     #For 22 admission onwards students who got gracemarks should be taken and before 22 admissions students who got gracemarks should be avoided
                     
-                    candid = int(stud_details_list[0].candidate_code[3:5])
+                    candid = max(int(i.candidate_code[3:5]) for i in stud_details_list)
                     #For 22 admission onwards students who got gracemarks should be taken and before 22 admissions students who got gracemarks should be avoided
                     if candid < 22:                
                         grcmarkstudent = StudentGraceMark.objects.filter(
@@ -387,9 +387,9 @@ class RankGenerateview(ListAPIView):
                     # mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
                     #For 22 admission onwards students who got gracemarks should be taken and before 22 admissions students who got gracemarks should be avoided
                     
-                    candid = int(stud_details_list[0].candidate_code[3:5])
                     #For 22 admission onwards students who got gracemarks should be taken and before 22 admissions students who got gracemarks should be avoided
-                    if candid < 22:                
+                    if candid < 22:       
+                        print(11)         
                         grcmarkstudent = StudentGraceMark.objects.filter(
                             digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in=stud_details_list
                             ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__candidate_code')
@@ -397,6 +397,7 @@ class RankGenerateview(ListAPIView):
                     
                     #For 22 admission onwards if the student passes the subject with grace marks such students should be avoided from rank list
                     else:
+                        print(22)
                         grcmarkstudent = StudentGraceMark.objects.filter(
                             digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in=stud_details_list,
                             comments = "passedbygracemark"
@@ -411,7 +412,7 @@ class RankGenerateview(ListAPIView):
                     
                     exam_reg = ExamRegistration.objects.filter(exam_id=exam_id,student_semester_id__in=student_sem_list,status_id=13).all()
                 stud_sem_exam_reg_list=[j.student_semester for j in exam_reg]
-                
+                print(candid)
             
                 for x in stud_sem_exam_reg_list:
                     with_held = WithHeldStudents.objects.filter(exam_registration__student_semester=x,status_id=ACTIVE_STATE).exists()
@@ -638,7 +639,7 @@ class RankGeneratePrint(ListAPIView):
                         # mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
                         #For 22 admission onwards students who got gracemarks should be taken and before 22 admissions students who got gracemarks should be avoided
                         
-                        candid = int(stud_details_list[0].candidate_code[3:5])
+                        candid = max(int(i.candidate_code[3:5]) for i in stud_details_list)
                         #For 22 admission onwards students who got gracemarks should be taken and before 22 admissions students who got gracemarks should be avoided
                         if candid < 22:                
                             grcmarkstudent = StudentGraceMark.objects.filter(
@@ -705,7 +706,7 @@ class RankGeneratePrint(ListAPIView):
                         # mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
                         #For 22 admission onwards students who got gracemarks should be taken and before 22 admissions students who got gracemarks should be avoided
                         
-                        candid = int(stud_details_list[0].candidate_code[3:5])
+                        candid = max(int(i.candidate_code[3:5]) for i in stud_details_list)
                         #For 22 admission onwards students who got gracemarks should be taken and before 22 admissions students who got gracemarks should be avoided
                         if candid < 22:                
                             grcmarkstudent = StudentGraceMark.objects.filter(
@@ -775,7 +776,7 @@ class RankGeneratePrint(ListAPIView):
                         # mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
                         #For 22 admission onwards students who got gracemarks should be taken and before 22 admissions students who got gracemarks should be avoided
                         
-                        candid = int(stud_details_list[0].candidate_code[3:5])
+                        candid = max(int(i.candidate_code[3:5]) for i in stud_details_list)
                         #For 22 admission onwards students who got gracemarks should be taken and before 22 admissions students who got gracemarks should be avoided
                         if candid < 22:                
                             grcmarkstudent = StudentGraceMark.objects.filter(
@@ -1026,6 +1027,12 @@ class ProvisionalRankView(ListAPIView):
                             'agrTotal': i.agg_total,
                             'final':final
                         })
+
+                        
+                            # for idx, item in enumerate(ranklist[:3], start=1):
+                            #     item['rank'] = idx
+
+                        
                     else:
                         user=request.user
                         userid=user.id
@@ -1080,33 +1087,31 @@ class ProvisionalRankView(ListAPIView):
                                 'agrTotal': i.agg_total,
                                 'final':final
                             })
-                            ranklist.sort(key=lambda x: x['final'], reverse=True)
-                            # for idx, item in enumerate(ranklist[:3], start=1):
-                            #     item['rank'] = idx
-
-                            top_ranks = []  # Stores students up to rank 3 (including ties)
-                            rank = 0  # Current rank position
-                            prev_final = None  # Track previous 'final' score
-                            count = 0  # Count of students added
-
-                            for idx, item in enumerate(ranklist):
-                                # Update rank only if 'final' score is different from previous
-                                if item['final'] != prev_final:
-                                    rank += 1
-                                
-                                item['rank'] = rank  # Assign rank
-                                top_ranks.append(item)  # Add to final list
-                                prev_final = item['final']  # Update previous final score
-                                count += 1
-
-                                # Stop when the last assigned rank exceeds 3, while including ties
-                                if rank >= int(ranklimit) and (idx + 1 < len(ranklist) and ranklist[idx + 1]['final'] != prev_final):
-                                    break
+                            
                         except requests.exceptions.RequestException as e:
                             logger.error(e, exc_info=True)
                             print(f'Request error: {e}')
                             return Response({'error': 'Unable to make the API request'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+                    
+                    ranklist.sort(key=lambda x: x['final'], reverse=True)
+                    top_ranks = []  # Stores students up to rank 3 (including ties)
+                    rank = 0  # Current rank position
+                    prev_final = None  # Track previous 'final' score
+                    count = 0  # Count of students added
+                    # print(ranklist)
+                    for idx, item in enumerate(ranklist):
+                        # Update rank only if 'final' score is different from previous
+                        if item['final'] != prev_final:
+                            rank += 1
+                        
+                        item['rank'] = rank  # Assign rank
+                        top_ranks.append(item)  # Add to final list
+                        prev_final = item['final']  # Update previous final score
+                        count += 1
 
+                        # Stop when the last assigned rank exceeds 3, while including ties
+                        if rank >= int(ranklimit) and (idx + 1 < len(ranklist) and ranklist[idx + 1]['final'] != prev_final):
+                            break
 
                     
                    
@@ -1346,7 +1351,7 @@ def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
                 # mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
                 #For 22 admission onwards students who got gracemarks should be taken and before 22 admissions students who got gracemarks should be avoided
                 
-                candid = int(stud_details_list[0].candidate_code[3:5])
+                candid = max(int(i.candidate_code[3:5]) for i in stud_details_list)
                  #For 22 admission onwards students who got gracemarks should be taken and before 22 admissions students who got gracemarks should be avoided
                 if candid < 22:                
                     grcmarkstudent = StudentGraceMark.objects.filter(
@@ -1414,7 +1419,7 @@ def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
                 # mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
                 #For 22 admission onwards students who got gracemarks should be taken and before 22 admissions students who got gracemarks should be avoided
                 
-                candid = int(stud_details_list[0].candidate_code[3:5])
+                candid = max(int(i.candidate_code[3:5]) for i in stud_details_list)
                  #For 22 admission onwards students who got gracemarks should be taken and before 22 admissions students who got gracemarks should be avoided
                 if candid < 22:                
                     grcmarkstudent = StudentGraceMark.objects.filter(
@@ -1484,7 +1489,7 @@ def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
                 # mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
                 #For 22 admission onwards students who got gracemarks should be taken and before 22 admissions students who got gracemarks should be avoided
                 
-                candid = int(stud_details_list[0].candidate_code[3:5])
+                candid = max(int(i.candidate_code[3:5]) for i in stud_details_list)
                  #For 22 admission onwards students who got gracemarks should be taken and before 22 admissions students who got gracemarks should be avoided
                 if candid < 22:                
                     grcmarkstudent = StudentGraceMark.objects.filter(

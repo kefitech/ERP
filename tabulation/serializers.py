@@ -1407,7 +1407,8 @@ class StudentRankSerializer(serializers.ModelSerializer):
             
             #Taking grace marks to subtract from total marks
             stud_grc_mrk = StudentGraceMark.objects.filter(
-                digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details=obj.student_details)
+                digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details=obj.student_details,
+                status_id = 1)
             total_grc_mark = sum(float(mark_decrypt(i.mark)) for i in stud_grc_mrk) 
             
             exam_reg_list = ExamRegistrationCourseMapper.objects.filter(
