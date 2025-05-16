@@ -385,11 +385,10 @@ class RankGenerateview(ListAPIView):
                     #             ).select_related('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details'
                     #             ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details')
                     # mod_mark_stud = [i.digital_false_no.exam_registration_course.student_semester_course.student_semester.student_details for i in modmark]
-                    #For 22 admission onwards students who got gracemarks should be taken and before 22 admissions students who got gracemarks should be avoided
                     
+                    candid = max(int(i.candidate_code[3:5]) for i in stud_details_list)
                     #For 22 admission onwards students who got gracemarks should be taken and before 22 admissions students who got gracemarks should be avoided
                     if candid < 22:       
-                        print(11)         
                         grcmarkstudent = StudentGraceMark.objects.filter(
                             digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in=stud_details_list
                             ).distinct('digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__candidate_code')
@@ -397,7 +396,6 @@ class RankGenerateview(ListAPIView):
                     
                     #For 22 admission onwards if the student passes the subject with grace marks such students should be avoided from rank list
                     else:
-                        print(22)
                         grcmarkstudent = StudentGraceMark.objects.filter(
                             digital_false_no__exam_registration_course__student_semester_course__student_semester__student_details__in=stud_details_list,
                             comments = "passedbygracemark"
@@ -412,7 +410,6 @@ class RankGenerateview(ListAPIView):
                     
                     exam_reg = ExamRegistration.objects.filter(exam_id=exam_id,student_semester_id__in=student_sem_list,status_id=13).all()
                 stud_sem_exam_reg_list=[j.student_semester for j in exam_reg]
-                print(candid)
             
                 for x in stud_sem_exam_reg_list:
                     with_held = WithHeldStudents.objects.filter(exam_registration__student_semester=x,status_id=ACTIVE_STATE).exists()
