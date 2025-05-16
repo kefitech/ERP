@@ -31498,7 +31498,7 @@ class ConsolidatedPortal(APIView):
 
                                 #---If scrutiny marks exist, greater of 3 marks will be taken - start--------------------------------------------------------------------------------------------
 
-                                elif RevaluationCourseObjScrutiny and RevaluationCourseObjScrutiny.new_mark != 0 and RevaluationCourseObjScrutiny.new_mark !="NA" and RevaluationCourseObjScrutiny.new_mark is not None :
+                                if RevaluationCourseObjScrutiny and RevaluationCourseObjScrutiny.new_mark != 0 and RevaluationCourseObjScrutiny.new_mark !="NA" and RevaluationCourseObjScrutiny.new_mark is not None :
                                 
                                     lenth = len(RevaluationCourseObjScrutiny.new_mark) - 1
                                     mymark = RevaluationCourseObjScrutiny.new_mark[2:lenth]
@@ -31510,6 +31510,22 @@ class ConsolidatedPortal(APIView):
                                     }
                                     exnl_value = external_mark_dict["external_mark"]
                                     scrutiny_mark = float(exnl_value)
+
+                                    #------revmark---------------------------------
+                                    if RevaluationCourseObj and RevaluationCourseObj.new_mark != 0 and RevaluationCourseObj.new_mark !="NA" and RevaluationCourseObj.new_mark is not None :
+                                        lenth = len(RevaluationCourseObj.new_mark) - 1
+                                        mymark = RevaluationCourseObj.new_mark[2:lenth]
+
+                                        decrypted_message = f_mark.decrypt(
+                                            (str(mymark).encode())
+                                        )
+                                        external_mark_dict = {
+                                            "external_mark": round_to_nearest_integer(float(decrypted_message.decode()))
+                                        }
+                                        exnl_value = external_mark_dict["external_mark"]
+                                        rev_mark = float(exnl_value)
+                                    else:
+                                        rev_mark = 0  
 
                                     #---esa mark------------------------------------
 
