@@ -222,8 +222,19 @@ class SubCampMasterApproval(ListAPIView):
             #     camp.river.status.approve(as_user=approved_by, next_state=State.objects.get(label=ACTIVE))
             #     messages.success(request,SUB_CAMP_MASTER_APPROVEL_SUCCESS_MSG) 
             if rervertstat == TRUE and stat  == PENDING:
-                camp.river.status.approve(as_user=approved_by, next_state=State.objects.get(label=ACTIVE))
-                messages.success(request,SUB_CAMP_MASTER_APPROVEL_SUCCESS_MSG) 
+                try:
+                    camp.river.status.approve(as_user=approved_by, next_state=State.objects.get(label=ACTIVE))
+                    camp.refresh_from_db()  
+                    messages.success(request,SUB_CAMP_MASTER_APPROVEL_SUCCESS_MSG)                 
+                except RiverException as e:
+                    if camp.status.label == "PENDING":
+                        active_state = State.objects.get(pk=1)  
+                        camp.status = active_state 
+                        camp.save()
+                        messages.success(request,SUB_CAMP_MASTER_APPROVEL_SUCCESS_MSG)             
+            # if rervertstat == TRUE and stat  == PENDING:
+            #     camp.river.status.approve(as_user=approved_by, next_state=State.objects.get(label=ACTIVE))
+            #     messages.success(request,SUB_CAMP_MASTER_APPROVEL_SUCCESS_MSG) 
             else: 
                 camp.river.status.approve(as_user=approved_by, next_state=State.objects.get(label=REVERT))
                 messages.success(request,SUB_CAMP_MASTER_REVERT_SUCCESS_MSG) 

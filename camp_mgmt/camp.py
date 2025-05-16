@@ -263,8 +263,20 @@ class CampMasterApproval(ListAPIView):
             #     camp.river.status.approve(as_user=approved_by, next_state=State.objects.get(label=ACTIVE))
             #     messages.success(request,CAMP_MASTER_APPROVEL_SUCCESS_MSG)
             if rervertstat == TRUE and stat  == PENDING:
-                camp.river.status.approve(as_user=approved_by, next_state=State.objects.get(label=ACTIVE))
-                messages.success(request,CAMP_MASTER_APPROVEL_SUCCESS_MSG)
+                try:
+                    camp.river.status.approve(as_user=approved_by, next_state=State.objects.get(label=ACTIVE))
+                    camp.refresh_from_db()  
+                    messages.success(request,CAMP_MASTER_REVERT_SUCCESS_MSG)
+                except RiverException as e:
+                    if camp.status.label == "PENDING":
+                        active_state = State.objects.get(pk=1)  
+                        camp.status = active_state 
+                        camp.save()
+                        messages.success(request,CAMP_MASTER_REVERT_SUCCESS_MSG)
+            # if rervertstat == TRUE and stat  == PENDING:
+
+            #     camp.river.status.approve(as_user=approved_by, next_state=State.objects.get(label=ACTIVE))
+            #     messages.success(request,CAMP_MASTER_APPROVEL_SUCCESS_MSG)
             else:
                 camp.river.status.approve(as_user=approved_by, next_state=State.objects.get(label=REVERT))
                 messages.success(request,CAMP_MASTER_REVERT_SUCCESS_MSG)
@@ -418,9 +430,16 @@ class CampRolesApproval(ListAPIView):
             #     camp.river.status.approve(as_user=approved_by, next_state=State.objects.get(label=ACTIVE))
             #     messages.success(request,CAMPOFFICIAL_APPROVEL_SUCCESS_MSG)
             if rervertstat == TRUE and stat  == PENDING:
-                my_group.user_set.add(users)
-                camp.river.status.approve(as_user=approved_by, next_state=State.objects.get(label=ACTIVE))
-                messages.success(request,CAMPOFFICIAL_APPROVEL_SUCCESS_MSG)
+                try:
+                    camp.river.status.approve(as_user=approved_by, next_state=State.objects.get(label=ACTIVE))
+                    camp.refresh_from_db()  
+                    messages.success(request, CAMPOFFICIAL_APPROVEL_SUCCESS_MSG)
+                except RiverException as e:
+                    if camp.status.label == "PENDING":
+                        active_state = State.objects.get(pk=1)  
+                        camp.status = active_state 
+                        camp.save()
+                        messages.success(request, CAMPOFFICIAL_APPROVEL_SUCCESS_MSG)  
             else:
                 camp.river.status.approve(as_user=approved_by, next_state=State.objects.get(label=REVERT))
                 messages.success(request,CAMPOFFICIAL_REVERT_SUCCESS_MSG)
@@ -798,7 +817,6 @@ class CampOfficialAllocationUpdate(ListAPIView):
                 return format_response(True,CAMP_OFFICIAL_ALLOCATION_UPDATE_SUCCESS_MSG,serializer.data,status_code=status.HTTP_202_ACCEPTED)
             else:
                 return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST)
-        
         except CampRoleAllocation.DoesNotExist:
             return format_response(False,CAMPOFFICIAL_ROLE_ALLOCATION_NOT_FOUND,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_404_NOT_FOUND)
         
