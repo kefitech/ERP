@@ -7173,11 +7173,17 @@ class TeacherServiceHistorySerializer(serializers.ModelSerializer):
 
     def get_service_history(self, obj):
         year = ""
-        month = ""
         if obj.service_years and int(obj.service_years)  > 0:
             year =  obj.service_years + " years " 
-        if obj.service_month and int(obj.service_month)  > 0:
-            month =  obj.service_month + " months" 
+      
+        try:
+            month_val = float(obj.service_month)
+            if month_val > 0 and month_val.is_integer():
+                month = f"{int(month_val)} months"
+            else:
+                month = ""
+        except (ValueError, TypeError):
+            month = ""
         return year + month
 
 
@@ -7525,7 +7531,9 @@ class CourseByBeneficiaryIdSerializers(serializers.ModelSerializer):
             status_id = ACTIVE_STATE,
             programme_group_id = UG_PGM
         ).first()
+        print("servce_ugservce_ugservce_ugservce_ugservce_ugservce_ugservce_ug",servce_ug)
         if servce_ug:
+
             return TeacherServiceHistorySerializer(servce_ug).data
         else:
             return 'N.A'
