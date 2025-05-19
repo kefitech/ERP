@@ -9138,7 +9138,15 @@ class UGMarkListGenerate(APIView):
                                                 )
                                             
                                                 crs_code.append(i["course_code"])
-
+                                            else:  #Code updated on 19/5/25 to show absent in courses that are already included in coursecodeslist
+                                                crscode = crs.student_semester_course.prgm_sem_course.course.code
+                                                for k in finalmarkdata:
+                                                    if crscode == k["course_code"]:
+                                                        k["final"]= '-'
+                                                        k["total"]= '-'
+                                                        k["grade"]= 'ABSENT'
+                                                        k["credit_point"]= '-'
+                                                        k["grade_point"]= '-'
                                             coursecodeslist.add(i["course_code"])
 
                                            
