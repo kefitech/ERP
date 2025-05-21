@@ -898,7 +898,15 @@ class ProfileUpdateListAcademicYear(ListAPIView):
 
             academic_yr = list(unique_everseen(acad_yr))
 
-            return format_response(True,"success",data={"academic_year":academic_yr},status_code=status.HTTP_200_OK,template_name='colg_index_card_list.html')
+            user1 = request.user
+            user_group = user1.groups.filter(name__in = ["Section Officer(SLCM)"])
+            access_status = False
+            if user_group:
+                access_status = True
+            else:
+                access_status = False
+
+            return format_response(True,"success",data={"academic_year":academic_yr, "access_status":access_status},status_code=status.HTTP_200_OK,template_name='colg_index_card_list.html')
 
         except Exception as e:
             logger.error(e,exc_info=True)
@@ -1043,12 +1051,25 @@ class TeacherPreferredCamp(ListAPIView):
     def post(self,request):
         try:
             user = User.objects.filter(Q(username=request.data['user']) | Q(email=request.data['user'])).first()
+            
             teacher_profl = UserProfiles.objects.filter(user=user).first()
             teacher_name = teacher_profl.full_name
             teacher = TeacherBase.objects.filter(user=user).first()
             colg_teacher = CollegeTeacher.objects.filter(teacher = teacher).first()
             college_name = colg_teacher.college.name
             college_code = colg_teacher.college.code
+            tchr_dept = colg_teacher.department.title
+
+            first_name = user.first_name
+            last_name = user.last_name
+            user_email = user.email
+
+            benf_id = None
+
+            if teacher.beneficiary_id:
+                benf_id = teacher.beneficiary_id
+            else:
+                benf_id = ""
 
             teacher_camp = TeacherCampPreference.objects.filter(college_teacher = colg_teacher).first()
             camps = CampMaster.objects.all()
@@ -1065,7 +1086,7 @@ class TeacherPreferredCamp(ListAPIView):
             preffered_camp = camp_name +" ("+camp_code+")"
             college = college_name +" ("+college_code+")"
 
-            return format_response(True,EXAM_CNTR_FETCH_SUCCESS_MSG,data={'teacher_name':teacher_name,'preferred_camp':preffered_camp, 'college':college,"camp":camp, "tchr_id":teacher_id},status_code=status.HTTP_200_OK,template_name="colg_index_card_list.html")
+            return format_response(True,EXAM_CNTR_FETCH_SUCCESS_MSG,data={'teacher_name':teacher_name,'preferred_camp':preffered_camp, 'college':college,"camp":camp, "tchr_id":teacher_id, "first_name":first_name, "last_name":last_name, "user_email":user_email, "department":tchr_dept, "benficiary_id":benf_id},status_code=status.HTTP_200_OK,template_name="colg_index_card_list.html")
 
         except Exception as e:
             logger.error(e,exc_info=True)
@@ -1082,6 +1103,29 @@ class TeacherPreferredCampChange(ListAPIView):
                                                                                    updated_on = timezone.now())
 
             return format_response(True,TEACHER_CAMP_ALLOCATED,{},status_code=status.HTTP_200_OK,template_name="colg_index_card_list.html")
+
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+class TeacherProfileChange(ListAPIView):
+    def post(self,request):
+        try:
+            tchr_id = request.data['tcr_id']
+            first_name = request.data.get('first_nm')
+            last_name = request.data.get('last_nm')
+            benef_id = request.data.get('benf_id')
+            fullname = f"{first_name} {last_name}"
+            teacher = TeacherBase.objects.filter(id = tchr_id).first()
+            if benef_id != "":
+                TeacherBase.objects.filter(id = tchr_id).update(beneficiary_id = benef_id, updated_by = request.user, updated_on = timezone.now())
+                User.objects.filter(id = teacher.user.id).update(username = benef_id)
+
+            if first_name != "" or last_name != "":
+                User.objects.filter(id = teacher.user.id).update(first_name = first_name, last_name = last_name)
+                UserProfiles.objects.filter(user = teacher.user).update(full_name = fullname, updated_by = request.user, updated_on = timezone.now())
+    
+            return format_response(True,TEACHER_DETAILS_CHANGED,{},status_code=status.HTTP_200_OK,template_name="colg_index_card_list.html")
 
         except Exception as e:
             logger.error(e,exc_info=True)
