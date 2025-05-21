@@ -122,6 +122,16 @@
                                         </label>
                                     </div>
                                 </div>
+                                {% if data.access_status %}
+                                <div class="col-6">
+                                    <div class="n-chk mt-3 mb-2">
+                                        <label class="new-control new-checkbox checkbox-primary" onclick="check3()" style="color:#555555; font-weight: 400;">
+                                            <input type="radio" name="etype" class="new-control-input" id="tcr_det" value="3">
+                                            <span class="new-control-indicator"></span>&nbsp; Edit Details
+                                        </label>
+                                    </div>
+                                </div>
+                                {% endif %}
                             </div>
                         </div>
                         <div class="col-12">
@@ -196,6 +206,7 @@
                         <button class="mt-1 btn btn-danger mb-1" type="reset" id="res_all">Reset</button>
                         <button class="mt-1 btn btn-primary mb-1" type="button" id="submitbutton1">Submit</button>
                         <button class="mt-1 btn btn-primary mb-1" type="button" id="submitbutton2">Submit</button>
+                        <button class="mt-1 btn btn-primary mb-1" type="button" id="submitbutton3">Submit</button>
                     </div>
                 </div>
                 <div class="row layout-top-spacing listdiv" id="tcr_list">
@@ -227,7 +238,7 @@
                                 <table id="style-3" class="table style-3 mt-3">
                                     <thead>
                                         <tr>
-                                            <th style="width:30%">Teacher Name</th>
+                                            <th style="width:30%; padding-left:30px">Teacher Name</th>
                                             <th style="width:35%">College</th>
                                             <th class="text-center" style="width:20%;">Camp Preferrence</th>
                                             <th class="text-center" style="width:15%;">Choose Camp</th>
@@ -242,6 +253,33 @@
                             </div>
                             <div id="dbl1" class="col" style="text-align: center; margin-top: 30px">
                                 <button class="btn btn-primary mt-3 mb-2" type="button" id="tcr_camp">Change</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row layout-top-spacing listdiv" id="tcr_details">
+                    <div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0">
+                        <div class="widget-content br-6">
+                            <div class="table-responsive mb-4 mt-3" style="overflow-x: visible;">
+                                <table id="style-4" class="table style-4 mt-3">
+                                    <thead>
+                                        <tr>
+                                            <th style="padding-left:30px">Teacher</th>
+                                            <th>College</th>
+                                            <th>Department</th>
+                                            <th class="text-center">First&nbsp;Name</th>
+                                            <th class="text-center">Last&nbsp;Name</th>
+                                            <th class="text-center">Benificiary&nbsp;Id</th>
+                                            <th id="hidval1" hidden></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="append-data2">
+                                            
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div id="dbl2" class="col" style="text-align: center; margin-top: 30px">
+                                <button class="btn btn-primary mt-3 mb-2" type="button" id="tcr_deta">Change</button>
                             </div>
                         </div>
                     </div>
@@ -289,7 +327,9 @@
         z.style.display = "block";
         $("#submitbutton1").show();
         $("#submitbutton2").hide();
+        $("#submitbutton3").hide();
         $("#tchr_camp").hide();
+        $("#tcr_details").hide();
     }
     function check2(){
         var x = document.getElementById("prof_update");
@@ -300,8 +340,24 @@
         z.style.display = "block";
         $("#submitbutton1").hide();
         $("#submitbutton2").show();
+        $("#submitbutton3").hide();
         $("#tcr_list").hide();
+        $("#tcr_details").hide();
     }
+    function check3(){
+        var x = document.getElementById("prof_update");
+        x.style.display = "none";
+        var y = document.getElementById("camp_pref");
+        y.style.display = "flex";
+        var z = document.getElementById("sub_all");
+        z.style.display = "block";
+        $("#submitbutton1").hide();
+        $("#submitbutton2").hide();
+        $("#submitbutton3").show();
+        $("#tcr_list").hide();
+        $("#tchr_camp").hide();
+    }
+    
 </script>
 <script>
     $(function () {
@@ -340,6 +396,21 @@
     });
 
     multiCheck(c3);
+
+    c4 = $('#style-4').DataTable({
+        "oLanguage": {
+            "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+            "sInfo": "Showing page _PAGE_ of _PAGES_",
+            "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+            "sSearchPlaceholder": "Search...",
+            "sLengthMenu": "Results :  _MENU_",
+        },
+        "stripeClasses": [],
+        "lengthMenu": [10, 20, 50, 100],
+        "pageLength": 10
+    });
+
+    multiCheck(c4);
     
     
 </script>
@@ -349,8 +420,10 @@
     $(document).ready(function(){
         $("#submitbutton1").hide();
         $("#submitbutton2").hide();
+        $("#submitbutton3").hide();
         $("#tcr_list").hide();
         $("#tchr_camp").hide();
+        $("#tcr_details").hide();
         $("#academic_year").click(function(){
             $("#term").empty();
             var acad_yr = $("#academic_year option:selected").val();
@@ -520,10 +593,10 @@
                     }
 
                     var row = '<tr>'+
-                                '<td>'+res.data.teacherName+'</td>'+
+                                '<td style="padding-left:30px">'+res.data.teacherName+'</td>'+
                                 '<td>'+res.data.college+'</td>'+
                                 '<td class="text-center">'+res.data.preferredCamp+'</td>'+
-                                '<td class="text-center"><select class="select-text" id="camp_id">'+camp+'</select></td>'+
+                                '<td class="text-center"><select class="form-select" aria-label="Default select example" style= "height:25px; width:120px" id="camp_id">'+camp+'</select></td>'+
                                 '</tr>'
 
                     $("#append-data1").append(row);
@@ -562,6 +635,81 @@
                         showConfirmButton: true
                     }).then(function(){
                         window.location.href = window.location.href;
+                    })
+                    );
+                })
+            }
+        })
+    })
+</script>
+<script>
+    $("#submitbutton3").click(function(){
+        $("#tcr_details").show();
+        $("#append-data2").empty();
+        var tcr_detail = $("#teacher_detail").val();
+        var token = '{{csrf_token}}';
+        $.ajax({
+            type:"POST",
+            headers:{"X-CSRFToken": token},
+            url:"{%url 'teacher-preferred-camp'%}",
+            dataType:"json",
+            data:{
+                'user':tcr_detail
+            },
+            success:(res)=>{
+                if(res.success == true){
+
+
+                    $("#hidval1").val(res.data.tchrId)
+
+                    var row = '<tr>'+
+                                '<td style="padding-left:30px">'+res.data.teacherName+'</td>'+
+                                '<td>'+res.data.college+'</td>'+
+                                '<td>'+res.data.department+'</td>'+
+                                '<td class="text-center"><div class="input-group mb-3"><input type="text" class="form-control" placeholder="Firstname" aria-label="Firstname" aria-describedby="basic-addon1" id="tcr_first_name" value = "'+res.data.firstName+'"></div></td>'+
+                                '<td class="text-center"><div class="input-group mb-3"><input type="text" class="form-control" placeholder="Lastname" aria-label="Lastname" aria-describedby="basic-addon1" id="tcr_last_name" value="'+res.data.lastName+'"></div></td>'+
+                                '<td class="text-center"><div class="input-group mb-3"><input  type="number" min="0" class="form-control" placeholder="Beneficiary Id" aria-label="Beneficiary Id" aria-describedby="basic-addon1" id="tcr_ben_id" value="'+res.data.benficiaryId+'"></div></td>'+
+                                '</tr>'
+
+                    $("#append-data2").append(row);
+
+                }
+            }
+        })
+    })
+    $("#tcr_deta").click(function(){
+        var tchr_id = $("#hidval1").val();
+        var first_name = $("#tcr_first_name").val();
+        var last_name = $("#tcr_last_name").val();
+        var benf_id = $("#tcr_ben_id").val();
+        Swal({
+            title:"Are you sure?",
+            type: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes!',
+            padding: '2em'
+        }).then((res)=>{
+            if(res.value){
+                $.ajax({
+                    url:  "{% url 'teacher-profile-details-change' %}?format=json",
+                    type: 'POST',
+                    data:{
+                        'tcr_id':tchr_id,
+                        'first_nm':first_name,
+                        'last_nm':last_name,
+                        'benf_id':benf_id
+                    },
+                    beforeSend: function(xhr){
+                        xhr.setRequestHeader("X-CSRFToken", "{{ csrf_token }}");
+                    },
+                }).done(function(res){
+                    localStorage.setItem("swal",swal({
+                        title:"Success!",
+                        text:res.message,
+                        type:"success",
+                        showConfirmButton: true
+                    }).then(function(){
+                        $('#submitbutton3').click();
                     })
                     );
                 })

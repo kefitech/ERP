@@ -58,4 +58,7 @@ urlpatterns = [
     path('teacher-preferred-camp',teacher_count.TeacherPreferredCamp.as_view(),name='teacher-preferred-camp'),
     path('teacher-preferred-camp-change',teacher_count.TeacherPreferredCampChange.as_view(),name='teacher-preferred-camp-change'),
 
+#---------------------------------------------------------------- Profile Change --------------------------------------------------------------------
+    path('teacher-profile-details-change',teacher_count.TeacherProfileChange.as_view(),name='teacher-profile-details-change'),
+
 ]

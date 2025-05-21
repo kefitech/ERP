@@ -1787,6 +1787,8 @@ TEACHER_PROFILE_UPDATE_DATE_DELETED = "Profile updation date deleted!"
 
 TEACHER_CAMP_ALLOCATED = "Camp allocated successfully!"
 
+TEACHER_DETAILS_CHANGED = "Teacher details changed successfully!"
+
 REQUESTED=76
 RECEIVEDATCOLLEGE = 77
 DISPATCHEDFROMUNIVERSITY=75
