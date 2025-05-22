@@ -1,5 +1,5 @@
 from django.urls import path,include
-from . import student_grievance
+from . import student_grievance, student_qc_verify
 from . import notional_registration
 from . import studenthistory,offlineexam_registartion,specialexam,semreg_revert
 urlpatterns = [
@@ -113,4 +113,29 @@ urlpatterns = [
         semreg_revert.SemRevertSemFetch.as_view(),
         name='SemRevertSemFetch'
     ),  
+    path(
+        'studentqcverification',
+        student_qc_verify.StudentDetailQC.as_view(),
+        name='studentqcandmigration'
+    ), 
+    path(
+        'qcverify',
+        student_qc_verify.QualificationCertificateVerification.as_view(),
+        name='qcverify'
+    ),
+    path(
+        'mcverify',
+        student_qc_verify.MigrationVerify.as_view(),
+        name='mcverify'
+    ),
+    path(
+        'genuinesverificationid',
+        student_qc_verify.GeuninesVerificationIdFetch.as_view(),
+        name='genuinesverificationid'
+    ),
+    path(
+        'genuinesverify',
+        student_qc_verify.GeuninesVerify.as_view(),
+        name='genuinesverify'
+    ),
 ]
