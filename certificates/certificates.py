@@ -23046,7 +23046,7 @@ class MarklistPortal(APIView):
                                             exam_code=int(exam_code)
 
                                         
-                                            if current_examcode > exam_code:
+                                            if current_examcode >= exam_code:
 
                                                 lenth = len(intern.internal_mark) - 1
                                                 myStr = intern.internal_mark[2:lenth]
@@ -23056,12 +23056,20 @@ class MarklistPortal(APIView):
                                                 )
                                             else :
 
-                                                lenth = len(intern.old_internal) - 1
-                                                myStr = intern.old_internal[2:lenth]
-                                               
-                                                decrypted_message = f_mark.decrypt(
-                                                    (str(myStr).encode())
-                                                )
+                                                if intern.old_internal == None:
+                                                    decrypted_message="-"
+
+                                                elif intern.old_internal == "AB":    #For taking absent cases
+                                                    decrypted_message="AB"
+                                                
+                                                else:
+
+                                                    lenth = len(intern.old_internal) - 1
+                                                    myStr = intern.old_internal[2:lenth]
+                                                
+                                                    decrypted_message = f_mark.decrypt(
+                                                        (str(myStr).encode())
+                                                    )
                             
                             else :    
                                 lenth = len(intern.internal_mark) - 1
@@ -23826,7 +23834,12 @@ class MarklistPortal(APIView):
                                 if ext["course_code"] == inte["course_code"]:
                                     # f"{ext['course_code']=}")
                                     # f"{ext=}")
-                                    x = float(ext["final"]) + float(inte["intern"])
+                                    
+                                    if inte["intern"] == 'AB' or inte["intern"] == '-':
+                                        int_mrk = 0
+                                    else: 
+                                        int_mrk = float(inte["intern"])
+                                    x = float(ext["final"]) + int_mrk  #float(inte["intern"])
                                     external_data.append(
                                         {
                                             "externalstatus": ext[

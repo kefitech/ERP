@@ -4775,3 +4775,29 @@ class ProvisionalRankList(Base):
 
     class Meta:
         db_table = "pgd_prov_rank_list"
+
+class QualificationCertificate(Base):
+    student_details = models.ForeignKey(StudentDetail,on_delete=models.CASCADE,blank=False,null=False)
+    university = models.CharField(max_length=100,null=False,blank=False)
+    prerequisite = models.CharField(max_length=100,null=False,blank=False)
+    certificate_type = models.CharField(max_length=100,null=False,blank=False)
+    details = models.CharField(max_length=500,null=False,blank=False)
+
+    class Meta:
+        db_table = "pgd_qc_cert"
+
+class MigrationVerification(Base):
+    student_details = models.ForeignKey(StudentDetail,on_delete=models.CASCADE,blank=False,null=False)
+    is_verified = models.BooleanField()
+    verified_date = models.DateField()
+
+    class Meta:
+        db_table = "pgd_mig_verify"
+
+class GenuinesVerification(Base):
+    student_details = models.ForeignKey(StudentDetail,on_delete=models.CASCADE,blank=False,null=False)
+    is_verified = models.BooleanField()
+    verified_date = models.DateField()
+
+    class Meta:
+        db_table = "pgd_genu_verify"
