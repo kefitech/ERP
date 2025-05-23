@@ -158,6 +158,15 @@ def find_class(agr_total,gnd_total,pgmtype,pgm):
             return 'II'
         else:
             return ''
+    elif pgmtype=='8' and pgm in ['77','78']:
+        if per >= 75:
+            return 'D'
+        elif per >= 60 and per < 75:
+            return 'I'
+        elif per >= 50 and per < 60:
+            return 'II'
+        else:
+            return ''
     else:
         if per >= 60.0:
             return "I"

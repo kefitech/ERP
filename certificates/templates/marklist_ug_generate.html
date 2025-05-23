@@ -3112,10 +3112,11 @@
                 var community_based = 0
                 var school_based = 0
                 var semtotal = 0
-
+                var flag = 0
                 $.each(results, function (index, result) {
-
-
+                    if (result.intern === "AB") {
+                        flag = 1;
+                    }
 
                     var max_intern = result.internMax
                     if (result.courseType == 13) {
@@ -3231,7 +3232,25 @@
                         </tr>`
                     )
 
+                });
 
+                $.each(results_plvf, function (index, result) {
+                    if (total != "-") {
+                        semtotal += total
+                    }
+                    tbody.append(
+                        `<tr>
+                        <td class="border-l">${result.courseCode}</td>
+                        <td class="border-l" style="text-align: left;">${result.courseName}</td>
+                        <td class="border-l">${result.intern}</td>
+                        <td class="border-l">${final}</td>
+                        <td class="border-l">${total}</td>
+                        <td class="border-l">${gradepoint}</td>
+                        <td class="border-l">${grade}</td>
+                        <td class="border-l">${credits}</td>
+                        <td class="border-l">${creditpoint}</td>
+                        </tr>`
+                    )
                 });
 
                 let roundedTotal = Math.round(semtotal * 10) / 10;
@@ -3276,8 +3295,9 @@
                     }
                 }
 
-
-
+                if (flag == 1) {
+                    resultStatus = 'FAILED'
+                }
 
                 // if (data.examTypeCheck === "Regular" && sgpa.length!==0) {
                 tbody.append(
@@ -3326,17 +3346,7 @@
 
 
 
-                $.each(results_plvf, function (index, result) {
 
-
-                    tbody.append(
-                        `<tr>
-                                        <td class="border-l">${result.courseCode}</td>
-                                      
-                                    </tr>
-                                       `
-                    )
-                });
 
 
 
@@ -3347,6 +3357,7 @@
 
             // ------------- B-tech ------------- //
             else if (data.prgmTypeId == 8 && data.programClassId == 6) {
+                console.log('3333')
                 mainSection.style.display = "none";
                 llbSection.style.display = "none";
                 bpedSection.style.display = "none";
