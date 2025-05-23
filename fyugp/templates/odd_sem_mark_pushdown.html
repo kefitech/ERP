@@ -336,7 +336,8 @@
                 const url = `{% url 'getExamRegisteredCandsCA' %}?prgm_crs_id=${encodeURIComponent(discipline)}
                 &notfn_title=${encodeURIComponent(notfn_title)}
                 &regn_status=${encodeURIComponent(regn_status)}
-                &course_id=${encodeURIComponent(course)}`;
+                &course_id=${encodeURIComponent(course)}
+                &college_id=${encodeURIComponent(college_id)}`; 
         
                 const response = await fetch(url);
                 const data = await response.json();
