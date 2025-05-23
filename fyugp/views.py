@@ -310,19 +310,15 @@ def getExamRegisteredCands(request):
     return JsonResponse({'Data': filtered_rc_select})
 
 def getExamRegisteredCandsCA(request):
-    notfn_title = request.GET.get('notfn_title').strip()
-    prgstud_id = request.GET.get('prgm_id') 
-    if prgstud_id is None:
-        prgstud_id = 0
-    college_id = request.GET.get('college_id') 
-    if college_id == 0 or college_id is None:
+    notfn_title = request.GET.get('notfn_title', '').strip()
+    prgstud_id = request.GET.get('prgm_id') or 0
+    college_id = request.GET.get('college_id')
+    if college_id in [None, '0']:
         context = getuserdetails(request)
-        college_id = context['college_id']  
-    regn_status = request.GET.get('regn_status') 
-    prgm_id = request.GET.get('prgm_crs_id') 
-    course_id = request.GET.get('course_id') 
-    if course_id is None:
-        course_id = 0
+        college_id = context.get('college_id')
+    regn_status = request.GET.get('regn_status')
+    prgm_id = request.GET.get('prgm_crs_id')
+    course_id = request.GET.get('course_id') or 0
 
     rc_response = requests.post(getExamRegisteredCandsCA_url, headers=headers, json={"notfn_title": notfn_title,
                                                                             "prgm_id": prgm_id,
@@ -1670,6 +1666,7 @@ def OddSemMarkPushDownSubmit(request):
             reason = request.POST.get('reason') 
             status_id = LECTURE_APPROVED
             comments = "Lecture Approved" + " (" + reason + ")"
+            notfn_title = request.POST.get('notfn_title') 
 
             log_select = addLog(request, created_by_id, 'OddSemMarkPushDownSubmit', "comments-"+comments+", programme_id-"+str(programme_id)+
                                             ", college_id-"+str(college_id)+", batch_id-"+str(batch_id)+", course_id-"+str(course_id)+
@@ -1684,7 +1681,8 @@ def OddSemMarkPushDownSubmit(request):
                                             "college_id": college_id,
                                             "batch_id": batch_id,
                                             "course_id": course_id,
-                                            "semester_id":semester_id
+                                            "semester_id":semester_id,
+                                            "notfn_title":notfn_title
                                             },data=None) 
             if response.status_code == 200:
                 data = response.json()  
