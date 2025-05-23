@@ -9794,8 +9794,10 @@ class UGMarkListGenerate(APIView):
                         "total_min": total_min,
                         "result_status": "WITH HELD"
                         if is_with_hld
-                        else "PASSED"
-                        if is_pass
+                        else 
+                        "FAILED" if any(item.get("intern") == "AB" for item in finalmarkdata)
+                        else 
+                        "PASSED" if is_pass
                         # else "PASSED IN PRACTICAL ONLY"
                         # if plvf_pass
                         else (
@@ -9822,7 +9824,6 @@ class UGMarkListGenerate(APIView):
                         # "apprvl_date": signed_date,
                     }
                     
-                
         
 
                     complete_data.append(data)
