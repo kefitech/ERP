@@ -155,7 +155,7 @@ def consolidated_grade_card_fetch(finalmarkdata,sgpa_mark,prgm_name):
     opencorslist = [item for item in finalmarkdata if item['course_code'] in opencors]
     opencors_sum_credit_point = sum(float(course['credit_point']) for course in opencorslist)
     opencors_sum_credits = sum(int(course['credits']) for course in opencorslist)
-    opencorsccpa=round((opencors_sum_credit_point/opencors_sum_credits),2)
+    opencorsccpa=round((opencors_sum_credit_point/opencors_sum_credits),2) if opencorslist else None #Code updated on 26/5 to check condition when opencorslist is empty
     #--------------------CCPA and CCPA(s)----------
     ccpascredit = corecors2_sum_credits + corecors1_sum_credits
     ccpacredit =   langcors_sum_credits + addlangcors_sum_credits + funcors_sum_credits + corecors1_sum_credits + corecors2_sum_credits + opencors_sum_credits
@@ -1076,12 +1076,12 @@ def mpescoursefinallist(finalmarkdata,prgm_type_id):
 
 
     for i in finalmarkdata:
-
         if i['practical_mark'] == '-':
             i['total_max_mark'] = i['intern_max'] + i['external_max']
         else : #code updated on 22/4/25 to solve practical mark not being included in final marks when comparing with coursemin
-            if float(i.get("total")) < float(i.get("course_min")):
-                totalmark = float(i.get("total")) + float(i.get("practical_mark"))  
+            total = (i.get("total")) if i.get("total")!= '-' else 0
+            if float(total) < float(i.get("course_min")):
+                totalmark = float(total) + float(i.get("practical_mark"))  
                 if totalmark > float(i.get("course_min")):
                     i["gradestatus"] = "PASS"          
             i['total_max_mark'] = i['intern_max'] + i['external_max']  + i['practical_max']
