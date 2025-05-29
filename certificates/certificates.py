@@ -27453,7 +27453,7 @@ class MarklistPortal(APIView):
 
                         for mrk in finalmarkdata:
                             # is_pass = is_pass and (mrk.get("gradestatus") == "PASS") #Code commented on 2/4/25 to avoid wrong pass status being taken in
-                            if i.get("gradestatus") != "PASS": #Code updated on 28/5/25 to take pass status 
+                            if mrk.get("gradestatus") != "PASS": #Code updated on 28/5/25 to take pass status 
                                 is_pass = False  
                                 break
                             intern_ = mrk.get("intern", 0.0)
