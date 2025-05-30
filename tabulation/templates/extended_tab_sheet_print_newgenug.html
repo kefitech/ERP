@@ -146,8 +146,8 @@
                     <th class="border pth" rowspan="2">Candidate</th>
                     {% for k in j.0.coursedetails %}
                     {% if k.prgmid == 95 %}
-                        {% if k.courseid == 1438 or k.courseid == 21085 or k.courseid == 61523 %}
-                            <th class="border pth" colspan="17">{{ k.coursecode }}</th>
+                        {% if k.courseid == 1438 or k.courseid == 21085 or k.courseid == 61523 or k.courseid == 22446 or k.courseid == 22448 %}
+                            <th class="border pth" colspan="13">{{ k.coursecode }}</th>
                         {% else %}
                             <th class="border pth" colspan="12">{{ k.coursecode }}</th>
                         {% endif %}
@@ -176,8 +176,11 @@
                     <th class="border pth">CA</th>
                     <th class="border pth">ESA</th>
                     {% if k.prgmid == 95 %}
-                        {% if k.courseid == 1438 or k.courseid == 21085 or k.courseid == 61523 %}
+                        {% if k.courseid == 1438 or k.courseid == 21085 or k.courseid == 61523 or k.courseid == 22448 %}
                             <th class="border pth" rowspan="1">Viva</th>
+                        {% endif %}
+                        {% if k.courseid == 22446 %}
+                            <th class="border pth" rowspan="1">Performance</th>
                         {% endif %}
                     {% endif %}
                     <th class="border pth">Rev.</th>
@@ -215,8 +218,11 @@
                         <td class="border-l">{{m.esa_mark}}</td>
                         {% endif %}
                         {% if m.prgmid == 95 %}
-                            {% if m.courseid == 1438 or m.courseid == 21085 or m.courseid == 61025 %}
+                            {% if m.courseid == 1438 or m.courseid == 21085 or m.courseid == 61025 or m.courseid == 22446 %}
                                 <td class="border-l">{{ m.plvf_marks }}</td>
+                            {% endif %}
+                            {% if m.courseid == 22448 %}
+                                <td class="border-l">{{ m.addl_plvf_marks }}</td>
                             {% endif %}
                         {% endif %}
                         
@@ -351,7 +357,7 @@
                     {% for k in j.0.coursedetails %}
                     {% if k.prgmid == 95 %}
                         {% if k.courseid == 1438 or k.courseid == 21085 or k.courseid == 61523 %}
-                            <th class="border pth" colspan="17">{{ k.coursecode }}</th>
+                            <th class="border pth" colspan="13">{{ k.coursecode }}</th>
                         {% else %}
                             <th class="border pth" colspan="12">{{ k.coursecode }}</th>
                         {% endif %}
@@ -371,8 +377,11 @@
                     <th class="border pth">CA</th>
                     <th class="border pth">ESA</th>
                     {% if k.prgmid == 95 %}
-                        {% if k.courseid == 1438 or k.courseid == 21085 or k.courseid == 61523 %}
+                        {% if k.courseid == 1438 or k.courseid == 21085 or k.courseid == 61523 or k.courseid == 22448 %}
                             <th class="border pth" rowspan="1">Viva</th>
+                        {% endif %}
+                        {% if k.courseid == 22446 %}
+                            <th class="border pth" rowspan="1">Performance</th>
                         {% endif %}
                     {% endif %}
                     <th class="border pth">Rev.</th>
@@ -410,8 +419,11 @@
                         <td class="border-l">{{m.esa_mark}}</td>
                         {% endif %}
                         {% if m.prgmid == 95 %}
-                            {% if m.courseid == 1438 or m.courseid == 21085 or m.courseid == 61025 %}
+                            {% if m.courseid == 1438 or m.courseid == 21085 or m.courseid == 61025 or m.courseid == 22446 %}
                                 <td class="border-l">{{ m.plvf_marks }}</td>
+                            {% endif %}
+                            {% if m.courseid == 22448 %}
+                                <td class="border-l">{{ m.addl_plvf_marks }}</td>
                             {% endif %}
                         {% endif %}
                         {% if m.revaluation_mark %}
