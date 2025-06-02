@@ -16,7 +16,7 @@ from util.constants import *
 import logging,traceback
 from util import loggings
 from rest_framework import generics,status,views,permissions
-import datetime
+from datetime import datetime
 from django.utils import timezone
 from django.db.models import Q
 from rest_framework.exceptions import APIException
@@ -49,8 +49,8 @@ from django.http import HttpResponsePermanentRedirect
 from .notifications import Util
 from django.urls import NoReverseMatch, reverse                         
 from .forms import MyForm
+from calendar import monthrange
 import random
-
 
 #============================captcha generating function============================================#
 def captcha_gen_function():
@@ -484,6 +484,7 @@ class Dashboard(APIView):
                 section_name = staff_section.sub_section.name
                
                 token,created =Token.objects.get_or_create(user=request.user)
+
                 
                 return format_response(True,USR_LOGIN_SUCCESS_MSG,{"user_data":user_serializer.data,"token":token,"user_type":user_type,"section_name":section_name},status_code=status.HTTP_200_OK,template_name="dashboard.html")
 
@@ -497,6 +498,75 @@ class Dashboard(APIView):
             
             logger.error(e,exc_info=True)
             return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST,template_name="dashboard.html")
+        
+class GetMonthlyExams(APIView):
+    permission_classes = [IsAuthenticated]
+    def get(self,request):
+        try:
+            print("\nshshshshs")
+            year = int(request.GET.get('year'))
+            month = int(request.GET.get('month'))
+            print("\nyyayyyayyya",year,month)
+            
+            start_date = datetime(year, month, 1)
+            end_date = datetime(year, month, monthrange(year, month)[1])
+
+            exam_schedule = ExaminationSchedule.objects.filter(start_date__range=[start_date, end_date], status_id = ACTIVE_STATE).order_by("start_date")
+
+            exam_programme_map = {
+                m.exam.id: m for m in ExamProgrammeSemesterMapping.objects.select_related('programme_semester__programme').filter(exam__in=[exm.exam for exm in exam_schedule])
+            }
+            
+            exam_data = []
+            for exm in exam_schedule:
+                mapping = exam_programme_map.get(exm.exam.id)
+                if not mapping:
+                    continue
+                if not mapping.programme_semester or not mapping.programme_semester.programme:
+                    continue
+
+                course = getattr(exm.programme_semester_course, 'course', None)
+                if not course:
+                    continue
+                exam_data.append({
+                    "exam_date": exm.start_date.strftime("%Y-%m-%d"),
+                })
+
+            exams_data = list(unique_everseen(exam_data))
+            print("\nexamdata",exams_data)
+            
+            return JsonResponse({"success": True, "exam_data": exams_data})
+                
+        except  Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST)
+        
+
+class GetExamCalendarDetails(APIView):
+    def get(self,request):
+        try:
+            startdate = request.GET.get('exam_date')
+            exam_schedule = ExaminationSchedule.objects.filter(start_date = startdate, status_id = ACTIVE_STATE).only('id').order_by("programme_semester_course__programme_semester__programme__code")
+            exam_details = []
+
+            for exm in exam_schedule:
+                exam_details.append({
+                    "programme":exm.programme_semester_course.programme_semester.programme.name,
+                    "programme_code":exm.programme_semester_course.programme_semester.programme.code,
+                    "course":exm.programme_semester_course.course.name,
+                    "course_code":exm.programme_semester_course.course.code,
+                    "start_time":exm.start_time,
+                    "end_time": exm.end_time if exm.end_time > exm.start_time else "NA",
+                    "exam_code":exm.exam.code
+                })
+
+            exams_data = list(unique_everseen(exam_details))
+
+            return JsonResponse({"success": True, "exam_data": exams_data})
+
+        except  Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST)
 
 #===================================================#
 #           USER DASHBOARD VIEW API END             #
