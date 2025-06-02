@@ -16,6 +16,8 @@ urlpatterns = [
     path('recover',user_profile.PasswordRecover.as_view(),name='recover'),
     path('passwordreset',user_profile.PasswordReset.as_view(),name='passwordreset'),
     path('myprofile',user_profile.UserProfile.as_view(),name='myprofile'),
+    path('get-monthly-exams/',user_profile.GetMonthlyExams.as_view(),name='get-monthly-exams'),
+    path('get-monthly-exam-details/',user_profile.GetExamCalendarDetails.as_view(),name='get-monthly-exam-details'),
     path('mfa/', include('mfa.urls')),
 
     path('request-reset-email/', user_profile.RequestPasswordResetEmail.as_view(),name='request-reset-email'),
