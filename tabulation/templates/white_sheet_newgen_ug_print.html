@@ -342,6 +342,16 @@
                     <th class="space1" colspan="3">Course</th>
                     <th class="space1 borderz cent">Max.CA</th>
                     <th class="space1 borderz cent">Max.ESA</th>
+                    {% for k in j.0.coursedetails %}
+                        {% if k.prgmid == 95 %}
+                            {% if k.courseid == 22446 %}
+                                <th class="space1 borderz cent">Performance</th>
+                            {% endif %} 
+                            {% if k.courseid == 22448 %}
+                                <th class="space1 borderz cent">Viva</th>
+                            {% endif %}     
+                        {% endif %}
+                    {% endfor %}    
                 </tr>
 
                 
@@ -352,6 +362,14 @@
                     <td class="space1 borderb">{{k.coursename}}</td>
                     <td class="space1 borderz cent">{{k.max_ca}}</td>
                     <td class="space1 borderz cent">{{k.max_ese}}</td>
+                    {% if k.prgmid == 95 %}
+                        {% if k.courseid == 22446 %}
+                            <td class="space1 borderz cent">20</td>
+                        {% endif %} 
+                        {% if k.courseid == 22448 %}
+                            <td class="space1 borderz cent">20</td>
+                        {% endif %}     
+                    {% endif %}    
                 </tr>
                 {% endfor %}
             </table>
@@ -595,6 +613,18 @@
                     <th class="space1" colspan="3">Course</th>
                     <th class="space1 borderz cent">Max.CA</th>
                     <th class="space1 borderz cent">Max.ESA</th>
+                    {% for k in j.0.coursedetails %}
+                        {% if k.prgmid == 95 %}
+                            {% if k.courseid == 22446 or k.courseid == 22448 %}
+                                <th class="space1 borderz cent">Performance</th>
+                            {% endif %} 
+                            {% if k.courseid == 22448 %}
+                                <th class="space1 borderz cent">Viva</th>
+                            {% endif %}     
+                        {% endif %}                        
+                    {% endfor %}
+
+
                 </tr>
 
                 
@@ -605,6 +635,11 @@
                     <td class="space1 borderb">{{k.coursename}}</td>
                     <td class="space1 borderz cent">{{k.max_ca}}</td>
                     <td class="space1 borderz cent">{{k.max_ese}}</td>
+                    {% if k.prgmid == 95 %}
+                            {% if k.courseid == 22446 or k.courseid == 22448 %}
+                                <td class="space1 borderz cent">20</td>
+                            {% endif %} 
+                        {% endif %}    
                 </tr>
                 {% endfor %}
             </table>
