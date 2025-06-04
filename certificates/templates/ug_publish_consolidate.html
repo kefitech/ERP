@@ -149,19 +149,20 @@ END CUSTOM STYLE FILE  -->
         scrollbar-width: none;
         /* Firefox */
     }
+
     #watermark {
-            color: gray;
-            opacity: 0.1;
-            font-size: 41pt;
-            -webkit-transform: rotate(-45deg);
-            -moz-transform: rotate(-45deg);
-            position: absolute;
-            /* width: 100%; */
-            /* height: 100%; */
-            margin: 0;
-            z-index: -1;
-            left: 30px;
-            top: 600px;
+        color: gray;
+        opacity: 0.1;
+        font-size: 41pt;
+        -webkit-transform: rotate(-45deg);
+        -moz-transform: rotate(-45deg);
+        position: absolute;
+        /* width: 100%; */
+        /* height: 100%; */
+        margin: 0;
+        z-index: -1;
+        left: 30px;
+        top: 600px;
     }
 </style>
 <!-- BEGIN PAGE LEVEL STYLES -->
@@ -203,7 +204,7 @@ END CUSTOM STYLE FILE  -->
         <div id="date_time_picker" class=" layout-top-spacing">
             <div class="seperator-header mx-3">
                 <h4 class="">Consolidated Marklist
-                            Publish</h4>
+                    Publish</h4>
             </div>
         </div>
         <div>
@@ -317,13 +318,13 @@ END CUSTOM STYLE FILE  -->
                             </div>
                         </div>
                         <div>
-                            
+
                         </div>
                         <div class="col-4 mb-4 mt-1">
                             <div class="select">
                                 <select class="select-text" required id="students">
                                     <option value="" disabled selected></option>
-                                    
+
                                 </select>
                                 <span class="select-highlight"></span>
                                 <span class="select-bar"></span>
@@ -340,9 +341,9 @@ END CUSTOM STYLE FILE  -->
 
                 <div class="col-12 layout-top-spacing pl-0 pr-0" id="dbl">
                     <div id="scroll" class="col-12 frame" style="overflow: scroll;">
-                       
+
                         <hr>
-                     
+
                     </div>
                     <div class="col-12" style="text-align: center;">
                         <button class="btn btn-primary mt-3 mb-2" type="button" id="publish">Publish</button>
@@ -498,9 +499,9 @@ END CUSTOM STYLE FILE  -->
                             $("#prg-grp").append('<option value="" disabled selected></option>');
                             $.each(prg_grps, function (index, prg_grp) {
 
-                                
+
                                 $("#prg-grp").append(`<option value="${prg_grp.id}">${prg_grp.title}</option>`);
-                            
+
 
                             })
 
@@ -752,14 +753,14 @@ END CUSTOM STYLE FILE  -->
                         if (res.success == true) {
                             var data = res.data;
                             var students = data.students;
-                            
+
                             // console.log(data)
                             $("#students").empty();
                             $("#students").append('<option value="" disabled selected></option>');
 
                             $.each(students, function (index, student) {
 
-                               
+
                                 $("#students").append(`<option value="${student.candidateCode}">${student.candidateCode}</option>`);
 
                             })
@@ -804,141 +805,141 @@ END CUSTOM STYLE FILE  -->
                         "prgm": prgm,
                         "exam": exam,
                         "clg": clg,
-                        "cancode":cancode
+                        "cancode": cancode
                     },
                     success: (res) => {
 
-                         if (res.success == true) {
+                        if (res.success == true) {
                             var data = res.data;
                             total_data = data;
                             var candidates = data.candidates;
-                            console.log("candidates",candidates)
-                           
-
-                            
+                            console.log("candidates", candidates)
 
 
 
 
-                          candidates = candidates.filter((obj) => obj.generationStatus == "GENERATED")
 
-                              /*if ($.isEmptyObject(candidates)) {
-                                swal(
-                                    "Warning",
-                                    "Marklist is not generated.",
-                                    "warning"
-                                )
-                                return;
-                            }
 
-                            candidates = candidates.filter((obj) => obj.generationStatus == "PUBLISHED")
 
-                            if ($.isEmptyObject(candidates)) {
-                                swal(
-                                    "Warning",
-                                    "Marklist Already Publish.",
-                                    "warning"
-                                )
-                                return;
-                            }*/
+                            candidates = candidates.filter((obj) => obj.generationStatus == "GENERATED")
+
+                            /*if ($.isEmptyObject(candidates)) {
+                              swal(
+                                  "Warning",
+                                  "Marklist is not generated.",
+                                  "warning"
+                              )
+                              return;
+                          }
+
+                          candidates = candidates.filter((obj) => obj.generationStatus == "PUBLISHED")
+
+                          if ($.isEmptyObject(candidates)) {
+                              swal(
+                                  "Warning",
+                                  "Marklist Already Publish.",
+                                  "warning"
+                              )
+                              return;
+                          }*/
 
                             $.each(candidates, function (index, candidate) {
-                            // console.log(candidate)
+                                // console.log(candidate)
 
-                            var data = candidate;
-                            var results = data.internalData;
-                            var results_total = data.internalData;
-                            var final_sem = data.isFinalSem;
-                            var result_status = data.resultStatus;
-                            var course_status = data.coursePass;
-                            // var sgpa = data.sgpaList.sgpaMark;
-                            var sgpa_data = data.sgpaList.sgpaMark;
-                            var verify = data.verify
-                            var gradecard=data.consolgradecard;
-                            var cgpa = data.bpedcgpa
-                            var grade = data.bpedgrade
-                            var partwisecourse=data.partwisedata
-
-                            // console.log(results)
-                            if ((results.length == 0)) {
-                                swal("Warning!",
-                                    "Marklist is not available.",
-                                    "warning");
-
-                                $("#reset").trigger('click')
-                                return
-
-                            }
-                            var qr;
-                            (function () {
-                                qr = new QRious({
-                                    // element: document.getElementById("qr-code"),
-                                    // size: 97,
-                                    value: "https://examerp.keralauniversity.ac.in/verification/"+verify
-
-                                });
-                            })();
-
-                            qr_data = $(qr.image).attr('src');
-
-
-                            var x = document.getElementById("dbl");
-                            x.style.display = "block";
-                            // console.log(data)
-                            var candidate_code = data.candidateCode;
-                            var candidate_name = data.candidateName;
-                            var programme_name = data.programmeName;
-                            var semester = data.semester;
-                            var month_year = data.finalMonthYear
-                            var sign = data.sign;
-                            var plvf_course_types = [8, 9, 19];
-
-                            // var apprvl_date = data.apprvlDate.toString()
-
-                            results = results_total.filter((obj) => ('courseType' in obj) && ($.inArray(obj.courseType, plvf_course_types) == -1))
-
-                            results_plvf = results_total.filter((obj) => (!('courseType' in obj)) || ($.inArray(obj.courseType, plvf_course_types) !== -1))
-                            intern_awarded = 0.0
-                            intern_max = 0.0
-                            esa_awarded = 0.0
-                            esa_max = 0.0
-                            esa_min = 0.0
-                            total_awarded = 0.0
-                            total_max = 0.0
-                            total_min = 0.0
-                            var total_cp = 0;
-                            var total_credits = 0
-                            var sem_1 = 0
-                            var sem_2 = 0
-                            var sem_3 = 0
-                            var sem_4 = 0
-                            var sem_5 = 0
-                            var sem_6 = 0
-                            var credits_total= 0
-                            const semesterId = 0
-                            var con_grade_card=$("#bed-con-grade-card");
-                            var bed_final_result=$('#bed-final-result');
-                            con_grade_card.empty();
-                            bed_final_result.empty()
-                            var totalcredit1=0
-                            var totalcredit2=0
-                            var totalcredit3=0
-                            var totalcredit4=0
-                            var bed_tccpa=0
-                            var semtcreditss=0
-                            if (data.programmeClassId==15){
+                                var data = candidate;
+                                var results = data.internalData;
+                                var results_total = data.internalData;
+                                var final_sem = data.isFinalSem;
+                                var result_status = data.resultStatus;
+                                var course_status = data.coursePass;
+                                // var sgpa = data.sgpaList.sgpaMark;
                                 var sgpa_data = data.sgpaList.sgpaMark;
+                                var verify = data.verify
+                                var gradecard = data.consolgradecard;
+                                var cgpa = data.bpedcgpa
+                                var grade = data.bpedgrade
+                                var partwisecourse = data.partwisedata
 
-                                var exam_datas =data.examData
-                                results=data.internalData
-                                var bed_programme_name = data.programmeClassName+' '+data.programmeName + ' ('+ data.programmeCode + ')  '
+                                // console.log(results)
+                                if ((results.length == 0)) {
+                                    swal("Warning!",
+                                        "Marklist is not available.",
+                                        "warning");
+
+                                    $("#reset").trigger('click')
+                                    return
+
+                                }
+                                var qr;
+                                (function () {
+                                    qr = new QRious({
+                                        // element: document.getElementById("qr-code"),
+                                        // size: 97,
+                                        value: "https://examerp.keralauniversity.ac.in/verification/" + verify
+
+                                    });
+                                })();
+
+                                qr_data = $(qr.image).attr('src');
 
 
-                                console.log("candidate.genDate",candidate.genDate)
+                                var x = document.getElementById("dbl");
+                                x.style.display = "block";
+                                // console.log(data)
+                                var candidate_code = data.candidateCode;
+                                var candidate_name = data.candidateName;
+                                var programme_name = data.programmeName;
+                                var semester = data.semester;
+                                var month_year = data.finalMonthYear
+                                var sign = data.sign;
+                                var plvf_course_types = [8, 9, 19];
+
+                                // var apprvl_date = data.apprvlDate.toString()
+
+                                results = results_total.filter((obj) => ('courseType' in obj) && ($.inArray(obj.courseType, plvf_course_types) == -1))
+
+                                results_plvf = results_total.filter((obj) => (!('courseType' in obj)) || ($.inArray(obj.courseType, plvf_course_types) !== -1))
+                                intern_awarded = 0.0
+                                intern_max = 0.0
+                                esa_awarded = 0.0
+                                esa_max = 0.0
+                                esa_min = 0.0
+                                total_awarded = 0.0
+                                total_max = 0.0
+                                total_min = 0.0
+                                var total_cp = 0;
+                                var total_credits = 0
+                                var sem_1 = 0
+                                var sem_2 = 0
+                                var sem_3 = 0
+                                var sem_4 = 0
+                                var sem_5 = 0
+                                var sem_6 = 0
+                                var credits_total = 0
+                                const semesterId = 0
+                                var con_grade_card = $("#bed-con-grade-card");
+                                var bed_final_result = $('#bed-final-result');
+                                con_grade_card.empty();
+                                bed_final_result.empty()
+                                var totalcredit1 = 0
+                                var totalcredit2 = 0
+                                var totalcredit3 = 0
+                                var totalcredit4 = 0
+                                var bed_tccpa = 0
+                                var semtcreditss = 0
+                                if (data.programmeClassId == 15) {
+                                    var sgpa_data = data.sgpaList.sgpaMark;
+
+                                    var exam_datas = data.examData
+                                    results = data.internalData
+                                    var bed_programme_name = data.programmeClassName + ' ' + data.programmeName + ' (' + data.programmeCode + ')  '
+
+
+                                    console.log("candidate.genDate", candidate.genDate)
 
 
 
-                                var candidate_cert = `
+                                    var candidate_cert = `
                                 <section class = "bed_section">
         <table>
             <tr>
@@ -1002,114 +1003,111 @@ END CUSTOM STYLE FILE  -->
                 <th class="border pth">GRADE</th>
                 <th class="border pth">WGP</th>
             </tr>`
-            
-            var sem_1 = 0
-            var sem_2 = 0
-            var sem_3 = 0
-            var sem_4 = 0
-            var clg_based = 0
-            var community_based = 0
-            var school_based = 0
-            var sems=1
-            var sem_array=[]
-            $.each(results, function (index, result) {
-                if (result.semesterId==1){
-                    totalcredit1+=result.credits
-                }
-                else if (result.semesterId==2){
-                    totalcredit2+=result.credits
-                }
-                else if (result.semesterId==3){
-                    totalcredit3+=result.credits
-                }
-                else if (result.semesterId==4){
-                    totalcredit4+=result.credits
-                }
-                else{}
-            });
-            console.log(totalcredit1,totalcredit2,totalcredit3,totalcredit4)
-            $.each(results, function (index, result) {
-                
-                
-               
 
-                semester=result.semesterId
-                // console.log(semester,'semester')
-                // code1  = 'EDU[-\\s]' +semester + '01';
-                // code2  = 'EDU[-\\s]' + semester + '02';
-                // code3  = 'EDU[-\\s]' + semester + '03';
-                // console.log(code1,semester,'code1')
-                // console.log(code2,semester,'code2')
-                // console.log(code3,semester,'code3')
-                const college_based_regex = new RegExp('EDU[-\\s]' + semester + '01');
-                const school_based_regex = new RegExp('EDU[-\\s]' + semester + '02');
-                const community_based_regex = new RegExp('EDU[-\\s]' + semester + '03');
-                if (result.semesterId == 1 && sem_1 == 0)
-                {   
-                    sem_1+=1
-                    
+                                    var sem_1 = 0
+                                    var sem_2 = 0
+                                    var sem_3 = 0
+                                    var sem_4 = 0
+                                    var clg_based = 0
+                                    var community_based = 0
+                                    var school_based = 0
+                                    var sems = 1
+                                    var sem_array = []
+                                    $.each(results, function (index, result) {
+                                        if (result.semesterId == 1) {
+                                            totalcredit1 += result.credits
+                                        }
+                                        else if (result.semesterId == 2) {
+                                            totalcredit2 += result.credits
+                                        }
+                                        else if (result.semesterId == 3) {
+                                            totalcredit3 += result.credits
+                                        }
+                                        else if (result.semesterId == 4) {
+                                            totalcredit4 += result.credits
+                                        }
+                                        else { }
+                                    });
+                                    console.log(totalcredit1, totalcredit2, totalcredit3, totalcredit4)
+                                    $.each(results, function (index, result) {
 
-                    // console.log(semesterId,'semester_id')
-                    for (const key of Object.keys(sgpa_data,exam_datas)) {
-                        const semesterId = sgpa_data[key].semesterId;
-                        const sgpa = sgpa_data[key].sgpa;
-                        const credits= sgpa_data[key].credits;
-                        const sgpa_grade= sgpa_data[key].grade;
-                        const exam=sgpa_data[key].exam.exam_Month +" "+sgpa_data[key].exam.exam_Year ; 
-                        const exam_code=exam_datas[key].examCode; 
 
-                        if (semesterId == 1){
-                        candidate_cert+=`<tr>
+
+
+                                        semester = result.semesterId
+                                        // console.log(semester,'semester')
+                                        // code1  = 'EDU[-\\s]' +semester + '01';
+                                        // code2  = 'EDU[-\\s]' + semester + '02';
+                                        // code3  = 'EDU[-\\s]' + semester + '03';
+                                        // console.log(code1,semester,'code1')
+                                        // console.log(code2,semester,'code2')
+                                        // console.log(code3,semester,'code3')
+                                        const college_based_regex = new RegExp('EDU[-\\s]' + semester + '01');
+                                        const school_based_regex = new RegExp('EDU[-\\s]' + semester + '02');
+                                        const community_based_regex = new RegExp('EDU[-\\s]' + semester + '03');
+                                        if (result.semesterId == 1 && sem_1 == 0) {
+                                            sem_1 += 1
+
+
+                                            // console.log(semesterId,'semester_id')
+                                            for (const key of Object.keys(sgpa_data, exam_datas)) {
+                                                const semesterId = sgpa_data[key].semesterId;
+                                                const sgpa = sgpa_data[key].sgpa;
+                                                const credits = sgpa_data[key].credits;
+                                                const sgpa_grade = sgpa_data[key].grade;
+                                                const exam = sgpa_data[key].exam.exam_Month + " " + sgpa_data[key].exam.exam_Year;
+                                                const exam_code = exam_datas[key].examCode;
+
+                                                if (semesterId == 1) {
+                                                    candidate_cert += `<tr>
                         <th class="border pth" style="text-align: left;">Semester 1</th>
                         <th class="border pth" style="text-align: left;" id="sem1-gpa-bed">GPA : ${sgpa}
                         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GRADE : ${sgpa_grade}
                         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Credit : ${totalcredit1}</th>
                         <th class="border pth" style="text-align: left;" colspan="7" id="sem1-examcode-bed"></th>
                         </tr>`
-                        
-                    }
-            
-                }
-                    
-                }
-                else if (result.semesterId == 2 && sem_2 == 0)
-            {   
-                sem_2+=1
-                for (const key of Object.keys(sgpa_data,exam_datas)) {
-                    const semesterId = sgpa_data[key].semesterId;
-                    const sgpa = sgpa_data[key].sgpa;
-                    const credits= sgpa_data[key].credits;
-                    const sgpa_grade= sgpa_data[key].grade;
-                    const exam=sgpa_data[key].exam.exam_Month +" "+sgpa_data[key].exam.exam_Year ; 
-                    const exam_code=exam_datas[key].examCode; 
-                    if (semesterId == 2){
-                        candidate_cert+=`<tr>
+
+                                                }
+
+                                            }
+
+                                        }
+                                        else if (result.semesterId == 2 && sem_2 == 0) {
+                                            sem_2 += 1
+                                            for (const key of Object.keys(sgpa_data, exam_datas)) {
+                                                const semesterId = sgpa_data[key].semesterId;
+                                                const sgpa = sgpa_data[key].sgpa;
+                                                const credits = sgpa_data[key].credits;
+                                                const sgpa_grade = sgpa_data[key].grade;
+                                                const exam = sgpa_data[key].exam.exam_Month + " " + sgpa_data[key].exam.exam_Year;
+                                                const exam_code = exam_datas[key].examCode;
+                                                if (semesterId == 2) {
+                                                    candidate_cert += `<tr>
                         <th class="border pth" style="text-align: left;">Semester 2</th>
                         <th class="border pth" style="text-align: left;" id="sem1-gpa-bed">GPA : ${sgpa}
                         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GRADE : ${sgpa_grade}
                         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Credit : ${totalcredit2}</th>
                         <th class="border pth" style="text-align: left;" colspan="7" id="sem1-examcode-bed"></th>
                         </tr>`
-                        
-                }
-          
-            }
-                
-            }
-                else if (result.semesterId == 3 && sem_3 == 0)
-                {   
-                sem_3+=1
-                for (const key of Object.keys(sgpa_data,exam_datas)) {
 
-                    const semesterId = sgpa_data[key].semesterId;
-                    const sgpa = sgpa_data[key].sgpa;
-                    const credits= sgpa_data[key].credits;
-                    const sgpa_grade= sgpa_data[key].grade;
-                    const exam=sgpa_data[key].exam.exam_Month +" "+sgpa_data[key].exam.exam_Year ; 
-                    const exam_code=exam_datas[key].examCode;  
-                    if (semesterId == 3){
-                        
-                        candidate_cert+=`<tr>
+                                                }
+
+                                            }
+
+                                        }
+                                        else if (result.semesterId == 3 && sem_3 == 0) {
+                                            sem_3 += 1
+                                            for (const key of Object.keys(sgpa_data, exam_datas)) {
+
+                                                const semesterId = sgpa_data[key].semesterId;
+                                                const sgpa = sgpa_data[key].sgpa;
+                                                const credits = sgpa_data[key].credits;
+                                                const sgpa_grade = sgpa_data[key].grade;
+                                                const exam = sgpa_data[key].exam.exam_Month + " " + sgpa_data[key].exam.exam_Year;
+                                                const exam_code = exam_datas[key].examCode;
+                                                if (semesterId == 3) {
+
+                                                    candidate_cert += `<tr>
                         <th class="border pth" style="text-align: left;">Semester 3</th>
                         <th class="border pth" style="text-align: left;" id="sem1-gpa-bed">GPA : ${sgpa}
                         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GRADE : ${sgpa_grade}
@@ -1117,24 +1115,23 @@ END CUSTOM STYLE FILE  -->
                         </th>
                         <th class="border pth" style="text-align: left;" colspan="7" id="sem1-examcode-bed"></th>
                         </tr>`
-                        
-                }
-          
-            }
-              
-            }
-                else if (result.semesterId == 4 && sem_4 == 0)
-                {   
-                sem_4+=1
-                for (const key of Object.keys(sgpa_data,exam_datas)) {
-                    const semesterId = sgpa_data[key].semesterId;
-                    const sgpa = sgpa_data[key].sgpa;
-                    const credits= sgpa_data[key].credits;
-                    const sgpa_grade= sgpa_data[key].grade;
-                    const exam=sgpa_data[key].exam.exam_Month +" "+sgpa_data[key].exam.exam_Year ; 
-                    const exam_code=exam_datas[key].examCode; 
-                    if (semesterId == 4){
-                        candidate_cert+=`<tr>
+
+                                                }
+
+                                            }
+
+                                        }
+                                        else if (result.semesterId == 4 && sem_4 == 0) {
+                                            sem_4 += 1
+                                            for (const key of Object.keys(sgpa_data, exam_datas)) {
+                                                const semesterId = sgpa_data[key].semesterId;
+                                                const sgpa = sgpa_data[key].sgpa;
+                                                const credits = sgpa_data[key].credits;
+                                                const sgpa_grade = sgpa_data[key].grade;
+                                                const exam = sgpa_data[key].exam.exam_Month + " " + sgpa_data[key].exam.exam_Year;
+                                                const exam_code = exam_datas[key].examCode;
+                                                if (semesterId == 4) {
+                                                    candidate_cert += `<tr>
                         <th class="border pth" style="text-align: left;">Semester 4</th>
                         <th class="border pth" style="text-align: left;" id="sem1-gpa-bed">GPA : ${sgpa}
                         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GRADE : ${sgpa_grade}
@@ -1142,22 +1139,21 @@ END CUSTOM STYLE FILE  -->
                         </th>
                         <th class="border pth" style="text-align: left;" colspan="7" id="sem1-examcode-bed"></th>
                         </tr>`
-                        
-                    }
-          
-                }
-            }
 
-                
-                console.log(clg_based,'clgbased')
-                if (college_based_regex.test(result.courseCode) && !sem_array.includes(semester) && semester!=4 )
-                    {
-                        console.log(semester,'semester')
-                        console.log(result.semesterId,'semesterId')
-                        clg_based+=1
-                        
-                        sem_array.push(semester)
-                        candidate_cert+=`<tr>
+                                                }
+
+                                            }
+                                        }
+
+
+                                        console.log(clg_based, 'clgbased')
+                                        if (college_based_regex.test(result.courseCode) && !sem_array.includes(semester) && semester != 4) {
+                                            console.log(semester, 'semester')
+                                            console.log(result.semesterId, 'semesterId')
+                                            clg_based += 1
+
+                                            sem_array.push(semester)
+                                            candidate_cert += `<tr>
                         <td class="border-l"></td>
                         <th class="border-l" style="text-align: left;">College Based Practicals</th>
                         <td class="border-l"></td>
@@ -1169,23 +1165,22 @@ END CUSTOM STYLE FILE  -->
                         <td class="border-l"></td>
                         </tr>`
 
-                        clg_based=0
+                                            clg_based = 0
 
-                       
-                        
-                    }
-                        
-              
-            
-                else if (school_based_regex.test(result.courseCode) && school_based==0 && semester!=4 )
-                    {   
-                        school_based+=1
-                        
-                       
-                        
-                            sems+=1
-                            
-                            candidate_cert+=`<tr>
+
+
+                                        }
+
+
+
+                                        else if (school_based_regex.test(result.courseCode) && school_based == 0 && semester != 4) {
+                                            school_based += 1
+
+
+
+                                            sems += 1
+
+                                            candidate_cert += `<tr>
                             <td class="border-l"></td>
                             <th class="border-l" style="text-align: left;">School Based Practicals</th>
                             <td class="border-l"></td>
@@ -1196,19 +1191,18 @@ END CUSTOM STYLE FILE  -->
                             <td class="border-l"></td>
                             <td class="border-l"></td>
                             </tr>`
-                            school_based=0
-                        
-                        
-                    }
-                else if (community_based_regex.test(result.courseCode) && community_based==0  && semester!=4 )
-                    {   
-                        community_based+=1
-                        
-                       
-                        
-                            sems+=1
-                            
-                            candidate_cert+=`<tr>
+                                            school_based = 0
+
+
+                                        }
+                                        else if (community_based_regex.test(result.courseCode) && community_based == 0 && semester != 4) {
+                                            community_based += 1
+
+
+
+                                            sems += 1
+
+                                            candidate_cert += `<tr>
                             <td class="border-l"></td>
                             <th class="border-l" style="text-align: left;">Community Based Practicals</th>
                             <td class="border-l"></td>
@@ -1219,14 +1213,14 @@ END CUSTOM STYLE FILE  -->
                             <td class="border-l"></td>
                             <td class="border-l"></td>
                             </tr>`
-                            community_based=0
-                        
-                        
-                    }
-                else {}
-                    
-                candidate_cert+=
-                    `<tr>
+                                            community_based = 0
+
+
+                                        }
+                                        else { }
+
+                                        candidate_cert +=
+                                            `<tr>
                         <td class="border-l">${result.courseCode}</td>
                         <td class="border-l" style="text-align: left;">${result.courseName}</td>
                         <td class="border-l">${result.credits}</td>
@@ -1237,99 +1231,99 @@ END CUSTOM STYLE FILE  -->
                         <td class="border-l">${result.grade}</td>
                         <td class="border-l">${result.creditPoint}</td>
                     </tr>`
-                
-
-            });
-            //         candidate_cert+=`
-            //         <table style="margin-top: 10px;">
-            // <tr>
-            //     <td style="padding-right: 10px; vertical-align: top;">
-            //         <table class="border" style="font-size: 10px;">
-            //             <tr>
-            //                 <th class="border" colspan="5">CONSOLIDATED GRADE CARD</th>
-            //             </tr>
-                        
-            //             <tr>
-            //                 <th class="border">Semester</th>
-            //                 <th class="border">Attendance</th>
-            //                 <th class="border">GPA</th>
-            //                 <th class="border">Grade</th>
-            //                 <th class="border">Credit</th>
-            //             </tr><tbody id="bed-con-grade-card">
-
-            //         </tbody>
-
-            //                         `
-                
-            //     $.each(sgpa_data, function (index, sgpa) {
-                
-            //     bed_tccpa+=parseFloat(sgpa.sgpa)
-            //     if (sgpa.semesterId == 1){
-            //         semtcreditss=totalcredit1
-            //     }
-            //     else if (sgpa.semesterId == 2){
-            //         semtcreditss=totalcredit2
-            //     }
-            //     else if (sgpa.semesterId == 3){
-            //         semtcreditss=totalcredit3
-            //     }
-            //     else if (sgpa.semesterId == 4){
-            //         semtcreditss=totalcredit4
-            //     }
-            //     else{}
-
-                
-            //     con_grade_card.append(
-            //         `<tr>
-            //             <td class="border">${sgpa.semester}</td>
-            //             <td class="border">Attendance</td>
-            //             <td class="border">${sgpa.sgpa}</td>
-            //             <td class="border">${sgpa.grade}</td>
-            //             <td class="border">${semtcreditss}</td>
-            //         </tr>`
-            //     )
 
 
-            // });
+                                    });
+                                    //         candidate_cert+=`
+                                    //         <table style="margin-top: 10px;">
+                                    // <tr>
+                                    //     <td style="padding-right: 10px; vertical-align: top;">
+                                    //         <table class="border" style="font-size: 10px;">
+                                    //             <tr>
+                                    //                 <th class="border" colspan="5">CONSOLIDATED GRADE CARD</th>
+                                    //             </tr>
 
-        //                 <tbody id="bed-con-grade-card">
+                                    //             <tr>
+                                    //                 <th class="border">Semester</th>
+                                    //                 <th class="border">Attendance</th>
+                                    //                 <th class="border">GPA</th>
+                                    //                 <th class="border">Grade</th>
+                                    //                 <th class="border">Credit</th>
+                                    //             </tr><tbody id="bed-con-grade-card">
 
-        //                 </tbody>
-                        
-        //             </table>
-        //         </td>
-        //         <td style="padding-left: 10px; vertical-align: top;">
-        //             <table class="border" style="font-size: 10px;">
-        //                 <tr>
-        //                     <th class="border" colspan="4">FINAL RESULT</th>
-        //                 </tr>
-        //                 <tr>
-        //                     <th class="border">CCPA</th>
-        //                     <th class="border">Credit</th>
-        //                     <th class="border">Grade</th>
-        //                     <th class="border">Percentage</th>
-        //                 </tr>
-        //                 <tbody id="bed-final-result">
+                                    //         </tbody>
 
-        //                 </tbody>
-                        
-        //             </table>
-        //         </td>
-        //     </tr>
-        // </table>
-                
-        //        `
-            
-                                
-            $("#scroll").append(candidate_cert);
+                                    //                         `
 
-                            }
-                            else if (data.programmeTypeId == 7 && data.programmeGroupId ==3){
-                            var month_year = data.lastExamYear
-                            
+                                    //     $.each(sgpa_data, function (index, sgpa) {
+
+                                    //     bed_tccpa+=parseFloat(sgpa.sgpa)
+                                    //     if (sgpa.semesterId == 1){
+                                    //         semtcreditss=totalcredit1
+                                    //     }
+                                    //     else if (sgpa.semesterId == 2){
+                                    //         semtcreditss=totalcredit2
+                                    //     }
+                                    //     else if (sgpa.semesterId == 3){
+                                    //         semtcreditss=totalcredit3
+                                    //     }
+                                    //     else if (sgpa.semesterId == 4){
+                                    //         semtcreditss=totalcredit4
+                                    //     }
+                                    //     else{}
 
 
-                            var candidate_cert = `
+                                    //     con_grade_card.append(
+                                    //         `<tr>
+                                    //             <td class="border">${sgpa.semester}</td>
+                                    //             <td class="border">Attendance</td>
+                                    //             <td class="border">${sgpa.sgpa}</td>
+                                    //             <td class="border">${sgpa.grade}</td>
+                                    //             <td class="border">${semtcreditss}</td>
+                                    //         </tr>`
+                                    //     )
+
+
+                                    // });
+
+                                    //                 <tbody id="bed-con-grade-card">
+
+                                    //                 </tbody>
+
+                                    //             </table>
+                                    //         </td>
+                                    //         <td style="padding-left: 10px; vertical-align: top;">
+                                    //             <table class="border" style="font-size: 10px;">
+                                    //                 <tr>
+                                    //                     <th class="border" colspan="4">FINAL RESULT</th>
+                                    //                 </tr>
+                                    //                 <tr>
+                                    //                     <th class="border">CCPA</th>
+                                    //                     <th class="border">Credit</th>
+                                    //                     <th class="border">Grade</th>
+                                    //                     <th class="border">Percentage</th>
+                                    //                 </tr>
+                                    //                 <tbody id="bed-final-result">
+
+                                    //                 </tbody>
+
+                                    //             </table>
+                                    //         </td>
+                                    //     </tr>
+                                    // </table>
+
+                                    //        `
+
+
+                                    $("#scroll").append(candidate_cert);
+
+                                }
+                                else if (data.programmeTypeId == 7 && data.programmeGroupId == 3) {
+                                    var month_year = data.lastExamYear
+
+
+
+                                    var candidate_cert = `
                             <section class="main">
                         <table>
                             <tr>
@@ -1426,147 +1420,141 @@ END CUSTOM STYLE FILE  -->
                             
                             `
 
-                            $.each(results_total, function (index, result) {
+                                    $.each(results_total, function (index, result) {
 
-                               
-                                if (result.semesterId == 1 && sem_1 == 0)
-                                {   
-                                    sem_1+=1
-                                    for (const key of Object.keys(sgpa_data)) {
-                                        const semesterId = sgpa_data[key].semesterId;
-                                        const sgpa = sgpa_data[key].sgpa;
-                                        const credits= sgpa_data[key].credits;
-                                        const sgpa_grade= sgpa_data[key].grade;
-                                        const exam= sgpa_data[key].exam.exam_Month + sgpa_data[key].exam.exam_Year ; 
-                                        if (semesterId == 1){
-                                        candidate_cert +=`<tr>
+
+                                        if (result.semesterId == 1 && sem_1 == 0) {
+                                            sem_1 += 1
+                                            for (const key of Object.keys(sgpa_data)) {
+                                                const semesterId = sgpa_data[key].semesterId;
+                                                const sgpa = sgpa_data[key].sgpa;
+                                                const credits = sgpa_data[key].credits;
+                                                const sgpa_grade = sgpa_data[key].grade;
+                                                const exam = sgpa_data[key].exam.exam_Month + sgpa_data[key].exam.exam_Year;
+                                                if (semesterId == 1) {
+                                                    candidate_cert += `<tr>
                                         <th class="border pth" style="text-align: left;">Semester 1</th>
                                         <th class="border pth" style="text-align: left;">SCPA:${sgpa}&nbsp;${sgpa_grade}</th>
                                         <th class="border pth" style="text-align: left;" colspan="3">Credit:${credits}</th>
                                         <th class="border pth" style="text-align: left;" colspan="4">Month & Year:${exam}</th>
                                         </tr>`
-                                    
-                                    }
-                              
-                                    }
-            
-                                }
-                                else if (result.semesterId == 2 && sem_2 == 0)
-                                {   
-                                    sem_2+=1
-                                    for (const key of Object.keys(sgpa_data)) {
-                                        const semesterId = sgpa_data[key].semesterId;
-                                        const sgpa = sgpa_data[key].sgpa;
-                                        const sgpa_grade= sgpa_data[key].grade;
-                                        const credits= sgpa_data[key].credits;
-                                        const exam=sgpa_data[key].exam.exam_Month + sgpa_data[key].exam.exam_Year ; 
-                                        if (semesterId == 2){
-                                            candidate_cert +=`<tr>
+
+                                                }
+
+                                            }
+
+                                        }
+                                        else if (result.semesterId == 2 && sem_2 == 0) {
+                                            sem_2 += 1
+                                            for (const key of Object.keys(sgpa_data)) {
+                                                const semesterId = sgpa_data[key].semesterId;
+                                                const sgpa = sgpa_data[key].sgpa;
+                                                const sgpa_grade = sgpa_data[key].grade;
+                                                const credits = sgpa_data[key].credits;
+                                                const exam = sgpa_data[key].exam.exam_Month + sgpa_data[key].exam.exam_Year;
+                                                if (semesterId == 2) {
+                                                    candidate_cert += `<tr>
                                             <th class="border pth" style="text-align: left;">Semester 2</th>
                                             <th class="border pth" style="text-align: left;">SCPA:${sgpa}&nbsp;${sgpa_grade}</th>
                                             <th class="border pth" style="text-align: left;" colspan="3">Credit:${credits}</th>
                                             <th class="border pth" style="text-align: left;" colspan="4">Month & Year:${exam}</th>
                                             </tr>`
-                                            
+
+                                                }
+
+                                            }
+
                                         }
-                              
-                                    }
-                                    
-                                }
-                                else if (result.semesterId == 3 && sem_3 == 0)
-                                {   
-                                    sem_3+=1
-                                    for (const key of Object.keys(sgpa_data)) {
-                                        const semesterId = sgpa_data[key].semesterId;
-                                        const sgpa = sgpa_data[key].sgpa;
-                                        const sgpa_grade= sgpa_data[key].grade;
-                                        const credits= sgpa_data[key].credits;
-                                        const exam=sgpa_data[key].exam.exam_Month + sgpa_data[key].exam.exam_Year ; 
-                                        if (semesterId == 3){
-                                            candidate_cert +=`<tr>
+                                        else if (result.semesterId == 3 && sem_3 == 0) {
+                                            sem_3 += 1
+                                            for (const key of Object.keys(sgpa_data)) {
+                                                const semesterId = sgpa_data[key].semesterId;
+                                                const sgpa = sgpa_data[key].sgpa;
+                                                const sgpa_grade = sgpa_data[key].grade;
+                                                const credits = sgpa_data[key].credits;
+                                                const exam = sgpa_data[key].exam.exam_Month + sgpa_data[key].exam.exam_Year;
+                                                if (semesterId == 3) {
+                                                    candidate_cert += `<tr>
                                             <th class="border pth" style="text-align: left;">Semester 3</th>
                                             <th class="border pth" style="text-align: left;">SCPA:${sgpa}&nbsp;${sgpa_grade}</th>
                                             <th class="border pth" style="text-align: left;" colspan="3">Credit:${credits}</th>
                                             <th class="border pth" style="text-align: left;" colspan="4">Month & Year:${exam}</th>
                                             </tr>`
-                                            
+
+                                                }
+
+                                            }
+
                                         }
-                              
-                                    }
-                                  
-                                }
-                                else if (result.semesterId == 4 && sem_4 == 0)
-                                {   
-                                    sem_4+=1
-                                    for (const key of Object.keys(sgpa_data)) {
-                                        const semesterId = sgpa_data[key].semesterId;
-                                        const sgpa = sgpa_data[key].sgpa;
-                                        const credits= sgpa_data[key].credits;
-                                        const sgpa_grade= sgpa_data[key].grade;
-                                        const exam=sgpa_data[key].exam.exam_Month + sgpa_data[key].exam.exam_Year ; 
-                                        if (semesterId == 4){
-                                            candidate_cert +=`<tr>
+                                        else if (result.semesterId == 4 && sem_4 == 0) {
+                                            sem_4 += 1
+                                            for (const key of Object.keys(sgpa_data)) {
+                                                const semesterId = sgpa_data[key].semesterId;
+                                                const sgpa = sgpa_data[key].sgpa;
+                                                const credits = sgpa_data[key].credits;
+                                                const sgpa_grade = sgpa_data[key].grade;
+                                                const exam = sgpa_data[key].exam.exam_Month + sgpa_data[key].exam.exam_Year;
+                                                if (semesterId == 4) {
+                                                    candidate_cert += `<tr>
                                             <th class="border pth" style="text-align: left;">Semester 4</th>
                                             <th class="border pth" style="text-align: left;">SCPA:${sgpa}&nbsp;${sgpa_grade}</th>
                                             <th class="border pth" style="text-align: left;" colspan="3">Credit:${credits}</th>
                                             <th class="border pth" style="text-align: left;" colspan="4">Month & Year:${exam}</th>
                                             </tr>`
-                                            
+
+                                                }
+
+                                            }
+
                                         }
-                              
-                                    }
-                                 
-                                }
-                                else if (result.semesterId == 5 && sem_5 == 0)
-                                    {   
-                                        sem_5+=1
-                                        for (const key of Object.keys(sgpa_data)) {
-                                            const semesterId = sgpa_data[key].semesterId;
-                                            const sgpa = sgpa_data[key].sgpa;
-                                            const credits= sgpa_data[key].credits;
-                                            const sgpa_grade= sgpa_data[key].grade;
-                                            const exam=sgpa_data[key].exam.exam_Month + sgpa_data[key].exam.exam_Year ; 
-                                            if (semesterId == 5){
-                                                candidate_cert +=`<tr>
+                                        else if (result.semesterId == 5 && sem_5 == 0) {
+                                            sem_5 += 1
+                                            for (const key of Object.keys(sgpa_data)) {
+                                                const semesterId = sgpa_data[key].semesterId;
+                                                const sgpa = sgpa_data[key].sgpa;
+                                                const credits = sgpa_data[key].credits;
+                                                const sgpa_grade = sgpa_data[key].grade;
+                                                const exam = sgpa_data[key].exam.exam_Month + sgpa_data[key].exam.exam_Year;
+                                                if (semesterId == 5) {
+                                                    candidate_cert += `<tr>
                                                 <th class="border pth" style="text-align: left;">Semester 5</th>
                                                 <th class="border pth" style="text-align: left;">SCPA:${sgpa}&nbsp;${sgpa_grade}</th>
                                                 <th class="border pth" style="text-align: left;" colspan="3">Credit:${credits}</th>
                                                 <th class="border pth" style="text-align: left;" colspan="4">Month & Year:${exam}</th>
                                                 </tr>`
-                                                
+
+                                                }
                                             }
+
                                         }
-                                  
-                                    }
-                                else if (result.semesterId == 6 && sem_6 == 0)
-                                    {   
-                                        sem_6+=1
-                                        // console.log(result.courseCode,'six')
-                                        for (const key of Object.keys(sgpa_data)) {
-                                             const semesterId = sgpa_data[key].semesterId;
-                                            const sgpa = sgpa_data[key].sgpa;
-                                            const credits= sgpa_data[key].credits;
-                                            const sgpa_grade= sgpa_data[key].grade;
-                                            const exam=sgpa_data[key].exam.exam_Month + sgpa_data[key].exam.exam_Year ; 
-                                            if (semesterId == 6){
-                                                candidate_cert +=`<tr>
+                                        else if (result.semesterId == 6 && sem_6 == 0) {
+                                            sem_6 += 1
+                                            // console.log(result.courseCode,'six')
+                                            for (const key of Object.keys(sgpa_data)) {
+                                                const semesterId = sgpa_data[key].semesterId;
+                                                const sgpa = sgpa_data[key].sgpa;
+                                                const credits = sgpa_data[key].credits;
+                                                const sgpa_grade = sgpa_data[key].grade;
+                                                const exam = sgpa_data[key].exam.exam_Month + sgpa_data[key].exam.exam_Year;
+                                                if (semesterId == 6) {
+                                                    candidate_cert += `<tr>
                                                 <th class="border pth" style="text-align: left;">Semester 6</th>
                                                 <th class="border pth" style="text-align: left;">SCPA:${sgpa}&nbsp;${sgpa_grade}</th>
                                                 <th class="border pth" style="text-align: left;" colspan="3">Credit:${credits}</th>
                                                 <th class="border pth" style="text-align: left;" colspan="4">Month & Year:${exam}</th>
                                                 </tr>`
-                                                
+
+                                                }
+
                                             }
-                                  
-                                        }   
-                                       
-                                    }
-                                        
-        
-                                else{}
-                                
-                                candidate_cert +=
-                                 `<tr>
+
+                                        }
+
+
+                                        else { }
+
+                                        candidate_cert +=
+                                            `<tr>
                                     <td class="border-l">${result.courseCode}</td>
                                     <td class="border-l" style="text-align: left;">${result.courseName}</td>
                                     <td class="border-l">${result.credits}</td>
@@ -1577,28 +1565,8 @@ END CUSTOM STYLE FILE  -->
                                     <td class="border-l">${result.grade}</td>
                                     <td class="border-l">${result.creditPoint}</td>
                                 </tr>`
-                                
-                            });
 
-
-                          
-                            
-
-
-
-
-                 
-
-
-                          
-
-
-
-
-
-                                candidate_cert += `<table style="margin-top: 10px;"> <tr> <td style="padding-right: 10px; vertical-align: top;"><table class="border" style="font-size: 10px;"><tr><th class="border" colspan="3">CONSOLIDATED GRADE CARD</th></tr><tr><th class="border" style="text-align: left;">COURSE</th><th class="border">CCPA</th><th class="border">Credit</th></tr><tr><td class="border" style="text-align: left;">English Language Course</td><td class="border">${gradecard.langccpa}</td><td class="border">${gradecard.langcorsSumCredits}</td></tr><tr><td class="border" style="text-align: left;">Additional Language Course</td><td class="border">${gradecard.addlangccpa}</td><td class="border">${gradecard.addlangcorsSumCredits}</td></tr><tr><td class="border" style="text-align: left;">Foundation Course</td><td class="border">${gradecard.funcorsccpa}</td><td class="border">${gradecard.funcorsSumCredits}</td></tr><tr><td class="border" style="text-align: left;">Core Course - ${gradecard.corecors1name}</td><td class="border">${gradecard.corecors1ccpa}</td><td class="border">${gradecard.corecors1SumCredits}</td></tr><tr><td class="border" style="text-align: left;">Core Course - ${gradecard.corecors2name}</td><td class="border">${gradecard.corecors2ccpa}</td><td class="border">${gradecard.corecors2SumCredits}</td></tr><tr><td class="border" style="text-align: left;">Open Course</td><td class="border">${gradecard.opencorsccpa}</td><td class="border">${gradecard.opencorsSumCredits}</td></tr></table></td><td style="padding-left: 10px; vertical-align: top;"><table class="border" style="font-size: 10px;"><tr><th class="border" colspan="4">FINAL RESULT</th></tr><tr><th class="border">CCPA(S)</th><th class="border">Credit</th><th class="border">Grade</th></tr><tr><td class="border">&nbsp;${gradecard.ccpas}</td><td class="border">&nbsp;${gradecard.ccpascredit}</td><td class="border">&nbsp;${gradecard.ccpasgrade}</td></tr><tr><th class="border">CCPA</th><th class="border">Credit</th><th class="border">Grade</th></tr><tr><td class="border">&nbsp;${gradecard.ccpa}</td><td class="border">&nbsp;${gradecard.ccpacredit}</td><td class="border">&nbsp;${gradecard.ccpagrade}</td></tr></table></td></tr></table>`
-                           
-                            $("#scroll").append(candidate_cert);
+                                    });
 
 
 
@@ -1607,24 +1575,44 @@ END CUSTOM STYLE FILE  -->
 
 
 
-                            // $("#style-2").DataTable().row.add([
-                            //     candidate.user,
-                            //     index + 1,
-                            //     candidate.candidateCode,
-                            //     candidate.candidateName,
-                            //     candidate.resultStatus,
-                            //     candidate.generationStatus,
-                            //     candidate.user
 
 
 
 
 
-                            // ]).draw();
-                        }
-                            else if (data.programmeClassId==6){
 
-                                var candidate_cert = `<section class="main">
+
+
+
+                                    candidate_cert += `<table style="margin-top: 10px;"> <tr> <td style="padding-right: 10px; vertical-align: top;"><table class="border" style="font-size: 10px;"><tr><th class="border" colspan="3">CONSOLIDATED GRADE CARD</th></tr><tr><th class="border" style="text-align: left;">COURSE</th><th class="border">CCPA</th><th class="border">Credit</th></tr><tr><td class="border" style="text-align: left;">English Language Course</td><td class="border">${gradecard.langccpa}</td><td class="border">${gradecard.langcorsSumCredits}</td></tr><tr><td class="border" style="text-align: left;">Additional Language Course</td><td class="border">${gradecard.addlangccpa}</td><td class="border">${gradecard.addlangcorsSumCredits}</td></tr><tr><td class="border" style="text-align: left;">Foundation Course</td><td class="border">${gradecard.funcorsccpa}</td><td class="border">${gradecard.funcorsSumCredits}</td></tr><tr><td class="border" style="text-align: left;">Core Course - ${gradecard.corecors1name}</td><td class="border">${gradecard.corecors1ccpa}</td><td class="border">${gradecard.corecors1SumCredits}</td></tr><tr><td class="border" style="text-align: left;">Core Course - ${gradecard.corecors2name}</td><td class="border">${gradecard.corecors2ccpa}</td><td class="border">${gradecard.corecors2SumCredits}</td></tr><tr><td class="border" style="text-align: left;">Open Course</td><td class="border">${gradecard.opencorsccpa}</td><td class="border">${gradecard.opencorsSumCredits}</td></tr></table></td><td style="padding-left: 10px; vertical-align: top;"><table class="border" style="font-size: 10px;"><tr><th class="border" colspan="4">FINAL RESULT</th></tr><tr><th class="border">CCPA(S)</th><th class="border">Credit</th><th class="border">Grade</th></tr><tr><td class="border">&nbsp;${gradecard.ccpas}</td><td class="border">&nbsp;${gradecard.ccpascredit}</td><td class="border">&nbsp;${gradecard.ccpasgrade}</td></tr><tr><th class="border">CCPA</th><th class="border">Credit</th><th class="border">Grade</th></tr><tr><td class="border">&nbsp;${gradecard.ccpa}</td><td class="border">&nbsp;${gradecard.ccpacredit}</td><td class="border">&nbsp;${gradecard.ccpagrade}</td></tr></table></td></tr></table>`
+
+                                    $("#scroll").append(candidate_cert);
+
+
+
+
+
+
+
+
+                                    // $("#style-2").DataTable().row.add([
+                                    //     candidate.user,
+                                    //     index + 1,
+                                    //     candidate.candidateCode,
+                                    //     candidate.candidateName,
+                                    //     candidate.resultStatus,
+                                    //     candidate.generationStatus,
+                                    //     candidate.user
+
+
+
+
+
+                                    // ]).draw();
+                                }
+                                else if (data.programmeClassId == 6) {
+
+                                    var candidate_cert = `<section class="main">
                                     <table>
                                         <tr>
                                             <th style="text-align: left; width: 25% !important;"><img
@@ -1686,7 +1674,7 @@ END CUSTOM STYLE FILE  -->
                                         <tr style="text-align: left;">
                                             <td class="space">Programme</td>
                                             <td class="space">:</td>
-                                            <th class="space">${candidate.programmeClass +` - `+ candidate.programmeName}</th>
+                                            <th class="space">${candidate.programmeClass + ` - ` + candidate.programmeName}</th>
                                             <td class="space" style="text-align: right;">Month & Year</td>
                                             <td class="space" style="text-align: right;">:</td>
                                             <td class="space" style="text-align: right;">${candidate.lastExamYear}</td>
@@ -1706,31 +1694,31 @@ END CUSTOM STYLE FILE  -->
                                                     <th class="border">MONTH & YEAR OF EXAMINATION</th>
                                                     
                                                 </tr>`
-                                    var sgpa_data=data.sgpaList;
-                                    
-                                    var semlist = []; 
+                                    var sgpa_data = data.sgpaList;
+
+                                    var semlist = [];
                                     const plvf_course_types = [13, 8, 7, 5];
-                                    
+
                                     $.each(sgpa_data, function (index, sgpa) {
-    semlist.push(sgpa.semesterId);
-    
-    // Display semester header
-    candidate_cert += `
+                                        semlist.push(sgpa.semesterId);
+
+                                        // Display semester header
+                                        candidate_cert += `
         <tr>
             <th class="border pth" colspan="12" style="text-align: center;">
                 Semester ${sgpa.semesterId} - ${sgpa.sgpa}
             </th>
         </tr>`;
 
-    // Filter `results` for the current semester
-    let results = results_total.filter((obj) => 
-        ('semesterId' in obj) && obj.semesterId === sgpa.semesterId && 
-        ('courseType' in obj) && $.inArray(obj.courseType, plvf_course_types) === -1
-    );
+                                        // Filter `results` for the current semester
+                                        let results = results_total.filter((obj) =>
+                                            ('semesterId' in obj) && obj.semesterId === sgpa.semesterId &&
+                                            ('courseType' in obj) && $.inArray(obj.courseType, plvf_course_types) === -1
+                                        );
 
-    // Append `results` entries for the current semester
-    $.each(results, function (index, result) {
-        candidate_cert += `
+                                        // Append `results` entries for the current semester
+                                        $.each(results, function (index, result) {
+                                            candidate_cert += `
             <tr>
                 <td class="border-l">${result.courseCode}</td>
                 <td class="border-l" style="text-align: left;">${result.courseName}</td>
@@ -1738,22 +1726,22 @@ END CUSTOM STYLE FILE  -->
                 <td class="border-l">${result.grade}</td>
                 <td class="border-l">${result.monthAndYear}</td>
             </tr>`;
-    });
+                                        });
 
-    // Filter `results_plvf` for the current semester and sort if needed
-    let results_plvf = results_total.filter((obj) => 
-        ('semesterId' in obj) && obj.semesterId === sgpa.semesterId && 
-        (!('courseType' in obj) || $.inArray(obj.courseType, plvf_course_types) !== -1)
-    );
-    results_plvf.sort((a, b) => {
-        if (!('courseType' in a)) return 1;
-        if (!('courseType' in b)) return -1;
-        return plvf_course_types.indexOf(a.courseType) - plvf_course_types.indexOf(b.courseType);
-    });
+                                        // Filter `results_plvf` for the current semester and sort if needed
+                                        let results_plvf = results_total.filter((obj) =>
+                                            ('semesterId' in obj) && obj.semesterId === sgpa.semesterId &&
+                                            (!('courseType' in obj) || $.inArray(obj.courseType, plvf_course_types) !== -1)
+                                        );
+                                        results_plvf.sort((a, b) => {
+                                            if (!('courseType' in a)) return 1;
+                                            if (!('courseType' in b)) return -1;
+                                            return plvf_course_types.indexOf(a.courseType) - plvf_course_types.indexOf(b.courseType);
+                                        });
 
-    // Append `results_plvf` entries for the current semester
-    $.each(results_plvf, function (index, result) {
-        candidate_cert += `
+                                        // Append `results_plvf` entries for the current semester
+                                        $.each(results_plvf, function (index, result) {
+                                            candidate_cert += `
             <tr>
                 <td class="border-l">${result.courseCode}</td>
                 <td class="border-l" style="text-align: left;">${result.courseName}</td>
@@ -1761,11 +1749,11 @@ END CUSTOM STYLE FILE  -->
                 <td class="border-l">${result.grade}</td>
                 <td class="border-l">${result.monthAndYear}</td>
             </tr>`;
-    });
+                                        });
 
-    semlist.pop();
-});
-                                candidate_cert +=`
+                                        semlist.pop();
+                                    });
+                                    candidate_cert += `
                                             <tr>
                                                 <th class="" style="border-top: 1px solid gray; text-align: center;"> Result : ${data.resultStatus}  </th>
                                                 <th class="" style="border-top: 1px solid gray; text-align: center; " colspan ="3"> CGPA : ${data.bTecCgpa}</th>
@@ -1774,23 +1762,23 @@ END CUSTOM STYLE FILE  -->
                                             </tr>
                                     
                                     `
-                                    
-                                    
-                                $("#scroll").append(candidate_cert);
+
+
+                                    $("#scroll").append(candidate_cert);
                                 }
-                                                
-                            
-                            else if (data.programmeTypeId == 12 && data.programmeGroupId ==3){
 
-                            const semlist=[]
-                            var sgpa_data=data.sgpaList
 
-                            var grandtotal=0
-                            $.each(sgpa_data,function (index,sgpa){
-                                grandtotal +=  parseFloat(sgpa.total)
-                            });
+                                else if (data.programmeTypeId == 12 && data.programmeGroupId == 3) {
 
-                            var candidate_cert = `<section class="main">
+                                    const semlist = []
+                                    var sgpa_data = data.sgpaList
+
+                                    var grandtotal = 0
+                                    $.each(sgpa_data, function (index, sgpa) {
+                                        grandtotal += parseFloat(sgpa.total)
+                                    });
+
+                                    var candidate_cert = `<section class="main">
                             <table>
                             <tr>
                             <th style="text-align: left; width: 25% !important;"><img
@@ -1852,7 +1840,7 @@ END CUSTOM STYLE FILE  -->
                             <tr style="text-align: left;">
                             <td class="space">Programme</td>
                             <td class="space">:</td>
-                            <th class="space">${candidate.programmeClass +` - `+ candidate.programmeName}</th>
+                            <th class="space">${candidate.programmeClass + ` - ` + candidate.programmeName}</th>
                             <td class="space" style="text-align: right;">Month & Year</td>
                             <td class="space" style="text-align: right;">:</td>
                             <td class="space" style="text-align: right;">${candidate.lastExamYear}</td>
@@ -1881,10 +1869,10 @@ END CUSTOM STYLE FILE  -->
                                 `
 
 
-                                $.each(sgpa_data, function (index, sgpa) {
-                                    
-                                    semlist.push(sgpa.semesterId);
-                                    candidate_cert +=`<tr>
+                                    $.each(sgpa_data, function (index, sgpa) {
+
+                                        semlist.push(sgpa.semesterId);
+                                        candidate_cert += `<tr>
                                         <th class="border pth" rowspan="1" style="text-align: left;">
                                             &nbsp; Semester : ${sgpa.semesterId} </th>
                                         
@@ -1896,49 +1884,79 @@ END CUSTOM STYLE FILE  -->
                                         </th>
                                     </tr>`
 
-                                    results = results_total.filter((obj) => ('semesterId' in obj) && ($.inArray(obj.semesterId, semlist) !== -1))
-                                    
-                                    $.each(results, function (index, result) {
-                                        let finalContent;
-                                        if (Array.isArray(result.final) && result.final.length === 2) {
-                                            finalContent = `${result.final[0]}<br>${result.final[1]}`;
-                                        } else {
-                                            finalContent = result.final;
-                                        }
-                                        // Determine if the row needs extra margin
-                                        let extraMarginClass = (Array.isArray(result.final) && result.final.length === 2) || (Array.isArray(result.externalMax) && result.externalMax.length === 2) ? 'extra-padding' : '';
-                                        coursename=["Viva voce","Internship","performance"]
+                                        results = results_total.filter((obj) => ('semesterId' in obj) && ($.inArray(obj.semesterId, semlist) !== -1))
 
-                                        candidate_cert +=`<tr>
+                                        $.each(results, function (index, result) {
+                                            let finalContent;
+                                            if (Array.isArray(result.final) && result.final.length === 2) {
+                                                finalContent = `${result.final[0]}<br>${result.final[1]}`;
+                                            } else {
+                                                finalContent = result.final;
+                                            }
+                                            // Determine if the row needs extra margin
+                                            let extraMarginClass = (Array.isArray(result.final) && result.final.length === 2) || (Array.isArray(result.externalMax) && result.externalMax.length === 2) ? 'extra-padding' : '';
+                                            // coursename=["Viva voce","Internship","performance"]
+                                            // ${coursename.reduce((acc, course) => {
+                                            //             return acc.includes(course) ? acc.replace(course, `<br>${course}`) : acc;
+                                            //         }, result.courseName)}
+                                            candidate_cert += `<tr>
                                             <td class="border-l"  ${extraMarginClass}>${result.courseCode}</td>
                                             <td class="border-l ${extraMarginClass}" style="text-align: left;">
-                                                ${coursename.reduce((acc, course) => {
-                                                    return acc.includes(course) ? acc.replace(course, `<br>${course}`) : acc;
-                                                }, result.courseName)}
-                                            </td>
-                                            <td class="border-l"  ${extraMarginClass}>${finalContent}</td>
-                                            <td class="border-l"  ${extraMarginClass}>${result.intern}</td>
-                                            
-                                            <td class="border-l"  ${extraMarginClass}>${result.total}</td>
+                                                ${(() => {
+                                                    let course = result.courseName;
+                                                    if (course.includes("Viva voce")) {
+                                                        course = course.replace("Viva voce", "<br>Viva voce");
+                                                    }
+                                                    if (course.includes("Internship")) {
+                                                        course = course.replace("Internship", "<br>Internship");
+                                                    }
+
+                                                    if (course.includes("performance")) {
+                                                        course = course.replace("Performance", "<br>Performance");
+                                                    }
+
+                                                    if (result.courseName.includes("Performance")) {
+                                                        course += "<br>Performance";
+                                                    }
+                                                    if (result.courseName.includes("Project")) {
+                                                        course += "<br>Viva Voce";
+                                                    }
+
+                                                    return course;
+                                                })()}
+                                                ${(() => {
+                                                    if (result.courseName.includes("Project")) {
+                                                        return `<td class="border-l ${extraMarginClass}">${finalContent} <br>${result.viva}</td>
+                                                            <td class="border-l ${extraMarginClass}">-</td>
+                                                            <td class="border-l ${extraMarginClass}">${Number(finalContent) + Number(result.viva)}</td>`;
+                                                    } else {
+                                                        return `
+                                                            <td class="border-l ${extraMarginClass}">${finalContent}</td>
+                                                            <td class="border-l ${extraMarginClass}">${result.intern}</td>
+                                                            <td class="border-l"  ${extraMarginClass}>${result.total}</td>
+                                                            `;
+
+                                                    }
+                                                })()}
                                             <td class="border-l"  ${extraMarginClass}>${result.grade}</td>
                                         </tr>`
-                                    });
-                                    $('<style>')
-                                    .prop('type', 'text/css')
-                                    .html(`
+                                        });
+                                        $('<style>')
+                                            .prop('type', 'text/css')
+                                            .html(`
                                     .extra-padding {
                                     padding-top: 17px;
                                     padding-bottom: 17px;
                                     }
                                     `)
 
-                                    
-                                    semlist.pop()
-                                    semtotalmax=0
-                                    
+
+                                        semlist.pop()
+                                        semtotalmax = 0
+
                                     });
 
-                                
+
 
 
                                     candidate_cert += `
@@ -1952,15 +1970,15 @@ END CUSTOM STYLE FILE  -->
                                                 <th class="border">Max Marks</th>
                                             </tr>`
                                     $.each(sgpa_data, function (index, sgpa) {
-                                    
-                                            candidate_cert += `
+
+                                        candidate_cert += `
                                                 <tr>
                                                     <td class="border pth">Semester ${sgpa.semester}</td>
                                                     <td class="border pth">${sgpa.total}</td>
                                                     <td class="border pth">${sgpa.maxMark}</td>
                                                 </tr>`
-                                            
-                                        
+
+
                                     });
 
                                     candidate_cert += `
@@ -1972,7 +1990,7 @@ END CUSTOM STYLE FILE  -->
                                         </tr>
                                     `
 
-                                    function NumberToWords(number){
+                                    function NumberToWords(number) {
                                         const words = ["ZERO", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE", "POINT"];
                                         const numberStr = number.toString();
                                         let result = "";
@@ -1987,14 +2005,14 @@ END CUSTOM STYLE FILE  -->
                                         return result.trim();
 
                                     }
-                                    word = NumberToWords(grandtotal) 
+                                    word = NumberToWords(grandtotal)
 
-                                    candidate_cert +=`<tr>
+                                    candidate_cert += `<tr>
                                             <th class="border pth" style="text-align: left; padding-left:10px" colspan="3">
                                                 Aggregate Marks in Words: ${word} </th>  
                                         </tr>`
-                                    
-                                    candidate_cert +=`<tr>
+
+                                    candidate_cert += `<tr>
                                         <th class="border pth" style="text-align: left; padding-left:10px" colspan="3">
                                         Percentage : ${data.percentage} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                                         Grade : ${data.finalgrade}
@@ -2002,12 +2020,12 @@ END CUSTOM STYLE FILE  -->
                                     </tr>`
 
 
-                                $("#scroll").append(candidate_cert);
-                            }              
-                            
-                                         
-                            else if (data.programmeClass == "B.P.Ed" && data.programmeTypeId == 8){
-                                var candidate_cert = `<section class="main">
+                                    $("#scroll").append(candidate_cert);
+                                }
+
+
+                                else if (data.programmeClass == "B.P.Ed" && data.programmeTypeId == 8) {
+                                    var candidate_cert = `<section class="main">
                                    <table>
                                         <tr>
                                             <th style="text-align: left; width: 25% !important;"><img
@@ -2095,20 +2113,20 @@ END CUSTOM STYLE FILE  -->
                                  
                                                 `
 
-                                            var sgpa_data=data.sgpaList;
-                                    
-                                    var semlist = []; 
+                                    var sgpa_data = data.sgpaList;
+
+                                    var semlist = [];
 
                                     $.each(sgpa_data, function (index, sgpa) {
-                                    semlist.push(sgpa.semesterId);
-                                    candidate_cert +=`<tr >
+                                        semlist.push(sgpa.semesterId);
+                                        candidate_cert += `<tr >
                                                 <th class="border pth" colspan="12" style="text-align: left;">
                                                    &nbsp
                                                 SEMESTER : ${sgpa.semesterId} &nbsp - &nbsp SGPA : ${sgpa.sgpa}  </th>
                                                 </tr>`
-                                    results = results_total.filter((obj) => ('semesterId' in obj) && ($.inArray(obj.semesterId, semlist) !== -1))
-                                    $.each(results, function (index, result) {
-                                        candidate_cert +=`<tr>
+                                        results = results_total.filter((obj) => ('semesterId' in obj) && ($.inArray(obj.semesterId, semlist) !== -1))
+                                        $.each(results, function (index, result) {
+                                            candidate_cert += `<tr>
                                             <td class="border-l">${result.courseCode}</td>
                                             <td class="border-l" style="text-align: left;">${result.courseName}</td>
                                             <td class="border-l">${result.credits}</td>
@@ -2120,15 +2138,15 @@ END CUSTOM STYLE FILE  -->
                                             <td class="border-l">${result.creditPoint}</td>
                                         
                                             </tr>`
+                                        });
+
+
+                                        semlist.pop()
+
+
+
                                     });
-
-                                    
-                                    semlist.pop()
-
-                                    
-
-                                });
-                                candidate_cert +=`
+                                    candidate_cert += `
                                     <table class="border" style="text-align:left; font-size: 11px; width: 400px; margin-right: 400px; margin-top: 10px;">
                                         
                                         
@@ -2143,15 +2161,15 @@ END CUSTOM STYLE FILE  -->
                                   `
 
                                     $.each(partwisecourse, function (index, parts) {
-                                    
-                                    candidate_cert += `
+
+                                        candidate_cert += `
                                         <tr>
                                             <td class="border pth">Part ${index}</td>
                                             <td class="border pth">${parts.totalcredits}</td>
                                             <td class="border pth">${parts.totalcreditpoints}</td>
                                         </tr>`
-                                    
-                                
+
+
                                     });
 
                                     candidate_cert += `
@@ -2167,16 +2185,15 @@ END CUSTOM STYLE FILE  -->
                                         </tr>
                                     `
 
-                                    
-                                $("#scroll").append(candidate_cert);
+
+                                    $("#scroll").append(candidate_cert);
                                 }
-                                        
-                        else if (data.programmeGroupId == 4 && data.programmeTypeId == 5)
-                            {
-                                var semlist=[]
-                                var sgpdata = data.sgpaList
-                                
-                    var candidate_cert = `<section class="main">
+
+                                else if (data.programmeGroupId == 4 && data.programmeTypeId == 5) {
+                                    var semlist = []
+                                    var sgpdata = data.sgpaList
+
+                                    var candidate_cert = `<section class="main">
                         <table>
                             <tr>
                                 <th style="text-align: left; width: 25% !important;"><img
@@ -2238,7 +2255,7 @@ END CUSTOM STYLE FILE  -->
                             <tr style="text-align: left;">
                                 <td class="space">Programme</td>
                                 <td class="space">:</td>
-                                <th class="space">${candidate.programmeClass +` - `+ candidate.programmeName}</th>
+                                <th class="space">${candidate.programmeClass + ` - ` + candidate.programmeName}</th>
                                 <td class="space" style="text-align: right;">Month & Year</td>
                                 <td class="space" style="text-align: right;">:</td>
                                 <td class="space" style="text-align: right;">${candidate.lastExamYear}</td>
@@ -2258,38 +2275,38 @@ END CUSTOM STYLE FILE  -->
                                         <th class="border">GRADE POINT</th>
                                         <th class="border">GRADE</th>
                                     </tr>`
-                        
+
 
                                     $.each(sgpdata, function (index, sgpa) {
-                                        console.log("sgpa",sgpa)
+                                        console.log("sgpa", sgpa)
                                         semlist.push(sgpa.semesterId)
-                                        candidate_cert +=`<tr>
+                                        candidate_cert += `<tr>
                         <th class="border pth" style="text-align: center;">Semester ${sgpa.semesterId}</th>
                         <th class="border pth" style="text-align: left;" colspan ="5"></th>
                         </tr>`
 
-             results = results_total.filter((obj) => ('semesterId' in obj) && ($.inArray(obj.semesterId, semlist) !== -1))
+                                        results = results_total.filter((obj) => ('semesterId' in obj) && ($.inArray(obj.semesterId, semlist) !== -1))
 
-             results.sort((a, b) => {
-                const order = [10, 24, 11, 26, 6, 25];
-                
-                // Map 24 to 10 to treat them as the same priority
-                const mapCourseType = (type) => type === 24 ? 10 : type;
+                                        results.sort((a, b) => {
+                                            const order = [10, 24, 11, 26, 6, 25];
 
-                const typeDiff = order.indexOf(mapCourseType(a.courseType)) - order.indexOf(mapCourseType(b.courseType));
+                                            // Map 24 to 10 to treat them as the same priority
+                                            const mapCourseType = (type) => type === 24 ? 10 : type;
 
-                if (typeDiff === 0) {
-                    // Remove spaces before comparing courseCode alphabetically
-                    const codeA = a.courseCode.replace(/\s+/g, '');
-                    const codeB = b.courseCode.replace(/\s+/g, '');
-                    return codeA.localeCompare(codeB);
-                } else {
-                    return typeDiff;
-                }
-                });
+                                            const typeDiff = order.indexOf(mapCourseType(a.courseType)) - order.indexOf(mapCourseType(b.courseType));
+
+                                            if (typeDiff === 0) {
+                                                // Remove spaces before comparing courseCode alphabetically
+                                                const codeA = a.courseCode.replace(/\s+/g, '');
+                                                const codeB = b.courseCode.replace(/\s+/g, '');
+                                                return codeA.localeCompare(codeB);
+                                            } else {
+                                                return typeDiff;
+                                            }
+                                        });
                                         $.each(results, function (index, result) {
-                                          
-                                            candidate_cert +=`<tr>
+
+                                            candidate_cert += `<tr>
                                                 <td class="border-l">${result.courseCode}</td>
                                                 <td class="border-l" style="text-align: left;">${result.courseName}</td>
                                                 <td class="border-l">${result.credits}</td>
@@ -2299,19 +2316,20 @@ END CUSTOM STYLE FILE  -->
                                                 </tr>`
                                         });
 
-                                       
+
 
                                         semlist.pop()
-                                        
-                                        
-                                        });
-                                        passedCourses=results_total
-                                        total=0
-                                        passedCourses.forEach(course => {
 
-                    total += parseFloat(course.credits); })
 
-                                        candidate_cert +=`
+                                    });
+                                    passedCourses = results_total
+                                    total = 0
+                                    passedCourses.forEach(course => {
+
+                                        total += parseFloat(course.credits);
+                                    })
+
+                                    candidate_cert += `
                                     <table id="res" class="border-collapse" style="width: 400px; margin-right: 400px;">
             <tr>
                 <th class=" pth se" style="text-align: left;" colspan="6">Total Credits Earned:</th>
@@ -2339,54 +2357,54 @@ END CUSTOM STYLE FILE  -->
                                     
                                   `
 
-                                       
-            
-
-                                        
-            
 
 
 
-                            
-                    
+
+
+
+
+
+
+
                                     $("#scroll").append(candidate_cert);
-                    }
-
-             
-                            
-                            else{
-                                var grandtotal = 0
-                                var grandtotalmax=0
-                                var sgpa_data = data.sgpaList
-                                console.log(sgpa_data)
-                                console.log(data)
-                                const semlist=[]
-                                var semtotalmax=0
-                                $.each(sgpa_data,function (index,sgpa){
-                                    grandtotal = parseFloat(grandtotal) + parseFloat(sgpa.total)
-                                });
-                                function NumberToWords(number){
-                                    const words = ["ZERO", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE", "POINT"];
-                                    const numberStr = number.toString();
-                                    let result = "";
-                                    for (let i = 0; i < numberStr.length; i++) {
-                                        if (numberStr[i] === '.') {
-                                            result += " POINT ";
-                                        } else {
-                                            result += words[parseInt(numberStr[i])];
-                                            result += " ";
-                                        }
-                                    }
-                                    return result.trim();
-
                                 }
 
 
 
+                                else {
+                                    var grandtotal = 0
+                                    var grandtotalmax = 0
+                                    var sgpa_data = data.sgpaList
+                                    console.log(sgpa_data)
+                                    console.log(data)
+                                    const semlist = []
+                                    var semtotalmax = 0
+                                    $.each(sgpa_data, function (index, sgpa) {
+                                        grandtotal = parseFloat(grandtotal) + parseFloat(sgpa.total)
+                                    });
+                                    function NumberToWords(number) {
+                                        const words = ["ZERO", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE", "POINT"];
+                                        const numberStr = number.toString();
+                                        let result = "";
+                                        for (let i = 0; i < numberStr.length; i++) {
+                                            if (numberStr[i] === '.') {
+                                                result += " POINT ";
+                                            } else {
+                                                result += words[parseInt(numberStr[i])];
+                                                result += " ";
+                                            }
+                                        }
+                                        return result.trim();
+
+                                    }
 
 
 
-                                var candidate_cert = `<section class="main">
+
+
+
+                                    var candidate_cert = `<section class="main">
                         <table>
                             <tr>
                                 <th style="text-align: left; width: 25% !important;"><img
@@ -2448,7 +2466,7 @@ END CUSTOM STYLE FILE  -->
                             <tr style="text-align: left;">
                                 <td class="space">Programme</td>
                                 <td class="space">:</td>
-                                <th class="space">${candidate.programmeClass +` - `+ candidate.programmeName}</th>
+                                <th class="space">${candidate.programmeClass + ` - ` + candidate.programmeName}</th>
                                 <td class="space" style="text-align: right;">Month & Year</td>
                                 <td class="space" style="text-align: right;">:</td>
                                 <td class="space" style="text-align: right;">${candidate.lastExamYear}</td>
@@ -2468,12 +2486,12 @@ END CUSTOM STYLE FILE  -->
                                         <th class="border">Total</th>
                                         <th class="border">Max.Marks</th>
                                     </tr>`
-                        
+
 
                                     $.each(sgpa_data, function (index, sgpa) {
-                                        console.log("====>",sgpa)
+                                        console.log("====>", sgpa)
                                         semlist.push(sgpa.semesterId)
-                                        candidate_cert +=`<tr>
+                                        candidate_cert += `<tr>
                                                     <th class="border pth" style="text-align: center;">Semester ${sgpa.semesterId}</th>
                                                     <th class="border pth" style="text-align: left;" colspan ="5"></th>
                                                     </tr>`
@@ -2494,7 +2512,7 @@ END CUSTOM STYLE FILE  -->
                                             var total = result.externalMax == '-' ? result.internMax : (result.internMax == '-' ? result.externalMax : result.externalMax + result.internMax);
                                             grandtotalmax += total;
                                             semtotalmax += total
-                                            candidate_cert +=`<tr>
+                                            candidate_cert += `<tr>
                                                 <td class="border-l">${result.courseCode}</td>
                                                 <td class="border-l" style="text-align: left;">${result.courseName}</td>
                                                 <td class="border-l">${result.intern}</td>
@@ -2503,52 +2521,52 @@ END CUSTOM STYLE FILE  -->
                                                 <td class="border-l">${total}</td>
                                                 </tr>`
                                         });
-                                        candidate_cert +=`<tr>
+                                        candidate_cert += `<tr>
                                                     <th class="border" style="text-align: right; padding-right : 10px"; colspan ="5";>Semester Total : ${sgpa.total}</th>
                                                     <th class="border pth" style="text-align: center;">${semtotalmax}  </th>
                                                     </tr>`
 
                                         semlist.pop()
-                                        semtotalmax=0
-                                        
-                                        });
+                                        semtotalmax = 0
 
-                                        candidate_cert +=
-                                            `<tr>
+                                    });
+
+                                    candidate_cert +=
+                                        `<tr>
                                                 <th class="" style="border-top: 1px solid gray; text-align: center;"> Result : ${result_status}  </th>
                                                 <th class="" style="border-top: 1px solid gray; text-align: right; " colspan ="4"> Grand Total : ${grandtotal}</th>
                                                 <th class="" style="border-top: 1px solid gray; text-align: center">${grandtotalmax}</th>
                                                 
                                             </tr>`
-            
 
-                                        word = NumberToWords(grandtotal)
 
-                                        candidate_cert +=
-                                                `<tr>
+                                    word = NumberToWords(grandtotal)
+
+                                    candidate_cert +=
+                                        `<tr>
                                                     <th class="" style="text-align: right;" colspan="6">( ${word} )</th>  
                                                 </tr>`
-            
 
 
 
-                            
-                    
+
+
+
                                     $("#scroll").append(candidate_cert);
-                    }
+                                }
 
 
 
 
 
-                            
-                    })
-                        
 
-                            }
+                            })
 
 
-                        
+                        }
+
+
+
 
                         else {
                             swal(
@@ -2582,7 +2600,7 @@ END CUSTOM STYLE FILE  -->
 
         });
 
-       
+
         // $(".bd-example-modal-lgsb").on('show.bs.modal', function (e) {
         //     let relatedElement = e.relatedTarget;
         //     dataset = relatedElement.dataset;
@@ -2622,7 +2640,7 @@ END CUSTOM STYLE FILE  -->
         //             max_intern = 0.0
         //         }
         //         // console.log(results)
-               
+
         //         // console.log("maxintern")
         //         // console.log(max_intern)
 

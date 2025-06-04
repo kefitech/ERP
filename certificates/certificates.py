@@ -17784,6 +17784,20 @@ class GenerateUGConsolidate(APIView):
 
                         # BA Honours percentage and Grade classification
                         if (prg_class_id == 7 and prgm_type_id == 12):
+                            plvfaddmrk = PLVFAdditionalMarkEntry.objects.filter(plvf_dfm_mrk__student_semester_course__student_semester__student_details__candidate_code=candidate_code)             
+                            if plvfaddmrk:
+                                # Create a dictionary for quick lookup: {course_code: mark}
+                                add_marks_by_course = {
+                                    j.plvf_dfm_mrk.student_semester_course.prgm_sem_course.course.code: mark_decrypt(j.mark)
+                                    for j in plvfaddmrk
+                                }
+
+                                # Assign the 'viva' mark only if course_code matches
+                                for i in finalmarkdata:
+                                    course_code = i.get('course_code')
+                                    if course_code in add_marks_by_course:
+                                        i['viva'] = add_marks_by_course[course_code]
+                                            
                             total_mark=0
                             for item in mark_dict_list['sgpa_mark']:
                                 total_mark+=float(item["total"])
@@ -22771,7 +22785,6 @@ class MarklistPortal(APIView):
                     _ = list(map(lambda x: x.pop("total", -1), grade_list))
                     finalmarkdata.sort(key=lambda x: x.get("course_code"))
                     
-                    
                     data = {
                         "candidate_name": fullname,
                         "candidate_code": candidate_code,
@@ -27451,11 +27464,7 @@ class MarklistPortal(APIView):
 
                                         j['intern_max'] = i['max_mark']
 
-                        for mrk in finalmarkdata:
-                            # is_pass = is_pass and (mrk.get("gradestatus") == "PASS") #Code commented on 2/4/25 to avoid wrong pass status being taken in
-                            if mrk.get("gradestatus") != "PASS": #Code updated on 28/5/25 to take pass status 
-                                is_pass = False  
-                                break
+                        for mrk in finalmarkdata:                      
                             intern_ = mrk.get("intern", 0.0)
                             intern_max = mrk.get("intern_max", 0.0)
                             intern_min = mrk.get("intern_min", 0.0)
@@ -27619,7 +27628,6 @@ class MarklistPortal(APIView):
                                 )
                             )
                         )
-                    
                         
                         finalmarkdata.sort(key=lambda x: x.get("course_code"))
                         #== Filters all Internal Only Courses from finalmarkdata ==#
@@ -27905,11 +27913,9 @@ class MarklistPortal(APIView):
                                     if(i["course_code"]==j["grade_couser"]):
                                         i["total"]=j["total"]
                                         grand_total+=i["total"]
-                        
-                       
-                       
-                        
-                        
+                                               
+                        is_pass = all(mrk.get("gradestatus") == "PASS" for mrk in finalmarkdata)
+                                
                         
                         data = {
                             "candidate_name": fullname,

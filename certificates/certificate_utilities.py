@@ -135,7 +135,7 @@ def consolidated_grade_card_fetch(finalmarkdata,sgpa_mark,prgm_name):
     addlangcorslist = [item for item in finalmarkdata if item['course_code'] in addlangcors]
     addlangcors_sum_credit_point = sum(float(course['credit_point']) for course in addlangcorslist)
     addlangcors_sum_credits = sum(int(course['credits']) for course in addlangcorslist)
-    addlangccpa=round((addlangcors_sum_credit_point/addlangcors_sum_credits),2)
+    addlangccpa=round((addlangcors_sum_credit_point/addlangcors_sum_credits),2) if addlangcorslist else None #Code updated on 4/6 to check condition when opencorslist is empty
     #-----------------Foundation-course-------------
     funcorslist = [item for item in finalmarkdata if item['course_code'] in funcors]
     funcors_sum_credit_point = sum(float(course['credit_point']) for course in funcorslist)
@@ -422,16 +422,19 @@ def final_pass_month_and_year(sem_list,sgpaserilizer):
                 )),
                 key=lambda y: y['exam']['exam__code']
             )
-
-        month = temp_list[0]['exam']['exam__month']
-        year = temp_list[0]['exam']['exam__year']
-        
-        date_obj = datetime.strptime(f"{month} {year}","%B %Y")
-        if m_n_y_obj < date_obj:
-            m_n_y_obj = date_obj
-            exam_cd = temp_list[0]['exam']['exam__code']
-            exam_name = temp_list[0]['exam']['exam__title']
-
+        if temp_list:
+            month = temp_list[0]['exam']['exam__month']
+            year = temp_list[0]['exam']['exam__year']
+            
+            date_obj = datetime.strptime(f"{month} {year}","%B %Y")
+            if m_n_y_obj < date_obj:
+                m_n_y_obj = date_obj
+                exam_cd = temp_list[0]['exam']['exam__code']
+                exam_name = temp_list[0]['exam']['exam__title']
+        else:
+            m_n_y_obj =m_n_y_obj
+            exam_cd = 'nil'
+            exam_name = 'nil'
     mnth_n_yr = m_n_y_obj.strftime("%B %Y")
 
     return mnth_n_yr,exam_cd,exam_name
