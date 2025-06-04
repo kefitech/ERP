@@ -4353,7 +4353,25 @@
                         `<tr>
             <td class="border-l ${extraMarginClass}">${result.courseCode}</td>
             <td class="border-l ${extraMarginClass}" style="text-align: left;">
-                ${result.courseName.includes('Viva voce') ? result.courseName.replace('Viva voce', '<br>Viva voce') : result.courseName}
+                ${(() => {
+                            let course = result.courseName;
+                            if (course.includes("Viva voce")) {
+                                course = course.replace("Viva voce", "<br>Viva voce");
+                            }
+                            if (result.courseName.includes("Performance")) {
+                                course += "<br>Performance";
+                            }
+                            if (result.courseName.includes("Project")) {
+                                course += "<br>Viva Voce";
+                                if (!isNaN(result.total) && !isNaN(result.final)) {
+                                    const difference = parseFloat(result.total) - parseFloat(result.final);
+                                    finalContent = `${finalContent}<br>${difference}`;
+                                } else {
+                                    finalContent = `${finalContent}<br>-`;
+                                }
+                            }
+                            return course;
+                        })()}
             </td>
             <td class="border-l ${extraMarginClass}">${finalContent}</td>
             <td class="border-l ${extraMarginClass}" id="esamaxmark-cell">${esamaxmark}</td>

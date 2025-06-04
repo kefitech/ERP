@@ -305,7 +305,7 @@ END CUSTOM STYLE FILE  -->
                             <div class="select">
                                 <select class="select-text" required id="students">
                                     <option value="" disabled selected></option>
-                                    
+
                                 </select>
                                 <span class="select-highlight"></span>
                                 <span class="select-bar"></span>
@@ -1048,9 +1048,9 @@ END CUSTOM STYLE FILE  -->
                             $("#prg-grp").append('<option value="" disabled selected></option>');
                             $.each(prg_grps, function (index, prg_grp) {
 
-                                if (prg_grp.id==3){
-                                $("#prg-grp").append(`<option value="${prg_grp.id}">${prg_grp.title}</option>`);
-                            }
+                                if (prg_grp.id == 3) {
+                                    $("#prg-grp").append(`<option value="${prg_grp.id}">${prg_grp.title}</option>`);
+                                }
 
                             })
 
@@ -1278,8 +1278,8 @@ END CUSTOM STYLE FILE  -->
         });
 
         $("#exams").change(function () {
-             // var prgm_sem = '88'
-             $("#submit").prop('disabled', false)
+            // var prgm_sem = '88'
+            $("#submit").prop('disabled', false)
             var prgm = $("#prgms").val();
             var exam = $("#exams").val();
             var clg = $("#clgs").val();
@@ -1302,14 +1302,14 @@ END CUSTOM STYLE FILE  -->
                         if (res.success == true) {
                             var data = res.data;
                             var students = data.students;
-                            
+
                             // console.log(data)
                             $("#students").empty();
                             $("#students").append('<option value="" disabled selected></option>');
 
                             $.each(students, function (index, student) {
 
-                               
+
                                 $("#students").append(`<option value="${student.candidateCode}">${student.candidateCode}</option>`);
 
                             })
@@ -1355,15 +1355,15 @@ END CUSTOM STYLE FILE  -->
                         "prgm": prgm,
                         "exam": exam,
                         "clg": clg,
-                        "prgm_sem":prgm_sem,
-                        "scheme":scheme,
-                        "cancode":cancode
+                        "prgm_sem": prgm_sem,
+                        "scheme": scheme,
+                        "cancode": cancode
 
 
                     },
                     success: (res) => {
 
-                         if (res.success == true) {
+                        if (res.success == true) {
                             var data = res.data;
                             total_data = data;
                             var candidates = data.candidates;
@@ -1379,13 +1379,13 @@ END CUSTOM STYLE FILE  -->
                                 )
                                 return;
                             }
-                        
+
                             // ---------------BA Honours-------------
-                            if (candidates[0].prgmTypeId == 12 && candidates[0].prgmGroupId == 3 && candidates[0].programClassId == 7){
+                            if (candidates[0].prgmTypeId == 12 && candidates[0].prgmGroupId == 3 && candidates[0].programClassId == 7) {
                                 $.each(candidates, function (index, candidate) {
 
                                     var data = candidate;
-                                    
+
                                     var results = data.internalData;
                                     var results_total = data.internalData;
                                     var final_sem = data.isFinalSem;
@@ -1421,12 +1421,12 @@ END CUSTOM STYLE FILE  -->
                                     // //console.log(data)
                                     var candidate_code = data.candidateCode;
                                     var candidate_name = data.candidateName;
-                                    var programme_name = data.programClass+" "+ data.programmeName;
+                                    var programme_name = data.programClass + " " + data.programmeName;
                                     var semester = data.semester;
                                     var month_year = data.examData.examMonth + " " + data.examData.examYear
                                     var sign = data.sign;
 
-                                    var candidate_cert =`<section class="css">
+                                    var candidate_cert = `<section class="css">
                                     <table>
                                         <tr>
                                             <th style="text-align: left; width: 25% !important;"><img
@@ -1505,76 +1505,93 @@ END CUSTOM STYLE FILE  -->
                                                 <th class="border pth">Marks Awarded</th>
                                             </tr>`
 
-                                            $.each(results, function(index, result) {
-    // Check if result.final is a tuple (array in JavaScript)
-    let finalContent;
-    if (Array.isArray(result.final) && result.final.length === 2) {
-        finalContent = `${result.final[0]}<br>${result.final[1]}`;
-    } else {
-        finalContent = result.final;
-    }
+                                    $.each(results, function (index, result) {
+                                        // Check if result.final is a tuple (array in JavaScript)
+                                        let finalContent;
+                                        if (Array.isArray(result.final) && result.final.length === 2) {
+                                            finalContent = `${result.final[0]}<br>${result.final[1]}`;
+                                        } else {
+                                            finalContent = result.final;
+                                        }
 
-    // Check if result.externalMax is a tuple (array in JavaScript)
-    let esamaxmark;
-    if (Array.isArray(result.externalMax) && result.externalMax.length === 2) {
-        esamaxmark = `${result.externalMax[0]}<br>${result.externalMax[1]}`;
-    } else {
-        esamaxmark = result.externalMax;
-    }
+                                        // Check if result.externalMax is a tuple (array in JavaScript)
+                                        let esamaxmark;
+                                        if (Array.isArray(result.externalMax) && result.externalMax.length === 2) {
+                                            esamaxmark = `${result.externalMax[0]}<br>${result.externalMax[1]}`;
+                                        } else {
+                                            esamaxmark = result.externalMax;
+                                        }
 
-    let extraMarginClass = (Array.isArray(result.final) && result.final.length === 2) || (Array.isArray(result.externalMax) && result.externalMax.length === 2) ? 'extra-padding' : '';
+                                        let extraMarginClass = (Array.isArray(result.final) && result.final.length === 2) || (Array.isArray(result.externalMax) && result.externalMax.length === 2) ? 'extra-padding' : '';
 
 
-    candidate_cert +=
-                `<tr>
-                    <td class="border-l ${extraMarginClass}">${result.courseCode}</td>
-                    <td class="border-l ${extraMarginClass}" style="text-align: left;">
-                        ${result.courseName.includes('Viva voce') ? result.courseName.replace('Viva voce', '<br>Viva voce') : result.courseName}
-                    </td>
-                    <td class="border-l ${extraMarginClass}">${finalContent}</td>
-                    <td class="border-l ${extraMarginClass}" id="esamaxmark-cell">${esamaxmark}</td>
-                    <td class="border-l ${extraMarginClass}">${result.intern}</td>
-                    <td class="border-l ${extraMarginClass}">${result.total}</td>
-                    <td class="border-l ${extraMarginClass}">${result.grade}</td>
-                </tr>`
-            
-});
+                                        candidate_cert +=
+                                            `<tr>
+                                            <td class="border-l ${extraMarginClass}">${result.courseCode}</td>
+                                            <td class="border-l ${extraMarginClass}" style="text-align: left;">
+                                                ${(() => {
+                                                let course = result.courseName;
+                                                if (course.includes("Viva voce")) {
+                                                    course = course.replace("Viva voce", "<br>Viva voce");
+                                                }
+                                                if (result.courseName.includes("Performance")) {
+                                                    course += "<br>Performance";
+                                                }
+                                                if (result.courseName.includes("Project")) {
+                                                    course += "<br>Viva Voce";
+                                                    if (!isNaN(result.total) && !isNaN(result.final)) {
+                                                        const difference = parseFloat(result.total) - parseFloat(result.final);
+                                                        finalContent = `${finalContent}<br>${difference}`;
+                                                    } else {
+                                                        finalContent = `${finalContent}<br>-`;
+                                                    }
+                                                }
+                                                return course;
+                                            })()}                    </td>
+                                            <td class="border-l ${extraMarginClass}">${finalContent}</td>
+                                            <td class="border-l ${extraMarginClass}" id="esamaxmark-cell">${esamaxmark}</td>
+                                            <td class="border-l ${extraMarginClass}">${result.intern}</td>
+                                            <td class="border-l ${extraMarginClass}">${result.total}</td>
+                                            <td class="border-l ${extraMarginClass}">${result.grade}</td>
+                                        </tr>`
 
-// CSS to add margin to rows with the 'extra-margin' class
-$('<style>')
-.prop('type', 'text/css')
-.html(`
+                                    });
+
+                                    // CSS to add margin to rows with the 'extra-margin' class
+                                    $('<style>')
+                                        .prop('type', 'text/css')
+                                        .html(`
 .extra-padding {
 padding-top: 17px;
 padding-bottom: 17px;
 }
 `)
-.appendTo('head');
-                    
+                                        .appendTo('head');
 
 
 
-                                        function convertDigitsToWords(number) {
+
+                                    function convertDigitsToWords(number) {
                                         const words = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
                                         var digits = number.toString().split('').map(Number);
                                         var result = digits.map(digit => words[digit]).join(' ');
                                         return result;
-                                        }
-                                        var word = convertDigitsToWords(data.grandTotal);
-                                        mword="("+word+")"
-                                        candidate_cert += 
+                                    }
+                                    var word = convertDigitsToWords(data.grandTotal);
+                                    mword = "(" + word + ")"
+                                    candidate_cert +=
 
                                         `<tr >
-                                                <th class="border pth no-right-border" colspan="1" id="result_hon">${"Result:"+" " +data.resultStatus}</th>
+                                                <th class="border pth no-right-border" colspan="1" id="result_hon">${"Result:" + " " + data.resultStatus}</th>
                                                 
                                                 
-                                                <th class="border pth no-right-border" colspan="4" id="hon_grand">${"Grand Total:"+" " +data.grandTotal +" " + mword}</th>
+                                                <th class="border pth no-right-border" colspan="4" id="hon_grand">${"Grand Total:" + " " + data.grandTotal + " " + mword}</th>
                                                 
                                                 
-                                                <th class="border pth" colspan="2" id="hon_grade">${"Grade Awarded:"+" "+data.sgpaList.sgpaMark[0].grade}</th>
+                                                <th class="border pth" colspan="2" id="hon_grade">${"Grade Awarded:" + " " + data.sgpaList.sgpaMark[0].grade}</th>
                                             </tr>
                                     </table>`
-                                    
+
                                     candidate_cert += `
                                             <table class="border" style="text-align: center; font-size: 12px; position: relative; margin-top: 20px;">
                                         
@@ -1621,7 +1638,7 @@ padding-bottom: 17px;
                                     `
 
 
-                                    candidate_cert +=`<table style="page-break-after: always; margin-top: 10px;">
+                                    candidate_cert += `<table style="page-break-after: always; margin-top: 10px;">
                                     <tr>
                                         <td class="space" style="text-align: left; font-size: 13px; visibility:hidden">
                                             Prepared by : Lorem Ipsum</td>
@@ -1647,84 +1664,84 @@ padding-bottom: 17px;
                                     </section>`
 
                                     $("#scroll").append(candidate_cert);
-                                 
+
 
                                 });
                             }
 
 
 
-                            if (candidates[0].prgmTypeId == 7 && candidates[0].prgmGroupId == 3){
+                            if (candidates[0].prgmTypeId == 7 && candidates[0].prgmGroupId == 3) {
                                 $.each(candidates, function (index, candidate) {
-                                // //console.log(candidate)
+                                    // //console.log(candidate)
 
 
-                                var data = candidate;
-                                var results = data.internalData;
-                                var results_total = data.internalData;
-                                var final_sem = data.isFinalSem;
-                                var result_status = data.resultStatus;
-                                var course_status = data.coursePass;
-                                var sgpa = data.sgpaList.sgpaMark;
-                                var verify = data.verify
-                                // //console.log(results)
-                                if ((results.length == 0)) {
-                                    swal("Warning!",
-                                        "Marklist is not available.",
-                                        "warning");
+                                    var data = candidate;
+                                    var results = data.internalData;
+                                    var results_total = data.internalData;
+                                    var final_sem = data.isFinalSem;
+                                    var result_status = data.resultStatus;
+                                    var course_status = data.coursePass;
+                                    var sgpa = data.sgpaList.sgpaMark;
+                                    var verify = data.verify
+                                    // //console.log(results)
+                                    if ((results.length == 0)) {
+                                        swal("Warning!",
+                                            "Marklist is not available.",
+                                            "warning");
 
-                                    $("#reset").trigger('click')
-                                    return
+                                        $("#reset").trigger('click')
+                                        return
 
-                                }
-                                var qr;
-                                (function () {
-                                    qr = new QRious({
-                                        // element: document.getElementById("qr-code"),
-                                        // size: 97,
-                                        value: verify
+                                    }
+                                    var qr;
+                                    (function () {
+                                        qr = new QRious({
+                                            // element: document.getElementById("qr-code"),
+                                            // size: 97,
+                                            value: verify
 
-                                    });
-                                })();
+                                        });
+                                    })();
 
-                                qr_data = $(qr.image).attr('src');
-
-
-                                var x = document.getElementById("dbl");
-                                x.style.display = "block";
-                                // //console.log(data)
-                                var candidate_code = data.candidateCode;
-                                var candidate_name = data.candidateName;
-                                var programme_name = data.programmeName;
-                                var semester = data.semester;
-                                var month_year = data.examData.examMonth + " " + data.examData.examYear
-                                var sign = data.sign;
-                                var plvf_course_types = [8, 9, 19];
-                                // var apprvl_date = data.apprvlDate.toString()
-
-                                results = results_total.filter((obj) => ('courseType' in obj) && ($.inArray(obj.courseType, plvf_course_types) == -1))
-
-                                results_plvf = results_total.filter((obj) => (!('courseType' in obj)) || ($.inArray(obj.courseType, plvf_course_types) !== -1))
-                                intern_awarded = 0.0
-                                intern_max = 0.0
-                                esa_awarded = 0.0
-                                esa_max = 0.0
-                                esa_min = 0.0
-                                total_awarded = 0.0
-                                total_max = 0.0
-                                total_min = 0.0
-                                var total_cp = 0;
-                                var total_credits = 0
-                                var lang_1 = 0
-                                var lang_2 = 0
-                                var core_crs = 0
-                                var foundation = 0
-                                var open_crs = 0
-                                isAbsent=false
-                                isfinalAbsent=false
+                                    qr_data = $(qr.image).attr('src');
 
 
-                                var candidate_cert = `
+                                    var x = document.getElementById("dbl");
+                                    x.style.display = "block";
+                                    // //console.log(data)
+                                    var candidate_code = data.candidateCode;
+                                    var candidate_name = data.candidateName;
+                                    var programme_name = data.programmeName;
+                                    var semester = data.semester;
+                                    var month_year = data.examData.examMonth + " " + data.examData.examYear
+                                    var sign = data.sign;
+                                    var plvf_course_types = [8, 9, 19];
+                                    // var apprvl_date = data.apprvlDate.toString()
+
+                                    results = results_total.filter((obj) => ('courseType' in obj) && ($.inArray(obj.courseType, plvf_course_types) == -1))
+
+                                    results_plvf = results_total.filter((obj) => (!('courseType' in obj)) || ($.inArray(obj.courseType, plvf_course_types) !== -1))
+                                    intern_awarded = 0.0
+                                    intern_max = 0.0
+                                    esa_awarded = 0.0
+                                    esa_max = 0.0
+                                    esa_min = 0.0
+                                    total_awarded = 0.0
+                                    total_max = 0.0
+                                    total_min = 0.0
+                                    var total_cp = 0;
+                                    var total_credits = 0
+                                    var lang_1 = 0
+                                    var lang_2 = 0
+                                    var core_crs = 0
+                                    var foundation = 0
+                                    var open_crs = 0
+                                    isAbsent = false
+                                    isfinalAbsent = false
+
+
+                                    var candidate_cert = `
                                 <section class="main">
                             <table>
                                 <tr>
@@ -1814,97 +1831,96 @@ padding-bottom: 17px;
                                 
                                 `
 
-                                $.each(results, function (index, result) {
-                                    if ((result.final)=='AB'){
-                                            isfinalAbsent=true
-                                            isAbsent=true
-                                    }
-                                    else{
-                                            isAbsent=false
-                                    }
-                                    if (result.gradePoint >= 9.0){
-                                        grades = "A+"
-                                    }
-                                    else if ((result.gradePoint >= 8.0) && (result.gradePoint < 9.0)){
-                                        grades = "A"
-                                    }
-                                    else if ((result.gradePoint >= 7.0) && (result.gradePoint < 8.0)){
-                                        grades = "B"
-                                    }
-                                    else if ((result.gradePoint >= 6.0) && (result.gradePoint < 7.0)){
-                                        grades = "C"
-                                    }
-                                    else if ((result.gradePoint >= 5.0) && (result.gradePoint < 6.0)){
-                                        grades = "D"
-                                    }
-                                    else if ((result.gradePoint >= 4.0) && (result.gradePoint < 5.0)){
-                                        grades = "E"
-                                    }
-                                    else if (result.gradePoint < 4.0){
-                                        grades = "F"
-                                    }
-                                    var max_intern = result.internMax
-                                    if (max_intern == "-") {
-                                        max_intern = 0.0
-                                    }
-                                    var max_extern = result.externalMax
-                                    if (max_extern == "-") {
-                                        max_extern = 0.0
-                                    }
+                                    $.each(results, function (index, result) {
+                                        if ((result.final) == 'AB') {
+                                            isfinalAbsent = true
+                                            isAbsent = true
+                                        }
+                                        else {
+                                            isAbsent = false
+                                        }
+                                        if (result.gradePoint >= 9.0) {
+                                            grades = "A+"
+                                        }
+                                        else if ((result.gradePoint >= 8.0) && (result.gradePoint < 9.0)) {
+                                            grades = "A"
+                                        }
+                                        else if ((result.gradePoint >= 7.0) && (result.gradePoint < 8.0)) {
+                                            grades = "B"
+                                        }
+                                        else if ((result.gradePoint >= 6.0) && (result.gradePoint < 7.0)) {
+                                            grades = "C"
+                                        }
+                                        else if ((result.gradePoint >= 5.0) && (result.gradePoint < 6.0)) {
+                                            grades = "D"
+                                        }
+                                        else if ((result.gradePoint >= 4.0) && (result.gradePoint < 5.0)) {
+                                            grades = "E"
+                                        }
+                                        else if (result.gradePoint < 4.0) {
+                                            grades = "F"
+                                        }
+                                        var max_intern = result.internMax
+                                        if (max_intern == "-") {
+                                            max_intern = 0.0
+                                        }
+                                        var max_extern = result.externalMax
+                                        if (max_extern == "-") {
+                                            max_extern = 0.0
+                                        }
 
-                                    var total = max_intern + max_extern
-                                    if (total == 0.0) {
-                                        total = "-"
-                                    }
+                                        var total = max_intern + max_extern
+                                        if (total == 0.0) {
+                                            total = "-"
+                                        }
 
 
-                                    // var max_intern = result.internMax
-                                    if (max_intern == "-") {
-                                        max_intern = 0.0
-                                    }
-                                    var max_extern = result.externalMax;
-                                    if (max_extern == "-") {
-                                        max_extern = 0.0
-                                    }
-                                    if (result.intern != "-") {
-                                        intern_awarded += result.intern
-                                    }
-                                    if (result.internMax != "-") {
-                                        intern_max += result.internMax
-                                    }
-                                    if (!isNaN(result.final) && isFinite(result.final)) {
-                                        esa_awarded += result.final
-                                    }
-                                    if (result.externalMax != "-") {
-                                        esa_max += result.externalMax
-                                    }
-                                    if (result.externalMin != "-") {
-                                        esa_min += result.externalMin
-                                    }
-                                    total = result.total
-                                    if (result.total != "-") {
-                                        total_awarded += parseFloat(result.total)
-                                        // total = "-"
-                                    }
-                                    c_max = parseFloat(max_intern) + parseFloat(max_extern)
-                                    total_max += parseFloat(max_intern) + parseFloat(max_extern)
-                                    if (result.courseMin != "-") {
-                                        total_min += result.courseMin
-                                    }
-                                    if (total_max == 0.0) {
-                                        total_max = "-"
-                                    }
+                                        // var max_intern = result.internMax
+                                        if (max_intern == "-") {
+                                            max_intern = 0.0
+                                        }
+                                        var max_extern = result.externalMax;
+                                        if (max_extern == "-") {
+                                            max_extern = 0.0
+                                        }
+                                        if (result.intern != "-") {
+                                            intern_awarded += result.intern
+                                        }
+                                        if (result.internMax != "-") {
+                                            intern_max += result.internMax
+                                        }
+                                        if (!isNaN(result.final) && isFinite(result.final)) {
+                                            esa_awarded += result.final
+                                        }
+                                        if (result.externalMax != "-") {
+                                            esa_max += result.externalMax
+                                        }
+                                        if (result.externalMin != "-") {
+                                            esa_min += result.externalMin
+                                        }
+                                        total = result.total
+                                        if (result.total != "-") {
+                                            total_awarded += parseFloat(result.total)
+                                            // total = "-"
+                                        }
+                                        c_max = parseFloat(max_intern) + parseFloat(max_extern)
+                                        total_max += parseFloat(max_intern) + parseFloat(max_extern)
+                                        if (result.courseMin != "-") {
+                                            total_min += result.courseMin
+                                        }
+                                        if (total_max == 0.0) {
+                                            total_max = "-"
+                                        }
 
-                                    if (result.courseType == 10){
-                                        result.externalMin=result.externalMax * (0.5)
-                                    }
-                                    total_cp += parseFloat(result.creditPoint);
+                                        if (result.courseType == 10) {
+                                            result.externalMin = result.externalMax * (0.5)
+                                        }
+                                        total_cp += parseFloat(result.creditPoint);
 
-                                    total_credits += parseFloat(result.credits);
-                                    if (result.courseType == 1 && lang_1 == 0)
-                                    {
-                                        lang_1+=1
-                                        candidate_cert +=`<tr>
+                                        total_credits += parseFloat(result.credits);
+                                        if (result.courseType == 1 && lang_1 == 0) {
+                                            lang_1 += 1
+                                            candidate_cert += `<tr>
                                     <td class="border-l"></td>
                                     <th class="border-l" style="text-align: left;">Language Course I </th>
                                     <td class="border-l"></td>
@@ -1915,11 +1931,10 @@ padding-bottom: 17px;
                                     <td class="border-l"></td>
                                     <td class="border-l"></td>
                                 </tr>`
-                                    }
-                                    else if(result.courseType == 14 && lang_2 == 0)
-                                    {
-                                    lang_2+=1
-                                    candidate_cert += `<tr>
+                                        }
+                                        else if (result.courseType == 14 && lang_2 == 0) {
+                                            lang_2 += 1
+                                            candidate_cert += `<tr>
                                     <td class="border-l"></td>
                                     <th class="border-l" style="text-align: left;">Language Course II </th>
                                     <td class="border-l"></td>
@@ -1930,11 +1945,10 @@ padding-bottom: 17px;
                                     <td class="border-l"></td>
                                     <td class="border-l"></td>
                                 </tr>`
-                                    }
-                                    else if(result.courseType == 4 && core_crs == 0)
-                                    {
-                                        core_crs+=1
-                                        candidate_cert +=`<tr>
+                                        }
+                                        else if (result.courseType == 4 && core_crs == 0) {
+                                            core_crs += 1
+                                            candidate_cert += `<tr>
                                     <td class="border-l"></td>
                                     <th class="border-l" style="text-align: left;">Core Course </th>
                                     <td class="border-l"></td>
@@ -1944,12 +1958,11 @@ padding-bottom: 17px;
                                     <td class="border-l"></td>
                                     <td class="border-l"></td>
                                     <td class="border-l"></td>
-                                </tr>`  
-                                    }
-                                    else if(result.courseType == 2 && foundation == 0)
-                                    {
-                                        foundation+=1
-                                        candidate_cert +=`<tr>
+                                </tr>`
+                                        }
+                                        else if (result.courseType == 2 && foundation == 0) {
+                                            foundation += 1
+                                            candidate_cert += `<tr>
                                     <td class="border-l"></td>
                                     <th class="border-l" style="text-align: left;">Foundation Course </th>
                                     <td class="border-l"></td>
@@ -1960,11 +1973,10 @@ padding-bottom: 17px;
                                     <td class="border-l"></td>
                                     <td class="border-l"></td>
                                 </tr>`
-                                    }
-                                    else if(result.courseType == 5 && open_crs == 0)
-                                    {
-                                        open_crs+=1
-                                       candidate_cert += `<tr>
+                                        }
+                                        else if (result.courseType == 5 && open_crs == 0) {
+                                            open_crs += 1
+                                            candidate_cert += `<tr>
                                     <td class="border-l"></td>
                                     <th class="border-l" style="text-align: left;">Open Course </th>
                                     <td class="border-l"></td>
@@ -1975,66 +1987,66 @@ padding-bottom: 17px;
                                     <td class="border-l"></td>
                                     <td class="border-l"></td>
                                 </tr>`
-                                    }
-                                    else{}
+                                        }
+                                        else { }
                                         /*   //console.log(result.externalMin)
                                            //console.log(result)*/
-                                    candidate_cert +=
-                                        `<tr>
+                                        candidate_cert +=
+                                            `<tr>
                                             <td class="border-l">${result.courseCode}</td>
                                             <td class="border-l" style="text-align: left;">${result.courseName}</td>
                                             <td class="border-l">${result.credits}</td>
                                             <td class="border-l">${result.final}</td>
                                             <td class="border-l">${result.intern}</td>
-                                            `+(isAbsent?`<td class="border-l">-</td>`:`<td class="border-l">${result.total}</td>`)+`
-                                            `+(isAbsent?`<td class="border-l">-</td>`:`<td class="border-l">${result.gradePoint}</td>`)+`
-                                            `+(isAbsent?`<td class="border-l">-</td>`:`<td class="border-l">${grades}</td>`)+`
-                                            `+(isAbsent?`<td class="border-l">-</td>`:`<td class="border-l">${result.creditPoint}</td>`)+`
+                                            `+ (isAbsent ? `<td class="border-l">-</td>` : `<td class="border-l">${result.total}</td>`) + `
+                                            `+ (isAbsent ? `<td class="border-l">-</td>` : `<td class="border-l">${result.gradePoint}</td>`) + `
+                                            `+ (isAbsent ? `<td class="border-l">-</td>` : `<td class="border-l">${grades}</td>`) + `
+                                            `+ (isAbsent ? `<td class="border-l">-</td>` : `<td class="border-l">${result.creditPoint}</td>`) + `
                                         </tr>`
-                                    
-                                });
+
+                                    });
 
 
-                                if (intern_awarded == 0.0) {
-                                    intern_awarded = "-"
-                                }
-                                if (intern_max == 0.0) {
-                                    intern_max = "-"
-                                }
-                                if (esa_min == 0.0) {
-                                    esa_min = "-"
-                                }
-                                if (total_min == 0.0) {
-                                    total_min = "-"
-                                }
-                                if (esa_awarded == 0.0) {
-                                    esa_awarded = "-"
-                                }
-                                if (esa_max == 0.0) {
-                                    esa_max = "-"
-                                }
-                                if (esa_min == 0.0) {
-                                    esa_min = "-"
-                                }
-                                if (esa_awarded == 0.0) {
-                                    esa_awarded = "-"
-                                }
-                                if (esa_max == 0.0) {
-                                    esa_max = "-"
-                                }
-                                if (esa_min == 0.0) {
-                                    esa_min = "-"
-                                }
-                                esa_min = esa_max * (0.5)
-                                // total_awarded = max_intern + max_extern
-                                if (total_awarded == 0) {
-                                    total_awarded = "-"
-                                }
+                                    if (intern_awarded == 0.0) {
+                                        intern_awarded = "-"
+                                    }
+                                    if (intern_max == 0.0) {
+                                        intern_max = "-"
+                                    }
+                                    if (esa_min == 0.0) {
+                                        esa_min = "-"
+                                    }
+                                    if (total_min == 0.0) {
+                                        total_min = "-"
+                                    }
+                                    if (esa_awarded == 0.0) {
+                                        esa_awarded = "-"
+                                    }
+                                    if (esa_max == 0.0) {
+                                        esa_max = "-"
+                                    }
+                                    if (esa_min == 0.0) {
+                                        esa_min = "-"
+                                    }
+                                    if (esa_awarded == 0.0) {
+                                        esa_awarded = "-"
+                                    }
+                                    if (esa_max == 0.0) {
+                                        esa_max = "-"
+                                    }
+                                    if (esa_min == 0.0) {
+                                        esa_min = "-"
+                                    }
+                                    esa_min = esa_max * (0.5)
+                                    // total_awarded = max_intern + max_extern
+                                    if (total_awarded == 0) {
+                                        total_awarded = "-"
+                                    }
 
 
 
 
-                                candidate_cert += `
+                                    candidate_cert += `
                                 
                                 <tr>
                                 <th style="border: 1px solid gray; text-align:center" class="pth" colspan="2">
@@ -2045,76 +2057,76 @@ padding-bottom: 17px;
                                 <th style="border: 1px solid gray; text-align:center" class="pth"></th>
                                 <th style="border: 1px solid gray; text-align:center" class="pth"></th>
                                 <th style="border: 1px solid gray; text-align:center" class="pth"></th>
-                                `+(isfinalAbsent?`<th style="border: 1px solid gray; text-align:center" class="pth">-</th>`:`<th style="border: 1px solid gray; text-align:center" class="pth">${total_cp.toFixed(1)}</th>`)+`
+                                `+ (isfinalAbsent ? `<th style="border: 1px solid gray; text-align:center" class="pth">-</th>` : `<th style="border: 1px solid gray; text-align:center" class="pth">${total_cp.toFixed(1)}</th>`) + `
                                 
                                 </tr>`
 
 
 
-                                intern_awarded = 0.0
-                                intern_max = 0.0
-                                esa_awarded = 0.0
-                                esa_max = 0.0
-                                esa_min = 0.0
-                                total_awarded = 0.0
-                                total_max = 0.0
-                                total_min = 0.0
-                                var total_cp = 0;
-                                var total_credits = 0;
-                              
-                                $.each(results_plvf, function (index, result) {
-                                   
-                                    var max_intern = result.internMax
-                                    if (max_intern == "-") {
-                                        max_intern = 0.0
-                                    }
-                                    var max_extern = result.externalMax;
-                                    if (max_extern == "-") {
-                                        max_extern = 0.0
-                                    }
+                                    intern_awarded = 0.0
+                                    intern_max = 0.0
+                                    esa_awarded = 0.0
+                                    esa_max = 0.0
+                                    esa_min = 0.0
+                                    total_awarded = 0.0
+                                    total_max = 0.0
+                                    total_min = 0.0
+                                    var total_cp = 0;
+                                    var total_credits = 0;
 
-                                    if (result.intern != "-") {
-                                        intern_awarded += result.intern
-                                    }
-                                    if (result.internMax != "-") {
-                                        intern_max += result.internMax
-                                    }
-                                    if (!isNaN(result.final) && isFinite(result.final)) {
-                                        esa_awarded += result.final
-                                    }
-                                    if (result.externalMax != "-") {
-                                        esa_max += result.externalMax
-                                    }
-                                    if (result.externalMin != "-") {
-                                        esa_min += result.externalMin
-                                    }
-                                    total = result.total
-                                    if (result.total != "-") {
-                                        total_awarded += parseFloat(result.total)
-                                        // total = "-"
-                                    }
-                                    c_max = parseFloat(max_intern) + parseFloat(max_extern)
-                                    total_max += parseFloat(max_intern) + parseFloat(max_extern)
-                                    if (result.courseMin != "-") {
-                                        total_min += result.courseMin
-                                    }
-                                    if (c_max == 0.0) {
-                                        c_max = "-"
-                                    }
+                                    $.each(results_plvf, function (index, result) {
 
+                                        var max_intern = result.internMax
+                                        if (max_intern == "-") {
+                                            max_intern = 0.0
+                                        }
+                                        var max_extern = result.externalMax;
+                                        if (max_extern == "-") {
+                                            max_extern = 0.0
+                                        }
 
-                                    if (total_max == 0.0) {
-                                        total_max = "-"
-                                    }
-                                    if (total_awarded == 0.0) {
-                                        total_awarded = "-"
-                                    }
-                                    
-                                   
+                                        if (result.intern != "-") {
+                                            intern_awarded += result.intern
+                                        }
+                                        if (result.internMax != "-") {
+                                            intern_max += result.internMax
+                                        }
+                                        if (!isNaN(result.final) && isFinite(result.final)) {
+                                            esa_awarded += result.final
+                                        }
+                                        if (result.externalMax != "-") {
+                                            esa_max += result.externalMax
+                                        }
+                                        if (result.externalMin != "-") {
+                                            esa_min += result.externalMin
+                                        }
+                                        total = result.total
+                                        if (result.total != "-") {
+                                            total_awarded += parseFloat(result.total)
+                                            // total = "-"
+                                        }
+                                        c_max = parseFloat(max_intern) + parseFloat(max_extern)
+                                        total_max += parseFloat(max_intern) + parseFloat(max_extern)
+                                        if (result.courseMin != "-") {
+                                            total_min += result.courseMin
+                                        }
+                                        if (c_max == 0.0) {
+                                            c_max = "-"
+                                        }
 
 
-                                    candidate_cert +=
-                                        `<tr>
+                                        if (total_max == 0.0) {
+                                            total_max = "-"
+                                        }
+                                        if (total_awarded == 0.0) {
+                                            total_awarded = "-"
+                                        }
+
+
+
+
+                                        candidate_cert +=
+                                            `<tr>
                                         <td class="border-l">${result.courseCode}</td>
                                         <td class="border-l" style="text-align: left;">${result.courseName}</td>
                                         <td class="border-l">${result.intern}</td>
@@ -2129,60 +2141,60 @@ padding-bottom: 17px;
                                     </tr>
                                        `
 
-                                });
+                                    });
 
 
 
 
-                                if (intern_awarded == 0.0) {
-                                    intern_awarded = "-"
-                                }
-                                if (intern_max == 0.0) {
-                                    intern_max = "-"
-                                }
-                                if (esa_min == 0.0) {
-                                    esa_min = "-"
-                                }
+                                    if (intern_awarded == 0.0) {
+                                        intern_awarded = "-"
+                                    }
+                                    if (intern_max == 0.0) {
+                                        intern_max = "-"
+                                    }
+                                    if (esa_min == 0.0) {
+                                        esa_min = "-"
+                                    }
 
-                                if (total_min == 0.0) {
-                                    total_min = "-"
-                                }
-                                if (esa_awarded == 0.0) {
-                                    esa_awarded = "-"
-                                }
-                                if (esa_max == 0.0) {
-                                    esa_max = "-"
-                                }
-                                if (esa_min == 0.0) {
-                                    esa_min = "-"
-                                }
-                                if (esa_awarded == 0.0) {
-                                    esa_awarded = "-"
-                                }
-                                if (esa_max == 0.0) {
-                                    esa_max = "-"
-                                }
-                                if (esa_min == 0.0) {
-                                    esa_min = "-"
-                                }
+                                    if (total_min == 0.0) {
+                                        total_min = "-"
+                                    }
+                                    if (esa_awarded == 0.0) {
+                                        esa_awarded = "-"
+                                    }
+                                    if (esa_max == 0.0) {
+                                        esa_max = "-"
+                                    }
+                                    if (esa_min == 0.0) {
+                                        esa_min = "-"
+                                    }
+                                    if (esa_awarded == 0.0) {
+                                        esa_awarded = "-"
+                                    }
+                                    if (esa_max == 0.0) {
+                                        esa_max = "-"
+                                    }
+                                    if (esa_min == 0.0) {
+                                        esa_min = "-"
+                                    }
 
-                                // total_awarded = max_intern + max_extern
-                                if (total_awarded == 0) {
-                                    total_awarded = "-"
-                                }
+                                    // total_awarded = max_intern + max_extern
+                                    if (total_awarded == 0) {
+                                        total_awarded = "-"
+                                    }
 
-                                if (total_max == 0) {
-                                    total_max = "-"
-                                }
+                                    if (total_max == 0) {
+                                        total_max = "-"
+                                    }
 
-                                esa_min = esa_max * (0.4)
-                                total_min = total_max * 0.5
-
-
-                                if (results_plvf.length > 0) {
+                                    esa_min = esa_max * (0.4)
+                                    total_min = total_max * 0.5
 
 
-                                    candidate_cert += `
+                                    if (results_plvf.length > 0) {
+
+
+                                        candidate_cert += `
                             <tr>
                                <th style="border: 1px solid gray; text-align:center" class="pth" colspan="2">
                                 Total</th>
@@ -2192,26 +2204,26 @@ padding-bottom: 17px;
                                 <th style="border: 1px solid gray; text-align:center" class="pth"></th>
                                 <th style="border: 1px solid gray; text-align:center" class="pth"></th>
                                 <th style="border: 1px solid gray; text-align:center" class="pth"></th>
-                                `+(isfinalAbsent?`<th style="border: 1px solid gray; text-align:center" class="pth">-</th>`:`<th style="border: 1px solid gray; text-align:center" class="pth">${total_cp.toFixed(1)}</th>`)+`
+                                `+ (isfinalAbsent ? `<th style="border: 1px solid gray; text-align:center" class="pth">-</th>` : `<th style="border: 1px solid gray; text-align:center" class="pth">${total_cp.toFixed(1)}</th>`) + `
                             </tr>
                                        `;
 
 
-                                }
+                                    }
 
 
 
 
 
 
-                                if ((final_sem && (course_status == "PASSED"))) {
-                                    $.each(sgpa, function (ind, sg) {
+                                    if ((final_sem && (course_status == "PASSED"))) {
+                                        $.each(sgpa, function (ind, sg) {
 
 
 
-                                        candidate_cert +=
+                                            candidate_cert +=
 
-                                            `<tr>
+                                                `<tr>
                                             <td style="border: 1px solid gray; text-align:right" class="pth" colspan="8">
                                                 Semester ${sg.semester}</td>
                                             <td style="border: 1px solid gray; text-align:center" class="pth">
@@ -2222,31 +2234,31 @@ padding-bottom: 17px;
                                                 ${sg.minMark}</td>
                                         </tr>`
 
-                                    });
-                                }
-                                
-                                isPass=false
-                                if(data.resultStatus == "PASSED"){
-                                    isPass=true
-                                }
-                                else{
-                                    isPass=false
-                                }
+                                        });
+                                    }
 
-                                candidate_cert +=
-                                    `<tr>
+                                    isPass = false
+                                    if (data.resultStatus == "PASSED") {
+                                        isPass = true
+                                    }
+                                    else {
+                                        isPass = false
+                                    }
+
+                                    candidate_cert +=
+                                        `<tr>
                                         <th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="2">
                                         Result : ${data.resultStatus}</th>
 
-                                        `+(isPass?`<th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="2">
+                                        `+ (isPass ? `<th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="2">
                                         SCPA : ${sgpa[0] && sgpa[0].sgpa ? sgpa[0].sgpa : '-'}</th>
                                     <th style="border-top: 1px solid gray; text-align:right" class="pth"
                                         colspan="9">
-                                        Grade Awarded : ${sgpa[0] && sgpa[0].grade ? sgpa[0].grade : '-'}</th>`:`<th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="2">
+                                        Grade Awarded : ${sgpa[0] && sgpa[0].grade ? sgpa[0].grade : '-'}</th>` : `<th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="2">
                                         SCPA : -</th>
                                     <th style="border-top: 1px solid gray; text-align:right" class="pth"
                                         colspan="9">
-                                        Grade Awarded : -</th>`)+`
+                                        Grade Awarded : -</th>`) + `
                                     
                                     </tr>
                                 </table>
@@ -2323,7 +2335,7 @@ padding-bottom: 17px;
                                             <td class="space">Audit Course is a Zero Credit Course. Additional Course credit will not be counted for the computation of SCPA.</td>
                                         </tr>
                                     </table> </section >`
-                                $("#scroll").append(candidate_cert);
+                                    $("#scroll").append(candidate_cert);
 
 
 
@@ -2332,110 +2344,110 @@ padding-bottom: 17px;
 
 
 
-                                // $("#style-2").DataTable().row.add([
-                                //     candidate.user,
-                                //     index + 1,
-                                //     candidate.candidateCode,
-                                //     candidate.candidateName,
-                                //     candidate.resultStatus,
-                                //     candidate.generationStatus,
-                                //     candidate.user
+                                    // $("#style-2").DataTable().row.add([
+                                    //     candidate.user,
+                                    //     index + 1,
+                                    //     candidate.candidateCode,
+                                    //     candidate.candidateName,
+                                    //     candidate.resultStatus,
+                                    //     candidate.generationStatus,
+                                    //     candidate.user
 
 
 
 
 
-                                // ]).draw();
+                                    // ]).draw();
 
-                            })
+                                })
 
                             }
 
                             //---------------------- Btech ----------------------//
-                            if (candidates[0].prgmTypeId == 8 && candidates[0].prgmGroupId == 3 && candidates[0].programClassId == 6){
+                            if (candidates[0].prgmTypeId == 8 && candidates[0].prgmGroupId == 3 && candidates[0].programClassId == 6) {
                                 $.each(candidates, function (index, candidate) {
 
-                                var data = candidate;
-                                var results = data.internalData;
-                                var results_total = data.internalData;
-                                var final_sem = data.isFinalSem;
-                                var result_status = data.resultStatus;
-                                var course_status = data.coursePass;
-                                var sgpa = data.sgpaList.sgpaMark;
-                                var verify = data.verify
-                                var total_wgp = 0;
-                                var total_credits = 0;
-                                // //console.log(results)
-                                if ((results.length == 0)) {
-                                    swal("Warning!",
-                                        "Marklist is not available.",
-                                        "warning");
+                                    var data = candidate;
+                                    var results = data.internalData;
+                                    var results_total = data.internalData;
+                                    var final_sem = data.isFinalSem;
+                                    var result_status = data.resultStatus;
+                                    var course_status = data.coursePass;
+                                    var sgpa = data.sgpaList.sgpaMark;
+                                    var verify = data.verify
+                                    var total_wgp = 0;
+                                    var total_credits = 0;
+                                    // //console.log(results)
+                                    if ((results.length == 0)) {
+                                        swal("Warning!",
+                                            "Marklist is not available.",
+                                            "warning");
 
-                                    $("#reset").trigger('click')
-                                    return
+                                        $("#reset").trigger('click')
+                                        return
 
-                                }
-                                var qr;
-                                (function () {
-                                    qr = new QRious({
-                                        // element: document.getElementById("qr-code"),
-                                        // size: 97,
-                                        value: verify
+                                    }
+                                    var qr;
+                                    (function () {
+                                        qr = new QRious({
+                                            // element: document.getElementById("qr-code"),
+                                            // size: 97,
+                                            value: verify
 
+                                        });
+                                    })();
+
+                                    qr_data = $(qr.image).attr('src');
+
+
+                                    var x = document.getElementById("dbl");
+                                    x.style.display = "block";
+                                    // //console.log(data)
+                                    var candidate_code = data.candidateCode;
+                                    var candidate_name = data.candidateName;
+                                    var programme_name = data.programmeName;
+                                    var semester = data.semester;
+                                    var month_year = data.examData.examMonth + " " + data.examData.examYear
+                                    var sign = data.sign;
+                                    var plvf_course_types = [13, 8, 7];
+                                    // var apprvl_date = data.apprvlDate.toString()
+
+                                    results = results_total.filter((obj) => ('courseType' in obj) && ($.inArray(obj.courseType, plvf_course_types) == -1))
+
+                                    results_plvf = results_total.filter((obj) => (!('courseType' in obj)) || ($.inArray(obj.courseType, plvf_course_types) !== -1))
+                                    results_plvf.sort((a, b) => {
+                                        // Handle objects with no courseType by moving them to the end
+                                        if (!('courseType' in a)) return 1;
+                                        if (!('courseType' in b)) return -1;
+
+                                        return plvf_course_types.indexOf(a.courseType) - plvf_course_types.indexOf(b.courseType);
                                     });
-                                })();
+                                    intern_awarded = 0.0
+                                    intern_max = 0.0
+                                    esa_awarded = 0.0
+                                    esa_max = 0.0
+                                    esa_min = 0.0
+                                    total_awarded = 0.0
+                                    total_max = 0.0
+                                    total_min = 0.0
+                                    var total_cp = 0;
+                                    var clg_based = 0
+                                    var community_based = 0
+                                    var school_based = 0
+                                    var programme_name = data.programClass + '  ' + data.programmeName
+                                    //console.log("hiii")
+                                    var qr;
+                                    (function () {
+                                        qr = new QRious({
+                                            // element: document.getElementById("qr-code"),
+                                            // size: 97,
+                                            value: verify
 
-                                qr_data = $(qr.image).attr('src');
+                                        });
+                                    })();
 
-
-                                var x = document.getElementById("dbl");
-                                x.style.display = "block";
-                                // //console.log(data)
-                                var candidate_code = data.candidateCode;
-                                var candidate_name = data.candidateName;
-                                var programme_name = data.programmeName;
-                                var semester = data.semester;
-                                var month_year = data.examData.examMonth + " " + data.examData.examYear
-                                var sign = data.sign;
-                                var plvf_course_types = [13,8,7];
-                                // var apprvl_date = data.apprvlDate.toString()
-
-                                results = results_total.filter((obj) => ('courseType' in obj) && ($.inArray(obj.courseType, plvf_course_types) == -1))
-
-                                results_plvf = results_total.filter((obj) => (!('courseType' in obj)) || ($.inArray(obj.courseType, plvf_course_types) !== -1))
-                                results_plvf.sort((a, b) => {
-                                    // Handle objects with no courseType by moving them to the end
-                                    if (!('courseType' in a)) return 1;
-                                    if (!('courseType' in b)) return -1;
-                                    
-                                    return plvf_course_types.indexOf(a.courseType) - plvf_course_types.indexOf(b.courseType);
-                                });
-                                intern_awarded = 0.0
-                                intern_max = 0.0
-                                esa_awarded = 0.0
-                                esa_max = 0.0
-                                esa_min = 0.0
-                                total_awarded = 0.0
-                                total_max = 0.0
-                                total_min = 0.0
-                                var total_cp = 0;
-                                var clg_based = 0
-                                var community_based = 0
-                                var school_based = 0
-                                var programme_name =   data.programClass + '  '+ data.programmeName 
-                                //console.log("hiii")
-                                var qr;
-                                (function () {
-                                    qr = new QRious({
-                                        // element: document.getElementById("qr-code"),
-                                        // size: 97,
-                                        value: verify
-
-                                    });
-                                })();
-
-                                qr_data = $(qr.image).attr('src');
-                                var candidate_cert = `
+                                    qr_data = $(qr.image).attr('src');
+                                    var candidate_cert = `
                                    <table>
                                     <tr>
                                     <th style="text-align: left; width: 25% !important;"><img
@@ -2502,64 +2514,64 @@ padding-bottom: 17px;
                                 <tbody>
 
                                 `
-                                $.each(results, function (index, result) {
-                                                //console.log(result)
-                                                
-                                                var max_intern = result.internMax
-                                        
-                                                if (max_intern == "-") {
-                                                    max_intern = 0.0
-                                                }
-                                                if (result.credits == null) {
-                                                    //console.log('externam')
-                                                    
-                                                }
-                                                var max_extern = result.externalMax;
-                                                if (max_extern == "-") {
-                                                    max_extern = 0.0
-                                                }
-                                                if (result.intern != "-") {
-                                                    intern_awarded += result.intern
-                                                }
-                                                if (result.internMax != "-") {
-                                                    intern_max += result.internMax
-                                                }
-                                                if (!isNaN(result.final) && isFinite(result.final)) {
-                                                    esa_awarded += result.final
-                                                }
-                                                if (result.externalMax != "-") {
-                                                    esa_max += result.externalMax
-                                                }
-                                                if (result.externalMin != "-") {
-                                                    esa_min += result.externalMin
-                                                }
-                                                total = result.total
-                                                if (result.total != "-") {
-                                                    total_awarded += parseFloat(result.total)
-                                                    // total = "-"
-                                                }
-                                                c_max = parseFloat(max_intern) + parseFloat(max_extern)
-                                                total_max += parseFloat(max_intern) + parseFloat(max_extern)
-                                               
-                                                if (result.courseMin != "-") {
-                                                    total_min += result.courseMin
-                                                }
-                                                if (total_max == 0.0) {
-                                                    total_max = "-"
-                                                }
-                                                if (result.courseType == 10) {
-                                                    // //console.log('777')
-                                                    result.externalMin = result.externalMax * (0.5)
-                                                }
-                                                if (result.courseType == 8) {
-                                                    result.final="-"
-                                                        }
-                                                total_cp += parseFloat(result.creditPoint);
+                                    $.each(results, function (index, result) {
+                                        //console.log(result)
 
-                                                total_credits += parseFloat(result.credits);
-                                                candidate_cert +=
-                                               
-                                                    `<tr>
+                                        var max_intern = result.internMax
+
+                                        if (max_intern == "-") {
+                                            max_intern = 0.0
+                                        }
+                                        if (result.credits == null) {
+                                            //console.log('externam')
+
+                                        }
+                                        var max_extern = result.externalMax;
+                                        if (max_extern == "-") {
+                                            max_extern = 0.0
+                                        }
+                                        if (result.intern != "-") {
+                                            intern_awarded += result.intern
+                                        }
+                                        if (result.internMax != "-") {
+                                            intern_max += result.internMax
+                                        }
+                                        if (!isNaN(result.final) && isFinite(result.final)) {
+                                            esa_awarded += result.final
+                                        }
+                                        if (result.externalMax != "-") {
+                                            esa_max += result.externalMax
+                                        }
+                                        if (result.externalMin != "-") {
+                                            esa_min += result.externalMin
+                                        }
+                                        total = result.total
+                                        if (result.total != "-") {
+                                            total_awarded += parseFloat(result.total)
+                                            // total = "-"
+                                        }
+                                        c_max = parseFloat(max_intern) + parseFloat(max_extern)
+                                        total_max += parseFloat(max_intern) + parseFloat(max_extern)
+
+                                        if (result.courseMin != "-") {
+                                            total_min += result.courseMin
+                                        }
+                                        if (total_max == 0.0) {
+                                            total_max = "-"
+                                        }
+                                        if (result.courseType == 10) {
+                                            // //console.log('777')
+                                            result.externalMin = result.externalMax * (0.5)
+                                        }
+                                        if (result.courseType == 8) {
+                                            result.final = "-"
+                                        }
+                                        total_cp += parseFloat(result.creditPoint);
+
+                                        total_credits += parseFloat(result.credits);
+                                        candidate_cert +=
+
+                                            `<tr>
                                                         <td class="border-l">${result.courseCode}</td>
                                                         <td class="border-l" style="text-align: left;">${result.courseName}</td>
                                                         <td class="border-l">${result.credits}</td>
@@ -2568,70 +2580,70 @@ padding-bottom: 17px;
                                                         <td class="border-l">${result.monthAndYear}</td>
                                                     
                                                     </tr>`
-                                               
-                                            });
 
-                                            intern_awarded = 0.0
-                                            intern_max = 0.0
-                                            esa_awarded = 0.0
-                                            esa_max = 0.0
-                                            esa_min = 0.0
-                                            total_awarded = 0.0
-                                            total_max = 0.0
-                                            total_min = 0.0
-                                            $.each(results_plvf, function (index, result) {
-                                                var max_intern = result.internMax
-                                                if (max_intern == "-") {
-                                                    max_intern = 0.0
-                                                }
-                                                var max_extern = result.externalMax;
-                                                if (max_extern == "-") {
-                                                    max_extern = 0.0
-                                                }
+                                    });
 
-                                                if (result.intern != "-") {
-                                                    intern_awarded += result.intern
-                                                }
-                                                if (result.internMax != "-") {
-                                                    intern_max += result.internMax
-                                                }
-                                                if (!isNaN(result.final) && isFinite(result.final)) {
-                                                    esa_awarded += result.final
-                                                }
-                                                if (result.externalMax != "-") {
-                                                    esa_max += result.externalMax
-                                                }
-                                                if (result.externalMin != "-") {
-                                                    esa_min += result.externalMin
-                                                }
-                                                total = result.total
-                                                if (result.total != "-") {
-                                                    total_awarded += parseFloat(result.total)
-                                                    // total = "-"
-                                                }
-                                                c_max = parseFloat(max_intern) + parseFloat(max_extern)
-                                                total_max += parseFloat(max_intern) + parseFloat(max_extern)
-                                                if (result.courseMin != "-") {
-                                                    total_min += result.courseMin
-                                                }
-                                                if (c_max == 0.0) {
-                                                    c_max = "-"
-                                                }
+                                    intern_awarded = 0.0
+                                    intern_max = 0.0
+                                    esa_awarded = 0.0
+                                    esa_max = 0.0
+                                    esa_min = 0.0
+                                    total_awarded = 0.0
+                                    total_max = 0.0
+                                    total_min = 0.0
+                                    $.each(results_plvf, function (index, result) {
+                                        var max_intern = result.internMax
+                                        if (max_intern == "-") {
+                                            max_intern = 0.0
+                                        }
+                                        var max_extern = result.externalMax;
+                                        if (max_extern == "-") {
+                                            max_extern = 0.0
+                                        }
+
+                                        if (result.intern != "-") {
+                                            intern_awarded += result.intern
+                                        }
+                                        if (result.internMax != "-") {
+                                            intern_max += result.internMax
+                                        }
+                                        if (!isNaN(result.final) && isFinite(result.final)) {
+                                            esa_awarded += result.final
+                                        }
+                                        if (result.externalMax != "-") {
+                                            esa_max += result.externalMax
+                                        }
+                                        if (result.externalMin != "-") {
+                                            esa_min += result.externalMin
+                                        }
+                                        total = result.total
+                                        if (result.total != "-") {
+                                            total_awarded += parseFloat(result.total)
+                                            // total = "-"
+                                        }
+                                        c_max = parseFloat(max_intern) + parseFloat(max_extern)
+                                        total_max += parseFloat(max_intern) + parseFloat(max_extern)
+                                        if (result.courseMin != "-") {
+                                            total_min += result.courseMin
+                                        }
+                                        if (c_max == 0.0) {
+                                            c_max = "-"
+                                        }
 
 
-                                                if (total_max == 0.0) {
-                                                    total_max = "-"
-                                                }
-                                                if (total_awarded == 0.0) {
-                                                    total_awarded = "-"
-                                                }
-                                                if (result.courseType == 8) {
-                                                    result.final="-"
-                                                        }
-                                                
-                                                candidate_cert +=
-                                              
-                                                    `<tr>
+                                        if (total_max == 0.0) {
+                                            total_max = "-"
+                                        }
+                                        if (total_awarded == 0.0) {
+                                            total_awarded = "-"
+                                        }
+                                        if (result.courseType == 8) {
+                                            result.final = "-"
+                                        }
+
+                                        candidate_cert +=
+
+                                            `<tr>
                                                         <td class="border-l">${result.courseCode}</td>
                                                         <td class="border-l" style="text-align: left;">${result.courseName}</td>
                                                         <td class="border-l">${result.credits}</td>
@@ -2640,29 +2652,29 @@ padding-bottom: 17px;
                                                         <td class="border-l">${result.monthAndYear}</td>
                                                     
                                                     </tr>`
-                                                 
-                                            });
 
-                                            let sgpaDisplay = "";
-                                            if (data.resultStatus === "PASSED" && sgpa.length > 0 && sgpa[0]?.sgpa) {
-                                                sgpaDisplay = `${sgpa[0].sgpa}`;
-                                            } else {
-                                                sgpaDisplay = '&nbsp'; // Default or placeholder value
-                                            }
+                                    });
 
-                                            // $.each(sgpa, function (ind, sg) {
-                                            //     //console.log(sg,'sg')
-                                            candidate_cert +=
-                                               `<th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="2">Semester : ${data.resultStatus}</th>
+                                    let sgpaDisplay = "";
+                                    if (data.resultStatus === "PASSED" && sgpa.length > 0 && sgpa[0]?.sgpa) {
+                                        sgpaDisplay = `${sgpa[0].sgpa}`;
+                                    } else {
+                                        sgpaDisplay = '&nbsp'; // Default or placeholder value
+                                    }
+
+                                    // $.each(sgpa, function (ind, sg) {
+                                    //     //console.log(sg,'sg')
+                                    candidate_cert +=
+                                        `<th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="2">Semester : ${data.resultStatus}</th>
                                                 <th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="3"></th>
                                                 <th style="border-top: 1px solid gray; text-align:right" class="pth" colspan="2">SGPA : ${sgpaDisplay}</th>
                                                                         
                                                                     `
 
-                                                    // })
-                                        
-                                                    candidate_cert +=
-                                    `
+                                    // })
+
+                                    candidate_cert +=
+                                        `
                                 <table style="page-break-after: always; margin-top: 10px;">
                                     <tr>
                                         <td class="space" style="text-align: left; font-size: 13px; visibility:hidden">
@@ -2687,78 +2699,78 @@ padding-bottom: 17px;
                                 </table >
                                 
                                     </table> </section >`
-                                $("#scroll").append(candidate_cert);
+                                    $("#scroll").append(candidate_cert);
 
-                             })
+                                })
                             }
-                            
-                            if (candidates[0].prgmTypeId == 8 && candidates[0].prgmGroupId == 3 && candidates[0].programClassId == 15){
+
+                            if (candidates[0].prgmTypeId == 8 && candidates[0].prgmGroupId == 3 && candidates[0].programClassId == 15) {
                                 //console.log('bed')
                                 $.each(candidates, function (index, candidate) {
-                                // //console.log(candidate)
+                                    // //console.log(candidate)
 
-                                var data = candidate;
-                                var results = data.internalData;
-                                var results_total = data.internalData;
-                                var final_sem = data.isFinalSem;
-                                var result_status = data.resultStatus;
-                                var course_status = data.coursePass;
-                                var sgpa = data.sgpaList.sgpaMark;
-                                var verify = data.verify
-                                var total_wgp = 0;
-                                var total_credits = 0;
-                                // //console.log(results)
-                                if ((results.length == 0)) {
-                                    swal("Warning!",
-                                        "Marklist is not available.",
-                                        "warning");
+                                    var data = candidate;
+                                    var results = data.internalData;
+                                    var results_total = data.internalData;
+                                    var final_sem = data.isFinalSem;
+                                    var result_status = data.resultStatus;
+                                    var course_status = data.coursePass;
+                                    var sgpa = data.sgpaList.sgpaMark;
+                                    var verify = data.verify
+                                    var total_wgp = 0;
+                                    var total_credits = 0;
+                                    // //console.log(results)
+                                    if ((results.length == 0)) {
+                                        swal("Warning!",
+                                            "Marklist is not available.",
+                                            "warning");
 
-                                    $("#reset").trigger('click')
-                                    return
+                                        $("#reset").trigger('click')
+                                        return
 
-                                }
-                                var qr;
-                                (function () {
-                                    qr = new QRious({
-                                        // element: document.getElementById("qr-code"),
-                                        // size: 97,
-                                        value: verify
+                                    }
+                                    var qr;
+                                    (function () {
+                                        qr = new QRious({
+                                            // element: document.getElementById("qr-code"),
+                                            // size: 97,
+                                            value: verify
 
-                                    });
-                                })();
+                                        });
+                                    })();
 
-                                qr_data = $(qr.image).attr('src');
+                                    qr_data = $(qr.image).attr('src');
 
 
-                                var x = document.getElementById("dbl");
-                                x.style.display = "block";
-                                // //console.log(data)
-                                var candidate_code = data.candidateCode;
-                                var candidate_name = data.candidateName;
-                                var programme_name = data.programmeName;
-                                var semester = data.semester;
-                                var month_year = data.examData.examMonth + " " + data.examData.examYear
-                                var sign = data.sign;
-                                var plvf_course_types = [8, 9, 19];
-                                // var apprvl_date = data.apprvlDate.toString()
+                                    var x = document.getElementById("dbl");
+                                    x.style.display = "block";
+                                    // //console.log(data)
+                                    var candidate_code = data.candidateCode;
+                                    var candidate_name = data.candidateName;
+                                    var programme_name = data.programmeName;
+                                    var semester = data.semester;
+                                    var month_year = data.examData.examMonth + " " + data.examData.examYear
+                                    var sign = data.sign;
+                                    var plvf_course_types = [8, 9, 19];
+                                    // var apprvl_date = data.apprvlDate.toString()
 
-                                results = results_total.filter((obj) => ('courseType' in obj) && ($.inArray(obj.courseType, plvf_course_types) == -1))
+                                    results = results_total.filter((obj) => ('courseType' in obj) && ($.inArray(obj.courseType, plvf_course_types) == -1))
 
-                                results_plvf = results_total.filter((obj) => (!('courseType' in obj)) || ($.inArray(obj.courseType, plvf_course_types) !== -1))
-                                intern_awarded = 0.0
-                                intern_max = 0.0
-                                esa_awarded = 0.0
-                                esa_max = 0.0
-                                esa_min = 0.0
-                                total_awarded = 0.0
-                                total_max = 0.0
-                                total_min = 0.0
-                                var clg_based = 0
-                                var community_based = 0
-                                var school_based = 0
-                                var semtotal =0
+                                    results_plvf = results_total.filter((obj) => (!('courseType' in obj)) || ($.inArray(obj.courseType, plvf_course_types) !== -1))
+                                    intern_awarded = 0.0
+                                    intern_max = 0.0
+                                    esa_awarded = 0.0
+                                    esa_max = 0.0
+                                    esa_min = 0.0
+                                    total_awarded = 0.0
+                                    total_max = 0.0
+                                    total_min = 0.0
+                                    var clg_based = 0
+                                    var community_based = 0
+                                    var school_based = 0
+                                    var semtotal = 0
 
-                                var candidate_cert = `
+                                    var candidate_cert = `
                                    <table>
                                 <tr>
                                     <th style="text-align: left; width: 25% !important;"><img
@@ -2849,38 +2861,37 @@ padding-bottom: 17px;
                                 
                                 `
 
-                                $.each(results, function (index, result) {
-                    var max_intern = result.internMax
-                    if (result.courseType == 13){
-                        //console.log('13')
-                        //console.log(result.intern,'intern')
-                        //console.log(result.intern * 100,'inernmul')
-                        res=(((result.intern)*100)*0.10) 
-                        //console.log(res)
-                        // result.gradePoint = (result.intern *100
+                                    $.each(results, function (index, result) {
+                                        var max_intern = result.internMax
+                                        if (result.courseType == 13) {
+                                            //console.log('13')
+                                            //console.log(result.intern,'intern')
+                                            //console.log(result.intern * 100,'inernmul')
+                                            res = (((result.intern) * 100) * 0.10)
+                                            //console.log(res)
+                                            // result.gradePoint = (result.intern *100
 
 
-                    }
-                    if (max_intern == "-") {
-                        max_intern = 0.0
-                    }
-                    var max_extern = result.externalMax;
-                    if (max_extern == "-") {
-                        max_extern = 0.0
-                    }
-                    total_wgp+=parseFloat(result.creditPoint);
-                    total_credits+=parseInt(result.credits);
-    
-                    code1  = 'EDU[-\\s]' +semester +  '01';
-                    code2  = 'EDU[-\\s]' + semester + '02';
-                    code3  = 'EDU[-\\s]' + semester + '03';
-                    const college_based_regex = new RegExp('^' + code1);
-                    const school_based_regex = new RegExp('^' + code2);
-                    const community_based_regex = new RegExp('^' + code3);
-                    if (college_based_regex.test(result.courseCode) &&  clg_based== 0 && semester!=4 )
-                    {
-                        clg_based+=1
-                        candidate_cert +=`<tr>
+                                        }
+                                        if (max_intern == "-") {
+                                            max_intern = 0.0
+                                        }
+                                        var max_extern = result.externalMax;
+                                        if (max_extern == "-") {
+                                            max_extern = 0.0
+                                        }
+                                        total_wgp += parseFloat(result.creditPoint);
+                                        total_credits += parseInt(result.credits);
+
+                                        code1 = 'EDU[-\\s]' + semester + '01';
+                                        code2 = 'EDU[-\\s]' + semester + '02';
+                                        code3 = 'EDU[-\\s]' + semester + '03';
+                                        const college_based_regex = new RegExp('^' + code1);
+                                        const school_based_regex = new RegExp('^' + code2);
+                                        const community_based_regex = new RegExp('^' + code3);
+                                        if (college_based_regex.test(result.courseCode) && clg_based == 0 && semester != 4) {
+                                            clg_based += 1
+                                            candidate_cert += `<tr>
                         <td class="border-l"></td>
                         <th class="border-l" style="text-align: left;">College Based Practicals</th>
                         <td class="border-l"></td>
@@ -2891,13 +2902,12 @@ padding-bottom: 17px;
                         <td class="border-l"></td>
                         <td class="border-l"></td>
                         </tr>`
-                    }
-                    // //console.log(clg_crse)
-                    // else{}
-                    else if(school_based_regex.test(result.courseCode) && school_based == 0 && semester!=4 )
-                    {
-                        school_based+=1
-                        candidate_cert +=`<tr>
+                                        }
+                                        // //console.log(clg_crse)
+                                        // else{}
+                                        else if (school_based_regex.test(result.courseCode) && school_based == 0 && semester != 4) {
+                                            school_based += 1
+                                            candidate_cert += `<tr>
                         <td class="border-l"></td>
                         <th class="border-l" style="text-align: left;">School Based Practicals</th>
                         <td class="border-l"></td>
@@ -2908,10 +2918,10 @@ padding-bottom: 17px;
                         <td class="border-l"></td>
                         <td class="border-l"></td>
                     </tr>`
-                    }
-                    else if (community_based_regex.test(result.courseCode) && community_based == 0 && semester!=4 ) {
-                        community_based+=1
-                        candidate_cert +=`<tr>
+                                        }
+                                        else if (community_based_regex.test(result.courseCode) && community_based == 0 && semester != 4) {
+                                            community_based += 1
+                                            candidate_cert += `<tr>
                         <td class="border-l"></td>
                         <th class="border-l" style="text-align: left;">Community Based Practicals</th>
                         <td class="border-l"></td>
@@ -2922,41 +2932,40 @@ padding-bottom: 17px;
                         <td class="border-l"></td>
                         <td class="border-l"></td>
                     </tr>`
-                    } else {
-                       
-                    }
+                                        } else {
 
-                    if ( result.courseType==15 && (result.final =="-" || result.final =='AB'))
-                    {
-                        final = 'AB'
-                        total = result.intern
-                        gradepoint = '-'
-                        creditpoint = '-'
-                        grade = '-'
+                                        }
 
-                    }
-                    else{
-                        
-                        final = result.final
-                        total = result.total
-                        gradepoint = result.gradePoint
-                        creditpoint = result.creditPoint
-                        grade = result.grade
+                                        if (result.courseType == 15 && (result.final == "-" || result.final == 'AB')) {
+                                            final = 'AB'
+                                            total = result.intern
+                                            gradepoint = '-'
+                                            creditpoint = '-'
+                                            grade = '-'
 
-                    }
-                    if (total !="-"){
-                        semtotal+=total
-                    }
-                    
+                                        }
+                                        else {
 
-                    if (gradepoint == 0 && grade == "-"){
-                        credits="-"
-                    }
-                    else{
-                        credits =result.credits
-                    }
-                    candidate_cert += 
-                        `<tr>
+                                            final = result.final
+                                            total = result.total
+                                            gradepoint = result.gradePoint
+                                            creditpoint = result.creditPoint
+                                            grade = result.grade
+
+                                        }
+                                        if (total != "-") {
+                                            semtotal += total
+                                        }
+
+
+                                        if (gradepoint == 0 && grade == "-") {
+                                            credits = "-"
+                                        }
+                                        else {
+                                            credits = result.credits
+                                        }
+                                        candidate_cert +=
+                                            `<tr>
                             <td class="border-l">${result.courseCode}</td>
                             <td class="border-l" style="text-align: left;">${result.courseName}</td>
                             <td class="border-l">${result.intern}</td>
@@ -2967,51 +2976,50 @@ padding-bottom: 17px;
                             <td class="border-l">${credits}</td>
                             <td class="border-l">${creditpoint}</td>
                         </tr>`
-                    
-                    
-                });
-                let roundedTotal = Math.round(semtotal * 10) / 10;
 
-                if (data.sgpaList.sgpaMark.length > 0) {
 
-                    if (data.sgpaList.sgpaMark[0].status==49){
-                        sgpaa=' - '
-                        grade=' - '
-                        total_wgp =' '
-                        grandTotal=' '
-                    }
-                    else if (data.sgpaList.sgpaMark[0].status==48 && data.examTypeCheck === "Regular"){
-                        sgpaa=data.sgpaList.sgpaMark[0].sgpa
-                        grade=data.sgpaList.sgpaMark[0].grade
-                        total_wgp = total_wgp.toFixed(2)
-                        grandTotal = data.grandTotal.toFixed(2)
+                                    });
+                                    let roundedTotal = Math.round(semtotal * 10) / 10;
 
-                    }
-                    else if (data.sgpaList.sgpaMark[0].status==48 && data.examTypeCheck != "Regular"){
-                        sgpaa=data.sgpaList.sgpaMark[0].sgpa
-                        grade=data.sgpaList.sgpaMark[0].grade
-                        total_wgp = "-"
-                        grandTotal = data.grandTotal.toFixed(2)
-                        roundedTotal = "-"
-                        total_credits ="-"
+                                    if (data.sgpaList.sgpaMark.length > 0) {
 
-                    }
-                    else
-                    {}
-                }
-                else{
-                    sgpaa=' - '
-                    grade=' - '
-                    total_wgp ='-'
-                    grandTotal=' '
-                    roundedTotal="-"
-                    total_credits ="-"
-                }
-                
+                                        if (data.sgpaList.sgpaMark[0].status == 49) {
+                                            sgpaa = ' - '
+                                            grade = ' - '
+                                            total_wgp = ' '
+                                            grandTotal = ' '
+                                        }
+                                        else if (data.sgpaList.sgpaMark[0].status == 48 && data.examTypeCheck === "Regular") {
+                                            sgpaa = data.sgpaList.sgpaMark[0].sgpa
+                                            grade = data.sgpaList.sgpaMark[0].grade
+                                            total_wgp = total_wgp.toFixed(2)
+                                            grandTotal = data.grandTotal.toFixed(2)
 
-                // if (data.examTypeCheck === "Regular" && sgpa.length!==0) {
-                    candidate_cert += 
-                   `<tr>
+                                        }
+                                        else if (data.sgpaList.sgpaMark[0].status == 48 && data.examTypeCheck != "Regular") {
+                                            sgpaa = data.sgpaList.sgpaMark[0].sgpa
+                                            grade = data.sgpaList.sgpaMark[0].grade
+                                            total_wgp = "-"
+                                            grandTotal = data.grandTotal.toFixed(2)
+                                            roundedTotal = "-"
+                                            total_credits = "-"
+
+                                        }
+                                        else { }
+                                    }
+                                    else {
+                                        sgpaa = ' - '
+                                        grade = ' - '
+                                        total_wgp = '-'
+                                        grandTotal = ' '
+                                        roundedTotal = "-"
+                                        total_credits = "-"
+                                    }
+
+
+                                    // if (data.examTypeCheck === "Regular" && sgpa.length!==0) {
+                                    candidate_cert +=
+                                        `<tr>
                              <td class="border-l" style="border-top: 1px solid gray;"></td>
                     <th class="border-l" style="text-align: left;border-top: 1px solid gray;">Total</th>
                     <td class="border-l" style="border-top: 1px solid gray;"></td>
@@ -3023,49 +3031,49 @@ padding-bottom: 17px;
                     <td class="border-l" style="border-top: 1px solid gray;">${total_wgp}</td>
                         </tr>`
 
-            // }
+                                    // }
 
 
-                                if (intern_awarded == 0.0) {
-                                    intern_awarded = "-"
-                                }
-                                if (intern_max == 0.0) {
-                                    intern_max = "-"
-                                }
-                                if (esa_min == 0.0) {
-                                    esa_min = "-"
-                                }
-                                if (total_min == 0.0) {
-                                    total_min = "-"
-                                }
-                                if (esa_awarded == 0.0) {
-                                    esa_awarded = "-"
-                                }
-                                if (esa_max == 0.0) {
-                                    esa_max = "-"
-                                }
-                                if (esa_min == 0.0) {
-                                    esa_min = "-"
-                                }
-                                if (esa_awarded == 0.0) {
-                                    esa_awarded = "-"
-                                }
-                                if (esa_max == 0.0) {
-                                    esa_max = "-"
-                                }
-                                if (esa_min == 0.0) {
-                                    esa_min = "-"
-                                }
-                                esa_min = esa_max * (0.5)
-                                // total_awarded = max_intern + max_extern
-                                if (total_awarded == 0) {
-                                    total_awarded = "-"
-                                }
+                                    if (intern_awarded == 0.0) {
+                                        intern_awarded = "-"
+                                    }
+                                    if (intern_max == 0.0) {
+                                        intern_max = "-"
+                                    }
+                                    if (esa_min == 0.0) {
+                                        esa_min = "-"
+                                    }
+                                    if (total_min == 0.0) {
+                                        total_min = "-"
+                                    }
+                                    if (esa_awarded == 0.0) {
+                                        esa_awarded = "-"
+                                    }
+                                    if (esa_max == 0.0) {
+                                        esa_max = "-"
+                                    }
+                                    if (esa_min == 0.0) {
+                                        esa_min = "-"
+                                    }
+                                    if (esa_awarded == 0.0) {
+                                        esa_awarded = "-"
+                                    }
+                                    if (esa_max == 0.0) {
+                                        esa_max = "-"
+                                    }
+                                    if (esa_min == 0.0) {
+                                        esa_min = "-"
+                                    }
+                                    esa_min = esa_max * (0.5)
+                                    // total_awarded = max_intern + max_extern
+                                    if (total_awarded == 0) {
+                                        total_awarded = "-"
+                                    }
 
 
 
 
-                                candidate_cert += `
+                                    candidate_cert += `
                                 
                                <tr>
                                        <th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="4">Semester : ${data.resultStatus}</th>
@@ -3078,65 +3086,65 @@ padding-bottom: 17px;
 
 
 
-                                intern_awarded = 0.0
-                                intern_max = 0.0
-                                esa_awarded = 0.0
-                                esa_max = 0.0
-                                esa_min = 0.0
-                                total_awarded = 0.0
-                                total_max = 0.0
-                                total_min = 0.0
-                                $.each(results_plvf, function (index, result) {
-                                    var max_intern = result.internMax
-                                    if (max_intern == "-") {
-                                        max_intern = 0.0
-                                    }
-                                    var max_extern = result.externalMax;
-                                    if (max_extern == "-") {
-                                        max_extern = 0.0
-                                    }
+                                    intern_awarded = 0.0
+                                    intern_max = 0.0
+                                    esa_awarded = 0.0
+                                    esa_max = 0.0
+                                    esa_min = 0.0
+                                    total_awarded = 0.0
+                                    total_max = 0.0
+                                    total_min = 0.0
+                                    $.each(results_plvf, function (index, result) {
+                                        var max_intern = result.internMax
+                                        if (max_intern == "-") {
+                                            max_intern = 0.0
+                                        }
+                                        var max_extern = result.externalMax;
+                                        if (max_extern == "-") {
+                                            max_extern = 0.0
+                                        }
 
-                                    if (result.intern != "-") {
-                                        intern_awarded += result.intern
-                                    }
-                                    if (result.internMax != "-") {
-                                        intern_max += result.internMax
-                                    }
-                                    if (!isNaN(result.final) && isFinite(result.final)) {
-                                        esa_awarded += result.final
-                                    }
-                                    if (result.externalMax != "-") {
-                                        esa_max += result.externalMax
-                                    }
-                                    if (result.externalMin != "-") {
-                                        esa_min += result.externalMin
-                                    }
-                                    total = result.total
-                                    if (result.total != "-") {
-                                        total_awarded += parseFloat(result.total)
-                                        // total = "-"
-                                    }
-                                    c_max = parseFloat(max_intern) + parseFloat(max_extern)
-                                    total_max += parseFloat(max_intern) + parseFloat(max_extern)
-                                    if (result.courseMin != "-") {
-                                        total_min += result.courseMin
-                                    }
-                                    if (c_max == 0.0) {
-                                        c_max = "-"
-                                    }
-
-
-                                    if (total_max == 0.0) {
-                                        total_max = "-"
-                                    }
-                                    if (total_awarded == 0.0) {
-                                        total_awarded = "-"
-                                    }
+                                        if (result.intern != "-") {
+                                            intern_awarded += result.intern
+                                        }
+                                        if (result.internMax != "-") {
+                                            intern_max += result.internMax
+                                        }
+                                        if (!isNaN(result.final) && isFinite(result.final)) {
+                                            esa_awarded += result.final
+                                        }
+                                        if (result.externalMax != "-") {
+                                            esa_max += result.externalMax
+                                        }
+                                        if (result.externalMin != "-") {
+                                            esa_min += result.externalMin
+                                        }
+                                        total = result.total
+                                        if (result.total != "-") {
+                                            total_awarded += parseFloat(result.total)
+                                            // total = "-"
+                                        }
+                                        c_max = parseFloat(max_intern) + parseFloat(max_extern)
+                                        total_max += parseFloat(max_intern) + parseFloat(max_extern)
+                                        if (result.courseMin != "-") {
+                                            total_min += result.courseMin
+                                        }
+                                        if (c_max == 0.0) {
+                                            c_max = "-"
+                                        }
 
 
+                                        if (total_max == 0.0) {
+                                            total_max = "-"
+                                        }
+                                        if (total_awarded == 0.0) {
+                                            total_awarded = "-"
+                                        }
 
-                                    candidate_cert +=
-                                        `<tr>
+
+
+                                        candidate_cert +=
+                                            `<tr>
                                         <td class="border-l">${result.courseCode}</td>
                                         <td class="border-l" style="text-align: left;">${result.courseName}</td>
                                         <td class="border-l">${result.intern}</td>
@@ -3151,60 +3159,60 @@ padding-bottom: 17px;
                                     </tr>
                                        `
 
-                                });
+                                    });
 
 
 
 
-                                if (intern_awarded == 0.0) {
-                                    intern_awarded = "-"
-                                }
-                                if (intern_max == 0.0) {
-                                    intern_max = "-"
-                                }
-                                if (esa_min == 0.0) {
-                                    esa_min = "-"
-                                }
+                                    if (intern_awarded == 0.0) {
+                                        intern_awarded = "-"
+                                    }
+                                    if (intern_max == 0.0) {
+                                        intern_max = "-"
+                                    }
+                                    if (esa_min == 0.0) {
+                                        esa_min = "-"
+                                    }
 
-                                if (total_min == 0.0) {
-                                    total_min = "-"
-                                }
-                                if (esa_awarded == 0.0) {
-                                    esa_awarded = "-"
-                                }
-                                if (esa_max == 0.0) {
-                                    esa_max = "-"
-                                }
-                                if (esa_min == 0.0) {
-                                    esa_min = "-"
-                                }
-                                if (esa_awarded == 0.0) {
-                                    esa_awarded = "-"
-                                }
-                                if (esa_max == 0.0) {
-                                    esa_max = "-"
-                                }
-                                if (esa_min == 0.0) {
-                                    esa_min = "-"
-                                }
+                                    if (total_min == 0.0) {
+                                        total_min = "-"
+                                    }
+                                    if (esa_awarded == 0.0) {
+                                        esa_awarded = "-"
+                                    }
+                                    if (esa_max == 0.0) {
+                                        esa_max = "-"
+                                    }
+                                    if (esa_min == 0.0) {
+                                        esa_min = "-"
+                                    }
+                                    if (esa_awarded == 0.0) {
+                                        esa_awarded = "-"
+                                    }
+                                    if (esa_max == 0.0) {
+                                        esa_max = "-"
+                                    }
+                                    if (esa_min == 0.0) {
+                                        esa_min = "-"
+                                    }
 
-                                // total_awarded = max_intern + max_extern
-                                if (total_awarded == 0) {
-                                    total_awarded = "-"
-                                }
+                                    // total_awarded = max_intern + max_extern
+                                    if (total_awarded == 0) {
+                                        total_awarded = "-"
+                                    }
 
-                                if (total_max == 0) {
-                                    total_max = "-"
-                                }
+                                    if (total_max == 0) {
+                                        total_max = "-"
+                                    }
 
-                                esa_min = esa_max * (0.4)
-                                total_min = total_max * 0.5
-
-
-                                if (results_plvf.length > 0) {
+                                    esa_min = esa_max * (0.4)
+                                    total_min = total_max * 0.5
 
 
-                                    candidate_cert += `
+                                    if (results_plvf.length > 0) {
+
+
+                                        candidate_cert += `
                             <tr>
                                <th style="border: 1px solid gray; text-align:center" class="pth" colspan="2">
                                 Total</th>
@@ -3219,16 +3227,16 @@ padding-bottom: 17px;
                                        `;
 
 
-                                }
+                                    }
 
 
 
 
 
 
-                                
-                                candidate_cert +=
-                                    `
+
+                                    candidate_cert +=
+                                        `
                                 <table style="page-break-after: always; margin-top: 10px;">
                                     <tr>
                                         <td class="space" style="text-align: left; font-size: 13px; visibility:hidden">
@@ -3253,7 +3261,7 @@ padding-bottom: 17px;
                                 </table >
                                 
                                     </table> </section >`
-                                $("#scroll").append(candidate_cert);
+                                    $("#scroll").append(candidate_cert);
 
 
 
@@ -3262,87 +3270,87 @@ padding-bottom: 17px;
 
 
 
-                                // $("#style-2").DataTable().row.add([
-                                //     candidate.user,
-                                //     index + 1,
-                                //     candidate.candidateCode,
-                                //     candidate.candidateName,
-                                //     candidate.resultStatus,
-                                //     candidate.generationStatus,
-                                //     candidate.user
+                                    // $("#style-2").DataTable().row.add([
+                                    //     candidate.user,
+                                    //     index + 1,
+                                    //     candidate.candidateCode,
+                                    //     candidate.candidateName,
+                                    //     candidate.resultStatus,
+                                    //     candidate.generationStatus,
+                                    //     candidate.user
 
 
 
 
 
-                                // ]).draw();
+                                    // ]).draw();
 
-                            })
-
-                            }
-
+                                })
 
                             }
-                            if (candidates[0].programClassId == 10 || candidates[0].programClassId == 11 || candidates[0].programClassId == 12 ||candidates[0].programClassId == 13){
-
-                                $.each(candidates, function (index, candidate) {
 
 
-                                    var data = candidate;
-                                    var results = data.internalData;
-                                    var results_total = data.internalData;
-                                    var final_sem = data.isFinalSem;
-                                    var result_status = data.resultStatus;
-                                    var course_status = data.coursePass;
-                                    var sgpa = data.sgpaList.sgpaMark;
-                                    var verify = data.verify
-                                    // //console.log(results)
-                                    if ((results.length == 0)) {
-                                        swal("Warning!",
-                                            "Marklist is not available.",
-                                            "warning");
+                        }
+                        if (candidates[0].programClassId == 10 || candidates[0].programClassId == 11 || candidates[0].programClassId == 12 || candidates[0].programClassId == 13) {
 
-                                        $("#reset").trigger('click')
-                                        return
-
-                                    }
-                                    var qr;
-                                    (function () {
-                                        qr = new QRious({
-                                            // element: document.getElementById("qr-code"),
-                                            // size: 97,
-                                            value: verify
-
-                                        });
-                                    })();
-
-                                    qr_data = $(qr.image).attr('src');
+                            $.each(candidates, function (index, candidate) {
 
 
-                                    var x = document.getElementById("dbl");
-                                    x.style.display = "block";
-                                    // //console.log(data)
-                                    var candidate_code = data.candidateCode;
-                                    var candidate_name = data.candidateName;
-                                    var programme_name = data.programmeName;
-                                    var semester = data.semester;
-                                    var month_year = data.examData.examMonth + " " + data.examData.examYear
-                                    var sign = data.sign;
-                                    var plvf_course_types = [];
-                                    // var apprvl_date = data.apprvlDate.toString()
+                                var data = candidate;
+                                var results = data.internalData;
+                                var results_total = data.internalData;
+                                var final_sem = data.isFinalSem;
+                                var result_status = data.resultStatus;
+                                var course_status = data.coursePass;
+                                var sgpa = data.sgpaList.sgpaMark;
+                                var verify = data.verify
+                                // //console.log(results)
+                                if ((results.length == 0)) {
+                                    swal("Warning!",
+                                        "Marklist is not available.",
+                                        "warning");
 
-                                    results = results_total.filter((obj) => ('courseType' in obj) && ($.inArray(obj.courseType, plvf_course_types) == -1))
+                                    $("#reset").trigger('click')
+                                    return
 
-                                    results_plvf = results_total.filter((obj) => (!('courseType' in obj)) || ($.inArray(obj.courseType, plvf_course_types) !== -1))
-                                    intern_awarded = 0.0
-                                    intern_max = 0.0
-                                    esa_awarded = 0.0
-                                    esa_max = 0.0
-                                    esa_min = 0.0
-                                    total_awarded = 0.0
-                                    total_max = 0.0
-                                    total_min = 0.0
-                                    var candidate_cert = `<section class="main">
+                                }
+                                var qr;
+                                (function () {
+                                    qr = new QRious({
+                                        // element: document.getElementById("qr-code"),
+                                        // size: 97,
+                                        value: verify
+
+                                    });
+                                })();
+
+                                qr_data = $(qr.image).attr('src');
+
+
+                                var x = document.getElementById("dbl");
+                                x.style.display = "block";
+                                // //console.log(data)
+                                var candidate_code = data.candidateCode;
+                                var candidate_name = data.candidateName;
+                                var programme_name = data.programmeName;
+                                var semester = data.semester;
+                                var month_year = data.examData.examMonth + " " + data.examData.examYear
+                                var sign = data.sign;
+                                var plvf_course_types = [];
+                                // var apprvl_date = data.apprvlDate.toString()
+
+                                results = results_total.filter((obj) => ('courseType' in obj) && ($.inArray(obj.courseType, plvf_course_types) == -1))
+
+                                results_plvf = results_total.filter((obj) => (!('courseType' in obj)) || ($.inArray(obj.courseType, plvf_course_types) !== -1))
+                                intern_awarded = 0.0
+                                intern_max = 0.0
+                                esa_awarded = 0.0
+                                esa_max = 0.0
+                                esa_min = 0.0
+                                total_awarded = 0.0
+                                total_max = 0.0
+                                total_min = 0.0
+                                var candidate_cert = `<section class="main">
                             <table>
                                 <tr>
                                     <th style="text-align: left; width: 25% !important;"><img
@@ -3414,17 +3422,17 @@ padding-bottom: 17px;
                                             <th class="border pth" rowspan="1">Total</th>
                                         </tr>`
                                 results.sort((a, b) => {
-                                            const endsWithAorB = (code) => /(A1|A2|B1|B2)$/.test(code);
-                                            if (endsWithAorB(a.courseCode) && !endsWithAorB(b.courseCode)) {
-                                                return -1;
-                                            } else if (!endsWithAorB(a.courseCode) && endsWithAorB(b.courseCode)) {
-                                                return 1;
-                                            } else if (endsWithAorB(a.courseCode) && endsWithAorB(b.courseCode)) {
-                                                return a.courseCode.localeCompare(b.courseCode);
-                                            } else {
-                                                return a.courseCode.localeCompare(b.courseCode);
-                                            }
-                                        });
+                                    const endsWithAorB = (code) => /(A1|A2|B1|B2)$/.test(code);
+                                    if (endsWithAorB(a.courseCode) && !endsWithAorB(b.courseCode)) {
+                                        return -1;
+                                    } else if (!endsWithAorB(a.courseCode) && endsWithAorB(b.courseCode)) {
+                                        return 1;
+                                    } else if (endsWithAorB(a.courseCode) && endsWithAorB(b.courseCode)) {
+                                        return a.courseCode.localeCompare(b.courseCode);
+                                    } else {
+                                        return a.courseCode.localeCompare(b.courseCode);
+                                    }
+                                });
                                 $.each(results, function (index, result) {
 
                                     var max_intern = result.internMax
@@ -3480,43 +3488,43 @@ padding-bottom: 17px;
                                     }
 
                                     if (result.courseType == 7) {
-                                        if(max_intern == 0){
+                                        if (max_intern == 0) {
                                             result.externalMin = result.externalMax * (0.5)
                                         }
-                                        else{
+                                        else {
                                             result.externalMin = '-'
                                         }
                                     }
-                                    else if(result.courseType != 7){
+                                    else if (result.courseType != 7) {
 
-                                        if(result.courseType == 13){
+                                        if (result.courseType == 13) {
                                             result.externalMin = '-'
-                                        
+
                                         }
-                                        else{
-                                        result.externalMin = result.externalMax * (0.4)
+                                        else {
+                                            result.externalMin = result.externalMax * (0.4)
                                         }
                                     }
-                                    result.courseMin=c_max*(0.5)
+                                    result.courseMin = c_max * (0.5)
                                     candidate_cert +=
 
-                                    `<tr>
+                                        `<tr>
                                         <td class="border-l">${result.courseCode}</td>
                                         <td class="border-l" style="text-align: left;">${result.courseName}</td>
                                         <td class="border-l">${result.intern}</td>
                                         <td class="border-l">${result.final}</td>
                                         <td class="border-l">${result.total}</td>
                                     </tr>`
-                                        
+
 
 
                                 });
-                                var grandTotal=0
+                                var grandTotal = 0
                                 $.each(results, function (index, result) {
-                                            
-                                            grandTotal+=parseFloat(result.total);
-                                    });
-                                grnd_total_html=`Grand Total : ${grandTotal}`
+
+                                    grandTotal += parseFloat(result.total);
+                                });
+                                grnd_total_html = `Grand Total : ${grandTotal}`
                                 function convertDigitsToWords(number) {
                                     const words = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
                                     var digits = number.toString().split('').map(Number);
@@ -3524,12 +3532,12 @@ padding-bottom: 17px;
                                     return result;
                                 }
                                 var word = convertDigitsToWords(grandTotal);
-                                mword="("+word+")"
-                                if (result_status=="FAILED"){
+                                mword = "(" + word + ")"
+                                if (result_status == "FAILED") {
                                     grnd_total_html = ""
-                                    mword=""
+                                    mword = ""
                                 }
-                                
+
 
                                 candidate_cert +=
                                     `<tr>
@@ -3569,79 +3577,79 @@ padding-bottom: 17px;
                                 </table > </section >`
                                 $("#scroll").append(candidate_cert);
 
-                                });
+                            });
 
-                            }
+                        }
 
-                            if(candidates[0].programClassId == 17){
+                        if (candidates[0].programClassId == 17) {
 
-                                $.each(candidates, function (index, candidate) {
-
-
-                                    var data = candidate;
-                                    var results = data.internalData;
-                                    var results_total = data.internalData;
-                                    var final_sem = data.isFinalSem;
-                                    var result_status = data.resultStatus;
-                                    var course_status = data.coursePass;
-                                    var sgpa = data.sgpaList.sgpaMark;
-                                    var verify = data.verify
-                                    var scheme = data.schemeName
-                                    if ((results.length == 0)) {
-                                        swal("Warning!",
-                                            "Marklist is not available.",
-                                            "warning");
-
-                                        $("#reset").trigger('click')
-                                        return
-
-                                    }
-                                    var qr;
-                                    (function () {
-                                        qr = new QRious({
-                                            // element: document.getElementById("qr-code"),
-                                            // size: 97,
-                                            value: verify
-
-                                        });
-                                    })();
-
-                                    qr_data = $(qr.image).attr('src');
+                            $.each(candidates, function (index, candidate) {
 
 
-                                    var x = document.getElementById("dbl");
-                                    x.style.display = "block";
-                                    var candidate_code = data.candidateCode;
-                                    var candidate_name = data.candidateName;
-                                    var programme_name = data.programmeName;
-                                    var semester = data.semester;
-                                    var month_year = data.examData.examMonth + " " + data.examData.examYear
-                                    var sign = data.sign;
-                                    var plvf_course_types = [8,9];
+                                var data = candidate;
+                                var results = data.internalData;
+                                var results_total = data.internalData;
+                                var final_sem = data.isFinalSem;
+                                var result_status = data.resultStatus;
+                                var course_status = data.coursePass;
+                                var sgpa = data.sgpaList.sgpaMark;
+                                var verify = data.verify
+                                var scheme = data.schemeName
+                                if ((results.length == 0)) {
+                                    swal("Warning!",
+                                        "Marklist is not available.",
+                                        "warning");
 
-                                    results = results_total.filter((obj) => ('courseType' in obj) && ($.inArray(obj.courseType, plvf_course_types) == -1))
+                                    $("#reset").trigger('click')
+                                    return
 
-                                    results_plvf = results_total.filter((obj) => (!('courseType' in obj)) || ($.inArray(obj.courseType, plvf_course_types) !== -1))
-                                    
-                                    theory = results_total.filter(obj => 
-                                        obj.hasOwnProperty('courseCode') && 
-                                        (obj.courseCode.includes("CC") || obj.courseCode.includes("EC"))
-                                    );
-                                    
-                                    practicum = results_total.filter(obj => 
-                                        obj.hasOwnProperty('courseCode') && obj.courseCode.includes("PC")
-                                        );
-                                    
-                                    Teaching = results_total.filter(obj => 
-                                        obj.hasOwnProperty('courseCode') && obj.courseCode.includes("TP")
-                                        );
-                                    
-                                    Internship = results_total.filter(obj => 
-                                        obj.hasOwnProperty('courseCode') && obj.courseCode.includes("IN")
-                                        );
+                                }
+                                var qr;
+                                (function () {
+                                    qr = new QRious({
+                                        // element: document.getElementById("qr-code"),
+                                        // size: 97,
+                                        value: verify
+
+                                    });
+                                })();
+
+                                qr_data = $(qr.image).attr('src');
 
 
-                                    var candidate_cert = `<section class="main">
+                                var x = document.getElementById("dbl");
+                                x.style.display = "block";
+                                var candidate_code = data.candidateCode;
+                                var candidate_name = data.candidateName;
+                                var programme_name = data.programmeName;
+                                var semester = data.semester;
+                                var month_year = data.examData.examMonth + " " + data.examData.examYear
+                                var sign = data.sign;
+                                var plvf_course_types = [8, 9];
+
+                                results = results_total.filter((obj) => ('courseType' in obj) && ($.inArray(obj.courseType, plvf_course_types) == -1))
+
+                                results_plvf = results_total.filter((obj) => (!('courseType' in obj)) || ($.inArray(obj.courseType, plvf_course_types) !== -1))
+
+                                theory = results_total.filter(obj =>
+                                    obj.hasOwnProperty('courseCode') &&
+                                    (obj.courseCode.includes("CC") || obj.courseCode.includes("EC"))
+                                );
+
+                                practicum = results_total.filter(obj =>
+                                    obj.hasOwnProperty('courseCode') && obj.courseCode.includes("PC")
+                                );
+
+                                Teaching = results_total.filter(obj =>
+                                    obj.hasOwnProperty('courseCode') && obj.courseCode.includes("TP")
+                                );
+
+                                Internship = results_total.filter(obj =>
+                                    obj.hasOwnProperty('courseCode') && obj.courseCode.includes("IN")
+                                );
+
+
+                                var candidate_cert = `<section class="main">
                                     <table>
                                     <tr>
                                     <th style="text-align: left; width: 25% !important;"><img
@@ -3722,20 +3730,20 @@ padding-bottom: 17px;
                                             <th class="border pth">ESE</th>
                                             <th class="border pth">Total</th>
                                         </tr>`
-                                        if (theory.length > 0) { 
-                                        
-                                        candidate_cert +=
+                                if (theory.length > 0) {
+
+                                    candidate_cert +=
 
                                         `<tr>
                                             <th colspan="12" style="border: 1px solid gray; text-align:center">Part A: Theory Course</th>
                                         </tr>
                                         `
-                                    }
-                                    $.each(theory, function (index, result) {
+                                }
+                                $.each(theory, function (index, result) {
 
-                                        candidate_cert +=
+                                    candidate_cert +=
 
-                                    `<tr>
+                                        `<tr>
                                         <td class="border-l">${result.courseCode}</td>
                                         <td class="border-l" style="text-align: left;">${result.courseName}</td>
                                         <td class="border-l">${result.credits}</td>
@@ -3744,44 +3752,43 @@ padding-bottom: 17px;
                                         <td class="border-l">${result.total}</td>
                                         <td class="border-l">${result.internMax}</td>
                                         <td class="border-l">${result.externalMax}</td>
-                                        <td class="border-l">${
-                                            result.internMax === '-' && result.externalMax === '-'
+                                        <td class="border-l">${result.internMax === '-' && result.externalMax === '-'
                                             ? '' // If both are '-', show nothing
                                             : result.internMax === '-'
-                                            ? result.externalMax // If only internMax is '-', show externalMax
-                                            : result.externalMax === '-'
-                                            ? result.internMax // If only externalMax is '-', show internMax
-                                            : result.internMax + result.externalMax // If both are valid, show the sum
+                                                ? result.externalMax // If only internMax is '-', show externalMax
+                                                : result.externalMax === '-'
+                                                    ? result.internMax // If only externalMax is '-', show internMax
+                                                    : result.internMax + result.externalMax // If both are valid, show the sum
                                         }</td>
                                         <td class="border-l">${result.grade}</td>
                                         <td class="border-l">${result.gradePoint}</td>
                                         <td class="border-l">${result.creditPoint}</td>
                                     </tr>`
-                                        
 
 
-                                    });
 
-                                    if (practicum.length > 0) { 
+                                });
 
-                                    candidate_cert += 
-                                    `<tr>
+                                if (practicum.length > 0) {
+
+                                    candidate_cert +=
+                                        `<tr>
                                         <th colspan="12" style="border: 1px solid gray; text-align:center">Part B: Practicum</th>
                                     </tr>`
-                                     }
-                                    
-                                    let specialCourses = [];
+                                }
 
-                                    $.each(practicum, function (index, result) {
+                                let specialCourses = [];
+
+                                $.each(practicum, function (index, result) {
                                     // If the courseCode matches any of the special ones, push to specialCourses array
-                                    if (result.courseCode === "BPEDI PC 3110" || 
-                                        result.courseCode === "BPEDI PC 3210" || 
+                                    if (result.courseCode === "BPEDI PC 3110" ||
+                                        result.courseCode === "BPEDI PC 3210" ||
                                         result.courseCode === "BPEDI PC 3310") {
-                                        
+
                                         specialCourses.push(result);
                                     } else {
                                         // Append all other rows first to candidate_cert
-                                        candidate_cert += 
+                                        candidate_cert +=
                                             `<tr>
                                                 <td class="border-l">${result.courseCode}</td>
                                                 <td class="border-l" style="text-align: left;">${result.courseName}</td>
@@ -3791,15 +3798,14 @@ padding-bottom: 17px;
                                                 <td class="border-l">${result.total}</td>
                                                 <td class="border-l">${result.internMax}</td>
                                                 <td class="border-l">${result.externalMax}</td>
-                                                <td class="border-l">${
-                                                    result.internMax === '-' && result.externalMax === '-'
-                                                    ? '' // If both are '-', show nothing
-                                                    : result.internMax === '-'
+                                                <td class="border-l">${result.internMax === '-' && result.externalMax === '-'
+                                                ? '' // If both are '-', show nothing
+                                                : result.internMax === '-'
                                                     ? result.externalMax // If only internMax is '-', show externalMax
                                                     : result.externalMax === '-'
-                                                    ? result.internMax // If only externalMax is '-', show internMax
-                                                    : result.internMax + result.externalMax // If both are valid, show the sum
-                                                }</td>
+                                                        ? result.internMax // If only externalMax is '-', show internMax
+                                                        : result.internMax + result.externalMax // If both are valid, show the sum
+                                            }</td>
                                                 <td class="border-l">${result.grade}</td>
                                                 <td class="border-l">${result.gradePoint}</td>
                                                 <td class="border-l">${result.creditPoint}</td>
@@ -3809,7 +3815,7 @@ padding-bottom: 17px;
 
                                 // Now append the special course rows at the end to candidate_cert
                                 $.each(specialCourses, function (index, result) {
-                                    candidate_cert += 
+                                    candidate_cert +=
                                         `<tr>
                                             <td class="border-l">${result.courseCode}</td>
                                             <td class="border-l" style="text-align: left;">${result.courseName}</td>
@@ -3819,32 +3825,31 @@ padding-bottom: 17px;
                                             <td class="border-l">${result.total}</td>
                                             <td class="border-l">${result.internMax}</td>
                                             <td class="border-l">${result.externalMax}</td>
-                                            <td class="border-l">${
-                                                result.internMax === '-' && result.externalMax === '-'
-                                                ? '' // If both are '-', show nothing
-                                                : result.internMax === '-'
+                                            <td class="border-l">${result.internMax === '-' && result.externalMax === '-'
+                                            ? '' // If both are '-', show nothing
+                                            : result.internMax === '-'
                                                 ? result.externalMax // If only internMax is '-', show externalMax
                                                 : result.externalMax === '-'
-                                                ? result.internMax // If only externalMax is '-', show internMax
-                                                : result.internMax + result.externalMax // If both are valid, show the sum
-                                            }</td>
+                                                    ? result.internMax // If only externalMax is '-', show internMax
+                                                    : result.internMax + result.externalMax // If both are valid, show the sum
+                                        }</td>
                                             <td class="border-l">${result.grade}</td>
                                             <td class="border-l">${result.gradePoint}</td>
                                             <td class="border-l">${result.creditPoint}</td>
                                         </tr>`;
                                 });
 
-                                        if (Teaching.length > 0) { 
+                                if (Teaching.length > 0) {
 
-                                        candidate_cert += 
-                                    `<tr>
+                                    candidate_cert +=
+                                        `<tr>
                                         <th colspan="12" style="border: 1px solid gray; text-align:center">Part C: Teaching Practice</th>
                                     </tr>`
-                                    }
+                                }
 
-                                    $.each(Teaching, function (index, result) {
+                                $.each(Teaching, function (index, result) {
 
-                                        candidate_cert +=
+                                    candidate_cert +=
 
                                         `<tr>
                                         <td class="border-l">${result.courseCode}</td>
@@ -3855,14 +3860,13 @@ padding-bottom: 17px;
                                         <td class="border-l">${result.total}</td>
                                         <td class="border-l">${result.internMax}</td>
                                         <td class="border-l">${result.externalMax}</td>
-                                        <td class="border-l">${
-                                            result.internMax === '-' && result.externalMax === '-'
+                                        <td class="border-l">${result.internMax === '-' && result.externalMax === '-'
                                             ? '' // If both are '-', show nothing
                                             : result.internMax === '-'
-                                            ? result.externalMax // If only internMax is '-', show externalMax
-                                            : result.externalMax === '-'
-                                            ? result.internMax // If only externalMax is '-', show internMax
-                                            : result.internMax + result.externalMax // If both are valid, show the sum
+                                                ? result.externalMax // If only internMax is '-', show externalMax
+                                                : result.externalMax === '-'
+                                                    ? result.internMax // If only externalMax is '-', show internMax
+                                                    : result.internMax + result.externalMax // If both are valid, show the sum
                                         }</td>
                                         <td class="border-l">${result.grade}</td>
                                         <td class="border-l">${result.gradePoint}</td>
@@ -3871,17 +3875,17 @@ padding-bottom: 17px;
 
 
 
-                                        });
-                                        if (Teaching.length > 0) { 
-                                        candidate_cert += 
-                                    `<tr>
+                                });
+                                if (Teaching.length > 0) {
+                                    candidate_cert +=
+                                        `<tr>
                                         <th colspan="12" style="border: 1px solid gray; text-align:center">Part E: Internship</th>
                                     </tr>`
                                 }
 
-                                    $.each(Internship, function (index, result) {
+                                $.each(Internship, function (index, result) {
 
-                                        candidate_cert +=
+                                    candidate_cert +=
 
                                         `<tr>
                                         <td class="border-l">${result.courseCode}</td>
@@ -3900,7 +3904,7 @@ padding-bottom: 17px;
 
 
 
-                                        });
+                                });
 
 
 
@@ -3908,20 +3912,20 @@ padding-bottom: 17px;
 
 
 
-                                        if (data.resultStatus=="PASSED"){
-                                            sgpa =data.sgpaList.sgpaMark[0].sgpa
-                                            grade = data.sgpaList.sgpaMark[0].grade
-                                            totalcreditpoints = data.totalcreditpoints
-                                        }
-                                        else{
-                                            sgpa = "-"
-                                            grade = "-"
-                                            totalcreditpoints = "-"
-                                        }
+                                if (data.resultStatus == "PASSED") {
+                                    sgpa = data.sgpaList.sgpaMark[0].sgpa
+                                    grade = data.sgpaList.sgpaMark[0].grade
+                                    totalcreditpoints = data.totalcreditpoints
+                                }
+                                else {
+                                    sgpa = "-"
+                                    grade = "-"
+                                    totalcreditpoints = "-"
+                                }
 
 
-                                        candidate_cert += 
-                                        `<tr>
+                                candidate_cert +=
+                                    `<tr>
                                             <th colspan="2" style="border: 1px solid gray; text-align:right">Total Credit</th>
                                             <td style="border: 1px solid gray; text-align:center">${data.totalcredits}</td>
                                             <th colspan="6" style="border: 1px solid gray;"</th>
@@ -3959,17 +3963,17 @@ padding-bottom: 17px;
                                         </tr>
                                         </table > </section >`
 
-                                    $("#scroll").append(candidate_cert);
+                                $("#scroll").append(candidate_cert);
 
 
-                                    });
-
-                                                                    
-
+                            });
 
 
 
-                                } 
+
+
+
+                        }
 
 
 
@@ -4144,7 +4148,7 @@ padding-bottom: 17px;
                     max_intern = 0.0
                 }
                 // //console.log(results)
-               
+
                 // //console.log("maxintern")
                 // //console.log(max_intern)
 
