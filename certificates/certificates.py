@@ -4091,7 +4091,6 @@ class PercentageCertificate(APIView):
                                 "sgpa_mark":sgpa,
 
                         }
-                        print(data)
                         complete_data.append(data)
                 complete_data = list(unique_everseen(complete_data))
             elif prg_grp_id==3:
@@ -7436,7 +7435,6 @@ class UGMarkListGenerate(APIView):
                     complete_data.append(data)
 
                 complete_data = list(unique_everseen(complete_data))
-                print(complete_data,'1111')
                 return format_response(
                     True,
                     FETCH_SUCCESS_MSG,
@@ -10499,10 +10497,10 @@ class UG_ProvisionalCandidates(APIView):
                                     parameter__title="Aggregate Marks",
                                 ).first()
                             )
-                                                
+                                     
                             pgm_grp = prgmsem.programme.programme_group.id
                             pgm_cls_id = prgmsem.programme.programme_class.id
-
+                                 
                             
                             if (pgm_grp == PG_PGM and pgm_cls_id != MPES) or pgm_cls_id in [BCOM_LLB, BA_LLB, BBA_LLB, LLB]:
                                 if reg_obj:
@@ -10511,7 +10509,13 @@ class UG_ProvisionalCandidates(APIView):
                                 else:
                                     # aggr_mark = 5000
                                     return format_response(False,"Aggregate Mark Not Available",{},status_code=status.HTTP_200_OK,)
-                            
+                            elif pgm_cls_id == BA_HON and prgm_type_id.id == BA_HONOURS:                              
+                                if reg_obj:
+                                    aggr_mark = float(reg_obj.parameter_value)
+                                    per = (gnd_total / aggr_mark) * 100
+                                    grade_class = find_honours_grade(per)
+                                else:
+                                    return format_response(False,"Aggregate Mark Not Available",{},status_code=status.HTTP_200_OK,)
                             elif prg_class_id == 6:
                                 
                                 grade_class = b_tech_class(credit_result,total_credit)
@@ -14377,7 +14381,6 @@ class GenerateUGConsolidate(APIView):
                                 electivecreditpoints=0
                                 corecreditpoints=0
                                 for sgpa in mark_dict_list['sgpa_mark']:
-                                    print(sgpa)
                                    
                                     corecreditpoints += float(sgpa["core_credits_earned"])
                                     electivecreditpoints += float(sgpa["elective_credits_earned"])
@@ -16679,7 +16682,9 @@ class GenerateUGConsolidate(APIView):
                                             course_parms_programme_type__course_parms__title__in=[
                                                 "Internal Marks",
                                                 "External Marks",
-                                                "Max Viva Mark"
+                                                "Max Viva Mark",
+                                                "Project Max",
+                                                "Max Performance Mark"
                                             ],
                                             course_parms_programme_type__programme_type_id=prgm_type_id,
                                         )
@@ -19060,7 +19065,6 @@ class BtechDetailedMarklist(APIView):
                         cours_code = (
                             mark.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.code
                         )
-                        print("cours_code",cours_code)
 
 
                         cours_type = (
@@ -29364,7 +29368,7 @@ class ConsolidatedPortal(APIView):
                                 semester_courses.append(course)
                                 sem_dic[semester] = semester_courses
 
-
+                            
                             for key, val in sem_dic.items():
                                 if (prgm_class_id == 7 and prgm_type_id == 12):
                                     crs_temp = (
@@ -29373,7 +29377,9 @@ class ConsolidatedPortal(APIView):
                                             course_parms_programme_type__course_parms__title__in=[
                                                 "Internal Marks",
                                                 "External Marks",
-                                                "Max Viva Mark"
+                                                "Max Viva Mark",
+                                                "Project Max",
+                                                "Max Performance Mark"
                                             ],
                                             course_parms_programme_type__programme_type_id=prgm_type_id,
                                         )
@@ -29386,7 +29392,7 @@ class ConsolidatedPortal(APIView):
                                         )
                                         .aggregate(max_mark=Sum("mrk_flt"))
                                     )
-                                    
+                                   
                                 else:    
                                     crs_temp = (
                                             CourseParamsValue.objects.filter(
@@ -29526,7 +29532,7 @@ class ConsolidatedPortal(APIView):
                                 "sgpa_mark": sgpa_mark,
                             }
 
-
+                        
                         external_data = []
                         new_data = []
                         finalmarkdata = []
@@ -29763,7 +29769,7 @@ class ConsolidatedPortal(APIView):
                                 )
                             )
                             # #f"{is_with_hld=}")
-                            finalmarkdata.sort(key=lambda x: x.get("course_code"))
+                            finalmarkdata.sort(key=lambda x: x.get("course_code"))      
 
                             
                             data = {
@@ -29853,6 +29859,7 @@ class ConsolidatedPortal(APIView):
 
                         finalmarkdata = []
                         coursecodeslist = set()
+                        
                         # Course Pass Minimum
                         crs_prms_value = (
                             CourseParamsValue.objects.filter(
@@ -30314,7 +30321,7 @@ class ConsolidatedPortal(APIView):
                             )
                             == 0
                         )
-
+                        
                         for mrk in finalmarkdata:
                             # (f"{is_pass=}")
                             # (f"{mrk.get('externalstatus')=}")
@@ -30546,7 +30553,7 @@ class ConsolidatedPortal(APIView):
                                 elif course['credits'] in ["", None, 0.0]:
                                     course['credits'] = "-"
 
-
+                        
                         if prg_class_id in LLB_LIST:
                             is_pass=True
                             for i in finalmarkdata:
@@ -30635,8 +30642,7 @@ class ConsolidatedPortal(APIView):
                                 # Aggregate the max_marks for each semester
                                 if semester not in semtotalmax:
                                     semtotalmax[semester] = 0.0
-
-                                semtotalmax[semester] += i["max_marks"]
+                                semtotalmax[semester] += i["max_marks"] if i["max_marks"] != '-' else 0
                             grandtotal_max=0
                             for total in semtotalmax.values():
                                 grandtotal_max += total
@@ -30648,8 +30654,21 @@ class ConsolidatedPortal(APIView):
                             grand_total += float(semester_data['total'])
                         grandtotal_words = digits_to_words(str(grand_total))
 
-                         
+                        
                         if (prg_class_id == 7 and prgm_type_id == 12):
+                            plvfaddmrk = PLVFAdditionalMarkEntry.objects.filter(plvf_dfm_mrk__student_semester_course__student_semester__student_details__candidate_code=candidate_code)             
+                            if plvfaddmrk:
+                                # Create a dictionary for quick lookup: {course_code: mark}
+                                add_marks_by_course = {
+                                    j.plvf_dfm_mrk.student_semester_course.prgm_sem_course.course.code: mark_decrypt(j.mark)
+                                    for j in plvfaddmrk
+                                }
+
+                                # Assign the 'viva' mark only if course_code matches
+                                for i in finalmarkdata:
+                                    course_code = i.get('course_code')
+                                    if course_code in add_marks_by_course:
+                                        i['viva'] = add_marks_by_course[course_code]
                             total_mark=0
                             for item in mark_dict_list['sgpa_mark']:
                                 total_mark+=float(item["total"])
@@ -30800,7 +30819,6 @@ class ConsolidatedPortal(APIView):
                         
 
 
-                        
                         
                         data = {
                             "candidate_name": fullname,
@@ -35315,7 +35333,6 @@ class PercentagePortal(APIView):
                     # print("======",complete_data)
                    
                     complete_data = list(unique_everseen(complete_data))
-                    print(complete_data)
                     return Response(
                       
                         data= complete_data,
