@@ -29,7 +29,7 @@ from django.db.models.functions import Cast
 from django.conf import settings
 from django.db import models
 from django.db.models import Case, When, Value
-
+from decimal import Decimal, ROUND_HALF_UP
 # from util.models import *
 # from util.models import *
 # from .serializers import *
@@ -3990,7 +3990,8 @@ class PercentageCertificate(APIView):
                                     if third_decimal < 5:
                                         percentage_rounded = float(percentage_wise[:-1])
                                     else:
-                                        percentage_rounded = float("{:.2f}".format(percentage + 0.01))
+                                        percentage_rounded = float(Decimal(str(percentage)).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP))
+
                             perc_dic[sem]=percentage_rounded
                         
                         if prgm_code == '942':  #Code updated on 5/3/25 to calculate aggregate percentage of CSS course M.Ed                                                       
@@ -26909,7 +26910,7 @@ class MarklistPortal(APIView):
                                         total_maark=0
                                     else :
                                         # total_maark = decrypted_message.decode()
-                                        total_maark = j["intern"]
+                                        total_maark = j["intern"] + j["final"] if j["final"] != '-' else j["intern"] 
                                     new_data.append(
                                         {
                                             "externalstatus": j["externalstatus"],
