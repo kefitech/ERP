@@ -1298,7 +1298,6 @@ END CUSTOM STYLE FILE  -->
                         "clg": clg,
                     },
                     success: (res) => {
-                        console.log(res.data)
                         if (res.success == true) {
                             var data = res.data;
                             var students = data.students;
@@ -1342,7 +1341,6 @@ END CUSTOM STYLE FILE  -->
             var prgm_sem = $("#semesters").val()
             var scheme = $('#schemes').val();
             var cancode = $("#students").val()
-
             var token = '{{csrf_token}}';
             var url = "{% url 'generate-ug-consolidated' %}?format=json";
             var res = $.ajax
@@ -1369,8 +1367,9 @@ END CUSTOM STYLE FILE  -->
                             var candidates = data.candidates;
 
 
-                            candidates = candidates.filter((obj) => obj.generationStatus == "GENERATED")
 
+                            candidates = candidates.filter((obj) => obj.generationStatus == "GENERATED")
+                            var exam_code = candidates[0].examData.examCode
                             if ($.isEmptyObject(candidates)) {
                                 swal(
                                     "Warning",
@@ -1523,7 +1522,18 @@ END CUSTOM STYLE FILE  -->
                                         }
 
                                         let extraMarginClass = (Array.isArray(result.final) && result.final.length === 2) || (Array.isArray(result.externalMax) && result.externalMax.length === 2) ? 'extra-padding' : '';
+                                        let grd = '';
 
+                                        if (result.courseCode === 'BAHE 165') {
+                                            for (var i = 0; i < data.gradeList.length; i++) {
+                                                if (data.gradeList[i]['gradeCouser'] === 'BAHE 165') {
+                                                    grd = data.gradeList[i].grade;
+                                                    break;
+                                                }
+                                            }
+                                        } else {
+                                            grd = result.grade;
+                                        }
 
                                         candidate_cert +=
                                             `<tr>
@@ -1552,7 +1562,7 @@ END CUSTOM STYLE FILE  -->
                                             <td class="border-l ${extraMarginClass}" id="esamaxmark-cell">${esamaxmark}</td>
                                             <td class="border-l ${extraMarginClass}">${result.intern}</td>
                                             <td class="border-l ${extraMarginClass}">${result.total}</td>
-                                            <td class="border-l ${extraMarginClass}">${result.grade}</td>
+                                            <td class="border-l ${extraMarginClass}">${grd}</td>
                                         </tr>`
 
                                     });
@@ -1561,11 +1571,11 @@ END CUSTOM STYLE FILE  -->
                                     $('<style>')
                                         .prop('type', 'text/css')
                                         .html(`
-.extra-padding {
-padding-top: 17px;
-padding-bottom: 17px;
-}
-`)
+                                            .extra-padding {
+                                            padding-top: 17px;
+                                            padding-bottom: 17px;
+                                            }
+                                            `)
                                         .appendTo('head');
 
 
@@ -1579,6 +1589,18 @@ padding-bottom: 17px;
                                     }
                                     var word = convertDigitsToWords(data.grandTotal);
                                     mword = "(" + word + ")"
+                                    var sgpaList = data.sgpaList || {};
+                                    var sgpaMark = sgpaList.sgpaMark || [];
+                                    // Loop through sgpaMark to find matching exam code
+                                    var grade = null;
+                                    for (var i = 0; i < sgpaMark.length; i++) {
+                                        if (sgpaMark[i] && sgpaMark[i].exam && sgpaMark[i].exam['exam_Code'] === exam_code) {
+                                            grade = sgpaMark[i].grade;
+                                            break;
+                                        }
+                                    }
+
+
                                     candidate_cert +=
 
                                         `<tr >
@@ -1587,8 +1609,7 @@ padding-bottom: 17px;
                                                 
                                                 <th class="border pth no-right-border" colspan="4" id="hon_grand">${"Grand Total:" + " " + data.grandTotal + " " + mword}</th>
                                                 
-                                                
-                                                <th class="border pth" colspan="2" id="hon_grade">${"Grade Awarded:" + " " + data.sgpaList.sgpaMark[0].grade}</th>
+                                                <th class="border pth" colspan="2" id="hon_grade">${"Grade Awarded:" + " " + grade}</th>
                                             </tr>
                                     </table>`
 
