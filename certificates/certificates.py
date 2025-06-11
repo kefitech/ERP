@@ -26904,13 +26904,26 @@ class MarklistPortal(APIView):
 
                             
                             ##------------- Handles Courses with no grade in gradelist which has external entry -------------## 
-                                        
                                 for j in ungraded_courses:
+                                    stud_sem_crs = StudentSemesterCourse.objects.filter(
+                                    student_semester = exam_reg.student_semester,
+                                    prgm_sem_course__course__code = j["coure"]
+                                    ).first()
+                                    #Code updated on 11/6 for taking the correct final status when smp is included 
+                                    grdsts= "PASS" if stud_sem_crs.status_id == 48 else "FAIL"
                                     if j["final"] == 0 :
-                                        total_maark=0
+                                        total_maark='-'
                                     else :
                                         # total_maark = decrypted_message.decode()
-                                        total_maark = j["intern"] + j["final"] if j["final"] != '-' else j["intern"] 
+                                        if j["intern"] != '-' and j["final"] != '-':
+                                            total_maark = j["intern"] + j["final"]
+                                        elif j["intern"] != '-':
+                                            total_maark = j["intern"]
+                                        elif j["final"] != '-':
+                                            total_maark = j["final"]
+                                        else:
+                                            total_maark = '-' 
+                                        #total_maark = j["intern"] 
                                     new_data.append(
                                         {
                                             "externalstatus": j["externalstatus"],
@@ -26920,7 +26933,7 @@ class MarklistPortal(APIView):
                                             "course_name": j["course_name"],
                                             "course_code": j["coure"],
                                             "course_type": j["course_type"],
-                                            "gradestatus": 'ABSENT',
+                                            "gradestatus": grdsts,
                                             "total": i["total"] if prgm_class_id == PGM_CLASS_CODE_MPES or prgm_type_id == 5 else total_maark,
                                             "grade": "" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" or prgm_type_id != 5 else "FAIL",
                                             "grade_point":"" if (prgm_group_id == PG_PGM and program_class_title != "MPES") or program_class_title == "LLB" or prgm_type_id != 5 else i['grade_point'],
@@ -27919,8 +27932,7 @@ class MarklistPortal(APIView):
                                         i["total"]=j["total"]
                                         grand_total+=i["total"]
                                                
-                        is_pass = all(mrk.get("gradestatus") == "PASS" for mrk in finalmarkdata)
-                                
+                        is_pass = all(mrk.get("gradestatus") == "PASS" for mrk in finalmarkdata) if not examregcoursesmp else False #code updated on 11/6 to take final status in cases of smp
                         
                         data = {
                             "candidate_name": fullname,

@@ -2546,7 +2546,6 @@
             var total_credits = 0
             var apprvl_date = data.genDate//date - gen;//data.apprvlDate.toString()
             var semester = data.semester;
-
             // $("#date-gen").html(apprvl_date)
             // $("#cand-code").html(candidate_code);
             // $("#sem-title").html(semester);
@@ -3357,7 +3356,6 @@
 
             // ------------- B-tech ------------- //
             else if (data.prgmTypeId == 8 && data.programClassId == 6) {
-                console.log('3333')
                 mainSection.style.display = "none";
                 llbSection.style.display = "none";
                 bpedSection.style.display = "none";
@@ -4290,7 +4288,7 @@
 
             //----------- BA Honours---------------
             else if (data.prgmTypeId == 12 && data.programClassId == 7) {
-
+                // #zzzzz
 
                 honorsSection.style.display = "block";
                 mainSection.style.display = "none";
@@ -4300,7 +4298,7 @@
 
                 $("#canname").html(candidate_name);
                 $("#cancode").html(candidate_code);
-                $("#hsem").html(data.sgpaList.sgpaMark[0].semesterId);
+                $("#hsem").html(semester);
                 $("#examdet").html(data.examData.examMonth + ", " + data.examData.examYear);
                 $("#date-gen-hon").html(apprvl_date);
 
@@ -4347,13 +4345,25 @@
 
                     // Determine if the row needs extra margin
                     let extraMarginClass = (Array.isArray(result.final) && result.final.length === 2) || (Array.isArray(result.externalMax) && result.externalMax.length === 2) ? 'extra-padding' : '';
+                    let grd = '';
+
+                    if (result.courseCode === 'BAHE 165') {
+                        for (var i = 0; i < data.gradeList.length; i++) {
+                            if (data.gradeList[i]['gradeCouser'] === 'BAHE 165') {
+                                grd = data.gradeList[i].grade;
+                                break;
+                            }
+                        }
+                    } else {
+                        grd = result.grade;
+                    }
 
 
                     tbody.append(
                         `<tr>
-            <td class="border-l ${extraMarginClass}">${result.courseCode}</td>
-            <td class="border-l ${extraMarginClass}" style="text-align: left;">
-                ${(() => {
+                                <td class="border-l ${extraMarginClass}">${result.courseCode}</td>
+                                <td class="border-l ${extraMarginClass}" style="text-align: left;">
+                                    ${(() => {
                             let course = result.courseName;
                             if (course.includes("Viva voce")) {
                                 course = course.replace("Viva voce", "<br>Viva voce");
@@ -4372,14 +4382,14 @@
                             }
                             return course;
                         })()}
-            </td>
-            <td class="border-l ${extraMarginClass}">${finalContent}</td>
-            <td class="border-l ${extraMarginClass}" id="esamaxmark-cell">${esamaxmark}</td>
-            <td class="border-l ${extraMarginClass}">${result.intern}</td>
-            <td class="border-l ${extraMarginClass}">${result.internMax}</td>
-            <td class="border-l ${extraMarginClass}">${result.total}</td>
-            <td class="border-l ${extraMarginClass}">${result.grade}</td>
-            </tr>`
+                                </td>
+                                <td class="border-l ${extraMarginClass}">${finalContent}</td>
+                                <td class="border-l ${extraMarginClass}" id="esamaxmark-cell">${esamaxmark}</td>
+                                <td class="border-l ${extraMarginClass}">${result.intern}</td>
+                                <td class="border-l ${extraMarginClass}">${result.internMax}</td>
+                                <td class="border-l ${extraMarginClass}">${result.total}</td>
+                                <td class="border-l ${extraMarginClass}">${grd}</td>
+                                </tr>`
                     );
                 });
 
@@ -4387,11 +4397,11 @@
                 $('<style>')
                     .prop('type', 'text/css')
                     .html(`
-            .extra-padding {
-            padding-top: 17px;
-            padding-bottom: 17px;
-            }
-            `)
+                        .extra-padding {
+                        padding-top: 17px;
+                        padding-bottom: 17px;
+                        }
+                        `)
                     .appendTo('head');
 
 
@@ -4405,14 +4415,23 @@
                 var word = convertDigitsToWords(data.grandTotal);
                 mword = "(" + word + ")"
 
-
                 $("#result_hon").empty();
                 $("#hon_grand").empty();
                 $("#hon_grade").empty();
-
                 $("#result_hon").append("Result:" + " " + data.resultStatus);
                 $("#hon_grand").append("Grand Total:" + " " + data.grandTotal + " " + mword);
-                $("#hon_grade").append("Grade Awarded:" + " " + data.sgpaList.sgpaMark[0].grade);
+
+                var sgpaList = data.sgpaList || {};
+                var sgpaMark = sgpaList.sgpaMark || [];
+                // Loop through sgpaMark to find matching exam code
+                var grade = null;
+                for (var i = 0; i < sgpaMark.length; i++) {
+                    if (sgpaMark[i] && sgpaMark[i].exam && sgpaMark[i].exam['exam_Code'] === exam_code) {
+                        grade = sgpaMark[i].grade;
+                        break;
+                    }
+                }
+                $("#hon_grade").append("Grade Awarded: " + (grade || "Not found"));
             }
 
 
