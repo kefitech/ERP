@@ -24854,8 +24854,10 @@ class MarklistPortal(APIView):
                     for crs in items_to_remove:
                         finalmarkdata.remove(crs)
 
-
-
+                    if 'examregcoursesmp' in locals() and examregcoursesmp:
+                        is_pass = False
+                    else:
+                        is_pass = all(mrk.get("gradestatus") == "PASS" for mrk in finalmarkdata)
                     data = {
                         "candidate_name": fullname,
                         "candidate_code": candidate_code,
@@ -27932,8 +27934,10 @@ class MarklistPortal(APIView):
                                         i["total"]=j["total"]
                                         grand_total+=i["total"]
                                                
-                        is_pass = all(mrk.get("gradestatus") == "PASS" for mrk in finalmarkdata) if not examregcoursesmp else False #code updated on 11/6 to take final status in cases of smp
-                        
+                        if 'examregcoursesmp' in locals() and examregcoursesmp:
+                            is_pass = False
+                        else:
+                            is_pass = all(mrk.get("gradestatus") == "PASS" for mrk in finalmarkdata)
                         data = {
                             "candidate_name": fullname,
                             "candidate_code": candidate_code,
