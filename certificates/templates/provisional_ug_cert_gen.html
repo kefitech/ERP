@@ -1506,7 +1506,7 @@ END GLOBAL MANDATORY STYLES
 
             else if (prgm_class == 7 && prgm_type_id == 12) { // BA Honors
                 $("#ba_hon").show()
-
+                today = new Date()
 
                 msg =
                     `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that Sri./Smt.
@@ -1517,7 +1517,8 @@ END GLOBAL MANDATORY STYLES
                 <b>${grade}</b>.`
 
                 $("#bahon-mdl-msg").html(msg)
-                $("#mdl-date-gen").html(`&nbsp;${date_gen}`)
+                // $("#mdl-date-gen").html(`&nbsp;${curr_candidate.dateGen}`)
+                $("#mdl-date-gen").text(today.toLocaleDateString())
 
 
             }
@@ -1525,12 +1526,12 @@ END GLOBAL MANDATORY STYLES
             else if (prgm_type_id == 7) { // New Gen
                 $("#ug_newgen_prov").show()
 
-                msg = `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that Sri./Smt. ` +
-                    `<b>${cand_name}</b> has passed the Double Main First Degree Programme in ${prgm_name} (${curr_candidate.prgmClass})` +
-                    ` under the Choice Based Credit and Semester (CBCS) system with candidate code <b>${cand_code}</b> session ` +
-                    `<b>${month_year}</b> and obtained an overall Grade <b>${grade_status}</b>`
+                msg = `& nbsp;& nbsp;& nbsp;& nbsp;& nbsp;& nbsp;& nbsp;& nbsp;& nbsp;& nbsp;Certified that Sri./ Smt. ` +
+                    `< b > ${cand_name}</b > has passed the Double Main First Degree Programme in ${prgm_name} (${curr_candidate.prgmClass})` +
+                    ` under the Choice Based Credit and Semester(CBCS) system with candidate code < b > ${cand_code}</b > session` +
+                    `< b > ${month_year}</b > and obtained an overall Grade < b > ${grade_status}</b > `
 
-                $("#mdl-date-gen").html(`&nbsp;${date_gen}`)
+                $("#mdl-date-gen").html(`& nbsp;${date_gen} `)
                 $("#newgen-ug-mdl-msg").html(msg)
 
             }
@@ -1546,18 +1547,18 @@ END GLOBAL MANDATORY STYLES
                     $("#exam-code-section1").hide();  // Hide the exam code section
                 }
 
-                msg = `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that the above candidate has passed the 
-                <b>${prgm_name}</b > (Semester System) with details as shown below.
+                msg = `& nbsp;& nbsp;& nbsp;& nbsp;& nbsp;& nbsp;& nbsp;& nbsp;& nbsp;& nbsp;Certified that the above candidate has passed the
+            < b > ${prgm_name}</b > (Semester System) with details as shown below.
                     `
 
-                $("#llb-candidate").html(`:&nbsp;${cand_name}`)
+                $("#llb-candidate").html(`:& nbsp;${cand_name} `)
                 $("#ug-mdl-msg").html(msg)
-                $("#mdl-course-llb").html(`:&nbsp;${course_name}`)
-                $("#llb-month-year").html(`:&nbsp;${month_year}`)
-                // $("#ug-mdl-exam-code").html(`:&nbsp;${exam_code}`)
-                $("#llb-cand-code").html(`:&nbsp;${cand_code}`)
-                $("#llb-class").html(`:&nbsp;${grade}`)
-                $("#mdl-date-gen").html(`&nbsp;${curr_candidate.dateGen}`)
+                $("#mdl-course-llb").html(`:& nbsp;${course_name} `)
+                $("#llb-month-year").html(`:& nbsp;${month_year} `)
+                // $("#ug-mdl-exam-code").html(`:& nbsp;${ exam_code } `)
+                $("#llb-cand-code").html(`:& nbsp;${cand_code} `)
+                $("#llb-class").html(`:& nbsp;${grade} `)
+                $("#mdl-date-gen").html(`& nbsp;${curr_candidate.dateGen} `)
 
             }
 
@@ -1566,12 +1567,12 @@ END GLOBAL MANDATORY STYLES
             $("#mdl-msg").html(msg)
 
 
-            // $("#mdl-course").html(`:&nbsp;${course_name}`)
-            // $("#mdl-month-year").html(`:&nbsp;${month_year}`)
-            // $("#mdl-exam-code").html(`:&nbsp;${exam_code}`)
-            // $("#mdl-cand-code").html(`:&nbsp;${cand_code}`)
+            // $("#mdl-course").html(`:& nbsp;${ course_name } `)
+            // $("#mdl-month-year").html(`:& nbsp;${ month_year } `)
+            // $("#mdl-exam-code").html(`:& nbsp;${ exam_code } `)
+            // $("#mdl-cand-code").html(`:& nbsp;${ cand_code } `)
 
-            // $("#mdl-class").html(`:&nbsp;${ccpa_mark}`)
+            // $("#mdl-class").html(`:& nbsp;${ ccpa_mark }`)
             // $("#mdl-class").html()
         });
 
