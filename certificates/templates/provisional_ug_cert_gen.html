@@ -1526,10 +1526,10 @@ END GLOBAL MANDATORY STYLES
             else if (prgm_type_id == 7) { // New Gen
                 $("#ug_newgen_prov").show()
 
-                msg = `& nbsp;& nbsp;& nbsp;& nbsp;& nbsp;& nbsp;& nbsp;& nbsp;& nbsp;& nbsp;Certified that Sri./ Smt. ` +
-                    `< b > ${cand_name}</b > has passed the Double Main First Degree Programme in ${prgm_name} (${curr_candidate.prgmClass})` +
-                    ` under the Choice Based Credit and Semester(CBCS) system with candidate code < b > ${cand_code}</b > session` +
-                    `< b > ${month_year}</b > and obtained an overall Grade < b > ${grade_status}</b > `
+                msg = `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that Sri./ Smt. ` +
+                    `<b> ${cand_name}</b> has passed the Double Main First Degree Programme in ${prgm_name} (${curr_candidate.prgmClass})` +
+                    ` under the Choice Based Credit and Semester(CBCS) system with candidate code <b> ${cand_code}</b> session` +
+                    `<b> ${month_year}</b> and obtained an overall Grade <b> ${grade_status}</b> `
 
                 $("#mdl-date-gen").html(`& nbsp;${date_gen} `)
                 $("#newgen-ug-mdl-msg").html(msg)
@@ -1547,9 +1547,8 @@ END GLOBAL MANDATORY STYLES
                     $("#exam-code-section1").hide();  // Hide the exam code section
                 }
 
-                msg = `& nbsp;& nbsp;& nbsp;& nbsp;& nbsp;& nbsp;& nbsp;& nbsp;& nbsp;& nbsp;Certified that the above candidate has passed the
-            < b > ${prgm_name}</b > (Semester System) with details as shown below.
-                    `
+                msg = `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that the above candidate has passed the
+                <b> ${prgm_name}</b> (Semester System) with details as shown below.`
 
                 $("#llb-candidate").html(`:& nbsp;${cand_name} `)
                 $("#ug-mdl-msg").html(msg)

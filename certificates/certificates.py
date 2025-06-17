@@ -25907,7 +25907,7 @@ class MarklistPortal(APIView):
                                 else:
                                     finalmark_list = rev_mark
 
-                            elif RevaluationCourseObj and RevaluationCourseObj.new_mark != 0 and RevaluationCourseObj.new_mark !="NA" and RevaluationCourseObj.new_mark is not None and RevaluationCourseObjScrutiny is None:
+                            elif RevaluationCourseObj and RevaluationCourseObj.new_mark != 0 and RevaluationCourseObj.new_mark !="NA" and RevaluationCourseObj.new_mark is not None:
                                 lenth = len(RevaluationCourseObj.new_mark) - 1
                                 mymark = RevaluationCourseObj.new_mark[2:lenth]
 
