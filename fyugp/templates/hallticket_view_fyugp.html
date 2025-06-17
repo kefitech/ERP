@@ -25,6 +25,37 @@
 <link rel="stylesheet" href="https://unpkg.com/bootstrap-table@1.18.2/dist/bootstrap-table.min.css">
 
 <style>
+    #loadingOverlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5); /* Faded background */
+        display: none; /* Hidden by default */
+        align-items: center;
+        justify-content: center;
+        z-index: 1000; /* Ensures it stays on top */
+    }
+    
+    .loading-spinner {
+        width: 60px;
+        height: 60px;
+        border: 6px solid #f3f3f3;
+        border-top: 6px solid #3498db; /* Blue color */
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+</style>
+<style>
+ 
+
     .focus {
         top: -15px !important;
         font-size: 14px !important;
@@ -248,6 +279,9 @@
                         </div>    
                     </div>                   
                 </div>
+                <div id="loadingOverlay">
+                    <div class="loading-spinner"></div>
+                </div>
 
                 <div class="no_data" id="no_data"></div>
                 <div class="row" id="dbl" style="margin:auto; padding:inherit;">
@@ -419,6 +453,9 @@
                 "&prgm_id=" + encodeURIComponent(prgSelect) +
                 "&college_id=" + encodeURIComponent(collegeSelect) +
                 "&regn_status=" + encodeURIComponent(regn_status);
+
+            var loadingOverlay = document.getElementById("loadingOverlay");
+            loadingOverlay.style.display = "flex"; // Show loading overlay
     
             let candidatesResponse = await fetch(candidatesUrl);
             let candidatesData = await candidatesResponse.json();
@@ -528,8 +565,14 @@
                         
         
                         // Fetch Student's Registered Courses 
-                        let courseUrl = "{% url 'getStudentSemRegCors' %}?stud_id=" + encodeURIComponent(stud.stud_id) +
-                            "&semester_id=" + encodeURIComponent(stud.scps_id);    
+                        let courseUrl = "{% url 'getStudentSemRegCorsExam' %}?candcod=" + encodeURIComponent(stud.candcod) +
+                            "&exammonth=" + encodeURIComponent(stud.exammonth)+
+                            "&examyear=" + encodeURIComponent(stud.examyear)+
+                            "&semester_id=" + encodeURIComponent(stud.semester_id)+
+                            "&notfn_title=" + encodeURIComponent(notfnSelect)+
+                            "&prgstud_id=" + encodeURIComponent(stud.prgstud_id)+
+                            "&col_id=" + encodeURIComponent(stud.col_id);   
+
                         let courseResponse = await fetch(courseUrl);
                         let courseData = await courseResponse.json();
                         if (Array.isArray(courseData.Data)) {
@@ -581,6 +624,8 @@
             }
         } catch (error) {
             console.error("Error fetching registered candidates:", error);
+        } finally {
+            loadingOverlay.style.display = "none"; // Hide loading overlay
         }
     }
 
