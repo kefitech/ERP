@@ -49,6 +49,7 @@ getColDisc_url = URL + "/getColDisc"
 getExamRegisteredCands_url = URL + "/getExamRegisteredCands"
 setHallticketStatus_url = URL + "/setHallticketStatus"
 getStudentSemRegCors_url = URL + "/getStudentSemRegCors"
+getStudentSemRegCorsExam_url = URL + "/getStudentSemRegCorsExam"
 getHallticketInstructions_url = URL + "/getHallticketInstructions"
 addHallticket_url = URL + "/addHallticket"
 chkHallticketPublished_url = URL + "/chkHallticketPublished"
@@ -349,6 +350,29 @@ def getStudentSemRegCors(request):
     semester_id = request.GET.get('semester_id')
     stud_response = requests.post(getStudentSemRegCors_url, headers=headers, json={"stud_id":stud_id, 
                                                                         "semester_id":semester_id
+                                                                        })       
+    if stud_response.status_code == 200:
+        stud_select = stud_response.json()
+    else:
+        stud_response = []
+    return JsonResponse({'Data': stud_select})
+
+def getStudentSemRegCorsExam(request):
+    candcod = request.GET.get('candcod')  
+    exammonth = request.GET.get('exammonth')
+    examyear = request.GET.get('examyear') 
+    semester_id = request.GET.get('semester_id') 
+    notfn_title = request.GET.get('notfn_title') 
+    prgstud_id = request.GET.get('prgstud_id')
+    col_id = request.GET.get('col_id')
+    
+    stud_response = requests.post(getStudentSemRegCorsExam_url, headers=headers, json={"candcod":candcod, 
+                                                                        "exammonth":exammonth,
+                                                                        "examyear":examyear,
+                                                                        "semester_id":semester_id,
+                                                                        "notfn_title":notfn_title,
+                                                                        "prgstud_id":prgstud_id,
+                                                                        "col_id":col_id
                                                                         })       
     if stud_response.status_code == 200:
         stud_select = stud_response.json()

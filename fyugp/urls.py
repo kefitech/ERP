@@ -31,6 +31,7 @@ urlpatterns = [
     path("getExamScheduleDetails/",views.getExamScheduleDetails,name="getExamScheduleDetails"), 
     path("getExamRegisteredCands/",views.getExamRegisteredCands,name="getExamRegisteredCands"), 
     path("getStudentSemRegCors/",views.getStudentSemRegCors,name="getStudentSemRegCors"), 
+    path("getStudentSemRegCorsExam/",views.getStudentSemRegCorsExam,name="getStudentSemRegCorsExam"),
     path("getHallticketInstructions/",views.getHallticketInstructions,name="getHallticketInstructions"), 
     path("chkHallticketPublished/",views.chkHallticketPublished,name="chkHallticketPublished"), 
     path("getBasket/",views.getBasket,name="getBasket"),
