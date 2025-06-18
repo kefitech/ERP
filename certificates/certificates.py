@@ -29112,10 +29112,19 @@ class ConsolidatedPortal(APIView):
                                 if prgm_class_id == BA_HON and isinstance(finalmark_list, tuple):
 
                                     extr_value_dict["final"] = finalmark_list
+                                    finalmark_dict = {    #Code added on 18/6 to avoid error - finalmarkdict variable not assigned before 
+                                    "final": finalmark_list,
+                                    "course_name": cours_nme,
+                                    "course_code": cours_code,
+                                    "course_type": cours_type,
+                                    "max_mark": ext_max_mark,
+                                    "min_mark": ext_min_mark,
+                                    "semesters":int(semesters),
+                                    "semester_id":int(semester_id)
+                                    }
 
                                 else:
-                                    extr_value_dict["final"] += finalmark_list
-
+                                    extr_value_dict["final"] += finalmark_list                                  
                                 
                             else:
                                 finalmark_dict = {
