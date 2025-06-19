@@ -9941,6 +9941,8 @@ class StudentExamRegistrationSerializer(serializers.ModelSerializer):
                 title = "Bachelor of Education"
             elif prog_cls == "309":
                 title = "Master of Education"
+            elif prog_cls == "311":
+                title = "Master of Laws"
             else:
                 title = None
             inv= ""
