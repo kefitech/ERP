@@ -9539,7 +9539,7 @@ class UGMarkListGenerate(APIView):
 
                                 if grd["grade_couser"] == mrk["course_code"]:
 
-                                    mrk["total"] = grd["total"]
+                                    # mrk["total"] = grd["total"]    code commented on 20/6 to avoid wrong total 
                                     mrk['credit_point'] = grd['credit_point']
                                     mrk['grade_point'] = grd['grade_point']
                                    
@@ -22681,7 +22681,7 @@ class MarklistPortal(APIView):
 
                             if grd["grade_couser"] == mrk["course_code"]:
 
-                                mrk["total"] = grd["total"]
+                                # mrk["total"] = grd["total"]   #code commented on 20/6 to avoid wrong total 
                                 mrk['credit_point'] = grd['credit_point']
                                 mrk['grade_point'] = grd['grade_point']
                                    
