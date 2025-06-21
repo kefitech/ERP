@@ -65,6 +65,20 @@ def qp_uploads(doc_file,file_name): #FOR FILE UPLOAD
 #                      EXAM ADD API START                                        #
 #================================================================================#
 
+def examregcheck(exam_id):
+    try:
+        exam_crs = ExamRegistrationCourseMapper.objects.filter(exam_registration__exam_id = exam_id, exam_type__in = [2,3]).select_related('exam_registration')
+        supimp_regs = set(exc.exam_registration.id for exc in exam_crs)
+        pending_regs = ExamRegistration.objects.filter(id__in = supimp_regs,status_id = PENDING_STATE)
+
+        paid_regs = set(ExamRegistrationPaymentType.objects.filter(exam_registration__id__in = [reg.id for reg in pending_regs],status_id = SUCCESS_STATE).values_list('exam_registration_id',flat = True))
+        
+        ExamRegistration.objects.filter(id__in = paid_regs).update(status_id = ACTIVE_STATE, updated_on = timezone.now())
+
+    except Exception as e:
+        logger.error(e,exc_info=True)
+        return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST)
+
 class AddExam(permissions.BasePermission):
 
     def has_permission(self, request, view):
@@ -924,6 +938,7 @@ class ExamWisePrgmSem(ListAPIView):
     def get(self,request):
         try:
             exam_id = request.GET.get("exam_id")
+            examregcheck(exam_id)
             exm_date = ExaminationDate.objects.filter(exam_id=exam_id,purpose=EXAM_WITH_SUPR_FINE).first()
             exm_prgm_sem = ExamProgrammeSemesterMapping.objects.filter(exam_id=exam_id).first()
             serializer_data = ExamProgrammeSemesterMappingFetchSerializer(exm_prgm_sem)
