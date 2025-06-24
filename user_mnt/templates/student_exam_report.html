@@ -601,12 +601,13 @@
                 candidate.mname = gen.mName || "";
                 candidate.photo = gen.photo || "";
                 candidate.aadhaar = gen.aadhaarName || "";
+                candidate.candidateName = candidate.candidateName ? candidate.candidateName.replace(/\./g, '') : "";
 
                 const staticValues = staticHeaders.map(header => {
                     if (header === "candidateCode_REGN" || header === "candidateCode_RROLL") {
-                        return candidate.candidateCode || ""; // Use candidateCode for both columns
+                        return escapeCsvField(candidate.candidateCode || ""); // Use candidateCode for both columns
                     }
-                    return candidate[header] || ""; // Default mapping
+                    return escapeCsvField(candidate[header] || ""); // Default mapping
                 });
                 const dynamicValues = [];
 
