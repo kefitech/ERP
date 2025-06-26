@@ -8622,7 +8622,10 @@ class UGMarkListGenerate(APIView):
                         for ext in externalmark_list:
                             for inte in internalmark_list:
                                 if ext["course_code"] == inte["course_code"]:
-                                    x = float(ext["final"]) + float(inte["intern"])
+                                    if inte["intern"] == 'AB':  
+                                        x = float(ext["final"])
+                                    else:
+                                        x = float(ext["final"]) + float(inte["intern"])
                                     external_data.append(
                                         {
 
@@ -27483,6 +27486,25 @@ class MarklistPortal(APIView):
                                     if i['course_code'] == j['course_code']:
 
                                         j['intern_max'] = i['max_mark']
+                        
+                        if prgm_type_id == 12 and program_class_id == 7:
+                            
+                            seen = set()
+                            unique_list_of_dicts = []
+
+                            for d in grade_list:
+                                # Convert the dictionary to a frozenset of its items so it can be added to a set
+                                t = frozenset(d.items())
+                                if t not in seen:
+                                    seen.add(t)
+                                    unique_list_of_dicts.append(d)
+                            grand_total=0
+                            
+                            for i in finalmarkdata:                                
+                                for j in unique_list_of_dicts:
+                                    if(i["course_code"]==j["grade_couser"]):
+                                        i["total"]=j["total"]
+                                        grand_total+=i["total"]
 
                         for mrk in finalmarkdata:                      
                             intern_ = mrk.get("intern", 0.0)
@@ -27913,26 +27935,7 @@ class MarklistPortal(APIView):
                                 #     if i["grade"] =="":
                                 #         i['grade'] = j['grade']
                                 #         i['grade_point'] = j['grade_point']
-                            
-
-                        if prgm_type_id == 12 and program_class_id == 7:
-                            
-                            seen = set()
-                            unique_list_of_dicts = []
-
-                            for d in grade_list:
-                                # Convert the dictionary to a frozenset of its items so it can be added to a set
-                                t = frozenset(d.items())
-                                if t not in seen:
-                                    seen.add(t)
-                                    unique_list_of_dicts.append(d)
-                            grand_total=0
-                            
-                            for i in finalmarkdata:                                
-                                for j in unique_list_of_dicts:
-                                    if(i["course_code"]==j["grade_couser"]):
-                                        i["total"]=j["total"]
-                                        grand_total+=i["total"]
+                                                   
                                                
                         if 'examregcoursesmp' in locals() and examregcoursesmp:
                             is_pass = False
