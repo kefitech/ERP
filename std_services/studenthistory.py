@@ -413,6 +413,10 @@ class studenthistory(APIView):
             markdetails=MarkGradeSerializers(gce,many=True).data
             con_mark_det=[]
 
+            #Checking whether the student is lateral entry
+            stud_sem_list = [i.student_semester.colg_batch_prgm_sem.prgm_semester.semester.title for i in sgpa]
+            if [1,2] not in stud_sem_list:
+                lateral_entry = True
                                         #------->Consolidated List <------
             
             #Taking data for the consolidated list 
@@ -471,7 +475,9 @@ class studenthistory(APIView):
             sem=ProgrammeSemester.objects.filter(programme=prgm).order_by('semester')
             pgm_sem_lis=[i.semester.title for i in sem]
             sgpa_sem_lis=[i['semester'] for i in sgpamark]  #passed semesters list 
-
+            if lateral_entry:  
+                pgm_sem_lis = [i for i in pgm_sem_lis if i not in ['1', '2']]  #1st and 2nd semester is not required for lateral entry students
+            
             check=sorted(pgm_sem_lis)==sorted(sgpa_sem_lis) #If true the student have written exams in all semester and passed.
 
             #Taking pgmtypeid and pgmid to pass as parameters to find_class function
@@ -481,7 +487,6 @@ class studenthistory(APIView):
             pgmid=pgm.id
 
             course = 'Btech' if pgmtypid ==  8 and pgmcls == 6 else 'Other'
-            
             if check:  
 
                 #Fetching scheme id  
