@@ -32959,14 +32959,19 @@ class ConsolidatedPortal(APIView):
                                     item['credits'] = credit_mapping[semester_id]
 
                             attendance_up_list=[]
+
+                            std_sem=StudentSemester.objects.filter(student_details__candidate_code=candidate_code) #Code updated on 4/7/25 to take attendance grade for students who have done college transfer.
                             std_collegeid=StudentSemester.objects.filter(student_details__candidate_code=candidate_code).first()
-                            clg_id=std_collegeid.colg_batch_prgm_sem.college_batch_prgm.college_programm.college_department.college.id
-                            attendance_upload = AttendanceUpload.objects.filter(colg_batch_prgm__college_programm__college_department__college__id=clg_id,prgm_semester__id__in=prgm_sem_id_list)
-                            for upload in attendance_upload:
-                                attendance_up_list.append(upload.id)
-                            attendance_clg_wrk_days=AttendanceCollegeWorkingDays.objects.filter(attendance__id__in=attendance_up_list)
-                            student_attandances=AttendanceStudents.objects.filter(attendance_colg_working_day__id__in=[attndclgid.id for attndclgid in attendance_clg_wrk_days ],student__user__id=candidate)
+                            clg_id=std_sem.first().colg_batch_prgm_sem.college_batch_prgm.college_programm.college_department.college.id
+                            prgm_id = std_sem.first().colg_batch_prgm_sem.prgm_semester.programme                                                    
+                            colg_batch_prgm_stud = [i.colg_batch_prgm_sem.college_batch_prgm for i in std_sem]
+                            attendancestudent = AttendanceStudents.objects.filter(student_id = std_collegeid.student_details.student.id,
+                                                               attendance_colg_working_day__attendance__colg_batch_prgm__in=colg_batch_prgm_stud
+                                                               ).values_list('attendance_colg_working_day_id',flat=True)
+                            attendance_clg_wrk_days = AttendanceCollegeWorkingDays.objects.filter(id__in=attendancestudent)
+                            student_attandances=AttendanceStudents.objects.filter(attendance_colg_working_day__in=attendance_clg_wrk_days,student__user__id=(StudentDetail.objects.filter(candidate_code=candidate_code).first()).student.user.id)
                             attendgradelist=[]
+                            
                             for student_attandance in student_attandances :
                                 no_of_days_prsnt=student_attandance.no_of_days_present
                                 percentage_std = student_attandance.percentage
