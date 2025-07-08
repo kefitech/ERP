@@ -188,6 +188,64 @@
       </tr>
       {% endfor %}
 
+      <tr>
+        <th class="border pth under" colspan="6left">Grade C+</th>
+
+      </tr>
+      {% for j in i.sixth_splited_stud_list %}
+
+      <tr>
+        {% for stud in j %}
+
+        <td class="border-l">{{stud.candidate_code}}({{stud.ccpa}})</td>
+        {% endfor %}
+
+      </tr>
+      {% endfor %}
+      <tr>
+        <th class="border pth under" colspan="6left">Grade C</th>
+
+      </tr>
+      {% for j in i.seventh_splited_stud_list %}
+
+      <tr>
+        {% for stud in j %}
+
+        <td class="border-l">{{stud.candidate_code}}({{stud.ccpa}})</td>
+        {% endfor %}
+
+      </tr>
+      {% endfor %}
+      <tr>
+        <th class="border pth under" colspan="6left">Grade D+</th>
+
+      </tr>
+      {% for j in i.eigth_splited_stud_list %}
+
+      <tr>
+        {% for stud in j %}
+
+        <td class="border-l">{{stud.candidate_code}}({{stud.ccpa}})</td>
+        {% endfor %}
+
+      </tr>
+      {% endfor %}
+
+      <tr>
+        <th class="border pth under" colspan="6left">Grade D</th>
+
+      </tr>
+      {% for j in i.ninth_splited_stud_list %}
+
+      <tr>
+        {% for stud in j %}
+
+        <td class="border-l">{{stud.candidate_code}}({{stud.ccpa}})</td>
+        {% endfor %}
+
+      </tr>
+      {% endfor %}
+
     </table>
     <table class="border" style="text-align: center; font-size: 13px; margin-bottom: 10px;">
       <tr>

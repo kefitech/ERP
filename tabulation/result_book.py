@@ -434,6 +434,14 @@ class ResultBookprint(ListAPIView):
                     fourth_splited = [fourth_passed[x:x+6] for x in range(0, len(fourth_passed), 6)]
                     fifth_passed = [j for j in full_pass if college["collegeid"]==j['collegeid'] if j["f_grade"]=='B']
                     fifth_splited = [fifth_passed[x:x+6] for x in range(0, len(fifth_passed), 6)]
+                    sixth_passed = [j for j in full_pass if college["collegeid"]==j['collegeid'] if j["f_grade"]=='C+']
+                    sixth_splited = [sixth_passed[x:x+6] for x in range(0, len(sixth_passed), 6)]
+                    seventh_passed = [j for j in full_pass if college["collegeid"]==j['collegeid'] if j["f_grade"]=='C']
+                    seventh_splited = [seventh_passed[x:x+6] for x in range(0, len(seventh_passed), 6)]
+                    eigth_passed = [j for j in full_pass if college["collegeid"]==j['collegeid'] if j["f_grade"]=='D+']
+                    eigth_splited = [eigth_passed[x:x+6] for x in range(0, len(eigth_passed), 6)]
+                    ninth_passed = [j for j in full_pass if college["collegeid"]==j['collegeid'] if j["f_grade"]=='D']
+                    ninth_splited = [ninth_passed[x:x+6] for x in range(0, len(ninth_passed), 6)]
                     withheldstud=[j for j in withheld_data if college["collegeid"]==j['collegeid']]
                     withheld_splited = [withheldstud[x:x+6] for x in range(0, len(withheldstud), 6)]
                     college['paased_stud_list']=passed_splited
@@ -444,6 +452,13 @@ class ResultBookprint(ListAPIView):
                     college['third_splited_stud_list']=third_splited
                     college['fourth_splited_stud_list']=fourth_splited
                     college['fifth_splited_stud_list']=fifth_splited
+                    college['sixth_splited_stud_list']=sixth_splited
+                    college['seventh_splited_stud_list']=seventh_splited
+                    college['eigth_splited_stud_list']=eigth_splited
+                    college['ninth_splited_stud_list']=ninth_splited
+
+
+
                 return format_response(True,"success",data={"collegelist":collegelist,"currentdate":currentdate,"ranklist":rank_list[0]},status_code=status.HTTP_200_OK,template_name='result_book_print_mpes_s4.html')
 
             else:
