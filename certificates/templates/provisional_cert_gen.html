@@ -436,7 +436,8 @@
                                                 <div class="">
                                                     <input type="file" id="input-file-max-fs" class="dropify"
                                                         data-default-file="" data-max-file-size="2M" />
-                                                    <p class="mt-2"><i class="flaticon-cloud-upload mr-1"></i>Controller of Examinations (Signature)</p>
+                                                    <p class="mt-2"><i class="flaticon-cloud-upload mr-1"></i>Controller
+                                                        of Examinations (Signature)</p>
                                                 </div>
                                             </div>
                                         </div>
@@ -527,7 +528,7 @@
                                                 details as shown bellow.</td>
                                         </tr>
                                         <tr>
-                                            <td class="pth" style="text-align: left;"id="mdl-course-4">Course</td>
+                                            <td class="pth" style="text-align: left;" id="mdl-course-4">Course</td>
                                             <th class="pth" style="text-align: left;" id="mdl-course">
                                                 :&nbsp;Integrated Five Year B.A., LL.B Degree Course
                                             </th>
@@ -545,7 +546,7 @@
                                                 :&nbsp;47315550020</th>
                                         </tr>
                                         <tr>
-                                            <td class="pth" style="text-align: left;"id="mdl-class-0">Class</td>
+                                            <td class="pth" style="text-align: left;" id="mdl-class-0">Class</td>
                                             <th class="pth" style="text-align: left;" id="mdl-class">:&nbsp;Second
                                                 Class</th>
                                         </tr>
@@ -556,13 +557,15 @@
                                             </th>
                                         </tr>
                                         <tr id="sports">
-                                            <td class="pth" style="text-align: left;"id="mdl-course-0">Sports Specialization</td>
+                                            <td class="pth" style="text-align: left;" id="mdl-course-0">Sports
+                                                Specialization</td>
                                             <th class="pth" style="text-align: left;" id="mdl-course-1">
                                                 :&nbsp;Integrated Five Year B.A., LL.B Degree Course
                                             </th>
                                         </tr>
                                         <tr id="subject">
-                                            <td class="pth" style="text-align: left;" id="mdl-course-3">Subject Specialization</td>
+                                            <td class="pth" style="text-align: left;" id="mdl-course-3">Subject
+                                                Specialization</td>
                                             <th class="pth" style="text-align: left;" id="mdl-course-2">
                                                 :&nbsp;Integrated Five Year B.A., LL.B Degree Course
                                             </th>
@@ -584,7 +587,8 @@
                                                 Officer</th>
                                             <th style="text-align: center; font-size: 16px;visibility: hidden;">
                                                 Assistant Registrar</th>
-                                            <th style="text-align: right; font-size: 16px;">Controller of Examinations</th>
+                                            <th style="text-align: right; font-size: 16px;">Controller of Examinations
+                                            </th>
                                         </tr>
                                     </table>
                                 </section>
@@ -707,7 +711,6 @@
         {
             targets: 4, render: function (e, a, t, n) {
 
-                console.log(e)
                 if (e == "FAILED") {
 
                     return `
@@ -1111,7 +1114,6 @@
                             var data = res.data;
                             var semesters = data.semesters;
 
-                            console.log(data)
                             $("#semesters").empty();
                             $("#semesters").append('<option value="" disabled selected></option>');
 
@@ -1136,7 +1138,7 @@
         $("#semesters").change(function () {
 
             var prgm_sem = $("#semesters").val()
-           
+
 
             var token = '{{csrf_token}}';
             var url = "{% url 'consolidated-examinations' %}?format=json";
@@ -1227,12 +1229,10 @@
 
                             var data = res.data;
                             candidates = data.candidates;
-                            console.log(candidates)
                             // console.log(data)
 
 
                             $.each(candidates, function (index, candidate) {
-                                console.log(candidate)
 
                                 $("#style-2").DataTable().row.add([
                                     candidate.studDet,
@@ -1259,7 +1259,6 @@
         $(".bd-example-modal-lgsb").on('show.bs.modal', function (e) {
             var relatedElement = e.relatedTarget;
             var user = relatedElement.dataset.user;
-            // console.log(user_id)
             curr_candidate = candidates.filter((obj) => obj.user == user)[0]
             var cand_name = curr_candidate.candidateName;
             var course_name = curr_candidate.courseName
@@ -1271,23 +1270,23 @@
             var prgm_name = curr_candidate.programmeName;
             var pgmClsId = curr_candidate.pgmClsId;
             var pgmType = curr_candidate.pgmtypeid
-            var prgm_class=curr_candidate.prgmClass
-            
+            var prgm_class = curr_candidate.prgmClass
+
             // MPES------------------- SPECIALIZATION-------------------------------------------------------------------------------
             var sports = curr_candidate.sportsMpes
-            let sportsMpes = sports.match(/Sports Specialization\((.*)\)/);
+            // let sportsMpes = sports.match(/Sports Specialization\((.*)\)/);
+            let sportsMpes = sports.match(/Sports Specialization\(([^)]+)\)/);
             sportsMpes = sportsMpes ? sportsMpes[1] : sports;
-            
             var subject = curr_candidate.subjectMpes
             let subjectMpes = subject.match(/Subject Specialization\((.*)\)/);
             subjectMpes = subjectMpes ? subjectMpes[1] : subject;
-            
-            
+
+
 
             if (pgmClsId == 18) {  // MPES
-               msg = `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that the above candidate has passed the <b>Master of Physical Education and Sports</b > (Semester System) with details as shown below.
+                msg = `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that the above candidate has passed the <b>Master of Physical Education and Sports</b > (Semester System) with details as shown below.
                `
-               $('#progrm').hide()
+                $('#progrm').hide()
                 $("#mdl-candidate").html(`:&nbsp;${cand_name}`)
                 $("#mdl-msg").html(msg)
                 $("#mdl-month-year").html(`:&nbsp;${month_year}`)
@@ -1299,47 +1298,46 @@
                 $("#mdl-course-2").html(`:&nbsp;${subjectMpes}`)
                 $("#mdl-course").hide()
                 $("#mdl-course-4").hide()
-                
+
             }
             else if (pgmType == 5) {  // css
-               msg = `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                msg = `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                Certified that the above candidate has passed the <b>${prgm_class}</b > Degree Examination (Under Credit and Semester
                 System) with details as shown below:
                `
                 $("#mdl-candidate").html(`:&nbsp;${cand_name}`)
                 $("#mdl-msg").html(msg)
-                
+
                 $("#css-prgm").html(`:&nbsp;${course_name}`)
                 $("#mdl-month-year").html(`:&nbsp;${month_year}`)
                 $("#mdl-cand-code").html(`:&nbsp;${cand_code}`)
                 $("#mdl-date-gen").html(`&nbsp;${date_gen}`)
                 $("#mdl-class-0").html(`Grade`)
                 $("#mdl-class").html(`:&nbsp; ${acc_class}`)
-               
+
                 $("#mdl-course").hide()
                 $("#mdl-course-4").hide()
                 $('#sports').hide()
                 $('#subject').hide()
-                
+
             }
-            else{
-                console.log("heyyyyy")
+            else {
                 msg = `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that the above candidate has passed the <b>${prgm_name}</b > (Semester System) with details as shown below.
             `
-            $('#progrm').hide()
-            $('#sports').hide()
-            $('#subject').hide()
-            $("#mdl-candidate").html(`:&nbsp;${cand_name}`)
-            $("#mdl-msg").html(msg)
-            $("#mdl-course").html(`:&nbsp;${course_name}`)
-            $("#mdl-month-year").html(`:&nbsp;${month_year}`)
-            $("#mdl-cand-code").html(`:&nbsp;${cand_code}`)
-            $("#mdl-date-gen").html(`&nbsp;${date_gen}`)
-            $("#mdl-class").html(`:&nbsp;${acc_class}`)
-            // $("#mdl-class").html()
+                $('#progrm').hide()
+                $('#sports').hide()
+                $('#subject').hide()
+                $("#mdl-candidate").html(`:&nbsp;${cand_name}`)
+                $("#mdl-msg").html(msg)
+                $("#mdl-course").html(`:&nbsp;${course_name}`)
+                $("#mdl-month-year").html(`:&nbsp;${month_year}`)
+                $("#mdl-cand-code").html(`:&nbsp;${cand_code}`)
+                $("#mdl-date-gen").html(`&nbsp;${date_gen}`)
+                $("#mdl-class").html(`:&nbsp;${acc_class}`)
+                // $("#mdl-class").html()
             }
 
-            
+
         });
         var stud_det_ids = new Array();
         var base64data = '';
@@ -1347,7 +1345,6 @@
             var reader = new FileReader();
             reader.onload = function () {
                 base64data = reader.result;
-                console.log(base64data);
             };
             reader.readAsDataURL(this.files[0]);
         });
@@ -1373,7 +1370,6 @@
                     selectedRows.push(row);
 
                     var stud_det = $(this).data('stud-det');
-                    console.log(stud_det)
                     stud_det_ids.push(stud_det);
 
                 }
@@ -1409,7 +1405,6 @@
 
         $("#confirm_extend_button").click(function () {
 
-            console.log(stud_det_ids)
             var prgm = $("#prgms").val();
             var token = '{{csrf_token}}';
             var url = "{% url 'generate-provisional' %}?format=json";
