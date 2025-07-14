@@ -668,7 +668,7 @@
         $("#semesters").change(function () {
 
             var prgm_sem = $("#semesters").val()
-            
+
 
             var token = '{{csrf_token}}';
             var url = "{% url 'consolidated-examinations' %}?format=json";
@@ -762,7 +762,7 @@
 
                             var data = res.data;
                             pgmClsId = data.candidates.pgmClsId
-                            pgmClsId=data.candidates[0]["pgmClsId"];
+                            pgmClsId = data.candidates[0]["pgmClsId"];
                             pgmtypeid = data.candidates[0]["pgmtypeid"]
                             candidates = data.candidates;
                             //(candidates)
@@ -773,47 +773,43 @@
 
 
                                 $.each(candidates, function (index, candidate) {
-                                stud_det_id.push(candidate.studDet)
-                                //(candidate)
-                                var cand_name = candidate.candidateName;
-                                var course_name = candidate.courseName
-                                var month_year = candidate.monthYear;
-                                var exam_code = candidate.examCode
-                                var cand_code = candidate.candidateCode;
-                                var date_gen = candidate.publishDate
-                                var acc_class = candidate.accClass
-                                var prgm_name = candidate.programmeName;
-                                var pgmClsId = candidate.pgmClsId
-                                // MPES------------------- SPECIALIZATION-------------------------------------------------------------------------------
-                                var sports = candidate.sportsMpes;
-                                let sportsMpes = sports.replace(/Sports Specialization\((.*)\)/, '$1');
-                                
+                                    stud_det_id.push(candidate.studDet)
+                                    //(candidate)
+                                    var cand_name = candidate.candidateName;
+                                    var course_name = candidate.courseName
+                                    var month_year = candidate.monthYear;
+                                    var exam_code = candidate.examCode
+                                    var cand_code = candidate.candidateCode;
+                                    var date_gen = candidate.publishDate
+                                    var acc_class = candidate.accClass
+                                    var prgm_name = candidate.programmeName;
+                                    var pgmClsId = candidate.pgmClsId
+                                    // MPES------------------- SPECIALIZATION-------------------------------------------------------------------------------
+                                    var sports = candidate.sportsMpes;
+                                    let sportsMpes = sports.replace(/Sports Specialization\(([^)]+)\).*/, '$1');
+                                    // let sportsMpes = sports.replace(/Sports Specialization\((.*)\)/, '$1');
 
-                                var subject = candidate.subjectMpes;
-                                let subjectMpes = subject.replace(/Subject Specialization\((.*)\)/, '$1');
-                                
-
+                                    var subject = candidate.subjectMpes;
+                                    let subjectMpes = subject.replace(/Subject Specialization\((.*)\)/, '$1');
 
 
 
+                                    verify = candidate.verify;
+                                    var qr;
+                                    (function () {
+                                        qr = new QRious({
+                                            // element: document.getElementById("qr-code"),
+                                            // size: 97,
+                                            value: verify
 
+                                        });
+                                    })();
 
-                                verify = candidate.verify;
-                                var qr;
-                                (function () {
-                                    qr = new QRious({
-                                        // element: document.getElementById("qr-code"),
-                                        // size: 97,
-                                        value: verify
-
-                                    });
-                                })();
-
-                                qr_data = $(qr.image).attr('src');
+                                    qr_data = $(qr.image).attr('src');
 
 
 
-                                var sec = `
+                                    var sec = `
                                 <section class="main">
                                 <table> <tr> <th style="text-align: left; width: 25% !important;"><img src="${qr_data}" "></th> <th style="text-align: center; width: 50% !important;"><img src="{% static 'assets/img/uok_logo.png' %}" width="75px;" height="75px;"></th> <th style="text-align: right; width: 25% !important;"></th> </tr> <tr> <th colspan="3" style="text-align: center; font-size: 19px; padding: 5px 0px;">UNIVERSITY OF KERALA</th> </tr> <tr style="text-align: center; font-size: 11px;"> <td colspan="3" style="width: auto; padding: 0px 0px 5px 0px;">Re-accredited&nbsp;by&nbsp;NAAC&nbsp;with&nbsp;A++&nbsp;GRADE</td> </tr> </table>
                                 <table style="margin-bottom: 10px;">
@@ -890,31 +886,29 @@
 
                                 `
 
-                                $("#scroll").append(sec)
+                                    $("#scroll").append(sec)
                                 })
 
-                                }
+                            }
 
-                            
+
                             else if (pgmtypeid == 5) {
 
 
-                                    $.each(candidates, function (index, candidate) {
+                                $.each(candidates, function (index, candidate) {
                                     stud_det_id.push(candidate.studDet)
                                     //(candidate)
                                     var cand_name = candidate.candidateName;
                                     var course_name = candidate.courseName
-                                    console.log("course_name",course_name)
                                     var month_year = candidate.monthYear;
                                     var exam_code = candidate.examCode
                                     var cand_code = candidate.candidateCode;
                                     var date_gen = candidate.dateGen
-                                    console.log(date_gen);
 
                                     var acc_class = candidate.accClass
                                     var prgm_name = candidate.programmeName;
                                     var pgmClsId = candidate.pgmClsId
-                                    var prgm_class=candidate.prgmClass
+                                    var prgm_class = candidate.prgmClass
 
 
 
@@ -1012,33 +1006,33 @@
                                     `
 
                                     $("#scroll").append(sec)
-                                    })
+                                })
 
-                                    }
-
-                        
-                        else{
-    
-
-                            $.each(candidates, function (index, candidate) {
-                                stud_det_id.push(candidate.studDet)
-                                //(candidate)
-                                verify = candidate.verify;
-                                var qr;
-                                (function () {
-                                    qr = new QRious({
-                                        // element: document.getElementById("qr-code"),
-                                        // size: 97,
-                                        value: verify
-
-                                    });
-                                })();
-
-                                qr_data = $(qr.image).attr('src');
+                            }
 
 
+                            else {
 
-                                var sec = `
+
+                                $.each(candidates, function (index, candidate) {
+                                    stud_det_id.push(candidate.studDet)
+                                    //(candidate)
+                                    verify = candidate.verify;
+                                    var qr;
+                                    (function () {
+                                        qr = new QRious({
+                                            // element: document.getElementById("qr-code"),
+                                            // size: 97,
+                                            value: verify
+
+                                        });
+                                    })();
+
+                                    qr_data = $(qr.image).attr('src');
+
+
+
+                                    var sec = `
                                 <section class="main">
                             <table> <tr> <th style="text-align: left; width: 25% !important;"><img src="${qr_data}" "></th> <th style="text-align: center; width: 50% !important;"><img src="{% static 'assets/img/uok_logo.png' %}" width="75px;" height="75px;"></th> <th style="text-align: right; width: 25% !important;"></th> </tr> <tr> <th colspan="3" style="text-align: center; font-size: 19px; padding: 5px 0px;">UNIVERSITY OF KERALA</th> </tr> <tr style="text-align: center; font-size: 11px;"> <td colspan="3" style="width: auto; padding: 0px 0px 5px 0px;">Re-accredited&nbsp;by&nbsp;NAAC&nbsp;with&nbsp;A++&nbsp;GRADE</td> </tr> </table>
                             <table style="margin-bottom: 10px;">
@@ -1114,9 +1108,9 @@
                                 
                                 `
 
-                                $("#scroll").append(sec)
-                            })
-                        }
+                                    $("#scroll").append(sec)
+                                })
+                            }
                             //("GDG")
                             //(stud_det_id)
 
