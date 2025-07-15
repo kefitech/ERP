@@ -3361,7 +3361,35 @@ class ProvisionalCandidates(APIView):
                         pgm_cls_id = prgmsem.programme.programme_class.id
 
                         if (pgm_cls_id == MPES) :
-                        
+                            #Code updated on 14/7/25 to take the correct grade for MPES
+                            sem_wise_courses = list(
+                                StudentSemesterCourse.objects.filter(
+                                    student_semester__student_details__student__user_id=candidate,
+                                    prgm_sem_course__programme_semester__programme_id=prgm_id ,
+                                    prgm_sem_course__status_id__in=ACTIVE_AND_CLOSED
+                                ).exclude(prgm_sem_course__course__course_type__id=21).values_list(
+                                        "prgm_sem_course__course",flat=True
+                                )
+                            )
+
+                            course_temp_credits = (
+                                    CourseParamsValue.objects.filter(
+                                        course_id__in=sem_wise_courses,
+                                        course_parms_programme_type__course_parms__title__in=[
+                                            "Credits",
+                                        ],
+                                        course_parms_programme_type__programme_type_id=prgm_type_id,
+                                    )
+                                    .values("course__code")
+                                    .order_by("course__code")
+                                    .annotate(
+                                        mrk_flt=Cast(
+                                            "course_parmas_value", FloatField()
+                                        )
+                                    )
+                                    .aggregate(credits=Sum("mrk_flt"))
+                                )
+                            course_credits = course_temp_credits.get('credits') or 0.0
 
                             # Extracting sgpa and total_cp from the sgpa_mark_obj_list
                             sgpa_cp_list = [(float(entry['sgpa']), float(entry['total_cp'])) for entry in sgpa_mark_obj_list]
@@ -3374,8 +3402,13 @@ class ProvisionalCandidates(APIView):
 
                             # Calculate CGPA by dividing total weighted SGPA by total credit points
                             if total_credit_points > 0:
-                                mpes_cgpa = total_weighted_sgpa / total_credit_points
-                                mpes_cgpa = float(str(mpes_cgpa)[:str(mpes_cgpa).find('.') + 4])
+                                # mpes_cgpa = total_weighted_sgpa / total_credit_points
+                                # mpes_cgpa = float(str(mpes_cgpa)[:str(mpes_cgpa).find('.') + 4])
+                                mpes_cgpa = total_credit_points / course_credits                           
+                                mpes_cgpa = "{:.4f}".format(mpes_cgpa)  # Format CGPA to four decimal places
+                                mpes_cgpa = float(mpes_cgpa)  # Convert formatted string back to float
+                                mpes_cgpa = "{:.3f}".format(mpes_cgpa)
+
                             else:
                                 mpes_cgpa = None
 
