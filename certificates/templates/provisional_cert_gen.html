@@ -1278,9 +1278,17 @@
             let sportsMpes = sports.match(/Sports Specialization\(([^)]+)\)/);
             sportsMpes = sportsMpes ? sportsMpes[1] : sports;
             var subject = curr_candidate.subjectMpes
-            let subjectMpes = subject.match(/Subject Specialization\((.*)\)/);
-            subjectMpes = subjectMpes ? subjectMpes[1] : subject;
+            // let subjectMpes = subject.match(/Subject Specialization\((.*)\)/);
+            // subjectMpes = subjectMpes ? subjectMpes[1] : subject;
 
+            // Remove the prefix
+            let subjectMpes = subject.replace(/^Subject Specialization\(/, '');
+
+            // Remove trailing " (P" or " (P)" or even unmatched "(P"
+            subjectMpes = subjectMpes.replace(/\s*\(P\)?\s*$/, '');
+
+            // Optionally trim any hanging parens or whitespace
+            subjectMpes = subjectMpes.replace(/\)+$/, '').trim();
 
 
             if (pgmClsId == 18) {  // MPES
