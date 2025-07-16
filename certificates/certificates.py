@@ -1,4 +1,5 @@
 import ast
+import re
 import json
 import math
 from decimal import Decimal, ROUND_HALF_UP
@@ -3425,7 +3426,15 @@ class ProvisionalCandidates(APIView):
 
                             mpes_subject = StudentSemesterCourse.objects.filter(student_semester__student_details__student__user__username=candidate_code,student_semester__colg_batch_prgm_sem__prgm_semester__semester__name='First',prgm_sem_course__course__name__regex=r'^Subject Specialization').first()
                             subject_mpes = mpes_subject.prgm_sem_course.course.name
-                            # print(subject_mpes,"subject")
+                            subject_mpes = re.search(r'Subject Specialization\((.*)', subject_mpes)
+
+                            if subject_mpes:
+                                subject_mpes = subject_mpes.group(1).strip()
+                                # Optionally remove trailing "(P" or similar if needed
+                                subject_mpes = re.sub(r'\s*\(?P\)?\s*$', '', subject_mpes).rstrip(')')
+                            else:
+                                subject_mpes = subject_mpes.strip()
+                            
                             
                             # MPES  SPECIALIZATION------------------------------END-----------------------------------------------------
                   
