@@ -415,7 +415,8 @@ class studenthistory(APIView):
 
             #Checking whether the student is lateral entry
             stud_sem_list = [i.student_semester.colg_batch_prgm_sem.prgm_semester.semester.title for i in sgpa]
-            if [1,2] not in stud_sem_list:
+            lateral_entry = False
+            if not ('1' in stud_sem_list and '2' in stud_sem_list):
                 lateral_entry = True
                                         #------->Consolidated List <------
             
