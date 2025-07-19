@@ -736,7 +736,7 @@
             var exam = $("#exams").val();
             var clg = $("#clgs").val();
             var scheme = $("#schemes").val()
-            console.log(prgm,exam,clg,scheme)
+            console.log(prgm, exam, clg, scheme)
 
             var token = '{{csrf_token}}';
             var url = "{% url 'perc-cert' %}?format=json";
@@ -755,23 +755,22 @@
                     },
                     success: (res) => {
                         console.log(res);
-                        
+
                         if (res.success == true) {
                             stud_det_id = new Array()
                             // alert("UU")
                             // $("#style-2").dataTable().fnClearTable()
 
                             var data = res.data;
-                            
-                            candidates = data.candidates;
-                            
 
-                            
-                            
+                            candidates = data.candidates;
+
+
+
+
                             //(candidates)
                             // //(data)
                             candidates = candidates.filter((obj) => obj.generationStatus == "GENERATED")
-                            console.log(candidates)
 
                             $.each(candidates, function (index, candidate) {
                                 stud_det_id.push(candidate.studDet)
@@ -790,27 +789,207 @@
                                 qr_data = $(qr.image).attr('src');
 
                                 // -----------------PG----------- 
-                                if ((candidate.prgmClassId == 14) || (candidate.prgmClassId == 16)){
-                                    var programme_name = candidate.programmeName+' ('+candidate.scheme+')';
+                                if ((candidate.prgmClassId == 14) || (candidate.prgmClassId == 16)) {
+                                    var programme_name = candidate.programmeName + ' (' + candidate.scheme + ')';
                                 }
-                                else if (candidate.prgmClass == 'MCA'){
+                                else if (candidate.prgmClass == 'MCA') {
                                     var programme_name = candidate.prgmClass
                                 }
-                                else{
+                                else {
                                     var programme_name = candidate.prgmClass + ' ' + candidate.programmeName;
                                 }
                                 var stdclass = candidate.class
 
-                                if (candidate.prgmgroup == 4 ){
+                                if (candidate.prgmgroup == 4) {
 
-                                    if (candidate.prgmClass === 'MPES' || candidate.prgmType == 5 )  {
-                                        
+                                    if (candidate.prgmClass === 'MPES' || candidate.prgmType == 5) {
+
                                         $("#pg-class").text(stdclass + " Grade");
                                     } else {
                                         $("#pg-class").text(stdclass);
-                }
+                                    }
 
-                                var sec = `
+                                    if (candidate.prgmClass !== 'MBA') {
+                                        var sec = `
+                                        <section class="main">
+                                    
+                                        <table>
+                                        <tr>
+                                            <th style="text-align: left; width: 25% !important;"><img
+                                                    src="{% static 'assets/img/qr.png' %}" width="75px;" height="75px;"
+                                                    alt="QR not available. Please generate the marklist" id="qr-img">
+                                            </th>
+                                            <th style="text-align: center; width: 50% !important;"><img
+                                                    src="{% static 'assets/img/uok_logo.png' %}" width="75px;"
+                                                    height="75px;"></th>
+                                            <th style="text-align: right; width: 25% !important;"></th>
+                                        </tr>
+                                        <tr>
+                                            <th colspan="3"
+                                                style="text-align: center; font-size: 19px; padding: 5px 0px;">
+                                                UNIVERSITY OF KERALA</th>
+                                        </tr>
+                                        <tr style="text-align: center; font-size: 11px;">
+                                            <td colspan="3" style="width: auto; padding: 0px 0px 5px 0px;">
+                                                Re-accredited&nbsp;by&nbsp;NAAC&nbsp;with&nbsp;A++&nbsp;GRADE
+                                            </td>
+                                        </tr>
+                                    </table>
+
+                                    <table style="margin-bottom: 8px;">
+                                        <tr style="text-align: left; font-size: 13px;">
+                                            <td class="space" style="visibility: hidden;">Serial No.&nbsp;:&nbsp;023
+                                            </td>
+                                            <td class="space" style="text-align: right;">
+                                                Thiruvananthapuram</td>
+                                        </tr>
+                                        <tr style="text-align: left; font-size: 13px;">
+                                            <td class="space"></td>
+                                            <td class="space" style="text-align: right;" id="pg-date-gen">
+                                            ${candidate.genDate}    
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th colspan="6"
+                                                style="text-align: center; font-size: 19px; padding: 20px 0px 10px; margin-bottom: 10px;">
+                                                Percentage Certificate</th>
+                                        </tr>
+                                    </table>
+
+                                    <table>
+                                        <tr>
+                                            <td class="pth" style="text-align: left;">Issued to &nbsp;:</td>
+                                            
+                                            <th class="pth" style="text-align: left; min-width: 400px !important;" id="pg-cand-name">
+                                                ${candidate.candidateName}</th>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="2" class="pth1" style="text-align: left; line-height: 2;" id="bed-mdl-msg">
+                                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that the above candidate has
+                                                passed the <b id="pg-prgm-title">${programme_name}</b> programme with <b id="pg-class">${stdclass}</b>  and details shown below :</td>
+                                        </tr>
+    
+                                    </table>
+
+
+                                    <table style="margin-bottom: 10px;">
+                                        
+                                       
+                                        <tr style="text-align: left; font-size: 14px;">
+                                            <td class="space" style="width: 20%;">Candidate Code</td>
+                                            <td class="space" style="width: 3%;">:</td>
+                                            <td class="space" id="pg-cand-code">${candidate.candidateCode}</td>
+                                            
+                                        </tr>
+                                        
+                                        
+                                       
+                                        <tr style="text-align: left; font-size: 14px;">
+                                            <td class="space" >Month and Year of Examination
+                                            </td>
+                                            <td class="space" >:</td>
+                                            <td class="space"  id="pg-month-year">${candidate.finalmonthyear}</td>
+                                        </tr>
+                                        <tr style="text-align: left; font-size: 14px;">
+                                            <td class="space" >Aggregate Percentage
+                                            </td>
+                                            <td class="space" >:</td>
+                                            <td class="space"  id="pg-perc">${candidate.pectotal}</td>
+                                        </tr>
+                                        
+                                        
+                                       </table>
+
+                                    
+
+                                        <table class="border" style="text-align: center; font-size: 13px;">
+
+                                            
+
+                                            <thead>
+                                                <tr>
+                                                    <th class="border pth" rowspan="2">Semester</th>
+                                    
+                                            <th class="border pth" rowspan="2">Sgpa</th>
+                                            <th class="border pth" rowspan="2">Percentage of Marks</th>
+                                    
+                                                    <th class="border pth" rowspan="1">Percentage of Marks</th>
+                                                    
+        
+                                                </tr>
+    
+                                            </thead>
+                                                                                                                                                          
+                                            <tbody id="pgpreview">
+    
+                                                <tr>
+                                                    <td class="border pth">Semester 1 of Four</td>
+                                                    <td class="border pth">${Math.round(candidate.perclist[1] * 10) / 100}</td>
+                                                    <td class="border pth" id="sem-one">${candidate.perclist[1]}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="border pth">Semester 2 of Four</td>
+                                                    <td class="border pth">${Math.round(candidate.perclist[2] * 10) / 100}</td>
+                                                    <td class="border pth" id="sem-two">${candidate.perclist[2]}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="border pth">Semester 3 of Four</td>
+                                                    <td class="border pth">${Math.round(candidate.perclist[3] * 10) / 100}</td>
+                                                    <td class="border pth" id="sem-three">${candidate.perclist[3]}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="border pth">Semester 4 of Four</td>
+                                                    <td class="border pth">${Math.round(candidate.perclist[4] * 10) / 100}</td>
+                                                    <td class="border pth" id="sem-four">${candidate.perclist[4]}</td>
+                                                </tr>
+
+                                                <tr>
+                                                    <td  colspan="2"><b>Percentage of Aggregate Marks /&nbsp; CGPA :</b></td>
+                                                    <td  id="perc-total"><b>${candidate.pectotal}</b></td>
+                                                </tr>
+                                                
+                                            </tbody>
+
+
+                                    </table>
+                                    <table style="page-break-after: always; margin-top: 10px;">
+                                        <tr>
+                                            <td class="space"
+                                                style="text-align: left; font-size: 13px; visibility: hidden;">Prepared
+                                                by :
+                                                Lorem Ipsum</td>
+                                            <td style="text-align: right; font-size: 13px;" rowspan="3">
+                                                <img src="{% static 'assets/img/profile.png' %}" width="150px;"
+                                                    height="60px;" alt="controller's signature" id="sign-img">
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="space"
+                                                style="text-align: left; font-size: 13px; visibility: hidden;">Checked
+                                                by :
+                                                Lorem Ipsum</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="space"
+                                                style="text-align: left; font-size: 13px; visibility: hidden;">Section
+                                                Officer : Lorem Ipsum</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="space" style="text-align: left; font-size: 13px;"></td>
+                                            <td style="text-align: right; font-size: 15px;">Controller
+                                                of Examinations</td>
+                                        </tr>
+                                    </table>
+                                    </section>
+                                            
+                                            `
+
+                                        $("#scroll").append(sec)
+                                    }
+                                    else {
+                                        programme_name = programme_name.replace(/^(MBA)\s+\1/, '$1');
+
+                                        var sec = `
                                 <section class="main">
                             
                                 <table>
@@ -908,42 +1087,33 @@
 
                                             <thead>
                                                 <tr>
-                                                    <th class="border pth" rowspan="2">Semester</th>
-                                                    <th class="border pth" rowspan="2">Sgpa</th>
-                                                    <th class="border pth" rowspan="2">Percentage of Marks</th>
-                                                    
-        
+                                                    <th class="border pth" rowspan="2">Semester</th>                                                                     
+                                                    <th class="border pth" rowspan="2">Percentage of Marks</th>                                                                                        
                                                 </tr>
+    
                                             </thead>
-                                            
-                                           
-                                           
-                                            
+                                                                                                                                                          
                                             <tbody id="pgpreview">
     
                                                 <tr>
                                                     <td class="border pth">Semester 1 of Four</td>
-                                                    <td class="border pth">${Math.round(candidate.perclist[1] * 10) / 100}</td>
                                                     <td class="border pth" id="sem-one">${candidate.perclist[1]}</td>
                                                 </tr>
                                                 <tr>
                                                     <td class="border pth">Semester 2 of Four</td>
-                                                    <td class="border pth">${Math.round(candidate.perclist[2] * 10) / 100}</td>
                                                     <td class="border pth" id="sem-two">${candidate.perclist[2]}</td>
                                                 </tr>
                                                 <tr>
                                                     <td class="border pth">Semester 3 of Four</td>
-                                                    <td class="border pth">${Math.round(candidate.perclist[3] * 10) / 100}</td>
                                                     <td class="border pth" id="sem-three">${candidate.perclist[3]}</td>
                                                 </tr>
                                                 <tr>
                                                     <td class="border pth">Semester 4 of Four</td>
-                                                    <td class="border pth">${Math.round(candidate.perclist[4] * 10) / 100}</td>
                                                     <td class="border pth" id="sem-four">${candidate.perclist[4]}</td>
                                                 </tr>
 
                                                 <tr>
-                                                    <td  colspan="2"><b>Percentage of Aggregate Marks /&nbsp; CGPA :</b></td>
+                                                    <td  colspan="1"><b>Percentage of Aggregate Marks /&nbsp; CGPA :</b></td>
                                                     <td  id="perc-total"><b>${candidate.pectotal}</b></td>
                                                 </tr>
                                                 
@@ -979,16 +1149,16 @@
                                                 of Examinations</td>
                                         </tr>
                                     </table>
-                        </section>
+                                    </section>
                                 
                                 `
 
-                                $("#scroll").append(sec)
+                                        $("#scroll").append(sec)
+                                    }
                                 }
-
-                                else if(candidate.prgmgroup == 3 && candidate.prgmClassid == 15){
-                                    var sec = 
-                                    `
+                                else if (candidate.prgmgroup == 3 && candidate.prgmClassid == 15) {
+                                    var sec =
+                                        `
                                 <section class="bed">
                             
                                     <table>
@@ -1164,12 +1334,12 @@
 
                                     $("#scroll").append(sec)
                                 }
-                                
-                                else if(candidate.prgmgroup == 3 && candidate.prgmClassid == 9){
-                                
 
-                                    var sec = 
-                                    `
+                                else if (candidate.prgmgroup == 3 && candidate.prgmClassid == 9) {
+
+
+                                    var sec =
+                                        `
                                 <section class="NewGenUg">
                             
                                     <table>
@@ -1252,7 +1422,7 @@
                                             <td class="space" >Aggregate Percentage
                                             </td>
                                             <td class="space" >:</td>
-                                            <td class="space"  id="newug-mrk">${candidate.ccpaTotal*10}</td>
+                                            <td class="space"  id="newug-mrk">${candidate.ccpaTotal * 10}</td>
                                         </tr>
                                         
                                         
@@ -1302,13 +1472,13 @@
                                                 <tr>
                                                     <td class="border pth" style="width: 33.33%;" colspan="2"><strong>Aggregate Percentgae of CCPA :</strong></td>
                                                    
-                                                    <td class="border pth" id="newug-perc-mrk" style="width: 33.33%;">${candidate.ccpaTotal*10}</td>
+                                                    <td class="border pth" id="newug-perc-mrk" style="width: 33.33%;">${candidate.ccpaTotal * 10}</td>
                                                     
                                                 </tr>
                                                 <tr>
                                                     <td class="border pth" style="width: 33.33%;" colspan="2"><strong>Aggregate Percentgae of CCPA(S) :</strong></td>
                                                     
-                                                    <td class="border pth" id="newug-perc-ccps" style="width: 33.33%;">${candidate.ccpaS*10}</td>
+                                                    <td class="border pth" id="newug-perc-ccps" style="width: 33.33%;">${candidate.ccpaS * 10}</td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -1348,12 +1518,12 @@
 
 
                                     $("#scroll").append(sec)
-                                
+
                                 }
-                            
-                                else if(candidate.prgmgroup == 3){
-                                    var sec = 
-                                    `
+
+                                else if (candidate.prgmgroup == 3) {
+                                    var sec =
+                                        `
 
                                     <section class="UgPercentage">
                                     <table>
@@ -1447,10 +1617,10 @@
                                            
                                             
                                             <tbody id="ug-preview-sem-one">`
-    
-                                                $.each(candidate.percSem, function (key, value) {
-                                                    
-                                                    sec +=`
+
+                                    $.each(candidate.percSem, function (key, value) {
+
+                                        sec += `
                                                     <tr>
                                                         <td class="border pth">${key}</td>
                                                         <td class="border pth" style="text-align: center;">${Math.round((value / 10) * 100) / 100}</td>
@@ -1459,21 +1629,21 @@
                                                     
                                                     </tr>
                                                     `
-                                                });
+                                    });
 
-                                                sec += `
+                                    sec += `
                                                     <tr>
                                                         <td class="border pth" colspan="2"><strong>Aggregate Percentage :</strong></td>
                                                         <td class="border pth"><strong>${candidate.ccpaTotal}</strong></td>
                                                     </tr>
                                                 `;
 
-                                                
-                                            `</tbody>
+
+                                    `</tbody>
 
 
                                     </table>`
-                                    sec +=`
+                                    sec += `
                                     <table style="page-break-after: always; margin-top: 10px;">
                                         <tr>
                                             <td class="space"
@@ -1512,8 +1682,8 @@
                                     $("#scroll").append(sec)
                                 }
 
-                            
-                            
+
+
                             })
 
                             //("GDG")
@@ -1536,7 +1706,7 @@
 
             //("FDDG")
             //(stud_det_id)
-           
+
             var token = '{{csrf_token}}';
             var url = "{% url 'perc-publish' %}?format=json";
             var res = $.ajax
@@ -1571,4 +1741,4 @@
 
 </script>
 
-{% endblock head %}  
+{% endblock head %}

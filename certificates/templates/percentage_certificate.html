@@ -521,11 +521,10 @@
                                         style="text-align: center; font-size: 13px;  width: 500px; margin-top: 15px;">
 
 
-
                                         <thead>
                                             <tr>
                                                 <th class="border pth" rowspan="2">Semester</th>
-                                                <th class="border pth" rowspan="2">SGPA</th>
+                                                <th class="border pth" rowspan="2" id="sgpa">SGPA</th>
                                                 <th class="border pth" rowspan="2">Percentage of Marks</th>
 
 
@@ -2035,7 +2034,6 @@
 
 
             }
-
             else if (data.prgmgroup == 4) {
                 if (data.prgmClass === 'MPES' || data.prgmType == 5) {
 
@@ -2048,10 +2046,15 @@
                 UgBedSection.style.display = "none"
                 NewUgSection.style.display = "none"
                 UgSection.style.display = "none"
+                console.log('sdfdsf')
 
-                $("#pg-prgm-title").html(programme_name);
-
-
+                if (data.prgmClass === 'MBA') {
+                    let pgmtitle = programme_name.replace(/^(MBA)\s+\1/, '$1');
+                    $("#pg-prgm-title").html(pgmtitle);
+                }
+                else {
+                    $("#pg-prgm-title").html(programme_name);
+                }
                 $("#pg-date-gen").html(apprvl_date)
                 $("#pg-cand-code").html(candidate_code);
                 $("#pg-sem-title").html(semester);
@@ -2067,12 +2070,26 @@
                 // $("#sem-two-mark").html(Math.round(data.perclist[2] * 10) / 100);
                 // $("#sem-three-mark").html(Math.round(data.perclist[3] * 10) / 100);
                 // $("#sem-four-mark").html(Math.round(data.perclist[4] * 10) / 100);
-                // code updated on 5/3/25 to display sgpa on sgpa section 
-                $("#sem-one-mark").html(data.sgpaMark[1]);
-                $("#sem-two-mark").html(data.sgpaMark[2]);
-                $("#sem-three-mark").html(data.sgpaMark[3]);
-                $("#sem-four-mark").html(data.sgpaMark[4]);
 
+                if (data.prgmClass === 'MBA') {
+                    $("#sgpa").remove();
+                    $("#sem-one-mark").remove();
+                    $("#sem-two-mark").remove();
+                    $("#sem-three-mark").remove();
+                    $("#sem-four-mark").remove();
+                    $('td[colspan="2"]').each(function () {
+                        if ($(this).text().includes("Percentage of Aggregate Marks") || $(this).text().includes("CGPA")) {
+                            $(this).attr("colspan", 1);
+                        }
+                    });
+                }
+                else {
+                    // code updated on 5/3/25 to display sgpa on sgpa section 
+                    $("#sem-one-mark").html(data.sgpaMark[1]);
+                    $("#sem-two-mark").html(data.sgpaMark[2]);
+                    $("#sem-three-mark").html(data.sgpaMark[3]);
+                    $("#sem-four-mark").html(data.sgpaMark[4]);
+                }
                 $("#sem-one").html(data.perclist[1]);
                 $("#sem-two").html(data.perclist[2]);
                 $("#sem-three").html(data.perclist[3]);
