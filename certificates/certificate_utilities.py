@@ -615,7 +615,7 @@ def find_grade_ug(prg_type,prg_grp,prg_class,gpoints):
 
 def find_class(agr_total, gnd_total,prg_class_id):
     if gnd_total !=0 and agr_total !=0 :
-        per = float(gnd_total) / float(agr_total) * 100
+        per = float(agr_total) / float(gnd_total) * 100
         if prg_class_id in [MCA,MBA]:
             if per >= 75.0:
                 return "FIRST CLASS WITH DISTINCTION"
