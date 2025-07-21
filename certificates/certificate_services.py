@@ -1382,7 +1382,30 @@ class CertificateApplicationPrint(ListAPIView):
                                 
                     grade_class = b_tech_class(credit_result,total_credit)
                     
-                
+                elif pgm_cls_id == 7 and prgm_type_id.id == 7: #Code added to take cgpa credit as final grade instead of cgpas
+                    # other_api_url = 'http://erp:8889/certificates/sigle-student-consolidated/'+str(candidate_code)
+                    other_api_url = 'http://10.20.20.105/certificates/sigle-student-consolidated/'+str(candidate_code)
+                    api_key = 'a205ce2c1554fb6f3d905805c99c8078d41d5a01'
+
+                    val = request.data.pop('programme_id', None) or request.data.get('prgm')
+                    request.data['prgm'] = val[0] if isinstance(val, list) else val
+
+                    headers = {
+                                'Authorization': f'Token {api_key}',
+                                'Accept': 'application/json',
+                                'Content-Type': 'application/json',
+                                'data':json.dumps(request.data)
+                                }
+
+                    try:
+                        response = requests.get(other_api_url, headers=headers,verify=False)
+                        response.raise_for_status()  # This checks for HTTP error responses
+                        data=response.json()
+                        grade_class = data[0]['consolgradecard']['ccpagrade']
+                    except requests.exceptions.RequestException as e:
+                        logger.error(e, exc_info=True)
+                        print(f'Request error: {e}')
+                        return Response({'error': 'Unable to make the API request'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
                 else:
                     grade_class = find_grade_two(stud_det,pgm_cls_id)
                 
