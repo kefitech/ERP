@@ -1054,7 +1054,7 @@
         const currentDate = new Date(year, month, day);
         if (currentDate.getDay() === 0) {
             cell.style.color = "red";
-            cell.style.border = "2px solid";
+            cell.style.border = "2px solid #000";
         }
 
         const examsToday = exams.filter(e => e.exam_date === cellDateStr);

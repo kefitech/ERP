@@ -3036,6 +3036,29 @@ class ExamRegistrationPaymentType(Base):
     class Meta:
         db_table = "pgd_pymt_exam_reg"
 
+class RevaluationApplicationTypeMaster(Base): 
+    name = models.CharField(max_length=100)
+    code = models.CharField(max_length=50,unique=True)    
+    description = models.CharField(max_length=500)
+    slug = models.SlugField(max_length=100,null=True,blank=True)
+
+    def save(self, *args, **kwargs):
+            if not self.slug:
+                self.slug = slugify(self.name)
+            return super().save(*args, **kwargs)
+
+    class Meta:
+        db_table = "pgd_rev_appln_type"
+
+class RevaluationApplication(Base):    
+    exam_registration = models.ForeignKey(ExamRegistration,on_delete=models.CASCADE)
+    revaluation_application_type = models.ForeignKey(RevaluationApplicationTypeMaster,on_delete=models.CASCADE)
+    result_publish_date = models.DateField(null=True)
+    description = models.CharField(max_length=500)
+
+    class Meta:
+        db_table = "pgd_rev_appln"
+
 class tbl_payment_details(KuBase):
     system_unique_id = models.CharField(max_length=50, primary_key=True)
     exam_registration = models.ForeignKey(ExamRegistration,on_delete=models.CASCADE,null=True,blank=True)
@@ -3064,6 +3087,7 @@ class tbl_payment_details(KuBase):
 class kucash_receipt_master(KuBase):
     rcpt_num = models.CharField(max_length=50, primary_key=True)
     exam_registration = models.ForeignKey(ExamRegistration,on_delete=models.CASCADE,null=True,blank=True)
+    revaluation_application = models.ForeignKey(RevaluationApplication,on_delete=models.CASCADE,null=True,blank=True)
     rcpt_date_time = models.DateTimeField(null=True)
     pay_nums = models.IntegerField()
     rcpt_type = models.CharField(max_length=200)
@@ -3631,28 +3655,7 @@ class ReportLog(Base):
 #=========================================================================#
 
 
-class RevaluationApplicationTypeMaster(Base): 
-    name = models.CharField(max_length=100)
-    code = models.CharField(max_length=50,unique=True)    
-    description = models.CharField(max_length=500)
-    slug = models.SlugField(max_length=100,null=True,blank=True)
 
-    def save(self, *args, **kwargs):
-            if not self.slug:
-                self.slug = slugify(self.name)
-            return super().save(*args, **kwargs)
-
-    class Meta:
-        db_table = "pgd_rev_appln_type"
-
-class RevaluationApplication(Base):    
-    exam_registration = models.ForeignKey(ExamRegistration,on_delete=models.CASCADE)
-    revaluation_application_type = models.ForeignKey(RevaluationApplicationTypeMaster,on_delete=models.CASCADE)
-    result_publish_date = models.DateField(null=True)
-    description = models.CharField(max_length=500)
-
-    class Meta:
-        db_table = "pgd_rev_appln"
 
 class RevaluationCourse(Base):    
     digital_false_no = models.ForeignKey(DigitalFalseNumber,on_delete=models.CASCADE)
