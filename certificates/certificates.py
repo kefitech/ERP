@@ -3810,7 +3810,7 @@ class PercentageCertificate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam,status_id=13,
-                    student_semester__student_details__candidate_code='41620404022'
+                    # student_semester__student_details__candidate_code='41620404022'
                 )
                 .all()
             )
