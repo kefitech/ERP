@@ -3810,7 +3810,7 @@ class PercentageCertificate(APIView):
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__id=clg_id,
                     student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__programme_id=prgm_id,
                     exam=exam,status_id=13,
-                    # student_semester__student_details__candidate_code=47421555001
+                    student_semester__student_details__candidate_code='41620404022'
                 )
                 .all()
             )
@@ -4201,7 +4201,7 @@ class PercentageCertificate(APIView):
             
                     if is_generated:
                         generation_status = "GENERATED"
-                        publish_date = '-'
+                        publish_date = std_cert_obj.created_on.strftime("%d-%m-%Y") if std_cert_obj.created_on else '-'
                         if std_cert_obj.status.label == ACTIVE:
                             generation_status = "PUBLISHED"
                             if std_cert_obj.updated_on:
@@ -4209,7 +4209,6 @@ class PercentageCertificate(APIView):
                                 
                                 
                             else:
-                                
                                 publish_date = std_cert_obj.created_on.strftime("%d-%m-%Y")
                                 std_cert_obj.updated_on = std_cert_obj.created_on
                 
@@ -4358,14 +4357,13 @@ class PercentageCertificate(APIView):
                             else:
                                 ccpa = float("{:.2f}".format(percentage_total + 0.01))
 
-                        
                         else:
 
                             perc_dic = {}
                             for i in sgpa_mark:
                                 
                                 sem = i["semester"]
-                                perc = float(i["sgpa"]) * 10
+                                perc = float(i["sgpa"]) * 10 if prg_class_id != 6 else (float(i["sgpa"]) * 10) - 2.5
                                 percentage_wise = "{:.3f}".format(perc)
                                 third_decimal = int(percentage_wise[-1])
 
@@ -4388,7 +4386,7 @@ class PercentageCertificate(APIView):
                         user=User.objects.filter(username=candidate_code).first()
 
                         other_api_url = 'http://10.20.20.105/certificates/sigle-student-consolidated/'+str(user)
-                        # other_api_url = 'http://erp:9631/certificates/sigle-student-consolidated/'+str(user)
+                        # other_api_url = 'http://erp:8889/certificates/sigle-student-consolidated/'+str(user)
                         api_key = 'a205ce2c1554fb6f3d905805c99c8078d41d5a01'
                         
                         headers = {
@@ -4446,6 +4444,10 @@ class PercentageCertificate(APIView):
                                             
                                             # aggr_mark = 5000
                                             return format_response(False,"Aggregate Mark Not Available",{},status_code=status.HTTP_200_OK,)
+                                    elif pgm_cls_id == 6:
+                                        
+                                        ccpa=(float(data[0]["bTecCgpa"]) *10) - 2.5
+                                        ccpa_grade=data[0]["btechgradeclass"]
                                     else:
                                         ccpa_grade = find_grade_two(stud_det,pgm_cls_id)
 
@@ -4482,7 +4484,6 @@ class PercentageCertificate(APIView):
                             "class":ccpa_grade
 
                         }
-
                         complete_data.append(data)
                 complete_data = list(unique_everseen(complete_data))
                 
@@ -4504,7 +4505,6 @@ class PercentageCertificate(APIView):
                 BAD_GATEWAY_ERROR_CODE,
                 status_code=status.HTTP_400_BAD_REQUEST,
             )
-
 
 
 class PercentageCertGenerate(APIView):
@@ -4537,7 +4537,6 @@ class PercentageCertGenerate(APIView):
             pending_state = State.objects.filter(label=PENDING).first()
 
             stud_cert_aprvl_det = []
-           
             appr_auth = StudentCertificateApprovalHeirarchy.objects.filter(
                 std_cert_appr__programme_id=prgm,
                 std_cert_appr__mark_list_type=mark_list_type,
