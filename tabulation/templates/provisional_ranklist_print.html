@@ -164,7 +164,10 @@
           <div>{{i.address_line_3|upper}},{{i.zip_code}}</div>
           <div>{{i.district|upper}}</div>
         </td>
-        <td class="border-l"><img src="data:image;base64,{{i.student_image}}" alt="avatar" style="max-width: 75px;">
+        <!-- <td class="border-l"><img src="data:image;base64,{{i.student_image}}" alt="avatar" style="max-width: 75px;">
+        </td> -->
+        <td class="border-l">
+          <img src="{{i.student_image}}" alt="avatar" style="max-width: 75px;">
         </td>
         <!-- <td class="border-l">
           <div>{{i.mark_details}}</div>

@@ -609,6 +609,9 @@
     var rank = 3;
     var url = "{% url 'prov_rank_lis' %}?format=json";
     var csrftoken = '{{csrf_token}}'
+    var table = $('#style-3').DataTable();
+    table.clear().draw();
+
     $.ajax({
       headers: {
         'Content-Type': 'application/json', "X-CSRFToken": csrftoken
@@ -637,6 +640,7 @@
         else {
           document.getElementById('db2').style.display = 'block'
           var table = $('#style-3').DataTable();
+          console.log(res.data.ranklist)
           if (Progm_type == '7' && Prgm_grp == '3') {
             $("#style-3 thead th:nth-child(6)").html('<span style="text-transform: none;">CCPA(s)</span>');
           }
@@ -649,7 +653,16 @@
           var slno = 1
           for (i = 0; i < res.data.ranklist.length; i++) {
 
-            tr = $('<tr><td class="text-center">' + (i + 1) + '</td><td class="text-center">' + res.data.ranklist[i].candidateCode + '</td><td>' + res.data.ranklist[i].studentFullName + ' </td><td class="text-center"><img alt="avatar" class="img-fluid" src="data:image;base64,' + res.data.ranklist[i].studentImage + '" style="max-width: 70px;"></td><<td class="text-center">' + res.data.ranklist[i].rank + '</td><td class="text-center"><div>' + res.data.ranklist[i].final + '</div></td>');
+            tr = $('<tr>'
+              + '<td class="text-center">' + (i + 1) + '</td>'
+              + '<td class="text-center">' + res.data.ranklist[i].candidateCode + '</td>'
+              + '<td>' + res.data.ranklist[i].studentFullName + '</td>'
+              + '<td class="text-center">'
+              + '<img alt="avatar" class="img-fluid mt-1" src="' + res.data.ranklist[i].studentImage + '" style="max-width: 70px;">'
+              + '</td>'
+              + '<td class="text-center">' + res.data.ranklist[i].rank + '</td>'
+              + '<td class="text-center"><div>' + res.data.ranklist[i].final + '</div></td>'
+              + '</tr>');
             table.row.add(tr[0]).draw();
 
 
