@@ -1,0 +1,271 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block additional_styles %}
+<style>
+    #dbl, #dblz, #add {
+        display: none;
+    }
+    input[type=date]:required:invalid::-webkit-datetime-edit,
+    input[type=month]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+    input[type=date]:focus::-webkit-datetime-edit,
+    input[type=month]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+    #course-summary-table th, #course-summary-table td {
+    vertical-align: middle;
+    padding: 10px;
+    text-align: center;
+    white-space: normal;
+    word-wrap: break-word;
+    word-break: break-word;
+}
+
+    #course-summary-table th:nth-child(1),
+    #course-summary-table td:nth-child(1) {
+        width: 40%;
+    }
+
+    #course-summary-table th:nth-child(2),
+    #course-summary-table td:nth-child(2),
+    #course-summary-table th:nth-child(3),
+    #course-summary-table td:nth-child(3) {
+        width: 30%;
+    }
+    #course-summary-table {
+        table-layout: fixed;
+        width: 100%;
+    }
+
+
+
+</style>
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+<link href="{% static 'plugins/animate/animate.css' %}" rel="stylesheet" type="text/css" />
+<link href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}" rel="stylesheet" type="text/css" />
+<link href="{% static 'plugins/sweetalerts/sweetalert.css' %}" rel="stylesheet" type="text/css" />
+<link href="{% static 'assets/css/components/custom-sweetalert.css' %}" rel="stylesheet" type="text/css" />
+{% endblock additional_styles %}
+
+{% block content %}
+<div class="row layout-top-spacing" id="cancel-row">
+    <div class="d-flex justify-content-between w-100">
+        <div id="date_time_picker" class=" layout-top-spacing">
+            <div class="seperator-header mx-3">
+                <h4 class="">Absentee Records</h4>
+            </div>
+        </div>
+        <div>
+            <nav class="breadcrumb-one" aria-label="breadcrumb">
+                <ol class="breadcrumb bg-white mt-3">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page"><span>Absentee Records</span></li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    <div class="container">
+        <div class="pl-4">
+            <div class="col mb-4" style="margin: auto;">
+                <div class="filterz">
+                    <form>
+                        <div class="row form-sec">
+                            <div class="col-6 mb-4 mt-1">
+                                <div class="form-floating mb-3">
+                                    <input type="date" class="form-control" id="exm_date_absent" placeholder="Select The Date" required>
+                                    <label for="exm_date_absent">Select The Date</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 text-end">
+                            <button class="mt-1 btn btn-danger mb-1" onclick="resetbutton()" type="button">Reset</button>
+                            <button class="mt-1 btn btn-primary mb-1" id="submitbutton" type="button">Submit</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Absentee Summary -->
+                <!-- <div class="text-center my-4" id="absentee-summary-section" style="display: none;"> -->
+                <!-- <div class="text-center my-4" id="absentee-summary-section">
+                    <h1>Maths</h1>
+                    <h2 id="absentee-count" style="cursor: pointer;" onclick="showAbsentCollegeDetails()">--/--</h2>
+                    <p id="absent-percent" class="text-muted">Absent: --%</p>
+                </div> -->
+                <div class="container-fluid px-0">
+                    <div class="row">
+                        <div class="col-12">
+                            <table class="table table-bordered text-center" id="course-summary-table">
+                                <thead class="thead-dark">
+                                    <tr>
+                                        <th>Course</th>
+                                        <th>Present / Total</th>
+                                        <th>Absent %</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="course-summary-body">
+                                    <!-- Data injected by JS -->
+                                </tbody>
+                            </table>
+                            
+                        </div>
+                    </div>
+                </div>
+                
+                
+
+                <!-- Absent College Details Modal -->
+                <div class="modal fade" id="absentCollegeModal" tabindex="-1" aria-labelledby="absentCollegeModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-scrollable">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="absentCollegeModalLabel">Colleges with Absent Students</h5>
+                                <button type="button" class="btn-close" onclick="closeAbsentCollegeModal()" aria-label="Close">X</button>
+                            </div>
+                            <div class="modal-body" id="absentCollegeList">
+                                <!-- College list will be injected here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}
+
+{% block head %}
+<script>
+
+    function closeAbsentCollegeModal() {
+        $('#absentCollegeModal').modal('hide');
+    }
+
+    $('#submitbutton').on('click', function() {
+        console.log("Submit button clicked");
+        var exam_date = $('#exm_date_absent').val();  // Get selected exam ID
+        console.log("exam_dateexam_date///////----///////",typeof(exam_date),"klklklklkll",exam_date)
+        $.ajax({
+            type: "POST",
+            url: "{% url 'absent_management' %}?format=json", // Django URL
+            data: {
+                'exam_dte': exam_date,
+                csrfmiddlewaretoken: '{{ csrf_token }}'
+            },
+            dataType: "json",
+            success: function(response) {
+                console.log("AJAX success:", response);
+                
+                const courseDetails = response.data.corseDetails
+                ;
+                const tbody = document.getElementById("course-summary-body");
+
+                tbody.innerHTML = ""; // Clear existing rows
+
+                courseDetails.forEach(item => {
+                    const tr = document.createElement("tr");
+
+                    // Course Name
+                    const courseTd = document.createElement("td");
+                    courseTd.textContent = item.courseName;
+                    tr.appendChild(courseTd);
+
+                    // Present / Total
+                    const presentTotalTd = document.createElement("td");
+                    presentTotalTd.innerHTML = `<span class="text-primary" style="cursor:pointer;" onclick="showAbsentCollegeDetails('${item.proCorseSemId}')">${item.courseAbsenteeTotal}</span>`;
+                    tr.appendChild(presentTotalTd);
+
+                    // Absent Percentage
+                    const percentTd = document.createElement("td");
+                    percentTd.textContent = item.absenteePercentge === "NA" ? "NA" : `${parseFloat(item.absenteePercentge).toFixed(1)}%`;
+                    percentTd.classList.add("font-weight-bold", "text-danger");
+                    tr.appendChild(percentTd);
+
+                    tbody.appendChild(tr);
+                });
+            },
+
+            error: function(xhr, status, error) {
+                console.error("AJAX error:", status, error);
+                alert("Something went wrong while fetching the data.");
+            }
+        });
+    });
+
+
+    function updateAbsenteeSummary(present, total, absentPercent, collegeList) {
+        $('#absentee-count').text(`${present}/${total}`);
+        $('#absent-percent').text(`Absent: ${absentPercent}%`);
+        $('#absentee-summary-section').show();
+        window.absentColleges = collegeList;
+    }
+
+    // function showAbsentCollegeDetails() {
+    //     let html = '';
+    //     if (window.absentColleges && window.absentColleges.length > 0) {
+    //         html = '<ul class="list-group">';
+    //         window.absentColleges.forEach(college => {
+    //             html += `<li class="list-group-item">${college}</li>`;
+    //         });
+    //         html += '</ul>';
+    //     } else {
+    //         html = '<p>No absentee data available.</p>';
+    //     }
+    //     $('#absentCollegeList').html(html);
+    //     $('#absentCollegeModal').modal('show');
+    // }
+
+
+    // Remove old handlers to avoid duplicates
+$(document).off('click', '.course-absentee-click');
+
+function showAbsentCollegeDetails(courseId) {
+    console.log("Fetching details for course ID:", courseId);
+
+    $.ajax({
+        type: "POST",
+        url: "{% url 'absent_college_detail' %}", // Replace with your Django view name
+        data: {
+            course_id: courseId,
+            csrfmiddlewaretoken: '{{ csrf_token }}'
+        },
+        dataType: "json",
+        success: function (response) {
+            console.log("College-level absentee data:", response);
+
+            const collegeList = response.data.corseDetails;
+            const listContainer = document.getElementById("absentCollegeList");
+            listContainer.innerHTML = ""; // Clear previous list
+
+            if (collegeList.length === 0) {
+                listContainer.innerHTML = "<p class='text-muted'>No colleges found with absent students.</p>";
+            } else {
+                collegeList.forEach(college => {
+                    const div = document.createElement("div");
+                    div.className = "mb-3 p-2 border rounded bg-light";
+
+                    div.innerHTML = `
+                        <strong class="d-block mb-1 text-dark">${college.colgeName}</strong>
+                        <span class="text-muted">📞 ${college.colgePhneNmber || 'Not Available'}</span>
+                    `;
+
+                    listContainer.appendChild(div);
+                });
+            }
+
+            // Show modal
+            $('#absentCollegeModal').modal('show');
+        },
+        error: function (xhr, status, error) {
+            console.error("AJAX error:", error);
+            alert("Unable to load college absentee details.");
+        }
+    });
+}
+
+
+</script>
+{% endblock head %}
