@@ -1796,3 +1796,7 @@ TEACHER_DETAILS_CHANGED = "Teacher details changed successfully!"
 REQUESTED=76
 RECEIVEDATCOLLEGE = 77
 DISPATCHEDFROMUNIVERSITY=75
+
+OP_ALREADY_IN_USE = "Given OP ticket number is already in use!"
+REG_SUCCESSFUL = "Application registered successfully!"
+PROGRAM_INELIGIBLE = "This programme does not have revaluation!"
