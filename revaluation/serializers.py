@@ -1108,3 +1108,128 @@ class RevaluationScrutinyListSerializer(serializers.ModelSerializer):
             logger.error(e,exc_info=True)
             return "--"
             
+class OfflineRevaluationScrutinyExamSerializer(serializers.ModelSerializer):
+
+    candidate_code = serializers.SerializerMethodField()
+    candidate_name = serializers.SerializerMethodField()
+    exam_code = serializers.SerializerMethodField()
+    reg_type = serializers.SerializerMethodField()
+    result_date = serializers.SerializerMethodField()
+    status = serializers.SerializerMethodField()
+    rev_id = serializers.SerializerMethodField()
+
+
+    class Meta:
+        model = ExamRegistration
+
+        fields = ["candidate_code","candidate_name","exam_code","reg_type","result_date","status","rev_id","exam_id"]
+
+        extra_kwargs ={
+            'created_on': {'write_only': True},
+            'updated_on': {'write_only': True},
+            'created_by': {'write_only': True},
+            'updated_by': {'write_only': True}
+            }
+        
+    def get_candidate_code(self, obj):
+        try:
+            cand_code = obj.student_semester.student_details.candidate_code
+
+            return cand_code
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+        
+    def get_candidate_name(self, obj):
+        try:
+            user_id = obj.created_by_id
+            usr_profile = UserProfiles.objects.filter(user_id = user_id).first()
+            cand_name = usr_profile.full_name
+
+            return cand_name
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+        
+    def get_exam_code(self, obj):
+        try:
+            exam_id = obj.exam_id
+            exam = Examination.objects.filter(id = exam_id).first()
+            exam_code = exam.code
+
+            return exam_code
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+        
+    def get_reg_type(self,obj):
+        try:
+            sup_crs = ExamRegistrationCourseMapper.objects.filter(exam_registration = obj, exam_type__code__in = [EXAM_TYPE_SUPPLEMENTARY]).exists()
+            imp_crs = ExamRegistrationCourseMapper.objects.filter(exam_registration = obj, exam_type__code__in = [EXAM_TYPE_IMPROVEMENT]).exists()
+            not_crs = ExamRegistrationCourseMapper.objects.filter(exam_registration = obj, exam_type__code__in = [EXAM_TYPE_NOTIONAL]).exists()
+            reg_type = "NA"
+            if sup_crs == True and imp_crs == True:
+                reg_type = "Improvement/Supplementary"
+            elif imp_crs == True:
+                reg_type = "Improvement"
+            elif sup_crs == True:
+                reg_type = "Supplementary"
+            elif not_crs == True:
+                reg_type = "Notional"
+            else:
+                reg_type = "Regular"
+
+            return reg_type
+
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+        
+    def get_result_date(self,obj):
+        try:
+            res_pub = ResultPublish.objects.filter(exam_id = obj.exam_id).first()
+            result_date = res_pub.date.strftime("%d/%m/%Y")
+
+            return result_date
+
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+        
+    def get_status(self,obj):
+        try:
+            type_id = self.context.get("reval")
+            rev_stat = "NA"
+            if RevaluationApplication.objects.filter(exam_registration = obj, revaluation_application_type_id = type_id).exists():
+                rev_appln = RevaluationApplication.objects.filter(exam_registration = obj, revaluation_application_type_id = type_id).first()
+                if rev_appln.status_id == PENDING_STATE:
+                    rev_stat = "PENDING"
+                else:
+                    rev_stat = "APPLIED"
+            else:
+                rev_stat = "NOT APPLIED"
+
+            return rev_stat
+
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+        
+    def get_rev_id(self,obj):
+        try:
+            type_id = self.context.get("reval")
+            rev = RevaluationApplication.objects.filter(exam_registration = obj, revaluation_application_type_id = type_id).first()
+            appln_id = None
+            if rev:
+                appln_id = rev.id
+            
+            return appln_id
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return "NA"
+        
+    

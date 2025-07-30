@@ -6,7 +6,7 @@ from .qr_check import (
 Qrexam,
 Decryptqrcode,
 )
-from revaluation import revaluation_revert
+from revaluation import revaluation_revert, offline_revaluation
 urlpatterns = [
 
     path('camp-wise-revaluation',CampWiseRevaluationApplication.as_view(),name ='camp-wise-revalauation'),
@@ -40,6 +40,12 @@ urlpatterns = [
     path('revaluation-stud-revert',revaluation_revert.RevaluationStudRevert.as_view(),name ='RevaluationStudRever'),
     path('revaluation-revertsemFetch',revaluation_revert.RevaluationRevertSemFetch.as_view(),name ='RevaluationRevertSemFetch'),
     path('revaluation-revert-exam-detailsfetch',revaluation_revert.RevaluationRevertExamDetailsFetch.as_view(),name ='RevaluationRevertExamDetailsFetch'),
-    path('revaluation-application-revert',revaluation_revert.RevaluationApplicationRevert.as_view(),name ='RevaluationApplicationRevert'),    
+    path('revaluation-application-revert',revaluation_revert.RevaluationApplicationRevert.as_view(),name ='RevaluationApplicationRevert'),
 
+    path('offline-revaluation',offline_revaluation.OfflineRevaluationCandidate.as_view(),name = 'offline-revaluation'),
+    path('offline-revaluation-semester',offline_revaluation.OfflineRevaluationSemester.as_view(),name = 'offline-revaluation-semester'),     
+    path('offline-revaluation-application-details',offline_revaluation.OfflineRevaluationApplicationDetails.as_view(),name = 'offline-revaluation-application-details'), 
+    path('get-op-amount',offline_revaluation.GetOPAmount.as_view(),name = 'get-op-amount'),
+    path('late-revaluation_application',offline_revaluation.LateRevaluationApplication.as_view(),name = 'late-revaluation_application'),
+    path('late-revaluation_application-view',offline_revaluation.RevaluationApplicationView.as_view(),name = 'late-revaluation_application-view'),
 ]
