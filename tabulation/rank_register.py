@@ -243,6 +243,7 @@ class RankGenerateview(ListAPIView):
                     failedstudents = StudentSemesterCourse.objects.filter(
                         student_semester__student_details__in = stud_details_list,
                         status_id = 49
+                        ).exclude(prgm_sem_course__status_id = 2     #Avoiding bridge courses
                         ).distinct('student_semester__student_details')
                     failedstudents = [i.student_semester.student_details for i in failedstudents]
                     
@@ -311,6 +312,7 @@ class RankGenerateview(ListAPIView):
                     failedstudents = StudentSemesterCourse.objects.filter(
                         student_semester__student_details__in = stud_details_list,
                         status_id = 49
+                        ).exclude(prgm_sem_course__status_id = 2     #Avoiding bridge courses
                         ).distinct('student_semester__student_details')
                     failedstudents = [i.student_semester.student_details for i in failedstudents]
                     
@@ -381,6 +383,7 @@ class RankGenerateview(ListAPIView):
                     failedstudents = StudentSemesterCourse.objects.filter(
                         student_semester__student_details__in = stud_details_list,
                         status_id = 49
+                        ).exclude(prgm_sem_course__status_id = 2     #Avoiding bridge courses
                         ).distinct('student_semester__student_details')
                     failedstudents = [i.student_semester.student_details for i in failedstudents]
                         
@@ -634,6 +637,7 @@ class RankGeneratePrint(ListAPIView):
                         failedstudents = StudentSemesterCourse.objects.filter(
                             student_semester__student_details__in = stud_details_list,
                             status_id = 49
+                            ).exclude(prgm_sem_course__status_id = 2     #Avoiding bridge courses
                             ).distinct('student_semester__student_details')
                         failedstudents = [i.student_semester.student_details for i in failedstudents]
                         
@@ -701,6 +705,7 @@ class RankGeneratePrint(ListAPIView):
                         failedstudents = StudentSemesterCourse.objects.filter(
                             student_semester__student_details__in = stud_details_list,
                             status_id = 49
+                            ).exclude(prgm_sem_course__status_id = 2     #Avoiding bridge courses
                             ).distinct('student_semester__student_details')
                         failedstudents = [i.student_semester.student_details for i in failedstudents]
                         
@@ -771,6 +776,7 @@ class RankGeneratePrint(ListAPIView):
                         failedstudents = StudentSemesterCourse.objects.filter(
                             student_semester__student_details__in = stud_details_list,
                             status_id = 49
+                            ).exclude(prgm_sem_course__status_id = 2     #Avoiding bridge courses
                             ).distinct('student_semester__student_details')
                         failedstudents = [i.student_semester.student_details for i in failedstudents]
                             
@@ -1355,9 +1361,10 @@ def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
                 
 
                 failedstudents = StudentSemesterCourse.objects.filter(
-                    student_semester__student_details__in = stud_details_list,
-                    status_id = 49
-                    ).distinct('student_semester__student_details')
+                            student_semester__student_details__in = stud_details_list,
+                            status_id = 49
+                            ).exclude(prgm_sem_course__status_id = 2     #Avoiding bridge courses
+                            ).distinct('student_semester__student_details')
                 failedstudents = [i.student_semester.student_details for i in failedstudents]
                 
                 readmitted_students =  ReadmissionStudDetail.objects.filter(stud_detail_id__in = stud_details_list)
@@ -1423,9 +1430,10 @@ def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
                 
 
                 failedstudents = StudentSemesterCourse.objects.filter(
-                    student_semester__student_details__in = stud_details_list,
-                    status_id = 49
-                    ).distinct('student_semester__student_details')
+                            student_semester__student_details__in = stud_details_list,
+                            status_id = 49
+                            ).exclude(prgm_sem_course__status_id = 2     #Avoiding bridge courses
+                            ).distinct('student_semester__student_details')
                 failedstudents = [i.student_semester.student_details for i in failedstudents]
                 
                 readmitted_students =  ReadmissionStudDetail.objects.filter(stud_detail_id__in = stud_details_list)
@@ -1493,9 +1501,10 @@ def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
                 supply_stud_det =[i.student_semester_course.student_semester.student_details for i in suppexmregcrs]
                 
                 failedstudents = StudentSemesterCourse.objects.filter(
-                    student_semester__student_details__in = stud_details_list,
-                    status_id = 49
-                    ).distinct('student_semester__student_details')
+                            student_semester__student_details__in = stud_details_list,
+                            status_id = 49
+                            ).exclude(prgm_sem_course__status_id = 2     #Avoiding bridge courses
+                            ).distinct('student_semester__student_details')
                 failedstudents = [i.student_semester.student_details for i in failedstudents]
                     
                 readmitted_students =  ReadmissionStudDetail.objects.filter(stud_detail_id__in = stud_details_list)
