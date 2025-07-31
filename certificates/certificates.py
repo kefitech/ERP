@@ -35646,7 +35646,7 @@ class PercentagePortal(APIView):
                         user=User.objects.filter(username=candidate_code).first()
 
                         other_api_url = 'http://10.20.20.105/certificates/sigle-student-consolidated/'+str(user)
-                        # other_api_url = 'http://erp:9000/certificates/sigle-student-consolidated/'+str(user)
+                        # other_api_url = 'http://erp:8889/certificates/sigle-student-consolidated/'+str(user)
                         api_key = 'a205ce2c1554fb6f3d905805c99c8078d41d5a01'
                         
                         headers = {
@@ -35677,6 +35677,11 @@ class PercentagePortal(APIView):
                                     ccpa=data[0]["ccpa"]
                                     ccpa_percentage=data[0]["bedpercentage"]
                                 
+                                elif data[0]["prgClassId"]==6:
+                                        
+                                        ccpa=(float(data[0]["bTecCgpa"]) *10) - 2.5
+                                        ccpa_grade=data[0]["btechgradeclass"]
+                                
                                 
                         
                         
@@ -35706,9 +35711,8 @@ class PercentagePortal(APIView):
                             "perc_sem":perc_dic,
                             "finalmonthyear":mnth_n_yr,
                             "sgpa_mark":sgpa,
-                            "ccpa_s":ccpa_s
-
-                    }
+                            "ccpa_s":ccpa_s if prgm_class_id==9 else None,
+                        }
 
 
                     complete_data.append(data)
