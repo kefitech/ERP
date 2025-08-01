@@ -53,10 +53,10 @@ class OfflineRevaluationCandidate(APIView):
             sem_id = request.data['sem']
             reval = request.data['val']
             today = timezone.now().date()
-            end_limit = today - timedelta(days=30)
+            end_limit = today - timedelta(days=40)
             start_limit = today - timedelta(days=10)
             stud_sem = StudentSemester.objects.filter(id = sem_id).first()
-            print("\nstud_sem",stud_sem)
+            
             exam_ids = ExamRegistration.objects.filter(student_semester = stud_sem).values_list('exam_id',flat = True)
             res_exms = ResultPublish.objects.filter(exam_id__in = exam_ids, date__lt = start_limit, date__gte = end_limit).values_list('exam_id',flat=True)
             rev_regs = ExamRegistration.objects.filter(student_semester = stud_sem, exam_id__in = res_exms).all()
