@@ -252,7 +252,7 @@ class LateRevaluationApplication(APIView):
                     
                 else:
                     rev_appn = RevaluationApplication.objects.create(exam_registration = exam_reg,
-                                                          created_by = request.user,
+                                                          created_by = creator,
                                                           created_on = timezone.now(),
                                                           revaluation_application_type_id = reval,
                                                           status_id = ACTIVE_STATE)
@@ -268,7 +268,7 @@ class LateRevaluationApplication(APIView):
                                                          created_by = request.user,
                                                          created_on = timezone.now())
                         
-                    RevaluationPaymentStatus.objects.create(created_by = request.user,
+                    RevaluationPaymentStatus.objects.create(created_by = creator,
                                                             created_on = timezone.now(),
                                                             revaluation_application = rev_appn,
                                                             system_unique_id = kucash.rcpt_num,
