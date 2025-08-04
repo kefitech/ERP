@@ -4804,3 +4804,12 @@ class GenuinesVerification(Base):
 
     class Meta:
         db_table = "pgd_genu_verify"
+
+class UserLoginLog(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    ip_address = models.GenericIPAddressField()
+    login_time = models.DateTimeField(auto_now_add=True)
+    user_agent = models.TextField(blank=True, null=True)
+    
+    class Meta:
+        db_table = 'user_login_logs'
