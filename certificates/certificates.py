@@ -31170,12 +31170,12 @@ class ConsolidatedPortal(APIView):
                             student_semester_course__student_semester__student_details__student__user_id=candidate,
                             ).exclude( Q(status_id__in=[25,26,69] or EXAM_CANCEL) | Q(status__isnull=True)).distinct()
 
-
+                            exmregcorses = [i.student_semester_course.prgm_sem_course.course.id for i in examregcousr]
+                           
                             examregcoursesmp =  ExamRegistrationCourseMapper.objects.filter(
-                          
                                 student_semester_course__student_semester__student_details__student__user_id=candidate
                                 ,student_semester_course__prgm_sem_course__status_id=ACTIVE_STATE,status_id=26
-                            )
+                            ).exclude(student_semester_course__prgm_sem_course__course_id__in = exmregcorses)
                         
                         
                             examcrssmplist=[]
