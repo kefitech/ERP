@@ -2726,7 +2726,6 @@ END CUSTOM STYLE FILE  -->
                             }
 
                             if (candidates[0].prgmTypeId == 8 && candidates[0].prgmGroupId == 3 && candidates[0].programClassId == 15) {
-                                //console.log('bed')
                                 $.each(candidates, function (index, candidate) {
                                     // //console.log(candidate)
 
@@ -2769,6 +2768,9 @@ END CUSTOM STYLE FILE  -->
                                     var candidate_code = data.candidateCode;
                                     var candidate_name = data.candidateName;
                                     var programme_name = data.programmeName;
+                                    var totalmax = data.totalMax;
+                                    var exam_code = data.examData.examCode
+
                                     var semester = data.semester;
                                     var month_year = data.examData.examMonth + " " + data.examData.examYear
                                     var sign = data.sign;
@@ -2790,8 +2792,8 @@ END CUSTOM STYLE FILE  -->
                                     var community_based = 0
                                     var school_based = 0
                                     var semtotal = 0
-
-                                    var candidate_cert = `
+                                    if (programme_name != "Special Education") {
+                                        var candidate_cert = `
                                    <table>
                                 <tr>
                                     <th style="text-align: left; width: 25% !important;"><img
@@ -2880,7 +2882,100 @@ END CUSTOM STYLE FILE  -->
                                             <th class="border pth">Total</th>
                                         </tr>
                                 
+                                `}
+                                    else {
+                                        var candidate_cert = `
+                                   <table>
+                                <tr>
+                                    <th style="text-align: left; width: 25% !important;"><img
+                                            src="${qr_data}" width="75px;" height="75px;" id="qr-code"></th>
+                                    <th style="text-align: center; width: 50% !important;"><img
+                                            src="{% static 'assets/img/uok_logo.png' %}" width="75px;" height="75px;">
+                                    </th>
+                                    <th style="text-align: right; width: 25% !important;"></th>
+                                </tr>
+                                <tr>
+                                    <th colspan="3" style="text-align: center; font-size: 19px; padding: 5px 0px;">
+                                        UNIVERSITY OF KERALA</th>
+                                </tr>
+                                <tr style="text-align: center; font-size: 11px;">
+                                    <td colspan="3" style="width: auto; padding: 0px 0px 5px 0px;">
+                                        Re-accredited&nbsp;by&nbsp;NAAC&nbsp;with&nbsp;A++&nbsp;GRADE
+                                    </td>
+                                </tr>
+                            </table>
+                            <table style="margin-bottom: 10px;">
+                               <tr style="text-align: left; font-size: 13px;">
+                                            <td class="space" style="visibility: hidden;">Serial No.&nbsp;:&nbsp;023
+                                            </td>
+                                            <td class="space" style="text-align: right;">
+                                                Thiruvananthapuram</td>
+                                        </tr>
+                                        <tr style="text-align: left; font-size: 13px;">
+                                            <td class="space"></td>
+                                            <td class="space" style="text-align: right;" id="date-gen">${candidate.genDate}</td>
+                                        </tr>
+                                 
+                                </tr>
+                            </table>
+                                <table style="margin-bottom: 10px;" id='bedmod_tbl'>
+                                <tr style="text-align: center; font-size: 14px;">
+                   
+                                </tr>
+                                <tr style="text-align: left; font-size: 14px;">
+                                    <td class="space" style="text-align: ">Programme</td>
+                                    <td class="space"style="text-align: ">:</td>
+                                    <td class="space" id="prgm-title-bed">B.Ed. ${programme_name}</td>
+                                    <td class="space" style="text-align: right;"></td>
+                                    <td class="space" style="text-align: right;"></td>
+                                    <td class="space" style="text-align: right;"></td>
+                                </tr>
+                                <tr style="text-align: left; font-size: 14px;">
+                                    <td class="space" style="text-align: ">Semester</td>
+                                    <td class="space" style="text-align: ">:</td>
+                                    <td class="space" id="sem-title-bed">${semester}</td>
+                                    <td class="space" style="text-align: right;">Exam Code</td>
+                                    <td class="space" style="text-align: right;">:</td>
+                                    <td class="space" style="text-align: right;" id="cand-code-bed">${exam_code}</td>
+                                
+                                </tr>
+                                  <tr style="text-align: left; font-size: 14px;">
+                                    <td class="space"  style="text-align:" >Month & Year</td>
+                                    <td class="space">:</td>
+                                    <td class="space" style="text-align:" id="month-year-bed">${month_year}</td>
+                                      <td class="space" style="text-align: right;">Candidate Code</td>
+                                    <td class="space" style="text-align: right;">:</td>
+                                    <td class="space" style="text-align: right;" id="cand-code-bed">${candidate_code}</td>
+                                   
+                                </tr>
+                                 <tr style="text-align: left; font-size: 14px;">
+                                   <td class="space">Candidate</td>
+                                    <td class="space">:</td>
+                                    <th class="space" id="cand-name-bed">${candidate_name}</th>
+                                
+                                    <td class="space" style="text-align: right;"></td>
+                                    <td class="space" style="text-align: right;"></td>
+                                    <td class="space" style="text-align: right;"></td>
+                                </tr>
+                                <tr>
+                                    <th colspan="6" style="text-align: center; font-size: 19px; padding: 20px 0px 10px;">Statement of Marks</th>
+                                </tr>
+                            <table class="border" style="text-align: center; font-size: 13px; position: relative;">
+                           <tr>
+                                            <th class="border pth" rowspan="2">Course </th>
+                                            <th class="border pth" rowspan="2">Course Code & Title</th>
+                                            <th class="border pth" colspan="3">Mark Awarded</th>
+                                            <th class="border pth" rowspan="2">Maximum Marks</th>
+                                            <th class="border pth" rowspan="2">Credits</th>
+                                        </tr>
+                          <tr>
+                                            <th class="border pth">CA</th>
+                                            <th class="border pth">ESA</th>
+                                            <th class="border pth">Total</th>
+                                        </tr>
+                                
                                 `
+                                    }
 
                                     $.each(results, function (index, result) {
                                         var max_intern = result.internMax
@@ -2904,56 +2999,101 @@ END CUSTOM STYLE FILE  -->
                                         total_wgp += parseFloat(result.creditPoint);
                                         total_credits += parseInt(result.credits);
 
-                                        code1 = 'EDU[-\\s]' + semester + '01';
+                                        code1 = 'EDU[-\\s]' + semester + 'f01';
                                         code2 = 'EDU[-\\s]' + semester + '02';
                                         code3 = 'EDU[-\\s]' + semester + '03';
                                         const college_based_regex = new RegExp('^' + code1);
                                         const school_based_regex = new RegExp('^' + code2);
                                         const community_based_regex = new RegExp('^' + code3);
                                         if (college_based_regex.test(result.courseCode) && clg_based == 0 && semester != 4) {
-                                            clg_based += 1
-                                            candidate_cert += `<tr>
-                        <td class="border-l"></td>
-                        <th class="border-l" style="text-align: left;">College Based Practicals</th>
-                        <td class="border-l"></td>
-                        <td class="border-l"></td>
-                        <td class="border-l"></td>
-                        <td class="border-l"></td>
-                        <td class="border-l"></td>
-                        <td class="border-l"></td>
-                        <td class="border-l"></td>
-                        </tr>`
+                                            if (programme_name != "Special Education") {
+                                                clg_based += 1
+                                                candidate_cert += `<tr>
+                                                <td class="border-l"></td>
+                                                <th class="border-l" style="text-align: left;">College Based Practicals</th>
+                                                <td class="border-l"></td>
+                                                <td class="border-l"></td>
+                                                <td class="border-l"></td>
+                                                <td class="border-l"></td>
+                                                <td class="border-l"></td>
+                                                <td class="border-l"></td>
+                                                <td class="border-l"></td>
+                                                </tr>`
+                                            }
+                                            else {
+                                                clg_based += 1
+                                                candidate_cert += `<tr>
+                                                <td class="border-l"></td>
+                                                <th class="border-l" style="text-align: left;">College Based Practicals</th>
+                                                <td class="border-l"></td>
+                                                <td class="border-l"></td>
+                                                <td class="border-l"></td>
+                                                <td class="border-l"></td>
+                                                <td class="border-l"></td>
+                                                </tr>`
+                                            }
                                         }
                                         // //console.log(clg_crse)
                                         // else{}
                                         else if (school_based_regex.test(result.courseCode) && school_based == 0 && semester != 4) {
-                                            school_based += 1
-                                            candidate_cert += `<tr>
-                        <td class="border-l"></td>
-                        <th class="border-l" style="text-align: left;">School Based Practicals</th>
-                        <td class="border-l"></td>
-                        <td class="border-l"></td>
-                        <td class="border-l"></td>
-                        <td class="border-l"></td>
-                        <td class="border-l"></td>
-                        <td class="border-l"></td>
-                        <td class="border-l"></td>
-                    </tr>`
+                                            if (programme_name != "Special Education") {
+
+                                                school_based += 1
+                                                candidate_cert += `<tr>
+                                                <td class="border-l"></td>
+                                                <th class="border-l" style="text-align: left;">School Based Practicals</th>
+                                                <td class="border-l"></td>
+                                                <td class="border-l"></td>
+                                                <td class="border-l"></td>
+                                                <td class="border-l"></td>
+                                                <td class="border-l"></td>
+                                                <td class="border-l"></td>
+                                                <td class="border-l"></td>
+                                            </tr>`
+                                            }
+                                            else {
+                                                school_based += 1
+                                                candidate_cert += `<tr>
+                                                <td class="border-l"></td>
+                                                <th class="border-l" style="text-align: left;">School Based Practicals</th>
+                                                <td class="border-l"></td>
+                                                <td class="border-l"></td>
+                                                <td class="border-l"></td>
+                                                <td class="border-l"></td>
+                                                <td class="border-l"></td>
+                                            </tr>`
+                                            }
                                         }
                                         else if (community_based_regex.test(result.courseCode) && community_based == 0 && semester != 4) {
-                                            community_based += 1
-                                            candidate_cert += `<tr>
-                        <td class="border-l"></td>
-                        <th class="border-l" style="text-align: left;">Community Based Practicals</th>
-                        <td class="border-l"></td>
-                        <td class="border-l"></td>
-                        <td class="border-l"></td>
-                        <td class="border-l"></td>
-                        <td class="border-l"></td>
-                        <td class="border-l"></td>
-                        <td class="border-l"></td>
-                    </tr>`
-                                        } else {
+                                            if (programme_name != "Special Education") {
+
+                                                community_based += 1
+                                                candidate_cert += `<tr>
+                                                        <td class="border-l"></td>
+                                                        <th class="border-l" style="text-align: left;">Community Based Practicals</th>
+                                                        <td class="border-l"></td>
+                                                        <td class="border-l"></td>
+                                                        <td class="border-l"></td>
+                                                        <td class="border-l"></td>
+                                                        <td class="border-l"></td>
+                                                        <td class="border-l"></td>
+                                                        <td class="border-l"></td>
+                                                    </tr>`
+                                            }
+                                            else {
+                                                community_based += 1
+                                                candidate_cert += `<tr>
+                                                        <td class="border-l"></td>
+                                                        <th class="border-l" style="text-align: left;">Community Based Practicals</th>
+                                                        <td class="border-l"></td>
+                                                        <td class="border-l"></td>
+                                                        <td class="border-l"></td>
+                                                        <td class="border-l"></td>
+                                                        <td class="border-l"></td>
+                                                    </tr>`
+                                            }
+                                        }
+                                        else {
 
                                         }
 
@@ -2963,6 +3103,7 @@ END CUSTOM STYLE FILE  -->
                                             gradepoint = '-'
                                             creditpoint = '-'
                                             grade = '-'
+                                            maxmark = (+result.externalMax || 0) + (+result.internMax || 0);
 
                                         }
                                         else {
@@ -2972,6 +3113,7 @@ END CUSTOM STYLE FILE  -->
                                             gradepoint = result.gradePoint
                                             creditpoint = result.creditPoint
                                             grade = result.grade
+                                            maxmark = (+result.externalMax || 0) + (+result.internMax || 0);
 
                                         }
                                         if (total != "-") {
@@ -2985,127 +3127,35 @@ END CUSTOM STYLE FILE  -->
                                         else {
                                             credits = result.credits
                                         }
-                                        candidate_cert +=
-                                            `<tr>
-                            <td class="border-l">${result.courseCode}</td>
-                            <td class="border-l" style="text-align: left;">${result.courseName}</td>
-                            <td class="border-l">${result.intern}</td>
-                            <td class="border-l">${final}</td>
-                            <td class="border-l">${total}</td>
-                            <td class="border-l">${gradepoint}</td>
-                            <td class="border-l">${grade}</td>
-                            <td class="border-l">${credits}</td>
-                            <td class="border-l">${creditpoint}</td>
-                        </tr>`
+                                        if (programme_name != "Special Education") {
 
+                                            candidate_cert +=
+                                                `<tr>
+                                            <td class="border-l">${result.courseCode}</td>
+                                            <td class="border-l" style="text-align: left;">${result.courseName}</td>
+                                            <td class="border-l">${result.intern}</td>
+                                            <td class="border-l">${final}</td>
+                                            <td class="border-l">${total}</td>
+                                            <td class="border-l">${gradepoint}</td>
+                                            <td class="border-l">${grade}</td>
+                                            <td class="border-l">${credits}</td>
+                                            <td class="border-l">${creditpoint}</td>
+                                            </tr>`
+                                        }
+                                        else {
+                                            candidate_cert +=
+                                                `<tr>
+                                            <td class="border-l">${result.courseCode}</td>
+                                            <td class="border-l" style="text-align: left;">${result.courseName}</td>
+                                            <td class="border-l">${result.intern}</td>
+                                            <td class="border-l">${final}</td>
+                                            <td class="border-l">${total}</td>
+                                            <td class="border-l">${maxmark}</td>
+                                            <td class="border-l">${credits}</td>
+                                            </tr>`
+                                        }
 
                                     });
-                                    let roundedTotal = Math.round(semtotal * 10) / 10;
-
-                                    if (data.sgpaList.sgpaMark.length > 0) {
-
-                                        if (data.sgpaList.sgpaMark[0].status == 49) {
-                                            sgpaa = ' - '
-                                            grade = ' - '
-                                            total_wgp = ' '
-                                            grandTotal = ' '
-                                        }
-                                        else if (data.sgpaList.sgpaMark[0].status == 48 && data.examTypeCheck === "Regular") {
-                                            sgpaa = data.sgpaList.sgpaMark[0].sgpa
-                                            grade = data.sgpaList.sgpaMark[0].grade
-                                            total_wgp = total_wgp.toFixed(2)
-                                            grandTotal = data.grandTotal.toFixed(2)
-
-                                        }
-                                        else if (data.sgpaList.sgpaMark[0].status == 48 && data.examTypeCheck != "Regular") {
-                                            sgpaa = data.sgpaList.sgpaMark[0].sgpa
-                                            grade = data.sgpaList.sgpaMark[0].grade
-                                            total_wgp = "-"
-                                            grandTotal = data.grandTotal.toFixed(2)
-                                            roundedTotal = "-"
-                                            total_credits = "-"
-
-                                        }
-                                        else { }
-                                    }
-                                    else {
-                                        sgpaa = ' - '
-                                        grade = ' - '
-                                        total_wgp = '-'
-                                        grandTotal = ' '
-                                        roundedTotal = "-"
-                                        total_credits = "-"
-                                    }
-
-
-                                    // if (data.examTypeCheck === "Regular" && sgpa.length!==0) {
-                                    candidate_cert +=
-                                        `<tr>
-                             <td class="border-l" style="border-top: 1px solid gray;"></td>
-                    <th class="border-l" style="text-align: left;border-top: 1px solid gray;">Total</th>
-                    <td class="border-l" style="border-top: 1px solid gray;"></td>
-                    <td class="border-l" style="border-top: 1px solid gray;"></td>
-                    <td class="border-l" style="border-top: 1px solid gray;">${roundedTotal}</td>
-                    <td class="border-l" style="border-top: 1px solid gray;"></td>
-                    <td class="border-l" style="border-top: 1px solid gray;"></td>
-                    <td class="border-l" style="border-top: 1px solid gray;">${total_credits}</td>
-                    <td class="border-l" style="border-top: 1px solid gray;">${total_wgp}</td>
-                        </tr>`
-
-                                    // }
-
-
-                                    if (intern_awarded == 0.0) {
-                                        intern_awarded = "-"
-                                    }
-                                    if (intern_max == 0.0) {
-                                        intern_max = "-"
-                                    }
-                                    if (esa_min == 0.0) {
-                                        esa_min = "-"
-                                    }
-                                    if (total_min == 0.0) {
-                                        total_min = "-"
-                                    }
-                                    if (esa_awarded == 0.0) {
-                                        esa_awarded = "-"
-                                    }
-                                    if (esa_max == 0.0) {
-                                        esa_max = "-"
-                                    }
-                                    if (esa_min == 0.0) {
-                                        esa_min = "-"
-                                    }
-                                    if (esa_awarded == 0.0) {
-                                        esa_awarded = "-"
-                                    }
-                                    if (esa_max == 0.0) {
-                                        esa_max = "-"
-                                    }
-                                    if (esa_min == 0.0) {
-                                        esa_min = "-"
-                                    }
-                                    esa_min = esa_max * (0.5)
-                                    // total_awarded = max_intern + max_extern
-                                    if (total_awarded == 0) {
-                                        total_awarded = "-"
-                                    }
-
-
-
-
-                                    candidate_cert += `
-                                
-                               <tr>
-                                       <th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="4">Semester : ${data.resultStatus}</th>
-                                         <th style="border-top: 1px solid gray; text-align:right" class="pth" colspan="5">GPA :${sgpaa}</th>
-                                        </tr>
-                                         <tr>
-                                        <th style="text-align:left" class="pth" colspan="4">Attendance : ${data.attndGrade}</th>
-                                        <th style="text-align:right" class="pth" colspan="5">Grade :  ${grade}</th>
-                                    </tr>`
-
-
 
                                     intern_awarded = 0.0
                                     intern_max = 0.0
@@ -3116,6 +3166,9 @@ END CUSTOM STYLE FILE  -->
                                     total_max = 0.0
                                     total_min = 0.0
                                     $.each(results_plvf, function (index, result) {
+                                        maxmark = (+result.externalMax || 0) + (+result.internMax || 0);
+                                        total_credits += parseInt(result.credits);
+
                                         var max_intern = result.internMax
                                         if (max_intern == "-") {
                                             max_intern = 0.0
@@ -3163,9 +3216,10 @@ END CUSTOM STYLE FILE  -->
                                         }
 
 
+                                        if (programme_name != "Special Education") {
 
-                                        candidate_cert +=
-                                            `<tr>
+                                            candidate_cert +=
+                                                `<tr>
                                         <td class="border-l">${result.courseCode}</td>
                                         <td class="border-l" style="text-align: left;">${result.courseName}</td>
                                         <td class="border-l">${result.intern}</td>
@@ -3179,10 +3233,84 @@ END CUSTOM STYLE FILE  -->
                                         <td class="border-l">${result.courseMin}</td>
                                     </tr>
                                        `
-
+                                        }
+                                        else {
+                                            candidate_cert += `<tr>
+                                                    <td class="border-l">${result.courseCode}</td>
+                                                    <td class="border-l" style="text-align: left;">${result.courseName}</td>
+                                                    <td class="border-l">${result.intern}</td>
+                                                    <td class="border-l">${final}</td>
+                                                    <td class="border-l">${total}</td>                 
+                                                    <td class="border-l">${maxmark}</td>
+                                                    <td class="border-l">${credits}</td>
+                                                    </tr>`
+                                        }
                                     });
 
+                                    let roundedTotal = Math.round(semtotal * 10) / 10;
 
+                                    if (data.sgpaList.sgpaMark.length > 0) {
+
+                                        if (data.sgpaList.sgpaMark[0].status == 49) {
+                                            sgpaa = ' - '
+                                            grade = ' - '
+                                            total_wgp = ' '
+                                            grandTotal = ' '
+                                        }
+                                        else if (data.sgpaList.sgpaMark[0].status == 48 && data.examTypeCheck === "Regular") {
+                                            sgpaa = data.sgpaList.sgpaMark[0].sgpa
+                                            grade = data.sgpaList.sgpaMark[0].grade
+                                            total_wgp = total_wgp.toFixed(2)
+                                            grandTotal = data.grandTotal.toFixed(2)
+
+                                        }
+                                        else if (data.sgpaList.sgpaMark[0].status == 48 && data.examTypeCheck != "Regular") {
+                                            sgpaa = data.sgpaList.sgpaMark[0].sgpa
+                                            grade = data.sgpaList.sgpaMark[0].grade
+                                            total_wgp = "-"
+                                            grandTotal = data.grandTotal.toFixed(2)
+                                            roundedTotal = "-"
+                                            total_credits = "-"
+
+                                        }
+                                        else { }
+                                    }
+                                    else {
+                                        sgpaa = ' - '
+                                        grade = ' - '
+                                        total_wgp = '-'
+                                        grandTotal = ' '
+                                        roundedTotal = "-"
+                                        total_credits = "-"
+                                    }
+
+                                    if (programme_name != "Special Education") {
+
+                                        // if (data.examTypeCheck === "Regular" && sgpa.length!==0) {
+                                        candidate_cert +=
+                                            `<tr>
+                                                <td class="border-l" style="border-top: 1px solid gray;"></td>
+                                        <th class="border-l" style="text-align: left;border-top: 1px solid gray;">Total</th>
+                                        <td class="border-l" style="border-top: 1px solid gray;"></td>
+                                        <td class="border-l" style="border-top: 1px solid gray;"></td>
+                                        <td class="border-l" style="border-top: 1px solid gray;">${roundedTotal}</td>
+                                        <td class="border-l" style="border-top: 1px solid gray;"></td>
+                                        <td class="border-l" style="border-top: 1px solid gray;"></td>
+                                        <td class="border-l" style="border-top: 1px solid gray;">${total_credits}</td>
+                                        <td class="border-l" style="border-top: 1px solid gray;">${total_wgp}</td>
+                                            </tr>`
+
+                                    }
+                                    else {
+                                        candidate_cert += `<tr>
+                    <th class="border-l" style="text-align: left;border-top: 1px solid gray;" colspan="3">Attendance : ${data.attndGrade} </td>
+                    <th class="border-l" style="text-align: left;border-top: 1px solid gray;">Total</th>
+                    <td class="border-l" style="border-top: 1px solid gray;">${roundedTotal}</td>
+                    <td class="border-l" style="border-top: 1px solid gray;">${totalmax}</td>
+                    <td class="border-l" style="border-top: 1px solid gray;">${total_credits}</td>
+                        </tr>`
+
+                                    }
 
 
                                     if (intern_awarded == 0.0) {
@@ -3194,7 +3322,6 @@ END CUSTOM STYLE FILE  -->
                                     if (esa_min == 0.0) {
                                         esa_min = "-"
                                     }
-
                                     if (total_min == 0.0) {
                                         total_min = "-"
                                     }
@@ -3216,39 +3343,38 @@ END CUSTOM STYLE FILE  -->
                                     if (esa_min == 0.0) {
                                         esa_min = "-"
                                     }
-
+                                    esa_min = esa_max * (0.5)
                                     // total_awarded = max_intern + max_extern
                                     if (total_awarded == 0) {
                                         total_awarded = "-"
                                     }
 
-                                    if (total_max == 0) {
-                                        total_max = "-"
-                                    }
 
-                                    esa_min = esa_max * (0.4)
-                                    total_min = total_max * 0.5
-
-
-                                    if (results_plvf.length > 0) {
+                                    if (programme_name != "Special Education") {
 
 
                                         candidate_cert += `
-                            <tr>
-                               <th style="border: 1px solid gray; text-align:center" class="pth" colspan="2">
-                                Total</th>
-                                <th style="border: 1px solid gray; text-align:center" class="pth">${total_credits}</th>
-                                <th style="border: 1px solid gray; text-align:center" class="pth"></th>
-                                <th style="border: 1px solid gray; text-align:center" class="pth"></th>
-                                <th style="border: 1px solid gray; text-align:center" class="pth"></th>
-                                <th style="border: 1px solid gray; text-align:center" class="pth"></th>
-                                <th style="border: 1px solid gray; text-align:center" class="pth"></th>
-                                <th style="border: 1px solid gray; text-align:center" class="pth">${total_cp.toFixed(1)}</th>
-                            </tr>
-                                       `;
-
-
+                                
+                               <tr>
+                                       <th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="4">Semester : ${data.resultStatus}</th>
+                                         <th style="border-top: 1px solid gray; text-align:right" class="pth" colspan="5">GPA :${sgpaa}</th>
+                                        </tr>
+                                         <tr>
+                                        <th style="text-align:left" class="pth" colspan="4">Attendance : ${data.attndGrade}</th>
+                                        <th style="text-align:right" class="pth" colspan="5">Grade :  ${grade}</th>
+                                    </tr>`
                                     }
+                                    else {
+                                        candidate_cert += `
+                            <tr>
+                                       <th style="border-top: 1px solid gray; text-align:left" class="pth" colspan="5">Semester : ${data.resultStatus}</th>
+                                        <th style="border-top: 1px solid gray; text-align:right" class="pth" colspan="2">Grade : ${grade}</th>
+                                    </tr>
+                                          
+                                       `
+                                    }
+
+
 
 
 

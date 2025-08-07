@@ -554,7 +554,48 @@ END GLOBAL MANDATORY STYLES
                                     </table>
                                     <table style="text-align: center; font-size: 16px;" id="bed_prov">
                                         <tr>
-                                            <td class="pth" style="text-align: left;">Issued to Sri./Smt.</td>
+                                            <td class="pth" style="text-align: left;">Issued to</td>
+                                            <th class="pth" style="text-align: left; min-width: 400px !important;"
+                                                id="bed-mdl-candidate"></th>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="2" class="pth1" style="text-align: left; line-height: 2;"
+                                                id="bed-mdl-msg">
+                                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified
+                                                that the above candidate has
+                                                passed the <b>B.Ed.</b> Degree Examination with details as shown below :
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="pth" style="text-align: left;">Programme</td>
+                                            <th class="pth" style="text-align: left;" id="bed-mdl-pgm">:&nbsp;B.Ed. -
+                                                English</th>
+                                        </tr>
+                                        <tr>
+                                            <td class="pth" style="text-align: left;">Month & Year of Exam</td>
+                                            <th class="pth" style="text-align: left;" id="bed-mdl-month-year">
+                                                :&nbsp;October 2022</th>
+                                        </tr>
+                                        <tr>
+                                            <td class="pth" style="text-align: left;" id="exam-code-section">Exam Code
+                                            </td>
+                                            <th class="pth" style="text-align: left;" id="bed-mdl-exam-code">
+                                                :&nbsp;16519402</th>
+                                        </tr>
+                                        <tr>
+                                            <td class="pth" style="text-align: left;">Candidate Code</td>
+                                            <th class="pth" style="text-align: left;" id="bed-mdl-cand-code">
+                                                :&nbsp;16520350001</th>
+                                        </tr>
+                                        <tr>
+                                            <td class="pth" style="text-align: left;">Grade</td>
+                                            <th class="pth" style="text-align: left;" id="bed-cand-grade">:&nbsp;A</th>
+                                        </tr>
+                                    </table>
+
+                                    <table style="text-align: center; font-size: 16px;" id="bed_prov-spl">
+                                        <tr>
+                                            <td class="pth" style="text-align: left;">Issued to</td>
                                             <th class="pth" style="text-align: left; min-width: 400px !important;"
                                                 id="bed-mdl-candidate"></th>
                                         </tr>
@@ -608,7 +649,7 @@ END GLOBAL MANDATORY STYLES
                                     <!-- ---------------------- UG PROVISSIONAL CERTIFICATE ---------------------- -->
                                     <table style="text-align: center; font-size: 16px;" id="ug_prov">
                                         <tr>
-                                            <td class="pth" style="text-align: left;">Issued to Sri./Smt.</td>
+                                            <td class="pth" style="text-align: left;">Issued to</td>
                                             <th class="pth" style="text-align: left; min-width: 400px !important;"
                                                 id="ug-mdl-candidate"></th>
                                         </tr>
@@ -660,7 +701,7 @@ END GLOBAL MANDATORY STYLES
                                     <table style="text-align: center; font-size: 16px;" id="llb_prov">
                                         <tr>
                                             <td class="pth" style="text-align: left;">Issued to
-                                                Sri./Smt.</td>
+                                            </td>
                                             <th class="pth" style="text-align: left;" id="llb-candidate"></th>
                                         </tr>
                                         <tr>
@@ -700,7 +741,7 @@ END GLOBAL MANDATORY STYLES
                                     <table style="text-align: center; font-size: 16px;" id="b-tech_prov">
                                         <tr>
                                             <td class="pth" style="text-align: left;">Issued to
-                                                Sri./Smt.</td>
+                                            </td>
                                             <th class="pth" style="text-align: left;" id="b-tech-candidate"></th>
                                         </tr>
                                         <tr>
@@ -885,7 +926,6 @@ END GLOBAL MANDATORY STYLES
         {
             targets: 4, render: function (e, a, t, n) {
 
-                console.log(e)
                 if (e == "FAILED") {
 
                     return `
@@ -1438,11 +1478,10 @@ END GLOBAL MANDATORY STYLES
             var date_gen = curr_candidate.dateGen
             var prgm_name = curr_candidate.programmeName;
             var prgm_class = curr_candidate.programmeClass;
-            var prgm_class = curr_candidate.programmeClassid;
+            // var prgm_class = curr_candidate.programmeClassid;
             var grade = curr_candidate.grade;
             var prgm_class_name = curr_candidate.prgmClass;
             var prgm_type_id = curr_candidate.programmeTypeId
-
             // if (prgm_class != 15){
             //     var ccpa_mark = curr_candidate.totalCcpa.toFixed(2)
             // }
@@ -1458,15 +1497,15 @@ END GLOBAL MANDATORY STYLES
                     value: "https://examerp.keralauniversity.ac.in/verification/provisional/" + verify
                 });
             })();
-
+            $("#bed_prov-spl").hide()
             $("#bed_prov").hide()
             $('#ug_prov').hide()
             $("#ug_newgen_prov").hide()
             $('#llb_prov').hide()
             $('#b-tech_prov').hide()
             $("#ba_hon").hide()
-            if (prgm_class == 15) {
-                $("#bed_prov").show()
+            if (prgm_class == 15 && prgm_name == "Special Education") {
+                $("#bed_prov-spl").show()
                 msg = `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that the above candidate has passed the <b>B.Ed.</b> Degree Examination with details as shown below : 
                 </tr>`
 
@@ -1479,8 +1518,23 @@ END GLOBAL MANDATORY STYLES
                 $("#bed-cand-grade").html(`:&nbsp;${grade}`)
                 $("#mdl-date-gen").html(`&nbsp;${date_gen}`)
 
-
             }
+            // if (prgm_class == 15) {
+            //     $("#bed_prov").show()
+            //     msg = `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that the above candidate has passed the <b>B.Ed.</b> Degree Examination with details as shown below : 
+            //     </tr>`
+
+            //     $("#bed-mdl-candidate").html(`:&nbsp;${cand_name}`)
+            //     // $("#bed-mdl-msg").html(msg)
+            //     $("#bed-mdl-pgm").html(`:&nbsp;${course_name}`)
+            //     $("#bed-mdl-month-year").html(`:&nbsp;${month_year}`)
+            //     $("#bed-mdl-exam-code").html(`:&nbsp;${exam_code}`)
+            //     $("#bed-mdl-cand-code").html(`:&nbsp;${cand_code}`)
+            //     $("#bed-cand-grade").html(`:&nbsp;${grade}`)
+            //     $("#mdl-date-gen").html(`&nbsp;${date_gen}`)
+
+
+            // }
 
             else if (prgm_class == 6) {
 
@@ -1509,7 +1563,7 @@ END GLOBAL MANDATORY STYLES
                 today = new Date()
 
                 msg =
-                    `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that Sri./Smt.
+                    `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that
                 <b>${cand_name}</b> has passed the <b>B.A Honours Degree
                     Programme in English Language and Literature </b> with candidate code
                 <b>${cand_code}</b> session
@@ -1526,7 +1580,7 @@ END GLOBAL MANDATORY STYLES
             else if (prgm_type_id == 7) { // New Gen
                 $("#ug_newgen_prov").show()
 
-                msg = `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that Sri./ Smt. ` +
+                msg = `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified that ` +
                     `<b> ${cand_name}</b> has passed the Double Main First Degree Programme in ${prgm_name} (${curr_candidate.prgmClass})` +
                     ` under the Choice Based Credit and Semester(CBCS) system with candidate code <b> ${cand_code}</b> session` +
                     `<b> ${month_year}</b> and obtained an overall Grade <b> ${grade_status}</b> `
@@ -1536,7 +1590,6 @@ END GLOBAL MANDATORY STYLES
 
             }
             else {
-
 
                 $('#llb_prov').show()
 
