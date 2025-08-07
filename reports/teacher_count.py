@@ -1130,8 +1130,105 @@ class TeacherProfileChange(ListAPIView):
         except Exception as e:
             logger.error(e,exc_info=True)
             return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+class CollegeDepartmentWiseReport(ListAPIView):
+    def get(self,request):
+        try:
+            districts = District.objects.all()
+            dist = []
+            for i in districts:
+                dist.append({"district_code":i.code, "district":i.title, "dist_id":i.id})
 
+            district = list(unique_everseen(dist, key=lambda x: tuple(x.items())))
+            academic_year = AdmissionYearMaster.objects.all().order_by("-admission_year")
+            
+            acad_yr = []
+            for adm in academic_year:
+                acad_yr.append({"acad_yr":adm.academic_year, "admn_year":adm.admission_year, "adm_id":adm.id})
+            academic_year = list(unique_everseen(acad_yr, key=lambda x: tuple(x.items())))
 
+            return format_response(True,"success",data={'acad_year':academic_year,'district':district},status_code=status.HTTP_200_OK,template_name="colg_wise_teacher_report.html")
+
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+class DistrictwiseCollege(ListAPIView):
+    def post(self, request):
+        try:
+            dist_id = request.data['district_id']
+
+            college = AffiliatedCollege.objects.filter(district_id = dist_id).all().order_by("code")
+            colg = []
+            for clg in college:
+                colg.append({"college_id":clg.id, "college_code":clg.code, "college_name":clg.name})
+
+            college_list = unique_everseen(colg)
+
+            return format_response(True,"success",data={'college_list':college_list},status_code=status.HTTP_200_OK)
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+class CollegeLevelDepartments(ListAPIView):
+    def post(self,request):
+        try:
+            college_id = request.data['college_id']
+
+            colg_dept = CollegeDepartment.objects.filter(college_id = college_id).all().order_by("department__code")
+            no_dept = UniversityDepartmentMaster.objects.filter(code = "000").first()
+
+            depts = []
+            if no_dept:
+                depts.append({"dept_id":no_dept.id, "dept_code":no_dept.code, "dept_title":no_dept.title})
+            for dep in colg_dept:
+                depts.append({"dept_id":dep.department.id, "dept_code":dep.department.code, "dept_title":dep.department.title})
+
+            departments = unique_everseen(depts)
+            
+
+            return format_response(True,"success",data={'departments':departments},status_code=status.HTTP_200_OK)
+
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+class DepartmentLevelTeachers(ListAPIView):
+    def post(self, request):
+        try:
+            college_id = request.data['college']
+            dept_id = request.data['dept']
+            acad_yr = request.data['acad_yr']
+
+            tcr_details = None
+            department = None
+            college = AffiliatedCollege.objects.filter(id = college_id).first()
+            college_det = college.name+" ("+college.code+")"
+
+            acad_year = AdmissionYearMaster.objects.filter(id = acad_yr).first()
+            academic_year = acad_year.academic_year+" ("+str(acad_year.admission_year)+")"
+
+            tr_ids = CollegeTeacher.objects.filter(college=college).values_list('teacher', flat=True)
+            transfer_ids = TeacherTransferRequest.objects.filter(
+                teacher__in=tr_ids, status_id=ACTIVE_STATE
+            ).values_list('teacher__id', flat=True)
+
+            filters = {'college_id': college_id}
+            department = "All Departments"
+
+            if dept_id != "NA":
+                filters['department_id'] = dept_id
+                department_obj = UniversityDepartmentMaster.objects.filter(id=dept_id).first()
+                department = department_obj.title if department_obj else "Unknown"
+
+            colg_tcr = CollegeTeacher.objects.filter(**filters).exclude(teacher__id__in=transfer_ids).order_by("department__code")
+            tcr_details = CollegeDepartmentTeacherListSerializer(colg_tcr, context={"academic_year": acad_year}, many=True).data
+
+            return format_response(True,"success",data={'tcr_details':tcr_details, 'college':college_det, 'department':department, 'academic_year':academic_year},status_code=status.HTTP_200_OK)
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
             
