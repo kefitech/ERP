@@ -352,7 +352,11 @@ CAPTCHA_FONT_SIZE = 40
 CAPTCHA_LETTER_ROTATION = (-22, 22)
 CAPTCHA_BACKGROUND_COLOR = "white"
 CAPTCHA_CHALLENGE_FUNCT = "user_mnt.user_profile.captcha_gen_function"
-
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+# Session expires after 10 minutes of inactivity
+SESSION_COOKIE_AGE = 1800  # 30 minutes in seconds (30 * 60 = 1800)
+# Session is extended with every user request (activity)
+SESSION_SAVE_EVERY_REQUEST = True
 # INTERNAL_IPS = [
 #     # ...
 #     '127.0.0.1',
