@@ -8993,9 +8993,10 @@ class ControllerApprovedTeacherListSerializer(serializers.ModelSerializer):
     status = serializers.CharField(source='status.label')
     cs_status = serializers.SerializerMethodField()
     p_status = serializers.SerializerMethodField()
+    
     class Meta:
         model = ControllerApprovedTeacherList
-        fields = ["id","teacher_id","programme_id","course_allocated_id","college_name","college_code","programme_title","teacher_name","teacher_department","teacher_designation","teacher_subcat","teacher_ug","teacher_pg","teacher_pg","teacher_oth","teacher_email","teacher_mobile","teacher_camp","course_name","course_code","status","teacher_joindate","teacher_relievedate","student_count","cs_status","p_status"]
+        fields = ["id","teacher_id","programme_id","course_allocated_id","college_name","college_code","programme_title","teacher_name","teacher_department","teacher_designation","teacher_subcat","teacher_ug","teacher_pg","teacher_pg","teacher_oth","teacher_email","teacher_mobile","teacher_camp","course_name","course_code","status","teacher_joindate","teacher_relievedate","student_count","cs_status","p_status","semester"]
 
     def get_college_name(self,obj):
         try:
@@ -9236,6 +9237,7 @@ class ControllerApprovedTeacherListSerializer(serializers.ModelSerializer):
         except Exception as e:
             logger.error(e, exc_info=True)
             return "NA"
+        
 class TeacherUpdateDateSerializer(serializers.ModelSerializer):
     academic_year = serializers.SerializerMethodField()
     term_name = serializers.SerializerMethodField()
@@ -10108,6 +10110,276 @@ class StudentExamRegistrationSerializer(serializers.ModelSerializer):
             return abc_id
         except Exception as e:
             logger.error(e,exc_info=True)
+            return "NA"
+
+class CollegeDepartmentTeacherListSerializer(serializers.ModelSerializer):
+    college_name = serializers.SerializerMethodField()
+    college_code = serializers.SerializerMethodField()
+    programme_title = serializers.SerializerMethodField()
+    teacher_name = serializers.SerializerMethodField()
+    teacher_department = serializers.SerializerMethodField()
+    teacher_designation = serializers.SerializerMethodField()
+    teacher_subcat = serializers.SerializerMethodField()
+    teacher_ug = serializers.SerializerMethodField()
+    teacher_pg = serializers.SerializerMethodField()
+    teacher_oth = serializers.SerializerMethodField()
+    teacher_email = serializers.SerializerMethodField()
+    teacher_mobile = serializers.SerializerMethodField()
+    teacher_camp = serializers.SerializerMethodField()
+    course = serializers.SerializerMethodField()
+    teacher_joindate = serializers.SerializerMethodField()
+    teacher_relievedate = serializers.SerializerMethodField()
+    status = serializers.SerializerMethodField()
+    cs_status = serializers.SerializerMethodField()
+    p_status = serializers.SerializerMethodField()
+    
+    class Meta:
+        model = CollegeTeacher
+        fields = ["id","teacher_id","college_name","college_code","programme_title","teacher_name","teacher_department","teacher_designation","teacher_subcat","teacher_ug","teacher_pg","teacher_pg","teacher_oth","teacher_email","teacher_mobile","teacher_camp","course","status","teacher_joindate","teacher_relievedate","cs_status","p_status"]
+
+    def get_college_name(self,obj):
+        try:
+            college_name = obj.college.name
+            return college_name
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+    def get_college_code(self,obj):
+        try:
+            college_code = obj.college.code
+            return college_code
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+    def get_programme_title(self,obj):
+        try:
+            prog = []
+            prog_name = "NA"
+            prog_code = "NA"
+            if CollegeTeacherProgramme.objects.filter(college_teacher = obj).exists():
+                clgtcr_prg = CollegeTeacherProgramme.objects.filter(college_teacher = obj).all()
+                for i in clgtcr_prg:
+                    programme = i.college_programm.programme
+                    prog_name = programme.name
+                    prog_code = programme.code
+                    prog.append(prog_code+" - "+prog_name)
+
+            else:
+                prog = "NA"
+            
+            return prog
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+    def get_teacher_name(self,obj):
+        try:
+            teacher = TeacherBase.objects.filter(id= obj.teacher_id).first()
+            userprofile = UserProfiles.objects.get(user_id=teacher.user.id)
+
+            teacher_name = userprofile.full_name
+
+            return teacher_name
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+    def get_teacher_department(self,obj):
+        try:
+            teacher_dept = obj.department.title
+
+            return teacher_dept
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+    def get_teacher_designation(self,obj):
+        try:
+            teacher = TeacherBase.objects.filter(id = obj.teacher_id).first()
+            tchr_desig = teacher.rank.name
+
+            return tchr_desig
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+    def get_teacher_subcat(self,obj):
+        try:
+            tchr_index = TeacherIndexCardStatus.objects.filter(teacher_id = obj.teacher_id).first()
+            sub_cat = None
+            if tchr_index:
+                sub_cat = tchr_index.subject_category.name
+            else:
+                sub_cat = "NA"
+
+            return sub_cat
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+    def get_teacher_joindate(self,obj):
+        try:
+            tchr_index = TeacherIndexCardStatus.objects.filter(teacher_id = obj.teacher_id).first()
+            join_date = None
+            date = None
+            if tchr_index:
+                join_date = tchr_index.date_of_join
+                date = join_date.strftime('%d/%m/%Y')
+            else:
+                date = "NA"
+
+            return date
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+    def get_teacher_relievedate(self,obj):
+        try:
+            tchr_index = TeacherIndexCardStatus.objects.filter(teacher_id = obj.teacher_id).first()
+            relieve_date = None
+            date = None
+            if tchr_index:
+                relieve_date = tchr_index.date_of_relieve
+                date = relieve_date.strftime('%d/%m/%Y')
+            else:
+                date = "NA"
+
+            return date
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+
+    def _format_service_experience(self, service_record):
+        try:
+            years = service_record.service_years if service_record and service_record.service_years else "0"
+            months = service_record.service_month if service_record and service_record.service_month else "0"
+
+            # Handle edge cases like empty string or non-digit values
+            if not str(months).isdigit():
+                months = "0"
+            if not str(years).isdigit():
+                years = "0"
+
+            months = int(months)
+            years = int(years)
+
+            if months < 10:
+                return f"{years}.0{months}yrs"
+            else:
+                return f"{years}.{months}yrs"
+
+        except Exception as e:
+            logger.error(e, exc_info=True)
+            return "NA"
+        
+    def get_teacher_ug(self, obj):
+        service = TeacherServiceHistory.objects.filter(
+            teacher_id=obj.teacher_id, programme_group_id=UG_PGM
+        ).first()
+        return self._format_service_experience(service)
+
+    def get_teacher_pg(self, obj):
+        service = TeacherServiceHistory.objects.filter(
+            teacher_id=obj.teacher_id, programme_group_id=PG_PGM
+        ).first()
+        return self._format_service_experience(service)
+
+    def get_teacher_oth(self, obj):
+        service = TeacherServiceHistory.objects.filter(
+            teacher_id=obj.teacher_id, programme_group_id=OTHER
+        ).first()
+        return self._format_service_experience(service)
+    def get_teacher_email(self,obj):
+        try:
+            teacher = TeacherBase.objects.filter(id= obj.teacher_id).first()
+            teacher_email = teacher.user.email
+
+            return teacher_email
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+    def get_teacher_mobile(self,obj):
+        try:
+            teacher = TeacherBase.objects.filter(id= obj.teacher_id).first()
+            userprofile = UserProfiles.objects.get(user_id=teacher.user.id)
+
+            teacher_mob = userprofile.mobile_number
+
+            return teacher_mob
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+    def get_teacher_camp(self,obj):
+        try:
+            tchr_camp = TeacherCampPreference.objects.filter(college_teacher__teacher_id = obj.teacher_id).first()
+            camp = "NA"
+            if tchr_camp:
+                camp = tchr_camp.camp.camp_name
+
+            return camp
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+    def get_course(self,obj):
+        try:
+            clgtcr_prg = CollegeTeacherProgramme.objects.filter(college_teacher = obj).all()
+            acad_yr = self.context.get("academic_year")
+            cors = []
+            if CollegeProgrammeCourseTeacher.objects.filter(teacher_prgm__in = clgtcr_prg).exists():
+                tcr_crs = CollegeProgrammeCourseTeacher.objects.filter(teacher_prgm__in = clgtcr_prg, academic_year = acad_yr).all()
+                
+                for crs in tcr_crs:
+                    cors.append("S"+str(crs.colg_batch_cors.prgm_cors_sem.programme_semester.semester.id)+" - "+crs.colg_batch_cors.prgm_cors_sem.course.code)
+
+                return cors
+            else:
+                return "Not Allocated"
+            
+        except Exception as e:
+            logger.error(e,exc_info = True)
+            return "NA"
+
+    def get_status(self, obj):
+        try:
+            tcr_id = obj.teacher
+            tcr_index = TeacherIndexCardStatus.objects.filter(teacher = tcr_id).first()
+            status = "NA"
+            if tcr_index:
+                if tcr_index.status_id == 1:
+                    status = "INDEX COMPLETE"
+                else:
+                    status = "NOT APPROVED"
+            else:
+                if obj.status_id == 1:
+                    status = "INCOMPLETE"
+                else:
+                    status = "INACTIVE"
+            return status
+        except Exception as e:
+            logger.error(e, exc_info=True)
+            return "NA"
+    
+    
+    def get_cs_status(self,obj):
+        try:
+            user = User.objects.filter(id = obj.teacher.user.id).first()
+            stat = 'No'
+            if user.groups.filter(name__in = ['Chief Superintendent']).exists():
+                stat = 'Yes'
+            else:
+                stat = 'No'
+
+            return stat
+        
+        except Exception as e:
+            logger.error(e, exc_info=True)
+            return "NA"
+    def get_p_status(self,obj):
+        try:
+            user = User.objects.filter(id = obj.teacher.user.id).first()
+            stat = 'No'
+            if user.groups.filter(name__in = ['Principal']).exists():
+                stat = 'Yes'
+            else:
+                stat = 'No'
+
+            return stat
+        except Exception as e:
+            logger.error(e, exc_info=True)
             return "NA"
 
             

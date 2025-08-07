@@ -61,4 +61,9 @@ urlpatterns = [
 #---------------------------------------------------------------- Profile Change --------------------------------------------------------------------
     path('teacher-profile-details-change',teacher_count.TeacherProfileChange.as_view(),name='teacher-profile-details-change'),
 
+#---------------------------------------------------------------- Department wise -------------------------------------------------------------------#
+    path('college-department-teacher-report',teacher_count.CollegeDepartmentWiseReport.as_view(),name='college-department-teacher-report'),
+    path('districtwise-college',teacher_count.DistrictwiseCollege.as_view(),name='districtwise-college'),
+    path('college-level-departments',teacher_count.CollegeLevelDepartments.as_view(),name='college-level-departments'),
+    path('dept-level-teachers',teacher_count.DepartmentLevelTeachers.as_view(),name='dept-level-teachers'),
 ]
