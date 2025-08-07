@@ -20,6 +20,7 @@ from .import question_paper
 from .import ca_datextension
 from .import examregpayment
 from .import exam_registration_cancellation
+from .import absent_mng
 
 
 
@@ -414,7 +415,9 @@ urlpatterns = [
     path("fetch-project-mark-viva",project_lab_mark.FetchProjectMarks.as_view(),name = 'fetch-project-mark-viva'),
     path("project-mark-save",project_lab_mark.ProjectMarkSave.as_view(),name = 'project-mark-save'),
     path("project-exam-fetch",project_lab_mark.StudentExamCodeFetch.as_view(),name = 'project-exam-fetch'),
-
+    
+    path('absent_management',absent_mng.absent_management.as_view(), name='absent_management'),
+    path('Absent_College_Detail',absent_mng.Absent_College_Detail.as_view(), name='absent_college_detail'),
 
 ]
 
