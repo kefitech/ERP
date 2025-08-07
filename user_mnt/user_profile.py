@@ -60,6 +60,14 @@ def captcha_gen_function():
     return ret, ret
 #====================================================================================================#
 #===================================User Login API=========================================================#
+def get_client_ip(request):
+    x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
+    if x_forwarded_for:
+        ip = x_forwarded_for.split(',')[0]
+    else:
+        ip = request.META.get('REMOTE_ADDR')
+    return ip 
+
 
 class UserLogin(APIView):
 
@@ -78,11 +86,22 @@ class UserLogin(APIView):
                 serializer = AuthTokenSerializer(data=request.data)
                 username=request.POST["username"]
                 password=request.POST["password"]
+                # Get IP address and user agent
+                ip_address = get_client_ip(request)
+                user_agent = request.META.get('HTTP_USER_AGENT', '')
                 form = MyForm(request.POST)
                 if form.is_valid():
                     user=authenticate(username=username,password=password)
                     if serializer.is_valid(raise_exception=True):
                         user = serializer.validated_data['user']
+                        login_log, created = UserLoginLog.objects.get_or_create(
+                            user=user,
+                            ip_address=ip_address,
+                            defaults={'user_agent': user_agent}
+                        )
+                        if not created:
+                            login_log.user_agent = user_agent
+                            login_log.save()
                                 
                         if user.last_login is None: 
                             lg(request, user)
