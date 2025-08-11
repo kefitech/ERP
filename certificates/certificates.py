@@ -2375,7 +2375,7 @@ class ConsolidatedMarkListGenerate(APIView):
                
                
                 for mrk in finalmarkdata: #Code updated to take pass status
-                    is_pass = is_pass and (mrk.get("gradestatus") == "PASS") and (mrk.get("total") != "AB")
+                    is_pass = is_pass and (mrk.get("gradestatus") == "PASS") #and (mrk.get("total") != "AB")
                 
 
 
