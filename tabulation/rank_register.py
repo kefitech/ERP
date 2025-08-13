@@ -452,13 +452,13 @@ class RankGenerateview(ListAPIView):
                     # rank_postion+=1
                 ranklist=[]
                 exam = Examination.objects.filter(id=exam_id).first()
-                prg = Programme.objects.filter(id = prgm_id).first()
                 for i in student_list:
+                        prg = Programme.objects.filter(code = i['candidate_code'][:3]).first()
                         rank_postion+=1    
                         user=request.user
                         userid=user.id
                         request.data['candidate_code']=i['candidate_code']
-                        request.data['prgm']=prgm_id
+                        request.data['prgm']=prg.id
                         # other_api_url = 'http://erp:8889/certificates/sigle-student-consolidated/'+str(i['candidate_code'])
                         other_api_url = 'http://10.20.20.105/certificates/sigle-student-consolidated/'+str(i['candidate_code'])
 
@@ -850,12 +850,12 @@ class RankGeneratePrint(ListAPIView):
                     currentdate = datetime.now().strftime("%d/%m/%Y")
                     ranklist=[]
                     exam = Examination.objects.filter(id=exam_id).first()
-                    prg = Programme.objects.filter(id = prgm_id).first()
                     for i in student_list:    
+                        prg = Programme.objects.filter(code = i['candidate_code'][:3]).first()
                         user=request.user
                         userid=user.id
                         request.data['candidate_code']=i['candidate_code']
-                        request.data['prgm']=prgm_id
+                        request.data['prgm']=prg.id
                         # other_api_url = 'http://erp:8889/certificates/sigle-student-consolidated/'+str(i['candidate_code'])
                         other_api_url = 'http://10.20.20.105/certificates/sigle-student-consolidated/'+str(i['candidate_code'])
 
@@ -1032,9 +1032,14 @@ class ProvisionalRankView(ListAPIView):
                     if prgm_id in ['77','78','358','71','72','73','74']:
                         student = User.objects.filter(username = i.candidate_code).first()
                         studname = f'{student.first_name} {student.last_name}'
-                        userprofile = UserProfiles.objects.filter(user__username = i.candidate_code).first()
-                        profle = base64.b64decode(userprofile.profile_pic)
-                        image_url = base64.b64encode(profle).decode()
+                        # userprofile = UserProfiles.objects.filter(user__username = i.candidate_code).first()
+                        # profle = base64.b64decode(userprofile.profile_pic)
+                        # image_url = base64.b64encode(profle).decode()
+                        clg_code = i.candidate_code[5:8]
+                        adm_yr = '20' + str(i.candidate_code[3:5])
+                        prgm_code = i.candidate_code[:3]
+                        image_url=settings.BASE_FILE_PATH+'media/photo/'+str(adm_yr)+'/'+str(prgm_code)+'/'+str(clg_code)+'/'+str(i.candidate_code)+'.jpg'
+
                         final = f'{i.earned_total}/{i.agg_total}'
                         ranklist.append({
                             'candidateCode': i.candidate_code,
@@ -1099,6 +1104,9 @@ class ProvisionalRankView(ListAPIView):
                             # userprofile = UserProfiles.objects.filter(user__username = i.candidate_code).first()
                             # profle = base64.b64decode(userprofile.profile_pic)
                             # image_url = base64.b64encode(profle).decode()
+                            clg_code = i.candidate_code[5:8]
+                            adm_yr = '20' + str(i.candidate_code[3:5])
+                            prgm_code = i.candidate_code[:3]
                             image_url=settings.BASE_FILE_PATH+'media/photo/'+str(adm_yr)+'/'+str(prgm_code)+'/'+str(clg_code)+'/'+str(i.candidate_code)+'.jpg'
 
                             ranklist.append({
@@ -1176,18 +1184,19 @@ class ProvisionalRankListPrint(ListAPIView):
                     if prgm_id in ['77','78','358','71','72','73','74']:
                         student = User.objects.filter(username = i.candidate_code).first()
                         studname = f'{student.first_name} {student.last_name}'
-                        userprofile = UserProfiles.objects.filter(user__username = i.candidate_code).first()
-                        profle = base64.b64decode(userprofile.profile_pic)
-                        image_url = base64.b64encode(profle).decode()
                         final = f'{i.earned_total}/{i.agg_total}'
                         user_address = UserAddress.objects.filter(user_profile__user__username = i.candidate_code).first()
                         clg_code = i.candidate_code[5:8]
                         clg = AffiliatedCollege.objects.filter(code = clg_code).first()
                         student = User.objects.filter(username = i.candidate_code).first()
                         studname = f'{student.first_name} {student.last_name}'
-                        userprofile = UserProfiles.objects.filter(user__username = i.candidate_code).first()
-                        profle = base64.b64decode(userprofile.profile_pic)
-                        image_url = base64.b64encode(profle).decode()
+                        # userprofile = UserProfiles.objects.filter(user__username = i.candidate_code).first()
+                        # profle = base64.b64decode(userprofile.profile_pic)
+                        # image_url = base64.b64encode(profle).decode()
+                        adm_yr = '20' + str(i.candidate_code[3:5])
+                        prgm_code = i.candidate_code[:3]
+                        image_url=settings.BASE_FILE_PATH+'media/photo/'+str(adm_yr)+'/'+str(prgm_code)+'/'+str(clg_code)+'/'+str(i.candidate_code)+'.jpg'
+
 
                         ranklist.append(
                             {
