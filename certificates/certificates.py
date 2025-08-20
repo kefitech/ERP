@@ -35604,36 +35604,123 @@ class PercentagePortal(APIView):
                         sgpa_mark.sort(key=lambda x: int(x.get("semester", 0)))
                         sgpa_mark=sgpa_mark_filter(sgpa_mark)
 
+                        sgpa_mark_list = [float(x['total']) for x in sgpa_mark]
+                        gnd_total = sum(sgpa_mark_list)
+
                         sgpa_total=0
                         percntlist=[]
 
-                        perc_dic={}
-                        perc_dic = {}
-                        for i in sgpa_mark:
-                            
-                            sem = i["semester"]
-                            perc = float(i["sgpa"]) * 10
-                            percentage_wise = "{:.3f}".format(perc)
-                            third_decimal = int(percentage_wise[-1])
-
-                            if third_decimal < 5:
-                                percentage_rounded = float(percentage_wise[:-1])
-                            else:
-                                percentage_rounded = float("{:.2f}".format(percentage + 0.01))
-                                
-                            perc_dic[sem]=percentage_rounded
-                            
-                                                    
-                        
                         resstatus=True
                         sgpa={}
-                        for i in sgpa_mark:                    
+                        for i in sgpa_mark:     
+                            sgpa_total = sgpa_total + int(float(i["total"]))               
                             sem=i["semester"]
                             sgpa_mark_dic=i["sgpa"]
                             sgpa[sem]=sgpa_mark_dic
                             if i['status'] != 48:
                                 resstatus = False
                                 break  
+
+                        if prgm_class_id in [BCOM_LLB, BA_LLB, BBA_LLB, LLB]:
+                            
+                            sem_wise_courses = list(
+                                        StudentSemesterCourse.objects.filter(
+                                            student_semester__student_details__student__user_id=candidate,
+                                            prgm_sem_course__programme_semester__programme_id=prgm_id,
+                                        ).exclude(prgm_sem_course__course__course_type__id=21).values(
+                                            course=F(
+                                                "prgm_sem_course__course"
+                                            ),
+                                            semester=F(
+                                                "student_semester__colg_batch_prgm_sem__prgm_semester__semester__title"
+                                            ),
+                                        )
+                                    )
+                            
+                            crs_total=0   
+                            sem_dic = {}
+                            for sem_wise_course in sem_wise_courses:
+
+                                    semester = sem_wise_course.get("semester")
+                                    course = sem_wise_course.get("course")
+                                    semester_courses = sem_dic.get(semester, [])
+
+                                    semester_courses.append(course)
+                                    sem_dic[semester] = semester_courses
+                            
+                                # print("sem_dic=====",sem_dic)
+
+                            semper={}
+                            for key, val in sem_dic.items():
+                                    
+                                    crs_temp = (
+                                        CourseParamsValue.objects.filter(
+                                            course_id__in=val,
+                                            course_parms_programme_type__course_parms__title__in=[
+                                                "Internal Marks",
+                                                "External Marks",
+                                            ],
+                                            course_parms_programme_type__programme_type_id=prgm_type_id,
+                                        )
+                                        .values("course__code")
+                                        .order_by("course__code")
+                                        .annotate(
+                                            mrk_flt=Cast(
+                                                "course_parmas_value", FloatField()
+                                            )
+                                        )
+                                        .aggregate(max_mark=Sum("mrk_flt"))
+                                    )
+                                    semper[key]=crs_temp["max_mark"]
+                                    
+                                    crs_total=crs_total+crs_temp["max_mark"]
+                        
+                            perc_dic={}
+                            for i in sgpa_mark:
+                                sem=i["semester"]
+                                total=float(i['total'])
+                                
+                                if sem in semper:
+                                    
+                                    percentage = (total / semper[sem]) * 100
+                                    percentage_wise = "{:.3f}".format(percentage)
+                                    third_decimal = int(percentage_wise[-1])
+
+                                    if third_decimal < 5:
+                                        percentage_rounded = float(percentage_wise[:-1])
+                                    else:
+                                        percentage_rounded = float("{:.2f}".format(percentage + 0.01))
+                                    
+                                    perc_dic[sem]=percentage_rounded
+                                
+                            
+
+                            percentage_total=(sgpa_total/crs_total)*100
+                        
+                            percentage_total_str = "{:.3f}".format(percentage_total)
+                            third_decimal = int(percentage_total_str[-1])
+
+                            if third_decimal < 5:
+                                ccpa = float(percentage_total_str[:-1])
+                            else:
+                                ccpa = float("{:.2f}".format(percentage_total + 0.01))
+
+                        else:
+
+                            perc_dic = {}
+                            for i in sgpa_mark:
+                                
+                                sem = i["semester"]
+                                perc = float(i["sgpa"]) * 10 if prgm_class_id != 6 else (float(i["sgpa"]) * 10) - 2.5
+                                percentage_wise = "{:.3f}".format(perc)
+                                third_decimal = int(percentage_wise[-1])
+
+                                if third_decimal < 5:
+                                    percentage_rounded = float(percentage_wise[:-1])
+                                else:
+                                    percentage_rounded = float("{:.2f}".format(percentage + 0.01))
+                                    
+                                perc_dic[sem]=percentage_rounded
 
                             
                         
@@ -35662,12 +35749,13 @@ class PercentagePortal(APIView):
                             api_resp=response.json()
                             
                             data = api_resp
-                            
                            
                             if  not api_resp:
                                 return JsonResponse({"message":api_resp["message"]})
                             else:
                                 if data[0]["prgClassId"]==9:
+
+                                    ccpa_grade=data[0]["consolgradecard"]["ccpasgrade"]
                                     ccpa=data[0]["consolgradecard"]["ccpa"]
                                     ccpa_s=data[0]["consolgradecard"]["ccpas"]
                                     
@@ -35676,11 +35764,40 @@ class PercentagePortal(APIView):
 
                                     ccpa=data[0]["ccpa"]
                                     ccpa_percentage=data[0]["bedpercentage"]
+                                    ccpa_grade=data[0]["bedpercentagegrade"]
                                 
-                                elif data[0]["prgClassId"]==6:
+                                else :
+                                    
+
+                                    reg_obj = (
+                                        UniversityRegulationSchemeProgrammeParams.objects.filter(
+                                            regulation_scheme_pgm__programme__id=prgm_id,
+                                            regulation_scheme_pgm__scheme_id=schme.scheme.id,
+                                            parameter__title="Aggregate Marks",
+                                        ).first()
+                                    )
+                                    
+                                                        
+                                    pgm_grp = prgm_group_id
+                                    pgm_cls_id = prgm_class_id
+
+                                    
+                                    if (pgm_grp == PG_PGM and pgm_cls_id != MPES) or pgm_cls_id in [BCOM_LLB, BA_LLB, BBA_LLB, LLB]:
+                                        if reg_obj:
+                                            aggr_mark = reg_obj.parameter_value
+                                            ccpa_grade = find_class(aggr_mark, gnd_total,pgm_cls_id)
+                                            
+                                        else:
+                                            
+                                            # aggr_mark = 5000
+                                            return format_response(False,"Aggregate Mark Not Available",{},status_code=status.HTTP_200_OK,)
+                                    elif pgm_cls_id == 6:
                                         
                                         ccpa=(float(data[0]["bTecCgpa"]) *10) - 2.5
                                         ccpa_grade=data[0]["btechgradeclass"]
+                                    else:
+                                        ccpa_grade = find_grade_two(stud_det,pgm_cls_id)
+                                
                                 
                                 
                         
@@ -35712,6 +35829,7 @@ class PercentagePortal(APIView):
                             "finalmonthyear":mnth_n_yr,
                             "sgpa_mark":sgpa,
                             "ccpa_s":ccpa_s if prgm_class_id==9 else None,
+                            "class":ccpa_grade
                         }
 
 

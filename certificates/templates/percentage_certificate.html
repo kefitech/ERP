@@ -1133,7 +1133,7 @@
                                         </tr>
                                         <tr style="text-align: left; font-size: 13px;">
                                             <td class="space"></td>
-                                            <td class="space" style="text-align: right;" id="ug-date-gen">date of
+                                            <td class="space" style="text-align: right;" id="ug-date-gen1">date of
                                                 generation</td>
                                         </tr>
                                         <tr>
@@ -1144,18 +1144,17 @@
                                     </table>
                                     <table>
                                         <tr>
-                                            <td class="pth" style="text-align: left;">Issued to &nbsp;:</td>
-
-                                            <th class="pth" style="text-align: left; min-width: 400px !important;"
-                                                id="ug-cand-name"></th>
+                                            <td class="pth" style="text-align: left;"> Issued to : &nbsp;&nbsp; <span
+                                                    id="ug-cand-name1" style="font-weight: bold;">960421104091</span>
+                                            </td>
                                         </tr>
                                         <tr>
                                             <td colspan="2" class="pth1" style="text-align: left; line-height: 2;"
                                                 id="bed-mdl-msg">
                                                 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Certified
                                                 that the above candidate has
-                                                passed the <b id="ug-prgm-title"></b> programme with <b
-                                                    id="ug-main-class"></b> and details shown below :</td>
+                                                passed the <b id="ug-prgm-title1"></b> programme with <b
+                                                    id="ug-main-class1"></b> and details shown below :</td>
                                         </tr>
 
                                     </table>
@@ -1165,21 +1164,22 @@
                                         <tr>
                                             <td class="space" style="width: 30%; padding: 5px 10px;">Candidate Code</td>
                                             <td class="space" style="width: 5%;">:</td>
-                                            <td class="space" id="ug-cand-code" style="width: 65%; padding: 5px 10px;">
+                                            <td class="space" id="ug-cand-code1" style="width: 65%; padding: 5px 10px;">
                                                 960421104091</td>
                                         </tr>
                                         <tr>
                                             <td class="space" style="width: 30%; padding: 5px 10px;">Month and Year of
                                                 Examination</td>
                                             <td class="space" style="width: 5%;">:</td>
-                                            <td class="space" id="ug-month-year" style="width: 65%; padding: 5px 10px;">
+                                            <td class="space" id="ug-month-year1"
+                                                style="width: 65%; padding: 5px 10px;">
                                                 June 2022</td>
                                         </tr>
                                         <tr>
                                             <td class="space" style="width: 30%; padding: 5px 10px;">Aggregate
                                                 Percentage</td>
                                             <td class="space" style="width: 5%;">:</td>
-                                            <td class="space" id="ug-perc" style="width: 65%; padding: 5px 10px;">June
+                                            <td class="space" id="ug-perc1" style="width: 65%; padding: 5px 10px;">June
                                                 2022</td>
                                         </tr>
                                     </table>
@@ -1202,8 +1202,7 @@
 
 
 
-
-                                        <tbody id="ug-preview-sem-one">
+                                        <tbody id="ug-preview-sem-one1">
 
 
 
@@ -2395,9 +2394,8 @@
 
                 //     </tr>`);
                 // })
-                let colspanValue = data.prgmClass == "LLB" ? 1 : 2; // Set colspan dynamically
                 tbody.append(`<tr>
-                    <td class="border pth" colspan="${colspanValue}"><strong>Equivalent Percentage Mark:</strong></td>
+                    <td class="border pth" colspan="2"strong>Equivalent Percentage Mark:</strong></td>
                     <td class="border pth"><strong>${data.ccpaTotal}</strong></td>
                     </tr>`);
                 tbody.append(`<tr>
@@ -2421,28 +2419,27 @@
                 UgBedSection.style.display = "none"
                 NewUgSection.style.display = "none"
                 UgSection.style.display = "block"
-                BtechSection.style.display = "block"
+                BtechSection.style.display = "none"
 
-                $("#ug-prgm-title").html(programme_name);
+                $("#ug-prgm-title1").html(programme_name);
                 $("#ug-grade").text(stdclass + " Grade");
+                $("#ug-month-year1").html(month_year);
 
-                $("#ug-date-gen").html(apprvl_date)
-                $("#ug-cand-code").html(candidate_code);
+                $("#ug-date-gen1").html(apprvl_date)
+                $("#ug-cand-code1").html(candidate_code);
                 $("#ug-sem-title").html(semester);
-                $("#ug-cand-name").html(candidate_name);
-
-                $("#ug-perc").html(data.ccpaTotal);
-
+                $("#ug-cand-name1").html(candidate_name);
+                $("#ug-perc1").html(data.ccpaTotal);
                 if (data.prgmClass == "LLB") {
-                    $("#ug-main-class").text(stdclass);
+                    $("#ug-main-class1").text(stdclass);
                     $(".pth:nth-child(2)").hide(); // Hide the SGPA heading
 
                 }
                 else {
-                    $("#ug-main-class").text(stdclass + " Grade");
+                    $("#ug-main-class1").text(stdclass + " Grade");
                     $(".pth:nth-child(2)").show();
                 }
-                var tbody = $("#ug-preview-sem-one");
+                var tbody = $("#ug-preview-sem-one1");
                 tbody.empty();
                 $.each(dataper, function (index, sperc) {
                     let rowHtml = `<tr>
