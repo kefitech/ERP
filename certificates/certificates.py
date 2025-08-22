@@ -4356,7 +4356,7 @@ class PercentageCertificate(APIView):
                                 ccpa = float(percentage_total_str[:-1])
                             else:
                                 ccpa = float("{:.2f}".format(percentage_total + 0.01))
-
+                            print(ccpa,'dsfsd')
                         else:
 
                             perc_dic = {}
@@ -4373,91 +4373,152 @@ class PercentageCertificate(APIView):
                                     percentage_rounded = float("{:.2f}".format(percentage + 0.01))
                                     
                                 perc_dic[sem]=percentage_rounded
-                                
-                                                    
-                       
+                                                                                                 
 
+                        if prg_class_id == 6:
 
                             
-                        
-                        request.data['candidate_code']=candidate_code
-                        request.data['request_type'] = ERP_API_TYPE_STUDENT_CERTIFICATE
-                        
-                        user=User.objects.filter(username=candidate_code).first()
+                            credit_result = 0
+                            total_credit = 0
+                            sgpa_dict = {}
+                            semester_credits = {}
 
-                        other_api_url = 'http://10.20.20.105/certificates/sigle-student-consolidated/'+str(user)
-                        # other_api_url = 'http://erp:8889/certificates/sigle-student-consolidated/'+str(user)
-                        api_key = 'a205ce2c1554fb6f3d905805c99c8078d41d5a01'
-                        
-                        headers = {
-                            'Authorization': f'Token {api_key}',
-                            'Accept': 'application/json',
-                            'Content-Type': 'application/json',
-                            'data':json.dumps(request.data)
-                        }
+                            b_tech_grade = StudentSemesterCourse.objects.filter(student_semester__student_details__student__user__username=candidate_code)
 
-                        try:
-                            response = requests.get(other_api_url, headers=headers,verify=False)
-                            response.raise_for_status()  # This checks for HTTP error responses
-                            api_resp=response.json()
-                            
-                            data = api_resp
-                            
-                            if  not api_resp:
-                                return JsonResponse({"message":api_resp["message"]})
-                            else:
-                                if data[0]["prgClassId"]==9:
+                            course_semester_dict = {x.prgm_sem_course.course.id: x.prgm_sem_course.programme_semester.semester.title for x in b_tech_grade}
 
-                                    ccpa_grade=data[0]["consolgradecard"]["ccpasgrade"]
-                                    ccpa=data[0]["consolgradecard"]["ccpa"]
-                                    ccpa_s=data[0]["consolgradecard"]["ccpas"]
-                                    
+
+                                # print(course_semester_dict)
+
+                            course_temp_credit = CourseParamsValue.objects.filter(
+                                    course_id__in=course_semester_dict.keys(),
+                                    course_parms_programme_type__course_parms__title__in=["Credits"],
+                                    course_parms_programme_type__programme_type_id=prgm_type_id,
+                                ).values("course_id", "course__code").order_by("course__code").annotate(
+                                    mrk_flt=Cast("course_parmas_value", FloatField())
+                                )
+                                # for item in course_temp_credit:
+                                #     print(item['mrk_flt'], "------;-;-;-;-----;;;-;-;-;--;-;--;-")
+
+                            for entry in course_temp_credit:
+                                course_id = entry['course_id']
+                                cred = entry['mrk_flt']
+                                semester = course_semester_dict.get(course_id, 'Unknown')
+                                semester_credits[semester] = semester_credits.get(semester, 0) + cred
+                            for entry in sgpa_mark:
+                                semester = entry.get('semester')
+                                sgpa = float(entry.get('sgpa'))
+                                sgpa_dict[semester] = sgpa
+
+                            for semester, sgpa in sgpa_dict.items():
+                                credit_value = semester_credits.get(semester)
+                                if credit_value is not None:
+                                    credit_result +=(sgpa * credit_value)
+                                    total_credit +=credit_value
                                 
-                                elif data[0]["prgClassId"]==15:
+                            
 
-                                    ccpa=data[0]["ccpa"]
-                                    ccpa_percentage=data[0]["bedpercentage"]
-                                    ccpa_grade=data[0]["bedpercentagegrade"]
-                                
-                                else :
-                                    
+                            credit_result = round(credit_result, 2)
 
-                                    reg_obj = (
+                            
+                            ccpa_grade = b_tech_class(credit_result,total_credit)
+                            b_tec_cgpa = credit_result / total_credit
+                            b_tec_cgpa = str(b_tec_cgpa)[:5]
+                            ccpa=(float(b_tec_cgpa) *10) - 2.5
+
+                        elif prg_class_id in [BCOM_LLB, BA_LLB, BBA_LLB, LLB]:
+
+                            reg_obj = (
                                         UniversityRegulationSchemeProgrammeParams.objects.filter(
                                             regulation_scheme_pgm__programme__id=prgm_id,
                                             regulation_scheme_pgm__scheme_id=schm_id,
                                             parameter__title="Aggregate Marks",
-                                        ).first()
-                                    )
-                                    
-                                                        
-                                    pgm_grp = prg_grp_id
-                                    pgm_cls_id = prg_class_id
+                                            ).first()
+                                            )                                                                                                                       
+                                            
+                            if reg_obj:
+                                aggr_mark = reg_obj.parameter_value
+                                ccpa_grade = find_class(aggr_mark, gnd_total,prg_class_id)
 
-                                    
-                                    if (pgm_grp == PG_PGM and pgm_cls_id != MPES) or pgm_cls_id in [BCOM_LLB, BA_LLB, BBA_LLB, LLB]:
-                                        if reg_obj:
-                                            aggr_mark = reg_obj.parameter_value
-                                            ccpa_grade = find_class(aggr_mark, gnd_total,pgm_cls_id)
-                                            
-                                        else:
-                                            
-                                            # aggr_mark = 5000
-                                            return format_response(False,"Aggregate Mark Not Available",{},status_code=status.HTTP_200_OK,)
-                                    elif pgm_cls_id == 6:
+                        else: 
+                        
+                            request.data['candidate_code']=candidate_code
+                            request.data['request_type'] = ERP_API_TYPE_STUDENT_CERTIFICATE
+                            user=User.objects.filter(username=candidate_code).first()
+
+                            other_api_url = 'http://10.20.20.105/certificates/sigle-student-consolidated/'+str(user)
+                            # other_api_url = 'http://erp:8889/certificates/sigle-student-consolidated/'+str(user)
+                            api_key = 'a205ce2c1554fb6f3d905805c99c8078d41d5a01'
+                            
+                            headers = {
+                                'Authorization': f'Token {api_key}',
+                                'Accept': 'application/json',
+                                'Content-Type': 'application/json',
+                                'data':json.dumps(request.data)
+                            }
+
+                            try:
+                                response = requests.get(other_api_url, headers=headers,verify=False)
+                                response.raise_for_status()  # This checks for HTTP error responses
+                                api_resp=response.json()
+                                
+                                data = api_resp
+                                
+                                if  not api_resp:
+                                    return JsonResponse({"message":api_resp["message"]})
+                                else:
+                                    if data[0]["prgClassId"]==9:
+
+                                        ccpa_grade=data[0]["consolgradecard"]["ccpasgrade"]
+                                        ccpa=data[0]["consolgradecard"]["ccpa"]
+                                        ccpa_s=data[0]["consolgradecard"]["ccpas"]
                                         
-                                        ccpa=(float(data[0]["bTecCgpa"]) *10) - 2.5
-                                        ccpa_grade=data[0]["btechgradeclass"]
-                                    else:
-                                        ccpa_grade = find_grade_two(stud_det,pgm_cls_id)
+                                    
+                                    elif data[0]["prgClassId"]==15:
+
+                                        ccpa=data[0]["ccpa"]
+                                        ccpa_percentage=data[0]["bedpercentage"]
+                                        ccpa_grade=data[0]["bedpercentagegrade"]
+                                    
+                                    else :
+                                        
+
+                                        reg_obj = (
+                                            UniversityRegulationSchemeProgrammeParams.objects.filter(
+                                                regulation_scheme_pgm__programme__id=prgm_id,
+                                                regulation_scheme_pgm__scheme_id=schm_id,
+                                                parameter__title="Aggregate Marks",
+                                            ).first()
+                                        )
+                                        
+                                                            
+                                        pgm_grp = prg_grp_id
+                                        pgm_cls_id = prg_class_id
+
+                                        
+                                        if (pgm_grp == PG_PGM and pgm_cls_id != MPES) or pgm_cls_id in [BCOM_LLB, BA_LLB, BBA_LLB, LLB]:
+                                            if reg_obj:
+                                                aggr_mark = reg_obj.parameter_value
+                                                ccpa_grade = find_class(aggr_mark, gnd_total,pgm_cls_id)
+                                                
+                                            else:
+                                                
+                                                # aggr_mark = 5000
+                                                return format_response(False,"Aggregate Mark Not Available",{},status_code=status.HTTP_200_OK,)
+                                        elif pgm_cls_id == 6:
+                                            
+                                            ccpa=(float(data[0]["bTecCgpa"]) *10) - 2.5
+                                            ccpa_grade=data[0]["btechgradeclass"]
+                                        else:
+                                            ccpa_grade = find_grade_two(stud_det,pgm_cls_id)
 
 
-                        
-                        
-                        except requests.exceptions.RequestException as e:
-                            logger.error(e, exc_info=True)
-                            print(f'Request error: {e}')
-                            return Response({'error': 'Unable to make the API request'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+                            
+                            
+                            except requests.exceptions.RequestException as e:
+                                logger.error(e, exc_info=True)
+                                print(f'Request error: {e}')
+                                return Response({'error': 'Unable to make the API request'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
                         
                         data={
 
