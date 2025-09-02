@@ -228,6 +228,7 @@ class CourseParameterUpdate(ListAPIView):
             pgm_type=request.data.get('pgm_type')
             prgm=request.data.get('prgm')
             parametervallist = request.data.get('parametervallist')
+            print("parametervallistparametervallistparametervallist",parametervallist)
             course = CourseMaster.objects.filter(id=courseid).first()
             coursename = course.name
             coursecode = course.code
@@ -252,9 +253,19 @@ class CourseParameterUpdate(ListAPIView):
                     
                     if key in paramdict.keys():
                         paramtypeid = paramdict[key]
+                        print("paramtypeidparamtypeidparamtypeid",paramtypeid)
                         corseparamprgmtype=CourseParametersProgrammeType.objects.filter(programme_type=pgm_type,course_parms=paramtypeid).first()
                         courseparvalaobj = CourseParamsValue.objects.filter(course=courseid,course_parms_programme_type=corseparamprgmtype.id).first()
+                        print("pvaluepvaluepvaluepvaluepvaluepvalue",pvalue)
+                        print("pvalue type:", type(pvalue))
+                        if course.course_type.id == 7:
+                            qp_paper_print_master=QuestionPaperBluePrintMaster.objects.filter(course=course.id).all()
+                            for i in qp_paper_print_master:
+                                i.maximum_mark=pvalue
+                                i.save()
+
                         if courseparvalaobj:
+
                             courseparvalaobj.course_parmas_value=pvalue
                             courseparvalaobj.status=pending_state
                             courseparvalaobj.updated_by=request.user
@@ -264,6 +275,11 @@ class CourseParameterUpdate(ListAPIView):
                             val=CourseParamsValue(course=course,course_parms_programme_type=corseparamprgmtype,course_parmas_value=pvalue,created_by=request.user,created_on=timezone.now(),status=pending_state,description=coursename.lower(),comments=coursecode)
                             val.save()
                     else:
+                        if course.course_type.id == 7:
+                            qp_paper_print_master=QuestionPaperBluePrintMaster.objects.filter(course=course.id).all()
+                            for i in qp_paper_print_master:
+                                i.maximum_mark=pvalue
+                                i.save()
                         crsparam = CourseParameters.objects.filter(name__icontains=key).first()
                         comments = (prgmtypename+" "+key).upper()
                         newparamtype = CourseParametersProgrammeType(course_parms=crsparam,programme_type=prgmtype,created_by=request.user,created_on=timezone.now(),status=active_state,comments=comments)
