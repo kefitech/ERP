@@ -1,0 +1,496 @@
+{% extends 'base.html'%}
+{% load static %}
+{% block additional_styles %}
+
+<style>
+    #dbl {
+        display: none;
+    }
+
+    #con_data {
+        display: none;
+    }
+
+    #dbl1 {
+        display: none;
+    }
+
+    #dbl2 {
+        display: none;
+    }
+
+    #dblnext {
+        display: none;
+    }
+
+    .space {
+        padding: 5px 0px;
+    }
+
+    .foc {
+        top: -15px !important;
+        font-size: 14px !important;
+        transform: translateY(0) !important;
+        left: 15px !important;
+        opacity: 1 !important;
+        color: #8f12a5 !important;
+    }
+    #alloc{
+        display: none;
+    }
+
+    .foci {
+        border-bottom: 2px solid #8c12a2 !important;
+    }
+</style>
+<style>
+    input[type=date]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=date]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+
+    input[type=month]:required:invalid::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    input[type=month]:focus::-webkit-datetime-edit {
+        color: black !important;
+    }
+    .input-text {
+        padding: 1px;
+        width: 75px; /* Reduced width of the text field */
+    }
+</style>
+
+<!-- BEGIN PAGE LEVEL STYLES -->
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-step/jquery.steps.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'assets/css/forms/theme-checkbox-radio.css' %}">
+<link href="{% static 'plugins/flatpickr/custom-flatpickr.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/noUiSlider/custom-nouiSlider.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'plugins/bootstrap-range-Slider/bootstrap-slider.css' %}" rel="stylesheet" type="text/css">
+
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/select2/select2.min.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+<!-- END PAGE LEVEL STYLES -->
+<!-- BEGIN THEME GLOBAL STYLES -->
+<link href="{% static 'plugins/animate/animate.css' %}" rel="stylesheet" type="text/css" />
+<script src="{% static 'plugins/sweetalerts/promise-polyfill.js' %}"></script>
+<link href="{% static 'plugins/sweetalerts/sweetalert2.min.css' %}" rel="stylesheet" type="text/css" />
+<link href="{% static 'plugins/sweetalerts/sweetalert.css' %}" rel="stylesheet" type="text/css" />
+<link href="{% static 'assets/css/components/custom-sweetalert.css' %}" rel="stylesheet" type="text/css" />
+
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/dropify/dropify.min.css' %}">
+<link href="{% static 'assets/css/users/account-setting.css' %}" rel="stylesheet" type="text/css' %}" />
+<!-- END THEME GLOBAL STYLES -->
+{% endblock additional_styles %}
+
+{% block content %}
+<div class="row layout-top-spacing" id="cancel-row">
+    <div class="d-flex justify-content-between w-100">
+        <div id="date_time_picker" class=" layout-top-spacing">
+            <div class="seperator-header mx-3">
+                <h4 class="">
+                    Exam Registration Report
+                </h4>
+            </div>
+        </div>
+        <div>
+            <nav class="breadcrumb-one" aria-label="breadcrumb">
+                <ol class="breadcrumb bg-white mt-3">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">
+                        <span>
+                            Exam Registration Report
+                        </span>
+                    </li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    <div class="container">
+        <div class="pl-4">
+            <div class="col mb-4" style="margin: auto;">
+                <div class="filterz" id="filterz">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="row form-sec">
+                                <div class="col-6 mb-4 mt-4">
+                                    <input class="input-text" type="text" required="required" id="exam_code">
+                                    <label>Exam Code</label>
+                                    <div class="cover"></div>
+                                </div>
+                            </div>
+                            <div class="row form-sec" id="exam_info">
+                                <div class="col-12 mb-4 mt-4">
+                                    <table style="margin-bottom: 10px;" id='exam_overall'>
+                                        <tr style="text-align: left; font-size: 14px;">
+                                            <td class="space" >Examination</td>
+                                            <td class="space"style="text-align:left;">&nbsp;&nbsp;:&nbsp;&nbsp;</td>
+                                            <td class="space" id="exam_name" style = "font-weight:bold;"></td>
+                                        </tr>
+                                        <tr style="text-align: left; font-size: 14px;">
+                                            <td class="space" >Exam&nbsp;Code</td>
+                                            <td class="space" >&nbsp;&nbsp;:&nbsp;&nbsp;</td>
+                                            <td class="space" id="exm_code" style = "font-weight:bold;"></td>    
+                                        </tr>
+                                        <tr style="text-align: left; font-size: 14px;">
+                                            <td class="space">Total&nbsp;Registration</td>
+                                            <td class="space">&nbsp;&nbsp;:&nbsp;&nbsp;</td>
+                                            <td class="space" id="total_count" style = "font-weight:bold;"></td>
+                                        </tr>
+                                        <tr style="text-align: left; font-size: 14px;">
+                                            <td class="space">Regular&nbsp;Registration</td>
+                                            <td class="space">&nbsp;&nbsp;:&nbsp;&nbsp;</td>
+                                            <td class="space" id="regular_count" style = "font-weight:bold;"></td>
+                                        </tr>
+                                        <tr style="text-align: left; font-size: 14px;">
+                                            <td class="space">Supplementary/Improvement&nbsp;Registration</td>
+                                            <td class="space">&nbsp;&nbsp;:&nbsp;&nbsp;</td>
+                                            <td class="space" id="supimp_count" style = "font-weight:bold;"></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="row" id="choice_info">
+                                <div class="col-6">
+                                    <div class="n-chk mt-3 mb-2">
+                                        <label class="new-control new-checkbox checkbox-primary" onclick="check1()" style="color:#555555; font-weight: 400;">
+                                            <input type="radio" name="etype" class="new-control-input" id="choice" value="1">
+                                            <span class="new-control-indicator"></span>&nbsp; College List
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="n-chk mt-3 mb-2">
+                                        <label class="new-control new-checkbox checkbox-primary" onclick="check1()" style="color:#555555; font-weight: 400;">
+                                            <input type="radio" name="etype" class="new-control-input" id="choice" value="2">
+                                            <span class="new-control-indicator"></span>&nbsp; Course List
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12" style="text-align: right; padding: 0px; display:none;" id="sub_all">
+                            <button class="mt-1 btn btn-danger mb-1" type="reset" id="res_all">Reset</button>
+                            <button class="mt-1 btn btn-primary mb-1" type="button" id="submitbutton">Submit</button>
+                            <button class="mt-1 btn btn-primary mb-1" type="button" id="submitbutton1">Submit</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="row layout-top-spacing listdiv" id="college_list">
+                    <div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0">
+                        <div class="widget-content br-6">
+                            <div class="table-responsive mb-4 mt-3" style="overflow-x: visible;">
+                                <table id="style-2" class="table style-2 mt-3">
+                                    <thead>
+                                        <th class="text-center">Sl.No.</th>
+                                        <th>College</th>
+                                        <th class="text-center">College&nbsp;Code</th>
+                                        <th class="text-center">Regular</th>
+                                        <th class="text-center">Supplementary/Improvement</th>
+                                        <th class="text-center">Overall</th>
+                                    </thead>
+                                    <tbody id="college_data">
+
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div id="colg_print" class="col" style="text-align: center; margin-top: 30px">
+                                <button class="btn btn-primary mt-3 mb-2" type="button" id="colg_detail">Print</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row layout-top-spacing listdiv" id="course_list">
+                    <div class="col-xl-12 col-lg-12 col-sm-12 pl-0 pr-0">
+                        <div class="widget-content br-6">
+                            <div class="table-responsive mb-4 mt-3" style="overflow-x: visible;">
+                                <table id="style-3" class="table style-3 mt-3">
+                                    <thead>
+                                        <th class="text-center">Sl.No.</th>
+                                        <th>Course</th>
+                                        <th class="text-center">Course&nbsp;Code</th>
+                                        <th class="text-center">Regular</th>
+                                        <th class="text-center">Supplementary/Improvement</th>
+                                        <th class="text-center">Overall</th>
+                                    </thead>
+                                    <tbody id="course_data">
+
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div id="cors_print" class="col" style="text-align: center; margin-top: 30px">
+                                <button class="btn btn-primary mt-3 mb-2" type="button" id="cors_detail">Print</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}
+
+{% block head %}
+<script src="{% static 'plugins/highlight/highlight.pack.js' %}"></script>
+<script src="{% static 'assets/js/custom.js' %}"></script>
+<!-- END GLOBAL MANDATORY SCRIPTS -->
+
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+<script src="{% static 'assets/js/scrollspyNav.js' %}"></script>
+<script src="{% static 'plugins/noUiSlider/nouislider.min.js' %}"></script>
+
+<script src="{% static 'plugins/noUiSlider/custom-nouiSlider.js' %}"></script>
+<script src="{% static 'plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js' %}"></script>
+
+
+
+<script src="plugins/highlight/highlight.pack.js"></script>
+<script src="assets/js/custom.js"></script>
+<!-- END GLOBAL MANDATORY SCRIPTS -->
+
+<!-- BEGIN PAGE LEVEL SCRIPTS -->
+<script src="assets/js/scrollspyNav.js"></script>
+<script src="plugins/noUiSlider/nouislider.min.js"></script>
+
+<script src="plugins/noUiSlider/custom-nouiSlider.js"></script>
+<script src="plugins/bootstrap-range-Slider/bootstrap-rangeSlider.js"></script>
+
+<script>
+    function check1(){
+        var z = document.getElementById("sub_all");
+        z.style.display = "block";
+        var val = $("input[name='etype']:checked").val();
+        if (val == "1"){
+            $("#submitbutton").show();
+            $("#submitbutton1").hide();
+        }else{
+            $("#submitbutton").hide();
+            $("#submitbutton1").show();
+        }
+    }
+</script>
+<script src="{% static 'plugins/table/datatable/datatables.js' %}"></script>
+
+<script src= "{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+<script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+
+<script>
+    $(document).ready(function(){
+        $("#exam_info").hide();
+        $("#choice_info").hide();
+        $("#college_list").hide();
+        $("#course_list").hide();
+        $("#exam_code").change(function(){
+            $("#exam_info").show();
+            $("#choice_info").show();
+            var exam_code = $("#exam_code").val();
+            var token = '{{csrf_token}}';
+            $.ajax({
+                type:"POST",
+                headers: { "X-CSRFToken":token},
+                url:"{%url 'exam-student-registration-report'%}",
+                dataType: "json",
+                data: {
+                    "exam_code":exam_code
+                },
+                success:(res)=>{
+                    if(res.success == true){
+                        $("#exam_name").text(res.data.examName);
+                        $("#exm_code").text(res.data.examCode);
+                        $("#total_count").text(res.data.total);
+                        $("#regular_count").text(res.data.regCount);
+                        $("#supimp_count").text(res.data.supImpCount);
+                    }      
+                },error:function(xhr){
+                        swal({
+                            title:"INVALID EXAM!",
+                            text:xhr.responseJSON.message,
+                            type:"warning",
+                            padding:'2em'
+                        }).then(function(){
+                            location.reload();
+                        });
+                }
+            })
+        })
+    })
+</script>
+<script>
+    c2 = $('#style-2').DataTable({
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+                "sLengthMenu": "Results :  _MENU_",
+            },
+            "stripeClasses": [],
+            "lengthMenu": [10, 20, 50, 100],
+            "pageLength": 10
+        });
+
+        multiCheck(c2);
+    $("#submitbutton").click(function(){
+        $("#course_list").hide();
+        $("#college_list").show();
+        
+        var exam_code = $("#exam_code").val();
+        var token = '{{csrf_token}}';
+        $.ajax({
+            type:"POST",
+            headers: { "X-CSRFToken":token},
+            url:"{%url 'exam-college-student-registration-report'%}",
+            dataType: "json",
+            data: {
+                "exam_code":exam_code
+            },
+            success:(res)=>{
+                if(res.success == true){
+                    
+                    console.log("tttt",res.data)
+                    var col_len = res.data.collegeData.length
+
+                    $("#college_data").empty();
+
+                    for(var i=0;i<col_len;i++){
+                        var college_det = res.data.collegeData[i]
+                        var row = '<tr>'+
+                                    '<td class="text-center">'+(i+1)+'</td>'+
+                                    '<td>'+college_det.collegeName+'</td>'+
+                                    '<td class="text-center">'+college_det.collegeCode+'</td>'+
+                                    '<td class="text-center">'+college_det.regularCount+'</td>'+
+                                    '<td class="text-center">'+college_det.supImpCount+'</td>'+
+                                    '<td class="text-center">'+college_det.totalCount+'</td>'+
+                                    '</tr>'
+                        $("#college_data").append(row);
+                    }
+                    
+                }
+                
+            }
+    }) 
+    })
+</script>
+<script>
+    c3 = $('#style-3').DataTable({
+            "oLanguage": {
+                "oPaginate": { "sPrevious": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>', "sNext": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>' },
+                "sInfo": "Showing page _PAGE_ of _PAGES_",
+                "sSearch": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+                "sSearchPlaceholder": "Search...",
+                "sLengthMenu": "Results :  _MENU_",
+            },
+            "stripeClasses": [],
+            "lengthMenu": [10, 20, 50, 100],
+            "pageLength": 10
+        });
+
+        multiCheck(c3);
+    $("#submitbutton1").click(function(){
+        $("#college_list").hide();
+        $("#course_list").show();
+        
+        var exam_code = $("#exam_code").val();
+        var token = '{{csrf_token}}';
+        $.ajax({
+            type:"POST",
+            headers: { "X-CSRFToken":token},
+            url:"{%url 'exam-course-student-registration-report'%}",
+            dataType:"json",
+            data:{
+                "exam_code":exam_code
+            },
+            success:(res)=>{
+                if(res.success == true){
+                    var cors_len = res.data.courseData.length
+
+                    $("#course_data").empty();
+
+                    for(var i=0;i<cors_len;i++){
+                        var course_det = res.data.courseData[i]
+                        var row = '<tr>'+
+                                    '<td class="text-center">'+(i+1)+'</td>'+
+                                    '<td>'+course_det.courseName+'</td>'+
+                                    '<td class="text-center">'+course_det.courseCode+'</td>'+
+                                    '<td class="text-center">'+course_det.regCount+'</td>'+
+                                    '<td class="text-center">'+course_det.supimpCount+'</td>'+
+                                    '<td class="text-center">'+course_det.overallCount+'</td>'+
+                                    '</tr>'
+                        $("#course_data").append(row);
+                    }
+                    
+                }                                                                                                                               
+            }
+        })
+    })
+</script>
+<script>
+    function printTable(examTableId, targetTableId, title) {
+    // get HTML of exam details (always included)
+    let examTable = document.getElementById(examTableId).outerHTML;
+
+    // get HTML of the target table (college or course)
+    let targetTable = document.getElementById(targetTableId).outerHTML;
+
+    // open print window
+    let newWin = window.open("", "_blank");
+    newWin.document.write(`
+        <html>
+        <head>
+            <title>${title}</title>
+            <style>
+                table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin: 15px 0;
+                }
+                th, td {
+                    border: 1px solid #000;
+                    padding: 6px;
+                    text-align: center;
+                }
+                th {
+                    background-color: #f2f2f2;
+                }
+                #exam_overall th, 
+                #exam_overall td {
+                    border: none !important;
+                    text-align: left;
+                }
+                h2 {
+                    text-align: center;
+                }
+            </style>
+        </head>
+        <body>
+            <h2>${title}</h2>
+            ${examTable}
+            <br/>
+            ${targetTable}
+        </body>
+        </html>
+    `);
+    newWin.document.close();
+    newWin.print();
+}
+
+// College print
+$("#colg_detail").click(function() {
+    printTable("exam_overall", "style-2", "Exam College Report");
+});
+
+// Course print
+$("#cors_detail").click(function() {
+    printTable("exam_overall", "style-3", "Exam Course Report");
+});
+</script>
+
+{% endblock head %}
+
+
