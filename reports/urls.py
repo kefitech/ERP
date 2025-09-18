@@ -66,4 +66,9 @@ urlpatterns = [
     path('districtwise-college',teacher_count.DistrictwiseCollege.as_view(),name='districtwise-college'),
     path('college-level-departments',teacher_count.CollegeLevelDepartments.as_view(),name='college-level-departments'),
     path('dept-level-teachers',teacher_count.DepartmentLevelTeachers.as_view(),name='dept-level-teachers'),
+
+#------------------------------------------------------------ Exam Registration Report --------------------------------------------------------------#
+    path('exam-student-registration-report',registration_count.ExamRegStudentCount.as_view(),name='exam-student-registration-report'),
+    path('exam-college-student-registration-report',registration_count.ExamRegCollegeStudentCount.as_view(),name='exam-college-student-registration-report'),
+    path('exam-course-student-registration-report',registration_count.ExamRegCourseStudentCount.as_view(),name='exam-course-student-registration-report'),
 ]

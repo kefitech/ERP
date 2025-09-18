@@ -38,7 +38,8 @@ from configparser import ConfigParser
 
 from django.db.models import Count
 from django.views.generic import ListView
-from iteration_utilities import unique_everseen
+from itertools import groupby
+from collections import defaultdict
 
 # from rest_framework.reverse import reverse
 
@@ -232,21 +233,20 @@ class ExamRegCountView(APIView):
             stat_list=[]
             for i in exam_reg:
                 stat_list.append(i.status.id)
-            
-            print('LLLList',stat_list)
 
 
             exam_reg_list = list(exam_reg)
             courses = []
             courseobj = ExamRegistrationCourseMapper.objects.filter(exam_registration__in=exam_reg_list).all()
+            
             for i in courseobj:
                 course_name = i.student_semester_course.prgm_sem_course.course.id
                 courses.append(course_name)
             courses = list(unique_everseen(courses))
             
             
-            
             result_data = []
+            
             for clg_code in collegecode:
                 for course in courses:
                     examregg = ExamRegistrationCourseMapper.objects.filter(
@@ -265,6 +265,7 @@ class ExamRegCountView(APIView):
            
                
                     if examregg:
+                        print("\nyyyyyy")
                         data = {
                             'collegelist': examregg["exam_registration__student_semester__colg_batch_prgm_sem__college_batch_prgm__college_programm__college_department__college__name"].replace(',',''),
                             'exam_reg_count': examregg['reg_count'],
@@ -281,6 +282,8 @@ class ExamRegCountView(APIView):
                         }
                         
                         result_data.append(data)
+                    
+                    print("\nresult_data",result_data)
             
             return format_response(True, "success", data=result_data, status_code=status.HTTP_200_OK, template_name='exam_reg_report.html')
 
@@ -375,3 +378,102 @@ class ExamRegCountPrint(APIView):
                 # Handle exceptions or errors here
                 return format_response(False, BAD_GATEWAY, {}, BAD_GATEWAY_ERROR_CODE, status_code=status.HTTP_400_BAD_REQUEST)
 
+class ExamRegStudentCount(APIView):
+    def get(self,request):
+        return format_response(True,"success",{},status_code=status.HTTP_200_OK,template_name='student_exam_reg_report.html')
+    
+    def post(self,request):
+        try:
+            exam_code = request.data.get('exam_code')
+            
+            exam = Examination.objects.filter(code = exam_code).first()
+            if not exam:
+                return format_response(False,INVALID_EXAMCODE,{},INVALID_EXAMCODE,status_code=status.HTTP_404_NOT_FOUND)
+            exam_name = exam.title
+
+            exam_pyt = ExamRegistrationPaymentType.objects.filter(exam_registration__exam = exam,status_id__in = [SUCCESS_STATE]).all()
+
+            exam_reg = [exm.exam_registration.id for exm in exam_pyt]
+
+            reg = unique_everseen(exam_reg)
+
+            total_reg = ExamRegistration.objects.filter(id__in = reg).all()
+            total = total_reg.count()
+            supp_reg = ExamRegistrationCourseMapper.objects.filter(exam_registration__in = total_reg, exam_type_id__in = [2,3]).values_list("exam_registration",flat = True).distinct()
+            imp_sup = supp_reg.count()
+            regular_reg = ExamRegistrationCourseMapper.objects.filter(exam_registration__in = total_reg, exam_type_id = 1).values_list("exam_registration",flat = True).distinct()
+            reg_count = regular_reg.count()
+
+            return format_response(True,"success",data = {"exam_name":exam_name, "exam_code":exam_code, "total":total, "sup_imp_count":imp_sup, "reg_count":reg_count},status_code=status.HTTP_200_OK,template_name='student_exam_reg_report.html')
+
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST)
+        
+class ExamRegCollegeStudentCount(APIView):
+    def post(self,request):
+        try:
+            exam_code = request.data.get('exam_code')
+
+            exam = Examination.objects.filter(code = exam_code).first()
+            exam_pyt = ExamRegistrationPaymentType.objects.filter(exam_registration__exam = exam,status_id__in = [SUCCESS_STATE]).all()
+
+            exam_reg = [exm.exam_registration.id for exm in exam_pyt]
+           
+
+            mappings = ExamRegistrationCentreMapper.objects.filter(exam_registration_id__in = exam_reg).select_related("exam_center__College").values("exam_center__College__id","exam_center__College__name","exam_center__College__code","exam_registration")
+
+            examtypes = defaultdict(set)
+            for er_id, etype in ExamRegistrationCourseMapper.objects.filter(exam_registration_id__in=exam_reg).values_list("exam_registration_id", "exam_type_id"):
+                examtypes[er_id].add(etype)
+
+
+            college_data = []
+            for college_id, group in groupby(sorted(mappings, key=lambda x: x["exam_center__College__id"]), key=lambda x: x["exam_center__College__id"]):
+                group = list(group)
+                regs = {g["exam_registration"] for g in group}
+                total = len(regs)
+                regular = sum(1 for r in regs if 1 in examtypes[r])
+                sup_imp = sum(1 for r in regs if examtypes[r] & {2, 3})
+            
+                college_data.append({
+                    "college_name": group[0]["exam_center__College__name"],
+                    "college_code": group[0]["exam_center__College__code"],
+                    "total_count": total,
+                    "regular_count": regular,
+                    "sup_imp_count": sup_imp
+                })
+            
+            return format_response(True,"success",data = {"college_data":college_data},status_code=status.HTTP_200_OK)
+        
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST)
+        
+class ExamRegCourseStudentCount(APIView):
+    def post(self,request):
+        try:
+            exam_code = request.data.get('exam_code')
+            exam = Examination.objects.filter(code = exam_code).first()
+            exam_pyt = ExamRegistrationPaymentType.objects.filter(exam_registration__exam = exam,status_id__in = [SUCCESS_STATE]).all()
+            exam_sch_crs = ExaminationSchedule.objects.filter(exam = exam).all()
+            exam_reg = [pyt.exam_registration for pyt in exam_pyt]
+            course_list = []
+            for crs in exam_sch_crs:
+                stud_cors = StudentSemesterCourse.objects.filter(prgm_sem_course = crs.programme_semester_course).values_list("id")
+                exam_reg_crs = ExamRegistrationCourseMapper.objects.filter(student_semester_course__id__in = stud_cors, exam_registration__in = exam_reg).values_list("id")
+                overall_count = exam_reg_crs.count()
+                reg_crs = ExamRegistrationCourseMapper.objects.filter(id__in = exam_reg_crs, exam_type__id = 1).values_list("id")
+                regular_count = reg_crs.count()
+                sup_imp = ExamRegistrationCourseMapper.objects.filter(id__in = exam_reg_crs, exam_type__id__in = [2,3]).values_list("id")
+                supimp_count = sup_imp.count()
+                crs_name = crs.programme_semester_course.course.name
+                crs_code = crs.programme_semester_course.course.code
+                course_list.append({"course_name":crs_name, "course_code":crs_code, "reg_count":regular_count, "supimp_count":supimp_count, "overall_count":overall_count})
+
+            coursewise_list = unique_everseen(course_list)
+            return format_response(True,"success",data = {"course_data":coursewise_list},status_code=status.HTTP_200_OK)
+
+        except Exception as e:
+            logger.error(e,exc_info=True)
+            return format_response(False,BAD_GATEWAY,{},BAD_GATEWAY_ERROR_CODE,status_code=status.HTTP_400_BAD_REQUEST)
