@@ -79,6 +79,10 @@ getRevaluation_Report_url = URL + "/getRevaluationRegisteredCandsForReports"
 getExamFeeDetails_url = URL + "/getExamFeeDetails"
 getTeacherIndexCardDetails_url = URL + "/getTeacherIndexCardDetails"
 
+
+addExamScheduleSup_url = URL + "/addExamScheduleSup"
+getExamScheduleDetailsSup_url = URL + "/getExamScheduleDetailsSup"
+
 ######################################################################################################
 
 def getuserdetails(request):   
@@ -687,8 +691,42 @@ def saveExamResultDate(payload):
         
         return {"status": "error", "message": str(e)}
     
+def getTimeTableExamWithValue(notfn_title):
+    tt_response = requests.post(getTimeTableExam_url, headers=headers, json={"notfn_title": notfn_title})  
+    if tt_response.status_code == 200:
+        tt_select = tt_response.json()  
+    else:
+        tt_select = []    
+    return tt_select 
+
+def getTimeTableExam(request):
+    notfn_title = request.GET.get('notfn_title') 
+    tt_select = getTimeTableExamWithValue(notfn_title)
+    return JsonResponse({'Data': tt_select})
 
 
+def getExamScheduleDetailsSup(request):     
+    notfn_title = request.GET.get('notfn_title') 
+    print(notfn_title)
+    e_response = requests.post(getExamScheduleDetailsSup_url, headers=headers, json={"notfn_title":notfn_title}) 
+    if e_response.status_code == 200:
+        e_select = e_response.json() 
+    else:
+        e_select = []   
+        print("e_select",e_select)
+
+    for item in e_select: 
+        # Convert start_date to 'DD/MM/YYYY'
+        start_date_str = item.get('start_date', 0)
+        start_date_obj = datetime.datetime.strptime(start_date_str, '%a, %d %b %Y %H:%M:%S GMT')
+        item['start_date'] = start_date_obj.strftime('%d/%m/%Y')
+
+        # Convert start_time to 'h:mm AM/PM'
+        start_time_str = item.get('start_time')
+        start_time_obj = datetime.datetime.strptime(start_time_str, '%H:%M')
+        item['start_time'] = start_time_obj.strftime('%I:%M %p')
+
+    return JsonResponse({'Data': e_select})
 
 ######################################################################################################   
  
@@ -967,10 +1005,13 @@ def ExamListSubmit(request):
     
 def ExamTimeTable(request):
     try:
-        et_select = getExamDetails(request)                   
+        et_all = getExamDetails(request)
+        et_select = [row for row in et_all if str(row.get('is_regular')) == "1"]
+ 
         context = {
                'et_select':et_select
         }  
+   
         return render(request, 'exam_schedule_fyugp.html',context)
     except Exception as e:
         logger.error(e, exc_info=True)
@@ -1101,11 +1142,7 @@ def ExamTimeTableSubmit(request):
                     return render(request, 'timetable_pdf.html',context)  
                 else:
                     log_select = addLog(request, created_by_id, 'ExamTimeTableSubmit-generate',"notfn_title-"+str(notfn_title)) 
-                    tt_response = requests.post(getTimeTableExam_url, headers=headers, json={"notfn_title": notfn_title})  
-                    if tt_response.status_code == 200:
-                        tt_select = tt_response.json()  
-                    else:
-                        tt_select = [] 
+                    tt_select = getTimeTableExamWithValue(notfn_title) 
                     context = {
                         'notfn_title':notfn_title,
                         'tt_select': tt_select,
@@ -1862,7 +1899,190 @@ def ResultRepublishSubmit(request):
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
 
-  
+def ExamTimeTableSup(request):
+    try:
+        et_all = getExamDetails(request)
+        et_select = [row for row in et_all if str(row.get('is_regular')) == "0"]
+ 
+        context = {
+               'et_select':et_select
+        }  
+        return render(request, 'exam_schedule_sup_fyugp.html',context)
+    except Exception as e:
+        logger.error(e, exc_info=True)
+        return pagination_response(
+            False,
+            INTERNAL_SERVER_ERROR,
+            {},
+            BAD_GATEWAY_ERROR_CODE,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
+    
+def ExamTimeTableSupSubmit(request):
+    try:
+        if request.method == 'POST': 
+            context = getuserdetails(request)
+            created_by_id = context['userid']   
+            notfn_title = request.POST.get('notfn_title')  
+            if notfn_title is None:
+                return ExamTimeTableSup(request)
+
+            if request.POST.get('action')  == 'save': 
+                ca_mark_entry_last_date=request.POST.get('camarkdate')    
+                course_data = []
+    
+                index = 0
+                course_data = []
+
+                while f'start_date_{index}' in request.POST:
+                    # collect all option_ids for this index and strip whitespace
+                    option_ids = [oid.strip() for oid in request.POST.getlist(f'option_id_{index}') if oid.strip()]
+                    option_descs = [oid.strip() for oid in request.POST.getlist(f'option_desc_{index}') if oid.strip()]
+
+                    course = {
+                        'option_ids': option_ids,
+                        'option_descs': option_descs,
+                        'start_date': request.POST.get(f'start_date_{index}').strip(),
+                        'start_time': request.POST.get(f'start_time_{index}').strip(),
+                        'end_time': '12:00:00'
+                        # 'end_time': request.POST.get(f'end_time_{index}').strip()
+                    }
+                    course_data.append(course)
+                    index += 1
+
+                # Format final string
+                formatted_list = []
+                for item in course_data:
+                    option_str = '"{' + ', '.join(item["option_ids"]) + '}" '
+                    option_desc_str = '"{' + ', '.join(item["option_descs"]) + '}" '
+                    formatted_list.append(
+                        f'{{{option_str}, {option_desc_str}, "{item["start_date"]}", "{item["start_time"]}", "{item["end_time"]}"}}'
+                    )
+
+                course_timetable_list = "{" + ", ".join(formatted_list) + "}"
+
+                log_select = addLog(request, created_by_id, 'ExamTimeTableSupSubmit-save',"comments-"+str(comments)+", created_by_id-"+str(created_by_id)+
+                    ", status_id-2"+", notfn_title-"+str(notfn_title)+", ca_mark_entry_last_date-"+str(ca_mark_entry_last_date)+", course_timetable_list-"+str(course_timetable_list))
+                
+             
+                print("course_timetable_list",course_timetable_list)
+                tt_response = requests.post(addExamScheduleSup_url, headers=headers, json={"comments": comments,
+                                                                                        "status_id": "2",
+                                                                                        "created_by_id": created_by_id,
+                                                                                        "notfn_title": notfn_title,
+                                                                                        "ca_mark_entry_last_date": ca_mark_entry_last_date,
+                                                                                        "course_timetable_list":course_timetable_list
+                                                                                        })  
+                print(tt_response.status_code)
+                if tt_response.status_code == 200:
+                    tt_select = tt_response.json()  
+                else:
+                    tt_select = [] 
+                return ExamTimeTableSup(request)
+            elif request.POST.get('action')  == 'approve': 
+                log_select = addLog(request, created_by_id, 'ExamTimeTableSupSubmit-approve',"created_by_id-"+str(created_by_id)+
+                    ", status_id-1"+", notfn_title-"+str(notfn_title))               
+                tt_response = requests.post(approveExamSchedule_url, headers=headers, json={"status_id": "1",
+                                                                                        "created_by_id": created_by_id,
+                                                                                        "notfn_title": notfn_title
+                                                                                        })     
+                if tt_response.status_code == 200:
+                    tt_select = tt_response.json()  
+                else:
+                    tt_select = [] 
+                return ExamTimeTableSup(request)     
+            elif request.POST.get('action')  == 'delete': 
+                log_select = addLog(request, created_by_id, 'ExamTimeTableSupSubmit-delete',"created_by_id-"+str(created_by_id)+
+                    ", status_id-1"+", notfn_title-"+str(notfn_title))               
+                tt_response = requests.post(deleteExamSchedule_url, headers=headers, json={"status_id": "1",
+                                                                                        "created_by_id": created_by_id,
+                                                                                        "notfn_title": notfn_title
+                                                                                        })     
+                if tt_response.status_code == 200:
+                    tt_select = tt_response.json()  
+                else:
+                    tt_select = [] 
+                return ExamTimeTableSup(request)           
+            elif request.POST.get('action')  == 'print': 
+                SEMESTER_NAMES = {
+                        1: "First",
+                        2: "Second",
+                        3: "Third",
+                        4: "Fourth",
+                        5: "Fifth",
+                        6: "Sixth",
+                        7: "Seventh",
+                        8: "Eighth",
+                    }
+                et_select = getExamDetails(request)                 
+                for item in et_select: 
+                    if notfn_title == item.get('notfn_title',0) :
+                        mnyr = item.get('month',0) + ' ' + item.get('year',0)    
+                        semester_id =  item.get('semester_id',0)  
+                        semester = SEMESTER_NAMES.get(semester_id, "Unknown") 
+
+                log_select = addLog(request, created_by_id, 'ExamTimeTableSupSubmit-print',"notfn_title-"+str(notfn_title)) 
+                tt_response = requests.post(getExamScheduleDetailsSup_url, headers=headers, json={"notfn_title": notfn_title}) 
+              
+                
+                if tt_response.status_code == 200:
+                    tt_select = tt_response.json()
+                else:
+                    tt_select = [] 
+
+                ttc_select = tt_select
+                for item in tt_select: 
+                    # Convert start_date to 'DD/MM/YYYY, Day'
+                    start_date_str = item.get('start_date',0)
+                    start_date_obj = datetime.datetime.strptime(start_date_str, '%a, %d %b %Y %H:%M:%S GMT')
+                    item['start_date'] = start_date_obj.strftime('%A, %d/%m/%Y')
+
+                    # Convert start_time to 'h:mm AM/PM'
+                    start_time_str = item.get('start_time')
+                    start_time_obj = datetime.datetime.strptime(start_time_str, '%H:%M')
+                    item['start_time'] = start_time_obj.strftime('%I:%M %p')
+
+                if tt_select != []:
+                    for item in ttc_select:
+                        start_date_str = item.get('start_date', '')
+                        if "," in start_date_str:
+                            start_date_str = start_date_str.split(",", 1)[1].strip()
+                        start_date_obj = datetime.datetime.strptime(start_date_str, "%d/%m/%Y")
+                        item['start_date'] = start_date_obj.strftime("%d/%m/%Y")
+
+                    context = {
+                    'notfn_title':notfn_title,
+                    'tt_select': tt_select,
+                    'print':'1',
+                    'mnyr':mnyr,
+                    'ttc_select': ttc_select,
+                    'semester':semester
+                    } 
+                    return render(request, 'timetable_pdf.html',context)  
+                else:
+                    log_select = addLog(request, created_by_id, 'ExamTimeTableSupSubmit-generate',"notfn_title-"+str(notfn_title)) 
+                    tt_select = getTimeTableExamWithValue(notfn_title)
+                    context = {
+                        'notfn_title':notfn_title,
+                        'tt_select': tt_select,
+                        'print':'0',
+                        'mnyr':mnyr
+                    } 
+                    return render(request, 'timetable_pdf.html',context)
+
+            return ExamTimeTableSup(request)
+
+    except Exception as e:
+        logger.error(e, exc_info=True)
+        return pagination_response(
+            False,
+            INTERNAL_SERVER_ERROR,
+            {},
+            BAD_GATEWAY_ERROR_CODE,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
+
+
 
 ####################################################################################
 def result_statistics(request):

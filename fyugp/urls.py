@@ -25,7 +25,12 @@ urlpatterns = [
     path("OddSemTS/",views.OddSemTS,name="OddSemTS"),       
     path("OddSemTSSubmit/",views.OddSemTSSubmit,name="OddSemTSSubmit"), 
     path("ResultRepublish/",views.ResultRepublish,name="ResultRepublish"),       
-    path("ResultRepublishSubmit/",views.ResultRepublishSubmit,name="ResultRepublishSubmit"), 
+    path("ResultRepublishSubmit/",views.ResultRepublishSubmit,name="ResultRepublishSubmit"),
+
+    path("getTimeTableExam/",views.getTimeTableExam,name="getTimeTableExam"), 
+    path("ExamTimeTableSup/",views.ExamTimeTableSup,name="ExamTimeTableSup"),  
+    path("ExamTimeTableSupSubmit/",views.ExamTimeTableSupSubmit,name="ExamTimeTableSupSubmit"), 
+    path("getExamScheduleDetailsSup/",views.getExamScheduleDetailsSup,name="getExamScheduleDetailsSup"), 
     #------------------------------------------------------------------------------------------------------ 
     path("getCourseDistributionExam/",views.getCourseDistributionExam,name="getCourseDistributionExam"), 
     path("getExamScheduleDetails/",views.getExamScheduleDetails,name="getExamScheduleDetails"), 

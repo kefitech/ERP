@@ -67,6 +67,35 @@
    }
 
 </style>
+<style>
+    #loadingOverlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5); /* Faded background */
+        display: none; /* Hidden by default */
+        align-items: center;
+        justify-content: center;
+        z-index: 1000; /* Ensures it stays on top */
+    }
+    
+    .loading-spinner {
+        width: 60px;
+        height: 60px;
+        border: 6px solid #f3f3f3;
+        border-top: 6px solid #3498db; /* Blue color */
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+</style>
  <style>
      .switch {
          position: relative;
@@ -283,6 +312,9 @@
                                             <button class="mt-1 btn btn-danger mb-1"   type="reset"  id="clrBtn" onclick="setReset()" >Reset</button> 
                                             <button class="mt-1 btn btn-primary mb-1 " type="button" id="print_button" onclick="pop_StudList()">Submit</button>
                                         </div>  
+                                        <div id="loadingOverlay">
+                                            <div class="loading-spinner"></div>
+                                        </div>
                                         
                                         <div id="" class="row">
                                 
@@ -511,6 +543,9 @@
           "&regn_status=1";
         var selectAllCheckbox = document.getElementById('selectall');          
         selectAllCheckbox.checked = false; 
+
+        var loadingOverlay = document.getElementById("loadingOverlay");
+        loadingOverlay.style.display = "flex"; // Show loading overlay
       
         fetch(url)
           .then(response => response.json())
@@ -555,6 +590,9 @@
           })
           .catch(error => {
             console.error("Error fetching sections:", error);
+          })
+          .finally(() => {
+            loadingOverlay.style.display = "none";
           });
       }
 </script>
