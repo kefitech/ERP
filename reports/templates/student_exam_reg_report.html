@@ -289,6 +289,8 @@
         $("#exam_code").change(function(){
             $("#exam_info").show();
             $("#choice_info").show();
+            $("#submitbutton").prop("disabled",false)
+            $("#submitbutton1").prop("disabled",false)
             var exam_code = $("#exam_code").val();
             var token = '{{csrf_token}}';
             $.ajax({
@@ -339,6 +341,7 @@
     $("#submitbutton").click(function(){
         $("#course_list").hide();
         $("#college_list").show();
+        $("#submitbutton").prop("disabled",true)
         
         var exam_code = $("#exam_code").val();
         var token = '{{csrf_token}}';
@@ -395,7 +398,7 @@
     $("#submitbutton1").click(function(){
         $("#college_list").hide();
         $("#course_list").show();
-        
+        $("#submitbutton1").prop("disabled",true)
         var exam_code = $("#exam_code").val();
         var token = '{{csrf_token}}';
         $.ajax({
@@ -489,6 +492,11 @@ $("#colg_detail").click(function() {
 $("#cors_detail").click(function() {
     printTable("exam_overall", "style-3", "Exam Course Report");
 });
+</script>
+<script>
+    $("#res_all").click(function(){
+        location.reload();
+    })
 </script>
 
 {% endblock head %}
