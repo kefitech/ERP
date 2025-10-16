@@ -706,14 +706,12 @@ def getTimeTableExam(request):
 
 
 def getExamScheduleDetailsSup(request):     
-    notfn_title = request.GET.get('notfn_title') 
-    print(notfn_title)
+    notfn_title = request.GET.get('notfn_title')  
     e_response = requests.post(getExamScheduleDetailsSup_url, headers=headers, json={"notfn_title":notfn_title}) 
     if e_response.status_code == 200:
         e_select = e_response.json() 
     else:
-        e_select = []   
-        print("e_select",e_select)
+        e_select = []    
 
     for item in e_select: 
         # Convert start_date to 'DD/MM/YYYY'
@@ -1561,16 +1559,20 @@ def IPPrintSubmit(request):
                 semester_id = request.POST.get('sem_hidden')  
                 college_id = 0
                 course_id = 0   
+                notfn_title = request.POST.get('notfn_title',0)   
+                
+                if notfn_title is None:
+                    return IPPrint(request)
 
                 log_select = addLog(request, created_by_id, 'Reports-University Mark Entry Status ', "comments-"+comments+ 
                                             ", college_id-"+str(college_id)+", programme_id-"+str(programme_id)+", batch_id-"+str(batch_id)+
                                              ", semester_id-"+str(semester_id)+", course_id-"+str(course_id)  )  
 
-                chk_response = requests.post(getCAentrdStatus_url, headers=headers, json={"programme_id": programme_id,
-                                                                            "batch_id": batch_id,
-                                                                            "semester_id":semester_id,
+                chk_response = requests.post(getCAentrdStatus_url, headers=headers, json={                                                                     
+                                                                            "notfn_title":notfn_title,                                                                            
+                                                                            "college_id":college_id,
+                                                                            "programme_id": programme_id,
                                                                             "course_id":course_id,
-                                                                            "college_id":college_id
                                                                             })  
  
                 if chk_response.status_code == 200:
@@ -1965,7 +1967,7 @@ def ExamTimeTableSupSubmit(request):
                     ", status_id-2"+", notfn_title-"+str(notfn_title)+", ca_mark_entry_last_date-"+str(ca_mark_entry_last_date)+", course_timetable_list-"+str(course_timetable_list))
                 
              
-                print("course_timetable_list",course_timetable_list)
+             
                 tt_response = requests.post(addExamScheduleSup_url, headers=headers, json={"comments": comments,
                                                                                         "status_id": "2",
                                                                                         "created_by_id": created_by_id,
@@ -1973,7 +1975,7 @@ def ExamTimeTableSupSubmit(request):
                                                                                         "ca_mark_entry_last_date": ca_mark_entry_last_date,
                                                                                         "course_timetable_list":course_timetable_list
                                                                                         })  
-                print(tt_response.status_code)
+            
                 if tt_response.status_code == 200:
                     tt_select = tt_response.json()  
                 else:
