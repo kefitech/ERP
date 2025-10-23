@@ -4641,7 +4641,8 @@ class Smpstatushistory(Base):
 ##                readmission start                      #
 ## =========================================================================#
 class ReadmissionStudDetail(Base):
-    re_admission_yr =models.ForeignKey(AdmissionYearMaster,on_delete=models.CASCADE)
+    re_admission_yr =models.ForeignKey(AdmissionYearMaster,on_delete=models.CASCADE, related_name = "re_admitted_year")
+    old_admission_yr=models.ForeignKey(AdmissionYearMaster,on_delete=models.CASCADE, null=True,blank=True, related_name = "old_admitted_year")
     old_scheme=models.ForeignKey(SchemeMaster,on_delete=models.CASCADE,related_name="%(app_label)s_%(class)s_oldscheme_set",null=True,blank=True)
     re_admitted_scheme=models.ForeignKey(SchemeMaster,on_delete=models.CASCADE,related_name="%(app_label)s_%(class)s_re_admitted_scheme_set",null=True,blank=True)
     stud_detail_id=models.ForeignKey(StudentDetail,on_delete=models.CASCADE,null=True,blank=True)
