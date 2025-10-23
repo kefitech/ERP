@@ -13,7 +13,8 @@ from rest_framework.generics import ListAPIView
 from rest_framework.exceptions import APIException
 from django.contrib.auth.models import User
 from django.db.models import Q
-
+from django.db import transaction  
+from river.models import Transition,TransitionApproval
 # Import other required models and constants
 from util.models import *
 from util.constants import *
@@ -190,6 +191,7 @@ class ReadmissionStudentNoScehemeChange(APIView):
             candidate_code = request.data.get('candidate_code')
             college_name = request.data.get('college_name')
             re_admitted_batch = request.data.get('stud_readmitted_batch')
+            print()
             # re_admitted_batch = f"Batch {stud_readmitted_batch}"
             # Fetch batch, admission year, and college objects
             batch_yr_obj = Batch.objects.get(display_name=re_admitted_batch)
@@ -266,10 +268,18 @@ class ReadmissionStudentNoScehemeChange(APIView):
                 redmitted_sem_registered_check=SemesterRegistrationStatus.objects.filter(student_semester=old_stud_semester).exists()
                 if old_stud_semester:
                     if redmitted_sem_registered_check:
-                        stud_sem_course_obj=StudentSemesterCourse.objects.filter(student_semester=old_stud_semester)
-                        for stud_sem_course in stud_sem_course_obj:
-                            stud_sem_course.no_of_attempts += 1
-                            stud_sem_course.save()
+                        transitions = Transition.objects.filter(object_id=str(redmitted_sem_registered_check.id))
+                        trans_approvl=TransitionApproval.objects.filter(transition__in=transitions).all()
+                        if trans_approvl:
+                            trans_approvl.delete()
+                        redmitted_sem_registered_check.delete()
+                    stud_sem_corcs=StudentSemesterCourse.objects.filter(student_semester=old_stud_semester).all()
+                    if stud_sem_corcs:
+                        stud_sem_corcs.delete()
+                        # stud_sem_course_obj=StudentSemesterCourse.objects.filter(student_semester=old_stud_semester)
+                        # for stud_sem_course in stud_sem_course_obj:
+                        #     stud_sem_course.no_of_attempts += 1
+                        #     stud_sem_course.save()
                         StudentSemester.objects.filter(id=old_stud_semester.id).update(
                             student_details=re_admitted_stud_detail,colg_batch_prgm_sem=collg_batch_prog_sem_obj,
                             comments=f"Readmitted to {re_admitted_batch}",created_by=request.user,status=active_state
@@ -288,11 +298,11 @@ class ReadmissionStudentNoScehemeChange(APIView):
                         created_by=request.user,
                         status=active_state
                     )
-                # Update existing student detail for re-admission
-                StudentDetail.objects.filter(candidate_code=candidate_code).update(
-                    admission_year=admission_yr_obj,
-                    comments='Readmitted-Student'
-                )
+                # # Update existing student detail for re-admission
+                # StudentDetail.objects.filter(candidate_code=candidate_code).update(
+                #     admission_year=admission_yr_obj,
+                #     comments='Readmitted-Student'
+                # )
                 readmitted_stude_sem=StudentSemester.objects.filter(colg_batch_prgm_sem=collg_batch_prog_sem_obj,student_details=re_admitted_stud_detail).first()
                 studid_readmitted_sem = readmitted_stude_sem.colg_batch_prgm_sem.prgm_semester.semester.code
                 colg_bach_stud_readmittion=readmitted_stude_sem.colg_batch_prgm_sem.id
@@ -321,12 +331,15 @@ class ReadmissionStudentNoScehemeChange(APIView):
             if not readmission_record_exists:
                 ReadmissionStudDetail(
                     re_admission_yr=admission_yr_obj,
+                    old_admission_yr=re_admitted_stud_detail.admission_year,
                     old_scheme=old_scheme_obj,
                     re_admitted_scheme=new_scheme_obj,
                     stud_detail_id=re_admitted_stud_detail,
                     colg_batch_program_sem_id=collg_batch_prog_sem_obj,
                     created_by=request.user
                 ).save()
+            # Update existing student detail for re-admission
+           
             else:
                 return format_response(
                     True,
@@ -338,6 +351,10 @@ class ReadmissionStudentNoScehemeChange(APIView):
                     status_code=status.HTTP_201_CREATED,
                     template_name="re_admission.html",
                 )
+            StudentDetail.objects.filter(candidate_code=candidate_code).update(
+                    admission_year=admission_yr_obj,
+                    comments='Readmitted-Student'
+            )
             return format_response(
                 True,
                 "Readmission successful",
@@ -417,6 +434,7 @@ class ReadmissionStudentSchemeChange(APIView):
             # Try to get or create a new readmission record
             readmission_record, created = ReadmissionStudDetail.objects.get_or_create(
                 re_admission_yr=admission_year,
+                old_admission_yr=student.admission_year,
                 old_scheme=old_scheme,
                 re_admitted_scheme=new_scheme,
                 stud_detail_id=student,
