@@ -1378,6 +1378,7 @@ END CUSTOM STYLE FILE  -->
                                 )
                                 return;
                             }
+                            
 
                             // ---------------BA Honours-------------
                             if (candidates[0].prgmTypeId == 12 && candidates[0].prgmGroupId == 3 && candidates[0].programClassId == 7) {
@@ -2769,6 +2770,14 @@ END CUSTOM STYLE FILE  -->
                                     var candidate_name = data.candidateName;
                                     var programme_name = data.programmeName;
                                     var totalmax = data.totalMax;
+                                    var totmax;
+                                    var examtype = data.examTypeCheck;
+                                    if(examtype == "Regular"){
+                                        totmax = totalmax;
+                                    }else{
+                                        totmax = "-"
+                                    }
+                                    
                                     var exam_code = data.examData.examCode
 
                                     var semester = data.semester;
@@ -2792,7 +2801,7 @@ END CUSTOM STYLE FILE  -->
                                     var community_based = 0
                                     var school_based = 0
                                     var semtotal = 0
-                                    if (programme_name != "Special Education") {
+                                    if (programme_name != "Special Education [Intellectual Disability]") {
                                         var candidate_cert = `
                                    <table>
                                 <tr>
@@ -3006,7 +3015,7 @@ END CUSTOM STYLE FILE  -->
                                         const school_based_regex = new RegExp('^' + code2);
                                         const community_based_regex = new RegExp('^' + code3);
                                         if (college_based_regex.test(result.courseCode) && clg_based == 0 && semester != 4) {
-                                            if (programme_name != "Special Education") {
+                                            if (programme_name != "Special Education [Intellectual Disability]") {
                                                 clg_based += 1
                                                 candidate_cert += `<tr>
                                                 <td class="border-l"></td>
@@ -3036,7 +3045,7 @@ END CUSTOM STYLE FILE  -->
                                         // //console.log(clg_crse)
                                         // else{}
                                         else if (school_based_regex.test(result.courseCode) && school_based == 0 && semester != 4) {
-                                            if (programme_name != "Special Education") {
+                                            if (programme_name != "Special Education [Intellectual Disability]") {
 
                                                 school_based += 1
                                                 candidate_cert += `<tr>
@@ -3065,7 +3074,7 @@ END CUSTOM STYLE FILE  -->
                                             }
                                         }
                                         else if (community_based_regex.test(result.courseCode) && community_based == 0 && semester != 4) {
-                                            if (programme_name != "Special Education") {
+                                            if (programme_name != "Special Education [Intellectual Disability]") {
 
                                                 community_based += 1
                                                 candidate_cert += `<tr>
@@ -3127,7 +3136,7 @@ END CUSTOM STYLE FILE  -->
                                         else {
                                             credits = result.credits
                                         }
-                                        if (programme_name != "Special Education") {
+                                        if (programme_name != "Special Education [Intellectual Disability]") {
 
                                             candidate_cert +=
                                                 `<tr>
@@ -3168,6 +3177,15 @@ END CUSTOM STYLE FILE  -->
                                     $.each(results_plvf, function (index, result) {
                                         maxmark = (+result.externalMax || 0) + (+result.internMax || 0);
                                         total_credits += parseInt(result.credits);
+                                        final = result.final
+                                        total = result.total
+                                        gradepoint = result.gradePoint
+                                        
+                                        credits = result.credits
+
+                                        if (total != "-") {
+                                            semtotal += total
+                                        }
 
                                         var max_intern = result.internMax
                                         if (max_intern == "-") {
@@ -3216,7 +3234,7 @@ END CUSTOM STYLE FILE  -->
                                         }
 
 
-                                        if (programme_name != "Special Education") {
+                                        if (programme_name != "Special Education [Intellectual Disability]") {
 
                                             candidate_cert +=
                                                 `<tr>
@@ -3284,7 +3302,7 @@ END CUSTOM STYLE FILE  -->
                                         total_credits = "-"
                                     }
 
-                                    if (programme_name != "Special Education") {
+                                    if (programme_name != "Special Education [Intellectual Disability]") {
 
                                         // if (data.examTypeCheck === "Regular" && sgpa.length!==0) {
                                         candidate_cert +=
@@ -3306,7 +3324,7 @@ END CUSTOM STYLE FILE  -->
                     <th class="border-l" style="text-align: left;border-top: 1px solid gray;" colspan="3">Attendance : ${data.attndGrade} </td>
                     <th class="border-l" style="text-align: left;border-top: 1px solid gray;">Total</th>
                     <td class="border-l" style="border-top: 1px solid gray;">${roundedTotal}</td>
-                    <td class="border-l" style="border-top: 1px solid gray;">${totalmax}</td>
+                    <td class="border-l" style="border-top: 1px solid gray;">${totmax}</td>
                     <td class="border-l" style="border-top: 1px solid gray;">${total_credits}</td>
                         </tr>`
 
@@ -3350,7 +3368,7 @@ END CUSTOM STYLE FILE  -->
                                     }
 
 
-                                    if (programme_name != "Special Education") {
+                                    if (programme_name != "Special Education [Intellectual Disability]") {
 
 
                                         candidate_cert += `
