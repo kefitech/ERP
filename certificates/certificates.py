@@ -137,7 +137,9 @@ from util.models import (
     AdmissionYearMaster,
     ProgrammeSemester,
     DegreeCertificateCopy,
-    SubCourseMaster
+    SubCourseMaster,
+    CourseParametersProgrammeType,
+    CourseParameters
 )
 
 from util.serializers import (
@@ -7536,7 +7538,7 @@ class UGMarkListGenerate(APIView):
                     }
                     
                     complete_data.append(data)
-
+                
                 complete_data = list(unique_everseen(complete_data))
                 return format_response(
                     True,
@@ -7560,7 +7562,7 @@ class UGMarkListGenerate(APIView):
                 )
 
                 complete_data = []
-
+                print("\ncomplete_data",complete_data)
                 student_semesters = examregs.values_list("student_semester")
 
                 current_examcode = exam_id.code
@@ -7581,10 +7583,12 @@ class UGMarkListGenerate(APIView):
                 exam_type_check=[]
                 for exam_reg in examregs:
                     examreg = {exam_reg}
+                    print("\nexam_reg",exam_reg)
                     std_mrk_obj = StudentMarkList.objects.filter(
                         exam_registration_id=exam_reg.id,
                         mark_list_type=mark_list_type,
                     ).first()
+                    
                     if std_mrk_obj:
                         mark_list_id = std_mrk_obj.id
                         is_generated = True
@@ -22977,15 +22981,40 @@ class MarklistPortal(APIView):
                 elif (prgm_type_id == 8 and programme.programme_group_id == 3 and program_class_id==15) or (program_class_id == BPED) :
 
                     exam_type_check=[]
-                    
+                    cors_param_type = CourseParametersProgrammeType.objects.filter(programme_type_id = prgm_type_id).all()
                     examregcousr = ExamRegistrationCourseMapper.objects.filter(
                         exam_registration__in=examreg,
                         student_semester_course__student_semester__student_details__student__user_id=candidate,
-                        ).exclude(status_id__in=[69,26])
-                    
+                        ).exclude(status_id__in=[69,26]).order_by("student_semester_course__prgm_sem_course__course_num")
+
+                    course_param =  []
+                    print("\nexamreg",examreg)
+                    courses = []
+
+                    int_min = CourseParameters.objects.filter(code = "113").first()
+                    int_max = CourseParameters.objects.filter(code = "110").first()
+                    ext_max = CourseParameters.objects.filter(code = "109").first()
+                    ext_min = CourseParameters.objects.filter(code = "112").first()
+                    cors_min = CourseParameters.objects.filter(code = "114").first()
+	
+                    for i in examreg:
+                        reg_reglr_course =  ExamRegistrationCourseMapper.objects.filter(exam_registration__student_semester = i.student_semester,student_semester_course__student_semester__student_details__student__user_id=candidate, exam_type_id = 1).all().order_by("student_semester_course__prgm_sem_course__course_num")
+                        
+                        for crs in reg_reglr_course:
+                            courses.append(crs.student_semester_course.prgm_sem_course.course)
+
+                    for sub in courses:
+                        corse_min = CourseParamsValue.objects.filter(course = sub, course_parms_programme_type__course_parms = cors_min).first()
+                        
+                        ca_max = CourseParamsValue.objects.filter(course = sub, course_parms_programme_type__course_parms = int_max).first()
+                        ca_min = CourseParamsValue.objects.filter(course = sub, course_parms_programme_type__course_parms = int_min).first()
+                        esa_min = CourseParamsValue.objects.filter(course = sub, course_parms_programme_type__course_parms = ext_min).first()
+                        esa_max = CourseParamsValue.objects.filter(course = sub, course_parms_programme_type__course_parms = ext_max).first()
+                        course_param.append({"course_code":sub.code,"course_title":sub.title,"ca_max":int(ca_max.course_parmas_value), "ca_min":float(ca_min.course_parmas_value), "esa_max":int(esa_max.course_parmas_value), "esa_min":int(esa_min.course_parmas_value), "total_max":int(ca_max.course_parmas_value)+int(esa_max.course_parmas_value), "course_min":float(corse_min.course_parmas_value)})
+                            
+                    ovr_param = list(unique_everseen(course_param))
                     if examregcousr:  
                         exam_type_check = examregcousr[0].exam_type.name 
-                    
                     
 
                     examregcoursesmp =  ExamRegistrationCourseMapper.objects.filter(
@@ -23005,7 +23034,7 @@ class MarklistPortal(APIView):
                     digitfalsenum = set(
                         DigitalFalseNumber.objects.filter(
                             exam_registration_course__in=examregcousr
-                        ).values_list("id", flat=True)
+                        ).values_list("id", flat=True).order_by("exam_registration_course__student_semester_course__prgm_sem_course__course_num")
                     )
 
                     internalmark_list = []
@@ -23029,7 +23058,7 @@ class MarklistPortal(APIView):
                         )
                         .all()
                         .order_by(
-                            "student_semester_course__prgm_sem_course__course_order"
+                            "student_semester_course__prgm_sem_course__course_num"
                         )
                     )
 
@@ -23042,7 +23071,9 @@ class MarklistPortal(APIView):
                             .values_list(
                                 "student_semester_course__prgm_sem_course__course__id",
                                 flat=True,
-                            )
+                            ).order_by(
+                            "student_semester_course__prgm_sem_course__course_num"
+                        )
                         )
                     )
 
@@ -23098,6 +23129,7 @@ class MarklistPortal(APIView):
                         cours_code = (
                             intern.student_semester_course.prgm_sem_course.course.code
                         )
+                        cours_num = (intern.student_semester_course.prgm_sem_course.course_num)
                         cours_type = (
                             intern.student_semester_course.prgm_sem_course.course.course_type.id
                         )
@@ -23270,6 +23302,7 @@ class MarklistPortal(APIView):
                                         "course_name": cours_name,
                                         "course_code": cours_code,
                                         "course_type": cours_type,
+                                        "course_num": cours_num,
                                         "internstatus": "True",
                                         "max_mark": max_mark,
                                         "credits":cours_cred
@@ -23281,6 +23314,7 @@ class MarklistPortal(APIView):
                                         "course_name": cours_name,
                                         "course_code": cours_code,
                                         "course_type": cours_type,
+                                        "course_num": cours_num,
                                         "internstatus": "True",
                                         "max_mark": max_mark,
                                     }
@@ -23374,6 +23408,7 @@ class MarklistPortal(APIView):
                             cours_code = (
                                 plvf.student_semester_course.prgm_sem_course.course.code
                             )
+                            cours_num = (plvf.student_semester_course.prgm_sem_course.course_num)
                             cours_type = (
                                 plvf.student_semester_course.prgm_sem_course.course.course_type.id
                             )
@@ -23424,6 +23459,7 @@ class MarklistPortal(APIView):
                                 "course_name": cours_name,
                                 "course_code": cours_code,
                                 "course_type": cours_type,
+                                "course_num": cours_num,
                                 "max_mark": ext_max_mark,
                                 "min_mark": ext_min_mark,
                             }
@@ -23522,6 +23558,9 @@ class MarklistPortal(APIView):
                         
                         cours_type = (
                             mark.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.course_type.id
+                        )
+                        cours_num = (
+                            mark.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course_num
                         )
 
                         extrl_ = tuple(
@@ -23760,6 +23799,7 @@ class MarklistPortal(APIView):
                                 "course_name": cours_nme,
                                 "course_code": cours_code,
                                 "course_type": cours_type,
+                                "course_num": cours_num,
                                 "max_mark": ext_max_mark,
                                 "min_mark": ext_min_mark,
                             }
@@ -23815,6 +23855,9 @@ class MarklistPortal(APIView):
                         cours_type = (
                             mark.exam_registration_course.student_semester_course.prgm_sem_course.course.course_type.id
                         )
+                        cours_num = (
+                            mark.exam_registration_course.student_semester_course.prgm_sem_course.course_num
+                        )
 
                         extrl_ = tuple(
                             filter(
@@ -23841,6 +23884,7 @@ class MarklistPortal(APIView):
                             "course_name": cours_nme,
                             "course_code": cours_code,
                             "course_type": cours_type,
+                            "course_num": cours_num,
                             "max_mark": ext_max_mark,
                             "min_mark": ext_min_mark,
                             "externalstatus": "True",
@@ -23998,6 +24042,7 @@ class MarklistPortal(APIView):
                                             "external_max": ext.get("max_mark"),
                                             "external_min": ext.get("min_mark"),
                                             "coure": inte["course_code"],
+                                            "course_num":inte["course_num"],
                                             "course_type": inte["course_type"],
                                         }
                                     )
@@ -24044,6 +24089,7 @@ class MarklistPortal(APIView):
                                                 "external_min": "-",
                                                 # "credits": inte["credits"],
                                                 "coure": inte["course_code"],
+                                                "course_num":inte["course_num"],
                                                 "course_type": inte["course_type"],
                                             }
                                         )
@@ -24088,6 +24134,7 @@ class MarklistPortal(APIView):
                                                 "course_name": j["course_name"],
                                                 "course_code": j["coure"],
                                                 "course_type": j["course_type"],
+                                                "course_num": j["course_num"],
                                                 "gradestatus": i["grade_status"],
                                                 "total": j['total'],
                                                 "grade_point": i["grade_point"],
@@ -24137,6 +24184,7 @@ class MarklistPortal(APIView):
                                                 "course_name": j["course_name"],
                                                 "course_code": j["coure"],
                                                 "course_type": j["course_type"],
+                                                "course_num": j["course_num"],
                                                 "gradestatus": "PASS",
                                                 "total": j["total"],
                                                 "grade": "",
@@ -24169,6 +24217,7 @@ class MarklistPortal(APIView):
                                     "course_name": j["course_name"],
                                     "course_code": j["coure"],
                                     "course_type": j["course_type"],
+                                    "course_num": j["course_num"],
                                     "gradestatus": i["grade_status"],
                                     "total": total_maark,
                                     "grade": "FAIL",
@@ -24189,7 +24238,11 @@ class MarklistPortal(APIView):
                         )
                         # #f"{is_with_hld=}")
                         _ = list(map(lambda x: x.pop("total", -1), grade_list))
-                        finalmarkdata.sort(key=lambda x: x.get("course_code"))
+
+                        missing_course_num = [d for d in finalmarkdata if "course_num" not in d]
+                        for d in missing_course_num:
+                            print("\nsss",d)
+                        finalmarkdata.sort(key=lambda x: x.get("course_num"))
                         data = {
                             "candidate_name": fullname,
                             "candidate_code": candidate_code,
@@ -24406,6 +24459,7 @@ class MarklistPortal(APIView):
                                             "course_name": i["course_name"],
                                             "course_code": i["course_code"],
                                             "course_type": i["course_type"],
+                                            "course_num": i["course_num"],
                                             "gradestatus": j["gradestatus"],
                                             "total": j["total"],
                                             "grade_point": j.get("grade_point", '-') if i["course_type"] == 13 else j.get("grade_point", ''),
@@ -24494,6 +24548,7 @@ class MarklistPortal(APIView):
                                         "course_name": i["course_name"],
                                         "course_code": i["course_code"],
                                         "course_type": i["course_type"],
+                                        "course_num": i["course_num"],
                                         "gradestatus": gradestatus,
                                         "total": i["intern"],
                                         "grade": grades,
@@ -24574,6 +24629,9 @@ class MarklistPortal(APIView):
                         cours_type = (
                             digi.exam_registration_course.student_semester_course.prgm_sem_course.course.course_type.id
                         )
+                        cours_num = (
+                            digi.exam_registration_course.student_semester_course.prgm_sem_course.course_num
+                        )
 
                         plvf_value = 0
                         # with open("pvt_key_me.pem", "r") as privatefile:
@@ -24609,6 +24667,7 @@ class MarklistPortal(APIView):
                             "course_name": cours_name,
                             "course_code": cours_code,
                             "course_type": cours_type,
+                            "course_num": cours_num,
                             "max_mark": ext_max_mark,
                             "min_mark": ext_min_mark,
                             "grade_status": "ABSENT",
@@ -24656,6 +24715,7 @@ class MarklistPortal(APIView):
                                                 "course_code", "-"
                                             ),
                                             "course_type": extr_mrk.get("course_type"),
+                                            "course_num": extr_mrk.get("course_num"),
                                             "gradestatus": "PASS"
                                             if extr_mrk.get("final", -1)
                                             >= extr_mrk.get("min_mark", "0")
@@ -24862,7 +24922,8 @@ class MarklistPortal(APIView):
                     # #f"{is_with_hld=}")
                     # #f"{externalmark_list=}")
                     _ = list(map(lambda x: x.pop("total", -1), grade_list))
-                    finalmarkdata.sort(key=lambda x: x.get("course_code"))
+                    
+                    finalmarkdata.sort(key=lambda x: x.get("course_num"))
                   
                    
                     filtered_courses = filter(lambda course: course['course_type'] == 13, finalmarkdata)
@@ -25011,6 +25072,7 @@ class MarklistPortal(APIView):
                         "total_awarded": total_awarded,
                         "total_max": total_max,
                         "total_min": total_min,
+                        "ovrleaf_param":ovr_param,
                         "result_status": "WITH HELD" if is_with_hld
                         else "PASSED" if is_pass
                         # else "PASSED IN PRACTICAL ONLY" if plvf_pass
@@ -25315,6 +25377,9 @@ class MarklistPortal(APIView):
                             cours_type = (
                                 intern.student_semester_course.prgm_sem_course.course.course_type.id
                             )
+                            cours_num = (
+                                intern.student_semester_course.prgm_sem_course.course_num
+                            )
                             # (f"{cours_code=}")
                             intrl_ = tuple(
                                 filter(
@@ -25356,6 +25421,7 @@ class MarklistPortal(APIView):
                                             "course_name": cours_name,
                                             "course_code": cours_code,
                                             "course_type": cours_type,
+                                            "course_num": cours_num,
                                             "internstatus": "True",
                                             "max_mark": "-",
                                             "credits":cours_cred
@@ -25367,6 +25433,7 @@ class MarklistPortal(APIView):
                                             "course_name": cours_name,
                                             "course_code": cours_code,
                                             "course_type": cours_type,
+                                            "course_num": cours_num,
                                             "internstatus": "True",
                                             "max_mark": "-",
                                         }

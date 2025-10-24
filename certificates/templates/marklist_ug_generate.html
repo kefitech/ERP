@@ -484,7 +484,7 @@
                                         </tr>
                                         <tr style="text-align: left; font-size: 14px;">
                                             <td class="space">Programme</td>
-                                            <td class="space" style="text-align: ">:</td>
+                                            <td class="space">:</td>
                                             <td class="space" id="prgm-title-bed">B.Ed. Mathematics</td>
                                             <td class="space" style="text-align: right;"></td>
                                             <td class="space" style="text-align: right;"></td>
@@ -1476,7 +1476,7 @@
                                         </tr>
                                         <tr style="text-align: left; font-size: 14px;">
                                             <td class="space">Programme</td>
-                                            <td class="space" style="text-align: ">:</td>
+                                            <td class="space">:</td>
                                             <td class="space" id="prgm-title-bped"></td>
                                             <td class="space" style="text-align: right;">Semester</td>
                                             <td class="space" style="text-align: right;"></td>
@@ -2548,16 +2548,24 @@
             var results_total = data.internalData;
             //("JJJ")
             //(data)
+            
 
             var stud_semester = parseInt(data.semester)
             var final_sem = data.isFinalSem;
             var result_status = data.resultStatus;
             var course_status = data.coursePass;
+            var extype = data.examTypeCheck;
             var totalmax = data.totalMax;
+            var totmax;
+            if(extype == "Regular"){
+                totmax = totalmax
+            }else{
+                totmax = "-"
+            }
             var sgpa = data.sgpaList.sgpaMark;
             var candidate_code = data.candidateCode;
             var candidate_name = data.candidateName;
-            var programme_name = data.programClass + data.programmeName;
+            var programme_name = data.programClass +' '+ data.programmeName;
             var schme_name = data.schemeName
             var month_year = data.examData.examMonth + " " + data.examData.examYear
             var exam_code = data.examData.examCode
@@ -3109,9 +3117,9 @@
                 $("#ug_sem").hide();
                 $("#ug-sec").hide();
                 $("#ug_tbl").hide();
-                if (data.programmeName == "Special Education") {
+                if (data.programmeName == "Special Education [Intellectual Disability]") {
                     $("#bed_tbl").hide();
-
+                    console.log("iiii")
                     var tbody = $("#preview-bed1");
                 }
                 else {
@@ -3130,8 +3138,11 @@
                 $("#bed_sem_per").hide();
 
                 tbody.empty();
+                
                 results = results_total.filter((obj) => ('courseType' in obj) && ($.inArray(obj.courseType, plvf_course_types) == -1))
+                
                 results_plvf = results_total.filter((obj) => (!('courseType' in obj)) || ($.inArray(obj.courseType, plvf_course_types) !== -1))
+                
                 var each = 0
                 for (var i = 0; i < data.internMark.length; i++) {
                     var each = data.internMark[i].credits;
@@ -3174,7 +3185,7 @@
 
 
                     if (college_based_regex.test(result.courseCode) && clg_based == 0 && semester != 4) {
-                        if (data.programmeName == "Special Education") {
+                        if (data.programmeName == "Special Education [Intellectual Disability]") {
                             clg_based += 1
                             tbody.append(`<tr>
                         <td class="border-l"></td>
@@ -3203,7 +3214,7 @@
                     }
                     // else{}
                     else if (school_based_regex.test(result.courseCode) && school_based == 0 && semester != 4) {
-                        if (data.programmeName == "Special Education") {
+                        if (data.programmeName == "Special Education [Intellectual Disability]") {
                             school_based += 1
                             tbody.append(`<tr>
                         <td class="border-l"></td>
@@ -3231,7 +3242,7 @@
                         }
                     }
                     else if (community_based_regex.test(result.courseCode) && community_based == 0 && semester != 4) {
-                        if (data.programmeName == "Special Education") {
+                        if (data.programmeName == "Special Education [Intellectual Disability]") {
                             community_based += 1
                             tbody.append(`<tr>
                         <td class="border-l"></td>
@@ -3288,7 +3299,7 @@
                     else {
                         credits = result.credits
                     }
-                    if (data.programmeName == "Special Education") {
+                    if (data.programmeName == "Special Education [Intellectual Disability]") {
                         tbody.append(
                             `<tr>
                             <td class="border-l">${result.courseCode}</td>
@@ -3320,12 +3331,15 @@
 
                 $.each(results_plvf, function (index, result) {
                     maxmark = (+result.externalMax || 0) + (+result.internMax || 0);
+                    credits = result.credits
                     total_credits += parseInt(result.credits);
+                    
+                    final = result.final
+                    total = result.total
                     if (total != "-") {
                         semtotal += total
                     }
-
-                    if (data.programmeName == "Special Education") {
+                    if (data.programmeName == "Special Education [Intellectual Disability]") {
                         tbody.append(
                             `<tr>
                         <td class="border-l">${result.courseCode}</td>
@@ -3401,14 +3415,14 @@
                     resultStatus = 'FAILED'
                 }
 
-                if (data.programmeName == "Special Education") {
+                if (data.programmeName == "Special Education [Intellectual Disability]") {
 
                     tbody.append(
                         `<tr>
                     <th class="border-l" style="text-align: left;border-top: 1px solid gray;" colspan="3">Attendance : ${data.attndGrade} </td>
                     <th class="border-l" style="text-align: left;border-top: 1px solid gray;">Total</th>
                     <td class="border-l" style="border-top: 1px solid gray;">${roundedTotal}</td>
-                    <td class="border-l" style="border-top: 1px solid gray;">${totalmax}</td>
+                    <td class="border-l" style="border-top: 1px solid gray;">${totmax}</td>
                     <td class="border-l" style="border-top: 1px solid gray;">${total_credits}</td>
                         </tr>`)
 
