@@ -1103,6 +1103,7 @@ class CertificateApplicationPrint(ListAPIView):
             prgm = prgmsem.first().programme
             pgm_grp = prgm.programme_group.id
             pgm_cls_id = prgm.programme_class.id
+            prgm_name = prgm.name
             
 
             cert_appln_lst = []
@@ -1443,10 +1444,27 @@ class CertificateApplicationPrint(ListAPIView):
                 pgm_nm = fclty_prgm.programme.name
                 fclty_nm = fclty_prgm.faculty.short_description
 
+                final_sem = ProgrammeSemester.objects.filter(programme_id = prgm_id).last()
+
+                if pgm_cls_nm == "M.Com":
+                    stud_sem = StudentSemester.objects.filter(student_details = stud_det).last()
+                    if final_sem == stud_sem.colg_batch_prgm_sem.prgm_semester:
+                        dec_fin = [MCOM_FIN_1,MCOM_FIN_2]
+                        dec_mar = [MCOM_MAR_1,MCOM_MAR_2]
+                        stud_fin_cors = StudentSemesterCourse.objects.filter(student_semester = stud_sem, prgm_sem_course__course__code__in = dec_fin).exists()
+                        stud_mar_cors = StudentSemesterCourse.objects.filter(student_semester = stud_sem, prgm_sem_course__course__code__in = dec_mar).exists()
+                        if stud_fin_cors:
+                            prgm_name = f"{pgm_cls_nm} - ""Finance (Elective)"
+                        if stud_mar_cors:
+                            prgm_name = f"{pgm_cls_nm} - ""Marketing (Elective)"
+
+                else:
+                    prgm_name = f"{pgm_cls_nm}-{pgm_nm}"
+
                 std_cert_cre.save()
                 cert_appln_lst.append({
                             
-                            "programme":f"{pgm_cls_nm}-{pgm_nm}",
+                            "programme":prgm_name,
                             "stud_det_id":gender,
                             "candidate_code":candidate_code,
                             "candidate_name":fullname,

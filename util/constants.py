@@ -1801,3 +1801,20 @@ OP_ALREADY_IN_USE = "Given OP ticket number is already in use!"
 REG_SUCCESSFUL = "Application registered successfully!"
 PROGRAM_INELIGIBLE = "This programme does not have revaluation!"
 INVALID_EXAMCODE = "The examcode entered is invalid. Please enter the correct examcode!"
+
+#####====== S4 MCOM ======#####
+MCOM_FIN_1 = "CO 242F"
+MCOM_FIN_2 = "CO 243F"
+MCOM_MAR_1 = "CO 242M"
+MCOM_MAR_2 = "CO 243M"
+#####=====================#####
+
+#####====== S3 MCOM ======#####
+MCOM_FIN_3 = "CO 232 F"
+MCOM_FIN_4 = "CO 233 F"
+MCOM_FIN_5 = "CO 234 F"
+MCOM_MAR_3 = "CO 231 M"
+MCOM_MAR_4 = "CO 232 M"
+MCOM_MAR_5 = "CO 233 M"
+MCOM_MAR_6 = "CO 234 M"
+#####=====================#####

@@ -298,6 +298,7 @@ class ConsolidatedMarkListGenerate(APIView):
            
             prgm_name = programme.title
             prgm_class_id=programme.programme_class.id
+            
 
             exam_id = Examination.objects.filter(id=exam_data).first()
             
@@ -360,6 +361,23 @@ class ConsolidatedMarkListGenerate(APIView):
                 #     for i in x:
                 #         # print(i.exam_registration.exam.code)
                 #     # print("-----------------------------")
+                ######==================== MCOM(prgname decider) =======================#####
+                if prgm_class_id == 4:
+                    # fin_sems = ProgrammeSemester.objects.filter(programme = programme).order_by('-id')[:2]
+                    # dec_crs_fin = [MCOM_FIN_1,MCOM_FIN_2,MCOM_FIN_3,MCOM_FIN_4,MCOM_FIN_5]
+                    # dec_crs_mar = [MCOM_MAR_1,MCOM_MAR_2,MCOM_MAR_3,MCOM_MAR_4,MCOM_MAR_5,MCOM_MAR_6]
+                    # if exam_reg.student_semester.colg_batch_prgm_sem.prgm_semester in fin_sems:
+                    #     exam_cors_fin = StudentSemesterCourse.objects.filter(student_semester = exam_reg.student_semester, prgm_sem_course__course__code__in = dec_crs_fin).exists()
+                    #     exam_cors_mark = StudentSemesterCourse.objects.filter(student_semester = exam_reg.student_semester, prgm_sem_course__course__code__in = dec_crs_mar).exists()
+                    #     if exam_cors_fin:
+                    #         prgm_name = f"{prgm_class} ""Finance"
+                    #     if exam_cors_mark:
+                    #         prgm_name = f"{prgm_class} ""Marketing"
+
+                    # else:
+                    prgm_name = f"{prgm_class}"
+
+                #####==================================================================#####
                 examreg = {exam_reg}
                 std_mrk_obj = StudentMarkList.objects.filter(
                     exam_registration_id=exam_reg.id,
@@ -3326,16 +3344,27 @@ class ProvisionalCandidates(APIView):
                     .last()
                 )
                 final_sem = prgmsem.semester.title
-                if current_semester == final_sem:
-                    
+                ####========================= MCOM(programme name decider) ======================#####
+                if prg_class_id == 4:
+                    if exam_reg.student_semester.colg_batch_prgm_sem.prgm_semester.semester.title == final_sem:
+                        fourth_finance = [MCOM_FIN_1, MCOM_FIN_2]
+                        fourth_marketing = [MCOM_MAR_1, MCOM_MAR_2]
+                        exam_cors_fin = StudentSemesterCourse.objects.filter(student_semester = exam_reg.student_semester, prgm_sem_course__course__code__in = fourth_finance).exists()
+                        exam_cors_mark = StudentSemesterCourse.objects.filter(student_semester = exam_reg.student_semester, prgm_sem_course__course__code__in = fourth_marketing).exists()
 
+                        if exam_cors_fin:
+                            course_name = f"{prg_class} - ""Finance (Elective)"
+                        if exam_cors_mark:
+                            course_name = f"{prg_class} - ""Marketing (Elective)"
+                ####=============================================================================#####
+                if current_semester == final_sem:
                     is_failed = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details,status_id__in=[49,2]
                                                                      ).exclude(prgm_sem_course__course__course_type__id=21).exists()
                      
                    
                    
                     if not is_failed:
-
+                        
                         stud_det = exam_reg.student_semester.student_details
                         sgpa = SGPA.objects.filter(
                             student_semester__colg_batch_prgm_sem__prgm_semester__programme_id=prgm_id,
@@ -21159,6 +21188,8 @@ class MarklistPortal(APIView):
 
             f_mark = Fernet(private_key.encode())
             for exam_reg in examregs:
+                if prgm_class_id == 4:
+                    prgm_name = program_class
                 examreg = {exam_reg}
                 #--- Check if Result withheld ---##
                 if WithHeldStudents.objects.filter(exam_registration_id=exam_reg.id, status_id=ACTIVE_STATE).exists():

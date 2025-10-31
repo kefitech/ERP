@@ -2268,7 +2268,10 @@
             if ((data.prgmClassId == 14) || (data.prgmClassId == 16)) {
                 var programme_name = data.programmeName + ' (' + data.scheme + ')';
             }
-            else {
+            else if(data.prgmClassId == 4){
+                var programme_name = data.programmeName;
+            }
+            else{
                 var programme_name = data.prgmClass + ' ' + data.programmeName;
             }
 
