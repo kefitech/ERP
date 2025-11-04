@@ -554,7 +554,7 @@ class Programmultipleview(ListAPIView):
             if prggrp.title=="PG":
                 sem=SemesterMaster.objects.order_by('id')[:10]
             else :
-                sem=SemesterMaster.objects.order_by('id')[:8]
+                sem=SemesterMaster.objects.order_by('id')[:10]
             semser=SemesterMasterSerializer(sem,many=True)
             programme=Programme.objects.filter(id__in=prgs)
             prgser=ProgrammeSerializers(programme,many=True)
