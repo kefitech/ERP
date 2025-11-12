@@ -23036,12 +23036,16 @@ class MarklistPortal(APIView):
 
                     for sub in courses:
                         corse_min = CourseParamsValue.objects.filter(course = sub, course_parms_programme_type__course_parms = cors_min).first()
-                        
+                        c_min = None
                         ca_max = CourseParamsValue.objects.filter(course = sub, course_parms_programme_type__course_parms = int_max).first()
                         ca_min = CourseParamsValue.objects.filter(course = sub, course_parms_programme_type__course_parms = int_min).first()
+                        if ca_min:
+                            c_min = float(ca_min.course_parmas_value)
+                        
                         esa_min = CourseParamsValue.objects.filter(course = sub, course_parms_programme_type__course_parms = ext_min).first()
                         esa_max = CourseParamsValue.objects.filter(course = sub, course_parms_programme_type__course_parms = ext_max).first()
-                        course_param.append({"course_code":sub.code,"course_title":sub.title,"ca_max":int(ca_max.course_parmas_value), "ca_min":float(ca_min.course_parmas_value), "esa_max":int(esa_max.course_parmas_value), "esa_min":int(esa_min.course_parmas_value), "total_max":int(ca_max.course_parmas_value)+int(esa_max.course_parmas_value), "course_min":float(corse_min.course_parmas_value)})
+                       
+                        course_param.append({"course_code":sub.code,"course_title":sub.title,"ca_max":int(ca_max.course_parmas_value), "ca_min":c_min, "esa_max":int(esa_max.course_parmas_value), "esa_min":int(esa_min.course_parmas_value), "total_max":int(ca_max.course_parmas_value)+int(esa_max.course_parmas_value), "course_min":float(corse_min.course_parmas_value)})
                             
                     ovr_param = list(unique_everseen(course_param))
                     if examregcousr:  
