@@ -350,6 +350,8 @@
                                                             <th class="text-primary">h</th>
                                                             <th class="text-primary">i</th>
                                                             <th class="text-primary">j</th>
+                                                            <th class="text-primary">k</th>
+                                                            <th class="text-primary">l</th>
                                                             <th class="text-primary">Tot.</th>
                                                         </tr>
                                                         <tbody id = "tb1">
@@ -381,6 +383,11 @@
                                                             <th class="text-primary">h</th>
                                                             <th class="text-primary">i</th>
                                                             <th class="text-primary">j</th>
+                                                            <th class="text-primary">k</th>
+                                                            <th class="text-primary">l</th>
+
+
+
                                                             <th class="text-primary">Tot.</th>
                                                         </tr>
                                                         <tbody id = "tb2">
@@ -409,6 +416,10 @@
                                                             <th class="text-primary">h</th>
                                                             <th class="text-primary">i</th>
                                                             <th class="text-primary">j</th>
+                                                             <th class="text-primary">k</th>
+                                                             <th class="text-primary">l</th>
+
+
                                                             <th class="text-primary">Tot.</th>
                                                         </tr>
                                                         <tbody id = "tb3">
@@ -1276,19 +1287,21 @@ let overallTotalMarksFirst = 0;
     overallTotalMarksFirst += totalMarksFirst;
     abc = `
     <tr>
-        <th class="text-primary">${ele.number}</th>
-        <th>${ele.marks.a}</th>
-        <th>${ele.marks.b}</th>
-        <th>${ele.marks.c}</th>
-        <th>${ele.marks.d}</th>
-        <th>${ele.marks.e}</th>
-        <th>${ele.marks.f}</th>
-        <th>${ele.marks.g}</th>
-        <th>${ele.marks.h}</th>
-        <th>${ele.marks.i}</th>
-        <th>${ele.marks.j}</th>
-        <th>${totalMarksFirst}</th>
-    </tr>
+    <th class="text-primary">${ele.number}</th>
+    <th>${ele.marks?.a ?? ''}</th>
+    <th>${ele.marks?.b ?? ''}</th>
+    <th>${ele.marks?.c ?? ''}</th>
+    <th>${ele.marks?.d ?? ''}</th>
+    <th>${ele.marks?.e ?? ''}</th>
+    <th>${ele.marks?.f ?? ''}</th>
+    <th>${ele.marks?.g ?? ''}</th>
+    <th>${ele.marks?.h ?? ''}</th>
+    <th>${ele.marks?.i ?? ''}</th>
+    <th>${ele.marks?.j ?? ''}</th>
+    <th>${ele.marks?.k ?? ''}</th>
+    <th>${ele.marks?.l ?? ''}</th>
+    <th>${totalMarksFirst}</th>
+</tr>
     `
     $("#tb1").append(abc)    
  
@@ -1304,20 +1317,22 @@ $("#tb2").empty()
  $.each(SecondQuestionsArray,function(ind,ele){
     const totalMarksSecond = ele.marks.a + ele.marks.b + ele.marks.c + ele.marks.d + ele.marks.e + ele.marks.f + ele.marks.g + ele.marks.h + ele.marks.i + ele.marks.j;
     abc = `
-    <tr>
-        <th class="text-primary">${ele.number}</th>
-        <th>${ele.marks.a}</th>
-        <th>${ele.marks.b}</th>
-        <th>${ele.marks.c}</th>
-        <th>${ele.marks.d}</th>
-        <th>${ele.marks.e}</th>
-        <th>${ele.marks.f}</th>
-        <th>${ele.marks.g}</th>
-        <th>${ele.marks.h}</th>
-        <th>${ele.marks.i}</th>
-        <th>${ele.marks.j}</th>
-        <th>${totalMarksSecond}</th>
-    </tr>
+  <tr>
+    <th class="text-primary">${ele.number}</th>
+    <th>${ele.marks?.a ?? ''}</th>
+    <th>${ele.marks?.b ?? ''}</th>
+    <th>${ele.marks?.c ?? ''}</th>
+    <th>${ele.marks?.d ?? ''}</th>
+    <th>${ele.marks?.e ?? ''}</th>
+    <th>${ele.marks?.f ?? ''}</th>
+    <th>${ele.marks?.g ?? ''}</th>
+    <th>${ele.marks?.h ?? ''}</th>
+    <th>${ele.marks?.i ?? ''}</th>
+    <th>${ele.marks?.j ?? ''}</th>
+    <th>${ele.marks?.k ?? ''}</th>
+    <th>${ele.marks?.l ?? ''}</th>
+    <th>${totalMarksSecond}</th>
+</tr>
     `
     $("#tb2").append(abc)
     
@@ -1344,21 +1359,22 @@ else{
      $.each(ThirdQuestionsArray,function(ind,ele){
         const totalMarksThird = ele.marks.a + ele.marks.b + ele.marks.c + ele.marks.d + ele.marks.e + ele.marks.f + ele.marks.g + ele.marks.h + ele.marks.i + ele.marks.j;
         abc = `
-        <tr>
-            <th class="text-primary">${ele.number}</th>
-            <th>${ele.marks.a}</th>
-            <th>${ele.marks.b}</th>
-            <th>${ele.marks.c}</th>
-            <th>${ele.marks.d}</th>
-            <th>${ele.marks.e}</th>
-            <th>${ele.marks.f}</th>
-            <th>${ele.marks.g}</th>
-            <th>${ele.marks.h}</th>
-            <th>${ele.marks.i}</th>
-            <th>${ele.marks.j}</th>
-            <th>${totalMarksThird}</th>
-        </tr>
-        `
+  <tr>
+    <th class="text-primary">${ele.number}</th>
+    <th>${ele.marks?.a ?? ''}</th>
+    <th>${ele.marks?.b ?? ''}</th>
+    <th>${ele.marks?.c ?? ''}</th>
+    <th>${ele.marks?.d ?? ''}</th>
+    <th>${ele.marks?.e ?? ''}</th>
+    <th>${ele.marks?.f ?? ''}</th>
+    <th>${ele.marks?.g ?? ''}</th>
+    <th>${ele.marks?.h ?? ''}</th>
+    <th>${ele.marks?.i ?? ''}</th>
+    <th>${ele.marks?.j ?? ''}</th>
+    <th>${ele.marks?.k ?? ''}</th>
+    <th>${ele.marks?.l ?? ''}</th>
+    <th>${totalMarksThird}</th>
+</tr>        `
         $("#tb3").append(abc)
         
      
