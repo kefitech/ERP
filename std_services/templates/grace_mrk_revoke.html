@@ -1,0 +1,261 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block additional_styles %}
+
+<style>
+    #dbl {
+        display: none;
+    }
+
+    #dblz {
+        display: none;
+    }
+
+    #add {
+        display: none;
+    }
+
+    .clipboard {
+        background-color: #f1f2f3;
+        padding: 20px;
+        border-radius: 6px;
+    }
+
+    table {
+        margin: auto;
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .border {
+        border: 1px solid black;
+        text-align: center;
+    }
+
+    .border-l {
+        border: 1px solid black;
+        padding: 15px 10px 10px;
+        text-align: center;
+    }
+
+    .border-qr {
+        border: 1px solid black;
+        padding: 12px 5px 7px;
+        text-align: center;
+    }
+
+    .pth {
+        padding: 8px;
+    }
+
+    .inst {
+        border: none;
+        font-size: 15px;
+        text-align: left;
+        margin-top: 20px;
+        margin-bottom: 40px;
+    }
+
+    .inst-t {
+        padding: 7px 0px;
+    }
+
+    .inst-th {
+        padding: 5px 0px;
+    }
+
+    .space {
+        padding: 3px 0px;
+        line-height: 25px;
+        text-align: justify;
+    }
+
+    .dynamic-text {
+        font-weight: bold;
+    }
+
+    body::-webkit-scrollbar {
+        display: none;
+    }
+
+    html,
+    body {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    @media print {
+        @page {
+            size: A4 portrait;
+            margin: 0.5in !important;
+        }
+    }
+</style>
+
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/dt-global_style.css' %}">
+<link href="{% static 'assets/css/components/custom-modal.css' %}" rel="stylesheet" type="text/css" />
+<link href="{% static 'assets/css/components/custom-media_object.css' %}" rel="stylesheet" type="text/css" />
+
+{% endblock %}
+
+{% block content %}
+<div class="row layout-top-spacing" id="cancel-row">
+    <div class="d-flex justify-content-between w-100">
+        <div id="date_time_picker" class="layout-top-spacing">
+            <div class="seperator-header mx-3">
+                <h4 class="">Grace Mark Revert</h4>
+            </div>
+        </div>
+        <div>
+            <nav class="breadcrumb-one" aria-label="breadcrumb">
+                <ol class="breadcrumb bg-white mt-3">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page"><span>Grace Mark Revert</span></li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    <div class="container">
+        <div class="pl-4">
+            <div class="col mb-4" style="margin: auto;">
+                <div class="filterz" id="filterz">
+                    <div class="row form-sec">
+                        <!-- Candidate Code -->
+                        <div class="col-4 mb-4 mt-1">
+                            <div class="input">
+                                <input class="input-text" type="text" id="candidate_code" required>
+                                <label>Enter Candidate Code</label>
+                                <div class="cover"></div>
+                            </div>
+                        </div>
+
+                        <!-- Semester -->
+                        <div class="col-4 mb-4 mt-1">
+                            <div class="select">
+                                <select class="select-text" required id="semester"></select>
+                                <span class="select-highlight"></span>
+                                <span class="select-bar"></span>
+                                <label class="select-label">Semester</label>
+                            </div>
+                        </div>
+
+                        <!-- Examination Dropdown -->
+                        <div class="col-4 mb-4 mt-1">
+                            <div class="select">
+                                <select class="select-text" required id="examinations"></select>
+                                <span class="select-highlight"></span>
+                                <span class="select-bar"></span>
+                                <label class="select-label">Examination</label>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="col-12" style="text-align: right; padding: 0px;">
+                        <button class="mt-1 btn btn-danger mb-1" type="reset" id="reset">Reset</button>
+                        <button class="mt-1 btn btn-primary mb-1" type="button" id="submit">Submit</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block head %}
+<script src="{% static 'assets/js/custom.js' %}"></script>
+<script src="{% static 'plugins/sweetalerts/sweetalert2.min.js' %}"></script>
+<script src="{% static 'plugins/sweetalerts/custom-sweetalert.js' %}"></script>
+<script src="{% static 'plugins/table/datatable/datatables.js' %}"></script>
+
+<script>
+    // Fetch Semesters
+    $('#candidate_code').on('change', function(){
+        var url = "{% url 'SemRevertSemFetch' %}?format=json";
+        var token = "{{csrf_token}}";
+        var candidate_code = $("#candidate_code").val();
+
+        $.ajax({
+            headers: { "X-CSRFToken": token },
+            type: "POST",
+            url: url,
+            dataType: "json",
+            data: { 'candidate_code': candidate_code },
+            success: function(response) {
+                console.log("response.data",response.data)
+                $("#semester").empty().append('<option value="" disabled selected>Select Semester</option>');
+                $.each(response.data, function(index, sem){
+                    $("#semester").append('<option value="' + sem + '">' + sem + '</option>');
+                });
+            }
+        });
+    });
+
+    // Fetch Exams after selecting Semester
+    $('#semester').on('change', function(){
+        var url = "{% url 'SemRevertExamFetch' %}?format=json";
+        var token = "{{csrf_token}}";
+        var candidate_code = $("#candidate_code").val();
+        var semester_id = $("#semester").val();
+
+        $.ajax({
+            headers: { "X-CSRFToken": token },
+            type: "POST",
+            url: url,
+            dataType: "json",
+            data: {
+                'candidate_code': candidate_code,
+                'semester_id': semester_id
+            },
+            success: function(response) {
+                console.log("response.kjfdkjfkdjfkdjdata",response.data)
+
+                $("#examinations").empty().append('<option value="" disabled selected>Select Examination</option>');
+                $.each(response.data, function(index, exam){
+                    $("#examinations").append('<option value="' + exam.examId + '">' + exam.examDetails + '</option>');
+                });
+            }
+        });
+    });
+
+    // Submit Action
+    $('#submit').on('click', function(){
+        var url = "{% url 'studgracemarkrevoke' %}?format=json";
+        var token = "{{csrf_token}}";
+        var sem_id = $("#semester").val();
+        var candidate_code = $("#candidate_code").val();
+        var exam_details=$('#examinations').val();
+
+        swal({
+            title: 'Attention!',
+            text: "Are You Sure You Want To Revert The Grace Mark?",
+            type: 'info',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Revert!',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (result.value) {
+                $.ajax({
+                    headers: { "X-CSRFToken": token },
+                    type: "POST",
+                    url: url,
+                    dataType: "json",
+                    data: {
+                        'sem_id': sem_id,
+                        'candidate_code': candidate_code,
+                        'exam_details':exam_details
+                    },
+                    success: function(response) {
+                        if (response.data == 1){
+                            swal({ title: 'Done!', text: "Successfully Completed", type: 'success' });
+                        } else {
+                            swal({ title: 'Warning!', text: "Error!", type: 'error' });
+                        }
+                    }
+                });
+            }
+        });
+    });
+</script>
+{% endblock %}
