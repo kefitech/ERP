@@ -1,7 +1,7 @@
 from django.urls import path,include
 from . import student_grievance, student_qc_verify
 from . import notional_registration
-from . import studenthistory,offlineexam_registartion,specialexam,semreg_revert
+from . import studenthistory,offlineexam_registartion,specialexam,semreg_revert,exam_reg_revert,grace_mrk_rvrt
 urlpatterns = [
 
     path('stud-grievance-list',student_grievance.StudentGrievanceList.as_view(),name='stud-grievance-list'),
@@ -138,4 +138,9 @@ urlpatterns = [
         student_qc_verify.GeuninesVerify.as_view(),
         name='genuinesverify'
     ),
+    path('ExamRegStudRevert',exam_reg_revert.ExamRegStudRevert.as_view(),name='ExamRegStudRevert'),
+    path('StudExamRegStudRevert',exam_reg_revert.StudExamRegStudRevert.as_view(),name='StudExamRegStudRevert'),
+    path('GraceMarkStudRevert',grace_mrk_rvrt.GraceMarkStudRevert.as_view(),name='GraceMarkStudRevert'),
+    path('SemRevertExamFetch',grace_mrk_rvrt.SemRevertExamFetch.as_view(),name='SemRevertExamFetch'),
+    path('studgracemarkrevoke',grace_mrk_rvrt.StudGraceStudRevert.as_view(),name='studgracemarkrevoke'),
 ]
