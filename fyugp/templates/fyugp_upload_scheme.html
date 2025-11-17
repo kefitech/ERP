@@ -1,0 +1,353 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block additional_styles %}
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css?family=Quicksand:400,500,600,700&display=swap" rel="stylesheet">
+
+<!-- Page / plugin CSS kept minimal -->
+<link href="{% static 'plugins/flatpickr/flatpickr.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'assets/css/scrollspyNav.css' %}" rel="stylesheet" type="text/css" />
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/table/datatable/datatables.css' %}">
+<link rel="stylesheet" type="text/css" href="{%static 'plugins/table/datatable/dt-global_style.css'%}">
+
+<!-- Custom compact styles -->
+<style>
+  /* Loading overlay */
+  #loadingOverlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+  }
+  .loading-spinner {
+    width: 60px; height: 60px;
+    border: 6px solid #f3f3f3;
+    border-top: 6px solid #3498db;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Small utilities */
+  .select .select-label { left: 0.5rem; }
+  .text-muted { color: #6c757d; }
+
+  /* Remove number spinner */
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; }
+
+  /* Date placeholder handling */
+  input[type=date]:required:invalid::-webkit-datetime-edit { color: transparent; }
+  input[type=date]:focus::-webkit-datetime-edit { color: #000 !important; }
+
+  /* File link styles */
+  .scheme-file { color: #0d6efd; cursor: pointer; text-decoration: underline; margin-left: 10px; }
+  .uploaded-file { color: #198754; margin-left: 10px; cursor: pointer; }
+
+  /* Table small tweaks */
+  #style-2 td, #style-2 th { vertical-align: middle; }
+</style>
+{% endblock additional_styles %}
+
+{% block content %}
+    <!--  BEGIN CONTENT AREA  -->
+    <div class="row layout-top-spacing" id="cancel-row">
+        <div class="d-flex justify-content-between w-100">
+            <div id="date_time_picker" class=" layout-top-spacing">
+                <div class="seperator-header mx-3">
+                    <h4 class="">Upload Scheme</h4>
+                </div>
+            </div>
+            <div>
+                <nav class="breadcrumb-one" aria-label="breadcrumb">
+                    <ol class="breadcrumb bg-white mt-3">
+                        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                        <li class="breadcrumb-item active" aria-current="page"><span>Upload Scheme</span>
+                        </li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+        <div class="container">
+            <div class="pl-4">
+                <form method="POST"    id="myForm" >
+                    {% csrf_token %}           
+
+                    <div class="col mb-4" style="margin: auto;">
+                        <div class="filterz">                                
+                            <div class="row form-sec">
+                                <div class="col-8 mb-4 mt-1">
+                                    <div class="select"  id ="notfn_div">                                                
+                                        <select class="select-text" id="notfn_title" name="notfn_title"   >
+                                            <option value="" disabled selected></option>
+                                            {% for i in et_select %}
+                                                <option value="{{ i.notfn_title }}" data-admnyr="{{ i.regularbatch }}" data-month="{{ i.month }}" data-year="{{ i.year }}" data-sem="{{ i.semester_id }}">
+                                                    {{ i.notfn_title }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>                                                    
+                                        <span class="select-highlight"></span>
+                                        <span class="select-bar"></span>
+                                        <label class="select-label">Examination</label>                                      
+                                    </div>
+                                </div>    
+ 
+                                <div class="col-4 mb-4 mt-1" id="examdate_div">
+                                    <div class="col-12 mb-4 mt-1" style="background-color: #FFFFFF;">
+                                        <input  class="input-text" 
+                                        onfocus="(this.type='date')" onblur="(this.value == '' ? this.type='text' : this.type='date')" 
+                                        id="examdate" name="examdate" placeholder=" "  >
+                                        <label>Exam Date</label>
+                                        <div class="cover"></div>
+                                    </div>
+                                </div>                                                              
+                            </div>
+                            <div class="col-12" style="text-align: right; padding: 0px;">
+                                <button class="mt-1 btn btn-danger mb-1"   type="reset"  id="clrBtn" onclick="setReset()">Reset</button> 
+                                <button class="mt-1 btn btn-primary mb-1 " type="button" id="print_button" onclick="populatecourse()">Submit</button>
+                            </div>  
+                            <div id="loadingOverlay">
+                                <div class="loading-spinner"></div>
+                            </div> 
+                            
+                            <div id="" class="row">                                
+                                <div class="table-responsive mt-2 mb-4">
+                                    <table id="style-2" class="table style-2" width="100%">
+                                        <thead>
+                                            <tr>                                                                                                 
+                                            <th width="5%">Sl.No.</th>
+                                            <th width="40%">Course</th>
+                                            <th width="10%">QP Code</th>
+                                            <th width="45%">Scheme</th>                                            
+                                            </tr>
+                                        </thead>
+                                        <tbody id="course_table" class="course_table">
+                                        </tbody>
+                                        </table>
+                                </div>
+                            </div>
+                        </div>                                                        
+                    </div>   
+                </form>
+            </div>
+        </div>       
+    </div>        
+    <!--  END CONTENT AREA  -->
+{% endblock content %}
+
+{% block head %}
+<!-- Core scripts (keep minimal) -->
+<script src="{% static 'assets/js/libs/jquery-3.1.1.min.js' %}"></script>
+<script src="{% static 'assets/js/app.js' %}"></script>
+<script src="{% static 'assets/js/custom.js' %}"></script>
+
+<script>
+/* ---------- Helpers & Endpoints ---------- */
+const ENDPOINTS = {
+  getCourses: "{% url 'getExamScheduledCoursesOnly' %}",
+  uploadScheme: "{% url 'upload_scheme_file' %}",
+  downloadScheme: "{% url 'download_scheme_file' %}"
+};
+
+function getCookie(name) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== '') {
+    document.cookie.split(';').some(cookie => {
+      cookie = cookie.trim();
+      if (cookie.startsWith(name + '=')) {
+        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+        return true;
+      }
+    });
+  }
+  return cookieValue;
+}
+
+/* ---------- Populate courses ---------- */
+async function populatecourse() {
+  const notfn_title = document.getElementById("notfn_title").value;
+  const examdate = document.getElementById("examdate").value;
+  const college_id = 0;
+
+  const url = `${ENDPOINTS.getCourses}?notfn_title=${encodeURIComponent(notfn_title)}&examdate=${encodeURIComponent(examdate)}`;
+
+  const loadingOverlay = document.getElementById("loadingOverlay");
+  loadingOverlay.style.display = "flex";
+
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+
+    const tableBody = document.getElementById("course_table");
+    tableBody.innerHTML = "";
+    const uniqueCourses = new Set();
+
+    if (Array.isArray(data.Data) && data.Data.length) {
+      let slno = 1;
+      data.Data.forEach(pop => {
+        if (!uniqueCourses.has(pop.course_code)) {
+          uniqueCourses.add(pop.course_code);
+
+          const row = document.createElement("tr");
+
+          // Slno
+          const tdSl = document.createElement("td"); tdSl.textContent = slno++; row.appendChild(tdSl);
+
+          // Course
+          const tdCourse = document.createElement("td");
+          tdCourse.textContent = `${pop.course_code} - ${pop.course_title}`;
+          row.appendChild(tdCourse);
+
+          // QP code
+          const tdQp = document.createElement("td"); tdQp.textContent = pop.qp_code || ""; row.appendChild(tdQp);
+
+          // Upload cell
+          const tdUpload = document.createElement("td");
+          const schemeName = pop.qp_scheme_name;
+
+          // Build inner HTML carefully (avoid XSS by not injecting arbitrary HTML)
+          tdUpload.innerHTML = `<button type="button" class="btn btn-sm btn-primary upload-btn">Upload</button>`;
+          if (schemeName) {
+            const span = document.createElement("span");
+            span.className = "scheme-file";
+            span.setAttribute("data-filename", schemeName);
+            span.textContent = schemeName;
+            tdUpload.appendChild(span);
+          }
+
+          row.appendChild(tdUpload);
+
+          // Attach dataset for easy reference
+          row.dataset.courseId = pop.course_id;
+          row.dataset.courseCode = pop.course_code;
+
+          tableBody.appendChild(row);
+        }
+      });
+    } else {
+      tableBody.innerHTML = `<tr><td colspan="4" class="text-center text-danger">No course data found</td></tr>`;
+    }
+  } catch (err) {
+    console.error("Error fetching courses:", err);
+    document.getElementById("course_table").innerHTML = `<tr><td colspan="4" class="text-center text-danger">Error loading data</td></tr>`;
+  } finally {
+    loadingOverlay.style.display = "none";
+  }
+}
+
+/* ---------- Event delegation: download scheme & upload ---------- */
+document.addEventListener('click', function (e) {
+  const target = e.target;
+
+  // Download existing scheme (span.scheme-file)
+  if (target.classList.contains('scheme-file')) {
+    e.preventDefault();
+    const filename = target.getAttribute('data-filename');
+    if (!filename) { alert("No file available"); return; }
+    downloadSchemeByName(filename);
+    return;
+  }
+
+  // Upload button click (delegated). Button has .upload-btn
+  if (target.classList.contains('upload-btn')) {
+    // find row
+    const row = target.closest('tr');
+    if (!row) return;
+    const courseId = row.dataset.courseId;
+    const courseCode = row.dataset.courseCode || "";
+
+    openFileDialogAndUpload(target, row, courseId, courseCode);
+    return;
+  }
+});
+
+/* ---------- Download helper ---------- */
+async function downloadSchemeByName(filename) {
+  const form = new FormData();
+  form.append('filename', filename);
+
+  try {
+    const res = await fetch(ENDPOINTS.downloadScheme, {
+      method: 'POST',
+      body: form,
+      headers: { 'X-CSRFToken': getCookie('csrftoken') }
+    });
+    if (!res.ok) throw new Error('File not found');
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    window.open(url, '_blank');
+  } catch (err) {
+    alert("Error fetching file: " + err.message);
+  }
+}
+
+/* ---------- Upload flow ---------- */
+function openFileDialogAndUpload(button, row, courseId, courseCode) {
+  const fileInput = document.createElement('input');
+  fileInput.type = 'file';
+  fileInput.accept = 'application/pdf';
+  fileInput.style.display = 'none';
+
+  fileInput.addEventListener('change', async function () {
+    const file = fileInput.files[0];
+    if (!file) return;
+
+    const examdate = document.getElementById("examdate").value || "";
+    const qp_code = (row.querySelector('td:nth-child(3)') || {}).textContent || "";
+
+    const form = new FormData();
+    form.append('file', file);
+    form.append('course_id', courseId);
+    form.append('course_code', courseCode);
+    form.append('qp_code', qp_code);
+    form.append('examdate', examdate);
+
+    try {
+      const res = await fetch(ENDPOINTS.uploadScheme, {
+        method: 'POST',
+        body: form,
+        headers: { 'X-CSRFToken': getCookie('csrftoken') }
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        // remove old scheme-file (if any)
+        const old = row.querySelector('.scheme-file');
+        if (old) old.remove();
+
+        // remove previous uploaded-file if exists
+        let uploaded = row.querySelector('.uploaded-file');
+        if (!uploaded) {
+          uploaded = document.createElement('a');
+          uploaded.className = 'uploaded-file';
+          uploaded.style.marginLeft = '10px';
+          uploaded.style.color = 'green';
+          button.insertAdjacentElement('afterend', uploaded);
+        }
+        uploaded.textContent = data.filename;
+
+        // bind click to downloaded uploaded file
+        uploaded.onclick = function (ev) {
+          ev.preventDefault();
+          downloadSchemeByName(data.filename);
+        };
+      } else {
+        alert("Upload failed: " + (data.error || 'Unknown error'));
+      }
+    } catch (err) {
+      console.error("Upload error:", err);
+      alert("An error occurred while uploading file.");
+    }
+  });
+
+  document.body.appendChild(fileInput);
+  fileInput.click();
+  document.body.removeChild(fileInput);
+}
+</script>
+{% endblock head %}

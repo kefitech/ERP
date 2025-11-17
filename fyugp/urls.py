@@ -59,6 +59,11 @@ urlpatterns = [
     path("RevaluationReports/",views.RevaluationReports,name="RevaluationReports"),
     path("getRevlauationRegCandDet/",views.getRevlauationRegCandDet,name="getRevlauationRegCandDet"),
    
+   # Scheme -------------------------------------------------------------------------------------------------
+    path("UploadScheme/",views.UploadScheme,name="UploadScheme"),       
+    path("getExamScheduledCoursesOnly/",views.getExamScheduledCoursesOnly,name="getExamScheduledCoursesOnly"), 
+    path('upload_scheme_file/', views.upload_scheme_file, name='upload_scheme_file'),
+    path('download_scheme_file/', views.download_scheme_file, name='download_scheme_file'),
 
           
 ]
