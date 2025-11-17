@@ -12,7 +12,11 @@ from util.serializers import *
 from datetime import datetime as dt  
 import requests, socket, paramiko, os 
 import json
-import psutil
+import psutil 
+from .ssh_config import  hostname_qp, port_qp, username_qp, password_qp, remote_file_path_qp  
+from django.http import FileResponse  
+import io
+ 
  
 ######################################################################################################
 
@@ -78,10 +82,10 @@ addDateExtensionCeEse_url = URL+"/addDateExtensionCeEse"
 getRevaluation_Report_url = URL + "/getRevaluationRegisteredCandsForReports"
 getExamFeeDetails_url = URL + "/getExamFeeDetails"
 getTeacherIndexCardDetails_url = URL + "/getTeacherIndexCardDetails"
-
-
 addExamScheduleSup_url = URL + "/addExamScheduleSup"
 getExamScheduleDetailsSup_url = URL + "/getExamScheduleDetailsSup"
+getExamScheduledCoursesOnly_url = URL + "/getExamScheduledCoursesOnly"
+setQPSchemeName_url = URL + "/setQPSchemeName"
 
 ######################################################################################################
 
@@ -568,6 +572,7 @@ def getExamScheduledCoursesWithValue(request,college_id,semester,month,year,exam
             select = response.json()
         else:
             select = [] 
+
     return select
 
 def getCourseRegdCandidatesWithValue(request,college_id,batch_id,semester_id,programme_id,course_id,chk_print):
@@ -599,7 +604,7 @@ def getExamScheduledCourses(request):
     month = request.GET.get('month')  
     year = request.GET.get('year')   
     examdate = request.GET.get('examdate')  
- 
+
     select = getExamScheduledCoursesWithValue(request,college_id,semester,month,year,examdate)
  
     return JsonResponse({'Data': select})
@@ -725,6 +730,20 @@ def getExamScheduleDetailsSup(request):
         item['start_time'] = start_time_obj.strftime('%I:%M %p')
 
     return JsonResponse({'Data': e_select})
+
+def getExamScheduledCoursesOnly(request): 
+    notfn_title = request.GET.get('notfn_title')   
+    examdate = request.GET.get('examdate')  
+    college_id = 0
+    response = requests.post(getExamScheduledCoursesOnly_url, headers=headers, json={"notfn_title":notfn_title,                                                                  
+                                                                            "examdate":examdate,
+                                                                            "college_id":college_id                                                                           
+                                                                            })       
+    if response.status_code == 200:
+        select = response.json()
+    else:
+        select = []  
+    return JsonResponse({'Data': select})
 
 ######################################################################################################   
  
@@ -2084,7 +2103,101 @@ def ExamTimeTableSupSubmit(request):
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
 
+def UploadScheme(request):
+    try:
+        et_select = getExamDetails(request)           
+        context = {
+               'et_select':et_select,           
+        }   
+        return render(request, 'fyugp_upload_scheme.html',context)
+    except Exception as e:
+        logger.error(e, exc_info=True)
+        return pagination_response(
+            False,
+            INTERNAL_SERVER_ERROR,
+            {},
+            BAD_GATEWAY_ERROR_CODE,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,)
+ 
+@csrf_exempt 
+def upload_scheme_file(request):
+    if request.method == 'POST':
+        file = request.FILES.get('file')
+        course_code = request.POST.get('course_code')
+        qp_code = request.POST.get('qp_code')
+        examdate = request.POST.get('examdate')   
 
+        if not file:
+            return JsonResponse({'success': False, 'error': 'No file uploaded'})
+
+        filename = f"{qp_code}{course_code}{examdate}.pdf"
+        uploadedfilepath = os.path.join(remote_file_path_qp, filename)
+
+        try:
+            ssh_client = paramiko.SSHClient()
+            ssh_client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+            ssh_client.connect(hostname_qp, port_qp, username_qp, password_qp)
+            ssh_client.exec_command(f'mkdir -p {remote_file_path_qp}')
+            sftp = ssh_client.open_sftp()
+            file.seek(0)
+            sftp.putfo(file, uploadedfilepath)
+            sftp.close()
+            ssh_client.close()
+        except Exception as e:
+            return JsonResponse({'success': False, 'error': str(e)})
+
+        file_url = uploadedfilepath
+        
+        # save file name in Question Bank db
+        context = getuserdetails(request)
+        created_by_id = context['userid']  
+        log_select = addLog(request, created_by_id, 'scheme file uploaded',"course_code-"+str(course_code)+
+                            ", examdate-"+str(examdate)+", filename-"+str(filename)+", qp_code-"+str(qp_code))  
+        tt_response = requests.post(setQPSchemeName_url, headers=headers, json={"course_code": course_code,
+                                                                                "examdate":examdate,
+                                                                                "filename":filename,
+                                                                                "qp_code":qp_code})  
+        return JsonResponse({
+            'success': True,
+            'file_url': file_url,
+            'filename': filename
+        })
+
+@csrf_exempt 
+def download_scheme_file(request):
+    try:
+        if request.method == 'POST':
+            filename = request.POST.get('filename')
+            if not filename:
+                return HttpResponse("Missing filename.", status=400) 
+
+            # Connect via SFTP
+            ssh_client = paramiko.SSHClient()
+            ssh_client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+            ssh_client.connect(hostname_qp, port_qp, username_qp, password_qp)
+
+            sftp = ssh_client.open_sftp()         
+            remote_file = os.path.join(remote_file_path_qp, filename)
+
+            # Load file into memory
+            file_obj = io.BytesIO()
+            sftp.getfo(remote_file, file_obj)
+            sftp.close()
+            ssh_client.close()
+
+            # Return PDF inline
+            file_obj.seek(0)
+            response = FileResponse(file_obj, content_type='application/pdf')
+            response['Content-Disposition'] = f'inline; filename="{filename}"'
+            return response
+
+        return HttpResponse("Invalid request method.", status=405)
+
+    except FileNotFoundError:
+        return HttpResponse("File not found on remote server.", status=404)
+
+    except Exception as e:
+        return HttpResponse(f"Error retrieving file: {e}", status=500)
 
 ####################################################################################
 def result_statistics(request):
