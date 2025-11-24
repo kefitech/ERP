@@ -1560,7 +1560,9 @@ class ExtendedTabulationSheetPrint(ListAPIView):
                 # print(student_list)
                 currentdate = datetime.now().strftime("%d/%m/%Y")
                 template_html = "extended_tab_sheet_print.html"
-                if input_json["semester"] == ["4"]:
+                if input_json["semester"] == ["4"] and input_json["programme"] != ["79"]:
+                    template_html = "extended_tab_sheet_MCA_final.html"
+                if input_json["semester"] == ["10"] and input_json["programme"] == ["79"]:
                     template_html = "extended_tab_sheet_MCA_final.html"
                 return format_response(
                     True,
@@ -4089,7 +4091,9 @@ class TabulationSheetPrint(ListAPIView):
                         student_list.append(stdlist)
                 currentdate = datetime.now().strftime("%d/%m/%Y")
                 template_html = "white_sheet_print.html"
-                if input_json["semester"] == ["4"]:
+                if input_json["semester"] == ["4"] and input_json["programme"] != ["79"]:
+                    template_html = "white_sheet_MCA_final.html"
+                if input_json["semester"] == ["10"] and input_json["programme"] == ["79"]:
                     template_html = "white_sheet_MCA_final.html"
                 return format_response(
                     True,

@@ -358,7 +358,49 @@ class ResultBookprint(ListAPIView):
                     college['second_splited_stud_list']=second_splited
                     college['third_splited_stud_list']=third_splited
                     
-                return format_response(True,"success",data={"collegelist":collegelist,"currentdate":currentdate},status_code=status.HTTP_200_OK,template_name='result_book_llb_final.html')
+                return format_response(True,"success",data={"collegelist":collegelist,"currentdate":currentdate},status_code=status.HTTP_200_OK,template_name='result_book_llb_final.html')      
+                 
+            elif json_data["programme_class"] == ["15"] and json_data["programme"] == ["362"] and json_data["semester"] == ['4']:
+                    print(json_data["programme"],'json_data["programme"]')
+                    params = config_uat2()
+                    conn = psycopg2.connect(**params)
+                    cur = conn.cursor()
+                    cur.execute("CALL uok.result_book_proc_bed(%s,%s,%s,%s,%s,%s);",[Json(json_data),'first','second','third','fourth','fifth'])
+                    curfirst = conn.cursor('first')
+                    cursecond = conn.cursor('second')
+                    curthird = conn.cursor('third')
+                    curfourth = conn.cursor('fourth')
+                    curfifth = conn.cursor('fifth')
+                    resultn_first = curfirst.fetchall()
+                    resultn_second = cursecond.fetchall()
+                    result_third = curthird.fetchall()
+                    result_fourth =curfourth.fetchall()
+                    result_fifth =curfifth.fetchall()
+                    passed_list=[x[0] for x in resultn_second]
+                    collegelist=[x[0] for x in resultn_first]
+                    pass_per_parts=[x[0] for x in result_third]
+                    withheld_data=[x[0] for x in result_fourth]
+                    full_pass=[x[0] for x in result_fifth]
+                    currentdate=datetime.now().strftime("%d/%m/%Y")
+                    for college in collegelist:
+                        passedstud=[j for j in passed_list if college["collegeid"]==j['collegeid']]
+                        passed_splited = [passedstud[x:x+6] for x in range(0, len(passedstud), 6)]
+                        passedpartsstud=[j for j in pass_per_parts if college["collegeid"]==j['collegeid']]
+                        pass_per_parts_splited = [passedpartsstud[x:x+4] for x in range(0, len(passedpartsstud), 4)]
+                        full_passed = [j for j in full_pass if college["collegeid"]==j['collegeid'] ]
+                        sem_full_passed = [full_passed[x:x+6] for x in range(0, len(full_passed), 6)]
+                        
+                        withheldstud=[j for j in withheld_data if college["collegeid"]==j['collegeid']]
+                        withheld_splited = [withheldstud[x:x+6] for x in range(0, len(withheldstud), 6)]
+                        college['paased_stud_list']=passed_splited
+                        college['paased_parts_stud_list']=pass_per_parts_splited
+                        college['withheld_parts_stud_list']=withheld_splited
+                        college['sem_full_pass_stud_list']=sem_full_passed
+                        print(college['sem_full_pass_stud_list'])
+
+                        
+                    return format_response(True,"success",data={"collegelist":collegelist,"currentdate":currentdate},status_code=status.HTTP_200_OK,template_name='result_book_print_spl_bed_sem4.html')
+            
             elif json_data["programme_type"] == ["8"] and json_data["programme_class"] == ["15"] and json_data["semester"] == ['4']:
                     params = config_uat2()
                     conn = psycopg2.connect(**params)
