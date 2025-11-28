@@ -528,8 +528,14 @@
                                                 details as shown bellow.</td>
                                         </tr>
                                         <tr>
-                                            <td class="pth" style="text-align: left;" id="mdl-course-4">Course</td>
+                                            <td class="pth" style="text-align: left;" id="mdl-course-4">Programme</td>
                                             <th class="pth" style="text-align: left;" id="mdl-course">
+                                                :&nbsp;Integrated Five Year B.A., LL.B Degree Course
+                                            </th>
+                                        </tr>
+                                        <tr id = "prov_elect">
+                                            <td class="pth" style="text-align: left;">Elective</td>
+                                            <th class="pth" style="text-align: left;" id="prov_elec">
                                                 :&nbsp;Integrated Five Year B.A., LL.B Degree Course
                                             </th>
                                         </tr>
@@ -1262,6 +1268,7 @@
             curr_candidate = candidates.filter((obj) => obj.user == user)[0]
             var cand_name = curr_candidate.candidateName;
             var course_name = curr_candidate.courseName
+            var elective = curr_candidate.electiveName;
             var month_year = curr_candidate.monthYear;
             var exam_code = curr_candidate.examCode
             var cand_code = curr_candidate.candidateCode;
@@ -1271,6 +1278,9 @@
             var pgmClsId = curr_candidate.pgmClsId;
             var pgmType = curr_candidate.pgmtypeid
             var prgm_class = curr_candidate.prgmClass
+
+            var x = document.getElementById("prov_elect");
+            x.style.display = "none";
 
             // MPES------------------- SPECIALIZATION-------------------------------------------------------------------------------
             var sports = curr_candidate.sportsMpes
@@ -1342,7 +1352,12 @@
                 $("#mdl-cand-code").html(`:&nbsp;${cand_code}`)
                 $("#mdl-date-gen").html(`&nbsp;${date_gen}`)
                 $("#mdl-class").html(`:&nbsp;${acc_class}`)
+                $("#prov_elec").html(`:&nbsp;${elective}`)
                 // $("#mdl-class").html()
+
+                if (pgmClsId == 4){
+                    x.style.display = "table-row";
+                }
             }
 
 

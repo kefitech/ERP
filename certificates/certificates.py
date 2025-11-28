@@ -3275,6 +3275,7 @@ class ProvisionalCandidates(APIView):
             prg_class = programme.programme_class.title
             prg_class_id = programme.programme_class.id
             prg_grp = programme.programme_group.title
+            elec_name = None
             if prg_class_id in [14,16]:
                 course_name = f"{prgm_name}"
             else:
@@ -3351,11 +3352,12 @@ class ProvisionalCandidates(APIView):
                         fourth_marketing = [MCOM_MAR_1, MCOM_MAR_2]
                         exam_cors_fin = StudentSemesterCourse.objects.filter(student_semester = exam_reg.student_semester, prgm_sem_course__course__code__in = fourth_finance).exists()
                         exam_cors_mark = StudentSemesterCourse.objects.filter(student_semester = exam_reg.student_semester, prgm_sem_course__course__code__in = fourth_marketing).exists()
-
+                        course_name = f"{prg_class}"
+                        
                         if exam_cors_fin:
-                            course_name = f"{prg_class} - ""Finance (Elective)"
+                            elec_name = "Finance"
                         if exam_cors_mark:
-                            course_name = f"{prg_class} - ""Marketing (Elective)"
+                            elec_name = "Marketing"
                 ####=============================================================================#####
                 if current_semester == final_sem:
                     is_failed = StudentSemesterCourse.objects.filter(student_semester__student_details = exam_reg.student_semester.student_details,status_id__in=[49,2]
@@ -3715,6 +3717,7 @@ class ProvisionalCandidates(APIView):
                             "exam_name": exm_nm, # final pass exam name
                             "user": candidate,
                             "course_name": course_name,
+                            "elective_name":elec_name,
                             # "total_ccpa":total_ccpa, ## X ##
                             # "proced_result":result, ## X ##
                             # "sign": sign,
@@ -21380,6 +21383,7 @@ class MarklistPortal(APIView):
                         )
                         # f"{cours_code=}")
                         # f"{intrl_=}")
+                        print("\nintrl_",intrl_,intern)
                         max_mark = 0
                         if intrl_:
                             max_mark = intrl_[0].get("max_mark")
@@ -22383,6 +22387,7 @@ class MarklistPortal(APIView):
                         # #f"{is_with_hld=}")
                         _ = list(map(lambda x: x.pop("total", -1), grade_list))
                         finalmarkdata.sort(key=lambda x: x.get("course_code"))
+                        print("\nfinalllll",finalmarkdata)
                         
                         
                         data = {
@@ -22831,6 +22836,7 @@ class MarklistPortal(APIView):
                     )
                     if examregcousr.first().exam_type.code in [EXAM_TYPE_SUPPLEMENTARY,EXAM_TYPE_IMPROVEMENT]:
                         finalmarkdata[:] = exam_reg_course_filter(examregcousr,finalmarkdata,internalmark) #Code updated on 28/02/2025 to include supplementary internal subjects in the mark list.
+                    print("\nfinalmarkdata",finalmarkdata)
                     for mrk in finalmarkdata:
 
                         for inter in internalmark_list:
@@ -22857,7 +22863,7 @@ class MarklistPortal(APIView):
                             ca_max += intern_max
                         if intern_min != "-":
                             ca_min += intern_min
-
+                        print("\nmark",mrk)
                         if mrk.get("final") == "-":
                             esa_awarded += 0.0
                             if mrk.get("grade") == "ABSENT":
@@ -22950,6 +22956,7 @@ class MarklistPortal(APIView):
                     
                     _ = list(map(lambda x: x.pop("total", -1), grade_list))
                     finalmarkdata.sort(key=lambda x: x.get("course_code"))
+                    print("\nffff",finalmarkdata)
                     
                     data = {
                         "candidate_name": fullname,
@@ -23019,7 +23026,7 @@ class MarklistPortal(APIView):
                         ).exclude(status_id__in=[69,26]).order_by("student_semester_course__prgm_sem_course__course_num")
 
                     course_param =  []
-                    print("\nexamreg",examreg)
+                    
                     courses = []
 
                     int_min = CourseParameters.objects.filter(code = "113").first()
@@ -24278,6 +24285,7 @@ class MarklistPortal(APIView):
                         for d in missing_course_num:
                             print("\nsss",d)
                         finalmarkdata.sort(key=lambda x: x.get("course_num"))
+                        print("\nfinalmarkdata",finalmarkdata)
                         data = {
                             "candidate_name": fullname,
                             "candidate_code": candidate_code,
@@ -24721,10 +24729,24 @@ class MarklistPortal(APIView):
                             ).first()
                             if abst.status_id == 25 or abst.status_id == 26:
                                 plvffinalmark_dict["externalstatus"] = "Absent"
+                            
                         externalmark_list.append(plvffinalmark_dict)
 
                     for extr_mrk in externalmark_list:
-                        # f"{extr_mrk=}")
+                        
+                        course_code = extr_mrk["course_code"]
+                        attd = extr_mrk["externalstatus"] == "Absent"
+                        
+                        
+                        course_item = next((item for item in finalmarkdata if item.get("course_code") == course_code), None)
+                        
+                        if course_item:
+                            course_item["attend_status"] = attd
+                        else:
+                            finalmarkdata.append({
+                                "course_code": course_code,
+                                "attend_status": attd
+                            })
                         temp_ex = list(
                             filter(
                                 lambda x: x.get("course_code")
@@ -24732,13 +24754,19 @@ class MarklistPortal(APIView):
                                 finalmarkdata,
                             )
                         )
+                        
                         if temp_ex == []:
                             for mark in digitfalsenum:
                                 grdcrd = GradeCard.objects.filter(digital_false_no_id=mark).first()
                                 crs = grdcrd.digital_false_no.exam_registration_course.student_semester_course.prgm_sem_course.course.code
+                                attd = False
+                                if mark.exam_registration_course.status_id in [25,26]:
+                                    attd = True
+                                
                                 if extr_mrk.get("course_code") == crs:
                                     finalmarkdata.append(
                                         {
+                                            "attend_status":attd,
                                             "externalstatus": "True",
                                             "final": extr_mrk.get("final", "-"),
                                             "external_max": extr_mrk.get("max_mark", "-"),
@@ -24763,6 +24791,8 @@ class MarklistPortal(APIView):
                                             "course_min": extr_mrk.get("min_mark", "-"),
                                         }
                                     )
+
+                    print("\nfinalyyyya",finalmarkdata)
 
                     plvf_course_types = {8, 9, 19}
                     plvf_courses_list = list(
@@ -24850,6 +24880,7 @@ class MarklistPortal(APIView):
                             # (f"{is_pass=}")
                             # (f"{mrk.get('externalstatus')=}")
                             # is_pass = is_pass and (mrk.get("gradestatus") == "PASS")
+                            
                             intern_ = mrk.get("intern", 0.0)
                             intern_max = mrk.get("intern_max", 0.0)
                             intern_min = mrk.get("intern_min", 0.0)
@@ -24917,8 +24948,9 @@ class MarklistPortal(APIView):
                             if mrk.get("course_min") == 0.0:
                                 mrk["course_min"] = "-"
 
-                            if mrk.get("final") == 0.0:
+                            if mrk.get("attend_status") == True:
                                 mrk["final"] = "AB"
+                            
 
                             if mrk.get("external_max") == 0.0:
                                 mrk["external_max"] = "-"
@@ -25080,6 +25112,8 @@ class MarklistPortal(APIView):
                         is_pass = False
                     else:
                         is_pass = all(mrk.get("gradestatus") == "PASS" for mrk in finalmarkdata)
+
+                    print("\nttttt",finalmarkdata)
                     data = {
                         "candidate_name": fullname,
                         "candidate_code": candidate_code,
@@ -27189,6 +27223,8 @@ class MarklistPortal(APIView):
                             )
 
                             finalmarkdata.sort(key=lambda x: x.get("course_code"))
+
+                            print("\nggggg",finalmarkdata)
                             data = {
                                 "candidate_name": fullname,
                                 "candidate_code": candidate_code,
@@ -28166,6 +28202,8 @@ class MarklistPortal(APIView):
                             is_pass = False
                         else:
                             is_pass = all(mrk.get("gradestatus") == "PASS" for mrk in finalmarkdata)
+
+                        print("\nwwww",finalmarkdata)
                         data = {
                             "candidate_name": fullname,
                             "candidate_code": candidate_code,
