@@ -209,7 +209,7 @@ class ResultBookprint(ListAPIView):
 
                     return format_response(True,"success",data={"collegelist":collegelist,"currentdate":currentdate},status_code=status.HTTP_200_OK,template_name='result_book_mca_final.html')
             elif json_data["programme_type"] == ["8"] and json_data["programme_class"] == ["14"]:
-                if json_data["semester"] == ['4']:
+                if ((json_data["semester"] == ['4'] and json_data["programme"] != ["79"]) and (json_data["semester"] == ['10'] and json_data["programme"] == ["79"])):
                     params = config_uat2()
                     conn = psycopg2.connect(**params)
                     cur = conn.cursor()
