@@ -21,6 +21,7 @@ from .import ca_datextension
 from .import examregpayment
 from .import exam_registration_cancellation
 from .import absent_mng
+from .import online_course
 
 
 
@@ -418,6 +419,17 @@ urlpatterns = [
     
     path('absent_management',absent_mng.absent_management.as_view(), name='absent_management'),
     path('Absent_College_Detail',absent_mng.Absent_College_Detail.as_view(), name='absent_college_detail'),
+
+    #=================================================ONLINE COURSE================================================================#
+    path("online-course-list",online_course.OnlineCourseProgrammeType.as_view(),name = 'online-course-list'),
+    path("online-course-group",online_course.OnlineCourseProgrammeGroup.as_view(),name = 'online-course-group'),
+    path("oc-consolidated-programme-class",online_course.OnlineCourseConsolidatedProgramme_Classes.as_view(),name = 'oc-consolidated-programme-class'),
+    path("oc-consolidated-programmes",online_course.OnlineCourseConsolidatedProgrammes.as_view(),name = 'oc-consolidated-programmes'),
+    path("oc-consolidated-schemes",online_course.OnlineCourseFetchScheme.as_view(),name = 'oc-consolidated-schemes'),
+    path("oc-admission-years",online_course.OnlineAdmisiionName.as_view(),name = 'oc-admission-years'),
+    path("oc-fetch-semesters",online_course.OnlineCourseFetchSemester.as_view(),name = 'oc-fetch-semesters'),
+    path("oc-fetch-course-list",online_course.OnlineCourseFetchCourseList.as_view(),name = 'oc-fetch-course-list'),
+    path("oc-store",online_course.OnlineCourseStore.as_view(),name = 'oc-store'),
 
 ]
 
