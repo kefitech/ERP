@@ -10382,6 +10382,104 @@ class CollegeDepartmentTeacherListSerializer(serializers.ModelSerializer):
             logger.error(e, exc_info=True)
             return "NA"
 
+class OnlineCourseProgrammeTypeSerializer(serializers.ModelSerializer):
+ 
+    id = serializers.IntegerField(
+        source="programme.programme_type.id", default=0
+    )
+    title = serializers.CharField(
+        source="programme.programme_type.title", default="NA"
+    )
+ 
+    class Meta:
+        model = SubsectionProgramme
+        fields = ("id", "title")
+ 
+ 
+class OnlineCourseProgramGroupSerializer(serializers.ModelSerializer):
+ 
+    id = serializers.IntegerField(
+        source="programme.programme_group.id", default=0
+    )
+    title = serializers.CharField(
+        source="programme.programme_group.title", default="NA"
+    )
+ 
+    class Meta:
+        model = SubsectionProgramme
+        fields = ("id", "title")
+ 
+class OnlineCourseProgramSerializer(serializers.ModelSerializer):
+ 
+    id = serializers.IntegerField(source="programme.id", default=0)
+    title = serializers.CharField(source="programme.title", default="NA")
+    code = serializers.CharField(source="programme.code", default="NA")
+ 
+    class Meta:
+        model = SubsectionProgramme
+        fields = ("id", "title","code")
+ 
+ 
+class OnlineCourseProgrammeClassSerializer(serializers.ModelSerializer):
+ 
+    class Meta:
+        model = ProgrammeClassMaster
+        fields = ("id", "title","code")
+ 
+        extra_kwargs = {
+            'created_on': {'write_only': True},
+            'updated_on': {'write_only': True},
+            'created_by': {'write_only': True},
+            'updated_by': {'write_only': True},
+        }
+ 
+class OnlineCourseAdmissionYearSerializer(serializers.ModelSerializer):
+    admission_year_id = serializers.IntegerField(source="admission_year.id")
+    admission_year = serializers.IntegerField(source="admission_year.admission_year")
+    academic_year = serializers.CharField(source="admission_year.academic_year")
+ 
+    class Meta:
+        model = SchemeSyllabusYear
+        fields = ("admission_year_id", "admission_year", "academic_year")
+ 
+        extra_kwargs = {
+            'created_on': {'write_only': True},
+            'updated_on': {'write_only': True},
+            'created_by': {'write_only': True},
+            'updated_by': {'write_only': True},
+        }
+ 
+class OnlineCourseListSerializer(serializers.ModelSerializer):
+    course_id = serializers.IntegerField(source="id")
+    course_name = serializers.CharField(source="name")
+    course_code = serializers.CharField(source="code")
+    course_title = serializers.CharField(source="title")
+    course_type_id = serializers.IntegerField(source="course_type.id")
+    course_type_title = serializers.CharField(source="course_type.title")
+ 
+    class Meta:
+        model = CourseMaster
+        fields = ("course_id", "course_name", "course_code", "course_title", "course_type_id", "course_type_title")
+ 
+        extra_kwargs = {
+            'created_on': {'write_only': True},
+            'updated_on': {'write_only': True},
+            'created_by': {'write_only': True},
+            'updated_by': {'write_only': True},
+        }
+ 
+class CourseOnlineSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CourseOnline
+        fields = ("id", "course", "programme", "mark", "credit")
+ 
+        # extra_kwargs = {
+        #     'created_on': {'write_only': True},
+        #     'updated_on': {'write_only': True},
+        #     'created_by': {'write_only': True},
+        #     'updated_by': {'write_only': True},
+        # }
+
             
 
         

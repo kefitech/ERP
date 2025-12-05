@@ -4814,3 +4814,50 @@ class UserLoginLog(models.Model):
     
     class Meta:
         db_table = 'user_login_logs'
+
+#================================= MOOC ==============================================#
+
+class CourseOnline(Base):
+    course = models.ForeignKey(CourseMaster,on_delete=models.CASCADE,blank=False,null=False)
+    programme = models.ForeignKey(Programme,on_delete=models.CASCADE,null=True,blank=True)
+    mark = models.IntegerField(null=True,blank=True)
+    credit = models.IntegerField(null=True,blank=True)
+    class Meta:
+        db_table = "pgd_online_course"
+
+
+
+
+class CoursewiseOnlineMarkPublish(Base):
+    programme_course_semester = models.ForeignKey(
+        ProgrammeCourseSemester, on_delete=models.CASCADE
+    )
+    college_batch_prgm = models.ForeignKey(
+        CollegeBatchProgramme, on_delete=models.CASCADE
+    )
+
+
+    class Meta:
+        db_table = "pgd_std_online_mark_crs"
+
+class StudentSemesterCourseOnlineMark(Base):
+    student_semester_course = models.ForeignKey(
+        StudentSemesterCourse, on_delete=models.CASCADE,unique=True
+    )
+    online_course =models.ForeignKey(CourseOnline ,on_delete=models.CASCADE)
+    mark = models.CharField(max_length=500, null=True, blank=True)
+    credit = models.CharField(max_length=500, null=True, blank=True)
+    online_course_name = models.CharField(max_length=100)
+    is_locked = models.BooleanField(default=False)
+
+
+    class Meta:
+        db_table = "pgd_std_online_mark"
+
+class CollegewiseCourseOnlineMarkPublish(Base):
+    colg_batch_prgm_sem = models.ForeignKey(
+        CollegeBatchProgrammeSemester, on_delete=models.CASCADE
+    )
+
+    class Meta:
+        db_table = "pgd_std_online_mark_clg"
