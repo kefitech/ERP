@@ -12924,7 +12924,6 @@ class GenerateUGConsolidate(APIView):
                                     finalmarkdata,
                                 )
                             )
-                            # print(temp_ex,'temp_ex')
                             if temp_ex == []:
                                 finalmarkdata.append(
                                     {
@@ -13132,7 +13131,7 @@ class GenerateUGConsolidate(APIView):
                             finalmarkdata.remove(crs)
 
 
-
+                        print("\nrw8")
                         data = {
                             "candidate_name": fullname,
                             "candidate_code": candidate_code,
@@ -14844,6 +14843,7 @@ class GenerateUGConsolidate(APIView):
                                 )
                             )
                             # #f"{is_with_hld=}")
+                            print("\nrw1")
                             finalmarkdata.sort(key=lambda x: x.get("course_code"))
                             data = {
                                 "candidate_name": fullname,
@@ -15480,7 +15480,7 @@ class GenerateUGConsolidate(APIView):
                             
                             
 
-
+                        print("\ntetete")
                         data = {
                             "candidate_name": fullname,
                             "candidate_code": candidate_code,
@@ -17191,6 +17191,7 @@ class GenerateUGConsolidate(APIView):
                                 )
                             )
                             # #f"{is_with_hld=}")
+                            print("\nrw2")
                             finalmarkdata.sort(key=lambda x: x.get("course_code"))
                             data = {
                                 "candidate_name": fullname,
@@ -18067,7 +18068,7 @@ class GenerateUGConsolidate(APIView):
                                     crs_data['credits'] = "-"
                                     
 
-
+                        print("\nrw3")
 
                         data = {
                             "candidate_name": fullname,
@@ -24736,16 +24737,21 @@ class MarklistPortal(APIView):
                         
                         course_code = extr_mrk["course_code"]
                         attd = extr_mrk["externalstatus"] == "Absent"
+
+                        at_stat = "f"
                         
+                        if attd:
+                            at_stat = "t"
+
                         
                         course_item = next((item for item in finalmarkdata if item.get("course_code") == course_code), None)
                         
                         if course_item:
-                            course_item["attend_status"] = attd
+                            course_item["attend_status"] = at_stat
                         else:
                             finalmarkdata.append({
                                 "course_code": course_code,
-                                "attend_status": attd
+                                "attend_status": at_stat
                             })
                         temp_ex = list(
                             filter(
@@ -24948,7 +24954,7 @@ class MarklistPortal(APIView):
                             if mrk.get("course_min") == 0.0:
                                 mrk["course_min"] = "-"
 
-                            if mrk.get("attend_status") == True:
+                            if mrk.get("attend_status") == "t":
                                 mrk["final"] = "AB"
                             
 

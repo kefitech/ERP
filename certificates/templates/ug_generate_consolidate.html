@@ -3856,7 +3856,7 @@
 
                     }
                     else { }
-
+                    var tot = (result.total).toFixed(2);
                     tbody.append(
                         `<tr>
                         <td class="border-l">${result.courseCode}</td>
@@ -3864,7 +3864,7 @@
                         <td class="border-l">${result.credits}</td>
                         <td class="border-l">${result.intern}</td>
                         <td class="border-l">${result.final}</td>
-                        <td class="border-l">${result.total}</td>
+                        <td class="border-l">${tot}</td>
                         <td class="border-l">${result.gradePoint}</td>
                         <td class="border-l">${result.grade}</td>
                         <td class="border-l">${result.creditPoint}</td>
@@ -3946,7 +3946,8 @@
 
 
                 var tcredit = parseInt(totalcredit1) + parseInt(totalcredit2) + parseInt(totalcredit3) + parseInt(totalcredit4)
-                var bed_ccpa = (((sgpa1 * totalcredit1) + (sgpa2 * totalcredit2) + (sgpa3 * totalcredit3) + (sgpa4 * totalcredit4)) / tcredit).toFixed(3);
+                var bed_ccpa = (((sgpa1 * totalcredit1) + (sgpa2 * totalcredit2) + (sgpa3 * totalcredit3) + (sgpa4 * totalcredit4)) / tcredit);
+                console.log("ccpa",bed_ccpa)
                 var bed_percentage = (bed_ccpa * 10).toFixed(2);
                 var grades = 0
                 function find_grade_ug(ccpa) {
@@ -3976,9 +3977,15 @@
                     return grades
                 }
                 grades = find_grade_ug(bed_ccpa)
+                function trimtwo(num){
+                    return Math.floor(num*100)/100;
+                }
+
+                var bed_cgpa = trimtwo(bed_ccpa).toFixed(2);
+                console.log("tttt",bed_ccpa,bed_cgpa)
                 bed_final_result.append(
                     `<tr>
-                    <td class="border">${bed_ccpa}</td>
+                    <td class="border">${bed_cgpa}</td>
                     <td class="border">${tcredit}</td>
                     <td class="border">${grades}</td>
                     <td class="border">${bed_percentage}</td>
