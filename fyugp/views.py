@@ -1023,7 +1023,9 @@ def ExamListSubmit(request):
 def ExamTimeTable(request):
     try:
         et_all = getExamDetails(request)
-        et_select = [row for row in et_all if str(row.get('is_regular')) == "1"]
+        # to include all exams
+        # et_select = [row for row in et_all if str(row.get('is_regular')) == "1"]
+        et_select = et_all
  
         context = {
                'et_select':et_select
