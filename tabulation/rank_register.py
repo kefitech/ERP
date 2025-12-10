@@ -1408,7 +1408,7 @@ def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
                                         and i not in readmitted_stud_list and i not in readmitted_studlist and i not in grcmarkstudents]
                 student_sem=StudentSemester.objects.filter(student_details__in=student_details_list)
                 student_sem_list=[y.id for y in student_sem]
-                exam_reg = ExamRegistration.objects.filter(student_semester_id__in=student_sem_list,status_id=13
+                exam_reg = ExamRegistration.objects.filter(student_semester_id__in=student_sem_list,status_id=13,exam_id=exam_id
                                                         ).distinct('student_semester__student_details')
                 
             elif examObj.code[:3] in ['655','656','657','658']:
@@ -1478,7 +1478,7 @@ def provisionalranklist(exam_id,prgm_id,scheme_id,sem_id,pgmtype,pgm,user):
 
                 student_sem=StudentSemester.objects.filter(student_details__in=student_details_list)
                 student_sem_list=[y.id for y in student_sem]
-                exam_reg = ExamRegistration.objects.filter(student_semester_id__in=student_sem_list,status_id=13
+                exam_reg = ExamRegistration.objects.filter(student_semester_id__in=student_sem_list,status_id=13,exam_id=exam_id
                                                         ).distinct('student_semester__student_details')
             
             else:
