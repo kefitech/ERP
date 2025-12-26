@@ -1,18 +1,26 @@
-*.log
-*.pot
+# Python
 *.pyc
 __pycache__/
-db.sqlite3
-media
-.env
-.venv
-env/
+*.py[cod]
+.Python
 venv/
-ENV/
-env.bak/
-venv.bak/
-.directory
-log_files/*.log
-logfiles/
-.Scripts
-Scripts/
+env/
+
+# Django
+*.log
+db.sqlite3
+media/
+staticfiles/
+
+# Sensitive files
+*.pem
+*.key
+.env
+database_*.ini
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store

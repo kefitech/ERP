@@ -184,7 +184,7 @@ class RevaluationApplicationRevert(APIView):
             rev_status = State.objects.get(id=78)
             
             
-            if int(revert_all_check) == 1:
+            if int(revert_all_check or 0) == 1:
                 prog_sem = ProgrammeSemester.objects.filter(programme__code=prog_code, semester__code=1).first()
                 stud_sem_details = StudentSemester.objects.filter(student_details__candidate_code=candidate_code, colg_batch_prgm_sem__prgm_semester=prog_sem).first()
                 exm_reg = ExamRegistration.objects.filter(student_semester=stud_sem_details, exam_id=exam_id).first()

@@ -120,11 +120,12 @@ class HallticketView(APIView):
                             exm_reg_list.append(exm_reg.id)
                             temp_list.append(exm_reg.student_semester.id)
 
-                        
-                            
-                        
                         student_semesters = StudentSemester.objects.filter(id__in=temp_list).all().order_by('student_details__candidate_code')
                         serialized_data = HallticketStudentSemesterSerializer(student_semesters,many=True, context={"exam_id": exam_code_id})
+
+                        testlist = list(unique_everseen(serialized_data.data))
+                        for i in testlist:
+                            print("\nprint",i)
                         exm_code = Examination.objects.get(id = exam_code_id)
 
                         # serialized_data = serialize_data.data

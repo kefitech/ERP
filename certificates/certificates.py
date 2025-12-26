@@ -30067,7 +30067,8 @@ class ConsolidatedPortal(APIView):
                                 )
                             )
                             # #f"{is_with_hld=}")
-                            finalmarkdata.sort(key=lambda x: x.get("course_code"))      
+                            finalmarkdata.sort(key=lambda x: x.get("course_code"))
+                            print("\ncon1")      
 
                             
                             data = {
@@ -31116,7 +31117,7 @@ class ConsolidatedPortal(APIView):
 
                         
 
-
+                        print("\ncon2")
                         
                         data = {
                             "candidate_name": fullname,
@@ -32550,6 +32551,9 @@ class ConsolidatedPortal(APIView):
                                 )
                                 # #f"{is_with_hld=}")
                                 finalmarkdata.sort(key=lambda x: x.get("course_code"))
+
+                                print("\ncon3")
+
                                 data = {
                                     "candidate_name": fullname,
                                     "candidate_code": candidate_code,
@@ -33275,6 +33279,7 @@ class ConsolidatedPortal(APIView):
                             for crs in items_to_remove:
                                 finalmarkdata.remove(crs)
 
+                            print("\ncon4")
 
                             data = {
                                 "candidate_name": fullname,
@@ -34743,6 +34748,8 @@ class ConsolidatedPortal(APIView):
                         # #f"{is_with_hld=}")
                         _ = list(map(lambda x: x.pop("total", -1), grade_list))
                         finalmarkdata.sort(key=lambda x: x.get("course_code"))
+
+                        print("\ncon5")
                         data = {
                             "candidate_name": fullname,
                             "candidate_code": candidate_code,
@@ -35067,6 +35074,8 @@ class ConsolidatedPortal(APIView):
                                 plvffinalmark_dict["externalstatus"] = "Absent"
                         externalmark_list.append(plvffinalmark_dict)
 
+                        
+
                     for extr_mrk in externalmark_list:
                         # f"{extr_mrk=}")
                         temp_ex = list(
@@ -35230,6 +35239,8 @@ class ConsolidatedPortal(APIView):
                     if program_class == PGM_CLASS_CODE_MPES:
                         finalmarkdata = mpescoursefinallist(finalmarkdata,prgm_type_id)
                     
+                    print("\ncon6")
+                    print("\nexternalmark_list",externalmark_list)
                     
                     data = {
                         "candidate_name": fullname,

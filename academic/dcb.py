@@ -70,6 +70,8 @@ def calculate_fees(exm_reg):
         studsem_crs = StudentSemesterCourse.objects.filter(student_semester = stud_sem).first()
 
         exm_crss = ExamRegistrationCourseMapper.objects.filter(exam_registration = exm_reg).all()
+        print("\nexm_reg",exm_reg.id)
+        print("\nexm_crss",exm_crss)
         prc_amount = 0
         prc_full = 0
         per_inc = 0
@@ -87,6 +89,7 @@ def calculate_fees(exm_reg):
                 
 
             cors_typ = crs.student_semester_course.prgm_sem_course.course.course_type
+            print("\ncors",crs,"\ncors_typ",cors_typ)
             theory_paper = CourseTypeMaster.objects.filter(id__in = [1,2,3,4,5,6,11,12,14,15,16,17,18,19,10,22]).all()
             practical_paper = CourseTypeMaster.objects.filter(id__in = [8,9,24,25]).all()
             project_dissertation = CourseTypeMaster.objects.filter(id = 7).all()
@@ -120,7 +123,12 @@ def calculate_fees(exm_reg):
         if reg_regis == True:
             exam_type = 1
             fee_parameter = FeeParameters.objects.get(name='Provisional Certificate Fee')
-            other_fees = FeeDefinition.objects.filter(programme_semester=studsem_crs.prgm_sem_course.programme_semester,fee_category_id=exam_type,fee_parameter_id=fee_parameter).first().amount
+            prov_fee = FeeDefinition.objects.filter(programme_semester=studsem_crs.prgm_sem_course.programme_semester,fee_category_id=exam_type,fee_parameter_id=fee_parameter).first().amount
+            fee_parameter = FeeParameters.objects.get(name='Stationary')
+            stationary_fee = FeeDefinition.objects.filter(programme_semester=studsem_crs.prgm_sem_course.programme_semester,fee_category_id=exam_type,fee_parameter_id=fee_parameter).first().amount
+            fee_parameter = FeeParameters.objects.get(name='Registration fee')
+            reg_fee = FeeDefinition.objects.filter(programme_semester=studsem_crs.prgm_sem_course.programme_semester,fee_category_id=exam_type,fee_parameter_id=fee_parameter).first().amount
+            other_fees = prov_fee + stationary_fee + reg_fee
         else:
             exam_type = ExamRegistrationCourseMapper.objects.filter(exam_registration = exm_reg).first().exam_type_id
 
@@ -161,6 +169,7 @@ def calculate_fees(exm_reg):
             fee_parameter = FeeParameters.objects.get(name='With penalty')
             fine = FeeDefinition.objects.filter(programme_semester = studsem_crs.prgm_sem_course.programme_semester, fee_parameter_id=fee_parameter, fee_category_id=exam_type).first().amount
 
+        print("\ntotal_fee",total_fee,"\nother_fees",other_fees,"\nmarklistfee",marklistfee,"\ncampfee",campfee,"\napplicationfee",applicationfee,"\nfine",fine,"\nprc_full",prc_full,"\nper_inc",per_inc)
         demand = total_fee + other_fees + marklistfee + campfee + applicationfee + fine + prc_full+per_inc
 
         return demand, purpose, remitt_date
